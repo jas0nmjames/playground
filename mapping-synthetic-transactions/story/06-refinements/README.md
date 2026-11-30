@@ -32,6 +32,7 @@ The exploration prototypes made in the Claude app on Nov 26 (H4 realism, the D2 
 | 2026-11-25 | [#139](https://github.com/jas0nmjames/playground/pull/139) | The systems lens keeps its three columns on laptops: in the viewer at 1280 × 800 and 1366 × 768 all six layers are in view; the lens GIF lifts all six |
 | 2026-11-26 | This pull request | The Miniature's fidelity pass, first part of look 4: walking legs, trees in the wind, softer contact shadows and cloud shadows |
 | 2026-11-30 | This pull request | The four Medianville labs from the Claude app copied into [`labs/`](../../labs/): H4 realism, the D2 one-to-one district, the city plan and the era kits; noindexed and kept out of the menus |
+| 2026-11-30 | This pull request | The era kits lab's Nov 30 pass: an evergreen season; Fox Hollow's owner changes, counted by the no-repeat rule (still 0 identical next door); the record language drawn over look 4 on Pelham, Larkin and Fox Hollow with a Records switch, sample records and failure flags; an accessibility check and a design critique by two subagents. [Notes](../../labs/era-kits/NOTES.md) |
 
 The Nov 23 commits went straight to `development`, so they can't be filed under a GitHub milestone; they're listed in its description. [`fae067f`](https://github.com/jas0nmjames/playground/commit/fae067f), pushed among them, is the playground's directory website, not Medianville. From here on, Medianville work goes through a pull request so it can be filed.
 

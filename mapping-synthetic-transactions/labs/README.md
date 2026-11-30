@@ -10,7 +10,7 @@ Exploration prototypes made in the Claude app (Nov 26, 2026), copied here so Cla
 | `h4-realism/` | Four looks of one block, side by side. Look 4, "Photographed, alive", was chosen. Hashes `#compare`, `#now`, `#model`, `#photo`, `#alive`. | `medianville-h4-exploration.md` |
 | `h6-one-to-one-d2/` | The Inner suburbs (D2) one to one: 8,243 real households from the v2 baseline day, 360 places, real trips as movers, tappable houses, places and movers, search and quality levels. | `medianville-h6-one-to-one-lab.md` |
 | `h6-city-plan/` | The whole city and county at true density: 43,499 homes, 1,741 places, about 34,600 buildings; river, rail, interstate and spur, toll road, mill town, farm grid. The district tabs are the navigation Jason wants to keep. This is the world building the city plan spec starts from. Traffic is placeholder. | `medianville-h6-city-plan-lab.md` |
-| `era-kits/` | One street per district, each with its own era kit in look 4; every building a tappable recipe; a Before switch and a pattern book. Hashes `#pelham`, `#larkin`, `#fox-hollow`, `#ashford-mills`, `#dunmore`, `#route-9`, plus `-before` or `-book`. | `medianville-art-direction-era-kits.md` |
+| `era-kits/` | One street per district, each with its own era kit in look 4; every building a tappable recipe; a Before switch and a pattern book. Hashes `#pelham`, `#larkin`, `#fox-hollow`, `#ashford-mills`, `#dunmore`, `#route-9`, plus `-before` or `-book`. Since the Nov 30 pass: an evergreen season, owner changes in Fox Hollow, and a **Records** switch that draws the record language over the street, with sample records on Pelham, Larkin and Fox Hollow (hashes `#pelham-records`, `#larkin-records`, `#fox-hollow-records`). See [`era-kits/NOTES.md`](era-kits/NOTES.md). | `medianville-art-direction-era-kits.md` |
 
 Exported 2026-11-30. SHA-256 of each file as published:
 
@@ -25,5 +25,9 @@ ac93ae18964e86ab86a6f9d56c51dd308e5a77d0249561ee0a129de7dbb30e75  h6-one-to-one-
 The hashes above are of the files as exported; all five matched on import. The one change made on import: each `index.html` gained `<meta name="robots" content="noindex">` after its viewport tag, because this folder is published on Netlify (`robots.txt` also has `Disallow: /labs/`). The labs are kept out of the site's menus and the llms.txt and agents pages. So the four `index.html` files no longer match their hashes; `d2.json` still does.
 
 From here on, these copies are the source of truth for the labs: edit them in the repo, not in the Claude app.
+
+## Changes since import
+
+- **Era kits, Nov 30 pass** ([notes](era-kits/NOTES.md)): lawns and canopies muted to an April-to-October green on every street; Fox Hollow's owner changes (each a variant on the recipe card, listed under "Since the builder", and counted by the no-repeat rule); the builder's front trees grown to their 25-odd years; the Hollow Commons strip moved off the parkway it sat across; the record language drawn over look 4 with a Records switch, a legend, tappable end marks and failure flags; screenshots in [`era-kits/screenshots/`](era-kits/screenshots/).
 
 To open one locally: `python3 -m http.server` from this folder, then visit `/<folder>/`.
