@@ -46,7 +46,7 @@
     "art_j": "j % 4 == 1",
     "fill": "core (r < 230 m): towers and offices; r < 560 m or on avenues: shops and 3–7 storey mid-rises; beyond: three-storey rowhouses (6–7.5 m lots, 35% hold three flats); r > 950 m: houses on 12 m lots; within 30 m of the rail: warehouses",
     "lots": "rowhouse 6–7.5 m; shop 12–26 m on avenues, 18–34 m elsewhere; tower 30–48 m; house 12 m",
-    "source": "lab lines 580–611"
+    "source": "lab lines 585–611"
    },
    "corners": [
     [
@@ -878,7 +878,7 @@
     ]
    ],
    "source": "lab line 489",
-   "years": "built 1879, abandoned 1979 (blocks.json dunmore H1); rails lifted 1983 (era kit line 1650)"
+   "years": "built 1879, abandoned 1979 (blocks.json dunmore H1); rails lifted 1983 (era kit line 1651)"
   },
   {
    "id": "interstate",
@@ -990,10 +990,10 @@
    "source": "lab line 492; name from blocks.json foxhollow today layer",
    "years": "leased to a private operator 2006 (blocks.json foxhollow P1)",
    "gantry": [
-    2622,
-    5694
+    2645,
+    5687
    ],
-   "note": "no booths: one overhead camera gantry where the lab put its plaza (15% along from the interstate)"
+   "note": "no booths: one overhead camera gantry where the lab put its plaza (smoothed point 31 of 211, about 15% along from the interstate)"
   },
   {
    "id": "state-road",
@@ -1152,8 +1152,8 @@
      -117
     ]
    ],
-   "source": "new in this spec (Jason, Nov 30); name and riverfront trail from era kit line 1403",
-   "note": "Downtown's riverfront, between Water Street and the Ash River's south bank, from Union Avenue to Foundry Avenue, centred on the foot of Pelham Street. Replaces the warehouse lots the lab would put there. A 3 m riverfront trail, lamps and benches every 40 m. Scenery: no organization, opens no record."
+   "source": "new in this spec (Jason, Nov 30); name and riverfront trail from era kit line 1407",
+   "note": "Downtown's riverfront, between Water Street and the Ash River's south bank, from Franklin Avenue to Foundry Avenue, centred on the foot of Pelham Street. Replaces the warehouse lots the lab would put there. A 3 m riverfront trail, lamps and benches every 40 m. Scenery: no organization, opens no record."
   }
  ],
  "landmarks": [
@@ -1171,7 +1171,7 @@
     "street": "5th–6th Street, west side of Pelham"
    },
    "kind": "civic center 80 × 60 m, h 16",
-   "source": "lab line 593; blocks.json pelham H1; era kit line 1414",
+   "source": "lab line 593; blocks.json pelham H1; era kit line 1417",
    "orgs": [
     {
      "org_id": "O1122",
@@ -1214,22 +1214,42 @@
    "year": 1962,
    "at": {
     "grid": "D1 blocks i9–11 j6–8 and i10–11 j10 (eleven blocks)",
-    "polygon": [
+    "polygons": [
      [
-      -118,
-      123
+      [
+       -118,
+       123
+      ],
+      [
+       204,
+       51
+      ],
+      [
+       276,
+       373
+      ],
+      [
+       -46,
+       445
+      ]
      ],
      [
-      204,
-      51
-     ],
-     [
-      276,
-      373
-     ],
-     [
-      -46,
-      445
+      [
+       85,
+       528
+      ],
+      [
+       300,
+       480
+      ],
+      [
+       324,
+       587
+      ],
+      [
+       109,
+       635
+      ]
      ]
     ]
    },
@@ -1300,8 +1320,8 @@
    "at": {
     "grid": "D1 blocks i12–13 j7",
     "xz": [
-     294,
-     200
+     347,
+     188
     ],
     "street": "Pelham Street between 2nd and 3rd"
    },
@@ -1334,7 +1354,7 @@
     }
    ],
    "match": "function: the run's shelter, free clinic and church meal site in D1",
-   "note": "blocks.json names two meal programs; the run has one (Loaves & Fishes at St. Brigid). The second is not drawn."
+   "note": "blocks.json names two meal programs; the run has one (O0608 Loaves & Fishes Pantry at St. Brigid). The second is not drawn."
   },
   {
    "id": "d1-old-department-store",
@@ -1588,7 +1608,7 @@
       -117
      ]
     ],
-    "street": "Water Street from Union Avenue to Foundry Avenue; the foot of Pelham Street"
+    "street": "Water Street from Franklin Avenue (i8) to Foundry Avenue (i16); the foot of Pelham Street"
    },
    "kind": "park with riverfront trail",
    "source": "this spec; era kit line 1403",
@@ -1733,7 +1753,7 @@
     "street": "Larkin Avenue at Ninth Street"
    },
    "kind": "four-storefront strip (Larkin Drug, Coin Laundry, Tax Service, Ninth St Barber)",
-   "source": "era kit line 1511",
+   "source": "era kit line 1517",
    "org": "scenery"
   },
   {
@@ -1932,7 +1952,7 @@
     "street": "south side of Hollow Parkway, facing it"
    },
    "kind": "seven-bay strip mall",
-   "source": "blocks.json foxhollow today layer; era kit line 1580",
+   "source": "blocks.json foxhollow today layer; era kit line 1585",
    "org": "scenery",
    "note": "its bays take run D3 tenants in the Detailed city; the era kit names (Hollow Pizza, Fox Hollow Cleaners, Smoothie Lab, Family Dental, Mattress Outlet, Tutoring Center) match no organization"
   },
@@ -1943,12 +1963,13 @@
    "year": 2006,
    "at": {
     "xz": [
-     2622,
-     5694
-    ]
+     2645,
+     5687
+    ],
+    "rule": "lab: TOLL[floor(TOLL.length × 0.15)] of the smoothed road (index 31 of 211)"
    },
    "kind": "overhead camera gantry, no booths",
-   "source": "blocks.json foxhollow P1; lab line 829 (plaza position)",
+   "source": "blocks.json foxhollow P1; lab line 829 (plaza position); era kit line 1587 draws a plaza",
    "orgs": [
     {
      "org_id": "O1151",
@@ -2049,13 +2070,17 @@
    "year": "1902–1998",
    "at": {
     "xz": [
-     11440,
-     -1500
+     11221,
+     -1466
     ],
-    "rule": "lab: nearest river vertex to (11200, −1500) + (40, 150)"
+    "weave_shed": [
+     11181,
+     -1406
+    ],
+    "rule": "lab: the smoothed river's vertex nearest (11200, −1500), which is (11181, −1616), + (40, 150)"
    },
    "kind": "textile mill 180 × 32 m, h 18; weave shed; flue 55 m",
-   "source": "lab lines 699–702; blocks.json ashford H1; era kit line 1609",
+   "source": "lab lines 699–702 (name on 701); blocks.json ashford H1; era kit lines 1613–1614",
    "org": "scenery",
    "note": "closed; the ghost sign reads ASHFORD MILLS COTTON CO."
   },
@@ -2066,8 +2091,8 @@
    "year": 2004,
    "at": {
     "xz": [
-     11510,
-     -1405
+     11291,
+     -1371
     ],
     "rule": "lab: mill + (70, 95), in the mill yard"
    },
@@ -2144,7 +2169,7 @@
     }
    },
    "kind": "college 70 × 34 m and dorms of up to 140 beds (8 dorms for 1,100)",
-   "source": "lab lines 707–710; blocks.json ashford EC1; run",
+   "source": "lab lines 707–710 (name \"Ashford State College\" on 710); blocks.json ashford EC1; run",
    "orgs": [
     {
      "org_id": "O1114",
@@ -2318,7 +2343,7 @@
     "street": "Mill Street"
    },
    "kind": "grocery",
-   "source": "era kit line 1626",
+   "source": "era kit line 1627",
    "org": "scenery"
   },
   {
@@ -2330,7 +2355,7 @@
     "street": "Mill Hill Street"
    },
    "kind": "church",
-   "source": "era kit line 1631",
+   "source": "era kit line 1632",
    "org": "scenery"
   },
   {
@@ -2378,7 +2403,7 @@
     ]
    },
    "kind": "grain elevator, h 38–50 m; the FARMERS CO-OP office beside it",
-   "source": "lab line 720; blocks.json dunmore H1, today layer; era kit line 1645",
+   "source": "lab line 720; blocks.json dunmore H1, today layer; era kit line 1651",
    "orgs": [
     {
      "org_id": "O1257",
@@ -2403,7 +2428,7 @@
     "pads": "16 × 10 from (−15700, 2950)"
    },
    "kind": "mobile home park, 160 pads",
-   "source": "lab lines 722–723 (\"Meadowlark\"); blocks.json dunmore EC1",
+   "source": "lab lines 722–723 (\"Meadowlark\" on 723); blocks.json dunmore EC1",
    "org": "scenery",
    "note": "not an organization in the run; Prairie View Manor (O0559) is the nursing home"
   },
@@ -2646,7 +2671,7 @@
     "rule": "lab hamlet gas (hx + 30, hz − 30)"
    },
    "kind": "gas station",
-   "source": "era kit line 1706; lab line 737",
+   "source": "era kit line 1710; lab line 737",
    "org": "scenery",
    "candidate_org": "O0196 Crossroads Quick Stop"
   },
@@ -3031,7 +3056,7 @@
     "17": "College Hill Avenue",
     "18": "Summit Street",
     "19": "Prospect Street",
-    "20": "Highland Street"
+    "20": "Hilltop Street"
    },
    "avenues": "i % 4 == 0 (north–south) and j % 4 == 1 (east–west), 20 m; others 14 m",
    "from_sources": [
@@ -3078,7 +3103,7 @@
     "17": "Peony Street",
     "18": "Tulip Street",
     "19": "Zinnia Street",
-    "20": "Meadow Avenue",
+    "20": "Clearview Avenue",
     "21": "Marigold Street",
     "22": "Laurelwood Street",
     "23": "Heather Street",
@@ -3103,9 +3128,9 @@
    "rule": "each pod's loop is \"<neighbourhood> <Drive|Lane|Circle|Trail>\" plus a pod word, its cul-de-sacs are Courts named for wildflowers and birds; the 800 m arterials are Parkways and Roads",
    "arterials_x": {
     "-5200": "Sycamore Ridge Road",
-    "-4400": "Prairie Road",
+    "-4400": "Crossing Road",
     "-3600": "Willow Bend Road",
-    "-2800": "Kettle Road",
+    "-2800": "Dairy Road",
     "-2000": "Yoder Road",
     "-1200": "Fox Hollow Road",
     "-400": "Bramble Road",
@@ -3135,7 +3160,7 @@
   },
   "D4": {
    "north_south_by_i": {
-    "0": "West Avenue",
+    "0": "Westside Avenue",
     "1": "Bobbin Street",
     "2": "Loom Street",
     "3": "Shuttle Street",
@@ -3147,40 +3172,51 @@
     "9": "Tamarack Street",
     "10": "Larch Street",
     "11": "Hemlock Street",
-    "12": "Main Avenue",
+    "12": "Weaver Avenue",
     "13": "Weave Street",
     "14": "Mill Hill Street",
     "15": "Mill Street",
     "16": "Dye Street",
     "17": "Warp Street",
-    "18": "College Avenue East",
+    "18": "Belltower Avenue",
     "19": "Bell Street",
     "20": "Campus Drive",
     "21": "Wexley Street",
     "22": "Scholar Street",
     "23": "Ivy Street",
-    "24": "East Avenue",
+    "24": "Eastside Avenue",
     "25": "Commons Street",
     "26": "Quad Street",
     "27": "Gate Street",
     "28": "Ashford East Avenue"
    },
-   "east_west_by_j_first": {
+   "east_west_by_j": {
     "0": "Riverside Street",
     "1": "Spindle Street",
     "2": "Front Avenue",
     "3": "Cotton Street",
-    "4": "Second Street",
-    "5": "Third Street",
-    "6": "Fourth Street",
+    "4": "Linen Street",
+    "5": "Flax Street",
+    "6": "Wool Street",
     "7": "County Avenue",
-    "8": "Sixth Street",
-    "9": "Seventh Street",
-    "10": "Eighth Street",
-    "11": "Ninth Avenue",
-    "12": "Tenth Street"
+    "8": "Calico Street",
+    "9": "Gingham Street",
+    "10": "Muslin Street",
+    "11": "Hillcrest Street",
+    "12": "Ridge Avenue",
+    "13": "Overlook Street",
+    "14": "Crest Street",
+    "15": "Vista Street",
+    "16": "Bluff Street",
+    "17": "Upland Avenue",
+    "18": "Knoll Street",
+    "19": "Terrace Street",
+    "20": "Pleasant Street",
+    "21": "Valley View Street",
+    "22": "Glen Avenue",
+    "23": "Orchard Street",
+    "24": "Southview Street"
    },
-   "east_west_rest": "j ≥ 13: numbered from Eleventh Street to Twenty-first Street (spelled out, so they never read as Downtown's 1st–8th)",
    "avenues": "i % 6 == 0 and j % 5 == 2, 16 m; others 11 m",
    "from_sources": [
     "Mill Street (blocks.json, era kit)",
@@ -3190,11 +3226,11 @@
   "D5": {
    "north_south_by_i": {
     "3": "West Street",
-    "8": "Depot Street",
+    "8": "Railroad Street",
     "9": "Grain Street",
     "10": "Main Street",
     "11": "Walnut Street",
-    "12": "Hickory Lane",
+    "12": "Ironwood Lane",
     "17": "East Street"
    },
    "east_west_by_j": {
@@ -3204,7 +3240,7 @@
     "10": "Maple Street",
     "11": "Ash Street"
    },
-   "others": "the remaining local streets take tree names not used elsewhere (Box Elder, Cottonwood, Hackberry, Osage, Buckeye, Sumac, Redbud, Persimmon, Pawpaw, Mulberry Lane)",
+   "others": "the remaining local streets take tree names not used elsewhere (Box Elder, Cottonwood, Hackberry, Osage, Buckeye, Sumac, Redbud, Persimmon, Pawpaw, Basswood Lane)",
    "avenues": "i % 7 == 3 and j ∈ {3, 9}, 15 m; others 11 m",
    "from_sources": [
     "Main Street (blocks.json, era kit)",
@@ -4574,7 +4610,7 @@
     "2027-11-03": 43506
    },
    "month": "the March 2027 month uses the baseline's 43,499 rows on every day (month run record: \"People, households, jobs and bills stay the same all month\")",
-   "stable_fields_checked": "district, household_type, housing_tenure, size, monthly_housing_cost and annual_income are identical for every id on every v2 day it appears; group-quarters facility likewise; organizations.csv is identical on all 19 days"
+   "stable_fields_checked": "district, household_type, housing_tenure, size, monthly_housing_cost and annual_income are identical for every id on every v2 day it appears; group-quarters facility likewise; organizations.csv has the same ids, names, types and districts on all 19 days (3 rows vary in size_employees and notes, e.g. O1583)"
   },
   "h2a_beds": {
    "Rivera Produce Farm worker housing": 24,
