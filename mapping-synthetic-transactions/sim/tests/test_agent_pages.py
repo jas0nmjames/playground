@@ -133,10 +133,10 @@ def test_about_page_dataset_jsonld():
 
 
 def test_robots_and_headers():
-    """Crawlers are kept off the zips only, and Netlify serves the agent files as Markdown."""
+    """Crawlers are kept off the zips and the labs only, and Netlify serves the agent files as Markdown."""
     with open(os.path.join(REPO_DIR, "robots.txt"), encoding="utf-8") as f:
         rules = [ln.strip() for ln in f if ln.strip() and not ln.startswith("#")]
-    assert rules == ["User-agent: *", "Allow: /", "Disallow: /*.zip"]
+    assert rules == ["User-agent: *", "Allow: /", "Disallow: /*.zip", "Disallow: /labs/"]
     with open(os.path.join(REPO_DIR, "_headers"), encoding="utf-8") as f:
         blocks, cur = {}, None
         for ln in f:

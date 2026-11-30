@@ -15,6 +15,8 @@ From 2026-11-21, in [#83](https://github.com/jas0nmjames/playground/pull/83), [#
 
 The screenshots in this folder are the ones the [project README](../../README.md) showed from Nov 23 to Nov 25: [Map](v3-map.jpg), [systems lens](systems-lens.jpg), [explorer](explorer.jpg), [intro](intro-desktop.jpg) and [intro on a phone](intro-phone.jpg), as retaken on Nov 23. Since the public sharing pass the README shows seven GIFs in [`readme-media/`](../../readme-media/) instead, retaken by `tools/capture_readme_gifs.mjs`.
 
+The exploration prototypes made in the Claude app on Nov 26 (H4 realism, the D2 one-to-one district, the city plan and the era kits) are in [`labs/`](../../labs/), with a [README](../../labs/README.md) that says what each is. They aren't part of the viewer.
+
 ## Running log
 
 | Date | Where | What |
@@ -29,6 +31,7 @@ The screenshots in this folder are the ones the [project README](../../README.md
 | 2026-11-25 | [#138](https://github.com/jas0nmjames/playground/pull/138) | A shorter intro; the README rewritten around the features, with seven GIFs and "Try it" links; `#record=` and `#household=` links in the viewer; the site and the agent files describe only work done to date; Jason's words in each milestone |
 | 2026-11-25 | [#139](https://github.com/jas0nmjames/playground/pull/139) | The systems lens keeps its three columns on laptops: in the viewer at 1280 × 800 and 1366 × 768 all six layers are in view; the lens GIF lifts all six |
 | 2026-11-26 | This pull request | The Miniature's fidelity pass, first part of look 4: walking legs, trees in the wind, softer contact shadows and cloud shadows |
+| 2026-11-30 | This pull request | The four Medianville labs from the Claude app copied into [`labs/`](../../labs/): H4 realism, the D2 one-to-one district, the city plan and the era kits; noindexed and kept out of the menus |
 
 The Nov 23 commits went straight to `development`, so they can't be filed under a GitHub milestone; they're listed in its description. [`fae067f`](https://github.com/jas0nmjames/playground/commit/fae067f), pushed among them, is the playground's directory website, not Medianville. From here on, Medianville work goes through a pull request so it can be filed.
 
