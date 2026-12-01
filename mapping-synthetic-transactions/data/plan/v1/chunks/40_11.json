@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[40,11],"buildings":[
-{"building_id":"D6-005281","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":12040,"z":3343,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":1104948526},
-{"building_id":"D6-005282","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":12062,"z":3342.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1707377014}
+{"building_id":"D6-005281","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":12040,"z":3343,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":2927053119},
+{"building_id":"D6-005282","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":12062,"z":3342.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2403483069}
 ]}

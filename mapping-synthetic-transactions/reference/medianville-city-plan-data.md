@@ -122,18 +122,28 @@ python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 
 ## Sizes
 
-`plan-v1`: 38,173 buildings in 2,904 chunk files, about 14.2 MB in all. Generation takes about 2.5 seconds.
+`plan-v1`: 38,177 buildings in 2,904 chunk files, plus `county.json` and `manifest.json`: 14.6 MB in all. Generation takes about 2.5 seconds; the address step about 11 seconds.
 
 | | Buildings | House units | Apartment units | Pads | GQ beds | Buildings, raw | Buildings, gzipped |
 |---|---|---|---|---|---|---|---|
-| D1 Downtown | 10,553 | 9,285 | 4,504 | 0 | 190 | 3.73 MB | 318 KB |
-| D2 Inner suburbs | 6,619 | 6,013 | 1,904 | 120 | 220 | 2.32 MB | 194 KB |
-| D3 Outer suburbs | 7,972 | 7,522 | 830 | 0 | 80 | 2.90 MB | 261 KB |
-| D4 Satellite city | 4,693 | 4,330 | 1,076 | 0 | 1,500 | 1.71 MB | 147 KB |
-| D5 Rural town | 3,054 | 2,712 | 534 | 160 | 60 | 1.08 MB | 89 KB |
-| D6 Open country | 5,282 | 2,163 | 236 | 48 | 71 | 1.44 MB | 118 KB |
-| **All** | **38,173** | | | | | **13.17 MB** | **1.13 MB** |
+| D1 Downtown | 10,553 | 9,285 | 4,504 | 0 | 190 | 3.72 MB | 324 KB |
+| D2 Inner suburbs | 6,619 | 6,013 | 1,904 | 120 | 220 | 2.31 MB | 197 KB |
+| D3 Outer suburbs | 7,972 | 7,522 | 830 | 0 | 80 | 2.89 MB | 269 KB |
+| D4 Satellite city | 4,693 | 4,330 | 1,076 | 0 | 1,500 | 1.70 MB | 148 KB |
+| D5 Rural town | 3,058 | 2,712 | 528 | 160 | 60 | 1.08 MB | 90 KB |
+| D6 Open country | 5,282 | 2,163 | 236 | 48 | 71 | 1.43 MB | 112 KB |
+| **All** | **38,177** | | | | | **13.13 MB** | **1.14 MB** |
 
-`county.json` is 860 KB raw (165 KB gzipped); `manifest.json` 388 KB. A district's "raw" is its buildings serialised as in the chunks; Netlify serves the chunks compressed, so wave 3 streams roughly the gzipped figures.
+A district's "raw" is its buildings serialised as in the chunks; Netlify serves the files compressed, so wave 3 streams roughly the gzipped figures.
 
-The tag sidecars (`data/runs/v2/tags-v2.1/`) are 3.6 MB for the 19 days together, from 45 bytes (the baseline day) to 287 KB.
+| File | Raw | Gzipped |
+|---|---|---|
+| `county.json` | 860 KB | 163 KB |
+| `manifest.json` | 388 KB | 136 KB |
+| `addresses.csv` | 4.27 MB | 736 KB |
+| `org_sites.csv` | 163 KB | 33 KB |
+| `rep_buildings.csv` | 2.41 MB | 185 KB |
+| `search_index.json` | 3.40 MB | 521 KB |
+| `assignment.json` | 2 KB | 1 KB |
+
+The tag sidecars (`data/runs/v2/tags-v2.1/`) are 3.6 MB for the 19 days together, from 45 bytes (the baseline day, header only) to 287 KB.

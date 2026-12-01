@@ -82,7 +82,7 @@
    "pad": 160,
    "gq": 60,
    "vacant": {
-    "apartment": 14,
+    "apartment": 8,
     "house": 0,
     "pad": 0,
     "gq": 0
@@ -133,9 +133,9 @@
   "dunmore": {
    "pinned": 380,
    "in_group_quarters": 0,
-   "in_block": 185,
-   "overflow": 195,
-   "overflow_max_m": 153.1
+   "in_block": 183,
+   "overflow": 197,
+   "overflow_max_m": 156.5
   },
   "crossroads": {
    "pinned": 360,
@@ -146,10 +146,5 @@
   }
  },
  "place_fallbacks": 0,
- "neighbourhood_misses": [
-  "O0076",
-  "O0217",
-  "O0871",
-  "O1015"
- ]
+ "neighbourhood_misses": []
 }

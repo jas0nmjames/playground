@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[56,-28],"buildings":[
-{"building_id":"D6-001141","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17040,"z":-8115,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2001521344,"street_id":"D6-county-6","street":"County Rd 6","number":25502,"side":"L","along":41040,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001142","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17080,"z":-8170,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":1185717480}
+{"building_id":"D6-001141","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17040,"z":-8115,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1601003134,"street_id":"D6-county-6","street":"County Rd 6","number":25502,"side":"L","along":41040,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001142","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17080,"z":-8170,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":3353060530}
 ]}

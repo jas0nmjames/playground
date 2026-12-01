@@ -180,7 +180,8 @@ def test_every_organization_has_one_site_in_its_district():
         assert b["district"] == o["district"] and b["neighbourhood"] == r["neighbourhood"], r["org_id"]
         assert b["use"] in ("place", "landmark", "gq"), r["org_id"]
         nb = nb_of(o)
-        if nb:
+        # section 4 fixes its landmarks' organizations, and assigned landmarks take their candidates, wherever their names point
+        if nb and r["org_id"] not in b.get("org_ids", []) + b.get("prefer_orgs", []):
             assert r["neighbourhood"] == nb, (r["org_id"], o["name"], r["neighbourhood"])
         assert (r["x"], r["z"]) == ("%.1f" % b["x"], "%.1f" % b["z"])
 
@@ -272,8 +273,9 @@ def test_the_tool_imports_nothing_random_and_names_no_record_table():
 
 
 IMPORT_GUARD = r"""
-import sys, importlib.abc
-class Block(importlib.abc.MetaPathFinder):
+import sys
+assert 'random' not in sys.modules
+class Block:  # a meta path finder by protocol; importlib.abc itself would import random
     def find_spec(self, name, path, target=None):
         if name.split('.')[0] in ('random', 'secrets', 'numpy', 'medianville_sim', 'uuid'):
             raise ImportError('the address step may not import ' + name)

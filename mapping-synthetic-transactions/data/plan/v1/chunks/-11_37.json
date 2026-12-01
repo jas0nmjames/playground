@@ -1,5 +1,5 @@
 {"plan_version":"plan-v1","chunk":[-11,37],"buildings":[
-{"building_id":"D6-001817","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3120,"z":11193,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":4102617305,"street_id":"D6-county-18","street":"County Rd 18","number":12974,"side":"L","along":20880,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001818","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-3080,"z":11138,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2246134109},
-{"building_id":"D6-001819","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":-3058,"z":11138.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":544145321}
+{"building_id":"D6-001817","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3120,"z":11193,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":205953701,"street_id":"D6-county-18","street":"County Rd 18","number":12974,"side":"L","along":20880,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001818","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-3080,"z":11138,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1701336017},
+{"building_id":"D6-001819","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":-3058,"z":11138.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3518566927}
 ]}

@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[59,-24],"buildings":[
-{"building_id":"D6-001199","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17769,"z":-7080,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2226298541,"street_id":"D6-township-26","street":"Township Rd 26","number":3058,"side":"L","along":4920,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001200","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17824,"z":-7040,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3896584285}
+{"building_id":"D6-001199","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17769,"z":-7080,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2302107592,"street_id":"D6-township-26","street":"Township Rd 26","number":3058,"side":"L","along":4920,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001200","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17824,"z":-7040,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":853635302}
 ]}

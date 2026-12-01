@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[-14,-33],"buildings":[
-{"building_id":"D6-004318","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3960,"z":-9724,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":270721614,"street_id":"D6-county-5","street":"County Rd 5","number":12452,"side":"L","along":20040,"tenure_class":"house","units":[""]},
-{"building_id":"D6-004319","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-3920,"z":-9779,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":853238871}
+{"building_id":"D6-004318","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3960,"z":-9724,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1632423014,"street_id":"D6-county-5","street":"County Rd 5","number":12452,"side":"L","along":20040,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004319","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-3920,"z":-9779,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":61224533}
 ]}

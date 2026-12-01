@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[33,31],"buildings":[
-{"building_id":"D6-004287","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":9900,"z":9584,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1335708027,"street_id":"D6-county-17","street":"County Rd 17","number":21064,"side":"L","along":33900,"tenure_class":"house","units":[""]},
-{"building_id":"D6-004288","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":9940,"z":9529,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3590476484}
+{"building_id":"D6-004287","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":9900,"z":9584,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":619885303,"street_id":"D6-county-17","street":"County Rd 17","number":21064,"side":"L","along":33900,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004288","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":9940,"z":9529,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":691929029}
 ]}

@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[-65,-5],"buildings":[
-{"building_id":"D6-001956","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-19460,"z":-1484,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2222406200},
-{"building_id":"D6-001957","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-19438,"z":-1484.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":4004743917}
+{"building_id":"D6-001956","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-19460,"z":-1484,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2420730326},
+{"building_id":"D6-001957","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-19438,"z":-1484.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1684052565}
 ]}

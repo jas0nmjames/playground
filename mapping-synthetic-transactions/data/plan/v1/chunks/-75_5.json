@@ -1,3 +1,3 @@
 {"plan_version":"plan-v1","chunk":[-75,5],"buildings":[
-{"building_id":"D6-002028","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22440,"z":1539,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2647323519,"street_id":"county-rd-12","street":"County Rd 12","number":970,"side":"L","along":1560,"tenure_class":"house","units":[""]}
+{"building_id":"D6-002028","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22440,"z":1539,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2003828230,"street_id":"county-rd-12","street":"County Rd 12","number":970,"side":"L","along":1560,"tenure_class":"house","units":[""]}
 ]}

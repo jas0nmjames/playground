@@ -1,5 +1,5 @@
 {"plan_version":"plan-v1","chunk":[-50,-32],"buildings":[
-{"building_id":"D6-002063","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-14880,"z":-9584,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":860385919,"street_id":"D6-county-5","street":"County Rd 5","number":5667,"side":"R","along":9120,"tenure_class":"house","units":[""]},
-{"building_id":"D6-002064","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-14840,"z":-9529,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3385310175},
-{"building_id":"D6-002065","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-14818,"z":-9529.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2996563682}
+{"building_id":"D6-002063","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-14880,"z":-9584,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2207178689,"street_id":"D6-county-5","street":"County Rd 5","number":5667,"side":"R","along":9120,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002064","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-14840,"z":-9529,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3473804229},
+{"building_id":"D6-002065","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-14818,"z":-9529.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2538789892}
 ]}

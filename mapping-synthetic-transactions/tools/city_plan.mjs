@@ -432,6 +432,8 @@ for (const d of DISTRICTS) {
   const by = SPEC.addressing.place_families.by_district[d]; BANK[d] = { named: {}, star: { ...(by['*'] || {}) } };
   for (const [nb, c] of Object.entries(by)) if (nb !== '*') BANK[d].named[nb] = { ...c };
 }
+// the neighbourhoods assigned-landmark candidates name for themselves (addressing rule in spec neighbourhoods.rule); the rest name none
+const CAND_NB = { O0630: 'Courthouse Square', O1017: 'Dunmore', O0196: 'Crossroads' };
 // a place building of family fam now stands in nb: it pays off the named demand first, then the district's unnamed demand
 function credit(d, nb, fam) {
   const n = BANK[d].named[nb]; if (n && n[fam] > 0) { n[fam]--; return; }
@@ -573,6 +575,17 @@ function gridPlacePass(G, R, opt = {}) {
     }
     throw new Error(`could not place a ${fam} in ${did} ${nb}`);
   };
+  // An assigned landmark's first buildings go to its candidates (spec-v1.1, open question 3). A candidate named for no
+  // neighbourhood, or for another one (O1017 "Bethel Lutheran Church (Dunmore)" at First Lutheran in Dunmore Square), doesn't
+  // use up the landmark neighbourhood's own named demand, so that demand gets its slots back here.
+  { const seen = new Map(), orig = SPEC.addressing.place_families.by_district[did];
+    for (const b of B) {
+      if (b.district !== did || b.use !== 'place' || !b.prefer_orgs) continue;
+      const k = seen.get(b.landmark_id) || 0; seen.set(b.landmark_id, k + 1);
+      if (k >= b.prefer_orgs.length) continue;
+      const n = BANK[did].named[b.neighbourhood];
+      if (n && (CAND_NB[b.prefer_orgs[k]] || null) !== b.neighbourhood && ((orig[b.neighbourhood] || {})[b.family] || 0) > 0) n[b.family] = (n[b.family] || 0) + 1;
+    } }
   for (const [nb, fams] of Object.entries(BANK[did].named)) for (const fam of FAMS) { const n = fams[fam] || 0; for (let k = 0; k < n; k++) place(nb, fam); if ((BANK[did].named[nb][fam] || 0) > 0) throw new Error(`named demand not met: ${did} ${nb} ${fam}`); }
   for (const fam of FAMS) { const n = BANK[did].star[fam] || 0; for (let k = 0; k < n; k++) place(null, fam); }
 }

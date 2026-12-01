@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[-32,4],"buildings":[
-{"building_id":"D6-000647","district":"D6","neighbourhood":"Crossroads","kind":"barn","use":"outbuilding","x":-9380,"z":1484,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":1819398765},
-{"building_id":"D6-000648","district":"D6","neighbourhood":"Crossroads","kind":"silo","use":"outbuilding","x":-9358,"z":1484.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3404729929}
+{"building_id":"D6-000647","district":"D6","neighbourhood":"Crossroads","kind":"barn","use":"outbuilding","x":-9380,"z":1484,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":4078775820},
+{"building_id":"D6-000648","district":"D6","neighbourhood":"Crossroads","kind":"silo","use":"outbuilding","x":-9358,"z":1484.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3443017322}
 ]}

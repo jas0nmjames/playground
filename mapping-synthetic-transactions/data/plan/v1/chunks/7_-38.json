@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[7,-38],"buildings":[
-{"building_id":"D6-001887","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":2340,"z":-11193,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2875539767,"street_id":"D6-county-4","street":"County Rd 4","number":16367,"side":"R","along":26340,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001888","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":2380,"z":-11138,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":4105621609}
+{"building_id":"D6-001887","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":2340,"z":-11193,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2975278684,"street_id":"D6-county-4","street":"County Rd 4","number":16367,"side":"R","along":26340,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001888","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":2380,"z":-11138,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":4261427746}
 ]}

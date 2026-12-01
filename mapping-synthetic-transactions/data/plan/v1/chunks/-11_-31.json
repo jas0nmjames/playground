@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[-11,-31],"buildings":[
-{"building_id":"D6-005068","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3148,"z":-9180,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3553167269,"street_id":"D6-township-13","street":"Township Rd 13","number":1752,"side":"L","along":2820,"tenure_class":"house","units":[""]},
-{"building_id":"D6-005069","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-3093,"z":-9140,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2827457865}
+{"building_id":"D6-005068","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3148,"z":-9180,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2806797275,"street_id":"D6-township-13","street":"Township Rd 13","number":1752,"side":"L","along":2820,"tenure_class":"house","units":[""]},
+{"building_id":"D6-005069","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-3093,"z":-9140,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":1066904016}
 ]}

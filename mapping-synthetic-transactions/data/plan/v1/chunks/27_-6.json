@@ -1,3 +1,3 @@
 {"plan_version":"plan-v1","chunk":[27,-6],"buildings":[
-{"building_id":"D6-004690","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8220,"z":-1539,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2318429318,"street_id":"D6-county-10","street":"County Rd 10","number":20021,"side":"R","along":32220,"tenure_class":"house","units":[""]}
+{"building_id":"D6-004690","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8220,"z":-1539,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":119428082,"street_id":"D6-county-10","street":"County Rd 10","number":20021,"side":"R","along":32220,"tenure_class":"house","units":[""]}
 ]}

@@ -1,6 +1,6 @@
 {"plan_version":"plan-v1","chunk":[64,-28],"buildings":[
-{"building_id":"D6-001713","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":19202,"z":-8169.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2303573087},
-{"building_id":"D6-002915","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":19378,"z":-8340,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2207439024,"street_id":"D6-township-27","street":"Township Rd 27","number":2274,"side":"L","along":3660,"tenure_class":"house","units":[""]},
-{"building_id":"D6-002916","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":19433,"z":-8300,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":1455293525},
-{"building_id":"D6-002917","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":19432.5,"z":-8278,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2138839439}
+{"building_id":"D6-001713","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":19202,"z":-8169.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3450290744},
+{"building_id":"D6-002915","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":19378,"z":-8340,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2043364895,"street_id":"D6-township-27","street":"Township Rd 27","number":2274,"side":"L","along":3660,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002916","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":19433,"z":-8300,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":185020619},
+{"building_id":"D6-002917","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":19432.5,"z":-8278,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1550478941}
 ]}

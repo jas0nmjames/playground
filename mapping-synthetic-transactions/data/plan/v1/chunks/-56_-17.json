@@ -1,4 +1,4 @@
 {"plan_version":"plan-v1","chunk":[-56,-17],"buildings":[
-{"building_id":"D6-001109","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-16560,"z":-4897,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":591810959,"street_id":"D6-county-8","street":"County Rd 8","number":4624,"side":"L","along":7440,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001110","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-16520,"z":-4952,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1891126166}
+{"building_id":"D6-001109","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-16560,"z":-4897,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3986598622,"street_id":"D6-county-8","street":"County Rd 8","number":4624,"side":"L","along":7440,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001110","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-16520,"z":-4952,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1954316361}
 ]}
