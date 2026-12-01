@@ -65,5 +65,29 @@
     try { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('run', sel.run.id); a.href = u.toString(); } catch (e) { /* leave the link */ }
   }
 
-  window.MedianvilleRuns = { resolve, picker, carry, dateLabel, optionLabel };
+  // The stable-block sidecar. The published zips were tagged with households picked day by day; a fixed household map
+  // (systems-lens/block-households.csv) and a per-day list of the records whose tags change (data/runs/v2/tags-v2.1/<date>.csv)
+  // lay over them. parseTags: record id -> [block_id, block_pattern, context_ids].
+  function parseTags(text) {
+    const m = new Map();
+    for (const line of String(text).split('\n').slice(1)) {
+      if (!line) continue;
+      const f = line.replace(/\r$/, '').split(',');
+      m.set(f[0], [f[1] || '', f[2] || '', f[3] || '']);
+    }
+    return m;
+  }
+  // -> { records: Map, households: Map id -> block } or null (the run has no sidecar, or it can't be read: readers use the zip's own columns)
+  async function loadTags(sel) {
+    if (!sel || !sel.run || !sel.run.tags || !sel.manifest.block_households) return null;
+    try {
+      const [a, b] = await Promise.all([fetch(sel.base + sel.run.tags), fetch(sel.base + sel.manifest.block_households)]);
+      if (!a.ok || !b.ok) return null;
+      const households = new Map();
+      for (const line of (await b.text()).split('\n').slice(1)) { const f = line.replace(/\r$/, '').split(','); if (f[0] && f[1]) households.set(f[0], f[1]); }
+      return { records: parseTags(await a.text()), households };
+    } catch (e) { return null; }
+  }
+
+  window.MedianvilleRuns = { resolve, picker, carry, dateLabel, optionLabel, parseTags, loadTags };
 })();

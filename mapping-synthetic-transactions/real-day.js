@@ -118,6 +118,7 @@
   const COLS = ['record_id', 'timestamp_local', 'record_type', 'job_category', 'job_statement', 'actor_person_id', 'household_id', 'from_party_id', 'to_party_id', 'beneficiary_person_id', 'district', 'channel', 'payment_method', 'amount_gross', 'amount_paid_by_user', 'amount_paid_by_third_party', 'third_party_payer', 'funding_level', 'imputed_public_cost', 'sales_tax', 'fee_type', 'fee_amount', 'time_minutes', 'wait_minutes', 'travel_miles', 'travel_mode', 'outcome', 'friction_tags', 'lens_tags', 'related_record_id', 'narrative', 'block_id', 'block_pattern', 'context_ids'];
 
   let D = null; // the loaded day's columns
+  let TAGS = null; // the stable-block sidecar for this day ({records, households}, from runs.js loadTags), or null to use the zip's own columns
   // One small object per record; the full row is read from the CSV bytes only when a sheet asks for it.
   function Rec(i) { this._i = i; }
   const P = Rec.prototype;
@@ -127,6 +128,7 @@
     if (this._o) return this._o;
     const R = new Reader(D.bytes); R.p = D.off[this._i]; const n = R.row(), o = {};
     for (const k in D.H) { const c = D.H[k]; if (c < n) o[k] = NUM.has(k) ? R.num(c) : R.str(c); }
+    const t = TAGS && TAGS.records.get(o.record_id); if (t) { o.block_id = t[0]; o.block_pattern = t[1]; o.context_ids = t[2]; }
     return (this._o = o);
   };
   for (const k of COLS) Object.defineProperty(P, k, { get() { const o = this._row(); return o[k] ?? (NUM.has(k) ? 0 : ''); }, configurable: true });
@@ -178,7 +180,7 @@
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
       const id = g('household_id'), dc = g('district'), fold = FOLD[dc] || 'older', list = homes[fold] || H.households, home = list[hash(id) % list.length];
       const p = { id, type: 'household', name: 'Household ' + id, district: home.district, dist: dc, where: DNAME[dc] || dc, tile: home.tile, anchor: home.anchor, dwell: home.dwell, home,
-        info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure') }, hi: hhList.length, block: g('block_id') };
+        info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure') }, hi: hhList.length, block: TAGS ? TAGS.households.get(id) || '' : g('block_id') };
       hhList.push(p); HHM.set(id, p); H.party.set(id, p); members.set(home, (members.get(home) || 0) + 1);
     });
     await tick();
@@ -224,7 +226,11 @@
       const hhP = cHH < 0 ? null : HHM.get(R.str(cHH)) || null;
       D.hid[i] = hhP ? hhP.hi : -1;
       const r = new Rec(i);
-      if (cBlk >= 0) { const bk = R.str(cBlk); if (bk) { r._blk = bk; if (cPat >= 0) r._pat = R.str(cPat); } }
+      { // the sidecar's block, pattern and circumstances win for the records it lists
+        const tg = TAGS && cId >= 0 ? TAGS.records.get(R.str(cId)) : null;
+        const bk = tg ? tg[0] : cBlk >= 0 ? R.str(cBlk) : '';
+        if (bk) { r._blk = bk; r._pat = tg ? tg[1] : cPat >= 0 ? R.str(cPat) : ''; }
+      }
       const from = resolve(cFr < 0 ? '' : R.str(cFr)), to = resolve(cTo < 0 ? '' : R.str(cTo));
       r._from = from || hhP || to || unknown; r._to = to || hhP || r._from;
       r._hh = hhP || (r._from.type === 'household' ? r._from : r._to.type === 'household' ? r._to : r._from);
@@ -311,7 +317,9 @@
       const sel = window.MedianvilleRuns ? await window.MedianvilleRuns.resolve(['']) : null;
       if (sel) { RUN = sel.url; RUN_BYTES = sel.run.bytes || RUN_BYTES; }
       if (App.onRuns) App.onRuns(sel);
+      const tagging = sel && window.MedianvilleRuns.loadTags ? window.MedianvilleRuns.loadTags(sel) : Promise.resolve(null);
       const bufs = await download((p) => status({ state: 'loading', p: p * 0.55 }));
+      TAGS = await tagging;
       const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45 }));
       patchWords();
       H.realLoaded = true;
