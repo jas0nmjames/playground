@@ -367,6 +367,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The repository grows by about 280 MB. The month stays a Release download (1.15).
 - **Who:** Jason (plan section 7), Build (when). **When:** 2026-11-21.
 
+### 5.6 Wireframes in the chat before full renders
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Layout and interaction questions are worked out first as light wireframes drawn inline in the Claude conversation: grey boxes, labels and a few taps between states, at the phone width they're meant for. Only the direction Jason picks goes on to a full-fidelity lab or into the viewer. Each wireframe is recorded in the project doc that settles the question, as a text sketch or a description of what was chosen.
+- **Why:** A wireframe answers "where does this go and what happens when I tap it" for a small fraction of the tokens and time a three.js lab costs, so several options can be compared in one sitting, even from a phone. Full renders are saved for questions about how things look, such as materials, light and density. The view architecture session (2026-11-30) settled how the minimap opens into the full map sheet this way: three corner options compared side by side, then a live thumbnail on desktop and a small button with a static county outline on phones.
+- **Considered:** Building every option as a lab, which is what the visual directions (3.1) and the era kits did. That stays right for look and feel, where a wireframe can't tell you anything.
+- **Cost:** Wireframes don't test rendering, frame rate or legibility at street level. Those still need a lab or the build, checked on a real GPU and an iPhone 14 (3.14).
+- **Who:** Jason. **When:** 2026-11-30. **Source:** `medianville-view-architecture.md`.
+
 ---
 
 ## 6. Explaining the project (2026-11-20)
