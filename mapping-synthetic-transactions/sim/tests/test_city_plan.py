@@ -405,6 +405,8 @@ def test_generator_uses_only_its_seeded_generator():
     for bad in ("Math.random", "Date.now", "new Date", "performance.now", "crypto.", "process.hrtime"):
         assert bad not in src, bad
     assert re.search(r"mulberry", src)
+    # Math.hypot's last bit differs between engines and versions; ties once sorted on it (review). sqrt is correctly rounded.
+    assert not re.search(r"Math\.hypot\s*[(;,)]|=\s*Math\.hypot", src)
     assert not re.search(r"^\s*import .* from ['\"](?!node:)", src, re.M), "standard library only"
 
 
