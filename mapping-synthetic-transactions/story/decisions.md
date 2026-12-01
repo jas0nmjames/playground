@@ -218,6 +218,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** Two views of the same city: the Miniature, and an invented quadrangle map sheet. They share centre, zoom, records, filters and selection, and the M key switches between them.
 - **Why:** The Miniature makes the city feel lived in. The Map makes places and distance readable.
 - **Who:** Jason. **When:** 2026-11-17. **Source:** `halvern-two-views-refinement-prompt.md`.
+- *Partly superseded 2026-12-01:* the Map stops being a view of its own. Each view opens one full map sheet, redrawn from the city plan, and the old 20 × 20 map is removed. See [3.16](#316-one-map-control-per-view-all-opening-the-same-full-map-sheet).
 
 ### 3.3 One record language across both views
 - **Milestone:** [M2 Miniature and Map](02-miniature-and-map/)
@@ -298,6 +299,16 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The Nov 30 view architecture keeps two cities over one dataset. Deriving the Miniature from the Full scale addresses means a household tapped in one view is the same household, on the same street, in the other, and wave 4 can rebuild the Miniature without inventing its own placement.
 - **Considered:** Hashing each household to a representative home (as `real-day.js` folds districts today): even but scatters neighbours across the board.
 - **Who:** Jason (view architecture, Nov 30), Build (grouping rule). **When:** 2026-12-01. **Source:** spec section 7.
+
+### 3.16 One map control per view, all opening the same full map sheet
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Each view has one map control, and every one of them opens the same full topographic map sheet.
+  - **Miniature** (the default): no minimap. A 44 px map button (the county outline with a district dot) sits at the top of the phone's right-hand stack, and in the minimap's corner on desktop; it opens the full sheet. Fly here stays in the Miniature and aims at the representative building (a ring, with its "stands for" details); the card's "See in Full scale" switches views and flies there.
+  - **Full scale:** the minimap is the only map control and opens the full sheet: a live thumbnail of about 180 px with an orange footprint on desktop, a 44 px outline button on phones. There is no separate map button. The minimap draws no record paths.
+  - **No WebGL:** the full sheet is the page, drawn in 2D. The view switch is replaced by "3D views off", there is no Close and no footprint, and Fly here becomes "Show details" / "Show in Activity".
+- **The full sheet** works like today's Map, redrawn from the city plan: every record path in the shared record language (3.3) at wave 3a's real addresses, failure pins, the key, and clickable records and places. Today's record layer carries over to the new base map in wave 3a.
+- **Also decided:** The old 20 × 20 map is removed in wave 3a; `view=map` links open the Miniature with the sheet open. The systems lens stays an overlay in all three (4.4).
+- **Who:** Jason. **When:** 2026-12-01 (follow-up for wave 3a).
 
 ---
 
