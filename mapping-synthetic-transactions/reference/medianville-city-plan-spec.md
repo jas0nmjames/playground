@@ -1,0 +1,429 @@
+---
+status: spec
+version: spec-v1
+date: 2026-11-30
+---
+# Medianville city plan spec
+
+**Version `spec-v1`, 2026-11-30.** The single source the next builds work from: the city plan as data, household addresses (wave 2), the Detailed city view, and the Miniature's district layout. It writes down decisions; it changes no code, no data run, no lab and no lens.
+
+**Schema note.** The data is in [`medianville-city-plan-spec.json`](medianville-city-plan-spec.json), plain JSON, no code. Top-level keys: `version` (`"spec-v1"`), `date`, `schema_note`, `sources`, `totals`, `districts` (keyed `D1`–`D6`: names, era, era kit, form with the lab's generator parameters, `corners`, `counts`, `neighbourhoods_in_run`), `neighbourhoods` (where each run neighbourhood sits), `geography` (polylines as the lab's control points, half-widths, names; the park as a polygon), `landmarks` (each with `orgs` and a `match` note, or `"org": "scenery"`), `areas` (the six mapped blocks' extents), `streets`, `lens_attachments` (keyed `block/id`, all 88), `lens_unplaced` (empty), `miniature`, `addressing`. Conventions:
+
+- **Coordinates** are the city plan lab's world metres: **+x east, −z north** (the lab's N button turns the camera to face −z), origin near Downtown. A polyline is the lab's control points; the lab smooths them (centripetal Catmull-Rom, resampled every 25–60 m) and the builds should too.
+- **Grid positions** read "D1 block i11 j10": column *i*, row *j* of that district's lab grid, counted from the grid's north-west corner (row 0 is the northern edge). A block's centre is `W((i − nx/2 + ½)·bx, (j − nz/2 + ½)·bz)`, where `W(u, v) = (cx + u·cos r − v·sin r, cz + u·sin r + v·cos r)` with the district's `cx, cz, r` (lab line 526). Street line *i* runs north–south at `u = (i − nx/2)·bx`; street line *j* runs east–west at `v = (j − nz/2)·bz`.
+- **Organizations**: every `org_id` exists in the v2 `organizations.csv`, and every `org_name` is spelled exactly as there. The same 1,820 organizations, with the same ids, names and districts, are in all 19 v2 days. A place marked **`"scenery"` opens no record**: it may be drawn and may show lens history when tapped, but it never opens an organization or a record sheet.
+- **Counts** are from the v2 baseline day (`data/runs/v2/medianville_2027-03-03.zip`) unless a row says otherwise. "Households" excludes group quarters; group-quarters units are one person each.
+
+Sources, and what each was trusted for: the **city plan lab** (`labs/h6-city-plan/index.html`) for geography and layout; **`systems-lens/blocks.json`** (published) for history; the **era kits** (`labs/era-kits/index.html`) for street names, building eras and the look; the **v2 run** for every count, organization and district. Where they disagree, section 9 says what was chosen and why. Decisions read first: 2.4 (real federal names, invented local ones), 2.5 (the simulator is frozen), 2.7 (real and synthetic apart), 3.2, 3.12, 3.13, 4.5, 4.6.
+
+## 1. Summary
+
+Medianville gets two cities over one dataset, and both are drawn from this plan.
+
+**The Detailed city** is one to one: each of the 41,400 households in its own home, each of the 2,099 group-quarters residents in their facility, and each of the 1,741 local organizations in its own building, on the lab's ground: the Ash River, Cutler Run, the freight main line and the old Dunmore rail bed, the interstate and its 1961 spur, Hollow Parkway, the State Road, Route 9 and Ashford Road, at the lab's density. It uses every section of this spec: geography (2), districts and their forms (3), landmarks with their organization ids (4), street names (5) for addresses, lens attachments (6) for tapped details, and the addressing rules (8). Navigation is the lab's district tabs plus a minimap (the six districts, the river, rail and highways, and the camera's footprint).
+
+**The Miniature** stays today's tidy, representative board, where a building stands for many, with tilt-shift on. It keeps a grid, but its six districts become the Detailed city's six, with the same names and the same relative positions, so switching views keeps people oriented. It uses sections 3 (names, counts), 4 (landmarks with organizations, as fixed tiles), 7 (the board) and 6 (lens attachments).
+
+**History lives in the systems lens, not on the land.** Nothing in either city is labelled with its history. A place's history shows in its tapped details or in its lens view; section 6 records which `blocks.json` circumstance belongs to which place.
+
+**New in this plan:** Ash River Park, Downtown's riverfront where Pelham Street meets the Ash River (section 2).
+
+## 2. Geography
+
+All from the lab (lines 486–495) unless noted. The JSON's `geography` holds every control point.
+
+| Feature | Kind | Control points (x, z), first → last | Width | Notes |
+|---|---|---|---|---|
+| **Ash River** | river | (19000, −3000) → (11400, −1650) → (4500, −650) → (500, −230) → (−2800, −120) → (−8000, 780) → (−15000, 1150) → (−23000, 2400); 22 points | half-width 60 m | Flows east to west across the county: past Ashford Mills' mill, along Downtown's north side (Northside is across it), then west past Tolliver Valley and north of Dunmore |
+| **Cutler Run** | creek | (−600, 4800) → (−1150, 2900) → (−1350, 1700) → (−1850, −230); 9 points | 9 m | North along D2's west side into the Ash River west of Downtown. Its floodplain is Larkin's (blocks.json larkin E1) |
+| **Freight main line** | rail, active | (19000, −2000) → (11800, −1200) → (5000, −230) → (200, 110) → (−4500, 820) → (−8200, 1250) → (−13000, −1500) → (−21000, −5600); 18 points | 9 m | Beside the river from the east, through Downtown south of the river (it crosses Pelham Street between 1st and 2nd Streets), then north-west out of the county. Steel bridge where it crosses the river |
+| **Old rail bed** (Dunmore branch) | rails lifted | (−8200, 1250) → (−10500, 2050) → (−13000, 2250) → (−15500, 2450) → (−17600, 2300) | 7 m, dirt | Leaves the main line at (−8200, 1250). Built 1879, abandoned 1979 (blocks.json dunmore H1), rails lifted 1983 (era kit line 1651). The elevator stands on it |
+| **Interstate** | interstate | (5200, −12000) → (4300, −2500) → (4400, 2800) → (4100, 6000) → (5400, 13000); 8 points | 30 m, on a 6.2 m viaduct | North–south east of Downtown and the suburbs. Unnumbered in every source |
+| **I-361 Spur** (1961) | interstate spur | (4400, 2800) → (3000, 2600) → (1800, 2350) → (800, 1850) → (250, 1200) | 26 m | Name from the era kit's sign (line 1526), which also names its last exit: Exit 4, Downtown. Cuts across D2's north-east corner and dead-ends Larkin Avenue at Ninth Street |
+| **Hollow Parkway** (toll) | toll road | (4150, 5300) → (2600, 5700) → (700, 6350) → (−1500, 7000) → (−3500, 7600) → (−6000, 8000) | 18 m | Name from blocks.json (foxhollow today layer). Leased to a private operator in 2006. **No booths**: one overhead camera gantry at (2645, 5687), where the lab put its plaza (the smoothed road's point 31 of 211, about 15% along from the interstate). See C1 |
+| **State Road** | two-lane state road | (−950, 480) → (−4500, 1500) → (−9000, 1750) → (−14000, 2450) → (−16300, 2650) | 9 m | Downtown's west side to Route 9 Crossroads to Dunmore, where it becomes Elm Street. Name from the era kit (line 1713). The "35 miles on a two-lane highway" of blocks.json dunmore E1 |
+| **Route 9** | state route | (−9000, −11000) → (−9000, 12000), straight | 8 m | North–south through open country. Broadband follows it and stops (crossroads E1) |
+| **Ashford Road** | old two-lane road | (4250, −900) → (6000, −1250) → (8000, −1450) → (9900, −1250) | 8 m | The lab's "old road east to Ashford Mills" (line 495), **named here**. Bus Route 14 ran on it to Medianville until 2015 (ashford P3) |
+| **County Rd 12** | section road | z = 1609, x −24000 → 20000 | 7 m | The lab's one-mile line z = 1 × 1609. Named in blocks.json (crossroads). Crosses Route 9 at **Route 9 Crossroads, (−9000, 1609)**, 141 m south of the State Road. See C8 |
+| Section roads | rural mile grid | every 1609 m in x and z over x −24000…20000, z −12000…13000 | 7 m | Cut where a 200 m cell is urban (lab lines 731–734). Named by rule in section 5 |
+
+### Ash River Park (new)
+
+Downtown's riverfront park, **where Pelham Street meets the Ash River**. Jason added it on Nov 30; the name and its riverfront trail come from the era kit, which drew it on Nov 26 (line 1403).
+
+- **Where:** between Water Street (D1 street line j5) and the river's south bank, from Franklin Avenue (i8) to Foundry Avenue (i16), centred on the foot of Pelham Street (i12). The D1 grid is turned 12.6° to the river, so Water Street closes on the bank as it runs east: the park is about 160 m deep at Franklin Avenue, 90 m at Pelham and 20 m at Foundry Avenue.
+- **Polygon** (x, z): (−249, 39), (609, −153), then along the bank (605, −172), (493, −169), (382, −162), (271, −154), (160, −147), (49, −139), (−62, −132), (−174, −125), (−284, −117). The bank points take the river's control points linearly; the build clips to the smoothed river.
+- **What it holds:** lawn and shade trees, a 3 m riverfront trail with lamps and benches every 40 m, and the Pelham Street bridge at its centre. It replaces the warehouse lots the lab would put there; the households and organizations those lots would hold go elsewhere in D1, so no count changes.
+- **Records:** scenery. Medianville Parks & Recreation (O1138) keeps its office downtown; the park itself opens no record.
+
+## 3. Districts
+
+Shared figures. Households and group quarters are from `households.csv`, people from `persons.csv`, places from `organizations.csv`, all from the baseline day. The lab's own table (`DIST`, line 452) matches every household and place count here.
+
+| | Lens name | Households | GQ units | Rows in households.csv | People in households | Renters | Owners (mortgage) | Owners (free and clear) | Places |
+|---|---|---|---|---|---|---|---|---|---|
+| D1 | Downtown | 13,789 | 190 | 13,979 | 30,187 | 7,264 | 3,823 | 2,702 | 489 |
+| D2 | Inner suburbs | 8,023 | 220 | 8,243 | 19,389 | 3,048 | 2,938 | 2,037 | 360 |
+| D3 | Outer suburbs | 8,352 | 80 | 8,432 | 21,492 | 1,338 | 4,546 | 2,468 | 410 |
+| D4 | Satellite city | 5,397 | 1,500 | 6,897 | 12,767 | 1,721 | 2,184 | 1,492 | 278 |
+| D5 | Rural town | 3,392 | 60 | 3,452 | 7,845 | 838 | 1,406 | 1,148 | 142 |
+| D6 | Open country | 2,447 | 49 | 2,496 | 5,964 | 380 | 1,137 | 930 | 62 |
+| **All** | | **41,400** | **2,099** | **43,499** | **97,644** (+ 2,099 in GQ = 99,743) | | | | **1,741** (+ 79 outside = 1,820) |
+
+Places by kind (business / financial / government / nonprofit / religious): D1 389 / 14 / 28 / 19 / 39; D2 311 / 8 / 12 / 5 / 24; D3 365 / 7 / 11 / 5 / 22; D4 233 / 3 / 16 / 10 / 16; D5 105 / 7 / 14 / 6 / 10; D6 49 / 2 / 2 / 0 / 9. Outside Medianville: 34 / 27 / 14 / 4 / 0.
+
+The run's organization names carry **neighbourhoods**, and each district's are placed below. An organization whose name ends "– Garfield Park" or "(Garfield Park)" goes in that neighbourhood of its own district. Where a name carries another district's neighbourhood (for example O1740 "Downtown Pediatrics – Crossroads", in D6), it is a brand, not a place, and the run's district wins.
+
+### D1 Downtown (Pelham Street)
+
+- **Era:** the old river grid, 1890s–1920s, with a 1962 civic center and towers from the 1980s. **Era kit:** `pelham` (1900s–1920s: commercial blocks, rowhouses, two-flats, corner stores, courtyard apartments).
+- **Position:** the middle of the county, on the Ash River's south bank, with Northside across the river. Grid corners (NW, NE, SE, SW): (−1228, −305), (1348, −882), (1828, 1265), (−748, 1842).
+- **Form:** lab grid centre (300, 480), rotation −0.22 rad ("turned to the river"), 24 × 20 blocks of 110 × 110 m; avenues every fourth line (i % 4 = 0, j % 4 = 1) 20 m wide, local streets 14 m; signals, sidewalks everywhere. Filled from the centre out: the core (within 230 m) towers and offices; to 560 m and on every avenue, shops (12–26 m frontages) and 3–7-storey mid-rises; beyond, three-storey rowhouses on 6–7.5 m lots (35% hold three flats); past 950 m, houses on 12 m lots; within 30 m of the rail, warehouses (lab lines 585–611).
+- **Group quarters:** Harbor House Shelter (O0614), 100; residential treatment (unnamed), 50; group homes (unnamed), 40.
+- **Neighbourhoods:** Northside (north of the river, j0–4); Riverfront (j5, Water Street and the park); Old Depot (j6–7 west of Pelham, by the rail); Foundry District (j6–8 east of Pelham, by the rail); Courthouse Square (i10–13, j9–11); Downtown (the rest of the core within 560 m); Midtown (j12–15); College Hill (j16–19).
+- **Pelham Street** is the grid's north–south spine avenue, i12. It runs north from the core past Courthouse Square (the Civic Center on its west side, the Municipal Court on its east), the transit center, and the shelter and clinic, crosses the freight line between 1st and 2nd Streets, and meets the river at Ash River Park. The mapped block is Pelham from 2nd to 6th Street, both sides (blocks i11–12, j7–10). The 1962 renewal cleared eleven blocks west of the courthouse: i9–11 × j6–8 and i10–11 × j10.
+
+### D2 Inner suburbs (Larkin Avenue)
+
+- **Era:** a 1946–1963 postwar grid, red-rated in 1938 and cut by the spur in 1961. **Era kit:** `larkin` (1950s: ranch, Cape Cod, small two-storey, split-level, duplex; a 2019 infill and a 2009 vacant lot).
+- **Position:** south of Downtown, between Cutler Run (west) and the interstate (east). The spur cuts its north-east corner. Grid corners: (−2071, 1718), (1827, 1835), (1766, 3850), (−2132, 3733) (rows north of z = 1750 are skipped).
+- **Form:** lab grid centre (−150, 2700), rotation 0.03 rad, 13 × 26 blocks of 300 × 84 m (two rows of lots back to back); north–south arterials every other line (18 m), east–west avenues every fourth (18 m), local streets 12 m. Houses on 16 m lots (setback 6 m, driveways); shops, churches (7%), schools (4%) and nursing homes face the east–west avenues; 12–24-unit apartment buildings on the rows that back onto them (lines 613–635).
+- **Group quarters:** Maple Glen Nursing & Rehabilitation (O0557), 180 (two buildings of 90); group homes (unnamed), 40.
+- **Neighbourhoods:** Millrace (i0–1, west of Cutler Run); Garfield Park (i2–8, j2–9, around Larkin Avenue); Eastgate (i9–12, j2–13); Kettle Creek (i2–8, j10–17); Airport Road (i9–12, j14–25); Southgate (i0–8, j18–25).
+- **Larkin Avenue** is the northern east–west avenue, j4 (z ≈ 1950). It runs from Cutler Run at its west end (about i3) east to Ninth Street (i10), where the spur dead-ended it in 1961. The mapped block is Larkin from Cutler Run to Ninth, with Juniper Street behind it (blocks i3–9, j3–5). The Medianville Works site, now warehouses, is north of Larkin (i6–8, j2–3), "at the north end of the district".
+
+### D3 Outer suburbs (Fox Hollow)
+
+- **Era:** subdivisions of 1991–2008 on the old dairy farms, with the Parkway from 2006. **Era kit:** `fox` (the builder's five plans, the Ashby, Brookfield, Carlisle, Dalton and Everett, each in elevations A–C, plus the owners' changes).
+- **Position:** south of the inner suburbs, from the interstate west, with Hollow Parkway running through it. Box x −5200…5200, z 4000…9600.
+- **Form:** 800 m pods, filled nearest (0, 4000) first. Each pod has a loop street (radius 255–285 m, 10 m) and 4–6 cul-de-sacs (stems 120–180 m, bulbs of seven houses), with houses every 24–25 m at a 9 m setback. A strip mall of 8–13 bays sits at the arterial corner; a big box on every third pod; garden apartments (5 × 5 buildings of 24 units) on every third pod. Arterials are 16 m on the 800 m grid. Pods the obstacles swallow become farms (lines 638–696).
+- **Group quarters:** Wexford Commons Senior Living (O0560), 80 assisted-living units, one building (the lab calls it a nursing home: C7).
+- **Neighbourhoods:** north half (z 4000…6400), west to east: Sycamore Ridge (x −5200…−2800), Willow Bend (−2800…−400), Stonebridge (−400…2000), Lakeshore (2000…5200). South half (z 6400…9600): Prairie Crossing (−5200…−2800), Fox Hollow (−2800…−400), Highland Meadows (−400…5200).
+- **Fox Hollow** is the pod at x −2000…−1200, z 6400…7200 (centre (−1600, 6800)). Fox Hollow Drive is its loop; Bramble Way, Thistle Court and Larkspur Court are its cul-de-sacs. Hollow Parkway crosses the pod's south edge (z ≈ 7030), with Hollow Commons (2001) on its south side, facing it.
+
+### D4 Satellite city (Mill Street, Ashford Mills)
+
+- **Era:** a 1902 mill village, now the county seat and a college town. **Era kit:** `ashford` (1900s–1920s mill village: pyramid and gable-front cottages, mill duplexes, the 1906 company row on Spindle Street, a 1958 grocery, a 1911 church).
+- **Position:** east of Downtown past the interstate, on the Ash River's south bank, reached by Ashford Road. Grid corners: (9958, −1806), (12616, −925), (12042, 806), (9384, −75).
+- **Form:** lab grid centre (11000, −500), rotation 0.32 rad, 28 × 24 blocks of 100 × 76 m; avenues i % 6 = 0 and j % 5 = 2, 16 m; local streets 11 m. Mill houses on 14 m lots (setback 4 m, no driveways). The mill (180 × 32 m, h 18, flue 55 m) stands at the smoothed river's vertex nearest (11200, −1500), which is (11181, −1616), plus (40, 150): **(11221, −1466)**. The weave shed is at mill + (−40, 60) = (11181, −1406), the jail at mill + (70, 95) = (11291, −1371). The college is at (12020, −370), on a campus of radius 300 m centred at (12100, −350), with dorms of up to 140 beds (lines 698–717).
+- **Group quarters:** Wexley College (O1114), 1,100 dorm beds (eight dorms); Medianville County Detention Center (O1130), 240, one building; Cedar Hollow Care Center (O0558), 130 (two buildings); group homes (unnamed), 30.
+- **Neighbourhoods:** Ashford Mills (i0–13, j0–11: the mill village and the river); Mill Street (i14–16 along Mill Street, j0–11); Ashford East (i17–27: the college); Hospital Hill (i0–16, j12–23).
+- **Mill Street** is the north–south street i15, which ends at the mill gate. The mapped block is Mill Street from the mill yard to County Avenue (i14–15, j0–8). On it stand the former hospital (urgent care) and the rent-to-own store; the county courthouse is at County Avenue (i14, j7).
+
+### D5 Rural town (Main Street, Dunmore)
+
+- **Era:** an 1870s–1920s grain-and-rail town whose rail branch ran 1879–1979. **Era kit:** `dunmore` (1870s–1920s farm town: I-house, gable-front-and-wing, foursquare, Queen Anne, Craftsman bungalow, a 1984 single-wide).
+- **Position:** the far west, at the end of the State Road and the old rail bed, just south of the Ash River. Grid corners: (−18186, 1820), (−15548, 1925), (−15614, 3580), (−18252, 3475).
+- **Form:** lab grid centre (−16900, 2700), rotation 0.04 rad, 22 × 18 blocks of 120 × 92 m; avenues at i ∈ {3, 10, 17} and j ∈ {3, 9}, 15 m; local streets 11 m. Houses on 20 m lots (setback 8 m, driveways). The elevator (h 38–50 m) stands on the old rail bed's sixth point from its end, plus (40, −40): about **(−17360, 2277)**. Prairie View mobile home park is 160 pads (16 × 10 from (−15700, 2950), disc of radius 170 m at (−15630, 3070)) on the east edge (lines 719–728).
+- **Group quarters:** Prairie View Manor (O0559), 60.
+- **Neighbourhoods:** Dunmore Square (i8–12, j7–11, around Main and Elm); Dunmore (the rest).
+- **Main Street** is the north–south avenue i10; **Elm Street** is the east–west avenue j9, which the State Road becomes as it enters town. The square is at Main and Elm. The mapped block is Main Street around the square (i9–10, j7–11), with the elevator and Prairie View.
+
+### D6 Open country (Route 9 Crossroads)
+
+- **Era:** farmsteads of the 1870s–1960s, consolidated 1980–95 ("four operations farm what forty families did"). **Era kit:** `route9` (farmsteads: I-house or 1966 ranch, gambrel and gable barns, machine sheds, corn crib, stave and blue silos, grain bins; the 1962 gas station; the 1889 chapel).
+- **Position:** everything outside the five towns, in the box x −24000…20000, z −12000…13000. Its hamlet, Route 9 Crossroads, is west of the city: hamlet centre (−9000, 1750), on the State Road; the crossroads itself, Route 9 × County Rd 12, at (−9000, 1609).
+- **Form:** a farmstead every 420 m along the one-mile section roads, set 70 m off the road (farmhouse 10 × 12 m, barn 22 × 32 m, a silo on 70% of them). None within 8.2 km of (300, 3000) unless x < −6000 or x > 9500. The hamlet has a gas station, a church, three shops and a ring of up to 24 houses, 40% of them mobile homes (lines 730–760).
+- **Group quarters:** H-2A worker housing on three farms. Rivera Produce Farm (O1583): 17 on the baseline day, up to 24. Tolliver Valley Orchards (O1584): 16, up to 24. Bittersweet Greenhouse & Nursery (O1586): 16, up to 23. That is 49 on the baseline day, 27 to 71 across the v2 days. The lab draws these as group homes at the hamlet (C6).
+- **Neighbourhoods:** Crossroads (within 1.5 km of the crossroads); Route 9 (the corridor beyond the hamlet); Tolliver Valley (the Ash River valley west of x = −6000, away from Route 9).
+- The mapped block is everything within 1.5 km of the crossroads.
+
+## 4. Landmarks and named places
+
+Every named place in the four sources, plus the run's organizations that a landmark needs. **Org** gives the organization id(s) that open records; **scenery** opens no record. **Match** says how an organization was tied to a place: *exact* (the place's name is the organization's), or *function* (the source names the place by what it is, such as "the transit center", and the run has exactly one organization that is that). A *candidate* is an organization that could stand in for a scenery place if Jason wants it to (open question 3). Positions are in the JSON (`landmarks[].at`); the table gives the short form.
+
+| Name | District | Year | Where | Org | Source |
+|---|---|---|---|---|---|
+| **Civic Center** (civic center 80 × 60 m, h 16) | D1 | 1962 | 5th–6th Street, west side of Pelham; D1 block i11 j10; (258, 546) | O1122 City of Medianville (function: the city government's building (era kit sample record "City Clerk, Civic Center")) | lab line 593; blocks.json pelham H1; era kit line 1417 |
+| **Medianville Municipal Court** (courthouse) | D1 | — | east side of Pelham, facing the Civic Center; D1 block i12 j10; (366, 522) | O1128 Medianville Municipal Court (function: the courthouse blocks.json names) | blocks.json pelham H1 ("west of the courthouse"); run |
+| **The 1962 renewal blocks** (area: surface lots, the garage, the Civic Center plaza) | D1 | 1962 | D1 blocks i9–11 j6–8 and i10–11 j10 (eleven blocks) | — (an area or street: its buildings open their own records) | blocks.json pelham H1, E2 |
+| **Five-level garage** (parking garage) | D1 | 1964 | D1 block i11 j8; (210, 331) | O1142 Medianville Parking Authority (function: the city's parking authority runs the county workers' garage) | blocks.json pelham E2 |
+| **Transit center** (bus terminal) | D1 | — | Pelham Street at 3rd Street; D1 block i12 j8; (318, 307) | O1139 Medianville Area Transit, O1140 HAT Access Paratransit (function: the transit agency's terminal) | blocks.json pelham today layer, P1 |
+| **Shelter, clinic and meal sites**. Blocks.json names two meal programs; the run has one (O0608 Loaves & Fishes Pantry at St. Brigid). The second is not drawn. (area) | D1 | 1988 | Pelham Street between 2nd and 3rd; D1 blocks i12–13 j7; (347, 188) | O0614 Harbor House Shelter, O0562 Good Neighbor Free Clinic, O0608 Loaves & Fishes Pantry at St. Brigid, O0943 St. Brigid Catholic Parish (function: the run's shelter, free clinic and church meal site in D1) | blocks.json pelham S1, H2 ("The shelter on Pelham opened in 1988") |
+| **The old department store (plasma center)**. The run's only plasma center is in D2; see conflict C15 (four-storey store building) | D1 | 2014 | Pelham Street, east side, 4th–5th; D1 block i12 j9; (342, 414) | scenery; candidate O0657 BioBridge Plasma Center (but it is in D2) | blocks.json pelham EC2 |
+| **Office towers and lofts on the rooming-hotel blocks** (area) | D1 | 1979–86; lofts since 2018 | Market Street, 3rd–5th; D1 blocks i13 j8–9 | — (an area or street: its buildings open their own records) | blocks.json pelham H2, EC1 |
+| **Pre-1950 walk-ups** (area) | D1 | pre-1950 | Market Street, 5th–7th; D1 blocks i13 j10–11 | — (an area or street: its buildings open their own records) | blocks.json pelham E1 |
+| **Corner bank ("Pelham Savings")** (bank building) | D1 | 1909 | Pelham Street at 4th, west side; D1 block i11 j9 | scenery | era kit lines 1396, 1426 |
+| **The Pelham (theatre)** (theatre) | D1 | 1926 | Pelham Street, west side; D1 block i11 j9 | scenery | era kit lines 1396, 1432 |
+| **Ellery Building**. Ellery Insurance Agency (O0691) is in D4, not here (12-storey office building) | D1 | 1926 | Pelham Street, east side; D1 block i12 j9 | scenery | era kit lines 1398, 1445 |
+| **Branch bank ("First Valley Bank")** (drive-up bank) | D1 | 1974 | Pelham Street, east side; D1 block i12 j9 | scenery; candidate O0630 First Medianville Bank – Courthouse Square | era kit lines 1398, 1461 |
+| **Vacant lot (fire, 1978), Hanley's Flour ghost sign** (vacant lot) | D1 | 1978 | D1 block i11 j9 | scenery | era kit lines 1396, 1440 |
+| **Public parking lot (Grand Hotel site)** (surface lot) | D1 | 1968 | D1 block i12 j9 | scenery | era kit lines 1398, 1457 |
+| **Courtyard apartments**. A residential building: its households are addressed, the building itself opens no organization record (apartment building (homes, addressed in wave 2)) | D1 | 1924 | Market Street; D1 block i13 j9 | scenery | era kit line 1481 |
+| **Water Street warehouses**. Those with run warehouse or wholesale tenants open those records; ghost signs Riverside Storage, Ash Valley Furniture, Monarch Seed Co. are scenery (warehouses, some lofts) | D1 | 1904–1924 | Water Street; D1 blocks i6–17 j5 (rail side) | scenery | era kit line 1465; lab line 588 (rail-side warehouses) |
+| **Bus shelter on Pelham**. Drawn as a Route 6 shelter (Pelham · Larkin); see conflict C17 (bus shelter) | D1 | — | D1 block i12 j9 | scenery | era kit line 1391 |
+| **Ash River Park** (park with riverfront trail) | D1 | 2026 | Water Street from Franklin Avenue (i8) to Foundry Avenue (i16); the foot of Pelham Street | scenery | this spec; era kit line 1403 |
+| **Water tower "Medianville"** (water tower) | D2 | — | era kit draws it near Larkin Avenue | scenery | era kit line 1527 |
+| **Larkin Avenue** (street) | D2 | 1950s; cut 1961 | D2 avenue j4, from Cutler Run (i≈3) east to Ninth Street (i10), dead-ended by the spur | — (an area or street: its buildings open their own records) | blocks.json larkin; era kit line 1507 |
+| **Medianville Works site (warehouses)**. The plant is gone; warehouse buildings on the site carry run wholesale and warehousing tenants (warehouses on the old stamping plant) | D2 | closed 1983 | Works Street, north of Larkin Avenue; D2 blocks i6–8 j2–3 | scenery | blocks.json larkin H3 ("at the north end of the district"), EC1; today layer "warehouses" |
+| **Old Medianville Savings building** (former bank, now a check casher) | D2 | 2009 | Larkin Avenue, north side; D2 block i7 j4; (171, 1995) | O0651 Greenleaf Check Cashing – Garfield Park (function: "The old Medianville Savings building is a check casher") | blocks.json larkin P1 |
+| **The Larkin strip** (area: the only blocks zoned for shops) | D2 | 2011 | D2 blocks i5–9 j3–4 (Larkin Avenue frontages) | O0041 Penny Pine Dollar – Garfield Park (function: the dollar store blocks.json P4 names) | blocks.json larkin P4 |
+| **Larkin Drug strip** (four-storefront strip (Larkin Drug, Coin Laundry, Tax Service, Ninth St Barber)) | D2 | 1955 | Larkin Avenue at Ninth Street; D2 block i9 j4 | scenery | era kit line 1517 |
+| **Larkin Avenue Methodist** (church) | D2 | 1957 | Larkin Avenue at Ninth Street; D2 block i9 j3 | scenery; candidate O0967 Calvary United Methodist Church or O0969 Cornerstone United Methodist Church (both D2) | era kit line 1518 |
+| **Route 6 stop, Larkin at Ninth** (bus stop) | D2 | 2019 | D2 block i9 j4 | O1139 Medianville Area Transit (function: the agency that runs Route 6) | blocks.json larkin H2, P3 |
+| **Cutler Run floodplain** (area) | D2 | — | D2 blocks i2–4, all rows | — (an area or street: its buildings open their own records) | blocks.json larkin E1 |
+| **Within 500 ft of the spur** (area) | D2 | — | I-361 Spur ± 152 m inside D2 | — (an area or street: its buildings open their own records) | blocks.json larkin E2 |
+| **The red-rated blocks** (area) | D2 | 1938 | D2 blocks i3–9 j2–9 | — (an area or street: its buildings open their own records) | blocks.json larkin H1 |
+| **Maple Glen Nursing & Rehabilitation** (nursing home, 180 beds (two buildings of 90)) | D2 | — | D2, an avenue row in Garfield Park | O0557 Maple Glen Nursing & Rehabilitation | run |
+| **Medianville Regional Airport Authority**. No airfield is drawn yet; see open question 5 (office) | D2 | — | Airport Road (D2's east edge, i13) | O1144 Medianville Regional Airport Authority | run |
+| **Kettle Creek Mobile Home Community** (mobile home park) | D2 | — | D2, Kettle Creek (i3–8, j10–17) | O1179 Kettle Creek Mobile Home Community | run |
+| **Fox Hollow** (subdivision: Fox Hollow Drive loop, Bramble Way, Thistle Court, Larkspur Court) | D3 | 1994–2008 | x −2000…−1200, z 6400…7200; (-1600, 6800) | — (an area or street: its buildings open their own records) | blocks.json foxhollow; era kit; lab pods |
+| **Hollow Commons**. Its bays take run D3 tenants in the Detailed city; the era kit names (Hollow Pizza, Fox Hollow Cleaners, Smoothie Lab, Family Dental, Mattress Outlet, Tutoring Center) match no organization (seven-bay strip mall) | D3 | 2001 | south side of Hollow Parkway, facing it; (-1600, 7110) | scenery | blocks.json foxhollow today layer; era kit line 1585 |
+| **Hollow Parkway toll gantry** (overhead camera gantry, no booths) | D3 | 2006 | (2645, 5687) | O1151 Three Rivers Tollway Authority (function: the run's toll operator) | blocks.json foxhollow P1; lab line 829 (plaza position); era kit line 1587 draws a plaza |
+| **Fox Hollow's elementary school**. O1081 "Fox Hollow Elementary School" is in D1 in the run; see conflict C16 (school) | D3 | — | (-1800, 6600) | O1092 Mill Street Elementary School (Fox Hollow) (function: the D3 school whose name carries "Fox Hollow") | blocks.json foxhollow today layer |
+| **Kettle and Yoder dairies (subdivided 1994–2008)** (area: history only, nothing drawn) | D3 | 1994–2008 | x −2000…−1200, z 6400…7200; x −2000…−1200, z 5600…6400 | — (an area or street: its buildings open their own records) | blocks.json foxhollow H1 |
+| **Stormwater pond** (pond) | D3 | — | Fox Hollow | scenery | era kit line 1576 |
+| **Water tower "Fox Hollow"** (water tower) | D3 | — | Fox Hollow | scenery | era kit line 1588 |
+| **Wexford Commons Senior Living** (assisted living, 80 units) | D3 | — | Stonebridge | O0560 Wexford Commons Senior Living | run |
+| **Ashford Mills**. Closed; the ghost sign reads ASHFORD MILLS COTTON CO. (textile mill 180 × 32 m, h 18; weave shed; flue 55 m) | D4 | 1902–1998 | (11221, -1466) | scenery | lab lines 699–702 (name on 701); blocks.json ashford H1; era kit lines 1613–1614 |
+| **Medianville County Detention Center** (jail 70 × 40 m, 240 beds) | D4 | 2004 | (11291, -1371) | O1130 Medianville County Detention Center | lab line 704; blocks.json ashford P1 |
+| **Mill houses along the river** (area) | D4 | 1902–1925 | D4 blocks j0–3 near the mill | — (an area or street: its buildings open their own records) | blocks.json ashford H1 |
+| **Company row, Spindle Street** (company row houses (homes, addressed in wave 2)) | D4 | 1906 | Spindle Street | scenery | era kit line 1172 |
+| **Wexley College** (college 70 × 34 m and dorms of up to 140 beds (8 dorms for 1,100)) | D4 | — | (12020, -370); campus r 300 m at (12100, -350) | O1114 Wexley College | lab lines 707–710 (name "Ashford State College" on 710); blocks.json ashford EC1; run |
+| **Ashford Arms Apartments** (apartment building) | D4 | — | near the campus, Ashford East | O1183 Ashford Arms Apartments | blocks.json ashford today layer; run |
+| **Former hospital, urgent care** (60-bed hospital building, part in use) | D4 | 2017 | Mill Street; D4 block i15 j5; (11298, -922) | O0434 PromptCare Urgent Care – Ashford Mills (function: "An urgent care clinic stayed in part of the building") | blocks.json ashford E1 |
+| **Rent-to-own store on Mill Street** (store) | D4 | 2010s | Mill Street; D4 block i15 j4 | O0125 EasyKeep Rent-to-Own (Ashford Mills) (function) | blocks.json ashford EC2 |
+| **Pay-advance app kiosk on Mill Street** (kiosk) | D4 | 2010s | D4 block i15 j4 | scenery | blocks.json ashford EC2 |
+| **Medianville Regional Medical Center**. See conflict C14 (hospital) | D4 | — | Hospital Hill, D4 blocks i4–8 j16–20; (10133, -267) | O0427 Medianville Regional Medical Center | run |
+| **Medianville County Courthouse** (courthouse (county seat)) | D4 | — | County Avenue at Mill Hill Street; D4 block i14 j7; (11155, -809) | O1127 Medianville County Courthouse, O1125 Medianville County Government | run |
+| **Cedar Hollow Care Center** (nursing home, 130 beds (two buildings)) | D4 | — | Hospital Hill | O0558 Cedar Hollow Care Center | run |
+| **Mill Hill Grocery** (grocery) | D4 | 1958 | Mill Street | scenery | era kit line 1627 |
+| **Mill Hill Baptist** (church) | D4 | 1911 | Mill Hill Street | scenery | era kit line 1632 |
+| **Water tower "Ashford"** (water tower) | D4 | — | — | scenery | era kit line 1620 |
+| **Main Street** (street) | D5 | 1870s–1920s | D5 avenue i10 | — (an area or street: its buildings open their own records) | blocks.json dunmore; era kit line 1661 |
+| **Dunmore Farmers Cooperative Elevator** (grain elevator, h 38–50 m; the FARMERS CO-OP office beside it) | D5 | 1949 | (-17360, 2277) | O1257 Dunmore Farmers Cooperative Elevator (function: the era kit and lab call it "Dunmore Co-op elevator"; the painted sign may still read DUNMORE CO-OP) | lab line 720; blocks.json dunmore H1, today layer; era kit line 1651 |
+| **Prairie View mobile home park**. Not an organization in the run; Prairie View Manor (O0559) is the nursing home (mobile home park, 160 pads) | D5 | 2019 | (-15630, 3070) | scenery | lab lines 722–723 ("Meadowlark" on 723); blocks.json dunmore EC1 |
+| **Former bank branch ("Bank of Dunmore")**. See conflict C12 (closed bank building) | D5 | 2016 | Main Street at Elm; D5 block i10 j9 | scenery | blocks.json dunmore EC2; era kit line 1662 sign |
+| **Former independent grocery**. See conflict C12 (closed store) | D5 | 2014 | Main Street; D5 block i10 j10 | scenery | blocks.json dunmore EC3 |
+| **The two dollar stores** (stores) | D5 | 2013 | Main Street (Dunmore Square) and Elm Street east (Dunmore) | O0048 Penny Pine Dollar – Dunmore Square, O0049 Penny Pine Dollar – Dunmore (function) | blocks.json dunmore EC3 |
+| **The two ATMs** (ATMs) | D5 | — | Main Street | scenery | blocks.json dunmore EC2 |
+| **Tolliver County Courthouse** (courthouse (county seat)) | D5 | — | Main Street at Elm (the square); D5 block i9 j9; (-17082, 2739) | O1129 Tolliver County Courthouse, O1126 Tolliver County Government | run |
+| **Town of Dunmore** (town hall) | D5 | — | D5 block i9 j8; (-17078, 2647) | O1124 Town of Dunmore | run |
+| **Prairie View Manor** (nursing home, 60 beds) | D5 | — | Dunmore, east side | O0559 Prairie View Manor | run |
+| **First Lutheran** (church) | D5 | 1896 | Elm Street at Walnut Street | scenery; candidate O1017 Bethel Lutheran Church (Dunmore) | era kit line 1654 |
+| **Main Street shop signs (era kit)** (Dunmore Feed & Seed, Main Street Cafe, Bauer Hardware, VFW Post 3412, Prairie Pharmacy, Dollar Stop, The Gazette, Antiques) | D5 | — | Main Street | scenery; candidate O0132 Dunmore Feed & Pet, O0261 Main Street Perk, O0161 Whitcomb Hardware, O0090 Dunmore Drug | era kit line 1662 |
+| **Water tower "Dunmore"** (water tower) | D5 | — | — | scenery | era kit line 1652 |
+| **Route 9 Crossroads** (hamlet) | D6 | — | (-9000, 1609) | — (an area or street: its buildings open their own records) | blocks.json crossroads; lab line 737 |
+| **Store and post office** (general store with a contract post office) | D6 | — | (-8960, 1790) | O0037 Crossroads General Store, O1160 U.S. Post Office – Crossroads (contract unit) | blocks.json crossroads today layer |
+| **Crossroads Gas & Grocery** (gas station) | D6 | 1962 | (-8970, 1720) | scenery; candidate O0196 Crossroads Quick Stop | era kit line 1710; lab line 737 |
+| **Crossroads Chapel ("the church at the crossroads")** (church with cemetery) | D6 | 1889 | (-9040, 1710) | scenery; candidate one of the nine D6 congregations, e.g. O1020 Covenant United Methodist Church | blocks.json crossroads S1; era kit line 1711 |
+| **Former crossroads pharmacy** (closed store) | D6 | 2018 | (-9045, 1795) | scenery | blocks.json crossroads EC2 |
+| **Penny Pine Dollar – Crossroads** (store) | D6 | — | (-8920, 1718) | O0050 Penny Pine Dollar – Crossroads | run |
+| **Route 9 Mobile Home Park** (mobile home park) | D6 | — | the lab's ring of hamlet houses, 40% mobile homes; (-9150, 1500) | O1185 Route 9 Mobile Home Park | blocks.json crossroads today layer; run |
+| **Packing shed** (seasonal packing shed) | D6 | — | beside a farm on County Rd 12 | scenery; candidate O1592 Tolliver Valley Packing Co. (but it is in D5) | blocks.json crossroads EC1 |
+| **Rivera Produce Farm and its worker housing** (farm; H-2A housing for up to 24) | D6 | — | County Rd 12 west of Route 9; (-11000, 1680) | O1583 Rivera Produce Farm | run (households.csv notes) |
+| **Tolliver Valley Orchards and its worker housing** (orchard; H-2A housing for up to 24) | D6 | — | Tolliver Valley, on the Ash River's south bank; (-7200, 1250) | O1584 Tolliver Valley Orchards | run |
+| **Bittersweet Greenhouse & Nursery and its worker housing** (greenhouses; H-2A housing for up to 23) | D6 | — | Route 9 south of the crossroads; (-8850, 2600) | O1586 Bittersweet Greenhouse & Nursery | run |
+| **Halloran farm** (farmstead) | D6 | 1914 | on Route 9 | scenery | era kit line 1703 |
+| **Okafor farm** (farmstead) | D6 | 1931 | on Route 9 | scenery; candidate O1589 Okafor Pastured Poultry | era kit line 1704 |
+| **Redstone Quarry** (quarry) | D6 | — | (-12000, 4500) | O1172 Redstone Quarry | run |
+
+## 5. Streets
+
+The rule: names come from the sources where they exist (blocks.json first, then the era kits, then the lab). The rest are **proposed here**, from plain common words that read as American street names, and are **unchecked against real places** (open question 2). **No street name is used in two districts**, counting the name without its Street, Avenue or Road (the generator checks this). The JSON (`streets`) gives every grid line's name.
+
+| District | From the sources | Proposed here |
+|---|---|---|
+| D1 | **Pelham Street** (i12, the spine avenue; blocks.json, era kit), **Water Street** (j5, the riverside avenue; era kit), **Market Street** (i13; era kit), **4th Street** (j9) and **5th Street** (j10; era kit) | North–south, west to east: Depot Avenue, Cedar, Locust, Chestnut, Union Avenue, Spruce, Poplar, Laurel, Franklin Avenue, Church, Mulberry, Court Street, *Pelham*, *Market*, Commerce, Hickory, Foundry Avenue, Beech, Magnolia, Catalpa, Lincoln Avenue, Hawthorn, Dogwood, Sassafras, East End Avenue. East–west, from the river south: *Water Street*, then **1st to 8th Streets** (j6–13), then College Avenue, Garden, Fairview, College Hill Avenue, Summit, Prospect, Hilltop. North of the river: River Street, North Water Street, North 1st to North 3rd |
+| D2 | **Larkin Avenue** (j4; blocks.json, era kit), **Juniper Street** (j5; era kit), **Ninth Street** (i10; era kit) | North–south: Millrace Road, Alder, Linden Avenue, Birch, Garfield Avenue, Hazel, Maplewood Avenue, Rowan, Eastgate Avenue, Aspen, *Ninth*, **Tenth**, **Eleventh**, and Airport Road on the east edge. East–west: Works Street and Kettle Street north of Larkin; then Clover, Fern, Garfield Park Avenue, Primrose, Violet, Aster, Kettle Creek Avenue, Daisy, Iris, Lilac, Southgate Avenue, Peony, Tulip, Zinnia, Clearview Avenue, Marigold, Laurelwood, Heather, Sunset Avenue, Bluebell, and Cutler Road on the south edge |
+| D3 | **Fox Hollow Drive** (blocks.json "Fox Hollow Dr"), **Bramble Way**, **Thistle Court**, **Larkspur Court** (era kit), **Hollow Parkway** (blocks.json) | Each pod's loop is "‹neighbourhood› Drive / Lane / Circle / Trail", and its cul-de-sacs are Courts named for wildflowers and birds. The arterials on the 800 m grid are Roads (north–south) and Parkways (east–west); the JSON lists all 22 |
+| D4 | **Mill Street** (i15; blocks.json, era kit), **Spindle Street** (j1, the 1906 company row), **Cotton Street** (j3; era kit) | North–south: textile words near the mill (Bobbin, Loom, Shuttle, Card, Reel, Weave, Dye, Warp), conifers on Hospital Hill (Pine, Fir, Tamarack, Larch, Hemlock), Weaver Avenue (i12), Mill Hill Street (i14), Westside and Eastside Avenues at the edges, and campus words in Ashford East (Belltower Avenue, Campus Drive, Wexley Street, Scholar, Ivy, Commons, Quad, Gate). East–west: Riverside Street, *Spindle*, Front Avenue, *Cotton*, cloth names (Linen, Flax, Wool, Calico, Gingham, Muslin), County Avenue (j7), then hill words up Hospital Hill (Hillcrest, Ridge Avenue, Overlook, Crest, Vista, Bluff, Upland Avenue, Knoll, Terrace, Pleasant, Valley View, Glen Avenue, Orchard, Southview). No numbered streets |
+| D5 | **Main Street** (i10; blocks.json, era kit), **Elm Street** (j9), **Oak Street** (j8), **Walnut Street** (i11; era kit) | West Street, Railroad Street (by the rail bed), Grain Street, Ironwood Lane, East Street, Prairie Avenue (j3), Maple Street, Ash Street, and tree names not used elsewhere (Box Elder, Cottonwood, Hackberry, Osage, Buckeye, Sumac, Redbud, Persimmon, Pawpaw, Basswood Lane) |
+| D6 | **Route 9**, **County Rd 12** (blocks.json), **State Road** (era kit) | East–west section lines are County Rd (11 + z/1609): County Rd 4 in the north to County Rd 19 in the south, so z = 1609 is County Rd 12. North–south section lines are Township Rd (15 + x/1609), 1 in the west to 27 in the east |
+| Highways | **I-361 Spur** (era kit), **Hollow Parkway**, **State Road**, **Route 9** | the **Interstate** (no number in any source); **Ashford Road** |
+
+Not used, and why: *Fox Hollow Parkway* and *Fox Hollow Tollway* (era kit, lines 1585 and 1587) give way to blocks.json's Hollow Parkway (C1). The *BUS 7* sign (era kit line 1391) gives way to blocks.json's route numbers (C17). Downtown's numbered streets stop at 8th, so that D2's **Ninth Street** (era kit) is the only Ninth in the city, and no other district numbers its streets (C18).
+
+**Addresses** read "‹number› ‹street›, ‹neighbourhood›" in the Detailed city, with the postal town: Medianville for D1, D2 and D3 (Fox Hollow is unincorporated, but its mail goes through Medianville), Ashford Mills for D4, Dunmore for D5, and Crossroads for D6, which has its own contract post office (O1160). Numbering is in section 8.
+
+## 6. Lens circumstances by place
+
+Every one of the 88 circumstances in `blocks.json` (54 on the blocks, 34 across their districts) is attached; **none is unplaced**. Attach kinds:
+
+- **landmark**: shows in that place's tapped details.
+- **area**: shows for every building in the area.
+- **mapped block**: shows for every building in the block's extent (`areas` in the JSON).
+- **geography**: shows when a road, rail line or river is tapped.
+- **district**: shows for every place in the district, as the lens's district tier already does (decision 4.6).
+
+A scenery landmark can still carry a circumstance: tapping it shows the history and no record. Nothing is ever drawn as a label on the land.
+
+| Circumstance | Tier | Year | Title | Attaches to | Kind | Evidence |
+|---|---|---|---|---|---|---|
+| `pelham/H1` | block | 1962 | Urban renewal clears the Pelham rowhouses | The 1962 renewal blocks; Civic Center | area + landmark | — |
+| `pelham/H2` | block | 1979–86 | The rooming hotels come down | Office towers and lofts on the rooming-hotel blocks | area | — |
+| `pelham/EC1` | block | since 2018 | Rents up 40 percent as offices become lofts | Office towers and lofts on the rooming-hotel blocks | area | — |
+| `pelham/EC2` | block | 2014 | A plasma center in the old department store | The old department store (plasma center) | landmark (scenery) | — |
+| `pelham/P1` | block | 2021 | Night buses end at 11 p.m. | Transit center | landmark | — |
+| `pelham/P2` | block | state law | Landlord law: late fees and fast evictions | mapped block d1-pelham-block | mapped block | — |
+| `pelham/E1` | block | pre-1950 | Walk-ups with no laundry hookups | Pre-1950 walk-ups | area | — |
+| `pelham/E2` | block | 1964 | Parking where the homes stood | Five-level garage; The 1962 renewal blocks | landmark + area | — |
+| `pelham/S1` | block | 1988 on | Services clustered downtown | Shelter, clinic and meal sites | area | — |
+| `pelham/S2` | block | today | Doubling up | mapped block d1-pelham-block | mapped block | — |
+| `pelham/DW1` | district | 2025 | Fees fall on thin balances | all of D1 | district | E009, E011 |
+| `pelham/DW2` | district | 2025 | Buses that don't come | all of D1; Transit center | district | E041, E043 |
+| `pelham/DW3` | district | 2024 | Schedules with little notice | all of D1 | district | E040, E046 |
+| `pelham/DH1` | district | 1949–1974 | Renewal and highways through downtown | all of D1; The 1962 renewal blocks; I-361 Spur | district | — |
+| `pelham/DE1` | district | ongoing | Pavement holds the heat | all of D1 | district | — |
+| `larkin/H1` | block | 1938 | Rated “hazardous” on the 1938 appraisal map | The red-rated blocks | area | — |
+| `larkin/H3` | block | 1983 | Medianville Works closes | Medianville Works site (warehouses) | landmark (scenery) | — |
+| `larkin/H2` | block | 1961 | The interstate spur goes through | I-361 Spur; Larkin Avenue | geography | — |
+| `larkin/E1` | block | today | Cutler Run floodplain | Cutler Run floodplain | area | — |
+| `larkin/E2` | block | today | Highway air | Within 500 ft of the spur | area | — |
+| `larkin/P1` | block | 2009 | The last bank branches close | Old Medianville Savings building | landmark | — |
+| `larkin/EC1` | block | today | Hourly work, short-notice schedules | Medianville Works site (warehouses) | area | — |
+| `larkin/P2` | block | state law | State rules on check cashing and payday loans | mapped block d2-larkin-block | mapped block | — |
+| `larkin/P3` | block | 2019 | Route 6 service cut | Route 6 stop, Larkin at Ninth | landmark | — |
+| `larkin/P4` | block | 2011 | Zoning and the missing grocery | The Larkin strip | area | — |
+| `larkin/S1` | block | 1990s on | An immigrant gateway | mapped block d2-larkin-block | mapped block | — |
+| `larkin/S2` | block | today | Church savings circles | mapped block d2-larkin-block; Larkin Avenue Methodist | mapped block | — |
+| `larkin/DW1` | district | 2016 | High-cost lenders fill the gap | all of D2; The Larkin strip | district | E019 |
+| `larkin/DW2` | district | 2024 | Behind on the utility bill | all of D2 | district | E082 |
+| `larkin/DW3` | district | 2017 | Check cashers chosen on purpose | all of D2; Old Medianville Savings building | district | E014, E015 |
+| `larkin/DW4` | district | 2026 | Local routes thinned | all of D2; Route 6 stop, Larkin at Ninth | district | E067 |
+| `larkin/DH1` | district | 1930s | Neighborhoods graded for lending | all of D2; The red-rated blocks | district | — |
+| `larkin/DE1` | district | 1945–1970 | Postwar houses getting old | all of D2 | district | — |
+| `foxhollow/H1` | block | 1994–2008 | The dairy farms are subdivided | Kettle and Yoder dairies (subdivided 1994–2008) | area | — |
+| `foxhollow/P1` | block | 2006 | The Parkway: a private toll road | Hollow Parkway; Hollow Parkway toll gantry | geography + landmark | — |
+| `foxhollow/P2` | block | 1996 | An HOA for every new subdivision | mapped block d3-fox-hollow-pod | mapped block | — |
+| `foxhollow/P3` | block | today | Unincorporated: no city services | mapped block d3-fox-hollow-pod | mapped block | — |
+| `foxhollow/EC1` | block | today | Jobs 13 miles away, two cars needed | Hollow Parkway | geography | — |
+| `foxhollow/EC2` | block | 2026 | The reassessment raises escrow | mapped block d3-fox-hollow-pod | mapped block | — |
+| `foxhollow/E1` | block | 1990s | Cul-de-sacs, no sidewalks or bus | mapped block d3-fox-hollow-pod | mapped block | — |
+| `foxhollow/S1` | block | today | The activity economy | mapped block d3-fox-hollow-pod | mapped block | — |
+| `foxhollow/DW1` | district | 2025 | Child care priced like rent | all of D3 | district | E081 |
+| `foxhollow/DW2` | district | 2025 | Caring for parents from a distance | all of D3 | district | E048, E049 |
+| `foxhollow/DW3` | district | 2025 | Errands that still need a counter | all of D3 | district | E084, E085, E086 |
+| `foxhollow/DH1` | district | 1956 | Interchanges reach the farms | all of D3; Interstate | district | — |
+| `foxhollow/DE1` | district | 2001–2016 | Zoned for driving | all of D3 | district | — |
+| `ashford/H1` | block | 1998 | Ashford Mills closes | Ashford Mills; Mill houses along the river | landmark (scenery) + area | — |
+| `ashford/P1` | block | 2004 | The county jail goes into the mill yard | Medianville County Detention Center | landmark | — |
+| `ashford/P2` | block | contract | Jail phone and commissary contracts | Medianville County Detention Center | landmark | — |
+| `ashford/P3` | block | 2015 | The bus to Medianville is cut | Ashford Road | geography | — |
+| `ashford/EC1` | block | today | The college is the biggest employer | Wexley College | landmark | — |
+| `ashford/EC2` | block | 2010s | Rent-to-own and pay advances on Mill Street | Rent-to-own store on Mill Street; Pay-advance app kiosk on Mill Street | landmark | — |
+| `ashford/E1` | block | 2017 | The hospital closes; urgent care stays | Former hospital, urgent care | landmark | — |
+| `ashford/S1` | block | today | Families who visit the jail | Medianville County Detention Center | landmark | — |
+| `ashford/DW1` | district | 2027 | Paperwork that ends coverage | all of D4 | district | E023, E024, E025, E030 |
+| `ashford/DW2` | district | 2025 | Hours that won't hold still | all of D4 | district | E026, E027, E031 |
+| `ashford/DW3` | district | 2024 | Raises that cost more than they pay | all of D4 | district | E066 |
+| `ashford/DW4` | district | 2018 | The car as collateral | all of D4 | district | E061, E063, E064 |
+| `ashford/DH1` | district | 1979–2010 | The factories close | all of D4; Ashford Mills | district | — |
+| `ashford/DE1` | district | ongoing | Empty mills and old ground | all of D4; Ashford Mills | district | — |
+| `dunmore/H1` | block | 1979 | The railroad is abandoned | Old rail bed (Dunmore branch); Dunmore Farmers Cooperative Elevator | geography + landmark | — |
+| `dunmore/EC1` | block | 2019 | The park is sold to an investor | Prairie View mobile home park | landmark (scenery) | — |
+| `dunmore/EC2` | block | 2016 | The last bank branch closes | Former bank branch ("Bank of Dunmore"); The two ATMs | landmark (scenery) | — |
+| `dunmore/EC3` | block | 2014 | Dollar stores replace the grocery | The two dollar stores; Former independent grocery | landmark | — |
+| `dunmore/P1` | block | state program | The state pays Medicare premiums for low incomes | mapped block d5-main-street-block | mapped block | — |
+| `dunmore/P2` | block | state rates | Medicaid home care rates | mapped block d5-main-street-block | mapped block | — |
+| `dunmore/E1` | block | today | Thirty-five miles to the hospital | State Road | geography | — |
+| `dunmore/S1` | block | today | Aging in place | mapped block d5-main-street-block | mapped block | — |
+| `dunmore/DW1` | district | 2023 | Cash where the banks left | all of D5; Former bank branch ("Bank of Dunmore") | district | E011, E014 |
+| `dunmore/DW2` | district | 2016 | Home care hours go unfilled | all of D5 | district | E053, E054, E055 |
+| `dunmore/DW3` | district | 2024 | Called in on a day off | all of D5 | district | E040, E047 |
+| `dunmore/DW4` | district | 2026 | Dialysis an hour away | all of D5 | district | E051, E052 |
+| `dunmore/DH1` | district | 1935–today | Fewer, bigger farms | all of D5 | district | — |
+| `dunmore/DE1` | district | ongoing | Homes on rented land | all of D5; Prairie View mobile home park | district | — |
+| `crossroads/H1` | block | 1980–95 | The farm crisis | mapped block d6-crossroads-block | mapped block | — |
+| `crossroads/EC1` | block | today | Patchwork work | mapped block d6-crossroads-block; Packing shed | mapped block | — |
+| `crossroads/EC2` | block | 2018 | The pharmacy closes | Former crossroads pharmacy | landmark (scenery) | — |
+| `crossroads/P1` | block | today | No public transit in the county | mapped block d6-crossroads-block | mapped block | — |
+| `crossroads/P2` | block | 2009 | School districts consolidated | mapped block d6-crossroads-block | mapped block | — |
+| `crossroads/E1` | block | today | Broadband stops at Route 9 | Route 9 | geography | — |
+| `crossroads/E2` | block | today | Eleven miles to town | State Road | geography | — |
+| `crossroads/S1` | block | today | Church ride lists | Crossroads Chapel ("the church at the crossroads") | landmark (scenery) | — |
+| `crossroads/DW1` | district | 2024 | A pharmacy desert | all of D6; Former crossroads pharmacy | district | E056, E057 |
+| `crossroads/DW2` | district | 2022 | Prices at the counter, debt after | all of D6 | district | E058, E059, E060 |
+| `crossroads/DW3` | district | 2024 | Caregivers on the road | all of D6 | district | E050 |
+| `crossroads/DW4` | district | 2025 | Seasonal guest workers | all of D6; Rivera Produce Farm and its worker housing; Tolliver Valley Orchards and its worker housing; Bittersweet Greenhouse & Nursery and its worker housing | district + landmarks | E087, E088 |
+| `crossroads/DH1` | district | 1980s | The farm crisis | all of D6 | district | — |
+| `crossroads/DE1` | district | 1940–today | Services consolidated far away | all of D6 | district | — |
+
+Unplaced: none.
+
+## 7. The Miniature layout
+
+The Miniature keeps a tidy tile grid, now with the Detailed city's six districts, names and relative positions. North is up. The board grows from today's 20 × 20 to **24 × 18 tiles**, in four columns (5, 5, 8 and 6 tiles wide) and three rows (7, 6 and 5 tiles tall):
+
+```
+            west (5)        centre-west (5)   centre (8)          east (6)
+north (7)   farms           farms             D1 Downtown         D4 Satellite city
+                                              ~~~ Ash River along the north edge ~~~~~
+middle (6)  D5 Rural town   D6 Crossroads     D2 Inner suburbs    farms
+            ~~ river along the north edge ~~  | Cutler Run on      |
+south (5)   farms           farms             D3 Outer suburbs    farms
+                            Route 9 runs      the west edge        interstate on the
+                            north–south                            centre/east line
+```
+
+Tile rectangles (x, y, w, h): D1 (10, 0, 8, 7), D4 (18, 0, 6, 7), D5 (0, 7, 5, 6), D6 Crossroads (5, 7, 5, 6), D2 (10, 7, 8, 6), D3 (10, 13, 8, 5). The six other cells are D6 farms. The relative positions hold against the lab: D4 is east of D1 and a little north; D2 and then D3 are south of D1; the Crossroads and then Dunmore are west, each a little south of D1. The features follow at board scale: the Ash River along D4's and D1's north edges, then the north edge of the middle row in the west; Cutler Run up D2's west edge; the interstate on the line between the centre and east columns; the spur from it across D2's north-east corner into D1; Hollow Parkway across the top of D3; the State Road west from D1 through the Crossroads to D5; Route 9 down the centre-west column; the freight line beside the river and then north-west off the board; the old rail bed west from it to D5; Ashford Road east to D4; Ash River Park at the foot of Pelham Street. The 79 organizations outside Medianville keep one "out of town" tile at the west edge on the State Road, as today's "Route 9, out of town" does.
+
+**Representative buildings, in proportion to households.** One representative home per 150 households (at least 8 a district). Every group-quarters facility gets its own building. One representative place per 20 organizations (at least 3), plus a fixed tile for every landmark in section 4 that has an organization. Tapped details say how many each building stands for.
+
+| | Households | Representative homes | Households per home | GQ buildings | Places | Representative places (before landmarks) |
+|---|---|---|---|---|---|---|
+| D1 | 13,789 | 92 | 149.9 | 3 | 489 | 24 |
+| D2 | 8,023 | 53 | 151.4 | 2 | 360 | 18 |
+| D3 | 8,352 | 56 | 149.1 | 1 | 410 | 20 |
+| D4 | 5,397 | 36 | 149.9 | 4 | 278 | 14 |
+| D5 | 3,392 | 23 | 147.5 | 1 | 142 | 7 |
+| D6 | 2,447 | 16 | 152.9 | 3 | 62 | 3 |
+| **All** | **41,400** | **276** | | **14** | **1,741** | **86** |
+
+Each district's buildings follow its era kit at Miniature scale (rowhouses and towers in D1, ranches in D2, builder plans in D3, mill cottages in D4, farm-town houses in D5, farmsteads in D6), which replaces today's six v3 kinds (Courthouse Square, Millbank, Brookfield Commons, Route 9, Railside, Cutler Fields) and `real-day.js`'s fold of D1–D6 onto them. **Tilt-shift is on by default** in the Miniature, and still a setting (Jason, Nov 30; C19).
+
+## 8. Addressing rules for wave 2
+
+Addresses are assigned **after** the simulation, by a separate step that reads the published days and writes a lookup. It draws **no simulator random numbers** and changes no run (decision 2.5). It uses no randomness at all: every order and tie-break is by `sha256("medianville-address-v1|" + household_id)`, read as hex. It is **stable across every v2 day and the March month**.
+
+The expansion handoff these rules come from isn't in the repository. They follow Jason's brief for this spec, the D2 one-to-one lab's precedent (`labs/h6-one-to-one-d2/index.html`, lines 467–518) and the city plan lab's queues (line 580).
+
+1. **One universe, assigned once.** Assign over the union of household ids across all 19 v2 days: **43,521 ids**. That is the baseline's 43,499 plus 22 seasonal H-2A workers (H43500–H43521, all D6) who appear on the summer and autumn days. Days show only the ids they contain: 43,477 on Jan 19 (22 H-2A workers fewer), 43,499 on Mar 2, 3 and 16, 43,515 in July, 43,521 from Sep 1 to Oct 27, and 43,506 on Nov 3. The March month uses the baseline's 43,499 on every day (its run record: "People, households, jobs and bills stay the same all month"). **Checked for this spec:** every id has the same district, household type, tenure, size, monthly housing cost, income and group-quarters facility on every v2 day it appears, and the 1,820 organizations have the same ids, names, types and districts on all 19 days (three rows vary in employee count and notes, such as O1583 Rivera Produce Farm, 89 to 105 employees). So an address never moves between days. The assignment may read only those fields; it must never read balances, records or anything a day changes.
+2. **Renters toward apartments.** In each district, 62% of renter households go to apartment units (the lab's queue: D1 4,504, D2 1,890, D3 830, D4 1,067, D5 520, D6 236). The smallest households go first, by size and then by hash order; the D2 lab used the same tilt by size. The other renters rent houses: rowhouses in D1, houses elsewhere, farmhouses and mobile homes in D6. Apartment buildings are the lab's: D1 towers, mid-rises and three-flat rowhouses; 12–24-unit buildings on the D2, D4 and D5 back rows; D3's garden apartments of 24 units.
+3. **Owners toward houses.** Owners, with or without a mortgage, go to single-family homes: rowhouses (one unit) and the outer houses in D1, houses in D2, D3 and D5, mill houses and the company row in D4, farmsteads in D6. **Prairie View's 160 pads** take D5's owner households with the lowest monthly housing cost (owners of the home, renters of the lot; blocks.json dunmore EC1). The Route 9 Mobile Home Park and the Kettle Creek Mobile Home Community take their districts' next lowest-cost owners in the same way.
+4. **Group quarters in their own buildings.** Each named facility is one organization, on its own building or campus, and its record opens from any of its buildings: Harbor House (100, two buildings of 50), Maple Glen (180, two buildings of 90), Wexford Commons (80, one), Wexley College (1,100, eight dorms of up to 140), the Detention Center (240, one), Cedar Hollow (130, two), Prairie View Manor (60, one). Unnamed group homes go in houses of up to 10 (D1 4, D2 4, D4 3), and D1's residential treatment in five houses of 10, as the lab does. **H-2A worker housing** is a bunkhouse on each farm, sized to the most any v2 day has: Rivera 24, Tolliver Valley Orchards 24, Bittersweet 23 (71 in all). Beds are filled in household-id order, so the baseline's workers keep the same beds and seasonal arrivals take the later ones; on a day with fewer workers, the rest of the beds are empty. Residents' addresses are the facility's, with "Room" or "Bed" and a number.
+5. **Places by kind.** Each of the 1,741 local organizations gets one building in its run district, in its named neighbourhood if it has one, of a kind from its type and sector (shops on avenues and in strips; churches; schools; offices; clinics; farms; the same families as `real-day.js`'s `kindOf`). Section 4's landmarks fix theirs. A store that holds two organizations (the Crossroads store and post office) is one building. The 79 organizations outside Medianville get no building.
+6. **Numbers.** In the grid towns, house numbers run 100 to a block from the district's base lines (D1: north–south streets from Water Street, east–west streets from Pelham Street, "East" and "West" either side; D2, D4, D5: from each grid's north-west corner), even on one side and odd on the other. Apartment units are "Apt ‹n›". In D3, numbers run along each loop and court from its entrance. On section roads, Route 9, the State Road and Ashford Road, the number is the distance from the road's west or north end in thousandths of a mile, as rural addresses are.
+7. **Checks the build must pass.** Every id in the union is assigned exactly once. Per-district counts match section 3. Every renter or owner rule above holds as stated. Group quarters sit in their facilities. Rerunning gives the same bytes. No household's address differs between any two days.
+
+## 9. Conflicts and what was chosen
+
+Rule from Jason: on geography and layout the city plan lab wins, unless it contradicts `blocks.json`'s published history; every such conflict is flagged here, not resolved silently. Conflicts with the run can't be resolved by changing the run (decision 2.5), so the run's district and name always hold for addresses and records.
+
+| # | Conflict | One side | Other side | Chosen |
+|---|---|---|---|---|
+| C1 | The toll road's booths and name | Lab draws a toll plaza (lines 492, 829); era kit draws a plaza signed "FOX HOLLOW TOLLWAY · CASH & TAG" (line 1587) and calls the road "Fox Hollow Parkway" (line 1585) | blocks.json foxhollow P1: "There are no booths: cameras read plates and mail a bill"; today layer: "Hollow Parkway (toll)" | **blocks.json** (history). An overhead camera gantry where the lab's plaza was; the name is Hollow Parkway. The gantry opens O1151 Three Rivers Tollway Authority, the run's only toll organization. blocks.json's "private operator" is history in the lens; the run's authority is a government body, read here as the lessor that bills |
+| C2 | The jail's year | Era kit: "County jail (1999)" (line 1618) | blocks.json ashford P1: the jail went into the mill yard in **2004** | **2004** |
+| C3 | The college's name | Lab: "Ashford State College" (line 710) | blocks.json ashford EC1 and the run: **Wexley College** (O1114) | **Wexley College** |
+| C4 | The mobile home park's name | Lab: "Meadowlark mobile home park" (line 723) | blocks.json dunmore EC1 and today layer: **Prairie View** mobile home park, sold to an investor in 2019 | **Prairie View** (history). It sits beside the run's Prairie View Manor (O0559), the nursing home; the shared local name stays |
+| C5 | The mill's name | Lab: "Ashford Textile Mill (1902–1998)" (line 701) | blocks.json ashford H1 and era kit line 1614: **Ashford Mills** | **Ashford Mills**. The dates agree |
+| C6 | D6's group quarters | Lab: 49 "group" residents in up to five group houses at the hamlet (lines 458, 738) | Run: 49 H-2A workers in employer housing on three named farms, up to 71 across the v2 days | **The run**: bunkhouses on Rivera Produce Farm, Tolliver Valley Orchards and Bittersweet Greenhouse & Nursery, sized 24, 24 and 23 |
+| C7 | D3's group quarters | Lab: "nursing 80" (line 455) | Run: assisted living, Wexford Commons Senior Living (O0560) | **The run** |
+| C8 | The crossroads' street | blocks.json crossroads: street "County Rd 12", today layer "Route 9 ; County Rd 12" | Era kit: the hamlet is "Route 9 at the state road" (lines 1707–1711); lab: the hamlet at Route 9 × the State Road (−9000, 1750) | **Both**: County Rd 12 is the lab's mile line z = 1609, 141 m south of the State Road, so the hamlet spans both and the crossroads is Route 9 × County Rd 12 |
+| C9 | Pelham Street's orientation | Era kit: Pelham runs parallel to the river two blocks back, with Water Street and the park between it and the river, and the Civic Center on the river side (lines 1378, 1403, 1417) | Lab: the Civic Center on D1 block i11 j10, near the grid's centre (line 593); blocks.json pelham H1: the renewal cleared blocks "west of the courthouse"; Jason: the park goes "where Pelham meets the Ash River" | **The lab, blocks.json and Jason**: Pelham is the north–south spine avenue i12, with the Civic Center on its west side and the courthouse on its east, running to the river. Water Street is the riverside avenue (j5) crossing Pelham at the park. The era kit's north frontage (bank, theatre) maps to Pelham's west side, and its south frontage (Ellery Building, parking, branch bank) to the east. The era kit itself is unchanged |
+| C10 | Larkin Avenue's orientation | Era kit: Cutler Run runs behind Larkin's north block, parallel to it, with the spur at the east end (lines 1498, 1521); blocks.json larkin plate: the spur on the west, the floodplain on the east | Lab: Cutler Run runs north–south along D2's west edge, and the spur crosses D2's north-east corner | **The lab**: Larkin is the east–west avenue j4, from Cutler Run at its west end (the floodplain blocks) to the spur at its east end. The plate and the vignette are diagrams; neither changes |
+| C11 | "Split the district" | blocks.json larkin summary and H2: the spur "split the district", clearing about 300 homes | Lab: the spur crosses only D2's north-east corner (z 1750–2350) | **The lab, flagged.** The spur cuts Larkin Avenue off at Ninth Street and separates Eastgate's northern blocks (i10–12, j2–6) from the rest. That is a weaker split than the text implies. Jason may prefer the spur bent further into D2; this spec doesn't move it |
+| C12 | Dunmore's banks, grocery and dialysis | blocks.json dunmore EC2 ("The last branch closed in 2016"), DW1 ("Cash where the banks left"), EC3 ("The independent grocery closed in 2014 … fresh food now means a 19-mile drive"), DW4 ("Dialysis an hour away"); era kit's "BANK OF DUNMORE" sign (line 1662) | Run, D5: First Medianville Bank (O0637, O1718, O1720) and Three Forks Credit Union (O1719, O1728) branches; Tillbrook Foods – Dunmore (O0014) and Dunmore Hometown Grocery (O0036); Clearwater Dialysis Center – Dunmore (O1819) | **The run** for buildings and records (frozen). The closed bank (with the Bank of Dunmore sign) and the closed grocery stand as scenery and carry the lens history. The lens text and the run disagree; open question 4 |
+| C13 | Two counties | blocks.json speaks of one "county" (the jail, "unincorporated county land", "no public transit in the county") | Run: **Medianville County** (government, courthouse, detention center and EMS in D4; health department and senior services in D1) and **Tolliver County** (government, courthouse, schools, library and Tolliver County Rides in D5) | **The run**: Ashford Mills is the Medianville County seat and Dunmore the Tolliver County seat. A county line is proposed in open question 6. "No public transit in the county" (crossroads P1) reads as Tolliver County, whose Tolliver County Rides (O1141) can be the van once a week |
+| C14 | The hospital | blocks.json ashford E1: Ashford Mills' 60-bed hospital closed in 2017, and "Anything serious means a 19-mile trip to Medianville"; dunmore E1: "The nearest hospital and specialists are in Medianville, 35 miles on a two-lane highway", with the plate label "35 miles to Medianville Regional" | Run: Medianville Regional Medical Center (O0427) is in **D4**, the Hospital Hill neighbourhood, with a Downtown Campus (O0428) in D1 | **The run**: O0427 on Hospital Hill, south of the mill village. The former 60-bed hospital is a separate building on Mill Street, now PromptCare Urgent Care (O0434). Open question 4 |
+| C15 | The plasma center | blocks.json pelham EC2: a plasma center in the old department store on Pelham since 2014 | Run: the only plasma center, BioBridge Plasma Center (O0657), is in **D2** | **The run**: O0657 in D2. The old department store on Pelham is scenery and carries EC2. Open question 4 |
+| C16 | School names that name another district | blocks.json foxhollow today layer: Fox Hollow's "elementary school" | Run: "Fox Hollow Elementary School" (O1081) is in D1; others likewise, e.g. Dunmore Elementary School (O1088) in D3, Ashford High School (O1105) in D1 | **The run's district.** A school is placed by its district, never by its name. Fox Hollow's school is O1092 "Mill Street Elementary School (Fox Hollow)", the D3 school whose name carries Fox Hollow |
+| C17 | Bus route numbers | Era kit: a "BUS 7 · Pelham · Larkin" shelter (line 1391) | blocks.json: Route 3 (the last downtown bus, pelham A1), Route 6 (Larkin, P3), Route 14 (Ashford, cut 2015, P3) | **blocks.json**: the Pelham–Larkin route is Route 6. The era kit's sign is unchanged |
+| C18 | Numbered streets in two districts | Era kit: 4th and 5th Streets in D1 (line 1378) | Era kit: Ninth Street in D2 (line 1504) | **Both kept, no repeats**: D1 numbers 1st–8th only, so Ninth, Tenth and Eleventh are D2's. No other district numbers its streets |
+| C19 | Tilt-shift by default | Decision 3.13 (Nov 26): the lens blur returns as a setting, **off** by default | Jason's brief (Nov 30): the Miniature with "tilt-shift on" | **Jason's brief**, the later word: on by default, still a setting. 3.13 needs revising in the decision log when it's built |
+| C20 | Distances | blocks.json: Ashford Mills 19 miles from Medianville (E1, P3), Fox Hollow's jobs 13 miles by the Parkway (EC1, P3), Dunmore 35 miles (E1, P2), the crossroads 11 miles from Dunmore and 25 from the city (E2) | Lab, drawn, measured between the lab's district labels (lines 1046–1048) from Downtown (300, 480): Ashford Mills 6.9 mi, Fox Hollow 3.8 mi, Dunmore 10.8 mi, the crossroads 5.8 mi, and the crossroads 5.0 mi from Dunmore; the lab's note: "Dunmore is really 35 miles out; the countryside is drawn closer" (line 1140) | **The lab's compressed layout for now**, with the true miles in tapped details. Open question 1 |
+| C21 | The packing shed | blocks.json crossroads EC1: "seasonal work at the packing shed" | Run: Tolliver Valley Packing Co. (O1592) is in **D5** | **The run**: O1592 in D5. A packing shed by the crossroads is scenery |
+| C22 | Era-kit names with no organization | Era kit storefronts and buildings (Pelham's shops, Larkin Drug, Hollow Commons' tenants, Dunmore's Main Street) | Run: none of those names is an organization; the Detailed city puts the run's own organizations in their buildings | Marked **scenery** in section 4, with candidates. Open question 3 |
+| C23 | Broadband east of Route 9 | blocks.json crossroads E1: "The cable line follows Route 9 and stops. East of the highway, internet means a phone plan" | Lab: east of Route 9 lies toward the city | **Reconciled, flagged**: the cable runs along Route 9 only. The farms between Route 9 and the proposed county line at x = −6000 have no cable, and the city's lines stop at the county line |
+| C24 | Where this file lives | README (line 243): the project's documents moved from `reference/` to `story/` on 2026-11-24 | Jason's brief: write this spec in `reference/` | **The brief**: `reference/` now holds this spec and its JSON, as reference data for the builds, not story |
+
+Not conflicts, and recorded so they aren't mistaken for one: the rail branch was abandoned in 1979 and its rails were lifted in 1983 (blocks.json and era kit). The elevator's painted sign may read DUNMORE CO-OP while its record is O1257 Dunmore Farmers Cooperative Elevator. blocks.json names two meal programs on Pelham and the run has one (O0608 Loaves & Fishes Pantry at St. Brigid); the second isn't drawn. The Larkin plate's "Medianville Savings" isn't an organization; it is the building that O0651 Greenleaf Check Cashing – Garfield Park now occupies.
+
+## 10. Open questions for Jason
+
+1. **The countryside: compressed with a label, or to scale?** Dunmore is really 35 miles out; the lab draws it 10.8 miles from Downtown. Ashford Mills is 6.9 for 19 and Fox Hollow 3.8 for 13, so the suburbs are compressed too. (a) Keep the lab's compressed layout, label it ("Distances not to scale" on the minimap and on the road signs at each town's edge), and give the true miles in tapped details and trip records. (b) Draw it to scale: a county about 60 × 40 miles, where the towns become specks in mostly empty farmland and the draw distance and memory cost grow severalfold. (c) Compress the Detailed city and draw the minimap to scale. **Recommendation: (a).** The records already carry the true miles, and the lab's density is what makes the Detailed city readable.
+2. **Should invented names be checked against real places near the field visits?** Decision 2.4 says every local name is invented so it doesn't point at real people or places, and the field visits are planned around Fayetteville, Georgia (Atlanta, Clayton County, Griffin, Zebulon, Barnesville, Fort Valley; city design v0.1). Some names already sit close to real ones: Pelham is a city in south Georgia, and Ashford Dunwoody Road runs through the Atlanta suburbs. (a) Check every distinctive name in this spec (towns, districts, neighbourhoods, streets, landmarks, organizations) against federal place-name and street data for the counties within about 60 miles of Fayetteville, and rename the proposed ones that collide. (b) Check statewide. (c) Don't check. **Recommendation: (a)**, for distinctive names only, since common words like Elm or Main are everywhere. Rename only names first proposed in this spec. A collision with a name already published in blocks.json or the run comes back to you, because renaming those means republishing.
+3. **Era-kit names with no organization: in the Detailed city, scenery or replaced?** The era kits name about forty shops, banks, churches and farms (Larkin Drug, Pelham Savings, Bauer Hardware, Crossroads Chapel and more) that aren't organizations in the run. (a) In the Detailed city, those buildings take run organizations of the same kind in the same district (the candidates in section 4), and keep the era-kit name only where the building is closed or historic (a ghost sign, the Bank of Dunmore). (b) Keep the era-kit names as extra scenery shops that open no record. (c) Rename run organizations to match: not possible, since the run is frozen. **Recommendation: (a)**, so that every open shop opens a record.
+4. **Where the run and the lens's history disagree, which gives?** These are Dunmore's banks, grocery and dialysis center, Ashford's hospital, and the plasma center (C12, C14, C15). (a) Leave both. The lens says what it says, the city shows the run, and tapped details carry the lens text as written. (b) At your review of the lens content (decisions 4.5 and 4.6 say it waits for you), reword those circumstances to fit the run. For example: "the last locally owned bank, the Bank of Dunmore, closed in 2016; two regional chains kept branches", and "the 60-bed hospital closed when the system moved its beds to Hospital Hill". That is display text only: no tags change. (c) Move the organizations in the city against their run districts: not allowed, since addresses must follow the run. **Recommendation: (a) now, (b) at your lens review.**
+5. **Does Medianville get an airfield?** The run has Medianville Regional Airport Authority (O1144) and an Airport Road neighbourhood in D2; the lab draws no airport. (a) A small regional airfield (one 2 km runway, a terminal and hangars) east of the interstate opposite D2, around x 5500–7500, z 2000–4000, reached by Airport Road. (b) Only the authority's office on Airport Road, with the airfield off the map. **Recommendation: (a)**, because it fits the space and makes Airport Road mean something.
+6. **Where is the line between Medianville County and Tolliver County?** The run has both (C13). (a) A straight north–south line at x = −6000, the lab's own edge for farms west of the city. Dunmore, the crossroads, Tolliver Valley and Route 9 are in Tolliver County; everything east, including Fox Hollow's unincorporated land, is in Medianville County. (b) The Ash River west of the city, with Tolliver County north of it: this puts Dunmore (south of the river) in the wrong county. (c) No line drawn, only named in tapped details. **Recommendation: (a), drawn on the minimap only**, never on the land.
