@@ -181,6 +181,9 @@ def pack_day(row, run_dir, out_dir, commit):
     files = [("README.md", readme)] + [(n, os.path.join(run_dir, n)) for n in TABLES]
     blocks = os.path.join(HERE, "systems-lens", "blocks.json")
     files += [("blocks.json", blocks)] + sim_files() + extra
+    pinned = os.path.join(HERE, "systems-lens", "block-households.csv")
+    if os.path.exists(pinned):  # simulate.py's --block-households auto reads it beside blocks.json, so the zip reruns as packed
+        files.append(("block-households.csv", pinned))
     sums = sorted((n, hashlib.sha256(s).hexdigest() if isinstance(s, bytes) else sha_file(s)) for n, s in files)
     files.append(("SHA256SUMS", "".join("%s  %s\n" % (h, n) for n, h in sums).encode("utf-8")))
     d = dt.date.fromisoformat(date)
@@ -217,10 +220,11 @@ def main():
         with open(mp, encoding="utf-8") as f:
             prev = json.load(f)
     old = {r["id"]: r for r in prev.get("runs", [])}
-    for e in entries:       # the sidecars outlive a repack
-        for k in ("tags", "tags_sha256"):
-            if k in old.get(e["id"], {}):
-                e[k] = old[e["id"]][k]
+    for e in entries:       # a sidecar outlives a repack only if the zip it was made for is unchanged
+        o = old.get(e["id"], {})
+        if o.get("tags_for") and o["tags_for"] == e["sha256"]:
+            for k in ("tags", "tags_sha256", "tags_for"):
+                e[k] = o[k]
     v1 = []
     for e in V1:
         e = dict(e)

@@ -247,6 +247,9 @@ def assign_households(hh, B, spec, blocks_doc, pinned):
     cls = {}
     for d in DISTRICTS:
         mine = [h for h in hh.values() if h["district"] == d and not is_gq(h)]
+        odd = sorted({h["housing_tenure"] for h in mine} - {"renter", "owner_with_mortgage", "owner_free_and_clear"})
+        if odd:
+            raise ValueError("unknown housing_tenure in %s: %s" % (d, odd))  # an unknown tenure must not quietly count as an owner
         renters = sorted((h for h in mine if h["housing_tenure"] == "renter"), key=lambda h: (int(h["size"]), key(h["household_id"])))
         q = A["apartment_queue"][d]
         for k, h in enumerate(renters):

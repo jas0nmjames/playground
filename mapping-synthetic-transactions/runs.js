@@ -67,7 +67,8 @@
 
   // The stable-block sidecar. The published zips were tagged with households picked day by day; a fixed household map
   // (systems-lens/block-households.csv) and a per-day list of the records whose tags change (data/runs/v2/tags-v2.1/<date>.csv)
-  // lay over them. parseTags: record id -> [block_id, block_pattern, context_ids].
+  // lay over them. parseTags: record id -> [block_id, block_pattern, context_ids]. Fields are split on commas: ids, block ids,
+  // pattern ids and ';'-joined circumstance ids never hold a comma or a quote (tools/retag_blocks.py writes them).
   function parseTags(text) {
     const m = new Map();
     for (const line of String(text).split('\n').slice(1)) {
@@ -79,9 +80,10 @@
   }
   // -> { records: Map, households: Map id -> block } or null (the run has no sidecar, or it can't be read: readers use the zip's own columns)
   async function loadTags(sel) {
-    if (!sel || !sel.run || !sel.run.tags || !sel.manifest.block_households) return null;
+    // a sidecar lays over the one zip it was made from (tags_for is that zip's sha256); any other zip keeps its own tags
+    if (!sel || !sel.run || !sel.run.tags || !sel.manifest.block_households || sel.run.tags_for !== sel.run.sha256) return null;
     try {
-      const [a, b] = await Promise.all([fetch(sel.base + sel.run.tags), fetch(sel.base + sel.manifest.block_households)]);
+      const [a, b] = await Promise.all([fetch(sel.base + sel.run.tags, { cache: 'no-cache' }), fetch(sel.base + sel.manifest.block_households, { cache: 'no-cache' })]);
       if (!a.ok || !b.ok) return null;
       const households = new Map();
       for (const line of (await b.text()).split('\n').slice(1)) { const f = line.replace(/\r$/, '').split(','); if (f[0] && f[1]) households.set(f[0], f[1]); }

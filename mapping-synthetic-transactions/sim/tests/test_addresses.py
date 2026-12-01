@@ -222,6 +222,10 @@ def test_landmark_and_family_rules_for_places():
         if b["use"] == "place":
             assert b["family"] == family_of(O[oid], kind_family), (oid, O[oid]["name"], b["family"])
     assert assignment()["place_fallbacks"] == 0
+    # a place that isn't a landmark holds one organization; only the spec's landmarks share a building
+    for bid, n in taken.items():
+        if not by_id()[bid].get("landmark_id"):
+            assert n == 1, (bid, n)
 
 
 def family_of(o, kind_family):
@@ -290,24 +294,69 @@ for m in ('random', 'medianville_sim'):
 """
 
 
+def run_tool(args, seed):
+    env = dict(os.environ, PYTHONHASHSEED=str(seed))  # fixed, and different between the two runs: set order mustn't matter
+    subprocess.run(args, check=True, cwd=REPO_DIR, capture_output=True, timeout=1800, env=env)
+
+
+def same_outputs(out):
+    for name in OUTPUTS:
+        with open(os.path.join(PLAN_DIR, name), "rb") as a, open(os.path.join(out, name), "rb") as b:
+            assert a.read() == b.read(), name
+
+
 @pytest.mark.slow
 def test_rerun_is_byte_identical_without_random_or_the_simulator(tmp_path):
     guard = tmp_path / "guard.py"
     guard.write_text(IMPORT_GUARD % (os.path.join(REPO_DIR, "tools"), TOOL))
     out = tmp_path / "out"
-    subprocess.run([sys.executable, "-I", str(guard), "--out", str(out)], check=True, cwd=REPO_DIR, capture_output=True, timeout=1800)
-    for name in OUTPUTS:
-        with open(os.path.join(PLAN_DIR, name), "rb") as a, open(out / name, "rb") as b:
-            assert a.read() == b.read(), name
+    run_tool([sys.executable, "-I", str(guard), "--out", str(out)], seed=0)
+    same_outputs(out)
+
+
+def scrambled_zip(src, dst):
+    """A copy of a day holding only households.csv and organizations.csv, rows reversed, every column section 8 doesn't
+    allow (and every note but the facility) replaced with noise. Any other table the step opened would be missing."""
+    import csv as _csv
+    import io as _io
+    keep_h = {"household_id", "district", "household_type", "size", "housing_tenure", "monthly_housing_cost"}
+    keep_o = {"org_id", "name", "org_type", "sector", "district"}
+    with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst, "w") as w:
+        for table, keep in (("households.csv", keep_h), ("organizations.csv", keep_o)):
+            name = next(n for n in z.namelist() if n.endswith("/" + table))
+            rows = list(_csv.DictReader(_io.TextIOWrapper(z.open(name), encoding="utf-8", newline="")))
+            cols = list(rows[0])
+            out = _io.StringIO()
+            wr = _csv.DictWriter(out, cols, lineterminator="\n")
+            wr.writeheader()
+            for k, r in enumerate(reversed(rows)):
+                for c in cols:
+                    if c == "notes" and table == "households.csv":
+                        fac = [x for x in r[c].split(";") if x.startswith("facility:")]
+                        r[c] = ";".join(["noise_%d" % k] + fac + ["more_noise"])
+                    elif c not in keep:
+                        r[c] = "noise_%d" % (k * 7919 % 1000)
+                wr.writerow(r)
+            w.writestr(name, out.getvalue())
 
 
 @pytest.mark.slow
-def test_day_order_does_not_change_any_address(tmp_path):
-    zips = list(reversed(v2_zips()))
-    args = [sys.executable, TOOL, "--out", str(tmp_path)]
-    for z in zips:
-        args += ["--zip", z]
-    subprocess.run(args, check=True, cwd=REPO_DIR, capture_output=True, timeout=1800)
-    for name in OUTPUTS:
-        with open(os.path.join(PLAN_DIR, name), "rb") as a, open(tmp_path / name, "rb") as b:
-            assert a.read() == b.read(), name
+def test_scrambled_days_in_reverse_order_give_the_same_bytes(tmp_path):
+    """The reviewer's mutation test: the step reads only the allowed tables and fields, in any day and row order."""
+    args = [sys.executable, TOOL, "--out", str(tmp_path / "out")]
+    for z in reversed(v2_zips()):
+        dst = tmp_path / os.path.basename(z)
+        scrambled_zip(z, dst)
+        args += ["--zip", str(dst)]
+    run_tool(args, seed=12345)
+    same_outputs(tmp_path / "out")
+
+
+def test_fields_that_differ_between_days_stop_the_step(tmp_path):
+    m = tool_module()
+    head = "household_id,district,household_type,size,housing_tenure,monthly_housing_cost,notes\n"
+    for k, size in ((1, "2"), (2, "3")):
+        with zipfile.ZipFile(tmp_path / ("medianville_2027-03-0%d.zip" % k), "w") as w:
+            w.writestr("medianville_2027-03-0%d/households.csv" % k, head + "H00001,D1,alone,%s,renter,900,\n" % size)
+    with pytest.raises(ValueError):
+        m.load_universe(sorted(str(p) for p in tmp_path.glob("*.zip")))

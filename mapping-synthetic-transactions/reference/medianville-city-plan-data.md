@@ -108,9 +108,22 @@ Spec section 8, step by step. `key(id)` is `sha256("medianville-address-v1|" + i
 
 1. **The universe.** Every household id in any of the 19 v2 days, with only `district`, `household_type`, `size`, `housing_tenure`, `monthly_housing_cost` and the `facility:` note, which must be the same on every day (the step stops if not). Organizations: `org_id`, `name`, `org_type`, `sector`, `district`.
 2. **Classes.** Group quarters by facility. Each district's renters sorted by (`size`, `key`) fill its apartment queue (spec: D1 4,504 … D6 236); the other renters and the owners are `house`, except that each district's owners sorted by (`monthly_housing_cost`, `key`) fill its mobile home park's pads first (Prairie View 160, Kettle Creek 120, Route 9 48).
-3. **The mapped blocks first.** Households pinned to a block in `systems-lens/block-households.csv` take free units of their class inside the block's extent (`blocks.json` `plan.extent`), in `key` order, units in (`building_id`, unit) order. Those that don't fit take the free units of their class nearest the extent (distance, then `building_id`, unit). Pinned group-quarters residents live in their facility.
+3. **The mapped blocks first.** Households pinned to a block in `systems-lens/block-households.csv` take free units of their class inside the block's extent (`blocks.json` `plan.extent`), in `key` order, units in (`building_id`, unit) order. Those that don't fit take the free units of their class nearest the extent (distance, then `building_id`, unit). Pinned group-quarters residents live in their facility. The map is a frozen input (spec section 8 rule 8): it was selected from the baseline day's records when that day was simulated and is committed once; the step reads the file, never a record.
 4. **Everyone else** in `key` order takes the remaining units of their class in (`building_id`, unit) order. Group-quarters residents take beds in household-id order, so the baseline day's H-2A workers keep their beds and seasonal arrivals take the later ones.
 5. **Organizations.** Fixed landmark organizations go to their landmark's building in their own district. *Assigned* landmark buildings take their candidates, then organizations of their family in `key` order, preferring their neighbourhood. The rest take a place of their family, in their named neighbourhood if they have one, in `key` order.
+
+### The mapped blocks in `plan-v1`
+
+What `assignment.json` reports. Overflow is accepted where the lab's form can't hold a block's households: the Fox Hollow pod holds 181 houses for 419 pinned owners, and Dunmore's Main Street blocks hold 55 houses for 252. Mill Street's pinned households are almost all in the jail and the college dorms, which rule 4 keeps in their facilities (the dorms stand on the campus, 650–1,050 m from Mill Street).
+
+| Block | Pinned | In the block | In group quarters | Overflowed | Farthest overflow |
+|---|---|---|---|---|---|
+| Pelham Street | 520 | 459 | 56 | 5 | 16 m |
+| Larkin Avenue | 420 | 419 | 0 | 1 (a pad: D2's are in Kettle Creek) | 568 m |
+| Fox Hollow | 420 | 181 | 0 | 239 | 1,226 m |
+| Mill Street | 480 | 6 | 469 | 5 | 29 m |
+| Main Street, Dunmore | 380 | 183 | 0 | 197 | 157 m |
+| Route 9 Crossroads | 360 | 358 | 2 | 0 | — |
 
 ## Regenerating
 

@@ -116,7 +116,7 @@ def cli():
     ap.add_argument("--grocery-price-mult", type=float, default=PARAMS["GROCERY_PRICE_MULT"])
     ap.add_argument("--portal-outage", default="640-805", help="state benefits portal outage as START-END minutes after midnight, or 'none'")
     ap.add_argument("--blocks", default=blocks.find_blocks(HERE + "/medianville_sim/x"), help="the systems lens's mapped blocks (blocks.json); tags records with block_id, block_pattern and context_ids")
-    ap.add_argument("--block-households", default="auto", help="fixed block households (systems-lens/block-households.csv): 'auto' uses it for the full 41,400-household city when the file exists, 'none' selects from the day, or a path")
+    ap.add_argument("--block-households", default="auto", help="fixed block households (systems-lens/block-households.csv): 'auto' uses it for the full 41,400-household city on the default seed when the file exists, 'none' selects from the day, or a path")
     ap.add_argument("--no-blocks", action="store_true", help="leave the block columns out")
     ap.add_argument("--overrides", default=os.path.join(HERE, "detailed_overrides.csv"), help="hand-written text for sampled records")
     a = ap.parse_args()
@@ -126,7 +126,8 @@ def cli():
     bh = a.block_households
     if bh == "auto":
         cand = os.path.join(os.path.dirname(a.blocks), "block-households.csv") if a.blocks else None
-        bh = cand if cand and a.households == 41400 and os.path.exists(cand) else None
+        # the map is the default seed's full city: other seeds and sizes are other people, so they select from the day
+        bh = cand if cand and a.households == 41400 and a.seed == PARAMS["RANDOM_SEED"] and os.path.exists(cand) else None
     elif bh == "none":
         bh = None
     day = dt.date.fromisoformat(a.date)

@@ -60,14 +60,12 @@ def test_tagger_takes_the_pinned_map_and_never_reselects(run10):
         assert tag[0] == t.block_of.get(row[6], ""), row[0]
 
 
-def test_tagger_with_its_own_selection_pinned_tags_the_same(run10):
+def test_tagger_refuses_a_map_for_another_city(run10):
     from medianville_sim import blocks, output
     sim, _ = run10
-    doc = blocks_doc()
-    free = blocks.Tagger(sim, doc, income_mix=output.income_mix)
-    fixed = blocks.Tagger(sim, doc, income_mix=output.income_mix, pinned=dict(free.block_of))
-    assert fixed.block_of == free.block_of
-    assert all(free.tag(r) == fixed.tag(r) for r in sim.rows)
+    hid = next(H.hid for H in sim.households if H.district == "D1")
+    with pytest.raises(ValueError):
+        blocks.Tagger(sim, blocks_doc(), income_mix=output.income_mix, pinned={hid: "larkin"})
 
 
 # ---------- blocks.json gains coordinates, and nothing else changes ----------
@@ -150,6 +148,7 @@ def test_manifest_points_each_v2_day_at_its_sidecar():
         with open(os.path.join(REPO_DIR, r["tags"]), "rb") as f:
             data = f.read()
         assert hashlib.sha256(data).hexdigest() == r["tags_sha256"], r["id"]
+        assert r["tags_for"] == r["sha256"], "a sidecar lays over the one zip it was made from: " + r["id"]
         assert data.split(b"\n", 1)[0].decode() == ",".join(TAG_COLS)
     for r in man["runs"]:
         if r["version"] != "v2":
@@ -172,6 +171,9 @@ def retag(row, pats, pin):
 
 @pytest.mark.slow
 def test_sidecars_list_exactly_the_rows_whose_tags_change_and_block_ids_hold_still():
+    """This regenerates the tags with the same matcher tools/retag_blocks.py uses (blocks._rules/_hits on the CSV row), so it
+    shows the sidecars are complete and minimal, not that the CSV matcher agrees with the simulator's. That proof is the
+    baseline day's header-only sidecar: the pinned map is that day's own selection, so any disagreement would list rows."""
     from medianville_sim import blocks
     doc = blocks_doc()
     pats = {b["id"]: [(p["id"], blocks._rules(p), ";".join(p["links"])) for p in b["patterns"] if p.get("match")] for b in doc["blocks"]}
@@ -201,7 +203,7 @@ def test_sidecars_list_exactly_the_rows_whose_tags_change_and_block_ids_hold_sti
 def test_read_paths_load_the_sidecar_through_runs_js():
     with open(os.path.join(REPO_DIR, "runs.js"), encoding="utf-8") as f:
         runs = f.read()
-    assert "loadTags" in runs and "parseTags" in runs
+    assert "loadTags" in runs and "parseTags" in runs and "tags_for" in runs
     with open(os.path.join(REPO_DIR, "real-day.js"), encoding="utf-8") as f:
         assert "loadTags" in f.read()
     with open(os.path.join(REPO_DIR, "explorer", "index.html"), encoding="utf-8") as f:

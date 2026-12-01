@@ -68,8 +68,12 @@ class Tagger:
         for b in doc["blocks"]:
             self.pats[b["id"]] = [(p["id"], _rules(p), ";".join(p["links"])) for p in b["patterns"] if p.get("match")]
         if pinned is not None:
-            have = {H.hid for H in sim.households}
-            self.block_of = {h: b for h, b in pinned.items() if h in have}
+            dist = {H.hid: H.district for H in sim.households}
+            blk_d = {b["id"]: b["district"] for b in doc["blocks"]}
+            self.block_of = {h: b for h, b in pinned.items() if h in dist}
+            wrong = sorted(h for h, b in self.block_of.items() if blk_d.get(b) != dist[h])
+            if wrong:
+                raise ValueError("pinned households outside their block's district (a map for another city?): %s" % ", ".join(wrong[:5]))
             return
         # which patterns each household's records hit, for every block in its district
         by_district = {}

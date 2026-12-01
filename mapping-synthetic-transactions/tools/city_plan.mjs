@@ -26,7 +26,8 @@ const r3 = (v) => { const q = Math.round(v * 1000) / 1000; return q === 0 ? 0 : 
 const pk = (a, r) => a[Math.floor(r() * a.length)];
 const rr = (r, a, b) => a + r() * (b - a);
 const pad6 = (n) => String(n).padStart(6, '0');
-const hyp = Math.hypot;
+// sqrt is correctly rounded everywhere; Math.hypot's last bit varies between engines and versions, which once decided ties (review)
+const hyp = (a, b) => Math.sqrt(a * a + b * b);
 const plen = (p) => { let l = 0; for (let k = 1; k < p.length; k++) l += hyp(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); return l; };
 const MILE = 1609.344;
 
@@ -922,8 +923,8 @@ function buildD3() {
   for (const [z, nm] of Object.entries(ST.arterials_z)) { useName(nm, did); const st = defStreet({ id: `D3-az${z}`, name: nm, kind: 'arterial', district: did, width: 16, half: 8, line: [[box.x0, +z], [box.x1, +z]], scheme: 'rural' }); addRoad(st, st.line, {}, true); }
   const artX = (x) => STREETS.get(`D3-ax${x}`), artZ = (z) => STREETS.get(`D3-az${z}`);
   const pods = [];
-  for (let px = box.x0; px < box.x1; px += POD) for (let pz = box.z0; pz < box.z1; pz += POD) pods.push({ x0: px, z0: pz, x: px + POD / 2, z: pz + POD / 2, r: hyp(px + POD / 2, pz + POD / 2 - 4000) });
-  pods.sort((a, b) => a.r - b.r);
+  for (let px = box.x0; px < box.x1; px += POD) for (let pz = box.z0; pz < box.z1; pz += POD) pods.push({ x0: px, z0: pz, x: px + POD / 2, z: pz + POD / 2, r2: (px + POD / 2) ** 2 + (pz + POD / 2 - 4000) ** 2 }); // exact integers
+  pods.sort((a, b) => a.r2 - b.r2 || a.x0 - b.x0 || a.z0 - b.z0); // twelve pods tie in threes: break ties by position, not by rounding
   // the toll plaza on Hollow Parkway, turned to the road (spec-v1.1, C1)
   {
     let kbest = 1, bd = 1e9; for (let k = 0; k < TOLL.length; k++) { const d = hyp(TOLL[k][0] - 2645, TOLL[k][1] - 5687); if (d < bd) { bd = d; kbest = k; } }

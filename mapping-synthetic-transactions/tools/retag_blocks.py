@@ -29,7 +29,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "sim"))
-from medianville_sim import blocks  # noqa: E402
+from medianville_sim import blocks, engine  # noqa: E402
 
 COLS = ["record_id", "block_id", "block_pattern", "context_ids"]
 
@@ -64,7 +64,8 @@ def sidecar(zip_path, pats, pin):
         with z.open(name) as f:
             rd = csv.reader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
             head = next(rd)
-            assert head[-3:] == ["block_id", "block_pattern", "context_ids"], head[-3:]
+            # rows are read by position (household_id, and the match fields blocks.FIELD names), so the header must be the engine's
+            assert head == engine.COLS + ["block_id", "block_pattern", "context_ids"], head
             for row in rd:
                 new = retag(row, pats, pin)
                 if row[-3:] != new:
@@ -94,6 +95,7 @@ def main():
             f.write(data)
         r["tags"] = "data/runs/v2/tags-v2.1/%s.csv" % r["date"]
         r["tags_sha256"] = hashlib.sha256(data).hexdigest()
+        r["tags_for"] = r["sha256"]  # the zip this sidecar lays over; readers and pack_runs.py ignore it for any other zip
         print("%s  %6d rows  %8d bytes" % (r["date"], n, len(data)))
     runs = man.pop("runs")
     man["block_households"] = "systems-lens/block-households.csv"

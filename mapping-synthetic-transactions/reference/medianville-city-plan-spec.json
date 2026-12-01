@@ -14,7 +14,7 @@
     "Open question 6 answered (a): the county line is straight north–south at x = −6000, drawn on the minimap only, never on the land. See `county_line`.",
     "C11: the I-361 Spur is bent further into D2 so that it splits the district, as the lens's history says (about 300 homes cleared): it enters D2 from the east at about z 3350, runs north-west, crosses Larkin Avenue at Ninth Street (922, 1976) and goes on to Exit 4 in Downtown. No labels on the land.",
     "C1: Hollow Parkway gets a real toll plaza, not a camera gantry: booths span the roadway and the lanes run along the Parkway's direction of travel at the plaza (the lab's plaza was turned about 30 degrees the wrong way). The plaza opens O1151 Three Rivers Tollway Authority. This contradicts blocks.json foxhollow P1 ('There are no booths'); the lens text goes on Jason's review list and blocks.json is not edited. Landmark d3-toll-gantry is now d3-toll-plaza.",
-    "Clarifications for the wave 2 build: an organization's neighbourhood also comes from a name that begins with a neighbourhood of its own district (D5's 'Dunmore', the town's own name, excepted); D1's neighbourhoods are read in a fixed order with Midtown covering j8–15 outside the others; D6 buildings outside its three named neighbourhoods take the district's name, 'Open country'; the Kettle Creek and Route 9 mobile home parks have 120 and 48 pads; and `addressing.place_families` gives the organizations by building family, district and neighbourhood, so the plan can hold them."
+    "Clarifications for the wave 2 build: an organization's neighbourhood also comes from a name that begins with a neighbourhood of its own district (D5's 'Dunmore', the town's own name, excepted); D1's neighbourhoods are read in a fixed order with Midtown covering j8–15 outside the others; D6 buildings outside its three named neighbourhoods take the district's name, 'Open country'; the Kettle Creek and Route 9 mobile home parks have 120 and 48 pads; section 8 gains rule 8 (`addressing.mapped_blocks`), the mapped blocks' pinned households and the frozen map they come from; and `addressing.place_families` gives the organizations by building family, district and neighbourhood, so the plan can hold them."
    ]
   },
   {
@@ -5089,7 +5089,14 @@
     }
    }
   },
-  "numbering_note": "spec-v1.1: the plan writes each building's street and number (section 8 rule 6); the address step adds the unit, the neighbourhood and the postal town."
+  "numbering_note": "spec-v1.1: the plan writes each building's street and number (section 8 rule 6); the address step adds the unit, the neighbourhood and the postal town.",
+  "mapped_blocks": {
+   "map": "systems-lens/block-households.csv",
+   "frozen_input": "selected from the baseline day's records when that day was simulated, committed once and never re-derived; the address step reads the file, not any record",
+   "extent": "systems-lens/blocks.json blocks[].plan.extent",
+   "rule": "within each class, pinned households in sha256 order take free units of their class inside their block's extent first; the rest take the nearest free units of their class (distance, then building_id, then unit). Pinned group-quarters residents live in their facility.",
+   "report": "data/plan/v1/assignment.json blocks: pinned, in_group_quarters, in_block, overflow, overflow_max_m"
+  }
  },
  "scale": {
   "layout": "compressed, as the city plan lab draws it (open question 1, answer a)",
