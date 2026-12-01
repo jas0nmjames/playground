@@ -16,7 +16,9 @@ Every day in the typed-day set must be there. Each zip holds, under medianville_
     detailed_overrides.csv, detailed_sample.csv   the hand-written text (baseline day only, once it exists)
 
 manifest.json lists every published run, v1 first: id, version, date, label, class, weather, weight, records, bytes,
-sha256 and path (relative to mapping-synthetic-transactions/), and names the default run the viewers open.
+sha256 and path (relative to mapping-synthetic-transactions/), and names the default run the viewers open. It also keeps
+"block_households" and each v2 run's "tags"/"tags_sha256" (the stable-block sidecars written by tools/retag_blocks.py,
+which are not part of a zip); run that tool again after repacking.
 
 Deterministic: entries sorted, every timestamp the run's date at 00:00, permissions 644, deflate level 9. A zip's SHA-256
 depends on the zlib that compresses it; SHA256SUMS does not.
@@ -209,6 +211,16 @@ def main():
         if not os.path.exists(os.path.join(run_dir, "records.csv")):
             sys.exit("missing %s" % run_dir)
         entries.append(pack_day(row, run_dir, a.out, a.commit))
+    prev = {}
+    mp = os.path.join(a.out, "manifest.json")
+    if os.path.exists(mp):
+        with open(mp, encoding="utf-8") as f:
+            prev = json.load(f)
+    old = {r["id"]: r for r in prev.get("runs", [])}
+    for e in entries:       # the sidecars outlive a repack
+        for k in ("tags", "tags_sha256"):
+            if k in old.get(e["id"], {}):
+                e[k] = old[e["id"]][k]
     v1 = []
     for e in V1:
         e = dict(e)
@@ -218,7 +230,10 @@ def main():
     man = {"about": "Every published Medianville run. Paths are relative to mapping-synthetic-transactions/. The viewers "
                     "open `default` unless the page is given ?run=<id>. The month (March 2027, 31 carried days) is a GitHub "
                     "Release download, not listed here: see reference/medianville-2027-03-month-run-record.md.",
-           "default": "v2-%s" % BASELINE, "simulator_commit": a.commit, "runs": v1 + entries}
+           "default": "v2-%s" % BASELINE, "simulator_commit": a.commit}
+    if "block_households" in prev:
+        man["block_households"] = prev["block_households"]
+    man["runs"] = v1 + entries
     with open(os.path.join(a.out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
         f.write("\n")

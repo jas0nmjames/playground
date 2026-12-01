@@ -60,9 +60,11 @@ def load_state(sim, path):
     return st["date"]
 
 
-def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path=None, log=print, carried=False):
+def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path=None, log=print, carried=False, block_households=None):
     """Simulate one day. With state_in, or carried=True on a run's first day, the day is carried: it starts from the
-    balances and unfinished business of the day before (medianville_sim/carry.py). Otherwise it is a one-day run."""
+    balances and unfinished business of the day before (medianville_sim/carry.py). Otherwise it is a one-day run.
+    block_households: a path to a household id -> block id file (systems-lens/block-households.csv); with it the
+    mapped blocks' households are fixed instead of selected from the day."""
     t0 = time.time()
     log("Medianville %s (seed %s, %s households, weather %s)" % (cfg["SIM_DATE"], cfg["RANDOM_SEED"], cfg["N_HOUSEHOLDS"], cfg["WEATHER"]))
     sim = main.build(cfg, log=log)
@@ -77,8 +79,10 @@ def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path
     os.makedirs(out, exist_ok=True)
     tagger = None
     if blocks_path:
-        tagger = blocks.Tagger(sim, blocks.load(blocks_path), income_mix=output.income_mix)
-        log("  tagged %d households into %d mapped blocks from %s" % (len(tagger.block_of), len(tagger.doc["blocks"]), os.path.relpath(blocks_path)))
+        pin = blocks.load_pinned(block_households) if block_households else None
+        tagger = blocks.Tagger(sim, blocks.load(blocks_path), income_mix=output.income_mix, pinned=pin)
+        log("  tagged %d households into %d mapped blocks from %s%s" % (len(tagger.block_of), len(tagger.doc["blocks"]), os.path.relpath(blocks_path),
+                                                                    " (households pinned by %s)" % os.path.relpath(block_households) if pin else ""))
     output.write_tables(sim, out, tagger)
     # hand-written text belongs to the baseline day only (same date, seed, size, weather and prices, no carried state)
     baseline = sim.carry is None and all(cfg.get(k) == PARAMS.get(k) for k in PARAMS)
@@ -112,12 +116,19 @@ def cli():
     ap.add_argument("--grocery-price-mult", type=float, default=PARAMS["GROCERY_PRICE_MULT"])
     ap.add_argument("--portal-outage", default="640-805", help="state benefits portal outage as START-END minutes after midnight, or 'none'")
     ap.add_argument("--blocks", default=blocks.find_blocks(HERE + "/medianville_sim/x"), help="the systems lens's mapped blocks (blocks.json); tags records with block_id, block_pattern and context_ids")
+    ap.add_argument("--block-households", default="auto", help="fixed block households (systems-lens/block-households.csv): 'auto' uses it for the full 41,400-household city when the file exists, 'none' selects from the day, or a path")
     ap.add_argument("--no-blocks", action="store_true", help="leave the block columns out")
     ap.add_argument("--overrides", default=os.path.join(HERE, "detailed_overrides.csv"), help="hand-written text for sampled records")
     a = ap.parse_args()
     cfg = dict(PARAMS)
     cfg.update(RANDOM_SEED=a.seed, N_HOUSEHOLDS=a.households, WEATHER=a.weather, GAS_PRICE=a.gas_price, GROCERY_PRICE_MULT=a.grocery_price_mult)
     cfg["BENEFITS_PORTAL_OUTAGE"] = (-1, -1) if a.portal_outage == "none" else tuple(int(x) for x in a.portal_outage.split("-"))
+    bh = a.block_households
+    if bh == "auto":
+        cand = os.path.join(os.path.dirname(a.blocks), "block-households.csv") if a.blocks else None
+        bh = cand if cand and a.households == 41400 and os.path.exists(cand) else None
+    elif bh == "none":
+        bh = None
     day = dt.date.fromisoformat(a.date)
     state = a.state_in
     for i in range(a.days):
@@ -127,7 +138,7 @@ def cli():
         if a.days > 1:
             os.makedirs(a.out, exist_ok=True)
         run_day(cfg, out, state_in=state, state_out=st_out, overrides=a.overrides, blocks_path=None if a.no_blocks else a.blocks,
-                carried=a.days > 1 or a.carry)
+                carried=a.days > 1 or a.carry, block_households=bh)
         state = st_out
 
 
