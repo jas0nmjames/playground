@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-11,38],"buildings":[
+{"building_id":"D6-002458","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-3288,"z":11400,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2206560480,"street_id":"D6-township-13","street":"Township Rd 13","number":14541,"side":"R","along":23400,"tenure_class":"house","units":[""]}
+]}

@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-15,29],"buildings":[
+{"building_id":"D3-007965","district":"D3","neighbourhood":"Prairie Crossing","kind":"office","use":"place","x":-4350.7,"z":8826,"ry":0,"w":18.5,"d":16,"h":7.4,"era_kit":"fox","model":"office","recipe":2789121144,"street_id":"D3-az8800","street":"Meadows Parkway","number":529,"side":"R","along":849.3,"cell":[1,6],"family":"office"}
+]}

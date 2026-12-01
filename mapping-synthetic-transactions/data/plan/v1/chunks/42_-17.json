@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[42,-17],"buildings":[
+{"building_id":"D6-002037","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":12840,"z":-4897,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3586293474,"street_id":"D6-county-8","street":"County Rd 8","number":22892,"side":"L","along":36840,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002972","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":12802,"z":-4980,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3544368872,"street_id":"D6-township-23","street":"Township Rd 23","number":4363,"side":"R","along":7020,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002973","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":12747,"z":-4940,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":3614938502}
+]}

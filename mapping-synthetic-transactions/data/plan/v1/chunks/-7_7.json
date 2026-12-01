@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-7,7],"buildings":[
+{"building_id":"D2-000284","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1989.3,"z":2190.8,"ry":3.112,"w":17.1,"d":21.5,"h":5.9,"era_kit":"larkin","model":"shop","recipe":303641833,"street_id":"D2-j08","street":"Garfield Park Avenue","number":100,"side":"L","along":96.3,"cell":[0,7],"family":"shop"},
+{"building_id":"D2-000295","district":"D2","neighbourhood":"Millrace","kind":"office","use":"place","x":-1848.2,"z":2259.4,"ry":-0.03,"w":27.8,"d":19,"h":6.2,"era_kit":"larkin","model":"office","recipe":1463588623,"street_id":"D2-j08","street":"Garfield Park Avenue","number":101,"side":"R","along":239.3,"cell":[0,8],"family":"office"}
+]}

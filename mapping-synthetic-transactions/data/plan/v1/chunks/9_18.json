@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[9,18],"buildings":[
+{"building_id":"D3-006095","district":"D3","neighbourhood":"Lakeshore","kind":"house","use":"home","x":2989.3,"z":5432.8,"ry":-0.726,"w":13.8,"d":12.3,"h":3.6,"era_kit":"fox","model":"carlisle-A","recipe":2423695856,"street_id":"D3-pod29","street":"Lakeshore Commons Drive","number":152,"side":"L","along":662.5,"cell":[10,1],"tenure_class":"house","units":[""]},
+{"building_id":"D3-006096","district":"D3","neighbourhood":"Lakeshore","kind":"house","use":"home","x":2970.7,"z":5413.4,"ry":-0.854,"w":12,"d":11.3,"h":6.4,"era_kit":"fox","model":"everett-B","recipe":1906301238,"street_id":"D3-pod29","street":"Lakeshore Commons Drive","number":154,"side":"L","along":687.5,"cell":[10,1],"tenure_class":"house","units":[""]},
+{"building_id":"D3-007401","district":"D3","neighbourhood":"Lakeshore","kind":"office","use":"place","x":2975.2,"z":5626,"ry":0,"w":18,"d":16.1,"h":5.9,"era_kit":"fox","model":"office","recipe":1890728344,"street_id":"D3-az5600","street":"Sycamore Parkway","number":5081,"side":"R","along":8175.2,"cell":[10,2],"family":"office"}
+]}

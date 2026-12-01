@@ -1,0 +1,7 @@
+{"plan_version":"plan-v1","chunk":[-28,-32],"buildings":[
+{"building_id":"D6-000544","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-8160,"z":-9584,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3839120262,"street_id":"D6-county-5","street":"County Rd 5","number":9843,"side":"R","along":15840,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000545","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-8120,"z":-9529,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":3903671187},
+{"building_id":"D6-002752","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-8115,"z":-9600,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2153508704,"street_id":"D6-township-10","street":"Township Rd 10","number":1491,"side":"R","along":2400,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002753","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-8170,"z":-9560,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2535981889},
+{"building_id":"D6-002754","district":"D6","neighbourhood":"Route 9","kind":"silo","use":"outbuilding","x":-8169.5,"z":-9538,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1660089440}
+]}

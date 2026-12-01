@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-29,-12],"buildings":[
+{"building_id":"D6-003194","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-8540,"z":-3343,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":1652873301},
+{"building_id":"D6-003195","district":"D6","neighbourhood":"Route 9","kind":"silo","use":"outbuilding","x":-8518,"z":-3342.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1088602360}
+]}

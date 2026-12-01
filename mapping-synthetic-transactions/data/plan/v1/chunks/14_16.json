@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[14,16],"buildings":[
+{"building_id":"D3-007932","district":"D3","neighbourhood":"Lakeshore","kind":"strip_bay","use":"place","x":4446.3,"z":4828,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":2802617857,"street_id":"D3-az4800","street":"Stonebridge Parkway","number":5995,"side":"R","along":9646.3,"cell":[12,1],"family":"shop"},
+{"building_id":"D3-007933","district":"D3","neighbourhood":"Lakeshore","kind":"office","use":"place","x":4467,"z":4825.3,"ry":0,"w":22.9,"d":14.5,"h":6,"era_kit":"fox","model":"office","recipe":1769686954,"street_id":"D3-az4800","street":"Stonebridge Parkway","number":6007,"side":"R","along":9667,"cell":[12,1],"family":"office"}
+]}

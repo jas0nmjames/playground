@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-15,18],"buildings":[
+{"building_id":"D3-007900","district":"D3","neighbourhood":"Sycamore Ridge","kind":"strip_bay","use":"place","x":-4353.7,"z":5628,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":1853560988,"street_id":"D3-az5600","street":"Sycamore Parkway","number":527,"side":"R","along":846.3,"cell":[1,2],"family":"shop"},
+{"building_id":"D3-007901","district":"D3","neighbourhood":"Sycamore Ridge","kind":"office","use":"place","x":-4335,"z":5626.1,"ry":0,"w":18.9,"d":16.2,"h":7.1,"era_kit":"fox","model":"office","recipe":2799261620,"street_id":"D3-az5600","street":"Sycamore Parkway","number":537,"side":"R","along":865,"cell":[1,2],"family":"office"}
+]}

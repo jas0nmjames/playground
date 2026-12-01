@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-24,4],"buildings":[
+{"building_id":"D6-000007","district":"D6","neighbourhood":"Route 9","kind":"bunkhouse","use":"gq","x":-7200,"z":1250,"ry":0,"w":30,"d":12,"h":4,"era_kit":"route9","model":"bunkhouse","recipe":1813997276,"street_id":"county-rd-12","street":"County Rd 12","number":10440,"side":"L","along":16800,"tenure_class":"gq","units":["Bed 1","Bed 2","Bed 3","Bed 4","Bed 5","Bed 6","Bed 7","Bed 8","Bed 9","Bed 10","Bed 11","Bed 12","Bed 13","Bed 14","Bed 15","Bed 16","Bed 17","Bed 18","Bed 19","Bed 20","Bed 21","Bed 22","Bed 23","Bed 24"],"facility":"Tolliver Valley Orchards worker housing","landmark_id":"d6-tolliver-valley-orchards","org_ids":["O1584"]}
+]}

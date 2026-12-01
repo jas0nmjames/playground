@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-61,8],"buildings":[
+{"building_id":"D5-000247","district":"D5","neighbourhood":"Dunmore","kind":"shop","use":"place","x":-18028.8,"z":2685.2,"ry":-0.04,"w":25.9,"d":17.8,"h":5.4,"era_kit":"dunmore","model":"shop","recipe":1892419256,"street_id":"D5-j09","street":"Elm Street","number":201,"side":"R","along":191.5,"cell":[1,9],"family":"shop"},
+{"building_id":"D5-000263","district":"D5","neighbourhood":"Dunmore","kind":"office","use":"place","x":-18196.1,"z":2677.4,"ry":-0.04,"w":29.8,"d":19.5,"h":7.9,"era_kit":"dunmore","model":"office","recipe":1894498616,"street_id":"D5-j09","street":"Elm Street","number":101,"side":"R","along":24,"cell":[0,9],"family":"office"}
+]}

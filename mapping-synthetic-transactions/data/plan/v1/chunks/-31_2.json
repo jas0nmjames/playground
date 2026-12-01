@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-31,2],"buildings":[
+{"building_id":"D6-000089","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-9031.1,"z":623.2,"ry":-1.571,"w":9.7,"d":11.1,"h":5.7,"era_kit":"route9","model":"cape","recipe":3454401523,"street_id":"route-9","street":"Route 9","number":7223,"side":"R","along":11623.2,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000090","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-9026.9,"z":711.4,"ry":-1.571,"w":10.3,"d":10.5,"h":6.3,"era_kit":"route9","model":"cape","recipe":4055793403,"street_id":"route-9","street":"Route 9","number":7277,"side":"R","along":11711.4,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000091","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-9022.8,"z":793.3,"ry":-1.571,"w":11.7,"d":10.6,"h":6.1,"era_kit":"route9","model":"ranch","recipe":541118679,"street_id":"route-9","street":"Route 9","number":7329,"side":"R","along":11793.3,"tenure_class":"house","units":[""]}
+]}

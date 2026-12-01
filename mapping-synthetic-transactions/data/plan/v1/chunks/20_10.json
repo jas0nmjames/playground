@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[20,10],"buildings":[
+{"building_id":"D2-000001","district":"D2","neighbourhood":"Airport Road","kind":"terminal","use":"landmark","x":6000,"z":3000,"ry":1.571,"w":60,"d":24,"h":9,"era_kit":"larkin","model":"terminal","recipe":2842205737,"street_id":"D2-airport-road-east","street":"Airport Road","number":2590,"side":"L","along":4166.4,"landmark_id":"d2-airfield","org_ids":["O1144"]}
+]}

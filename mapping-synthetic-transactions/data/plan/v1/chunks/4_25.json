@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[4,25],"buildings":[
+{"building_id":"D3-007846","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":1485.8,"z":7628.5,"ry":-0.224,"w":13,"d":12,"h":6.4,"era_kit":"fox","model":"dalton-B","recipe":3913762357,"street_id":"D3-pod38-ct2","street":"Great Teal Court","number":101,"side":"R","along":153.3,"cell":[8,4],"tenure_class":"house","units":[""]},
+{"building_id":"D3-007847","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":1465.4,"z":7586.2,"ry":-2.02,"w":13,"d":12,"h":3.6,"era_kit":"fox","model":"everett-A","recipe":2186034285,"street_id":"D3-pod38-ct2","street":"Great Teal Court","number":100,"side":"L","along":138.6,"cell":[8,4],"tenure_class":"house","units":[""]},
+{"building_id":"D3-007848","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":1485.8,"z":7570,"ry":-2.917,"w":13,"d":12,"h":6.4,"era_kit":"fox","model":"dalton-C","recipe":2313317200,"street_id":"D3-pod38-ct2","street":"Great Teal Court","number":102,"side":"L","along":160.5,"cell":[8,4],"tenure_class":"house","units":[""]}
+]}
