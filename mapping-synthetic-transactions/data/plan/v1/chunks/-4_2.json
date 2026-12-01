@@ -1,0 +1,6 @@
+{"plan_version":"plan-v1","chunk":[-4,2],"buildings":[
+{"building_id":"D1-000327","district":"D1","neighbourhood":"Midtown","kind":"shop","use":"place","x":-965.5,"z":630.8,"ry":-2.922,"w":23.1,"d":18,"h":9,"era_kit":"pelham","model":"shop","recipe":2174665901,"street_id":"D1-j09W","street":"West 4th Street","number":1203,"side":"R","along":1267.9,"cell":[0,8],"family":"shop"},
+{"building_id":"D1-000454","district":"D1","neighbourhood":"Midtown","kind":"shop","use":"place","x":-988.3,"z":674.9,"ry":0.22,"w":13.3,"d":18,"h":9.1,"era_kit":"pelham","model":"shop","recipe":2407821190,"street_id":"D1-j09W","street":"West 4th Street","number":1202,"side":"L","along":1299.8,"cell":[0,9],"family":"shop"},
+{"building_id":"D1-000470","district":"D1","neighbourhood":"Midtown","kind":"shop","use":"place","x":-956.5,"z":667.7,"ry":0.22,"w":22.5,"d":18,"h":13.2,"era_kit":"pelham","model":"shop","recipe":2640556120,"street_id":"D1-j09W","street":"West 4th Street","number":1200,"side":"L","along":1267.2,"cell":[0,9],"family":"shop"},
+{"building_id":"D1-000494","district":"D1","neighbourhood":"Midtown","kind":"shop","use":"place","x":-934.8,"z":623.9,"ry":-2.922,"w":24.7,"d":18,"h":9.6,"era_kit":"pelham","model":"shop","recipe":903184703,"street_id":"D1-j09W","street":"West 4th Street","number":1201,"side":"R","along":1236.4,"cell":[0,8],"family":"shop"}
+]}

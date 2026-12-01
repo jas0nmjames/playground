@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-10,24],"buildings":[
+{"building_id":"D3-007889","district":"D3","neighbourhood":"Fox Hollow","kind":"strip_bay","use":"place","x":-2753.7,"z":7228,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":351633156,"street_id":"D3-az7200","street":"Highland Parkway","number":1521,"side":"R","along":2446.3,"cell":[3,4],"family":"shop"},
+{"building_id":"D3-007890","district":"D3","neighbourhood":"Fox Hollow","kind":"office","use":"place","x":-2733.1,"z":7225.7,"ry":0,"w":22.7,"d":15.4,"h":6.2,"era_kit":"fox","model":"office","recipe":2344537979,"street_id":"D3-az7200","street":"Highland Parkway","number":1533,"side":"R","along":2466.9,"cell":[3,4],"family":"office"}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-7,10],"buildings":[
+{"building_id":"D2-000367","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1971.8,"z":3200.2,"ry":3.112,"w":18.4,"d":20.7,"h":5.3,"era_kit":"larkin","model":"shop","recipe":3630896623,"street_id":"D2-j20","street":"Clearview Avenue","number":100,"side":"L","along":144,"cell":[0,19],"family":"shop"},
+{"building_id":"D2-000372","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-2066.4,"z":3263.5,"ry":-0.03,"w":21.6,"d":19.4,"h":6.6,"era_kit":"larkin","model":"shop","recipe":2851857188,"street_id":"D2-j20","street":"Clearview Avenue","number":101,"side":"R","along":51.4,"cell":[0,20],"family":"shop"}
+]}

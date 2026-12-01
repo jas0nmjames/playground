@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-10,29],"buildings":[
+{"building_id":"D3-007955","district":"D3","neighbourhood":"Fox Hollow","kind":"office","use":"place","x":-2747.4,"z":8825.8,"ry":0,"w":25.2,"d":15.5,"h":5.5,"era_kit":"fox","model":"office","recipe":1814063344,"street_id":"D3-az8800","street":"Meadows Parkway","number":1525,"side":"R","along":2452.6,"cell":[3,6],"family":"office"}
+]}

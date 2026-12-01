@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[47,-35],"buildings":[
+{"building_id":"D6-000607","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":14356,"z":-10400,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2576600454},
+{"building_id":"D6-000608","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":14356.5,"z":-10378,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3602239678}
+]}

@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-7,9],"buildings":[
+{"building_id":"D2-000398","district":"D2","neighbourhood":"Millrace","kind":"office","use":"place","x":-1973.9,"z":2867.3,"ry":3.112,"w":29.2,"d":18.2,"h":6.5,"era_kit":"larkin","model":"office","recipe":3367986802,"street_id":"D2-j16","street":"Southgate Avenue","number":100,"side":"L","along":131.9,"cell":[0,15],"family":"office"}
+]}

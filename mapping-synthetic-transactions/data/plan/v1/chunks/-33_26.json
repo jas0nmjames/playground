@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-33,26],"buildings":[
+{"building_id":"D6-003445","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-9840,"z":7975,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":250299402,"street_id":"D6-county-16","street":"County Rd 16","number":8800,"side":"L","along":14160,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003446","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-9800,"z":7920,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3713482276}
+]}

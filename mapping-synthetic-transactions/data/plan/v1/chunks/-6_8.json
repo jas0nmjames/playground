@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-6,8],"buildings":[
+{"building_id":"D2-000328","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1624.5,"z":2604.8,"ry":-0.03,"w":26.8,"d":20.1,"h":5.1,"era_kit":"larkin","model":"shop","recipe":373106464,"street_id":"D2-j12","street":"Kettle Creek Avenue","number":201,"side":"R","along":473.3,"cell":[1,12],"family":"shop"},
+{"building_id":"D2-000355","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1651.6,"z":2537.3,"ry":3.112,"w":26.5,"d":21.1,"h":5.6,"era_kit":"larkin","model":"shop","recipe":872260500,"street_id":"D2-j12","street":"Kettle Creek Avenue","number":200,"side":"L","along":444.2,"cell":[1,11],"family":"shop"}
+]}

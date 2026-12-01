@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-11,21],"buildings":[
+{"building_id":"D3-007883","district":"D3","neighbourhood":"Prairie Crossing","kind":"church","use":"place","x":-3299.8,"z":6432,"ry":0,"w":18,"d":28,"h":10,"era_kit":"fox","model":"church","recipe":380776007,"street_id":"D3-az6400","street":"Willow Parkway","number":1181,"side":"R","along":1900.2,"cell":[2,3],"family":"church"},
+{"building_id":"D3-007884","district":"D3","neighbourhood":"Prairie Crossing","kind":"warehouse","use":"place","x":-3265.1,"z":6433.4,"ry":0,"w":45.3,"d":30.7,"h":9.6,"era_kit":"fox","model":"warehouse","recipe":2466309852,"street_id":"D3-az6400","street":"Willow Parkway","number":1203,"side":"R","along":1934.9,"cell":[2,3],"family":"industrial"}
+]}

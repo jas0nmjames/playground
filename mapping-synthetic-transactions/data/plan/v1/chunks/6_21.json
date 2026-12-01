@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[6,21],"buildings":[
+{"building_id":"D3-005442","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":1816.8,"z":6583.8,"ry":2.466,"w":14.3,"d":13.1,"h":6.4,"era_kit":"fox","model":"ashby-C","recipe":112047630,"street_id":"D3-pod26","street":"Highland Meadows Crossing Circle","number":218,"side":"L","along":1537.5,"cell":[8,3],"tenure_class":"house","units":[""]},
+{"building_id":"D3-006566","district":"D3","neighbourhood":"Highland Meadows","kind":"strip_bay","use":"place","x":2046.3,"z":6428,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":3198265611,"street_id":"D3-az6400","street":"Willow Parkway","number":4503,"side":"R","along":7246.3,"cell":[9,3],"family":"shop"},
+{"building_id":"D3-006567","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":2067.1,"z":6426.4,"ry":0,"w":23,"d":16.8,"h":6.7,"era_kit":"fox","model":"office","recipe":3080729737,"street_id":"D3-az6400","street":"Willow Parkway","number":4517,"side":"R","along":7267.1,"cell":[9,3],"family":"office"}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-18,16],"buildings":[
+{"building_id":"D3-007930","district":"D3","neighbourhood":"Sycamore Ridge","kind":"strip_bay","use":"place","x":-5153.7,"z":4828,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":1033732431,"street_id":"D3-az4800","street":"Stonebridge Parkway","number":29,"side":"R","along":46.3,"cell":[0,1],"family":"shop"},
+{"building_id":"D3-007931","district":"D3","neighbourhood":"Sycamore Ridge","kind":"office","use":"place","x":-5134.7,"z":4826.1,"ry":0,"w":19.3,"d":16.1,"h":8.6,"era_kit":"fox","model":"office","recipe":3594579365,"street_id":"D3-az4800","street":"Stonebridge Parkway","number":41,"side":"R","along":65.3,"cell":[0,1],"family":"office"}
+]}

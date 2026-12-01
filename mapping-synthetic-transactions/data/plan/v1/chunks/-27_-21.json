@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-27,-21],"buildings":[
+{"building_id":"D6-000431","district":"D6","neighbourhood":"Route 9","kind":"church","use":"place","x":-8071,"z":-6096.9,"ry":-1.571,"w":12.7,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":381793355,"street_id":"D6-township-10","street":"Township Rd 10","number":3669,"side":"R","along":5903.1,"family":"church"}
+]}

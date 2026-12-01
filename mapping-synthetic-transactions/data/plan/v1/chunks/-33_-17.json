@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-33,-17],"buildings":[
+{"building_id":"D6-000432","district":"D6","neighbourhood":"Route 9","kind":"church","use":"place","x":-9680,"z":-4812.5,"ry":-1.571,"w":16.2,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":3848284611,"street_id":"D6-township-9","street":"Township Rd 9","number":4467,"side":"R","along":7187.5,"family":"church"},
+{"building_id":"D6-001500","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-9724,"z":-4980,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1364444090,"street_id":"D6-township-9","street":"Township Rd 9","number":4363,"side":"R","along":7020,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001501","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-9779,"z":-4940,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":1169154564}
+]}

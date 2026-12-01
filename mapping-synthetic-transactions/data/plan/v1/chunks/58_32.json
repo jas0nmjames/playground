@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[58,32],"buildings":[
+{"building_id":"D6-002691","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17460,"z":9724,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3046000090,"street_id":"D6-county-17","street":"County Rd 17","number":25763,"side":"R","along":41460,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002692","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17500,"z":9779,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1243968246}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-26,4],"buildings":[
+{"building_id":"D6-002345","district":"D6","neighbourhood":"Crossroads","kind":"barn","use":"outbuilding","x":-7700,"z":1484,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3600370838},
+{"building_id":"D6-002346","district":"D6","neighbourhood":"Crossroads","kind":"silo","use":"outbuilding","x":-7678,"z":1484.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1831984097}
+]}

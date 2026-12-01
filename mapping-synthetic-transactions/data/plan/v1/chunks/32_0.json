@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[32,0],"buildings":[
+{"building_id":"D6-004959","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":9724,"z":60,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1068567177,"street_id":"D6-township-21","street":"Township Rd 21","number":7494,"side":"L","along":12060,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004960","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":9779,"z":100,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":624314190}
+]}

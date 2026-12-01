@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-74,-16],"buildings":[
+{"building_id":"D6-002462","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22020,"z":-4757,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3061700788,"street_id":"D6-county-8","street":"County Rd 8","number":1231,"side":"R","along":1980,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002463","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-21980,"z":-4702,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":2766223103}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-5,12],"buildings":[
+{"building_id":"D2-000308","district":"D2","neighbourhood":"Southgate","kind":"shop","use":"place","x":-1327.8,"z":3621.9,"ry":-0.03,"w":22.6,"d":19.6,"h":7.2,"era_kit":"larkin","model":"shop","recipe":3031555819,"street_id":"D2-j24","street":"Sunset Avenue","number":303,"side":"R","along":800.4,"cell":[2,24],"family":"shop"},
+{"building_id":"D2-000365","district":"D2","neighbourhood":"Southgate","kind":"shop","use":"place","x":-1420.4,"z":3618.7,"ry":-0.03,"w":23.7,"d":18.8,"h":5.9,"era_kit":"larkin","model":"shop","recipe":3965855699,"street_id":"D2-j24","street":"Sunset Avenue","number":301,"side":"R","along":707.7,"cell":[2,24],"family":"shop"}
+]}

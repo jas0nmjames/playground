@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-15,26],"buildings":[
+{"building_id":"D3-007957","district":"D3","neighbourhood":"Prairie Crossing","kind":"office","use":"place","x":-4347.8,"z":8025.2,"ry":0,"w":24.4,"d":14.5,"h":7.1,"era_kit":"fox","model":"office","recipe":3316108925,"street_id":"D3-az8000","street":"Prairie Crossing Parkway","number":531,"side":"R","along":852.2,"cell":[1,5],"family":"office"}
+]}

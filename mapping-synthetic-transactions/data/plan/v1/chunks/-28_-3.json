@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-28,-3],"buildings":[
+{"building_id":"D6-001593","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-8115,"z":-780,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3736712071,"street_id":"D6-township-10","street":"Township Rd 10","number":6973,"side":"R","along":11220,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001594","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-8170,"z":-740,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":2157793221}
+]}

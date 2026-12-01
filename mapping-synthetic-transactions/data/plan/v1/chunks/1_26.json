@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[1,26],"buildings":[
+{"building_id":"D3-007136","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":581.9,"z":7816,"ry":-0.862,"w":11.9,"d":12.5,"h":6.4,"era_kit":"fox","model":"everett-B","recipe":2296593986,"street_id":"D3-pod34","street":"Highland Meadows Reserve Lane","number":150,"side":"L","along":662.5,"cell":[7,4],"tenure_class":"house","units":[""]},
+{"building_id":"D3-007898","district":"D3","neighbourhood":"Highland Meadows","kind":"strip_bay","use":"place","x":446.3,"z":8028,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":2009209152,"street_id":"D3-az8000","street":"Prairie Crossing Parkway","number":3509,"side":"R","along":5646.3,"cell":[7,5],"family":"shop"},
+{"building_id":"D3-007899","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":466.5,"z":8025.4,"ry":0,"w":21.9,"d":14.8,"h":6.1,"era_kit":"fox","model":"office","recipe":705088839,"street_id":"D3-az8000","street":"Prairie Crossing Parkway","number":3521,"side":"R","along":5666.5,"cell":[7,5],"family":"office"}
+]}
