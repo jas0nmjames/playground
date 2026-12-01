@@ -219,6 +219,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The Miniature makes the city feel lived in. The Map makes places and distance readable.
 - **Who:** Jason. **When:** 2026-11-17. **Source:** `halvern-two-views-refinement-prompt.md`.
 - *Partly superseded 2026-12-01:* the Map stops being a view of its own. Each view opens one full map sheet, redrawn from the city plan, and the old 20 × 20 map is removed. See [3.16](#316-one-map-control-per-view-all-opening-the-same-full-map-sheet).
+- *Superseded 2026-12-01 (wave 3a, as built):* the two views of the land are the Miniature and Full scale ([3.17](#317-two-cities-over-one-dataset)). The Map is the full map sheet that each view's one map control opens (3.16): a live thumbnail with the camera's footprint in Full scale on desktop, an outline button on phones and in the Miniature.
 
 ### 3.3 One record language across both views
 - **Milestone:** [M2 Miniature and Map](02-miniature-and-map/)
@@ -226,6 +227,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** Pattern and shape carry the type as well as colour, so the record kind still reads for colour-blind viewers (checked against Machado 2009 simulations).
 - **Source:** visual directions prototypes.
 - *Partly superseded 2026-11-23:* failure is crimson now, not plum (or pink in the Miniature). See 3.10.
+- *Revised 2026-12-01 (wave 3a):* public service is dash-dot with a triangle head; it had long dashes like a bill and the same ring as unpaid work, two clashes for red-green colour-blind viewers. A failure's path no longer stops halfway: it runs to where the attempt stopped and ends at its ×, and the place's failure flag rises on the same spot. In person that's the place (the store that declined the card, the closed office); a missed bus, its stop; with no trip (online, by phone or mail, an autopay that bounced), the home, which now raises a flag too, so every failure has one. Crimson and the × still mark a failure without colour. Both cities draw paths in the bright Miniature colours; the map sheet and the minimap use the darker map inks. Source: [view architecture](../reference/medianville-view-architecture.md) item 6.
 
 ### 3.4 Failures are never sampled
 - **Milestone:** [M2 Miniature and Map](02-miniature-and-map/)
@@ -287,11 +289,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** The lens blur dropped in [3.6](#36-a-photographic-miniature-without-lens-blur) returns as a setting, off by default. This revises 3.6. Not built yet.
 - **Who:** Jason. **When:** 2026-11-26.
+- *Revised 2026-12-01:* tilt-shift is set per view: on by default in the Miniature, off in Full scale. In wave 3a it is built in Full scale's View settings (off); the Miniature keeps its Focus blur control until its refresh in wave 4. Source: [view architecture](../reference/medianville-view-architecture.md) items 3 and 8.
 
 ### 3.14 The minimum phone is an iPhone 14 or newer
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** The Miniature targets an iPhone 14 or newer, at about 30 fps on the Balanced or Light quality level. The quality levels don't exist yet.
 - **Who:** Jason. **When:** 2026-11-26.
+- *Revised 2026-12-01:* the floor applies per view: about 30 fps at Balanced in the Miniature and at Light in Full scale. Full scale has the quality levels from wave 3a (Light on phones and Balanced on desktop by default, remembered per view), and drops one level with a note if it stays under 24 fps for five seconds. Source: [view architecture](../reference/medianville-view-architecture.md) item 8.
 
 ### 3.15 Representative buildings for the Miniature, from the same addresses
 - **Milestone:** [M6 Refinements](06-refinements/)
@@ -309,6 +313,23 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **The full sheet** works like today's Map, redrawn from the city plan: every record path in the shared record language (3.3) at wave 3a's real addresses, failure pins, the key, and clickable records and places. Today's record layer carries over to the new base map in wave 3a.
 - **Also decided:** The old 20 × 20 map is removed in wave 3a; `view=map` links open the Miniature with the sheet open. The systems lens stays an overlay in all three (4.4).
 - **Who:** Jason. **When:** 2026-12-01 (follow-up for wave 3a).
+
+### 3.17 Two cities over one dataset
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The switch holds two cities, `Miniature | Full scale`, over the same day. Everything the day is carries across a switch: clock, day, speed, play or pause, filters, the open record, household or place, the Activity feed's hold, sound and whether the map sheet is open. Each city keeps its own camera, but a switch aims the other at the same part of the city. The Miniature opens first and Full scale downloads nothing until the first switch (or a link that names it). Every household and organization has one representative building in the Miniature (3.15): a household chosen in Full scale is ringed at its representative home, whose details say how many households it stands for; a home chosen in the Miniature opens its neighbourhood in Full scale with the households it stands for tinted and listed, never one picked at random. Links carry `view`, `record`, `household`, `place`, `t` and `cam`, so a link reopens the same moment in the same spot; old `view=map` links open the Miniature with the map sheet open and don't start Full scale's download.
+- **Why:** The Miniature shows the whole day at once; Full scale shows where it happened, one home per household. Sharing the day means switching changes only how the land is drawn.
+- **Cost:** Until wave 4 rebuilds the Miniature on the spec's 24 × 18 board, today's 20 × 20 board shows the representative buildings through a fold: D1 and D2's representatives on Millbank's 180 rowhouses, one each; D3, D4 and D5's on Brookfield Commons' 44 houses, about three each; D6's on the one farm. A v3 building's details count everyone it shows.
+- **Who:** Jason (view architecture item 2, Nov 30), Build (the fold). **When:** 2026-12-01. **Source:** [view architecture](../reference/medianville-view-architecture.md) items 1, 2 and 8.
+
+### 3.18 Full scale's navigation
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Full scale has the six district names as tabs along the city's top edge at 1,280 px and wider, and one chip with the current district below that; keys 1 to 6 jump. A tab flies the camera and opens the district's details; it never filters records. The minimap is Full scale's one map control (3.16), with the county line and "Distances not to scale"; true miles stay in records and details. Drag to pan, scroll or pinch to zoom, turn and tilt with the right button, Shift or two fingers, as in the Miniature. Search and fly-to follow in wave 3b.
+- **Who:** Jason (view architecture item 3, Nov 30). **When:** 2026-12-01.
+
+### 3.19 A place's details
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Tapping a place opens its details: name and kind, its organizations, its address (Full scale) or what its representative stands for (Miniature), today's records there so far by kind, failures in crimson with their reasons grouped, a small histogram by hour, where today's visitors came from by home district, the latest records as rows that open, and one line of history from the lens circumstance attached to it, marked Composite. Scenery (the river, Ash River Park, a landmark with no organization) gets only its name and history. Districts and neighbourhoods get details of their own (households, records, failures and reasons, top jobs). Every details sheet ends with "Open in systems lens" and "Open in data explorer" as two equal rows. History is never labelled on the land.
+- **Who:** Jason (view architecture item 4 and the information architecture check, Nov 30). **When:** 2026-12-01.
 
 ---
 
