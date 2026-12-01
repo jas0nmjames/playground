@@ -172,9 +172,10 @@ footer.bar { display:flex; align-items:center; gap:12px 18px; padding:10px max(2
 .lensbtn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .lensbtn:hover { background:var(--page); }
 /* Sound sits on the city, bottom-right (the key holds bottom-left); its panel opens upward, limited to the city's height */
-.sndwrap { position:absolute; right:12px; bottom:12px; z-index:5; }
-.sndwrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
-@media (max-width:760px) { .sndwrap .sndlbl { display:none; } .sndwrap .sndbtn { width:40px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
+.brctrls { position:absolute; right:12px; bottom:12px; z-index:5; display:flex; gap:8px; align-items:flex-end; }
+.sndwrap, .vswrap { position:relative; }
+.sndwrap .sndbtn, .vswrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
+@media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl { display:none; } .sndwrap .sndbtn, .vswrap .sndbtn { width:40px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
 .sndbtn { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .sndbtn:hover { background:var(--page); }
 .sndbtn.on { border-color:var(--blue); color:var(--blue); }
@@ -326,6 +327,60 @@ a.go { text-decoration:none; }
   #speedseg .u { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } /* "1", "5", "20 min/s" on screen; full names for screen readers */
   .tlwrap { flex-basis:100%; min-width:0; }
 }
+/* the switch: two real buttons, one pressed */
+.vsw { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+.vsw button { min-height:32px; min-width:44px; padding:5px 14px; border:0; border-radius:999px; background:none; font:600 14px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
+.vsw button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.vsw button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.vsw-off { display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font:600 14px var(--ui); color:var(--ink2); }
+.scene-ctrls.left .vsw { border-color:var(--line); box-shadow:var(--shadow); }
+@media (pointer: coarse) { .vsw button { min-height:38px; } }
+/* Full scale: district tabs, the phone chip and its list */
+.dtabs { position:absolute; left:12px; top:12px; z-index:4; display:flex; gap:2px; padding:3px; background:var(--surface); border-radius:999px; box-shadow:var(--shadow); max-width:calc(100% - 270px); overflow:hidden; }
+.dtabs button { min-height:34px; padding:4px 11px; border:0; border-radius:999px; background:none; font:600 13.5px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
+.dtabs button[aria-selected="true"] { background:var(--ink); color:#fff; }
+.dtabs button:focus-visible, .dchip:focus-visible, .dlist button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.dchipwrap { position:absolute; left:12px; top:66px; z-index:4; }
+.scene-ctrls.left:empty ~ .dchipwrap { top:12px; }
+.dchip { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
+.dlist { margin-top:6px; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:6px; display:flex; flex-direction:column; min-width:200px; }
+.dlist button { min-height:44px; padding:0 12px; border:0; border-radius:8px; background:none; text-align:left; font:600 14px var(--ui); color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.dlist button:hover { background:var(--page); }
+.dlist button[aria-current="true"] { background:#E8EEFE; color:var(--blue); }
+.dlist kbd { font:600 11px var(--ui); border:1px solid var(--ctrl); border-radius:4px; padding:0 5px; color:var(--ink2); }
+/* the map control slot: bottom right above Sound and View settings; below 1280 px the compact layout moves it to the top of the right-hand stack */
+.mapctl { position:absolute; right:12px; bottom:64px; z-index:4; }
+.mapctl:empty, body.railopen .mapctl { display:none; }
+#scene-right > .mapctl { position:static; align-self:flex-end; }
+.vspop .vsrow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; font-size:13px; font-weight:600; }
+.vspop .vsrow .seg label { min-height:40px; padding:4px 11px; font-size:13px; }
+.vspop .vstog { min-width:64px; min-height:44px; padding:0 14px; }
+.vspop .vstog[aria-checked="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+.vspop .seg input:checked + label { background:var(--ink); color:#fff; }
+.loading.full { background:#2B2622; }
+body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a cut with a short crossfade */
+/* details sheets for places, districts and neighbourhoods */
+.hist { display:block; width:100%; height:56px; margin:6px 0 2px; }
+.histx { display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink2); margin-bottom:4px; }
+.stat-list { list-style:none; margin:0 0 6px; padding:0; border-top:1px solid var(--line); }
+.stat-list li { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.stat-list li b { font-weight:700; font-variant-numeric:tabular-nums; }
+.stat-list li.f b, .stat-list li.f { color:var(--fail); }
+.stat-list .ico { vertical-align:-6px; margin-right:6px; }
+.bar-row { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px 10px; align-items:center; padding:5px 0; font-size:13.5px; }
+.bar-row .bar-t { grid-column:1 / -1; height:6px; background:var(--page); border-radius:3px; overflow:hidden; }
+.bar-row .bar-t i { display:block; height:100%; background:var(--ctrl); }
+.bar-row span:last-of-type { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.hist-note { font-size:13px; color:var(--ink2); margin:8px 0; line-height:1.45; }
+.composite { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:2px 8px; margin-right:6px; }
+.hist-line { font-size:14.5px; line-height:1.5; margin:8px 0; }
+.pager { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0; font-size:13px; color:var(--ink2); }
+.pager .btn { min-height:44px; }
+.hh-list { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.hh-list button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 4px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
+.hh-list button:hover { background:var(--page); }
+.hh-list small { color:var(--ink2); font-size:12.5px; }
+.stands { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink2); }
 /* printed map sheet */
 svg.quad text { font-family:var(--ui); }
 svg.quad .paper { stroke:var(--line); stroke-width:1px; vector-effect:non-scaling-stroke; }
@@ -407,11 +462,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <select class="runpick" id="runpick" hidden aria-label="Day to show" aria-describedby="datachip" title="Choose a day: each opens as its own link"></select>
     </label>
   </div>
-  <fieldset class="seg" id="viewseg" title="M switches the view">
-    <legend>View</legend>
-    <input type="radio" name="view" id="v-mini" value="mini" checked><label for="v-mini">Miniature</label>
-    <input type="radio" name="view" id="v-full" value="full"><label for="v-full">Full scale</label>
-  </fieldset>
+  <!-- the two cities: real buttons (aria-pressed), not radios; M toggles. Below 1280 px the compact layout moves it over the city. -->
+  <div class="vsw" id="viewseg" role="group" aria-label="View">
+    <button type="button" id="v-mini" data-view="mini" aria-pressed="true" aria-label="Miniature: one home stands for about 150 households" title="Miniature: one home stands for about 150 households (M switches)">Miniature</button>
+    <button type="button" id="v-full" data-view="full" aria-pressed="false" aria-label="Full scale: every household in its own home" title="Full scale: every household in its own home (M switches)">Full scale</button>
+  </div>
   <button type="button" class="lensbtn" id="lens-btn" aria-pressed="false" aria-controls="lens" aria-keyshortcuts="L" title="Systems lens (L)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Systems lens</button>
   <span class="dim small kbdhint" aria-hidden="true"><b>M</b> switches · <b>L</b> opens the lens · <b>S</b> sound</span>
   <div class="hdlinks">
@@ -430,6 +485,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <canvas id="overlay" aria-hidden="true"></canvas>
     <div id="hoverchip" hidden aria-hidden="true"></div>
     <div class="chooser" id="chooser" hidden role="dialog" aria-labelledby="ch-h"></div>
+    <!-- Full scale only: the six districts as tabs along the top edge (1280 px and wider), one chip with a list below that -->
+    <div class="dtabs" id="dtabs" role="tablist" aria-label="Districts" hidden></div>
+    <div class="dchipwrap" id="dchipwrap" hidden>
+      <button type="button" class="dchip" id="dchip" aria-haspopup="true" aria-expanded="false" aria-controls="dlist" aria-label="District: Downtown. Choose a district"><span id="dchip-l">Downtown</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="dlist" id="dlist" role="group" aria-label="Districts" hidden></div>
+    </div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
       <div class="card" id="blurset">
@@ -447,11 +508,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <button class="iconbtn" id="turn-r" aria-label="Turn the board right" aria-keyshortcuts="E" title="Turn right (E)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5A6.5 6.5 0 1 0 16.4 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.4 1.6l1.1 2.9-3 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
+    <!-- the map control (city/mapsheet.js draws it): one at a time, bottom right on desktop, top of the right-hand stack below 1280 px -->
+    <div class="mapctl" id="mapctl"></div>
     <div class="scene-key">
       <button type="button" class="lensbtn legend-btn" id="legend-btn" aria-expanded="false" aria-controls="legendstrip"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h9M2 9h9M2 13.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.5" cy="4.5" r="1.9" fill="#A65300"/><path d="M14.5 7.1l1.9 1.9-1.9 1.9-1.9-1.9z" fill="#145A33"/><path d="M13.1 12.1l2.8 2.8M15.9 12.1l-2.8 2.8" stroke="#BC2F52" stroke-width="1.7" stroke-linecap="round"/></svg>Key</button>
       <div class="legend-strip" role="group" aria-label="Key" id="legendstrip"></div>
     </div>
     <!-- Sound sits on the city it plays: bottom-right, its panel opening upward -->
+    <div class="brctrls" id="brctrls">
+    <div class="vswrap" id="vswrap" hidden>
+      <button type="button" class="sndbtn" id="vs-btn" aria-expanded="false" aria-controls="vs-pop" title="View settings" aria-label="View settings: quality and tilt-shift"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h7M13 5h2M3 13h2M8 13h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sndlbl">View settings</span></button>
+      <div class="sndpop vspop" id="vs-pop" hidden role="dialog" aria-label="View settings">
+        <h2>View settings</h2>
+        <p>Full scale draws a whole county. If it runs slowly, pick a lighter quality; it steps down on its own when frames run long.</p>
+        <div class="vsrow"><span class="lbl" id="vsq-l">Quality</span>
+          <fieldset class="seg" aria-labelledby="vsq-l">
+            <input type="radio" name="vsq" id="vsq-light" value="light"><label for="vsq-light">Light</label>
+            <input type="radio" name="vsq" id="vsq-balanced" value="balanced"><label for="vsq-balanced">Balanced</label>
+            <input type="radio" name="vsq" id="vsq-high" value="high"><label for="vsq-high">High</label>
+          </fieldset></div>
+        <div class="vsrow"><span class="lbl" id="vst-l">Tilt-shift</span>
+          <button type="button" class="sndtog vstog" id="vs-tilt" role="switch" aria-checked="false" aria-labelledby="vst-l">Off</button></div>
+      </div>
+    </div>
     <div class="sndwrap">
       <button type="button" class="sndbtn" id="snd-btn" aria-pressed="false" aria-expanded="false" aria-controls="snd-pop" aria-keyshortcuts="S" title="Sound (S)" aria-label="Sound off. Open sound settings"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7h3l4-3.5v11L6 11H3z" fill="currentColor"/><path class="snd-w" d="M12.5 6.2a4 4 0 0 1 0 5.6M14.6 4.3a6.8 6.8 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:none"/><path class="snd-x" d="M12.5 7l4 4M16.5 7l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sndlbl">Sound</span></button>
       <div class="sndpop" id="snd-pop" hidden role="dialog" aria-label="Sound">
@@ -465,8 +544,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <button type="button" class="sndreset" id="snd-reset">Reset to the default mix</button>
       </div>
     </div>
+    </div>
     <div class="debug" id="debug" hidden></div>
-    <p id="scene-help" class="sr-only">Arrow keys pan. Plus and minus zoom. In the miniature, Q and E turn the board, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and the map. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
+    <p id="scene-help" class="sr-only">Arrow keys pan. Plus and minus zoom. Q and E turn the view, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and full scale. In full scale the number keys 1 to 6 fly to a district. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
   </section>
   <aside id="rail" class="rail" aria-labelledby="rail-h">
     <div class="rail-head"><h2 id="rail-h" tabindex="-1">Activity</h2><button class="btn ghost" id="drawer-close" aria-label="Close activity">Close</button></div>
