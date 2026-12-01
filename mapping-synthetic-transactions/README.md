@@ -48,7 +48,7 @@ This doesn't replace research with real people. It's a way to explore what publi
 
 ## How it was made
 
-A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 800 detailed records (500 in v1, 300 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction.
+A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 800 detailed records (500 in v1, 300 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction. Layout and interaction questions are settled first with quick wireframes in the conversation, and only the chosen direction is built at full fidelity, which keeps model use down ([decision 5.6](story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
 
 ## The city
 
