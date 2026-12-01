@@ -104,3 +104,16 @@ Activity hold state and sound. Each view keeps its own camera (`App.cam` for the
 
 URL hash: `view` (`mini`, `full`; `map` opens the Miniature with the sheet open and never loads Full scale), `record`,
 `household`, `place`, `t` (minute), `cam` (`x,z,h,heading`), `lens`.
+
+## `fullscale.js` build notes (wave 3a, builder a)
+
+Files: `fullscale.js` (the view, camera, streaming, picking), `fs-world.js` (the coarse county and the toll plaza), `fs-kits.js` (the six era kits, massing, the no-repeat rule), `fs-look.js` (sky, sun, surface shader, post), `fs-records.js` (arcs, heads, flags).
+
+Additions to the view interface (nothing renamed):
+- `getCam()` / `setCam(c)` also carry `pitch` (degrees; default 42). `heading` is radians, 0 = north up, as the Miniature's.
+- `pr()` returns the pixel ratio (the records module needs it); `info()` adds `detail`, `chunks`, `quality`.
+- `autoQuality` (boolean, default true): when false the view never steps its own quality down (tests, or a shell that owns it).
+- Test hooks, prefixed `_`: `_layers()`, `_plaza()`, `_state()`, `_fps(dt)`, `_chunk(key)`.
+- `highlight({ring, tint})` returns a Promise (it resolves building records through `MVPlan.building`).
+
+Vertical order of the ground (fs-world.js `LAYERS`): ground plane (writes depth), fields, woodlot floors, park, river banks, water, rail, building details (lawn, beds, paving, patio, parking, paint: 5.0 to 5.5), sidewalks, roads, the toll plaza apron, markings. Every flat layer has its own height and render order and is painted in that order with no depth test, so nothing can float above a road at any zoom. Only solid parts (buildings, trees, cars, viaduct decks) depth-test.

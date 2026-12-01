@@ -140,7 +140,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
 export function makeSurface(kind) {
   const ribbon = kind === 'ribbon';
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
-  if (ribbon) m.defines = { RIBBON: '' };
+  if (ribbon) { m.defines = { RIBBON: '' }; m.side = THREE.DoubleSide; }
   m.onBeforeCompile = (sh) => patch(sh, ribbon);
   m.customProgramCacheKey = () => 'fs-surface' + (ribbon ? '-r' : '');
   if (kind === 'flat' || ribbon) { m.depthTest = false; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }

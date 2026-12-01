@@ -198,7 +198,7 @@ const KITS = {
   route9: { siding: ['#e4e0d4', '#d9d4c8', '#c9c2b0', '#b5a58a', '#a4b0a6', '#cfc4aa', '#d4d8d6'], brick: ['#8a5040'], roof: ['#5a5a5f', '#665e56', '#4a4a4f', '#7a3a2f', '#3f4348'], trim: '#f2efe6', door: ['#7a2e2e', '#2f4a6a', '#2f5a3f'] },
 };
 const LAWN = ['#6c9a45', '#73a04a', '#679343', '#7a9a4c', '#748f48', '#8a9a58'].map(season);
-const LEAF = ['#4f7a3a', '#5a823f', '#476f35', '#6a8a45', '#587a3f', '#7a8a4a'].map(season);
+const LEAF = ['#4f7a3a', '#5a823f', '#476f35', '#6a8a45', '#587a3f', '#7a8a4a'].map((c) => shade(season(c), 1.35));
 const AWN = ['#8a3a30', '#2f5a45', '#2f4a6a', '#b5893a', '#5a3a5a', '#3a3a3f', '#a8554a'];
 const CARS = ['#b9bcc0', '#2a2d30', '#8a2f2f', '#2f4a6a', '#d9d6cf', '#4a5a4a', '#6a6d70', '#9a7a3a'];
 const FIELD = { corn: '#9a9a52', soy: '#6f8f4a', wheat: '#b8a766', hay: '#9aa05a', fallow: '#8a7a56', pasture: '#78954e', stubble: '#a89a6a' };
@@ -216,7 +216,7 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 
 // ---------- one building ----------
 // out: { solid: Geo, flat: [Geo × 6], hit: [] }. Flat layers: 0 lawn, 1 beds, 2 paving, 3 patio and deck base, 4 parking, 5 paint
-export const FLAT_Y = [0.02, 0.04, 0.06, 0.08, 0.05, 0.1];
+export const FLAT_Y = [0.085, 0.088, 0.091, 0.094, 0.097, 0.1];
 function flatRect(out, layer, T, cu, cv, w, d, c, k = 4, ph = 128) {
   const g = out.flat[layer], y = FLAT_Y[layer], u0 = cu - w / 2, u1 = cu + w / 2, v0 = cv - d / 2, v1 = cv + d / 2;
   g.quad(WU(T, u0, v0, y), WU(T, u1, v0, y), WU(T, u1, v1, y), WU(T, u0, v1, y), [0, 1, 0], c, k, ph);
@@ -248,7 +248,7 @@ export function buildBuilding(out, b, R) {
   const cond = R() < 0.62 ? 0 : R() < 0.7 ? 1 : 2; // kept, fair, tired
   const wear = (c) => cond === 0 ? c : mix(c, '#a8a398', cond === 1 ? 0.1 : 0.28);
   const H = { trim: K.trim, door: K.door[(kh + rank) % K.door.length], glass: pick(R, ['#3d4e5c', '#45586a', '#33414d', '#5f6b78']), shut: R() < 0.35 ? pick(R, ['#2f3e55', '#2f4a3a', '#3b3b3f', '#6b2f2f']) : null };
-  const wk = wallBrick ? 2 : 1, ph = Math.floor(R() * 255), wall = rgb(wear(wallC)), roof = rgb(wear(roofC));
+  const wk = wallBrick ? 2 : 1, ph = Math.floor(R() * 255), wall = rgb(wear(wallC)), roof = rgb(wear(shade(roofC, 1.35)));
   const g = out.solid, w = b.w, d = b.d, h = b.h, kind = b.kind;
   const house = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'].includes(kind);
 
@@ -438,7 +438,7 @@ export function massing(g, b) {
   if (b.kind === 'barn') c = rgb('#8f3a2a'); else if (b.kind === 'silo' || b.kind === 'water_tower') c = rgb('#b8bcc0');
   else if (b.kind === 'pond') { g.quad(WU(T, -b.w / 2, -b.d / 2, 0.1), WU(T, b.w / 2, -b.d / 2, 0.1), WU(T, b.w / 2, b.d / 2, 0.1), WU(T, -b.w / 2, b.d / 2, 0.1), [0, 1, 0], rgb('#4f7a8a'), 9, ph); return; }
   const house = h < 9.5 && !['barn', 'silo', 'warehouse', 'bigbox', 'shop', 'strip_bay', 'school', 'water_tower', 'terminal', 'hangar', 'church', 'pad', 'mobile_home'].includes(b.kind);
-  const roofC = rgb(K.roof[(kh + r * 2) % K.roof.length]);
+  const roofC = rgb(shade(K.roof[(kh + r * 2) % K.roof.length], 1.35));
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
   else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
