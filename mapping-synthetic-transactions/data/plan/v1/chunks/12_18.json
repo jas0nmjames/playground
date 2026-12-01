@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[12,18],"buildings":[
+{"building_id":"D3-007902","district":"D3","neighbourhood":"Lakeshore","kind":"strip_bay","use":"place","x":3646.3,"z":5628,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":7340086,"street_id":"D3-az5600","street":"Sycamore Parkway","number":5497,"side":"R","along":8846.3,"cell":[11,2],"family":"shop"},
+{"building_id":"D3-007903","district":"D3","neighbourhood":"Lakeshore","kind":"office","use":"place","x":3664.7,"z":5626.5,"ry":0,"w":18.3,"d":16.9,"h":7.6,"era_kit":"fox","model":"office","recipe":1358689371,"street_id":"D3-az5600","street":"Sycamore Parkway","number":5509,"side":"R","along":8864.7,"cell":[11,2],"family":"office"}
+]}

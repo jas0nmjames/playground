@@ -1,0 +1,6 @@
+{"plan_version":"plan-v1","chunk":[-6,11],"buildings":[
+{"building_id":"D2-000282","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1721.1,"z":3545.2,"ry":3.112,"w":25.1,"d":18.1,"h":6.5,"era_kit":"larkin","model":"shop","recipe":4085336312,"street_id":"D2-j24","street":"Sunset Avenue","number":204,"side":"L","along":405,"cell":[1,23],"family":"shop"},
+{"building_id":"D2-000286","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1754.3,"z":3544,"ry":3.112,"w":24,"d":18.4,"h":6.1,"era_kit":"larkin","model":"shop","recipe":3718105196,"street_id":"D2-j24","street":"Sunset Avenue","number":202,"side":"L","along":371.7,"cell":[1,23],"family":"shop"},
+{"building_id":"D2-000352","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1616.5,"z":3548.2,"ry":3.112,"w":21.4,"d":18.3,"h":7.2,"era_kit":"larkin","model":"shop","recipe":3262022266,"street_id":"D2-j24","street":"Sunset Avenue","number":208,"side":"L","along":509.6,"cell":[1,23],"family":"shop"},
+{"building_id":"D2-000369","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1658.4,"z":3547.2,"ry":3.112,"w":16.6,"d":17.8,"h":5.6,"era_kit":"larkin","model":"shop","recipe":2266863191,"street_id":"D2-j24","street":"Sunset Avenue","number":206,"side":"L","along":467.7,"cell":[1,23],"family":"shop"}
+]}

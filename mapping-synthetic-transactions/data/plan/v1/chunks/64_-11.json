@@ -1,0 +1,6 @@
+{"plan_version":"plan-v1","chunk":[64,-11],"buildings":[
+{"building_id":"D6-003120","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":19378,"z":-3300,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3560976310,"street_id":"D6-township-27","street":"Township Rd 27","number":5406,"side":"L","along":8700,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003121","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":19433,"z":-3260,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1862783524},
+{"building_id":"D6-003122","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":19432.5,"z":-3238,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3715316615},
+{"building_id":"D6-004399","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":19202,"z":-3093.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2087906992}
+]}

@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-43,20],"buildings":[
+{"building_id":"D6-000415","district":"D6","neighbourhood":"Tolliver Valley","kind":"shop","use":"place","x":-12893,"z":6123.9,"ry":-1.571,"w":17,"d":14,"h":5,"era_kit":"route9","model":"shop","recipe":726825291,"street_id":"D6-township-7","street":"Township Rd 7","number":11263,"side":"R","along":18123.9,"family":"shop"}
+]}

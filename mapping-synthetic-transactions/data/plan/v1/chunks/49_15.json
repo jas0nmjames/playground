@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[49,15],"buildings":[
+{"building_id":"D6-002300","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":14940,"z":4757,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1258063183,"street_id":"D6-county-14","street":"County Rd 14","number":24196,"side":"L","along":38940,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002301","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":14980,"z":4702,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":12643437}
+]}

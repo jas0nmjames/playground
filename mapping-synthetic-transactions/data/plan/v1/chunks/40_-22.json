@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[40,-22],"buildings":[
+{"building_id":"D6-002003","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":12000,"z":-6366,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":371688912,"street_id":"D6-county-7","street":"County Rd 7","number":22369,"side":"R","along":36000,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002004","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":12040,"z":-6311,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":4239889831}
+]}

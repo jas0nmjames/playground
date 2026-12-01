@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[13,-27],"buildings":[
+{"building_id":"D6-000434","district":"D6","neighbourhood":"Open country","kind":"church","use":"place","x":3940.7,"z":-8019,"ry":0,"w":11.5,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":3310748354,"street_id":"D6-county-6","street":"County Rd 6","number":17363,"side":"R","along":27940.7,"family":"church"},
+{"building_id":"D6-000507","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":4020,"z":-7975,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3329798159,"street_id":"D6-county-6","street":"County Rd 6","number":17411,"side":"R","along":28020,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000508","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":4060,"z":-7920,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2887116631}
+]}

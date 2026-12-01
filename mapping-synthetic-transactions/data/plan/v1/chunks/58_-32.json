@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[58,-32],"buildings":[
+{"building_id":"D6-002861","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17460,"z":-9584,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2450646972,"street_id":"D6-county-5","street":"County Rd 5","number":25763,"side":"R","along":41460,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002862","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17500,"z":-9529,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":3702398160}
+]}

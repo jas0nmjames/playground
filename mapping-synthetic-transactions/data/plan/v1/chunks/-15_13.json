@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-15,13],"buildings":[
+{"building_id":"D3-007858","district":"D3","neighbourhood":"Sycamore Ridge","kind":"strip_bay","use":"place","x":-4353.7,"z":4028,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":1812572368,"street_id":"D3-az4000","street":"North Line Road","number":527,"side":"R","along":846.3,"cell":[1,0],"family":"shop"},
+{"building_id":"D3-007859","district":"D3","neighbourhood":"Sycamore Ridge","kind":"office","use":"place","x":-4332.4,"z":4025.8,"ry":0,"w":24,"d":15.5,"h":5.1,"era_kit":"fox","model":"office","recipe":1707888757,"street_id":"D3-az4000","street":"North Line Road","number":539,"side":"R","along":867.6,"cell":[1,0],"family":"office"},
+{"building_id":"D3-007860","district":"D3","neighbourhood":"Sycamore Ridge","kind":"warehouse","use":"place","x":-4288.5,"z":4032.9,"ry":0,"w":57.7,"d":29.8,"h":9.4,"era_kit":"fox","model":"warehouse","recipe":4123219645,"street_id":"D3-az4000","street":"North Line Road","number":567,"side":"R","along":911.5,"cell":[1,0],"family":"industrial"}
+]}

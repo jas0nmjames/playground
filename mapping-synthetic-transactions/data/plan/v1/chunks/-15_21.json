@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-15,21],"buildings":[
+{"building_id":"D3-007926","district":"D3","neighbourhood":"Prairie Crossing","kind":"strip_bay","use":"place","x":-4353.7,"z":6428,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":491302385,"street_id":"D3-az6400","street":"Willow Parkway","number":527,"side":"R","along":846.3,"cell":[1,3],"family":"shop"},
+{"building_id":"D3-007927","district":"D3","neighbourhood":"Prairie Crossing","kind":"office","use":"place","x":-4332.3,"z":6426,"ry":0,"w":24.2,"d":16,"h":6.9,"era_kit":"fox","model":"office","recipe":1285369417,"street_id":"D3-az6400","street":"Willow Parkway","number":539,"side":"R","along":867.7,"cell":[1,3],"family":"office"}
+]}

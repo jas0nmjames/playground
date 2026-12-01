@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[34,-6],"buildings":[
+{"building_id":"D4-000172","district":"D4","neighbourhood":"Ashford Mills","kind":"shop","use":"place","x":10226.2,"z":-1589.8,"ry":2.822,"w":26.5,"d":18.1,"h":4.7,"era_kit":"ashford","model":"shop","recipe":2483027082,"street_id":"D4-j02","street":"Front Avenue","number":400,"side":"L","along":322.7,"cell":[3,1],"family":"shop"},
+{"building_id":"D4-000179","district":"D4","neighbourhood":"Ashford Mills","kind":"shop","use":"place","x":10331.4,"z":-1556.5,"ry":2.822,"w":25.6,"d":21.1,"h":7.2,"era_kit":"ashford","model":"shop","recipe":675493612,"street_id":"D4-j02","street":"Front Avenue","number":500,"side":"L","along":433,"cell":[4,1],"family":"shop"}
+]}

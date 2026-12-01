@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-27,-34],"buildings":[
+{"building_id":"D6-000407","district":"D6","neighbourhood":"Route 9","kind":"shop","use":"place","x":-8066,"z":-9975.5,"ry":-1.571,"w":20.6,"d":14,"h":5,"era_kit":"route9","model":"shop","recipe":148971035,"street_id":"D6-township-10","street":"Township Rd 10","number":1259,"side":"R","along":2024.5,"family":"shop"},
+{"building_id":"D6-002981","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-7975,"z":-10020,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3795157509,"street_id":"D6-township-10","street":"Township Rd 10","number":1230,"side":"L","along":1980,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002982","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-7920,"z":-9980,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3207772280}
+]}

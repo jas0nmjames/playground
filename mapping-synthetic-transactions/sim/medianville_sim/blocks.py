@@ -13,6 +13,11 @@ Households are chosen deterministically: each household in the block's district 
 "prefer" field it matches and two for every distinct pattern its records hit (up to three patterns), ties broken
 by a hash of the household id. The best few households for each pattern ("reserve", default 4) are taken first, so
 every pattern the day supports has records, and the rest of the block's "n" households fill by score.
+
+That selection is made from the day's own records, so left to itself a household could change blocks from one day to
+the next. Tagger(..., pinned=map) takes a household id -> block id map instead and runs no selection: block_of is
+exactly the pinned entries whose households exist that day (the others join no block). The published map,
+systems-lens/block-households.csv, is the baseline day's selection, so tagging the baseline day with it changes nothing.
 """
 import json
 import os
@@ -56,12 +61,20 @@ def _hits(rules, row):
 
 
 class Tagger:
-    def __init__(self, sim, doc, income_mix=None):
+    def __init__(self, sim, doc, income_mix=None, pinned=None):
         self.doc = doc
         self.block_of = {}      # household id -> block id
         self.pats = {}          # block id -> [(pattern id, rules, "ctx;ctx")]
         for b in doc["blocks"]:
             self.pats[b["id"]] = [(p["id"], _rules(p), ";".join(p["links"])) for p in b["patterns"] if p.get("match")]
+        if pinned is not None:
+            dist = {H.hid: H.district for H in sim.households}
+            blk_d = {b["id"]: b["district"] for b in doc["blocks"]}
+            self.block_of = {h: b for h, b in pinned.items() if h in dist}
+            wrong = sorted(h for h, b in self.block_of.items() if blk_d.get(b) != dist[h])
+            if wrong:
+                raise ValueError("pinned households outside their block's district (a map for another city?): %s" % ", ".join(wrong[:5]))
+            return
         # which patterns each household's records hit, for every block in its district
         by_district = {}
         for b in doc["blocks"]:
@@ -124,3 +137,10 @@ class Tagger:
 
     def household_block(self, hid):
         return self.block_of.get(hid, "")
+
+
+def load_pinned(path):
+    """household id -> block id from systems-lens/block-households.csv."""
+    import csv
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["household_id"]: r["block_id"] for r in csv.DictReader(f) if r["block_id"]}

@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-10,21],"buildings":[
+{"building_id":"D3-006366","district":"D3","neighbourhood":"Fox Hollow","kind":"strip_bay","use":"place","x":-2753.7,"z":6428,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":596422048,"street_id":"D3-az6400","street":"Willow Parkway","number":1521,"side":"R","along":2446.3,"cell":[3,3],"family":"shop"},
+{"building_id":"D3-006367","district":"D3","neighbourhood":"Fox Hollow","kind":"office","use":"place","x":-2735.4,"z":6426,"ry":0,"w":18.1,"d":15.9,"h":9,"era_kit":"fox","model":"office","recipe":2789454140,"street_id":"D3-az6400","street":"Willow Parkway","number":1531,"side":"R","along":2464.6,"cell":[3,3],"family":"office"},
+{"building_id":"D3-006368","district":"D3","neighbourhood":"Fox Hollow","kind":"warehouse","use":"place","x":-2702.4,"z":6434.9,"ry":0,"w":41.9,"d":33.9,"h":9.8,"era_kit":"fox","model":"warehouse","recipe":3931369435,"street_id":"D3-az6400","street":"Willow Parkway","number":1553,"side":"R","along":2497.6,"cell":[3,3],"family":"industrial"}
+]}

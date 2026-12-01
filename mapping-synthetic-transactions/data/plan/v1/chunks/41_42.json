@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[41,42],"buildings":[
+{"building_id":"D6-000442","district":"D6","neighbourhood":"Open country","kind":"warehouse","use":"place","x":12460.8,"z":12846,"ry":3.142,"w":27.8,"d":24,"h":8,"era_kit":"route9","model":"warehouse","recipe":3154451915,"street_id":"D6-county-19","street":"County Rd 19","number":22656,"side":"L","along":36460.8,"family":"industrial"}
+]}

@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-33,-2],"buildings":[
+{"building_id":"D6-000440","district":"D6","neighbourhood":"Route 9","kind":"warehouse","use":"place","x":-9680,"z":-545.3,"ry":-1.571,"w":26.9,"d":24,"h":8,"era_kit":"route9","model":"warehouse","recipe":3690817103,"street_id":"D6-township-9","street":"Township Rd 9","number":7119,"side":"R","along":11454.7,"family":"industrial"}
+]}

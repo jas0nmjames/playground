@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[22,12],"buildings":[
+{"building_id":"D2-000006","district":"D2","neighbourhood":"Airport Road","kind":"hangar","use":"outbuilding","x":6640,"z":3600,"ry":-1.571,"w":40,"d":36,"h":12,"era_kit":"larkin","model":"hangar","recipe":1200742356,"landmark_id":"d2-airfield"}
+]}

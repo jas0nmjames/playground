@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[32,-4],"buildings":[
+{"building_id":"D4-000026","district":"D4","neighbourhood":"Ashford Mills","kind":"group_home","use":"gq","x":9783,"z":-1163,"ry":2.822,"w":14,"d":12,"h":6.4,"era_kit":"ashford","model":"house","recipe":4025513187,"street_id":"D4-j09","street":"Gingham Street","number":100,"side":"L","along":36.2,"cell":[0,8],"tenure_class":"gq","units":["Bed 11","Bed 12","Bed 13","Bed 14","Bed 15","Bed 16","Bed 17","Bed 18","Bed 19","Bed 20"],"facility":"D4 group homes"},
+{"building_id":"D4-000096","district":"D4","neighbourhood":"Ashford Mills","kind":"school","use":"place","x":9745.5,"z":-1029,"ry":2.822,"w":50.4,"d":24,"h":8,"era_kit":"ashford","model":"school","recipe":2752402539,"street_id":"D4-j11","street":"Hillcrest Street","number":100,"side":"L","along":42.8,"cell":[0,10],"family":"school"}
+]}

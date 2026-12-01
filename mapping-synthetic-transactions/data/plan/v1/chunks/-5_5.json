@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-5,5],"buildings":[
+{"building_id":"D2-000461","district":"D2","neighbourhood":"Garfield Park","kind":"church","use":"place","x":-1442.2,"z":1768.1,"ry":-0.03,"w":21.7,"d":30.5,"h":10,"era_kit":"larkin","model":"church","recipe":1337880350,"street_id":"D2-j02","street":"Works Street","number":301,"side":"R","along":630.4,"cell":[2,2],"family":"church"}
+]}

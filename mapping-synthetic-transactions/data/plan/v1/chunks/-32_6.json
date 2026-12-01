@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-32,6],"buildings":[
+{"building_id":"D6-000154","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-9586.3,"z":1801.4,"ry":0.05,"w":11.1,"d":11.1,"h":4.5,"era_kit":"route9","model":"cape","recipe":891183207,"street_id":"state-road","street":"State Road","number":4213,"side":"R","along":6780.5,"tenure_class":"house","units":[""]}
+]}

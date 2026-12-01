@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[55,-17],"buildings":[
+{"building_id":"D6-003474","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":16620,"z":-4897,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":4222893243,"street_id":"D6-county-8","street":"County Rd 8","number":25240,"side":"L","along":40620,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003475","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":16660,"z":-4952,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":3887007672}
+]}

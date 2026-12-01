@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[12,26],"buildings":[
+{"building_id":"D3-007958","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":3652.4,"z":8025.7,"ry":0,"w":24.8,"d":15.4,"h":7.3,"era_kit":"fox","model":"office","recipe":3638690124,"street_id":"D3-az8000","street":"Prairie Crossing Parkway","number":5501,"side":"R","along":8852.4,"cell":[11,5],"family":"office"}
+]}

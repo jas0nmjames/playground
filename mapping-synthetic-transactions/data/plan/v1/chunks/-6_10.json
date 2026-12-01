@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-6,10],"buildings":[
+{"building_id":"D2-000292","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-1749.8,"z":3206.3,"ry":3.112,"w":18.1,"d":21.9,"h":5.7,"era_kit":"larkin","model":"shop","recipe":795378121,"street_id":"D2-j20","street":"Clearview Avenue","number":200,"side":"L","along":366.1,"cell":[1,19],"family":"shop"},
+{"building_id":"D2-000294","district":"D2","neighbourhood":"Millrace","kind":"office","use":"place","x":-1578.2,"z":3217,"ry":3.112,"w":19.2,"d":14.8,"h":6.2,"era_kit":"larkin","model":"office","recipe":3954415998,"street_id":"D2-j20","street":"Clearview Avenue","number":202,"side":"L","along":538,"cell":[1,19],"family":"office"},
+{"building_id":"D2-000298","district":"D2","neighbourhood":"Millrace","kind":"warehouse","use":"place","x":-1660.3,"z":3133,"ry":3.112,"w":32.4,"d":27.8,"h":7.9,"era_kit":"larkin","model":"warehouse","recipe":1486916481,"street_id":"D2-j19","street":"Zinnia Street","number":200,"side":"L","along":453.4,"cell":[1,18],"family":"industrial"}
+]}

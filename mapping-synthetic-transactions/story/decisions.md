@@ -195,6 +195,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** 2.6's "next time": a reader who knows the code reads past what it expects. The outside reader found the $380 rent floor and the ignored travel time, which the first reader had missed.
 - **Who:** Build, following 2.6. **When:** 2026-11-21. **Source:** close reading; `sim/detail_parts/`.
 
+### 2.13 Addresses are drawn after the simulation, with no randomness
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Where each household and organization lives on the city plan is a separate step, `tools/assign_addresses.py`, run after the days are simulated. It reads only `households.csv` and `organizations.csv` from the 19 v2 zips, and from them only the fields that are the same on every day (district, household type, size, tenure, monthly housing cost and group-quarters facility; an organization's id, name, type, sector and district), and stops if any of them differ between days. It assigns once, over the union of the 43,521 household ids, and draws no random numbers: every order and tie-break is `sha256("medianville-address-v1|" + id)`. Renters fill apartments smallest household first, owners take houses, the lowest-cost owners take the three mobile home parks' pads, group quarters go to their facilities and H-2A beds fill in id order (spec section 8).
+- **Why:** The simulator is frozen (2.5), so addresses can't come from it, and an address that moved between typed days would make the same household live in two places. Hashing by id gives a fixed, explainable order without any generator to keep in step.
+- **Considered:** Drawing addresses inside the simulator (redraws its random numbers and breaks the hand-written records); a seeded shuffle (works, but needs its own seed and generator kept stable, and is harder to check).
+- **Cost:** A record's `travel_miles` still come from the simulator's district table, so they can differ from the map's distances until trips are routed on the plan. Tests run the step under an import guard and against a spy on the zips, rather than trusting a read of the code.
+- **Who:** Jason (the Nov 30 build plan, wave 2), Build (how). **When:** 2026-12-01. **Source:** [city plan spec](../reference/medianville-city-plan-spec.md) section 8; [the plan as data](../reference/medianville-city-plan-data.md).
+
 ---
 
 ## 3. The viewer: how the day is shown
@@ -284,6 +292,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** The Miniature targets an iPhone 14 or newer, at about 30 fps on the Balanced or Light quality level. The quality levels don't exist yet.
 - **Who:** Jason. **When:** 2026-11-26.
 
+### 3.15 Representative buildings for the Miniature, from the same addresses
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Every household and organization is mapped to the one Miniature building that stands for it, in `data/plan/v1/rep_buildings.csv`. In each district, households are put in street order (neighbourhood, street, number, unit) and cut into the spec's 92, 53, 56, 36, 23 and 16 representative homes, as equal as possible, so a representative home stands for neighbours. Each group-quarters facility has its own building, landmarks with organizations keep fixed tiles, and the remaining organizations are grouped by family into one representative place per 20. Each row carries the building's tile on the 24 × 18 board and how many it stands for.
+- **Why:** The Nov 30 view architecture keeps two cities over one dataset. Deriving the Miniature from the Full scale addresses means a household tapped in one view is the same household, on the same street, in the other, and wave 4 can rebuild the Miniature without inventing its own placement.
+- **Considered:** Hashing each household to a representative home (as `real-day.js` folds districts today): even but scatters neighbours across the board.
+- **Who:** Jason (view architecture, Nov 30), Build (grouping rule). **When:** 2026-12-01. **Source:** spec section 7.
+
 ---
 
 ## 4. The systems lens
@@ -334,6 +349,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **How:** A Node script converts sRGB to linear, applies the Machado matrices, clips, converts to CIELAB and takes CIEDE2000. It was checked against Sharma's test pairs and reproduces the lens figures in 3.10. An annealed search inside each layer's hue family then treated 3:1 against white and against every layer's 13% plate fill as a hard limit, and distance from the record-kind and loop colours as a soft one.
 - **Who:** Build, at Jason's request after 3.10; waiting for his review. **When:** 2026-11-23.
 
+### 4.8 Block households pinned once, living on their blocks
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Each mapped block's households are chosen once, from the baseline day (Wednesday, March 3, 2027), and saved as `systems-lens/block-households.csv`. The Tagger takes that map and never re-selects (for the full city; a 10% test city still selects). The address step houses each pinned household inside its block's extent, by its renter or owner rule, and overflows to the nearest homes of its class when the block is full; each block in `blocks.json` gains its centre and extent in plan coordinates (new fields only; no text changed). Optional new pattern links for jobs that match no pattern were left for a later wave: they change `patterns`, which every published run is checked against.
+- **Why:** The Tagger picked each block's households from that day's records, so a household could change blocks between typed days, and the lens would say a family lived on Larkin Avenue one day and not the next. With the city plan, the lens and the land have to agree on who lives where.
+- **How the 19 days were retagged:** not by rewriting the zips. Decision 5.5 commits each zip once, and rewriting all 19 would add about 280 MB to the repository's history. The tags that change are small sidecars, `data/runs/v2/tags-v2.1/<date>.csv` (only the rows that change), listed beside each day in `data/runs/manifest.json` and applied where records are read: `runs.js` loads them for the viewer (and so the systems lens) and for the explorer. The baseline day's sidecar is empty, because the map came from it.
+- **Cost:** A reader of a zip alone sees the old tags; the sidecar and the manifest say so (each sidecar names the zip it was made for, and the readers ignore it for any other). Two read paths carry a few more lines. Not every block holds its households at the lab's density: Pelham Street, Larkin Avenue and the crossroads keep all but six, but 239 of Fox Hollow's 420 and 197 of Dunmore's 380 live on the nearest streets instead, and Mill Street's are nearly all in the jail and the college dorms ([the numbers](../reference/medianville-city-plan-data.md#the-mapped-blocks-in-plan-v1)).
+- **Who:** Jason (group A in the Nov 30 build plan), Build (the sidecar). **When:** 2026-12-01.
+
 ---
 
 ## 5. Data access and the repo
@@ -374,6 +397,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Building every option as a lab, which is what the visual directions (3.1) and the era kits did. That stays right for look and feel, where a wireframe can't tell you anything.
 - **Cost:** Wireframes don't test rendering, frame rate or legibility at street level. Those still need a lab or the build, checked on a real GPU and an iPhone 14 (3.14).
 - **Who:** Jason. **When:** 2026-11-30. **Source:** `medianville-view-architecture.md`.
+
+### 5.7 The city plan is data, versioned apart from the runs
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The city plan lab's generator is ported to `tools/city_plan.mjs`, which reads the spec's JSON and writes one deterministic plan to `data/plan/v1/`: a coarse `county.json` (water, rail, named roads, district and neighbourhood outlines, landmarks, fields, the airfield, the toll plaza, the county line for the minimap) and every building in 300 m chunks, each with a stable id, district, neighbourhood, footprint, kind, units and era-kit model. The plan has its own version (`plan-v1`), separate from the runs.
+- **Why:** The Full scale city (wave 3) and the rebuilt Miniature (wave 4) need one shared ground to draw and to address, and it must be the same on every load. Versioning it apart from the runs means a plan change doesn't need a new run, and a new run doesn't move the city.
+- **Considered:** Generating the layout in the browser at load, as the lab does (each viewer would have to reproduce it exactly, and addresses couldn't be checked); committing one big file (wave 3 couldn't stream it).
+- **Cost:** The plan files add to the repository (sizes in the [data format record](../reference/medianville-city-plan-data.md)); regenerating them is a deliberate step, checked byte for byte.
+- **Who:** Jason (the Nov 30 build plan, wave 2 of 6), Build (format). **When:** 2026-12-01. **Source:** [the plan as data](../reference/medianville-city-plan-data.md).
 
 ---
 

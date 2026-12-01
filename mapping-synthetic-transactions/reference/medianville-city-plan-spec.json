@@ -1,6 +1,30 @@
 {
- "version": "spec-v1",
- "date": "2026-11-30",
+ "version": "spec-v1.1",
+ "date": "2026-12-01",
+ "changelog": [
+  {
+   "version": "spec-v1.1",
+   "date": "2026-12-01",
+   "changes": [
+    "Open question 1 answered (a): the countryside stays compressed as the lab draws it. 'Distances not to scale' goes on the minimap and on the signs at each town's edge; true miles stay in records and tapped details. See `scale`.",
+    "Open question 2: the check of invented names against real places near the field visits is deferred; it is not part of wave 2.",
+    "Open question 3 answered (a): era-kit buildings whose shop or church names match no organization take run organizations of the same family in the same district (`org: \"assigned\"` with `assign`). Era-kit names stay only on closed or historic buildings (ghost signs, the Bank of Dunmore).",
+    "Open question 4 answered (a): where the run and the lens's history disagree (C12, C14, C15), both stay as they are. The lens text is reworded later, at Jason's lens review.",
+    "Open question 5 answered (a): a small regional airfield east of the interstate opposite D2 (x 5500–7500, z 2000–4000): one 2 km runway, a terminal and hangars, on Airport Road. It belongs to D2's Airport Road neighbourhood, so its terminal opens O1144 Medianville Regional Airport Authority in the organization's run district. See `airfield` and landmark d2-airfield.",
+    "Open question 6 answered (a): the county line is straight north–south at x = −6000, drawn on the minimap only, never on the land. See `county_line`.",
+    "C11: the I-361 Spur is bent further into D2 so that it splits the district, as the lens's history says (about 300 homes cleared): it enters D2 from the east at about z 3350, runs north-west, crosses Larkin Avenue at Ninth Street (922, 1976) and goes on to Exit 4 in Downtown. No labels on the land.",
+    "C1: Hollow Parkway gets a real toll plaza, not a camera gantry: booths span the roadway and the lanes run along the Parkway's direction of travel at the plaza (the lab's plaza was turned about 30 degrees the wrong way). The plaza opens O1151 Three Rivers Tollway Authority. This contradicts blocks.json foxhollow P1 ('There are no booths'); the lens text goes on Jason's review list and blocks.json is not edited. Landmark d3-toll-gantry is now d3-toll-plaza.",
+    "Clarifications for the wave 2 build: an organization's neighbourhood also comes from a name that begins with a neighbourhood of its own district (D5's 'Dunmore', the town's own name, excepted); D1's neighbourhoods are read in a fixed order with Midtown covering j8–15 outside the others; D6 buildings outside its three named neighbourhoods take the district's name, 'Open country'; the Kettle Creek and Route 9 mobile home parks have 120 and 48 pads; section 8 gains rule 8 (`addressing.mapped_blocks`), the mapped blocks' pinned households and the frozen map they come from; and `addressing.place_families` gives the organizations by building family, district and neighbourhood, so the plan can hold them."
+   ]
+  },
+  {
+   "version": "spec-v1",
+   "date": "2026-11-30",
+   "changes": [
+    "First version (PR #146)."
+   ]
+  }
+ ],
  "schema_note": "See the top of medianville-city-plan-spec.md. Coordinates are the city plan lab's world metres: +x east, −z north (the lab's N button faces −z), origin near Downtown. Grid positions are \"D1 block i11 j10\": column i, row j of that district's lab grid, counted from the grid's north-west corner. Every org_id exists in the v2 organizations.csv and every org_name is spelled as there. \"org\": \"scenery\" means the place opens no record.",
  "sources": {
   "lab": "labs/h6-city-plan/index.html",
@@ -579,16 +603,18 @@
    "Foundry District": "j6–8 east of Pelham (i13–23), by the rail",
    "Courthouse Square": "i10–13, j9–11",
    "Downtown": "the rest of the core within 560 m of (300, 480)",
-   "Midtown": "j12–15 outside the core",
-   "College Hill": "j16–19"
+   "Midtown": "j8–15 outside the cells above (spec-v1.1: j8–11 outside the core and outside Courthouse Square were in no neighbourhood)",
+   "College Hill": "j16–19",
+   "order": "a cell takes the first that fits: Northside, Riverfront, Courthouse Square, Old Depot, Foundry District, Downtown (cell centre within 560 m of (300, 480)), Midtown, College Hill"
   },
   "D2": {
    "Millrace": "i0–1, west of Cutler Run",
    "Garfield Park": "i2–8, j2–9 (Larkin Avenue)",
    "Eastgate": "i9–12, j2–13",
    "Kettle Creek": "i2–8, j10–17",
-   "Airport Road": "i9–12, j14–25",
-   "Southgate": "i0–8, j18–25"
+   "Airport Road": "i9–12, j14–25, and the airfield annex east of the interstate (spec-v1.1)",
+   "Southgate": "i0–8, j18–25",
+   "order": "a cell takes the first that fits: Millrace, Garfield Park, Eastgate, Kettle Creek, Airport Road, Southgate"
   },
   "D3": {
    "Sycamore Ridge": "x −5200…−2800, z 4000…6400",
@@ -603,18 +629,20 @@
    "Ashford Mills": "i0–13, j0–11 (the mill village and the river)",
    "Mill Street": "i14–16 along Mill Street, j0–11",
    "Ashford East": "i17–27 (the college)",
-   "Hospital Hill": "i0–16, j12–23"
+   "Hospital Hill": "i0–16, j12–23",
+   "order": "a cell takes the first that fits: Mill Street, Ashford Mills, Ashford East, Hospital Hill"
   },
   "D5": {
    "Dunmore Square": "i8–12, j7–11 (around Main and Elm)",
-   "Dunmore": "the rest of the town"
+   "Dunmore": "the rest of the town, with the elevator and Prairie View mobile home park"
   },
   "D6": {
    "Crossroads": "within 1.5 km of Route 9 × County Rd 12",
-   "Route 9": "the Route 9 corridor beyond the hamlet",
-   "Tolliver Valley": "the Ash River valley in D6 west of x = −6000, away from Route 9"
+   "Route 9": "within 2 km of Route 9 (x = −9000), outside Crossroads",
+   "Tolliver Valley": "west of x = −6000, outside Crossroads and Route 9 (the Ash River valley and the farms around it)",
+   "Open country": "everything else in D6 (the farms east of the county line); the district's own name, added in spec-v1.1 so every building has a neighbourhood. No organization names it"
   },
-  "rule": "An organization whose name ends in \"– <neighbourhood>\" or \"(<neighbourhood>)\" is placed in that neighbourhood of its own district. A neighbourhood name in another district's organization (e.g. \"Downtown Pediatrics – Crossroads\") is a brand, not a place: the run district wins."
+  "rule": "An organization whose name ends in \"– <neighbourhood>\" or \"(<neighbourhood>)\" is placed in that neighbourhood of its own district. spec-v1.1: otherwise, a name that begins with a neighbourhood of its own district followed by a space (\"Northside Fresh Mart\") places it there too, the longest such name winning, except D5's \"Dunmore\", which is also the town's name. A neighbourhood name from another district (e.g. \"Downtown Pediatrics – Crossroads\") is a brand, not a place: the run district wins. The counts this rule gives are in addressing.place_families; each district's neighbourhoods_in_run is spec-v1's looser count and is kept as published."
  },
  "geography": [
   {
@@ -931,29 +959,41 @@
    "smooth": "every 50 m",
    "pts": [
     [
-     4400,
-     2800
+     4330,
+     3600
     ],
     [
      3000,
-     2600
+     3500
     ],
     [
-     1800,
-     2350
+     1900,
+     3350
     ],
     [
-     800,
-     1850
+     1250,
+     3000
+    ],
+    [
+     1000,
+     2500
+    ],
+    [
+     922,
+     1976
+    ],
+    [
+     650,
+     1550
     ],
     [
      250,
      1200
     ]
    ],
-   "source": "lab line 491; name from era kit line 1526",
+   "source": "lab line 491, bent further into D2 in spec-v1.1 (C11); name from era kit line 1526",
    "years": "1961",
-   "note": "ends at Exit 4, Downtown; dead-ends Larkin Avenue at Ninth Street"
+   "note": "leaves the interstate at about (4330, 3600), enters D2 from the east at about z 3350, runs north-west and crosses Larkin Avenue at Ninth Street (922, 1976), where it dead-ends Larkin Avenue, then ends at Exit 4, Downtown. It splits D2: Eastgate and Airport Road (i10–12) lie east of it. The first point snaps to the smoothed interstate."
   },
   {
    "id": "hollow-parkway",
@@ -989,11 +1029,11 @@
    ],
    "source": "lab line 492; name from blocks.json foxhollow today layer",
    "years": "leased to a private operator 2006 (blocks.json foxhollow P1)",
-   "gantry": [
+   "note": "a toll plaza (spec-v1.1, C1) where the lab put its plaza: smoothed point 31 of 211, about 15% along from the interstate. Booths span the roadway; the lanes run along the Parkway's direction of travel there.",
+   "plaza": [
     2645,
     5687
-   ],
-   "note": "no booths: one overhead camera gantry where the lab put its plaza (smoothed point 31 of 211, about 15% along from the interstate)"
+   ]
   },
   {
    "id": "state-road",
@@ -1448,7 +1488,14 @@
    },
    "kind": "bank building",
    "source": "era kit lines 1396, 1426",
-   "org": "scenery"
+   "org": "assigned",
+   "assign": {
+    "family": "shop",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": "PELHAM SAVINGS carved over the door (historic, 1909)"
+   }
   },
   {
    "id": "d1-the-pelham",
@@ -1461,7 +1508,14 @@
    },
    "kind": "theatre",
    "source": "era kit lines 1396, 1432",
-   "org": "scenery"
+   "org": "assigned",
+   "assign": {
+    "family": "shop",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": "THE PELHAM on the marquee (historic, 1926)"
+   }
   },
   {
    "id": "d1-ellery-building",
@@ -1474,8 +1528,15 @@
    },
    "kind": "12-storey office building",
    "source": "era kit lines 1398, 1445",
-   "org": "scenery",
-   "note": "Ellery Insurance Agency (O0691) is in D4, not here"
+   "org": "assigned",
+   "note": "Ellery Insurance Agency (O0691) is in D4, not here",
+   "assign": {
+    "family": "office",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": "ELLERY BUILDING carved over the door (historic, 1926); O0691 Ellery Insurance Agency is in D4 and is not a candidate"
+   }
   },
   {
    "id": "d1-first-valley-bank",
@@ -1488,8 +1549,17 @@
    },
    "kind": "drive-up bank",
    "source": "era kit lines 1398, 1461",
-   "org": "scenery",
-   "candidate_org": "O0630 First Medianville Bank – Courthouse Square"
+   "org": "assigned",
+   "candidate_org": "O0630 First Medianville Bank – Courthouse Square",
+   "assign": {
+    "family": "shop",
+    "buildings": 1,
+    "candidates": [
+     "O0630"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d1-fire-gap",
@@ -1540,8 +1610,15 @@
    },
    "kind": "warehouses, some lofts",
    "source": "era kit line 1465; lab line 588 (rail-side warehouses)",
-   "org": "scenery",
-   "note": "those with run warehouse or wholesale tenants open those records; ghost signs Riverside Storage, Ash Valley Furniture, Monarch Seed Co. are scenery"
+   "org": "assigned",
+   "note": "those with run warehouse or wholesale tenants open those records; ghost signs Riverside Storage, Ash Valley Furniture, Monarch Seed Co. are scenery",
+   "assign": {
+    "family": "industrial",
+    "buildings": "every building in the area that the plan gives this family",
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": "ghost signs Riverside Storage, Ash Valley Furniture, Monarch Seed Co."
+   }
   },
   {
    "id": "d1-bus-7-shelter",
@@ -1677,8 +1754,15 @@
    },
    "kind": "warehouses on the old stamping plant",
    "source": "blocks.json larkin H3 (\"at the north end of the district\"), EC1; today layer \"warehouses\"",
-   "org": "scenery",
-   "note": "the plant is gone; warehouse buildings on the site carry run wholesale and warehousing tenants"
+   "org": "assigned",
+   "note": "the plant is gone; warehouse buildings on the site carry run wholesale and warehousing tenants",
+   "assign": {
+    "family": "industrial",
+    "buildings": "every building in the area that the plan gives this family",
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d2-old-medianville-savings",
@@ -1754,7 +1838,14 @@
    },
    "kind": "four-storefront strip (Larkin Drug, Coin Laundry, Tax Service, Ninth St Barber)",
    "source": "era kit line 1517",
-   "org": "scenery"
+   "org": "assigned",
+   "assign": {
+    "family": "shop",
+    "buildings": 4,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d2-larkin-methodist",
@@ -1767,8 +1858,18 @@
    },
    "kind": "church",
    "source": "era kit line 1518",
-   "org": "scenery",
-   "candidate_org": "O0967 Calvary United Methodist Church or O0969 Cornerstone United Methodist Church (both D2)"
+   "org": "assigned",
+   "candidate_org": "O0967 Calvary United Methodist Church or O0969 Cornerstone United Methodist Church (both D2)",
+   "assign": {
+    "family": "church",
+    "buildings": 1,
+    "candidates": [
+     "O0967",
+     "O0969"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d2-route-6-stop",
@@ -1883,15 +1984,25 @@
    "match": "exact"
   },
   {
-   "id": "d2-airport-authority",
-   "name": "Medianville Regional Airport Authority",
+   "id": "d2-airfield",
+   "name": "Medianville Regional Airport",
    "district": "D2",
    "year": null,
    "at": {
-    "street": "Airport Road (D2's east edge, i13)"
+    "xz": [
+     6000,
+     3000
+    ],
+    "street": "Airport Road, east of the interstate",
+    "box": [
+     5500,
+     2000,
+     7500,
+     4000
+    ]
    },
-   "kind": "office",
-   "source": "run",
+   "kind": "regional airfield: one 2 km runway, a terminal and hangars",
+   "source": "run; Jason, Nov 30 (open question 5, answer a)",
    "orgs": [
     {
      "org_id": "O1144",
@@ -1901,7 +2012,7 @@
     }
    ],
    "match": "exact",
-   "note": "no airfield is drawn yet; see open question 5"
+   "note": "the terminal opens O1144; the airfield is an annex of D2's Airport Road neighbourhood"
   },
   {
    "id": "d2-kettle-creek-mhc",
@@ -1953,12 +2064,19 @@
    },
    "kind": "seven-bay strip mall",
    "source": "blocks.json foxhollow today layer; era kit line 1585",
-   "org": "scenery",
-   "note": "its bays take run D3 tenants in the Detailed city; the era kit names (Hollow Pizza, Fox Hollow Cleaners, Smoothie Lab, Family Dental, Mattress Outlet, Tutoring Center) match no organization"
+   "org": "assigned",
+   "note": "its bays take run D3 tenants in the Detailed city; the era kit names (Hollow Pizza, Fox Hollow Cleaners, Smoothie Lab, Family Dental, Mattress Outlet, Tutoring Center) match no organization",
+   "assign": {
+    "family": "shop",
+    "buildings": 7,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": "HOLLOW COMMONS on the pylon sign"
+   }
   },
   {
-   "id": "d3-toll-gantry",
-   "name": "Hollow Parkway toll gantry",
+   "id": "d3-toll-plaza",
+   "name": "Hollow Parkway toll plaza",
    "district": "D3",
    "year": 2006,
    "at": {
@@ -1968,8 +2086,8 @@
     ],
     "rule": "lab: TOLL[floor(TOLL.length × 0.15)] of the smoothed road (index 31 of 211)"
    },
-   "kind": "overhead camera gantry, no booths",
-   "source": "blocks.json foxhollow P1; lab line 829 (plaza position); era kit line 1587 draws a plaza",
+   "kind": "toll plaza: booths across the roadway under a canopy, lanes along the Parkway, and the authority's office beside it",
+   "source": "lab line 829 (plaza position, turned to the road in spec-v1.1); era kit line 1587; Jason, Nov 30 (C1). Contradicts blocks.json foxhollow P1, which is not edited",
    "orgs": [
     {
      "org_id": "O1151",
@@ -2344,7 +2462,14 @@
    },
    "kind": "grocery",
    "source": "era kit line 1627",
-   "org": "scenery"
+   "org": "assigned",
+   "assign": {
+    "family": "shop",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d4-mill-hill-baptist",
@@ -2356,7 +2481,14 @@
    },
    "kind": "church",
    "source": "era kit line 1632",
-   "org": "scenery"
+   "org": "assigned",
+   "assign": {
+    "family": "church",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d4-water-tower",
@@ -2583,8 +2715,17 @@
    },
    "kind": "church",
    "source": "era kit line 1654",
-   "org": "scenery",
-   "candidate_org": "O1017 Bethel Lutheran Church (Dunmore)"
+   "org": "assigned",
+   "candidate_org": "O1017 Bethel Lutheran Church (Dunmore)",
+   "assign": {
+    "family": "church",
+    "buildings": 1,
+    "candidates": [
+     "O1017"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d5-main-street-signs",
@@ -2596,8 +2737,20 @@
    },
    "kind": "Dunmore Feed & Seed, Main Street Cafe, Bauer Hardware, VFW Post 3412, Prairie Pharmacy, Dollar Stop, The Gazette, Antiques",
    "source": "era kit line 1662",
-   "org": "scenery",
-   "candidate_org": "O0132 Dunmore Feed & Pet, O0261 Main Street Perk, O0161 Whitcomb Hardware, O0090 Dunmore Drug"
+   "org": "assigned",
+   "candidate_org": "O0132 Dunmore Feed & Pet, O0261 Main Street Perk, O0161 Whitcomb Hardware, O0090 Dunmore Drug",
+   "assign": {
+    "family": "shop",
+    "buildings": 8,
+    "candidates": [
+     "O0132",
+     "O0261",
+     "O0161",
+     "O0090"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d5-water-tower",
@@ -2672,8 +2825,17 @@
    },
    "kind": "gas station",
    "source": "era kit line 1710; lab line 737",
-   "org": "scenery",
-   "candidate_org": "O0196 Crossroads Quick Stop"
+   "org": "assigned",
+   "candidate_org": "O0196 Crossroads Quick Stop",
+   "assign": {
+    "family": "shop",
+    "buildings": 1,
+    "candidates": [
+     "O0196"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d6-crossroads-chapel",
@@ -2689,8 +2851,17 @@
    },
    "kind": "church with cemetery",
    "source": "blocks.json crossroads S1; era kit line 1711",
-   "org": "scenery",
-   "candidate_org": "one of the nine D6 congregations, e.g. O1020 Covenant United Methodist Church"
+   "org": "assigned",
+   "candidate_org": "one of the nine D6 congregations, e.g. O1020 Covenant United Methodist Church",
+   "assign": {
+    "family": "church",
+    "buildings": 1,
+    "candidates": [
+     "O1020"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": "the chapel's 1889 date stone"
+   }
   },
   {
    "id": "d6-former-pharmacy",
@@ -2851,7 +3022,14 @@
    },
    "kind": "farmstead",
    "source": "era kit line 1703",
-   "org": "scenery"
+   "org": "assigned",
+   "assign": {
+    "family": "farm",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d6-okafor-farm",
@@ -2863,8 +3041,17 @@
    },
    "kind": "farmstead",
    "source": "era kit line 1704",
-   "org": "scenery",
-   "candidate_org": "O1589 Okafor Pastured Poultry"
+   "org": "assigned",
+   "candidate_org": "O1589 Okafor Pastured Poultry",
+   "assign": {
+    "family": "farm",
+    "buildings": 1,
+    "candidates": [
+     "O1589"
+    ],
+    "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
+    "name_kept": null
+   }
   },
   {
    "id": "d6-redstone-quarry",
@@ -3686,7 +3873,7 @@
    "evidence_ids": [],
    "attach": [
     "geo:hollow-parkway",
-    "d3-toll-gantry"
+    "d3-toll-plaza"
    ],
    "attach_kind": "geography + landmark"
   },
@@ -4573,7 +4760,8 @@
      "places": 62,
      "representative_places": 3
     }
-   }
+   },
+   "spec_v1_1": "Landmarks whose org is \"assigned\" (open question 3) are ordinary representative places, not fixed tiles; the fixed tiles are the landmarks with listed orgs. The 79 organizations outside Medianville share one out-of-town tile at (0, 9), where the State Road leaves the board's west edge."
   },
   "tilt_shift": "on by default in the Miniature (Jason, Nov 30); still a setting. Decision 3.13 says off by default and needs revising when this is built."
  },
@@ -4626,6 +4814,359 @@
    "D4": 1067,
    "D5": 520,
    "D6": 236
+  },
+  "mobile_home_parks": {
+   "Prairie View": {
+    "district": "D5",
+    "pads": 160,
+    "org": null,
+    "rule": "D5's 160 owner households with the lowest monthly housing cost (owners of the home, renters of the lot; blocks.json dunmore EC1)"
+   },
+   "Kettle Creek Mobile Home Community": {
+    "district": "D2",
+    "neighbourhood": "Kettle Creek",
+    "pads": 120,
+    "org": "O1179",
+    "rule": "D2's 120 owner households with the lowest monthly housing cost"
+   },
+   "Route 9 Mobile Home Park": {
+    "district": "D6",
+    "neighbourhood": "Crossroads",
+    "pads": 48,
+    "org": "O1185",
+    "at": [
+     -9150,
+     1500
+    ],
+    "rule": "D6's 48 owner households with the lowest monthly housing cost"
+   }
+  },
+  "place_families": {
+   "about": "Local organizations by building family, from the baseline organizations.csv (identical on all 19 v2 days). Families follow real-day.js's kindOf: shop = diner, big box, corner shop, grocery, bank, gas; office = office, tower, clinic, government office (cityhall), utility, transit; church; school; industrial = the shed kind (manufacturing, wholesale, transportation, construction); farm = farm stands and the elevator kind. Keys are neighbourhoods named by the organizations (rule in neighbourhoods.rule); '*' is the district's organizations that name none. Landmark organizations are included.",
+   "kind_to_family": {
+    "church": "church",
+    "school": "school",
+    "clinic": "office",
+    "office": "office",
+    "tower": "office",
+    "cityhall": "office",
+    "utility": "office",
+    "bushub": "office",
+    "bank": "shop",
+    "cornershop": "shop",
+    "grocery": "shop",
+    "bigbox": "shop",
+    "gas": "shop",
+    "diner": "shop",
+    "shed": "industrial",
+    "silo": "farm",
+    "farmstand": "farm"
+   },
+   "by_district": {
+    "D1": {
+     "*": {
+      "church": 32,
+      "industrial": 35,
+      "office": 140,
+      "school": 16,
+      "shop": 122
+     },
+     "College Hill": {
+      "church": 2,
+      "office": 6,
+      "shop": 10
+     },
+     "Courthouse Square": {
+      "office": 2,
+      "school": 1,
+      "shop": 9
+     },
+     "Downtown": {
+      "church": 1,
+      "office": 10,
+      "shop": 6
+     },
+     "Foundry District": {
+      "church": 1,
+      "office": 8,
+      "shop": 13
+     },
+     "Midtown": {
+      "church": 2,
+      "office": 6,
+      "school": 1,
+      "shop": 12
+     },
+     "Northside": {
+      "office": 8,
+      "shop": 12
+     },
+     "Old Depot": {
+      "church": 1,
+      "office": 2,
+      "shop": 15
+     },
+     "Riverfront": {
+      "office": 5,
+      "shop": 11
+     }
+    },
+    "D2": {
+     "*": {
+      "church": 20,
+      "industrial": 62,
+      "office": 66,
+      "school": 5,
+      "shop": 73
+     },
+     "Airport Road": {
+      "church": 2,
+      "office": 4,
+      "school": 1,
+      "shop": 17
+     },
+     "Eastgate": {
+      "office": 12,
+      "school": 2,
+      "shop": 13
+     },
+     "Garfield Park": {
+      "church": 1,
+      "industrial": 1,
+      "office": 5,
+      "shop": 14
+     },
+     "Kettle Creek": {
+      "church": 1,
+      "office": 6,
+      "school": 3,
+      "shop": 14
+     },
+     "Millrace": {
+      "industrial": 1,
+      "office": 5,
+      "shop": 11
+     },
+     "Southgate": {
+      "church": 1,
+      "office": 5,
+      "school": 3,
+      "shop": 12
+     }
+    },
+    "D3": {
+     "*": {
+      "church": 14,
+      "industrial": 46,
+      "office": 98,
+      "school": 8,
+      "shop": 67
+     },
+     "Fox Hollow": {
+      "industrial": 1,
+      "office": 4,
+      "school": 2,
+      "shop": 14
+     },
+     "Highland Meadows": {
+      "church": 2,
+      "industrial": 1,
+      "office": 10,
+      "school": 3,
+      "shop": 12
+     },
+     "Lakeshore": {
+      "church": 3,
+      "industrial": 2,
+      "office": 7,
+      "school": 4,
+      "shop": 15
+     },
+     "Prairie Crossing": {
+      "church": 1,
+      "office": 10,
+      "shop": 13
+     },
+     "Stonebridge": {
+      "church": 2,
+      "office": 8,
+      "school": 4,
+      "shop": 19
+     },
+     "Sycamore Ridge": {
+      "industrial": 2,
+      "office": 8,
+      "shop": 12
+     },
+     "Willow Bend": {
+      "office": 7,
+      "school": 1,
+      "shop": 10
+     }
+    },
+    "D4": {
+     "*": {
+      "church": 9,
+      "industrial": 36,
+      "office": 55,
+      "school": 8,
+      "shop": 54
+     },
+     "Ashford East": {
+      "church": 1,
+      "industrial": 1,
+      "office": 7,
+      "school": 2,
+      "shop": 15
+     },
+     "Ashford Mills": {
+      "church": 3,
+      "industrial": 1,
+      "office": 19,
+      "school": 3,
+      "shop": 11
+     },
+     "Hospital Hill": {
+      "church": 3,
+      "office": 11,
+      "school": 2,
+      "shop": 12
+     },
+     "Mill Street": {
+      "industrial": 1,
+      "office": 8,
+      "shop": 16
+     }
+    },
+    "D5": {
+     "*": {
+      "church": 4,
+      "farm": 2,
+      "industrial": 18,
+      "office": 28,
+      "school": 2,
+      "shop": 24
+     },
+     "Dunmore": {
+      "church": 4,
+      "office": 6,
+      "school": 1,
+      "shop": 17
+     },
+     "Dunmore Square": {
+      "church": 2,
+      "industrial": 2,
+      "office": 7,
+      "school": 3,
+      "shop": 22
+     }
+    },
+    "D6": {
+     "*": {
+      "church": 7,
+      "farm": 8,
+      "industrial": 9,
+      "office": 5,
+      "shop": 7
+     },
+     "Crossroads": {
+      "industrial": 2,
+      "office": 2,
+      "school": 1,
+      "shop": 5
+     },
+     "Route 9": {
+      "industrial": 1,
+      "office": 3,
+      "school": 1,
+      "shop": 3
+     },
+     "Tolliver Valley": {
+      "church": 2,
+      "farm": 1,
+      "shop": 5
+     }
+    }
+   }
+  },
+  "numbering_note": "spec-v1.1: the plan writes each building's street and number (section 8 rule 6); the address step adds the unit, the neighbourhood and the postal town.",
+  "mapped_blocks": {
+   "map": "systems-lens/block-households.csv",
+   "frozen_input": "selected from the baseline day's records when that day was simulated, committed once and never re-derived; the address step reads the file, not any record",
+   "extent": "systems-lens/blocks.json blocks[].plan.extent",
+   "rule": "within each class, pinned households in sha256 order take free units of their class inside their block's extent first; the rest take the nearest free units of their class (distance, then building_id, then unit). Pinned group-quarters residents live in their facility.",
+   "report": "data/plan/v1/assignment.json blocks: pinned, in_group_quarters, in_block, overflow, overflow_max_m"
   }
+ },
+ "scale": {
+  "layout": "compressed, as the city plan lab draws it (open question 1, answer a)",
+  "label": "Distances not to scale",
+  "label_on": [
+   "the minimap",
+   "the signs at each town's edge"
+  ],
+  "true_miles": "records (the simulator's district table) and tapped details keep the true miles: Ashford Mills 19 miles from Medianville, Fox Hollow's jobs 13 miles by the Parkway, Dunmore 35 miles, the crossroads 11 miles from Dunmore and 25 from the city (C20)"
+ },
+ "county_line": {
+  "x": -6000,
+  "z": [
+   -12000,
+   13000
+  ],
+  "west": "Tolliver County (Dunmore, the crossroads, Tolliver Valley, Route 9)",
+  "east": "Medianville County (Downtown, the suburbs including Fox Hollow's unincorporated land, Ashford Mills, the airfield)",
+  "drawn": "minimap only, never on the land (open question 6, answer a)"
+ },
+ "airfield": {
+  "name": "Medianville Regional Airport",
+  "district": "D2",
+  "neighbourhood": "Airport Road",
+  "box": {
+   "x0": 5500,
+   "x1": 7500,
+   "z0": 2000,
+   "z1": 4000
+  },
+  "runway": {
+   "ends": [
+    [
+     6900,
+     2000
+    ],
+    [
+     6900,
+     4000
+    ]
+   ],
+   "length_m": 2000,
+   "width_m": 45,
+   "designation": "18/36"
+  },
+  "terminal": {
+   "at": [
+    6000,
+    3000
+   ],
+   "org": "O1144"
+  },
+  "hangars": "a row of four to six hangars south of the terminal, west of the runway",
+  "road": "Airport Road runs along D2's east edge (street line i13) and turns east at about z 3000, passing under the interstate's viaduct, to the terminal",
+  "note": "open question 5, answer a. It lies east of the interstate, outside D2's grid; it is an annex of D2's Airport Road neighbourhood so that O1144 opens in its run district (decision: the run's district wins for addresses)."
+ },
+ "toll_plaza": {
+  "road": "hollow-parkway",
+  "at": [
+   2645,
+   5687
+  ],
+  "orientation": "the canopy and the row of booths run across the roadway, perpendicular to the smoothed Parkway's tangent at the plaza; each lane runs along the tangent",
+  "lanes": 6,
+  "booths": 5,
+  "canopy_m": [
+   16,
+   40
+  ],
+  "org": "O1151",
+  "lens_conflict": "blocks.json foxhollow P1 says 'There are no booths: cameras read plates and mail a bill'. The plaza is drawn anyway (Jason, Nov 30); the P1 text goes on Jason's lens review list, and blocks.json is not edited."
  }
 }

@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[15,29],"buildings":[
+{"building_id":"D3-007968","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":4516.9,"z":8825.3,"ry":0,"w":19.4,"d":14.7,"h":6.1,"era_kit":"fox","model":"office","recipe":1318814317,"street_id":"D3-az8800","street":"Meadows Parkway","number":6039,"side":"R","along":9716.9,"cell":[12,6],"family":"office"}
+]}

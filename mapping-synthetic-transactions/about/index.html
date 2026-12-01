@@ -774,6 +774,7 @@ footer a { color:var(--ink2); }
     <li>Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.</li>
     <li>The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.</li>
     <li>v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was frozen, two readers read 200 of its records, and 300 more of the baseline day were written by hand.</li>
+    <li>The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. The views don’t draw this map yet.</li>
   </ul>
   <p><strong>Sketch before rendering.</strong> Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.</p>
   <p>The city on this site opens on v2’s Wednesday. The day menu holds the 18 other days and the first version of the Wednesday, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.</p>
@@ -876,6 +877,7 @@ footer a { color:var(--ink2); }
     <li>Each typed day is simulated on its own. Only the March month carries unpaid bills and loans from one day to the next.</li>
     <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
     <li>In the animated city, positions are approximate: the run’s six districts are drawn on a smaller model town.</li>
+    <li>A record’s travel miles come from the simulator’s table of distances between districts, so they can differ from distances on the city’s map until trips are routed on it.</li>
   </ul>
 
   <h2 id="credits">Who made it</h2>
