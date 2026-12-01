@@ -40,6 +40,14 @@ async function open(base, browser, opts = {}) {
     const u = new URL(rt.request().url());
     rt.fulfill({ path: path.join(td, u.pathname.replace('/npm/three@0.160.0/', '')), contentType: 'application/javascript' });
   });
+  // Software WebGL renders a frame in a second or more, which starves the day's loader (it yields between chunks of
+  // work). Until the real day has loaded (or failed), animation frames are held and then run. Test-only; the site is unchanged.
+  if (opts.throttle !== false) await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window), held = [];
+    const ready = () => (window.H && H.realLoaded) || /didn’t load/.test((document.getElementById('datachip') || {}).textContent || '');
+    const t = setInterval(() => { if (!ready()) return; clearInterval(t); held.splice(0).forEach((cb) => raf(cb)); }, 100);
+    window.requestAnimationFrame = (cb) => (ready() ? raf(cb) : (held.push(cb), held.length));
+  });
   if (opts.webgl === false) await page.addInitScript(() => {
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/i.test(k) ? null : orig.call(this, k, ...a); };
