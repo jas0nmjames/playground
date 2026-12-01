@@ -1,0 +1,125 @@
+---
+status: design record
+version: plan-v1 (data format), address-v1 (assignment)
+date: 2026-12-01
+---
+# Medianville city plan as data
+
+**Plan `plan-v1` and addresses `address-v1`, from spec `spec-v1.1`, 2026-12-01.** Wave 2 of 6. This record says what is in `data/plan/v1/`, what every field means, how ids and chunks work, how big the files are, and how to make them again. Nothing here is drawn yet: wave 3 builds the Full scale city on it, and wave 4 rebuilds the Miniature on it.
+
+The source of truth for geography, districts, landmarks, streets and the addressing rules is [`medianville-city-plan-spec.md`](medianville-city-plan-spec.md) and its JSON. This record covers only the data the build writes.
+
+## Two steps, versioned apart from the runs
+
+| Step | Tool | Reads | Writes | Randomness |
+|---|---|---|---|---|
+| 1. The plan | `tools/city_plan.mjs` (Node 20+, standard library only) | the spec JSON | `manifest.json`, `county.json`, `chunks/<cx>_<cz>.json` | the lab's seeded generator (mulberry32) only; no `Math.random`, no clock |
+| 2. Addresses | `tools/assign_addresses.py` (Python 3, standard library only) | the plan, the 19 v2 zips (`households.csv` and `organizations.csv` only), `systems-lens/block-households.csv`, `systems-lens/blocks.json` (each block's `plan.extent`) | `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, `search_index.json`, `assignment.json` | none: every order and tie-break is `sha256("medianville-address-v1|" + id)` read as hex |
+
+The plan is versioned separately from the runs (`plan-v1`), so a change to the plan doesn't mean a new run, and a new run doesn't move the city. Addresses are drawn **after** the simulation, from fields that are the same on every day, so a household's address is the same on every day it appears.
+
+Records' `travel_miles` still come from the simulator's district table, not from the plan, so a record's miles can differ from the distance between two buildings on the map until trips are routed on the plan.
+
+## Coordinates and rounding
+
+The city plan lab's world metres: **+x east, −z north**, origin near Downtown. Every coordinate and size is rounded to 0.1 m and every angle to 0.001 rad before writing. JSON keys are written in a fixed order (the order listed below); keys that don't apply to an object are left out. Lists are written in a fixed order (by id unless a list says otherwise). Running a tool twice on the same inputs writes byte-identical files.
+
+A building's footprint is the rectangle `w × d` centred on `(x, z)`, turned by `ry` the way the lab turns it: a local point `(u, v)` is at `(x + u·cos ry + v·sin ry, z − u·sin ry + v·cos ry)`, with `u` across the front (`w`) and `v` front to back (`d`).
+
+## Files
+
+### `manifest.json`
+
+`plan_version`, `spec_version`, `generator`, `chunk_m` (300), `counts` (`buildings`, and per district `buildings`, `house_units`, `apartment_units`, `pads`, `gq_beds`, `place_slots` by family, `landmark_buildings`), and `files`: every other plan file (`county.json` and each chunk) with `path`, `bytes`, `sha256` and, for chunks, `buildings`. Sorted by path.
+
+### `county.json`: everything for a coarse view and the minimap
+
+| Key | What |
+|---|---|
+| `plan_version`, `spec_version` | |
+| `scale_note` | "Distances not to scale", for the minimap and the town-edge signs (spec-v1.1) |
+| `bounds` | the county box: x −24000…20000, z −12000…13000 |
+| `water` | the Ash River and Cutler Run: `id`, `name`, `kind` (`river`, `creek`), `half_width`, `pts` (smoothed) |
+| `parks` | Ash River Park: `id`, `name`, `polygon` |
+| `rail` | the freight main line and the old rail bed: `id`, `name`, `kind` (`rail`, `railbed`), `half_width`, `pts` |
+| `roads` | every road and street: `road_id`, `street_id`, `name`, `kind`, `district` (or `null` for highways and county roads), `width`, `half_width` (the clearance buildings keep from the centreline), `pts`, and `viaduct` (deck height) for the interstate and the spur |
+| `toll_plaza` | Hollow Parkway's plaza: `road_id`, `x`, `z`, `travel_dir` (unit vector along the Parkway's tangent there), `lanes`, `booths` (points in a row across the roadway), `canopy` (`x`, `z`, `ry`, `w` across the road, `d` along it), `building_id` (the authority's office, which opens O1151) |
+| `airfield` | `runway` (`ends`, `width`), `terminal_building_id` (opens O1144), `hangar_building_ids`, `road_id` (Airport Road) |
+| `districts` | `id`, `name`, `outline` (a list of polygons whose union is the district; D6 is the county box minus D1–D5, written `minus`) |
+| `neighbourhoods` | `district`, `name`, `outline` (list of polygons). Within a district they are listed in first-fit order: a point belongs to the first neighbourhood whose outline holds it |
+| `landmarks` | every spec section 4 landmark: `landmark_id`, `name`, `district`, `neighbourhood`, `x`, `z`, `org` (`fixed`, `assigned` or `scenery`), `org_ids` (fixed ones), `building_ids` |
+| `fields`, `woodlots` | farm fields (`x`, `z`, `w`, `d`, `crop`) and woodlots (`x`, `z`, `r`) |
+| `county_line` | `x` −6000, `z0`, `z1`, `minimap_only: true` |
+
+### `chunks/<cx>_<cz>.json`: buildings, 300 m at a time
+
+`cx = floor(x / 300)`, `cz = floor(z / 300)` of the building's centre. Each file is `{"plan_version", "chunk": [cx, cz], "buildings": [...]}` with one building per line, sorted by `building_id`, so wave 3 can stream the city by chunk.
+
+Each building, keys in this order:
+
+| Key | What |
+|---|---|
+| `building_id` | `<district>-<6 digits>`, e.g. `D2-004512`. Stable within a plan version. Viewer links carry it as `place=` |
+| `district`, `neighbourhood` | |
+| `kind` | `house`, `rowhouse`, `threeflat`, `midrise`, `tower`, `apartment`, `garden_apartment`, `millhouse`, `company_row`, `farmhouse`, `rural_house`, `mobile_home`, `pad`, `shop`, `strip_bay`, `bigbox`, `office`, `civic`, `church`, `school`, `clinic`, `warehouse`, `gas_station`, `bank`, `courthouse`, `jail`, `dorm`, `college`, `nursing_home`, `assisted_living`, `shelter`, `group_home`, `treatment_house`, `bunkhouse`, `barn`, `silo`, `shed`, `elevator`, `mill`, `terminal`, `hangar`, `garage`, `bus_terminal`, `water_tower`, … |
+| `use` | `home` (holds households), `gq` (a group-quarters facility's building), `place` (holds one organization, or several in a strip), `landmark` (a fixed landmark building with organizations), `scenery` (opens no record), `outbuilding` (barns, silos, hangars: opens no record) |
+| `x`, `z`, `ry`, `w`, `d`, `h` | centre, turn, footprint and height |
+| `era_kit`, `model`, `recipe` | the district's era kit (`pelham`, `larkin`, `fox`, `ashford`, `dunmore`, `route9`), the kit's model (e.g. `ranch`, `ashby-B`, `pyramid`, `ihouse`) and a 32-bit recipe seed for wave 3's parts |
+| `street_id`, `street`, `number`, `side`, `along` | the street the building faces, its house number (spec section 8 rule 6), its side (`L`/`R` going away from the numbering origin) and its distance along the street from that origin. Every building that opens a record has them |
+| `cell` | `[i, j]` in its district's grid, or the pod's index in D3 |
+| `tenure_class` | homes and gq: `apartment`, `house`, `pad` or `gq` |
+| `units` | homes and gq: unit labels. `[""]` for a single-family home, `["Apt 1", …]` for apartments, `["Room 101", …]` or `["Bed 1", …]` for group quarters |
+| `park` | pads: the mobile home park |
+| `facility` | gq: the facility, as `households.csv` names it (`facility:` in `notes`), or `D1 group homes`, `D1 residential treatment`, `D2 group homes`, `D4 group homes` |
+| `family` | places: `shop`, `office`, `church`, `school`, `industrial` or `farm` |
+| `landmark_id`, `org_ids`, `prefer_orgs` | the landmark the building belongs to, its fixed organizations, and for *assigned* places the candidates |
+
+### `addresses.csv`
+
+`household_id, district, neighbourhood, building_id, unit, address, x, z`: one row for each of the 43,521 household ids in the union of the 19 v2 days, sorted by id. `address` reads `‹number› ‹street›[, ‹unit›], ‹neighbourhood›, ‹postal town›` (the neighbourhood left out where it is the town's own name). `x`, `z` are the building's centre.
+
+### `org_sites.csv`
+
+`org_id, district, neighbourhood, building_id, address, x, z`: all 1,820 organizations, sorted by id. The 79 outside Medianville read `outside` with the rest empty.
+
+### `rep_buildings.csv`
+
+`party_id, party_kind, district, rep_id, rep_kind, tile_x, tile_y, stands_for, model_building_id`: every household id and every organization, sorted by id, with the one Miniature building that stands for it (spec section 7).
+
+- **Homes** (`M-D1-H01`…): per district, households (group quarters aside) in street order (neighbourhood, street, number, unit, id) cut into the spec's 92, 53, 56, 36, 23 and 16 runs, as equal as possible, so a representative home stands for neighbours.
+- **Group quarters** (`M-D1-G01`…): one per facility, for its residents and the facility's own organization.
+- **Landmarks** (`M-L-<landmark_id>`): fixed tiles for landmarks with fixed organizations, standing for the organizations sited there.
+- **Places** (`M-D1-P01`…): the district's other organizations ordered by family, neighbourhood and street order, cut into 24, 18, 20, 14, 7 and 3 runs.
+- **Out of town** (`M-OUT`): the 79 organizations outside Medianville, tile (0, 9).
+
+`tile_x`, `tile_y` place the representative building on the 24 × 18 board, inside its district's cells; `stands_for` is how many rows share its `rep_id`; `model_building_id` is the Full scale building whose era-kit model the Miniature borrows.
+
+### `search_index.json`
+
+`{"plan_version", "spec_version", "fields": ["t", "name", "district", "x", "z", "tile_x", "tile_y", "ref"], "entries": [[…], …]}`. `t` is `district`, `neighbourhood`, `street`, `landmark`, `place` or `address`; `ref` is the district id, `D2/Garfield Park`, the street id, the landmark id, the organization id or the building id. Addresses are one entry per building (no unit), and household and record ids are not here: they are looked up through `addresses.csv` and the runs.
+
+### `assignment.json`
+
+What the address step did: counts per district and class, vacant units, each mapped block's pinned households (in the block, overflowed, in group quarters), and any fallbacks.
+
+## How addresses are assigned
+
+Spec section 8, step by step. `key(id)` is `sha256("medianville-address-v1|" + id)` as hex.
+
+1. **The universe.** Every household id in any of the 19 v2 days, with only `district`, `household_type`, `size`, `housing_tenure`, `monthly_housing_cost` and the `facility:` note, which must be the same on every day (the step stops if not). Organizations: `org_id`, `name`, `org_type`, `sector`, `district`.
+2. **Classes.** Group quarters by facility. Each district's renters sorted by (`size`, `key`) fill its apartment queue (spec: D1 4,504 … D6 236); the other renters and the owners are `house`, except that each district's owners sorted by (`monthly_housing_cost`, `key`) fill its mobile home park's pads first (Prairie View 160, Kettle Creek 120, Route 9 48).
+3. **The mapped blocks first.** Households pinned to a block in `systems-lens/block-households.csv` take free units of their class inside the block's extent (`blocks.json` `plan.extent`), in `key` order, units in (`building_id`, unit) order. Those that don't fit take the free units of their class nearest the extent (distance, then `building_id`, unit). Pinned group-quarters residents live in their facility.
+4. **Everyone else** in `key` order takes the remaining units of their class in (`building_id`, unit) order. Group-quarters residents take beds in household-id order, so the baseline day's H-2A workers keep their beds and seasonal arrivals take the later ones.
+5. **Organizations.** Fixed landmark organizations go to their landmark's building in their own district. *Assigned* landmark buildings take their candidates, then organizations of their family in `key` order, preferring their neighbourhood. The rest take a place of their family, in their named neighbourhood if they have one, in `key` order.
+
+## Regenerating
+
+```
+node tools/city_plan.mjs                 # writes data/plan/v1/ (manifest, county, chunks)
+python3 tools/assign_addresses.py        # writes the address files into data/plan/v1/
+python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
+```
+
+## Sizes
+
+Filled in when the plan is built.
