@@ -146,4 +146,4 @@ A district's "raw" is its buildings serialised as in the chunks; Netlify serves 
 | `search_index.json` | 3.40 MB | 521 KB |
 | `assignment.json` | 2 KB | 1 KB |
 
-The tag sidecars (`data/runs/v2/tags-v2.1/`) are 3.6 MB for the 19 days together, from 45 bytes (the baseline day, header only) to 287 KB.
+The tag sidecars (`data/runs/v2/tags-v2.1/`) are 3.7 MB for the 19 days together, from 45 bytes (the baseline day, header only) to 287 KB.
