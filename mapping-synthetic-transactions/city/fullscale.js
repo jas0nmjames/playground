@@ -148,11 +148,30 @@ function buildDetail(k) {
 }
 function showDetail(k, d) {
   const meshes = [];
+  // flat surfaces are painted without a depth test; chunks sharing a layer index would otherwise be sorted by camera distance, and where
+  // two overlap (a lot straddling a chunk edge) the winner flipped as the camera moved. A fixed per-chunk tie-break keeps one order.
+  let tie = 0; for (const ch of String(k)) tie = (tie * 31 + ch.charCodeAt(0)) % 997; tie *= 1e-5;
   if (d.solid) { const m = new THREE.Mesh(toGeometry(d.solid), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail'; V.scene.add(m); meshes.push(m); }
-  d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
+  d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
   return meshes;
 }
 function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); const c = V.chunks.get(k); if (c) dirtySuper(c.cx, c.cz); }
+// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
+// A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
+// textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
+export const cacheBudget = () => {
+  let small = false; try { small = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { /* no matchMedia */ }
+  return (small ? 48 : 120) * 1048576;
+};
+const packBytes = (p) => (p ? p.pos.byteLength + p.nrm.byteLength + p.col.byteLength + p.pk.byteLength + p.idx.byteLength : 0);
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+function trimCache(keep) {
+  keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
+  const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
+  let total = V.cache.reduce((n, e) => n + e.bytes, 0);
+  for (let i = 0; i < V.cache.length && total > budget; ) { const e = V.cache[i]; if (e === keep || V.detail.has(e.k)) { i++; continue; } V.cache.splice(i, 1); total -= e.bytes; }
+  V.cacheBytes = total;
+}
 function detailTick() {
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
   const Rin = q.kit, Rout = Rin * 1.4;
@@ -166,7 +185,7 @@ function detailTick() {
   if (!want) return;
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
-  V.cache.push(d); while (V.cache.length > 90) V.cache.shift();
+  V.cache.push(d); trimCache(d);
   const c = V.chunks.get(want);
   V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [] }); dirtySuper(c.cx, c.cz);
 }
@@ -221,6 +240,8 @@ function frame(S, dtA, dt = dtA) {
   V.cam.h = clamp(V.cam.h, HMIN, HMAX); V.pitchT = clamp(V.pitchT, PMIN, PMAX); V.pitch = clamp(V.pitch, PMIN, PMAX);
   placeCamera();
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
+  { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
+    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
@@ -397,7 +418,7 @@ const FullView = {
   resetAngle() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); V.pitchT = PHOME; },
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
   size: () => [V.W, V.H], pr: () => V.pr,
-  info: () => V.renderer && { ...V.renderer.info.render, pr: V.pr, detail: V.detail.size, chunks: V.chunks.size, quality: V.q },
+  info: () => V.renderer && { ...V.renderer.info.render, pr: V.pr, detail: V.detail.size, chunks: V.chunks.size, quality: V.q, cacheBytes: V.cacheBytes || 0, cacheBudget: V.cacheBudget || cacheBudget() },
   reset() { V.records && V.records.clear(); },
   // ---- Full scale only ----
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),

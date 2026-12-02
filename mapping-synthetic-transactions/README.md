@@ -42,6 +42,8 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 The private sector often focuses on dollars, cents and quarterly profitability. My history and liberal arts background, and my MBA in sustainability with its triple bottom line, push me to look wider, including at unpaid labor and government services.
 
+There is a banking reason too. Transactions are the material product design works on, and I design banking products. Looking across a city's day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+
 I hope it gives researchers, teams and historians ideas about what large language models can produce, and how to build richer views into the stories we tell.
 
 This doesn't replace research with real people. It's a way to explore what public research says and find questions worth checking.
@@ -113,7 +115,23 @@ Main limits:
 - Positions in the animated city are approximate.
 - Travel miles come from the simulator's district table, not from the city plan's map.
 
+What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.netlify.app/about/#blind).
+
 The full list is on the [About page](https://medianville.netlify.app/about/).
+
+## What's next
+
+Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
+
+- A ring layout and a truer city plan: Downtown at the center, the suburbs around it ([decision 3.20](story/decisions.md#320-a-ring-layout-for-the-city-in-a-later-plan-version)).
+- Movers made from real trips, which you can tap.
+- The systems lens showing what helped places, not only what held them back.
+- A triple bottom line overlay: people, planet, profit.
+- Unpaid help between households, in the next simulator run.
+- A refreshed Miniature.
+- More detail in Full scale: street furniture, owner changes in Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees.
+- Evals of how realistic the records are.
+- Clean-up: a sweep of all older text (site, README, story and decision log, data labels) for British spellings, so it is American English throughout.
 
 ## History
 
@@ -382,6 +400,8 @@ The public sharing pass was one Claude Code session (claude-opus-5-5) on Novembe
 
 The lens on laptops was one Claude Code session (claude-opus-5-5) on November 25, 2026, started by the public sharing pass. That pass had found that in the viewer the systems lens is 112 px narrower than the window, so at 1280 × 800 it fell under its 1,240 px breakpoint and stacked, cutting off three of its six layer buttons. Measuring every block in headless Chrome showed the same at 1366 × 768, where the lens kept three columns but its tools column ran past the frame. The session let the lens's side columns give way, so the three columns hold down to 1,100 px, and tightened the tools column's spacing when the lens is 720 px tall or less. It checked all six blocks at 1280 × 800 and 1366 × 768 in the viewer (every layer button in view, and a real pointer hover lifting each one), other desktop sizes, the standalone page, and 1024 px and phone widths (unchanged). It changed the 07 GIF's scene to lift all six layers, retook it, and opened [#139](https://github.com/jas0nmjames/playground/pull/139) into `development`, stacked on #138.
 
+The chapter-one release was one Claude Code session (claude-sonnet-5-5) on December 2, 2026, from Jason's brief, to close the project's current phase after wave 3a. It added a phone guard to Full scale's detail cache, made Data an overlay beside the Systems lens, added search and fly-to in both cities, reworded the lens text that disagreed with the run, checked three lab defects in the code, wrote the banking framing, "What Medianville can't see yet" and "What's next", added cloud shadows and trees in the wind to Full scale, and switched the repository links to `main`. [Decisions 3.21 to 3.26](story/decisions.md#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default) record the choices.
+
 | Created | Tool | Model | Estimated energy consumption[^claude] | Estimated carbon emissions | Estimated water usage |
 |---|---|---|---|---|---|
 | November 16, 2026 | Claude app | claude-fable-5-2 | not measurable from here | — | — |
@@ -405,6 +425,7 @@ The lens on laptops was one Claude Code session (claude-opus-5-5) on November 25
 | November 24–25, 2026 | Claude Code (M7 first pass: open to agents) | claude-opus-5-5 | 2.970 kWh | 1.146 kg CO₂ | 1.485 L |
 | November 25, 2026 | Claude Code (public sharing pass: intro, README and GIFs) | claude-opus-5-5 | 2.700 kWh | 1.042 kg CO₂ | 1.350 L |
 | November 25, 2026 | Claude Code (the systems lens on laptops) | claude-opus-5-5 | 1.260 kWh | 0.486 kg CO₂ | 0.630 L |
+| December 2, 2026 | Claude Code, cloud (chapter-one release) | claude-sonnet-5-5 | not measured | — | — |
 | **Total (countable)** | | | **34.380 kWh** | **13.271 kg CO₂** | **17.190 L** |
 
 [^claude]: assuming 18 Wh per model API request; carbon at 0.386 kg CO₂ per kWh and water at 0.5 L per kWh, as across this playground; does not include estimate for foundation model training. The Claude Code rows are the three passes above: 39 and 6 requests measured in the session transcript, and 56 for the third, of which 41 were measured before this README was written and 15 are an estimate for the README, the commit, the pull request and the reply. The first pass was estimated at 32 requests when it shipped and measured at 39 afterwards. That's 101 requests in all; at the time of measuring, the session had used ≈ 24M tokens, about 97% of them cache reads. The phase 5 row is 300 requests: 285 measured in the session's transcript and its two reader agents' transcripts (deduplicated by message id; about 106M tokens, nearly all cache reads), and 15 estimated for the last commit, the pull request and the reply. The phase 6 row is 181 requests: 151 measured in the session's transcript and its three web-reading agents' transcripts (deduplicated by message id; about 42M tokens, 98% of them cache reads), and 30 estimated for the README, the commits, the pull request and the reply. The polish pass row is 120 requests: 104 measured in the session's transcript (deduplicated by message id; about 18M tokens, 98% of them cache reads), and 16 estimated for the README, the last commit and the reply. The sources and docs review is an estimate of about 45 requests, counted from the session's tool calls. The M7 first pass row is 165 requests: 157 measured in the session's transcript (deduplicated by message id; about 54M tokens, 98% of them cache reads), and 8 estimated for the last commit, the pull request's update and the reply. The public sharing pass row is 150 requests: 128 measured in the session's transcript (deduplicated by message id; about 34M tokens, 99% of them cache reads), and 22 estimated for the last edits, the commit, the pull request and the reply. The lens on laptops row is 70 requests: 55 measured in the session's transcript (deduplicated by message id; about 8.5M tokens, 97% of them cache reads), and 15 estimated for the README, the commits, the pull request and the reply.

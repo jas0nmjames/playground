@@ -256,7 +256,10 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
   .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .brow { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 8.5rem; }
 }
+/* inside the viewer's Data overlay (?embed=1) the viewer has its own bar */
+html.embed .ext { display:none; }
 </style>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
 <header class="top" id="top">

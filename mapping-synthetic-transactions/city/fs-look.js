@@ -47,7 +47,8 @@ export function makeSky(scene) {
 }
 
 // the shared state the surface shader reads
-export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 } };
+export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 },
+  uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
 
 // t: simulated minute of day. Moves the sun, sky, hemisphere light and fog; returns the numbers the post chain uses.
 export function light(t, L) {
@@ -81,14 +82,19 @@ function patch(sh, ribbon) {
   Object.assign(sh.uniforms, FID);
   sh.vertexShader = `attribute vec2 aP;
 ${ribbon ? 'attribute vec3 aLat;' : ''}
-uniform float uMinHalf; varying vec3 vWP; varying float vK; varying float vPh;
+uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh;
 ` + sh.vertexShader
     .replace('#include <color_vertex>', 'vColor = pow(color, vec3(2.2));')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       vK = aP.x; vPh = aP.y / 255.0;
+      if (uSway > 0. && aP.x > 7.5 && aP.x < 8.5) { // leaves (kind 8) sway with height: two slow waves, phased per tree and by place
+        float hg = clamp(transformed.y / 9., 0., 1.), ph = vPh * 6.2832 + transformed.x * .07 + transformed.z * .05;
+        transformed.x += (sin(uWindT * 1.3 + ph) * .16 + sin(uWindT * 2.9 + ph * 1.7) * .06) * hg * uSway;
+        transformed.z += (cos(uWindT * 1.1 + ph) * .12 + sin(uWindT * 2.3 + ph * 1.3) * .05) * hg * uSway;
+      }
       ${ribbon ? 'transformed += aLat * max(1.0, uMinHalf / max(length(aLat), 1e-3));' : ''}
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor;
+  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud;
 varying vec3 vWP; varying float vK; varying float vPh;
 ${NOISE}
 float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothstep(.2, .65, w); }
@@ -120,6 +126,9 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       else if (fk == 17) { c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .5); }
       else if (fk == 18) { vec2 f = fract(P.xz / vec2(1., 3.)); float seam = max(1. - smoothstep(0., .03, f.x), 1. - smoothstep(0., .01, f.y)) * aa(3.); c *= 1. + seam * .1; c *= .8 + .3 * fbm(P.xz * .25); }
       else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5)); }
+      if (uCloud > 0. && top) { // one scrolling cloud shadow over every ground and roof, in daylight only (strength set from the sun)
+        float cl = smoothstep(.5, .7, fbm(P.xz * .0011 + vec2(uWindT * .0042, uWindT * .0016))); c *= 1. - uCloud * cl;
+      }
       diffuseColor.rgb = c;
     }`)
     .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>

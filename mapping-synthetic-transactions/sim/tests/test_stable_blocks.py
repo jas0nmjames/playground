@@ -97,7 +97,15 @@ def test_blocks_json_gains_plan_coordinates_only():
     for d in (stripped, before):
         for b in d["blocks"]:
             b.pop("plan", None)
-    assert stripped == before, "only the plan coordinates are new; no text changed"
+    # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
+    DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text"}
+    def blank(o):
+        if isinstance(o, dict):
+            return {k: ("~" if k in DISPLAY else blank(v)) for k, v in o.items()}
+        if isinstance(o, list):
+            return [blank(v) for v in o]
+        return o
+    assert blank(stripped) == blank(before), "only display text may differ from the base; no id, tag or structure changed"
 
 
 # ---------- pinned households live on (or nearest) their block ----------

@@ -278,6 +278,21 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
+/* search and fly-to (decision 3.23) */
+.findwrap { position:absolute; left:12px; top:12px; z-index:6; max-width:calc(100% - 24px); }
+.findwrap[data-v="full"] { top:60px; }
+.find-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
+.find-btn:hover { background:var(--page); }
+.find-btn svg { color:var(--ink2); flex:none; }
+.find-pop { margin-top:6px; width:min(380px, calc(100vw - 24px)); background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:8px; }
+.find-pop input { width:100%; box-sizing:border-box; min-height:44px; border:1px solid var(--ctrl); border-radius:10px; padding:0 12px; font:16px var(--ui); color:var(--ink); background:#fff; }
+#find-list { list-style:none; margin:6px 0 0; padding:0; max-height:min(46vh, 360px); overflow:auto; }
+#find-list li { display:flex; flex-direction:column; padding:8px 10px; min-height:44px; box-sizing:border-box; justify-content:center; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
+#find-list li small { font-weight:400; color:var(--ink2); font-size:12.5px; }
+#find-list li[aria-selected="true"], #find-list li:hover { background:var(--page); outline:2px solid var(--blue); outline-offset:-2px; }
+.find-note { margin:6px 4px 2px; }
+.find-open { position:absolute; z-index:7; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:12px; padding:6px 6px 6px 14px; background:var(--surface); border-radius:999px; box-shadow:0 10px 30px rgba(14,27,46,.22); font-size:14px; max-width:calc(100% - 24px); }
+@media (max-width:1279px) { .findwrap { top:calc(var(--slb, 58px) + 8px); } .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 58px); } .find-l { display:none; } .find-btn { width:44px; min-height:44px; padding:0; justify-content:center; } }
 /* the key: a strip along the bottom of the city; where that won't fit (phones, short windows), a Key button opens it as
    a small card above the button */
 .legend-btn { display:none; }
@@ -340,7 +355,7 @@ a.go { text-decoration:none; }
 .dtabs button { min-height:34px; padding:4px 11px; border:0; border-radius:999px; background:none; font:600 13.5px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
 .dtabs button[aria-selected="true"] { background:var(--ink); color:#fff; }
 .dtabs button:focus-visible, .dchip:focus-visible, .dlist button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.dchipwrap { position:absolute; left:12px; top:66px; z-index:4; }
+.dchipwrap { position:absolute; left:12px; top:calc(var(--slb, 58px) + 8px); z-index:4; } /* --slb: the bottom of the left controls, which wrap to two rows on a phone */
 .scene-ctrls.left:empty ~ .dchipwrap { top:12px; }
 .dchip { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
 .dlist { margin-top:6px; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:6px; display:flex; flex-direction:column; min-width:200px; }
@@ -468,9 +483,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <button type="button" id="v-full" data-view="full" aria-pressed="false" aria-label="Full scale: every household in its own home" title="Full scale: every household in its own home (M switches)">Full scale</button>
   </div>
   <button type="button" class="lensbtn" id="lens-btn" aria-pressed="false" aria-controls="lens" aria-keyshortcuts="L" title="Systems lens (L)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Systems lens</button>
+  <button type="button" class="lensbtn" id="data-btn" aria-pressed="false" aria-controls="dataov" title="Data: the records as tables"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Data</button>
   <span class="dim small kbdhint" aria-hidden="true"><b>M</b> switches · <b>L</b> opens the lens · <b>S</b> sound</span>
   <div class="hdlinks">
-    <a class="hdlink" href="explorer/" id="data-link"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Data</a>
     <button type="button" class="hdlink" id="about-btn" aria-haspopup="dialog" aria-controls="intro"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8v4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="5.4" r="1.05" fill="currentColor"/></svg>About</button>
   </div>
   <button class="btn" id="drawer-btn" aria-controls="rail" aria-expanded="false">Activity</button>
@@ -491,6 +506,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <button type="button" class="dchip" id="dchip" aria-haspopup="true" aria-expanded="false" aria-controls="dlist" aria-label="District: Downtown. Choose a district"><span id="dchip-l">Downtown</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="dlist" id="dlist" role="group" aria-label="Districts" hidden></div>
     </div>
+    <!-- Find a place, street or address: both cities (decision 3.23) -->
+    <div class="findwrap" id="findwrap" data-v="mini">
+      <button type="button" class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find-pop" aria-keyshortcuts="/" aria-label="Find a place, street or address" title="Find a place, street or address (/)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="find-l">Find a place, street or address</span></button>
+      <div class="find-pop" id="find-pop" hidden>
+        <input type="text" id="find-in" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" aria-label="Find a place, street or address" placeholder="Find a place, street or address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <ul id="find-list" role="listbox" aria-label="Results"></ul>
+        <p class="find-note dim small" id="find-note" role="status"></p>
+      </div>
+    </div>
+    <div class="find-open" id="find-open" hidden><span id="find-open-l"></span><button type="button" class="btn" id="find-open-b">Open in Full scale</button></div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
       <div class="card" id="blurset">
@@ -581,6 +606,18 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <span class="dim small lens-esc">Esc closes the lens</span>
       </div>
       <iframe id="lens-frame" title="Systems lens: Larkin Avenue in six layers"></iframe>
+    </section>
+  </div>
+  <div id="dataov" class="lens" hidden>
+    <div class="lens-dim"></div>
+    <button type="button" class="lens-city" id="data-city"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M13.5 5L7.5 11l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The city</span></button>
+    <section class="lens-panel" aria-label="Data">
+      <div class="lens-bar">
+        <button type="button" class="btn ghost" id="data-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to the city</button>
+        <span class="lens-ctx">The day’s records, households, people and organizations, as tables</span>
+        <span class="dim small lens-esc">Esc closes the data</span>
+      </div>
+      <iframe id="data-frame" title="Data explorer" style="width:100%;height:100%;border:0;display:block;background:var(--page)"></iframe>
     </section>
   </div>
 </main>
@@ -1613,6 +1650,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (mapWas && window.MapSheet) { try { MapSheet.close({ noHistory: true, noFocus: true }); } catch (e) { /* shut anyway */ } S.mapOpen = false; }
       history.replaceState(null, '', '#lens=' + [b.id, dm ? 'district' : this.cur.pattern || '', this.cur.fromId || ''].join('/').replace(/\/+$/, ''));
       if (this.on) return;
+      if (Data.on) Data.close();
       this.on = true; this.opener = opener || document.activeElement;
       this.saved = { view: S.view, cam: { ...App.cam }, camFull: views.full && views.full.getCam ? views.full.getCam() : null, mapOpen: mapWas, block: this.cur && this.cur.block };
       this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
@@ -1689,6 +1727,122 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       }
       if (!realReady) this.open(block, pat, null, null, null, dm);
     },
+  };
+
+  // ---------- find a place, street or address (decision 3.23; the lookup is city/search.js) ----------
+  const Find = {
+    idx: null, loading: null, res: [], cur: -1, opener: null,
+    load() {
+      if (this.idx) return Promise.resolve(this.idx);
+      return this.loading || (this.loading = fetch('data/plan/v1/search_index.json').then((r) => r.json()).then((d) => (this.idx = MVSearch.build(d))).catch((e) => { this.loading = null; throw e; }));
+    },
+    open(v) {
+      const pop = $('#find-pop'); if (v === !pop.hidden) return;
+      pop.hidden = !v; $('#find-btn').setAttribute('aria-expanded', String(v));
+      if (v) { $('#find-in').focus(); this.load().catch(() => { $('#find-note').textContent = 'The search index didn’t load.'; }); this.draw(); }
+      else { $('#find-in').setAttribute('aria-expanded', 'false'); }
+    },
+    async search() {
+      const t = $('#find-in').value; let idx;
+      try { idx = await this.load(); } catch (e) { return; }
+      this.res = MVSearch.query(idx, t, 8); this.cur = this.res.length ? 0 : -1; this.draw(t);
+    },
+    draw(t) {
+      const ul = $('#find-list'), dn = MVPlan.DNAME || {};
+      ul.innerHTML = this.res.map((r, i) => `<li role="option" id="find-o${i}" data-i="${i}" aria-selected="${i === this.cur}">${esc(r.name)}<small>${esc(MVSearch.sub(r, dn))}</small></li>`).join('');
+      const inp = $('#find-in'); inp.setAttribute('aria-expanded', String(this.res.length > 0));
+      if (this.cur >= 0) inp.setAttribute('aria-activedescendant', 'find-o' + this.cur); else inp.removeAttribute('aria-activedescendant');
+      $('#find-note').textContent = t && t.trim().length >= 2 && !this.res.length ? 'No match. Try a street, a place, a neighborhood or an address.' : '';
+    },
+    move(d) { if (!this.res.length) return; this.cur = (this.cur + d + this.res.length) % this.res.length; this.draw(); const o = $('#find-o' + this.cur); o && o.scrollIntoView({ block: 'nearest' }); },
+    async choose(r) {
+      if (!r) return;
+      this.open(false); $('#find-btn').focus({ preventScroll: true }); $('#find-open').hidden = true;
+      const opener = $('#find-btn');
+      try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
+      const A = MVPlan.addr; let ok = false, building = null;
+      if (r.kind === 'household') {
+        const p = H.party.get(r.ref), a = A && A.hh && A.hh[r.ref];
+        if (!a && !p) { toast(`${r.ref} isn’t in this day.`); return; }
+        if (a) { ok = await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
+        if (p && p.type === 'household') openHouseholdDay(r.ref);
+        if (smallScreen() && p) openDrawer(true);
+        ok = ok || !!p;
+      } else if (r.kind === 'record') {
+        const rec = H.recById.get(r.ref); if (!rec) { toast(`${r.ref} isn’t in this day.`); return; }
+        setPlaying(false); if (rec._t > S.t) seek(rec._t + 0.01); selectRecord(r.ref, opener); ok = true;
+      } else if (r.kind === 'address') { building = r.ref; ok = await App.flyToPlace({ building }, { opener });
+      } else if (r.kind === 'place') { const o = A && A.org && A.org[r.ref]; if (o) { building = o.b; ok = await App.flyToPlace({ building }, { opener }); } }
+      else if (r.kind === 'landmark') ok = await App.flyToPlace({ landmark: r.ref }, { opener });
+      else if (r.kind === 'neighbourhood') ok = await App.flyToPlace({ neighbourhood: r.ref.split('/') }, { opener });
+      else if (r.kind === 'district') ok = await App.flyToPlace({ district: r.ref }, { opener });
+      else if (r.kind === 'street') {
+        if (S.view === 'full' && views.full) views.full.flyTo({ x: r.x, z: r.z, h: 420 }); else { const m = MVPlan.planToMini(r.x, r.z); App.camTo(m[0], m[1], 1.5); }
+        say(`${r.name}.`); ok = true;
+      }
+      if (!ok) { toast('That place has no details to open.'); return; }
+      this.hint = building && Sheet.stack.length ? { top: Sheet.stack[Sheet.stack.length - 1], b: building } : null;
+      // in the Miniature the building is the representative one: offer the real address
+      if (S.view === 'mini' && r.kind !== 'record' && r.kind !== 'district' && r.kind !== 'neighbourhood') {
+        $('#find-open-l').textContent = `${r.name}: the Miniature shows its representative building.`;
+        $('#find-open').hidden = false; this.target = { r, building };
+      }
+    },
+    init() {
+      const inp = $('#find-in');
+      $('#find-btn').addEventListener('click', () => this.open($('#find-pop').hidden));
+      inp.addEventListener('input', () => this.search());
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
+        else if (e.key === 'Enter') { e.preventDefault(); this.choose(this.res[this.cur]); }
+        else if (e.key === 'Escape') { e.stopPropagation(); this.open(false); $('#find-btn').focus(); }
+        else e.stopPropagation();
+      });
+      $('#find-list').addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) this.choose(this.res[+li.dataset.i]); });
+      document.addEventListener('click', (e) => { if (!$('#find-pop').hidden && !$('#findwrap').contains(e.target)) this.open(false); });
+      $('#findwrap').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#find-pop').hidden) { this.open(false); $('#find-btn').focus(); e.stopPropagation(); } });
+      $('#find-open-b').addEventListener('click', async () => {
+        const t = this.target; $('#find-open').hidden = true; if (!t) return;
+        await setView('full', { noAim: true });
+        if (t.building) App.flyToPlace({ building: t.building }, { view: 'full', opener: $('#find-btn') });
+        else if (views.full) views.full.flyTo({ x: t.r.x, z: t.r.z, h: 420 });
+      });
+    },
+  };
+
+  // ---------- data overlay: the explorer over the city, opened and closed like the lens (#data keeps it open) ----------
+  const Data = {
+    on: false, opener: null, wasPlaying: false, href: 'explorer/?embed=1',
+    open(opener, fromHash) {
+      if (this.on) return;
+      if (Lens.on) Lens.close({ keepView: true });
+      this.on = true; this.opener = opener || document.activeElement;
+      const f = $('#data-frame'); if (f.getAttribute('src') !== this.href) f.src = this.href;
+      this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
+      const el = $('#dataov'); el.hidden = false; void el.offsetWidth; el.classList.add('open');
+      $('#scene').inert = true; $('#rail').inert = true;
+      $('#data-btn').setAttribute('aria-pressed', 'true');
+      try { if (!fromHash) history.pushState({ data: 1 }, '', location.pathname + location.search + '#data'); } catch (e) { /* a sandboxed frame */ }
+      setTimeout(() => $('#data-back').focus({ preventScroll: true }), S.rm ? 0 : 460);
+      say('Data open. Escape goes back to the city.');
+    },
+    close(fromPop) {
+      if (!this.on) return;
+      this.on = false;
+      const el = $('#dataov'); el.classList.remove('open');
+      const done = () => { if (!this.on) el.hidden = true; };
+      S.rm ? done() : setTimeout(done, 460);
+      $('#scene').inert = false; syncDrawer();
+      $('#data-btn').setAttribute('aria-pressed', 'false');
+      if (!fromPop) { try { if (history.state && history.state.data) history.back(); else history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
+      Hash.last = null; Hash.at = 0;
+      if (this.wasPlaying) setPlaying(true);
+      const o = this.opener; this.opener = null;
+      if (o && document.contains(o) && !o.closest('#dataov')) o.focus(); else $('#data-btn').focus();
+      say('Back to the city.');
+    },
+    toggle(opener) { this.on ? this.close() : this.open(opener); },
+    fromHash() { if (/(^|[#&])data(=|&|$)/.test(location.hash) && !/lens=/.test(location.hash)) this.open($('#data-btn'), true); },
   };
 
   // ---------- detail sheet ----------
@@ -1783,13 +1937,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
       else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b)); }
+      else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b)); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
       if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); }
       else if (S.view === 'mini') p.push(`cam=${App.cam.x.toFixed(2)},${App.cam.z.toFixed(2)},${App.cam.zoom.toFixed(2)}`);
       return p.join('&');
     },
     write(force) {
-      if (!this.ready || Lens.on) return;
+      if (!this.ready || Lens.on || Data.on) return;
       const now = nowMs(); if (!force && now - this.at < 1000) return; this.at = now;
       const h = this.build(); if (h === this.last && !force) return;
       this.last = h; try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (e) { /* a sandboxed frame */ }
@@ -2227,7 +2382,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const ptrs = new Map(); let pinch = null;
   const mini = () => { const v = views[S.view]; return v && v.turn ? v : null; }; // either city turns and tilts
   function twoPts() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
-  const CTRL_SEL = '.scene-ctrls,.chooser,.scene-key,.sndwrap,.brctrls,.dtabs,.dchipwrap,.mapctl';
+  const CTRL_SEL = '.findwrap,.find-open,.scene-ctrls,.chooser,.scene-key,.sndwrap,.brctrls,.dtabs,.dchipwrap,.mapctl';
   function initScene() {
     const sc = scene();
     sc.addEventListener('contextmenu', (e) => { if (!e.target.closest(CTRL_SEL)) e.preventDefault(); });
@@ -2509,6 +2664,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   // the buttons and tabs that belong to one city
   function chromeFor(v) {
+    $('#findwrap').dataset.v = v; $('#find-open').hidden = true;
     $('#dtabs').hidden = v !== 'full' || smallScreen();
     $('#dchipwrap').hidden = v !== 'full' || !smallScreen();
     if (v !== 'full') { $('#dlist').hidden = true; $('#dchip').setAttribute('aria-expanded', 'false'); }
@@ -2569,7 +2725,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     KEY: 'medianville-view-settings-v1',
     read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
     cur() {
-      const saved = this.read().full || {}, phone = window.matchMedia('(pointer: coarse)').matches || innerWidth < 900;
+      const saved = this.read().full || {}, phone = window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; // touch and under 900 px: Light (decision 3.21); a remembered setting still wins
       return { quality: saved.quality || (phone ? 'light' : 'balanced'), tilt: saved.tilt === true };
     },
     set(patch, noSave) {
@@ -2620,6 +2776,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     }
     $$('#viewseg button').forEach((b) => b.addEventListener('click', async () => {
       if (Lens.on) Lens.close({ keepView: true });
+      if (Data.on) Data.close();
       await setView(b.dataset.view);
       b.focus({ preventScroll: true }); // focus stays on the switch
     }));
@@ -2636,6 +2793,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
     $('#lens-btn').addEventListener('click', (e) => Lens.toggle(e.currentTarget));
+    Find.init();
+    $('#data-btn').addEventListener('click', (e) => Data.toggle(e.currentTarget));
+    $('#data-back').addEventListener('click', () => Data.close());
+    $('#data-city').addEventListener('click', () => Data.close());
+    window.addEventListener('popstate', () => { if (Data.on && !/(^|[#&])data(=|&|$)/.test(location.hash)) Data.close(true); });
     $('#lens-back').addEventListener('click', () => Lens.close());
     $('#lens-city').addEventListener('click', () => Lens.close());
     $('#lens-block').addEventListener('change', (e) => Lens.open(e.target.value, null, null));
@@ -2673,15 +2835,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' && e.target.type === 'text';
       const onControl = ['button', 'input', 'select', 'textarea', 'a', 'summary'].includes(tag);
       if (e.key === ' ' && !onControl) { e.preventDefault(); setPlaying(!S.playing); return; }
-      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { if (Lens.on) Lens.close({ keepView: true }); setView(S.view === 'mini' ? 'full' : 'mini'); return; }
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { if (Lens.on) Lens.close({ keepView: true }); if (Data.on) Data.close(); setView(S.view === 'mini' ? 'full' : 'mini'); return; }
       if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !['input', 'select', 'textarea'].includes(tag) && S.view === 'full' && !Lens.on && App.jumpDistrict) { App.jumpDistrict(+e.key - 1); return; }
       if ((e.key === 'D') && e.shiftKey && !typing) { toggleDebug(); return; }
       if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && window.MedianvilleSound) { MedianvilleSound.toggle(); return; }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !onControl && !Lens.on && !Data.on) { e.preventDefault(); Find.open(true); return; }
       if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { Lens.toggle(); return; }
       if (['q', 'Q', 'e', 'E', 'n', 'N'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !Lens.on && mini()) {
         e.preventDefault(); if (e.key === 'n' || e.key === 'N') northUp(); else turnBy(e.key === 'q' || e.key === 'Q' ? -15 : 15); return;
       }
       if (e.key === 'Escape' && Lens.on) { Lens.close(); return; }
+      if (e.key === 'Escape' && Data.on) { Data.close(); return; }
       if (e.key === 'Escape') {
         if (!$('#chooser').hidden) { closeChooser(); scene().focus(); return; }
         if (Sheet.stack.length) { Sheet.back(); return; }
@@ -2914,7 +3078,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const hp = Hash.parse();
     if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); }
     if (window.MiniView) App.onMiniReady();
-    Lens.fromHash(false);
+    Lens.fromHash(false); Data.fromHash();
     shellReady = true;
     if (Hash.wantMap && views.mini) { Hash.wantMap = false; openMapSheet('mini', null); }
     // view=full loads Full scale and opens there; view=map never does
@@ -2940,7 +3104,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const kind = MedianvilleRuns.optionLabel(sel.run).split(' · ').slice(1).join(' · ');
     App.dayLabel = MedianvilleRuns.dateLabel(sel.run.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (kind ? ' · ' + kind : '');
     MedianvilleRuns.picker($('#runpick'), sel);
-    MedianvilleRuns.carry($('#data-link'), sel);
+    { const a = document.createElement('a'); a.href = 'explorer/?embed=1'; MedianvilleRuns.carry(a, sel); Data.href = a.href; const f = $('#data-frame'); if (f.getAttribute('src') && f.getAttribute('src') !== Data.href) f.src = Data.href; }
     if (!sel.found) say('That day is not in the list; showing ' + sel.run.label + '.');
   };
   // '2027-03-03' → 'Wednesday, March 3, 2027' (or 'March 3, 2027' without the weekday)
@@ -3091,7 +3255,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const $ = (id) => document.getElementById(id);
   const menu = $('hdmenu'), btn = $('menu-btn'), q = window.matchMedia('(max-width:1279px)');
   const slots = { day: menu.querySelector('.m-day'), blur: menu.querySelector('.m-blur'), more: menu.querySelector('.m-more'), left: $('scene-left'), right: $('scene-right') };
-  const MOVES = [[$('daypick'), 'day'], [$('blurset'), 'blur'], [document.querySelector('.hdlinks'), 'more'], [$('viewseg'), 'left'], [$('lens-btn'), 'left'], [$('mapctl'), 'right']];
+  const MOVES = [[$('daypick'), 'day'], [$('blurset'), 'blur'], [document.querySelector('.hdlinks'), 'more'], [$('viewseg'), 'left'], [$('lens-btn'), 'left'], [$('data-btn'), 'left'], [$('mapctl'), 'right']];
   const homes = new Map();
   for (const [el] of MOVES) { if (!el) continue; const c = document.createComment('home of #' + (el.id || el.className)); el.before(c); homes.set(el, c); }
 
@@ -3110,7 +3274,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); if (!menu.hidden && e.detail === 0) { const f = [...menu.querySelectorAll('select:not([hidden]), button, a[href], input')].find((el) => el.getClientRects().length); f && f.focus(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) open(false); });
   // leaving for About, the drawer or another page closes the menu
-  for (const id of ['about-btn', 'drawer-btn', 'data-link']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
+  for (const id of ['about-btn', 'drawer-btn', 'data-btn']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
   // Escape closes the menu
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || menu.hidden) return;
@@ -3119,11 +3283,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   menu.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== btn) open(false); });
   q.addEventListener('change', place);
   place();
+  // the search button and the district chip sit below the left controls, which wrap to a second row on a phone
+  const sl = $('scene-left');
+  const slb = () => sl.parentElement.style.setProperty('--slb', (sl.offsetHeight ? sl.offsetTop + sl.offsetHeight : 58) + 'px');
+  if (window.ResizeObserver) new ResizeObserver(slb).observe(sl);
+  slb();
 })();
 </script>
 <script src="fflate.js"></script>
 <script src="runs.js"></script>
 <script src="city/plan.js"></script>
+<script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>

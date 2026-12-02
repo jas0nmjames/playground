@@ -24,6 +24,8 @@ So the city is synthetic, weighted to the whole country.
 
 The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.
 
+There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+
 The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, [Reimagining AI in Our Own Image](https://blackcomputeher.org/ai-summit/).
 
 The name nods to Robert and Helen Lynd’s *Middletown* (1929), the study of Muncie, Indiana that started a long line of “typical town” research. Unlike their Muncie, Medianville’s typicality comes from weighting, not from leaving groups out.
@@ -153,6 +155,33 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 - Some 2027 figures, such as the Medicare Part B premium, are projections.
 - In the animated city, positions are approximate: the run’s six districts are drawn on a smaller model town.
 - A record’s travel miles come from the simulator’s table of distances between districts, so they can differ from distances on the city’s map until trips are routed on it.
+
+## What Medianville can’t see yet
+
+Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
+
+- **Help between households, and volunteering.** A lift to the clinic, a meal for a neighbor, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.
+- **Costs to the planet.** Emissions, heat and flood aren’t counted. A storm day changes what households do, but nothing measures what it costs the place.
+- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
+- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
+- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
+- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
+- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+
+## What’s next
+
+Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
+
+- A ring layout and a truer city plan, with Downtown at the center and the suburbs around it.
+- Movers made from real trips, which you can tap.
+- The systems lens showing what helped places, not only what held them back.
+- A triple bottom line overlay: people, planet, profit.
+- Unpaid help between households, in the next simulator run.
+- A refreshed Miniature.
+- More detail in Full scale: street furniture, owner changes in Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees.
+- Evals of how realistic the records are.
+- Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 
 ## Who made it
 
