@@ -131,6 +131,7 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 - A refreshed Miniature.
 - More detail in Full scale: street furniture, owner changes in Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees.
 - Evals of how realistic the records are.
+- Clean-up: a sweep of all older text (site, README, story and decision log, data labels) for British spellings, so it is American English throughout.
 
 ## History
 
