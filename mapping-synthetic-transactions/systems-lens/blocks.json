@@ -395,12 +395,12 @@
      ],
      "year": "2014",
      "layer": "econ",
-     "title": "A plasma center in the old department store",
+     "title": "A plasma center a bus ride from downtown",
      "lines": [
-      "Plasma center opens in the",
-      "old department store, 2014"
+      "Plasma center opens in the inner",
+      "suburbs, 2014"
      ],
-     "body": "The plasma center pays about $40 a visit, more for new donors, up to twice a week. For people between paychecks it is the fastest legal cash downtown.",
+     "body": "The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is the fastest legal cash within a bus ride.",
      "under": [],
      "rep": [
       10,
@@ -419,7 +419,7 @@
         "t": "label",
         "c": 10,
         "r": 3.4,
-        "text": "plasma center",
+        "text": "plasma center (D2)",
         "dx": 16,
         "dy": -10
        }
@@ -3461,7 +3461,7 @@
       "Private toll concession, 2006:",
       "$4.50 fee per mailed bill"
      ],
-     "body": "The state leased the Parkway to a private operator for 50 years. There are no booths: cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.",
+     "body": "The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.",
      "under": [],
      "rep": [
       3,
@@ -4988,7 +4988,7 @@
       "Ashford hospital closes, 2017:",
       "urgent care only"
      ],
-     "body": "The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a 19-mile trip to Medianville.",
+     "body": "The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a trip up to Medianville Regional on Hospital Hill.",
      "under": [],
      "rep": [
       9.5,
@@ -5658,12 +5658,12 @@
    "district": "D5",
    "districtName": "Rural town",
    "street": "Main St",
-   "summary": "A grain-and-rail town that lost its railroad, its bank and its grocery; the mobile home park was sold to an investor in 2019.",
+   "summary": "A grain-and-rail town that lost its railroad, its hometown bank and its independent grocery; the mobile home park was sold to an investor in 2019.",
    "plateSubs": [
     "the day’s records",
     "lot rent, ATMs, dollar stores",
     "Medicare help, home care",
-    "35 miles to the hospital",
+    "a long drive to the hospital",
     "aging in place",
     "the railroad, 1879–1979"
    ],
@@ -6070,12 +6070,12 @@
      ],
      "year": "2016",
      "layer": "econ",
-     "title": "The last bank branch closes",
+     "title": "The hometown bank closes",
      "lines": [
-      "Bank branch closes, 2016:",
+      "Hometown bank closes, 2016:",
       "only out-of-network ATMs"
      ],
-     "body": "The last branch closed in 2016. The two ATMs in town belong to other networks and charge $3 to $5 a withdrawal, and many older residents still pay with cash.",
+     "body": "The bank that began in town closed in 2016. A few branches of larger banks remain, and the two ATMs in town belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.",
      "under": [],
      "rep": [
       4.5,
@@ -6107,12 +6107,12 @@
      ],
      "year": "2014",
      "layer": "econ",
-     "title": "Dollar stores replace the grocery",
+     "title": "Dollar stores crowd the grocery",
      "lines": [
       "Two dollar stores; the",
-      "nearest grocery 19 miles"
+      "two groceries left"
      ],
-     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Fresh food now means a 19-mile drive, so most shopping is canned and packaged food from the dollar store.",
+     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores sell much of the everyday food, canned and packaged, and fresh food is a longer trip.",
      "under": [],
      "rep": [
       6.6,
@@ -6219,12 +6219,12 @@
      ],
      "year": "today",
      "layer": "env",
-     "title": "Thirty-five miles to the hospital",
+     "title": "A long drive to the regional hospital",
      "lines": [
-      "Hospital and specialists",
-      "35 miles away"
+      "Regional hospital and specialists",
+      "on Hospital Hill, a long drive"
      ],
-     "body": "The nearest hospital and specialists are in Medianville, 35 miles on a two-lane highway. A routine appointment takes most of a day and someone to drive.",
+     "body": "The nearest hospital and specialists are at Medianville Regional on Hospital Hill, in Ashford Mills, a long drive on a two-lane highway. A routine appointment takes most of a day and someone to drive.",
      "under": [],
      "rep": [
       8,
@@ -6246,7 +6246,7 @@
         "t": "label",
         "c": 8,
         "r": 0,
-        "text": "35 miles to Medianville Regional",
+        "text": "to Medianville Regional, Hospital Hill",
         "dx": 10,
         "dy": -8
        }
@@ -6310,12 +6310,12 @@
      ],
      "year": "2023",
      "layer": "econ",
-     "title": "Cash where the banks left",
+     "title": "Cash where banking got thin",
      "lines": [
       "More cash, more ATM fees",
-      "where branches closed"
+      "where branches thinned"
      ],
-     "body": "Across the rural towns, banking means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.",
+     "body": "Across the rural towns, banking often means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.",
      "under": [],
      "rep": [
       10.9,
@@ -6387,12 +6387,12 @@
      ],
      "year": "2026",
      "layer": "pol",
-     "title": "Dialysis an hour away",
+     "title": "Dialysis one closure from far away",
      "lines": [
       "Specialty care an",
       "hour's drive away"
      ],
-     "body": "Rural residents average about 14 miles to the nearest dialysis unit, but closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.",
+     "body": "Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.",
      "under": [
       "DH1"
      ],

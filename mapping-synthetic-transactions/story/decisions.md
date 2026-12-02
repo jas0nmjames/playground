@@ -337,6 +337,40 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Bending the existing boundaries (cheapest), or a greenbelt and floodplain between the stacked districts.
 - **Who:** Jason, on a proposal (his review of the wave 3a preview, [PR #150](https://github.com/jas0nmjames/playground/pull/150)). **When:** 2026-12-02.
 
+### 3.21 A phone guard for Full scale: a byte budget and a light default
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Full scale's detail cache is capped by bytes, not by count, and evicts the least recently used chunks first (never the chunk just added or one on screen): about 120 MB on desktop and about 48 MB on a touch device with a small screen (a coarse pointer and a short side under 900 px). A chunk is counted as its packed geometry on the CPU plus about the same again on the GPU once shown; the surface is procedural, so chunks have no textures and that term is 0. On a touch device under 900 px wide, Full scale defaults to Light quality; a quality the person has chosen and the viewer remembered still wins. Full scale still downloads nothing until the first switch (or a link that names it).
+- **Why:** The old cap of 90 chunks was a count, so a dense district could cost far more memory than an empty one, and phones were the likeliest place to run out. The Light default used to apply to any narrow window; a narrow desktop window has the memory for Balanced.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.22 Data is a button beside the Systems lens
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Data is a button at the same level as Systems lens, in both cities (in the header on a laptop, on the city's top-left corner below 1,280 px). It opens the data explorer as an overlay on the city, built the way the lens opens and closes: the city pauses, the overlay takes the city's place, **Back to the city**, Esc or the browser's Back close it, and focus returns to the button. The link keeps the open state as `#data`. The explorer reads `?embed=1` to drop its "Open the animation" link when it is inside the overlay; the explorer page itself is unchanged, and the footer's Data link still opens it as its own page.
+- **Why:** Data was the one header item that took you away from the city. It is part of the same loop as the lens: look at the day, open the table behind it, go back to where you were.
+- **Who:** Jason (view architecture, Nov 30; brief), Build. **When:** 2026-12-02.
+
+### 3.23 Search and fly-to, on plan v1
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** "Find a place, street or address" opens from a button on the city (the `/` key too) in both cities. It searches wave 2's `search_index.json` (places, landmarks, streets, neighbourhoods, districts and addresses) and also takes a household id (`H00012`) or a record id. Results are a keyboard-navigable list (arrows, Enter, Esc). In Full scale, choosing one flies the camera there and selects it (the place's details, the household's day, the record); in the Miniature it selects the representative building and offers "Open in Full scale". A chosen place is in the link as `place=`, so the link reopens it. It uses plan v1 positions: when the ring layout (3.20) arrives, search will remap through the v1 → v2 building id map, so a v1 link still lands on the same building.
+- **Considered:** A server-side search; ruled out, the index is one 3.4 MB file the page already loads lazily, only on first use.
+- **Who:** Jason (view architecture item 3, Nov 30; 3.18 deferred it to wave 3b), Build. **When:** 2026-12-02.
+
+### 3.24 The lens text agrees with the run and the plan
+- **Milestone:** [M4 The refined city](04-the-refined-city/)
+- **Decided:** Display text in `systems-lens/blocks.json` was reworded where it contradicted the run or the city plan: Dunmore has branches, two groceries and a dialysis center; the regional hospital is on Hospital Hill in D4; the plasma center is in D2; Hollow Parkway has a toll plaza. Only titles, lines, bodies, labels and one summary changed. No tag, id or pattern did, so record tags and the published counts are unchanged. Each before and after was listed in the pull request for Jason to approve.
+- **Why:** A lens that says a town has no bank, while the day shows five, reads as wrong to the first person who checks.
+- **Who:** Jason, Build. **When:** 2026-12-02.
+
+### 3.25 Full scale fidelity, first steps: cloud shadows and trees in the wind
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** On Balanced and High, one scrolling cloud shadow darkens the ground and roofs in daylight, and tree canopies (the leaf surface kind) sway with height; Light and reduced motion have neither. Both live in the one surface shader (`city/fs-look.js`), so they cost no new geometry or data. Flat detail layers also get a fixed per-chunk draw order, so where two chunks' flat surfaces overlap, the winner no longer flips as the camera moves. Street furniture, owner changes at Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees are not built; they are listed under "What's next".
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.26 Chapter one closes: a banking framing, what the model can't see, what's next
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The README and About say why a banking designer made this (transactions are the material product design works on), list what Medianville can't see yet (help between households, costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places), and say what's next in a short, calm list rather than a backlog. The ring layout (3.20), wave 3b as planned and the Miniature rebuild (wave 4) are deferred, so this phase ends with Full scale, the Miniature, search and Data in place. Credits match everywhere: Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2.
+- **Who:** Jason, Build (draft for Jason to edit). **When:** 2026-12-02.
+
 ---
 
 ## 4. The systems lens
