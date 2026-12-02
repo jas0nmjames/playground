@@ -13,7 +13,7 @@ import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
 
 const DEG = Math.PI / 180, CH = 300, FOV = 30;
-const HMIN = 40, HMAX = 40000, PMIN = 8, PMAX = 85, PHOME = 42;
+let HMAX = 40000; const HMIN = 40, PMIN = 8, PMAX = 85, PHOME = 42;
 const QUAL = {
   light: { pr: 1, shadow: 0, post: false, ao: false, samples: 0, detail: 420, kit: 300 },
   balanced: { pr: 1.5, shadow: 2048, post: true, ao: false, samples: 2, detail: 700, kit: 600 },
@@ -93,6 +93,7 @@ function addLayer(name, geo, opts = {}) {
 // ---------- the coarse county ----------
 async function buildWorld() {
   const county = V.county = MVPlan.county;
+  { const b = county.bounds; HMAX = Math.min(40000, Math.round(Math.max(b.x1 - b.x0, b.z1 - b.z0) * 0.75)); V.cam.h = Math.min(V.cam.h, HMAX); } // furthest zoom-out: the county still fits
   const W = V.world = buildCounty(county);
   V.plaza = W.plaza;
   for (const [name, geo] of Object.entries(W.layers)) { if (name === 'deckMark') continue; const m = addLayer(name, geo, name === 'ground' ? { cull: false } : name === 'solid' ? { key: 'county-solid' } : {}); if (m && name === 'marking') V.markMesh = m; }
@@ -142,9 +143,9 @@ function rebuildSuper(sk) {
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
 function buildDetail(k) {
   const c = V.chunks.get(k); if (!c) return null;
-  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()) }, fur = new Geo();
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo() }, fur = new Geo();
   c.list.forEach((b, i) => { if (b.use === 'scenery' && !b.h) return; buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1)); });
-  return { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack() };
+  return { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack() };
 }
 function showDetail(k, d) {
   const meshes = [];
@@ -154,6 +155,8 @@ function showDetail(k, d) {
   if (d.solid) { const m = new THREE.Mesh(toGeometry(d.solid), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail'; V.scene.add(m); meshes.push(m); }
   // street furniture (decision 3.27): curbs, poles and fences, one more mesh per chunk, shown on High only
   if (d.fur) { const m = new THREE.Mesh(toGeometry(d.fur), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-fur'; m.visible = V.q === 'high'; V.scene.add(m); meshes.push(m); }
+  // owner changes at Fox Hollow and grown trees (decision 3.31): one more mesh per chunk, on Balanced and High
+  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(m); meshes.push(m); }
   d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
   return meshes;
 }
@@ -166,7 +169,7 @@ export const cacheBudget = () => {
   return (small ? 48 : 120) * 1048576;
 };
 const packBytes = (p) => (p ? p.pos.byteLength + p.nrm.byteLength + p.col.byteLength + p.pk.byteLength + p.idx.byteLength : 0);
-const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -198,6 +201,7 @@ function placeCamera() {
   const cam = V.camera;
   cam.position.set(c.x + Math.sin(c.heading) * cp * dist, c.h, c.z + Math.cos(c.heading) * cp * dist);
   cam.lookAt(c.x, 0, c.z);
+  if (V.sky) V.sky.dome.position.copy(cam.position); // the sky dome rides with the camera, so it never ends
   cam.near = Math.max(0.5, dist * 0.008); cam.far = Math.max(25000, dist * 40);
   cam.aspect = V.W / V.H; cam.fov = FOV; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   V.dist = dist;
@@ -223,7 +227,7 @@ function applyQuality() {
   const q = QUAL[V.q]; resize();
   V.renderer.shadowMap.enabled = q.shadow > 0;
   if (q.shadow) { V.sun.castShadow = true; if (V.sun.shadow.mapSize.x !== q.shadow) { V.sun.shadow.mapSize.set(q.shadow, q.shadow); if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } } } else V.sun.castShadow = false;
-  for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high';
+  for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high'; else if (m.userData && m.userData.layer === 'detail-own') m.visible = V.q !== 'light';
   V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
 }
 function updateSun() {
@@ -364,8 +368,8 @@ function updateHighlights() {
   }
   if (V.hlDirty) {
     V.hlDirty = false; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    V.tintMesh.count = V.hl.tintB.length;
-    V.hl.tintB.forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
+    V.tintMesh.count = (V.hl.tintB || []).length;
+    (V.hl.tintB || []).forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
     V.tintMesh.instanceMatrix.needsUpdate = true;
   }
   const b = V.hl.ringB;
@@ -424,6 +428,8 @@ const FullView = {
   info: () => V.renderer && { ...V.renderer.info.render, pr: V.pr, detail: V.detail.size, chunks: V.chunks.size, quality: V.q, cacheBytes: V.cacheBytes || 0, cacheBudget: V.cacheBudget || cacheBudget() },
   reset() { V.records && V.records.clear(); },
   // ---- Full scale only ----
+  // a height that puts the camera inside this quality's detail range, aimed at the point (districts, step 2)
+  detailH: () => QUAL[V.q].kit * 0.9 * Math.sin(V.pitchT * DEG),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
   setCam(c) { V.fly = null; V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
   flyTo(c, o = {}) {
