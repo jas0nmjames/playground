@@ -1781,6 +1781,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         say(`${r.name}.`); ok = true;
       }
       if (!ok) { toast('That place has no details to open.'); return; }
+      this.hint = building && Sheet.stack.length ? { top: Sheet.stack[Sheet.stack.length - 1], b: building } : null;
       // in the Miniature the building is the representative one: offer the real address
       if (S.view === 'mini' && r.kind !== 'record' && r.kind !== 'district' && r.kind !== 'neighbourhood') {
         $('#find-open-l').textContent = `${r.name}: the Miniature shows its representative building.`;
@@ -1936,6 +1937,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
       else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b)); }
+      else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b)); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
       if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); }
       else if (S.view === 'mini') p.push(`cam=${App.cam.x.toFixed(2)},${App.cam.z.toFixed(2)},${App.cam.zoom.toFixed(2)}`);
