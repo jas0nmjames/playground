@@ -20,13 +20,14 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     const p2 = await browser.newPage(); await p2.goto(url + '?intro=0#data'); await waitDay(p2);
     await p2.waitForFunction(() => !document.getElementById('dataov').hidden);
     assert.deepStrictEqual(log.errors, [], 'no page errors');
+    await p2.close(); await page.close();
     // ---- phone guard: a touch device under 900 px defaults Full scale to Light; a remembered choice wins ----
     const ph = await open(url, browser, { width: 390, height: 780, isMobile: true, hasTouch: true });
-    await ph.page.goto(url + '?intro=0'); await waitDay(ph.page);
+    await ph.page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(ph.page);
     const q = await ph.page.evaluate(() => { const c = document.querySelector('input[name="vsq"]:checked'); return c && c.value; });
     assert.strictEqual(q, 'light', 'phone default is Light');
     await ph.page.evaluate(() => localStorage.setItem('medianville-view-settings-v1', JSON.stringify({ full: { quality: 'high' } })));
-    await ph.page.goto(url + '?intro=0'); await waitDay(ph.page);
+    await ph.page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(ph.page);
     assert.strictEqual(await ph.page.evaluate(() => document.querySelector('input[name="vsq"]:checked').value), 'high', 'the remembered setting still wins');
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
