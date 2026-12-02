@@ -4,9 +4,20 @@ const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const { chromium, serve, open, waitDay, ROOT } = require('./helper.cjs');
 const SHOTS = process.env.MV_SHOTS ? path.join(ROOT, 'screenshots', 'wave3a') : null;
-const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
+const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png'), timeout: 180000 }); } };
+// a control's crop, with some city around it (element screenshots wait for stable frames, which software WebGL rarely gives)
+const crop = async (page, sel, name, pad = 24) => {
+  if (!SHOTS) return;
+  const r = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, W: innerWidth, H: innerHeight }; }, sel);
+  const x = Math.max(0, r.x - pad), y = Math.max(0, r.y - pad);
+  await page.screenshot({ path: path.join(SHOTS, name + '.png'), timeout: 180000, clip: { x, y, width: Math.min(r.W - x, r.w + 2 * pad), height: Math.min(r.H - y, r.h + 2 * pad) } });
+};
 const fullReqs = (log) => log.requests.filter((u) => /city\/fullscale\.js|city\/fs-|data\/plan\/v1\/chunks\//.test(u));
 const step = (s) => console.log('· ' + s);
+// MV_FROM=phone (or view-map, no-webgl) starts at that block, for reruns; the full run does all four
+const ORDER = ['desktop', 'view-map', 'phone', 'no-webgl'], FROM = Math.max(0, ORDER.indexOf(process.env.MV_FROM || 'desktop'));
+const want = (b) => ORDER.indexOf(b) >= FROM;
+// clicks go through the DOM: Playwright's own clicks wait for stable frames, which software WebGL rarely gives
 
 async function waitFull(page) {
   await page.waitForFunction(() => App.S.view === 'full' && App.views.full && App.views.full.ready !== false, null, { timeout: 240000, polling: 500 });
@@ -19,16 +30,16 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
   const errors = [];
   try {
     // ---------- desktop: Miniature first, then Full scale ----------
-    {
+    if (want('desktop')) {
       const { page, log } = await open(url, browser, { width: 1440, height: 900 });
-      await page.goto(url + '?intro=0'); await waitDay(page);
+      await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
       step('first load');
       assert.deepStrictEqual(fullReqs(log), [], 'a plain first load downloads nothing of Full scale');
       assert.ok(!log.requests.some((u) => /county\.json/.test(u)), 'nor the county');
       // one map control in the Miniature: a plain button, no live thumbnail
       let ctl = await page.evaluate(() => { const c = document.getElementById('mapctl'); return { buttons: c.querySelectorAll('button').length, canvases: c.querySelectorAll('canvas').length, all: document.querySelectorAll('.mapctl button, .mapctl canvas').length }; });
       assert.ok(ctl.buttons === 1 && ctl.canvases === 0, 'Miniature: one map button, no minimap ' + JSON.stringify(ctl));
-      if (SHOTS) await page.locator('#mapctl').screenshot({ path: path.join(SHOTS, 'map-button-mini-1440.png') });
+      await crop(page, '#mapctl', 'map-button-mini-1440');
       // Fly here in the Miniature aims at the representative building and rings it
       const fly = await page.evaluate(async () => {
         await MVPlan.loadAddresses();
@@ -46,7 +57,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       step('fly here in the Miniature');
       // the full sheet over the Miniature: failures counted like the cities, Esc returns focus to the button
       await page.evaluate(() => { App.Sheet.stack.length && App.Sheet.close(true); App.setPlaying(true); });
-      await page.click('#mapctl button');
+      await page.evaluate((sel) => document.querySelector(sel).click(), '#mapctl button');
       await page.waitForFunction(() => MapSheet.isOpen() && MapSheet.stats().paths > 0, null, { timeout: 240000, polling: 500 });
       await page.waitForTimeout(2000);
       const c1 = await page.evaluate(() => ({ sheet: MapSheet.stats().failures, total: H.cum.fails[App.S.idx], mini: [...App.S.pins.values()].reduce((a, p) => a + p.recs.length, 0) }));
@@ -67,7 +78,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       assert.ok(ctl.canvases >= 1, 'Full scale on desktop: the live minimap ' + JSON.stringify(ctl));
       assert.ok(/^Map: you(’|')re in /.test(ctl.name || ''), 'minimap name says where you are ' + JSON.stringify(ctl));
       await page.evaluate(() => App.views.full.flyTo({ x: 0, z: 2600, h: 900 }, { instant: true })); await page.waitForTimeout(4000);
-      if (SHOTS) await page.locator('#mapctl').screenshot({ path: path.join(SHOTS, 'minimap-thumb-1440.png') });
+      await crop(page, '#mapctl', 'minimap-thumb-1440');
       const c2 = await page.evaluate(() => { MVPlan.syncPins(App.S); return { plan: MVPlan.failureTotal(), total: H.cum.fails[App.S.idx] }; });
       assert.strictEqual(c2.plan, c2.total, 'failures: Full scale = all');
       step('switch to Full scale');
@@ -81,7 +92,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       assert.ok(/view=full/.test(href) && /[#&]t=/.test(href) && /[#&]cam=/.test(href) && /[#&]place=/.test(href), 'the hash carries view, t, cam and place: ' + href);
       // the full sheet over Full scale
       await page.evaluate(() => App.Sheet.stack.length && App.Sheet.close(true));
-      await page.click('#mapctl button, #mapctl canvas');
+      await page.evaluate((sel) => document.querySelector(sel).click(), '#mapctl button, #mapctl canvas');
       await page.waitForFunction(() => MapSheet.isOpen(), null, { timeout: 120000, polling: 500 });
       await page.waitForTimeout(1500);
       await shot(page, 'sheet-over-full-1440');
@@ -89,6 +100,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       if (await page.evaluate(() => MapSheet.isOpen())) await page.keyboard.press('Escape');
       step('sheet over Full scale');
       // each district (tabs), for the screenshots
+      if (SHOTS) await page.evaluate(() => App.seek(13 * 60)); // daylight for the district shots
       if (SHOTS) for (let i = 0; i < 6; i++) {
         await page.evaluate((i) => { App.Sheet.stack.length && App.Sheet.close(true); App.jumpDistrict(i); }, i);
         await page.waitForTimeout(9000);
@@ -118,9 +130,10 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       assert.ok(Math.hypot(after.cam.x - before.cam.x, after.cam.z - before.cam.z) < 5, 'same spot ' + JSON.stringify([before.cam, after.cam]));
       step('hash round trip');
       errors.push(...l2.errors.map((e) => 'reload: ' + e));
+      await page.context().close(); await p2.context().close();
     }
     // ---------- view=map: the Miniature with the sheet open, no Full scale download ----------
-    {
+    if (want('view-map')) {
       const { page, log } = await open(url, browser, { width: 1440, height: 900 });
       await page.goto(url + '?intro=0#view=map'); await waitDay(page);
       await page.waitForFunction(() => window.MapSheet && MapSheet.isOpen(), null, { timeout: 120000, polling: 500 });
@@ -130,31 +143,33 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       assert.deepStrictEqual(fullReqs(log), [], 'view=map never starts the Full scale download');
       step('view=map');
       errors.push(...log.errors.map((e) => 'view=map: ' + e));
+      await page.context().close();
     }
     // ---------- phone (iPhone 14 width) ----------
-    {
+    if (want('phone')) {
       const { page, log } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-      await page.goto(url + '?intro=0'); await waitDay(page);
+      await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
       const m = await page.evaluate(() => { const b = document.querySelector('#mapctl button'), r = b.getBoundingClientRect(), stack = document.getElementById('scene-right'); return { w: r.width, h: r.height, first: stack.firstElementChild && stack.firstElementChild.id, top: r.top }; });
       assert.ok(m.w >= 44 && m.h >= 44 && m.first === 'mapctl', 'phone: the map button tops the right-hand stack ' + JSON.stringify(m));
-      if (SHOTS) await page.locator('#mapctl').screenshot({ path: path.join(SHOTS, 'map-button-mini-390.png') });
+      await crop(page, '#mapctl', 'map-button-mini-390');
       assert.ok(await noHScroll(page), 'no horizontal scroll at 390 (Miniature)');
       await page.evaluate(() => App.setView('full')); await waitFull(page); await page.waitForTimeout(3000);
       const f = await page.evaluate(() => { const c = document.getElementById('mapctl'), b = c.querySelector('button'), r = b.getBoundingClientRect(); return { canvases: c.querySelectorAll('canvas').length, w: r.width, top: r.top, name: b.getAttribute('aria-label') }; });
       assert.ok(f.w >= 44 && f.w < 80 && Math.abs(f.top - m.top) < 2, 'phone Full scale: a 44 px button in the same spot ' + JSON.stringify(f));
-      if (SHOTS) await page.locator('#mapctl').screenshot({ path: path.join(SHOTS, 'minimap-button-390.png') });
+      await crop(page, '#mapctl', 'minimap-button-390');
       await shot(page, 'full-downtown-390');
       assert.ok(await noHScroll(page), 'no horizontal scroll at 390 (Full scale)');
-      await page.click('#mapctl button');
+      await page.evaluate((sel) => document.querySelector(sel).click(), '#mapctl button');
       await page.waitForFunction(() => MapSheet.isOpen(), null, { timeout: 120000, polling: 500 }); await page.waitForTimeout(1500);
       await shot(page, 'sheet-over-full-390');
       step('phone');
       errors.push(...log.errors.map((e) => 'phone: ' + e));
+      await page.context().close();
     }
     // ---------- no WebGL: the sheet is the page ----------
-    {
+    if (want('no-webgl')) {
       const { page, log } = await open(url, browser, { width: 1440, height: 900, webgl: false });
-      await page.goto(url + '?intro=0'); await waitDay(page);
+      await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
       await page.waitForFunction(() => window.MapSheet && MapSheet.isOpen(), null, { timeout: 60000, polling: 500 });
       await page.evaluate(() => App.setPlaying(true));
       await page.waitForFunction(() => MapSheet.stats().paths > 0, null, { timeout: 60000, polling: 500 });
@@ -163,8 +178,8 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       // a record's card offers Show in Activity; a place's card offers Show details
       const cards = await page.evaluate(async () => {
         const out = {};
-        const sheet = document.querySelector('.mv-sheet, [aria-label="Map of Medianville"]');
-        const list = [...sheet.querySelectorAll('button')].filter((b) => !b.offsetParent && /Downtown|Garfield|Courthouse/.test(b.textContent));
+        // the sheet's places, listed for screen readers
+        const list = [...document.querySelectorAll('.mv-places button')].filter((b) => /Downtown|Garfield|Courthouse/.test(b.textContent));
         if (list[0]) { list[0].click(); await new Promise((r) => setTimeout(r, 300)); out.place = [...document.querySelectorAll('.mv-card button')].map((b) => b.textContent); }
         return out;
       });
