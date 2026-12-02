@@ -13,7 +13,7 @@ Replace the body copy with exactly this:
   [Enter the city]  [Explore the data]  About the project →
   By Jason James, built with Claude.
 
-Keep the llms.txt line for agents, the loading state on the primary button, dismissal memory (same key), deep links skipping the modal, the About button, and all accessibility behaviour. Remove code that only filled the old copy's date and counts.
+Keep the llms.txt line for agents, the loading state on the primary button, dismissal memory (same key), deep links skipping the modal, the About button, and all accessibility behavior. Remove code that only filled the old copy's date and counts.
 
 ## 2. Only work done to date
 Plans may stay in story/ and the decision log. The served pages and agent files must not describe unfinished or future work as part of the project. Known places:

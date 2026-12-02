@@ -19,7 +19,7 @@ Jason (Nov 30): yes to the names and the Miniature opening first. On the minimap
 * The minimap and today's Map are one map at two sizes, regenerated from the city plan in today's sheet style (7.5). The old sheet follows v3's 20 × 20 board, so it is redrawn, not reused.
 * Desktop: a live thumbnail (option A, about 180 px, bottom right of the city), with the camera's footprint as an orange box.
 * Phone: a 44 px button with a static county outline (option C, top of the right-hand stack, above zoom). The outline is drawn once; a dot jumps to the district the camera is in. Accessible name: "Map: you're in Inner suburbs".
-* Either one opens the same full sheet over the city's area: header and clock stay, centred on the camera's footprint, pinch and drag, street names on zoom. Close, Escape or back returns to the same spot and puts focus back on the minimap. Tapping a place shows a card with "Fly here", which closes the sheet, flies there and opens its details. The sheet is a dialog with its places as a list for screen readers.
+* Either one opens the same full sheet over the city's area: header and clock stay, centered on the camera's footprint, pinch and drag, street names on zoom. Close, Escape or back returns to the same spot and puts focus back on the minimap. Tapping a place shows a card with "Fly here", which closes the sheet, flies there and opens its details. The sheet is a dialog with its places as a list for screen readers.
 * The day keeps playing while the sheet is open (Jason, Nov 30). Only the lens pauses playback (4.4).
 * Compared as three inline wireframes (A live thumbnail, B plain button, C button with outline) rather than a lab; see "Method" above.
 
@@ -27,9 +27,9 @@ Jason (Nov 30): yes to the names and the Miniature opening first. On the minimap
 Recommendation:
 
 * Always carries: clock, day, speed, play or pause, filters, the open record or household or place, the Activity list and its hold state (3.11), sound.
-* Camera: each view keeps its own last camera, but a switch aims the other view at the same part of the city. Miniature → Full scale: the tile under the camera's target gives its district and neighbourhood (spec section 7's tile rectangles), and Full scale flies to that neighbourhood's centre at its default height. Full scale → Miniature: the tile that holds the camera's target, at the Miniature's default zoom.
+* Camera: each view keeps its own last camera, but a switch aims the other view at the same part of the city. Miniature → Full scale: the tile under the camera's target gives its district and neighborhood (spec section 7's tile rectangles), and Full scale flies to that neighborhood's center at its default height. Full scale → Miniature: the tile that holds the camera's target, at the Miniature's default zoom.
 * Selection in Full scale → Miniature: a household highlights its representative home with a ring, and its details say "This home stands for 150 households, including H12345". A place highlights its representative place, or its own fixed tile if it's a landmark. A record keeps its id and redraws its path between the representative buildings.
-* Selection in Miniature → Full scale: a representative home stands for a group, so switching opens its neighbourhood with those households tinted and lists them in the details; it doesn't pick one at random. A record is the same record at its real addresses.
+* Selection in Miniature → Full scale: a representative home stands for a group, so switching opens its neighborhood with those households tinted and lists them in the details; it doesn't pick one at random. A record is the same record at its real addresses.
 * This needs data from wave 2: each household's and place's representative building, computed once with the same SHA-256 ordering as the addresses, so both views and the explorer agree. Added to the wave 2 brief.
 * URL: the hash already carries `view`, `record`, `household` and `lens`. Add `place`, `t` (minute) and `cam` (x, z, height, heading) so a link reopens the same moment in the same spot. `view=map` links redirect to `view=full` with the minimap open.
 
@@ -39,7 +39,7 @@ Recommendation (sketch below):
 
 * District tabs: the six district names (Downtown, Inner suburbs, Outer suburbs, Satellite city, Rural town, Open country) as a tab row along the city's top edge at 1,280 px and wider. Below that, one chip with the current district and a chevron ("Downtown ▾") opens the list. Keys 1–6 jump to a district. Tabs fly the camera; they don't filter records.
 * Minimap (decided, see 1): a live thumbnail of about 180 px on desktop, bottom right above Sound and View settings; on a phone, a 44 px button with a static county outline at the top of the right-hand stack. Both open the full sheet. Hidden while a details sheet or the Activity drawer covers the city.
-* Search and fly-to: a search field beside the district tabs ("Find a place, street or address"), an icon on a phone. It searches places, streets, neighbourhoods and addresses from the wave 2 lookup, and record or household ids. Choosing a result flies there and opens its details.
+* Search and fly-to: a search field beside the district tabs ("Find a place, street or address"), an icon on a phone. It searches places, streets, neighborhoods and addresses from the wave 2 lookup, and record or household ids. Choosing a result flies there and opens its details.
 * Quality and tilt-shift: one View settings button on the city (beside Sound) with quality (Light, Balanced, High) and tilt-shift, remembered per view. Defaults: Miniature tilt-shift on, Full scale off (the 3.13 revision).
 * Details rail and Activity: unchanged from today. On a phone both stay sheets over the city; the district chip and switch stay visible above a half-height sheet.
 * Phone corners: top left the switch and Systems lens, with the district chip and search under them; top right the minimap outline button, then zoom and turn stacked down the right edge; bottom left Key; bottom right Sound and View settings.
@@ -60,9 +60,9 @@ Jason (Nov 30): the lens stays an overlay. Data must not get lost: it should sit
 6. Record language at two scales
 Recommendation:
 
-* Same language in both cities: the Miniature palette (the bright `mini` colours from `H.REC`) for paths and movers in both, since both are lit 3D scenes; the darker `map` inks go to the minimap and the full sheet. Line widths are set in screen pixels, so a path reads the same at both scales.
-* Bills vs public services (red-green colour blindness): keep the hues; strengthen pattern and head. Bill stays long dashes with a square head. Public service gets dash-dot and a triangle head. Today both use long dashes, and public service's ring duplicates unpaid work's ring, so this fixes two clashes at once.
-* Where a failure's × lands: at the place where the attempt stopped, which is the record's place (the store that declined the card, the closed office). The path runs there and ends at the ×, and the place's failure flag rises on the same spot. A failure with no trip (an autopay that bounced) puts its × at the home. This retires "stopping halfway" (3.3); crimson and the × still mark the failure without colour.
+* Same language in both cities: the Miniature palette (the bright `mini` colors from `H.REC`) for paths and movers in both, since both are lit 3D scenes; the darker `map` inks go to the minimap and the full sheet. Line widths are set in screen pixels, so a path reads the same at both scales.
+* Bills vs public services (red-green color blindness): keep the hues; strengthen pattern and head. Bill stays long dashes with a square head. Public service gets dash-dot and a triangle head. Today both use long dashes, and public service's ring duplicates unpaid work's ring, so this fixes two clashes at once.
+* Where a failure's × lands: at the place where the attempt stopped, which is the record's place (the store that declined the card, the closed office). The path runs there and ends at the ×, and the place's failure flag rises on the same spot. A failure with no trip (an autopay that bounced) puts its × at the home. This retires "stopping halfway" (3.3); crimson and the × still mark the failure without color.
 * Failures are never sampled (3.4), at either scale.
 
 Jason (Nov 30): yes.
@@ -92,10 +92,10 @@ How people are drawn (recommendation): people appear only as records in motion: 
 Equal weight for unpaid work and public services (recommendation): same line width as purchases and bills (unpaid work is currently the same; income is wider and stays so); counted in "Records so far" and in the ribbons' default measure; their movers drawn like any other trip; listed in the Activity feed with their time and effort where money would be.
 Jason (Nov 30): yes to both.
 Information architecture check (Nov 30)
-An audit of each part of the data (record, household, person, place, block, neighbourhood, district, minute, day, across days, history) against the views. Records, households, places, the clock and history each have a clear home. Neighbourhoods and districts had no summary, and comparing across days had no home.
+An audit of each part of the data (record, household, person, place, block, neighborhood, district, minute, day, across days, history) against the views. Records, households, places, the clock and history each have a clear home. Neighborhoods and districts had no summary, and comparing across days had no home.
 Jason (Nov 30):
 
-* Yes: district and neighbourhood details, a fourth kind of details beside record, household and place. Opened from the district tabs, the minimap and full sheet, and the Miniature's district tiles. Shows today's households, records so far, failures and their reasons, the top jobs, and links to the lens (district tier) and Data.
+* Yes: district and neighborhood details, a fourth kind of details beside record, household and place. Opened from the district tabs, the minimap and full sheet, and the Miniature's district tiles. Shows today's households, records so far, failures and their reasons, the top jobs, and links to the lens (district tier) and Data.
 * No: record details keep the finance-app form, led by the amount, familiar to banking people, like a receipt (3.5 stands).
 * No: failures are not singled out as the focus on arrival.
 * Across days: later, in Data ("this household or place on other days"), as its own phase. Not decided.
@@ -107,7 +107,7 @@ From `claude/medianville-tree-test.md`, run 1:
 * Flow ribbons' switch moves out of the Key onto the Miniature itself (a ribbons control on the city), and its numbers also show in Activity's Money flows. Revises item 7's "a switch in the Key".
 * Systems lens gets a subtitle, "History and causes", on the button (where it fits) and always in its tooltip and accessible name. At 390 px the button keeps "Systems lens"; the subtitle shows in the tooltip and the lens's own header.
 * "One home stands for about 150 households" goes in the Key (Miniature) and at the top of Data's Households list.
-* Activity is the hub (Jason, Nov 30). A search field above the tiles (records, places, households, neighbourhoods, streets), and a three-way switch above the feed: Latest (the default, today's feed), Places (districts, then neighbourhoods: records, failures and the most common reason so far; tapping one opens its details and moves the city), Money flows (the ribbons as a table by records, money or failures, with the Miniature's ribbon switch). Search replaces the panel while typing, grouped by kind. Wireframed inline Nov 30.
+* Activity is the hub (Jason, Nov 30). A search field above the tiles (records, places, households, neighborhoods, streets), and a three-way switch above the feed: Latest (the default, today's feed), Places (districts, then neighborhoods: records, failures and the most common reason so far; tapping one opens its details and moves the city), Money flows (the ribbons as a table by records, money or failures, with the Miniature's ribbon switch). Search replaces the panel while typing, grouped by kind. Wireframed inline Nov 30.
 
 Data at the lens's level (follow-up to item 5; Jason: yes, Nov 30)
 
@@ -161,10 +161,10 @@ Proposed decision-log entries (when the build lands)
 * 3.14 revised: the iPhone 14 floor applies per view: Balanced in the Miniature, Light in Full scale.
 * New 3.15: two cities over one dataset, sharing clock, day, filters and selection; each household and place has one representative building in the Miniature.
 * New 3.16: Full scale's navigation: district tabs, minimap with "Distances not to scale", search and fly-to.
-* New 3.17: a place's details carry its record counts, one line of history and the lens; history is never labelled on the land.
+* New 3.17: a place's details carry its record counts, one line of history and the lens; history is never labeled on the land.
 * New 3.18: flow ribbons between districts in the Miniature, measured by records by default.
 * 4.4 reaffirmed: the lens stays an overlay; Back to the city returns to the same view and spot.
-* New 3.19: Activity is the hub: search across records, places, households, neighbourhoods and streets, and Latest (default), Places and Money flows above the feed; selecting anything moves whichever city is open. From the tree test, round 1.
+* New 3.19: Activity is the hub: search across records, places, households, neighborhoods and streets, and Latest (default), Places and Money flows above the feed; selecting anything moves whichever city is open. From the tree test, round 1.
 * 3.18 as built: the ribbons' switch sits on the Miniature and in Activity's Money flows, not in the Key.
 * 6.5, 7.6 and 7.9 revised: Data is a button beside Systems lens at every width, opening the explorer as an overlay in context (D key); About stays a link.
 
@@ -173,4 +173,4 @@ Add to what the spec already asks (sections 7 and 8):
 
 * Representative buildings: each household and each place gets its Miniature representative building, assigned once by the same SHA-256 order, stable across days. Output beside `addresses.csv`.
 * Place ids for every building that opens a record, so `place=` links and search work in both views.
-* A search index: places, streets, neighbourhoods and addresses with their coordinates in both views.
+* A search index: places, streets, neighborhoods and addresses with their coordinates in both views.

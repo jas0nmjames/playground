@@ -8,7 +8,7 @@
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
 import { makeSky, light, makeSurface, FID, Post, SKY } from './fs-look.js';
-import { Geo, buildBuilding, massing, mulberry, FLAT_Y } from './fs-kits.js';
+import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y } from './fs-kits.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
 
@@ -142,9 +142,9 @@ function rebuildSuper(sk) {
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
 function buildDetail(k) {
   const c = V.chunks.get(k); if (!c) return null;
-  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()) };
-  c.list.forEach((b, i) => { if (b.use === 'scenery' && !b.h) return; buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); });
-  return { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())) };
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()) }, fur = new Geo();
+  c.list.forEach((b, i) => { if (b.use === 'scenery' && !b.h) return; buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1)); });
+  return { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack() };
 }
 function showDetail(k, d) {
   const meshes = [];
@@ -152,6 +152,8 @@ function showDetail(k, d) {
   // two overlap (a lot straddling a chunk edge) the winner flipped as the camera moved. A fixed per-chunk tie-break keeps one order.
   let tie = 0; for (const ch of String(k)) tie = (tie * 31 + ch.charCodeAt(0)) % 997; tie *= 1e-5;
   if (d.solid) { const m = new THREE.Mesh(toGeometry(d.solid), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail'; V.scene.add(m); meshes.push(m); }
+  // street furniture (decision 3.27): curbs, poles and fences, one more mesh per chunk, shown on High only
+  if (d.fur) { const m = new THREE.Mesh(toGeometry(d.fur), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-fur'; m.visible = V.q === 'high'; V.scene.add(m); meshes.push(m); }
   d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
   return meshes;
 }
@@ -164,7 +166,7 @@ export const cacheBudget = () => {
   return (small ? 48 : 120) * 1048576;
 };
 const packBytes = (p) => (p ? p.pos.byteLength + p.nrm.byteLength + p.col.byteLength + p.pk.byteLength + p.idx.byteLength : 0);
-const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -221,6 +223,7 @@ function applyQuality() {
   const q = QUAL[V.q]; resize();
   V.renderer.shadowMap.enabled = q.shadow > 0;
   if (q.shadow) { V.sun.castShadow = true; if (V.sun.shadow.mapSize.x !== q.shadow) { V.sun.shadow.mapSize.set(q.shadow, q.shadow); if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } } } else V.sun.castShadow = false;
+  for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high';
   V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
 }
 function updateSun() {

@@ -883,7 +883,7 @@
       "Hourly schedules posted",
       "less than two weeks out"
      ],
-     "body": "Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift cancelled in the past month.",
+     "body": "Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift canceled in the past month.",
      "under": [],
      "rep": [
       11.1,
@@ -6184,7 +6184,7 @@
       "Low Medicaid home-care rates:",
       "aides drive in from Medianville"
      ],
-     "body": "Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often cancelled.",
+     "body": "Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.",
      "under": [],
      "rep": [
       1.5,
@@ -6758,7 +6758,7 @@
      "drivers": [
       {
        "sign": "−",
-       "t": "Short, cancelled aide visits leave more to neighbors.",
+       "t": "Short, canceled aide visits leave more to neighbors.",
        "to": "c",
        "from": "P2"
       }

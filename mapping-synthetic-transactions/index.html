@@ -648,7 +648,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <p id="intro-d">Medianville is a fictitious American city of about 100,000 people. Built with publicly available research, it simulates representative days of financial life and beyond, including government services and unpaid labor. It shows the human goal behind each transaction and maps the surrounding societal contexts.</p>
     <div class="intro-acts">
       <button type="button" class="btn primary loading" id="intro-go" data-intro-close><span id="intro-go-l">Loading the day…</span><span class="bar" aria-hidden="true"></span></button>
-      <a class="btn" href="explorer/">Explore the data</a>
+      <a class="btn" id="intro-data" data-intro-close href="explorer/">Explore the data</a>
       <a class="intro-more" href="about/">About the project →</a>
     </div>
     <p class="intro-cred">By Jason James, built with Claude.</p>
@@ -1390,7 +1390,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   H.buildDay();
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const debugOn = /[?&#]debug\b/.test(location.search + location.hash);
   // Live: the simulated day runs at the visitor's own time of day, one minute a minute
@@ -2283,11 +2283,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const ix = nb ? Idx.list(Idx.nb.get(d + '/' + v.name)) : Idx.list(Idx.dist[d]);
     const st = statsOf(ix), hh = nb ? Idx.householdsIn(d, v.name) : Idx.households(d);
     const name = nb ? v.name : MVPlan.DNAME[d];
-    const nbs = !nb && D ? `<h3>Neighbourhoods</h3><ul class="hh-list">${D.neighbourhoods.map((n) => `<li><button type="button" data-nb="${esc(d)}/${esc(n.name)}"><span>${esc(n.name)}</span><small>Details ›</small></button></li>`).join('')}</ul>` : '';
+    const nbs = !nb && D ? `<h3>Neighborhoods</h3><ul class="hh-list">${D.neighbourhoods.map((n) => `<li><button type="button" data-nb="${esc(d)}/${esc(n.name)}"><span>${esc(n.name)}</span><small>Details ›</small></button></li>`).join('')}</ul>` : '';
     const jobs = topN(st.jobs, 5), mx = jobs.length ? jobs[0][1] : 1;
     const centre = nb ? (MVPlan.neighbourhood(d, v.name) || {}).centre : D && D.centre;
     aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.netlify.app/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
-    return `<p class="eyebrow"><span>${nb ? 'Neighbourhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
+    return `<p class="eyebrow"><span>${nb ? 'Neighborhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
       ${reasonsHTML(st)}
       ${jobs.length ? `<h3>The top jobs</h3>${jobs.map(([j, n]) => `<div class="bar-row"><span>${esc(j)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : ''}
@@ -2795,6 +2795,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#lens-btn').addEventListener('click', (e) => Lens.toggle(e.currentTarget));
     Find.init();
     $('#data-btn').addEventListener('click', (e) => Data.toggle(e.currentTarget));
+    // the intro's "Explore the data" opens the overlay like the header button (the link still works without script)
+    $('#intro-data').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); Data.open($('#data-btn')); });
     $('#data-back').addEventListener('click', () => Data.close());
     $('#data-city').addEventListener('click', () => Data.close());
     window.addEventListener('popstate', () => { if (Data.on && !/(^|[#&])data(=|&|$)/.test(location.hash)) Data.close(true); });

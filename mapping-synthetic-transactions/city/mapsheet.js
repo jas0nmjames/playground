@@ -521,7 +521,7 @@ body.mv-page #scene { cursor:default; }
       return { title, lines: [(b.address ? b.address + ' · ' : '') + `${b.nb || ''}, ${dname(b.d)}`.replace(/^, /, ''), parts.join(' and ')] };
     }
     if (r.t === 'lm') { const l = r.lm; return { title: l.name, lines: [`Landmark · ${l.neighbourhood}, ${dname(l.district)}`] }; }
-    if (r.t === 'nb') return { title: r.nb, lines: [`Neighbourhood in ${dname(r.d)}`] };
+    if (r.t === 'nb') return { title: r.nb, lines: [`Neighborhood in ${dname(r.d)}`] };
     if (r.t === 'dist') return { title: dname(r.d), lines: ['District'] };
     if (r.t === 'pin') {
       const n = r.pin.recs.length, b = r.pin.key !== 'OUT' && MVPlan.buildingInfo(r.pin.key);

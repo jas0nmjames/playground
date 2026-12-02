@@ -139,7 +139,7 @@ Households in both versions are built by rule to match national shares. They are
 
 - **Real:** national rates and program rules, and the names of federal programs and agencies, such as the IRS, Medicare, SNAP and the Postal Service. The jobs make no sense without them.
 - **Invented:** every person, household, business, local agency, church and street.
-- The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labelled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.
+- The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labeled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.
 - No real quote or real person ever appears in a record. Real evidence enters only as numbers.
 
 ## Limits

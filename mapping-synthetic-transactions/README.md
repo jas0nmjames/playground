@@ -129,9 +129,8 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
 - A refreshed Miniature.
-- More detail in Full scale: street furniture, owner changes in Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees.
+- More detail in Full scale: owner changes in Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees.
 - Evals of how realistic the records are.
-- Clean-up: a sweep of all older text (site, README, story and decision log, data labels) for British spellings, so it is American English throughout.
 
 ## History
 
@@ -298,7 +297,7 @@ The figures in this section are for v1's March 3, the day v3 first loaded; v2's 
 
 v3 was built as a Claude artifact around its own placeholder day: 4,130 records among 225 homes and 100 named buildings. `real-day.js` (once `v3/real-day.js`; the copy as first shipped is in [`archive/m2-miniature-and-map/`](archive/m2-miniature-and-map/)) swaps in the real run once it has downloaded. Records keep their real ids, names, amounts, districts, job statements and narratives. Only where they are drawn is approximate, because v3 draws one small town rather than the run's six districts.
 
-**Homes.** Since wave 3a, each household is drawn at the v3 home that shows its representative building (`data/plan/v1/rep_buildings.csv`, [decision 3.15](story/decisions.md#315-representative-buildings-for-the-miniature-from-the-same-addresses)): neighbours in street order share a representative, about 150 households each, and every household in a representative group is drawn at the same v3 home, in the area its district folds into. Until wave 4 rebuilds the board, D1 and D2's 150 representatives get one rowhouse each, D3, D4 and D5's 121 share Brookfield Commons' 44 houses, and D6's 19 share the farm ([3.17](story/decisions.md#317-two-cities-over-one-dataset)). Before wave 3a, a hash of each household's id picked the home:
+**Homes.** Since wave 3a, each household is drawn at the v3 home that shows its representative building (`data/plan/v1/rep_buildings.csv`, [decision 3.15](story/decisions.md#315-representative-buildings-for-the-miniature-from-the-same-addresses)): neighbors in street order share a representative, about 150 households each, and every household in a representative group is drawn at the same v3 home, in the area its district folds into. Until wave 4 rebuilds the board, D1 and D2's 150 representatives get one rowhouse each, D3, D4 and D5's 121 share Brookfield Commons' 44 houses, and D6's 19 share the farm ([3.17](story/decisions.md#317-two-cities-over-one-dataset)). Before wave 3a, a hash of each household's id picked the home:
 
 | Run's districts | Drawn at | Households |
 |---|---|---|
@@ -308,7 +307,7 @@ v3 was built as a Claude artifact around its own placeholder day: 4,130 records 
 
 People are drawn at their household's home. Record sheets still name the real district, such as "Household H14044 · Inner suburbs".
 
-**Places.** Since wave 3a, organizations are drawn by representative place: each group of about 20 neighbouring organizations of one family is drawn at a v3 building of the kind most of them are (a group-quarters facility's own organization at its residents' home). Before, each of the 1,672 organizations was drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
+**Places.** Since wave 3a, organizations are drawn by representative place: each group of about 20 neighboring organizations of one family is drawn at a v3 building of the kind most of them are (a group-quarters facility's own organization at its residents' home). Before, each of the 1,672 organizations was drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
 
 **Kinds.** v3 had five record kinds. Public services were 39,000 of the day's records, so they get a sixth kind of their own rather than being drawn as purchases:
 
@@ -333,16 +332,16 @@ By midnight v3 shows $56.1 million moved, 6,896 failures and 15,650 unpaid hours
 
 The miniature's look came out of a realism lab built against tilt-shift photographs (see [the design record](story/04-the-refined-city/medianville-miniature-realism.md)). It keeps the town, the record language and the focus blur, and adds:
 
-- **Sun and sky.** A solar path for March 3 near 39° N, with north up as on the Map: sunrise 6:48 a.m., sunset 6:12 p.m., the sun 44° high at noon. Sky colours follow the sun's height and light the town through an environment map, so shade takes the sky's colour and glass and paint reflect it. Exposure adjusts to the light.
+- **Sun and sky.** A solar path for March 3 near 39° N, with north up as on the Map: sunrise 6:48 a.m., sunset 6:12 p.m., the sun 44° high at noon. Sky colors follow the sun's height and light the town through an environment map, so shade takes the sky's color and glass and paint reflect it. Exposure adjusts to the light.
 - **Filmic tone.** Highlights roll off instead of clipping, with the saturation, contrast, split toning and grain of a print.
 - **Contact shadows.** Darkening where things meet the ground and each other, so nothing floats.
 - **Night lights.** Windows glow in the same occupancy pattern as before, lamps throw pools of light, cars have headlights and tail lights, signals cycle, and bright light blooms.
 - **Street detail.** Lane lines, a double yellow line on the main roads, crosswalks and stop bars, signals and stop signs, cars parked along the curbs, hydrants, manholes, street trees downtown, lamps on the local streets, and units and water tanks on flat roofs.
-- **Materials.** Paint, glass and water reflect the sky; walls, roofs, pavement and grass carry grain; no two parts are exactly the same colour.
+- **Materials.** Paint, glass and water reflect the sky; walls, roofs, pavement and grass carry grain; no two parts are exactly the same color.
 - **Past the board.** The town sits in a wider region instead of on a table: suburbs, farms to the south-west and industry to the south-east, fading into haze.
 - **Windows on every side,** so the board can turn.
 
-The town itself is unchanged. Every addition draws from its own random stream, so each building, footprint, home, anchor and front-facing window is the same as before, in the same order; the plain centre dashes on the main roads gave way to the double yellow line. The Map and the run see the same city.
+The town itself is unchanged. Every addition draws from its own random stream, so each building, footprint, home, anchor and front-facing window is the same as before, in the same order; the plain center dashes on the main roads gave way to the double yellow line. The Map and the run see the same city.
 
 ### Known limits
 

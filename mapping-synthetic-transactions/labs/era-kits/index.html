@@ -763,7 +763,7 @@ const D2M = {
       H.bays = ch(0.5) ? 5 : 3; H.v.push(H.bays === 5 ? 'Five-bay front' : 'Three-bay front');
       H.entry = wpk({ hood: 3, portico: 2, stoop: 2, vestibule: 1 }); H.v.push({ hood: 'Gable door hood', portico: 'Columned portico', stoop: 'Plain stoop', vestibule: 'Entry vestibule' }[H.entry]);
       H.wing = wpk({ none: 4, garage: 3, sunroom: 2, breezeway: 1 }); if (H.wing !== 'none') H.v.push({ garage: 'Garage wing', sunroom: 'Sunroom wing', breezeway: 'Breezeway and garage' }[H.wing]);
-      H.chim = wpk({ end: 4, roof: 2, none: 1 }); if (H.chim !== 'none') H.v.push(H.chim === 'end' ? 'End chimney' : 'Centre chimney'); H.grid = ch(0.5); H.form = H.dorm + H.wing; return H; },
+      H.chim = wpk({ end: 4, roof: 2, none: 1 }); if (H.chim !== 'none') H.v.push(H.chim === 'end' ? 'End chimney' : 'Center chimney'); H.grid = ch(0.5); H.form = H.dorm + H.wing; return H; },
     draw(H, lot) {
       const sd = lot.side, s = lot.setback, x0 = -sd * rnd(0.5, 2.5), z = -s - H.D / 2;
       const m = mass(x0, z, H.W, H.D, 2.55, H.wallM, H.wallC, 0.6); const rise = (H.D / 2) * H.pitch;
@@ -792,8 +792,8 @@ const D2M = {
     },
   },
   two: {
-    name: 'Small two-storey', spec() { const H = baseH('Larkin Avenue (D2)', 'two', ri(1948, 1958)); H.W = rnd(8.2, 9.8); H.D = rnd(7.4, 8.4); wallsD2(H, { siding: 5, brick: 3, asb: 2 });
-      H.entry = wpk({ shed: 3, gable: 2, stoop: 2 }); H.v.push({ shed: 'Shed porch', gable: 'Gable portico', stoop: 'Plain stoop' }[H.entry]); H.side = wpk({ none: 3, wing: 2, porch: 1 }); if (H.side !== 'none') H.v.push(H.side === 'wing' ? 'One-storey side wing' : 'Side porch');
+    name: 'Small two-story', spec() { const H = baseH('Larkin Avenue (D2)', 'two', ri(1948, 1958)); H.W = rnd(8.2, 9.8); H.D = rnd(7.4, 8.4); wallsD2(H, { siding: 5, brick: 3, asb: 2 });
+      H.entry = wpk({ shed: 3, gable: 2, stoop: 2 }); H.v.push({ shed: 'Shed porch', gable: 'Gable portico', stoop: 'Plain stoop' }[H.entry]); H.side = wpk({ none: 3, wing: 2, porch: 1 }); if (H.side !== 'none') H.v.push(H.side === 'wing' ? 'One-story side wing' : 'Side porch');
       H.grid = ch(0.5); H.chim = ch(0.5) ? 'end' : 'none'; if (H.chim === 'end') H.v.push('End chimney'); H.form = H.entry + H.side; return H; },
     draw(H, lot) {
       const sd = lot.side, s = lot.setback, x0 = -sd * rnd(0.5, 2), z = -s - H.D / 2; const m = mass(x0, z, H.W, H.D, 5.3, H.wallM, H.wallC, 0.5); const rise = H.D / 2 * rnd(0.5, 0.62);
@@ -826,7 +826,7 @@ const D2M = {
     },
   },
   duplex: {
-    name: 'Duplex', spec() { const H = baseH('Larkin Avenue (D2)', 'duplex', ri(1950, 1956), { condW: { kept: 2, fair: 4, tired: 3 } }); wallsD2(H, { siding: 4, brick: 3, asb: 2 }); H.halves = ch(0.5); if (H.halves) H.v.push('Each half painted its own colour'); H.v.push('Two front doors'); H.form = 'd'; return H; },
+    name: 'Duplex', spec() { const H = baseH('Larkin Avenue (D2)', 'duplex', ri(1950, 1956), { condW: { kept: 2, fair: 4, tired: 3 } }); wallsD2(H, { siding: 4, brick: 3, asb: 2 }); H.halves = ch(0.5); if (H.halves) H.v.push('Each half painted its own color'); H.v.push('Two front doors'); H.form = 'd'; return H; },
     draw(H, lot) {
       const z = -lot.setback - 4.3; const m = mass(0, z, 15, 8.6, 2.6, H.wallM, H.wallC, 0.5); gable(m, { axis: 'x', rise: 3.0, rc: H.roof, ec: H.gableC, em: H.gableM });
       if (H.halves) { const c2 = wear(pk(D2P.siding), H.cond); P('flat', H.wallM, 3.76, m.y0, z, 7.5, 2.6, 8.62, c2); }
@@ -919,7 +919,7 @@ function wallsD1(H, o = {}) {
 const D1M = {
   shop: {
     name: 'Commercial block', spec(ctx = {}) { const H = baseH('Pelham Street (D1)', 'shop', ri(1898, 1928), { trims: D1P.trim, condW: { kept: 4, fair: 5, tired: 3 } }); wallsD1(H);
-      H.fl = ctx.fl || wpk({ 2: 4, 3: 4, 4: 2 }); H.v.push(H.fl + ' storeys'); H.top = H.cond === 'tired' && ch(0.4) ? 'stripped' : wpk({ cornice: 5, parapet: 3, stepped: 2 }); H.v.push({ cornice: 'Pressed-metal cornice', parapet: 'Corbelled parapet', stepped: 'Stepped name parapet', stripped: 'Cornice removed' }[H.top]);
+      H.fl = ctx.fl || wpk({ 2: 4, 3: 4, 4: 2 }); H.v.push(H.fl + ' stories'); H.top = H.cond === 'tired' && ch(0.4) ? 'stripped' : wpk({ cornice: 5, parapet: 3, stepped: 2 }); H.v.push({ cornice: 'Pressed-metal cornice', parapet: 'Corbelled parapet', stepped: 'Stepped name parapet', stripped: 'Cornice removed' }[H.top]);
       H.front = H.cond === 'tired' && ch(0.35) ? 'gated' : wpk({ open: 6, awning: 3, slip: 1 }); H.v.push({ open: 'Open storefront', awning: 'Storefront with awning', slip: '1960s metal slipcover', gated: 'Roll-down gate' }[H.front]);
       H.sfC = pk(D1P.sf); if (ctx.era) H.era = ctx.era; H.signs = ctx.signs; H.blade = !ctx.signs && ch(0.18); if (H.blade) H.v.push('Blade sign'); H.D = rnd(18, 28); H.lintel = pk([...D1P.stone, H.trim]); H.ghost = false; H.form = H.fl + H.top + H.front; return H; },
     draw(H, lot) {
@@ -956,7 +956,7 @@ const D1M = {
     },
   },
   row: {
-    name: 'Rowhouse', spec() { const H = baseH('Pelham Street (D1)', 'row', ri(1895, 1915), { trims: D1P.trim, condW: { kept: 4, fair: 5, tired: 3 } }); wallsD1(H, { w: { brick: 6, painted: 3, stone: 2 } }); H.fl = ch(0.6) ? 3 : 2; H.v.push(H.fl + ' storeys');
+    name: 'Rowhouse', spec() { const H = baseH('Pelham Street (D1)', 'row', ri(1895, 1915), { trims: D1P.trim, condW: { kept: 4, fair: 5, tired: 3 } }); wallsD1(H, { w: { brick: 6, painted: 3, stone: 2 } }); H.fl = ch(0.6) ? 3 : 2; H.v.push(H.fl + ' stories');
       H.bay = ch(0.55); if (H.bay) H.v.push('Front bay'); H.top = H.cond === 'tired' && ch(0.3) ? 'stripped' : wpk({ cornice: 5, parapet: 2 }); H.v.push(H.top === 'cornice' ? 'Bracketed cornice' : H.top === 'parapet' ? 'Brick parapet' : 'Cornice gone');
       H.stoop = wpk({ stone: 3, iron: 2, porch: 1 }); H.v.push({ stone: 'Stone stoop', iron: 'Stoop with iron rail', porch: 'Front porch added' }[H.stoop]); H.lintel = pk(D1P.stone); H.form = H.fl + '' + H.bay + H.top; return H; },
     draw(H, lot) {
@@ -980,7 +980,7 @@ const D1M = {
     },
   },
   flat2: {
-    name: 'Two-flat', spec() { const H = baseH('Pelham Street (D1)', 'flat2', ri(1905, 1925), { trims: D1P.trim }); const stone = ch(0.4); if (stone) { H.wallM = 'ashlar'; H.wallC = wear(pk(D1P.stone), H.cond); H.v.push('Greystone front'); } else wallsD1(H, { w: { brick: 6, painted: 2 } });
+    name: 'Two-flat', spec() { const H = baseH('Pelham Street (D1)', 'flat2', ri(1905, 1925), { trims: D1P.trim }); const stone = ch(0.4); if (stone) { H.wallM = 'ashlar'; H.wallC = wear(pk(D1P.stone), H.cond); H.v.push('Graystone front'); } else wallsD1(H, { w: { brick: 6, painted: 2 } });
       H.side = wear(pk(D1P.brick), H.cond, 0.5); H.porch = wpk({ none: 3, enclosed: 1, open: 2 }); H.v.push({ none: 'Bay front, no porch', enclosed: 'Enclosed front porch', open: 'Open porch, both floors' }[H.porch]); H.top = wpk({ cornice: 3, parapet: 2 }); H.v.push(H.top === 'cornice' ? 'Cornice' : 'Parapet');
       H.lintel = pk(D1P.stone); H.form = H.wallM + H.porch; return H; },
     draw(H, lot) {
@@ -1028,7 +1028,7 @@ function owners(H, ctx, drift) {
   if (!ch(0.8)) { ov.push('Much as the builder left it'); return; }
   const back = wpk({ none: 6, screen: 1.4, sun: 0.6, deck: 2.5, patio: 2 }); if (back !== 'none') add('back', back, { screen: 'Screened porch out back', sun: 'Sunroom added', deck: 'Bigger deck', patio: 'Paver patio' }[back]);
   const kit = wpk({ none: 5, shed: 3, play: 2 }); if (kit !== 'none') add('kit', kit, kit === 'shed' ? 'Garden shed' : 'Wooden play set');
-  if (ch(0.45)) { const f = ch(0.55) ? 'privacy' : 'alum'; add('fence', f, f === 'privacy' ? 'Privacy fence' : 'Black aluminium fence'); }
+  if (ch(0.45)) { const f = ch(0.55) ? 'privacy' : 'alum'; add('fence', f, f === 'privacy' ? 'Privacy fence' : 'Black aluminum fence'); }
   if (H.shut && ch(0.35)) { H.shut = null; ov.push('Shutters taken down'); }
   if (ch(0.2)) add('storm', pk(['#f4f2ec', '#1d1f21', '#7a7f84']), 'Storm door');
   if (ch(0.25)) { H.door = pk(OWN.door); ov.push('Front door repainted'); }
@@ -1078,7 +1078,7 @@ const D3M = {
       porch(m, us[sd > 0 ? 0 : 1], 3.0, 1.5, H, { roof: 'shed', posts: 'column', rail: false, dm: 'conc', dc: '#c4bfb4' });
       winRow(m, 'b', 0.8, 2, 1.0, 1.4, H, { shut: false, grid: H.grid }); winRow(m, 'b', 3.4, 2, 1.0, 1.4, H, { shut: false, grid: H.grid }); winRow(g, sd > 0 ? 'r' : 'l', 3.2, 2, 0.9, 1.2, H, { shut: false });
       pick(-sd * 7.6, z - 5, sd * 7.7, z + 7, 8.2); return { m, front: z + 7, du: us[sd > 0 ? 0 : 1] - sd * 3.4, dx: g.x, dz: g.z + 3.8, gar: true, wide: true }; } },
-  carlisle: { name: 'The Carlisle (hip with entry tower)', spec(c) { const H = hoaH('carlisle', ri(2000, 2007), c); H.v.push('Two-storey entry'); if (H.front === 'Vinyl') H.front = 'stone'; return H; },
+  carlisle: { name: 'The Carlisle (hip with entry tower)', spec(c) { const H = hoaH('carlisle', ri(2000, 2007), c); H.v.push('Two-story entry'); if (H.front === 'Vinyl') H.front = 'stone'; return H; },
     draw(H, lot) { const sd = lot.side, z = -lot.setback - 5; const m = mass(-sd * 2.8, z, 13, 10, 5.6, 'wall', H.wallC, 0.55); d3Front(m, H); hip(m, { rise: 2.8, rc: H.roof }); solarOn(m, 2.8, H, true, true);
       const t = mass(-sd * 2.8 + sd * 1.2, z + 5.6, 3.6, 1.3, 5.9, 'wall', H.wallC, 0.55); if (H.front === 'stone') onFace(t, 'f', 'flat', 'field', 0, -0.5, 0.05, 3.7, 6.4, 0.1, pk(D3P.stone)); gable(t, { axis: 'z', rise: 1.8, rc: H.roof, ec: H.gableC, em: H.gableM });
       door(t, 'f', 0, H, { side: true, transom: true, rail: false }); win(t, 'f', 0, 3.2, 1.1, 2.2, H, { grid: H.grid, shut: false, rail: false });
@@ -1146,7 +1146,7 @@ function millExtras(m, H, rise) {
   if (H.dish) dish(m.x + m.w / 2 - 0.6, m.top + 0.1, m.z + 1, 0.4);
 }
 const D4M = {
-  pyramid: { name: 'Pyramid cottage', spec() { const H = millH('pyramid', ri(1903, 1912)); H.dup = ch(0.35); H.v.push(H.dup ? 'Two front doors (built as a duplex)' : 'Centre door'); H.posts = pk(['square', 'iron', 'column']); H.form = '' + H.dup; return H; },
+  pyramid: { name: 'Pyramid cottage', spec() { const H = millH('pyramid', ri(1903, 1912)); H.dup = ch(0.35); H.v.push(H.dup ? 'Two front doors (built as a duplex)' : 'Center door'); H.posts = pk(['square', 'iron', 'column']); H.form = '' + H.dup; return H; },
     draw(H, lot) { const z = -lot.setback - 4; const m = mass(0, z, rnd(7.6, 8.6), 8, 3.0, H.wallM, H.wallC, 0.7, '#8e4a3a', 'brick'); hip(m, { rise: 3.0, rc: H.roof, rm: H.rm, pyramid: true, ov: 0.35 });
       chimney(0, z, 0.6, 0.6, m.top + 3.3, 'brick', '#8e4a3a');
       const W2 = { k: 'win', w: 0.85, h: 1.5, y: 0.7, o: { ac: H.ac && ch(0.6), boarded: H.boarded, shut: !!H.shut } }; const D = { k: 'door', w: 0.95, o: { stoop: false } };
@@ -1161,7 +1161,7 @@ const D4M = {
       porch(m, 0, w, 2.0, H, { roof: H.pr, posts: pk(['square', 'iron']), rail: ch(0.4), fh: 0.7, rc: H.roof });
       for (const f of ['l', 'r']) winRow(m, f, 0.7, 3, 0.85, 1.4, H, { shut: false, boarded: H.boarded, ac: H.ac && ch(0.25), margin: 1.6 });
       millExtras(m, H, 2.4); pick(-w / 2, z - D / 2 - (H.add ? 3.2 : 0), w / 2, z + D / 2 + 2, 6); return { m, front: z + D / 2 + 2, du: lot.side > 0 ? -w / 4 : w / 4, dx: lot.side * (lot.w / 2 - 1.8), dz: z, gar: false }; } },
-  millhouse: { name: 'Mill duplex (1½ storey)', spec() { const H = millH('millhouse', ri(1902, 1910)); H.one = ch(0.45); H.v.push(H.one ? 'Joined into one house' : 'Still two units'); H.form = '' + H.one; return H; },
+  millhouse: { name: 'Mill duplex (1½ story)', spec() { const H = millH('millhouse', ri(1902, 1910)); H.one = ch(0.45); H.v.push(H.one ? 'Joined into one house' : 'Still two units'); H.form = '' + H.one; return H; },
     draw(H, lot) { const z = -lot.setback - 3.5; const m = mass(0, z, 10.4, 7, 3.0, H.wallM, H.wallC, 0.7, '#8e4a3a', 'brick'); gable(m, { axis: 'x', rise: 3.0, rc: H.roof, rm: H.rm, ec: H.gableC, em: H.gableM });
       for (const x of [-2.6, 2.6]) chimney(x, z, 0.55, 0.55, m.top + 3.4, 'brick', '#8e4a3a');
       const Wn = { k: 'win', w: 0.85, h: 1.5, y: 0.7, o: { ac: H.ac && ch(0.5), boarded: H.boarded } }, D = { k: 'door', w: 0.95, o: { stoop: false } };
@@ -1216,7 +1216,7 @@ function townH(model, year, o = {}) {
   H.gableM = H.wallM; H.gableC = H.wallC; return H;
 }
 const D5M = {
-  ihouse: { name: 'I-house', spec() { const H = townH('ihouse', ri(1872, 1900)); H.porch = pk(['full', 'center', 'full']); H.v.push(H.porch === 'full' ? 'Full-width porch' : 'Centre porch', 'Two end chimneys', 'Rear ell'); H.form = H.porch; return H; },
+  ihouse: { name: 'I-house', spec() { const H = townH('ihouse', ri(1872, 1900)); H.porch = pk(['full', 'center', 'full']); H.v.push(H.porch === 'full' ? 'Full-width porch' : 'Center porch', 'Two end chimneys', 'Rear ell'); H.form = H.porch; return H; },
     draw(H, lot) { const z = -lot.setback - 2.9; const m = mass(0, z, 11.6, 5.8, 5.4, H.wallM, H.wallC, 0.7); gable(m, { axis: 'x', rise: 2.3, rc: H.roof, rm: H.rm, ec: H.gableC, em: H.gableM });
       for (const s of [-1, 1]) chimney(s * (5.8 + 0.25), z, 0.5, 1.1, m.top + 2.9, 'brick', '#8e4a3a');
       const Wn = { k: 'win', w: 0.9, h: 1.7, y: 0.7 }; lay(m, 'f', [Wn, Wn, { k: 'door', w: 1.0, o: { transom: true, stoop: false } }, Wn, Wn], H, 0.6); winRow(m, 'f', 3.3, 5, 0.9, 1.5, H, { margin: 0.6, skip: [] });
@@ -1423,13 +1423,13 @@ function scenePelham() {
 }
 // D1 specials, used as models on Pelham, Water and Market
 Object.assign(D1M, {
-  bank: { name: 'Corner bank (1909)', spec() { return { era: 'Pelham Street (D1)', model: 'bank', year: 1909, cond: 'kept', v: ['Limestone', 'Two-storey banking hall', 'Corner entrance'], wallC: '#d6cbb4', roof: '-' }; },
+  bank: { name: 'Corner bank (1909)', spec() { return { era: 'Pelham Street (D1)', model: 'bank', year: 1909, cond: 'kept', v: ['Limestone', 'Two-story banking hall', 'Corner entrance'], wallC: '#d6cbb4', roof: '-' }; },
     draw(H, lot) { const T = { trim: '#cfc6b2', door: '#3b2a20', shut: null }; const m = mass(0, -11, lot.w, 22, 10.5, 'ashlar', '#d6cbb4', 0.6, '#c9c0ac', 'ashlar');
       for (const f of ['f', 'l']) winRow(m, f, 1.6, f === 'f' ? 3 : 4, 1.5, 5.2, T, { shut: false, rail: false, mull: 2, glass: '#3a4652', margin: 1.6 });
       for (let k = 0; k < 4; k++) onFace(m, 'f', 'flat', 'ashlar', -lot.w / 2 + 1.0 + k * (lot.w - 2) / 3, 0, 0.25, 0.8, 10, 0.5, '#e0d8c6');
       cornice(m, { c: '#e0d8c6', d: 0.9, h: 0.9 }); flatRoof(m, { parapet: 1.2, pc: '#d6cbb4', pm: 'ashlar', units: 2 }); door(m, 'f', -lot.w / 2 + 2.4, T, { w: 1.6, h: 3, transom: true, sw: 3 });
       sign(1.5, Y0 + 9.0, 0.16, lot.w * 0.6, 0.9, { t: 'PELHAM SAVINGS', fg: '#4a4237', st: 'letters', f: 'Playfair Display, Georgia, serif' }); pick(-lot.w / 2, -22, lot.w / 2, 0, 12); return { m }; } },
-  theatre: { name: 'The Pelham (theatre, 1926)', spec() { return { era: 'Pelham Street (D1)', model: 'theatre', year: 1926, cond: 'fair', v: ['Marquee', 'Vertical blade sign', 'Buff brick'], wallC: '#c9a882', roof: '-' }; },
+  theatre: { name: 'The Pelham (theater, 1926)', spec() { return { era: 'Pelham Street (D1)', model: 'theatre', year: 1926, cond: 'fair', v: ['Marquee', 'Vertical blade sign', 'Buff brick'], wallC: '#c9a882', roof: '-' }; },
     draw(H, lot) { const T = { trim: '#d8d2c4', door: '#7a2e2e', shut: null }; const m = mass(0, -16, lot.w, 32, 13, 'brick', '#c9a882', 0); winRow(m, 'f', 6.2, 4, 1.1, 2.2, T, { shut: false, lintel: '#e0d8c6', margin: 2 });
       onFace(m, 'f', 'flat', 'glass', 0, 0.2, 0.1, lot.w - 3, 2.6, 0.05, '#3a4652'); P('flat', 'trim', 0, Y0 + 3.2, 1.7, lot.w - 1, 1.5, 3.2, '#1d1f21');
       sign(0, Y0 + 3.95, 3.32, lot.w - 1.4, 1.2, { t: 'NOW SHOWING · THE RIVER', bg: '#f2efe6', fg: '#1d1f21', st: 'panel', f: 'Oswald, sans-serif' }, { lit: true });
@@ -1437,12 +1437,12 @@ Object.assign(D1M, {
       P('flat', 'trim', lot.w / 2 - 2, Y0 + 5, 1.4, 0.3, 8, 1.8, '#7a2e2e'); sign(lot.w / 2 - 1.83, Y0 + 9, 1.4, 7.6, 1.6, { t: 'PELHAM', bg: '#7a2e2e', fg: '#ffe7a0', f: 'Archivo Black, sans-serif' }, { ry: HP, vert: true, lit: true }); sign(lot.w / 2 - 2.17, Y0 + 9, 1.4, 7.6, 1.6, { t: 'PELHAM', bg: '#7a2e2e', fg: '#ffe7a0', f: 'Archivo Black, sans-serif' }, { ry: -HP, vert: true, lit: true });
       cornice(m, { c: '#e0d8c6' }); flatRoof(m, { parapet: 0.5, pc: '#c9a882', units: 3 }); const a = mass(0, -40, lot.w - 2, 16, 15, 'brick', '#b88a6a', 0); flatRoof(a, { parapet: 0.6, pc: '#b88a6a', units: 1 });
       pick(-lot.w / 2, -48, lot.w / 2, 3, 16); return { m }; } },
-  gap: { name: 'Vacant lot', spec() { return { era: 'Pelham Street (D1)', model: 'gap', year: 1978, cond: 'tired', v: ['Building lost to fire, 1978', 'Ghost sign on the neighbour', 'Gravel and weeds'], wallC: '-', roof: '-' }; },
+  gap: { name: 'Vacant lot', spec() { return { era: 'Pelham Street (D1)', model: 'gap', year: 1978, cond: 'tired', v: ['Building lost to fire, 1978', 'Ghost sign on the neighbor', 'Gravel and weeds'], wallC: '-', roof: '-' }; },
     draw(H, lot) { P('flat', 'dirt', 0, Y0 - 0.02, -14, lot.w, 0.06, 28, '#8a8073'); weeds(-lot.w / 2 + 0.5, -26, lot.w / 2 - 0.5, -1, 14); fenceLine(-lot.w / 2, -0.4, lot.w / 2, -0.4, 'chain');
       // the ghost sign goes on the east party wall of the next building (drawn after this one)
       sign(lot.w / 2 - 0.02, Y0 + 9.5, -11, 18, 4.5, { t: "HANLEY'S FLOUR", fg: '#f0e6cc', st: 'ghost', f: 'Archivo Black, sans-serif', sub: 'BEST IN THE VALLEY' }, { ry: -HP });
       pick(-lot.w / 2, -28, lot.w / 2, 0, 1); return { m: null }; } },
-  midrise: { name: 'Ellery Building (1926)', spec() { return { era: 'Pelham Street (D1)', model: 'midrise', year: 1926, cond: 'kept', v: ['12 storeys', 'Setbacks at 10 and 11', 'Limestone base, buff brick shaft', 'Water tank on the roof'], wallC: '#d8c3a0', roof: '-' }; },
+  midrise: { name: 'Ellery Building (1926)', spec() { return { era: 'Pelham Street (D1)', model: 'midrise', year: 1926, cond: 'kept', v: ['12 stories', 'Setbacks at 10 and 11', 'Limestone base, buff brick shaft', 'Water tank on the roof'], wallC: '#d8c3a0', roof: '-' }; },
     draw(H, lot) { const T = { trim: '#d6cbb4', door: '#3b2a20', shut: null }; const w = lot.w, d = 30, fh = 3.7;
       const base = mass(0, -d / 2, w, d, fh * 3, 'ashlar', '#d6cbb4', 0); winRow(base, 'f', 0.6, 4, 2.6, 2.8, T, { shut: false, rail: false, mull: 2, glass: '#3a4652', margin: 1.2 }); winRow(base, 'f', fh * 2 + 0.6, 6, 1.1, 2.2, T, { shut: false, margin: 1.2 }); winRow(base, 'r', fh * 2 + 0.6, 7, 1.1, 2.2, T, { shut: false, margin: 1.2 });
       door({ ...base }, 'f', 0, T, { w: 2.2, h: 3.2, transom: true }); sign(0, Y0 + fh * 1.7, 0.2, w * 0.5, 1.0, { t: 'THE ELLERY', fg: '#4a4237', st: 'letters', f: 'Playfair Display, Georgia, serif' });
@@ -1458,12 +1458,12 @@ Object.assign(D1M, {
     draw(H, lot) { P('flat', 'asphalt', 0, Y0 - 0.02, -15, lot.w, 0.05, 30, '#55555a'); for (let k = 0; k <= Math.floor(lot.w / 2.7); k++) for (const z of [-8, -22]) P('flat', 'paint', -lot.w / 2 + 0.6 + k * 2.7, Y0 + 0.03, z, 0.1, 0.015, 5.2, '#e8e6df');
       for (let k = 0; k < Math.floor(lot.w / 2.7); k++) for (const z of [-8, -22]) if (ch(0.5)) car(-lot.w / 2 + 2 + k * 2.7, z, -HP + (ch(0.4) ? Math.PI : 0), wpk({ sedan: 4, suv: 3, compact: 2, pickup: 1 })); P('flat', 'metal', lot.w / 2 - 1.5, Y0, -1, 0.6, 1.6, 0.5, '#2f5a3d');
       sign(0, Y0 + 2.4, -0.6, 4, 0.9, { t: 'PUBLIC PARKING', bg: '#1f4e8a', fg: '#fff', sub: '$2 per hour' }); P('flat', 'metal', 0, Y0, -0.7, 0.1, 2.0, 0.1, '#4a4f54'); fenceLine(-lot.w / 2, -0.3, -2.4, -0.3, 'iron'); pick(-lot.w / 2, -30, lot.w / 2, 0, 1.5); return { m: null }; } },
-  bank70: { name: 'Branch bank (1974)', spec() { return { era: 'Pelham Street (D1)', model: 'bank70', year: 1974, cond: 'fair', v: ['One-storey infill', 'Dark brown brick', 'Drive-up window', 'Mansard fascia'], wallC: '#5e3a30', roof: '-' }; },
+  bank70: { name: 'Branch bank (1974)', spec() { return { era: 'Pelham Street (D1)', model: 'bank70', year: 1974, cond: 'fair', v: ['One-story infill', 'Dark brown brick', 'Drive-up window', 'Mansard fascia'], wallC: '#5e3a30', roof: '-' }; },
     draw(H, lot) { const T = { trim: '#3b2a20', door: '#2b2b2b', shut: null }; const m = mass(0, -8 - 1, lot.w - 2, 16, 4.4, 'brick', '#5e3a30', 0); win(m, 'f', -2, 0.6, 5.5, 2.4, T, { rail: false, mull: 3, shut: false, glass: '#2e3a44' }); door(m, 'f', 3.6, T, { w: 1.8, lite: true });
       onFace(m, 'f', 'slab', 'shingle', 0, 4.4, 0.4, lot.w - 1.2, 1.4, 0.3, '#3e3a36'); flatRoof(m, { parapet: 0.2, pc: '#5e3a30', units: 2 }); sign(0, Y0 + 4.8, 1.0, 6, 0.8, { t: 'FIRST VALLEY BANK', fg: '#e8e2d2', st: 'letters', f: 'Oswald, sans-serif' });
       P('flat', 'conc', lot.w / 2 - 1.4, Y0, -12, 1.2, 1, 6, '#b7b2a8'); P('flat', 'flatroof', lot.w / 2 - 2.6, Y0 + 4.2, -12, 4.2, 0.4, 7, '#5e3a30'); pick(-lot.w / 2, -17, lot.w / 2, 0, 6); return { m }; } },
   warehouse: { name: 'Warehouse', spec() { const cond = condPick({ kept: 3, fair: 3, tired: 3 }); const H = { era: 'Pelham Street (D1)', model: 'warehouse', year: ri(1904, 1924), cond, v: [], trim: '#d8d2c4' }; H.lofts = ch(0.5); H.v.push(H.lofts ? 'Converted to lofts' : 'Still a warehouse');
-      H.fl = ri(4, 6); H.v.push(H.fl + ' storeys'); H.wallC = wear(pk(D1P.brick), cond, 0.5); H.roof = '-'; H.ghost = ch(0.5); if (H.ghost) H.v.push('Painted ghost sign'); return H; },
+      H.fl = ri(4, 6); H.v.push(H.fl + ' stories'); H.wallC = wear(pk(D1P.brick), cond, 0.5); H.roof = '-'; H.ghost = ch(0.5); if (H.ghost) H.v.push('Painted ghost sign'); return H; },
     draw(H, lot) { const T = { trim: H.lofts ? '#1d1f21' : '#5a4a3a', shut: null, door: '#3b3f42' }; const w = lot.w - 1, d = 30, fh = 4.2; const m = mass(0, -d / 2 - 0.5, w, d, fh * H.fl, 'brick', H.wallC, 0.3, H.wallC, 'brick');
       for (let f = 0; f < H.fl; f++) winRow(m, 'f', f * fh + 0.9, Math.floor(w / 3.4), 2.0, 2.4, T, { shut: false, mull: H.lofts ? 2 : 3, rail: true, lintel: '#c9c1b0', margin: 1, each: () => ({ boarded: !H.lofts && H.cond === 'tired' && ch(0.4) }) });
       for (let k = 0; k <= Math.floor(w / 3.4); k++) onFace(m, 'f', 'flat', 'brick', -w / 2 + 0.4 + k * (w - 0.8) / Math.floor(w / 3.4), 0, 0.15, 0.6, fh * H.fl, 0.3, shade(H.wallC, 1.06));
@@ -1478,7 +1478,7 @@ Object.assign(D1M, {
       door(m, 'f', -lot.w / 2 + 1, T, { lite: true, c: sf }); sign(0.6, Y0 + 3.6, 0.2, lot.w - 2.2, 0.55, { t: pk(['CORNER MARKET', "LIN'S GROCERY", 'MARKET ST DELI']), bg: '#b71c1c', fg: '#fff' }, { lit: true });
       winRow(m, 'f', 4.4, 3, 1.0, 1.9, T, { shut: false, lintel: '#cfc6b2', margin: 0.8 }); winRow(m, 'l', 4.4, 5, 1.0, 1.9, T, { shut: false, lintel: '#cfc6b2' }); cornice(m, { c: pk(['#d8d2c4', '#3b3f42', '#5a6b5a']), d: 0.5, h: 0.5 }); flatRoof(m, { parapet: 0.4, pc: H.wallC, units: 1 });
       P('flat', 'metal', -lot.w / 2 + 2.6, Y0, 0.9, 1.4, 1.2, 0.8, '#f2f2f0'); sign(-lot.w / 2 + 2.6, Y0 + 0.8, 1.32, 1.2, 0.4, { t: 'ICE', bg: '#1f4e8a', fg: '#fff' }); pick(-lot.w / 2, -20, lot.w / 2, 1, 8.5); return { m }; } },
-  court: { name: 'Courtyard apartments (1924)', spec() { const H = baseH('Pelham Street (D1)', 'court', 1924, { trims: D1P.trim }); H.wallM = 'brick'; H.wallC = pk(D1P.brick); H.v.push('U-shaped, three storeys', 'Limestone trim', 'Garden court'); return H; },
+  court: { name: 'Courtyard apartments (1924)', spec() { const H = baseH('Pelham Street (D1)', 'court', 1924, { trims: D1P.trim }); H.wallM = 'brick'; H.wallC = pk(D1P.brick); H.v.push('U-shaped, three stories', 'Limestone trim', 'Garden court'); return H; },
     draw(H, lot) { const T = H, w = lot.w, fh = 3.3, lc = '#cfc6b2'; const wing = (x, z, ww, d) => { const m = mass(x, z, ww, d, fh * 3, 'brick', H.wallC, 0.9, H.wallC, 'brick'); flatRoof(m, { parapet: 0.6, pc: H.wallC, units: 1, hatch: false }); P('flat', 'trim', x, m.top - 0.5, z, ww + 0.2, 0.5, d + 0.2, lc); return m; };
       const a = wing(-w / 2 + 4, -16, 8, 28), b = wing(w / 2 - 4, -16, 8, 28), c = wing(0, -26, w - 16, 8);
       for (const m of [a, b]) for (let f = 0; f < 3; f++) { winRow(m, 'f', f * fh + 0.8, 2, 1.1, 1.7, T, { shut: false, lintel: lc }); winRow(m, m === a ? 'r' : 'l', f * fh + 0.8, 6, 1.1, 1.7, T, { shut: false, lintel: lc }); winRow(m, m === a ? 'l' : 'r', f * fh + 0.8, 6, 1.1, 1.7, T, { shut: false, lintel: lc }); }
@@ -1611,7 +1611,7 @@ function sceneAshford() {
     for (let k = 0; k <= 30; k++) onFace(m, 'f', 'flat', 'brick', -63 + k * 4.2, 0, 0.18, 0.7, 17, 0.36, '#a8644a');
     P('flat', 'flatroof', 0, m.top, 0, 129, 0.15, 27, '#4a4a4c'); const t = mass(-20, 15.5, 8, 6, 26, 'brick', '#9c5a40', 0.6); hip(t, { rise: 4, rc: '#4a4a4f', pyramid: true }); win(t, 'f', 0, 18, 1.4, 3, T, { shut: false }); sign(-20, Y0 + 22, 18.6, 5.6, 1.4, { t: '1902', fg: '#e8dcc4', st: 'letters', f: 'Playfair Display, serif' });
     sign(0, Y0 + 18.8, 14.2, 60, 3.2, { t: 'ASHFORD MILLS COTTON CO.', fg: '#efe6cc', st: 'ghost', f: 'Archivo Black, sans-serif' });
-    pick(-65, -14, 65, 19, 30, { title: 'Ashford Mills (1902–1998)', where: 'Mill Street landmark', era: 'Landmark', year: '1902, closed 1998', v: ['Four storeys, 130 m', 'Stair tower', 'Windows boarded in the closed wing'], cond: 'tired', sig: 'mill' }); });
+    pick(-65, -14, 65, 19, 30, { title: 'Ashford Mills (1902–1998)', where: 'Mill Street landmark', era: 'Landmark', year: '1902, closed 1998', v: ['Four stories, 130 m', 'Stair tower', 'Windows boarded in the closed wing'], cond: 'tired', sig: 'mill' }); });
   P('stack', 'brick', 150, Y0, 26, 3.6, 58, 3.6, '#8e4a3a'); P('cyl', 'brick', 150, Y0 + 56, 26, 2.5, 2.6, 2.5, '#6e3b2e');
   frame(200, 52, 0, () => { const m = mass(0, 0, 54, 24, 8, 'conc', '#c9c3b8', 0.3); for (const fc of ['f', 'b']) for (let f = 0; f < 2; f++) winRow(m, fc, 1 + f * 3.8, 26, 0.25, 1.6, T, { shut: false, rail: false, sill: false, trim: '#a8a296', dark: true }); flatRoof(m, { parapet: 0.4, pc: '#c9c3b8', pm: 'conc', units: 3 });
     for (const off of [5, 7]) { fenceLine(-27 - off, -12 - off, 27 + off, -12 - off, 'chain'); fenceLine(-27 - off, 12 + off, 27 + off, 12 + off, 'chain'); fenceLine(-27 - off, -12 - off, -27 - off, 12 + off, 'chain'); fenceLine(27 + off, -12 - off, 27 + off, 12 + off, 'chain'); }
@@ -1701,7 +1701,7 @@ function sceneRoute9() {
   const fh2 = D2M.ranch.spec(); fh2.wallM = 'brick'; fh2.wallC = '#9c4a34'; fh2.v = ['Brick', 'Farm ranch (1966)', 'Picture window']; fh2.year = 1966; fh2.gar = 'attached'; fh2.era = 'Route 9 Crossroads (D6)';
   if (CUR.kit === 'old') { oldRow({ street: 'Route 9', a: [-220, -40], b: [-120, -40], r: 0, kind: 'house', dep: 30 }); oldRow({ street: 'Route 9', a: [-60, 40], b: [40, 40], r: Math.PI, kind: 'house', dep: 30 }); }
   else { farmstead(-170, -60, 0, { where: 'Halloran farm', house: fh1, houseM: D5M.ihouse, barn: 'gambrel', barnYear: 1914, barnV: ['Red board-and-batten', 'Gambrel roof', 'Hay hood'], silos: ['stave', 'blue'], bins: 3, shedYear: 1998, shedC: '#d9dcdc', shedR: '#3d5a45' });
-    farmstead(-10, 64, Math.PI, { where: 'Okafor farm', house: fh2, houseM: D2M.ranch, barn: 'gable', barnYear: 1931, barnV: ['Weathered grey boards', 'Tin roof', 'No longer painted'], barnC: '#8a8378', barnCond: 'tired', silos: ['stave'], bins: 2, crib: true, shedYear: 2015, shedC: '#f2efe8', shedR: '#8a3a2a', tractor: '#b33b2e', tired: true }); }
+    farmstead(-10, 64, Math.PI, { where: 'Okafor farm', house: fh2, houseM: D2M.ranch, barn: 'gable', barnYear: 1931, barnV: ['Weathered gray boards', 'Tin roof', 'No longer painted'], barnC: '#8a8378', barnCond: 'tired', silos: ['stave'], bins: 2, crib: true, shedYear: 2015, shedC: '#f2efe8', shedR: '#8a3a2a', tractor: '#b33b2e', tired: true }); }
   // the hamlet at the crossroads
   frame(150, -10.5, 0, () => { const T = { trim: '#b71c1c', door: '#2b2b2b', shut: null }; const m = mass(-6, -16, 16, 12, 4.4, 'conc', '#efe9dc', 0.1); onFace(m, 'f', 'flat', 'glass', 0, 0.6, 0.1, 11, 2.2, 0.05, '#3a4652').lit = '#fff1d6'; door(m, 'f', 6, T, { lite: true }); flatRoof(m, { parapet: 0.6, pc: '#efe9dc', pm: 'conc' });
     sign(-6, Y0 + 3.6, -9.85, 12, 0.9, { t: 'CROSSROADS GAS & GROCERY', bg: '#b71c1c', fg: '#fff' }, { lit: true }); P('flat', 'conc', -6, Y0 - 0.02, -4, 30, 0.05, 8, '#b7b2a8');
@@ -1938,10 +1938,10 @@ function pickAt(cx, cy) {
 
 // ================= the card =================
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s) => String(s).replace(/[&>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NOTES = {
-  pelham: 'Commercial blocks of 2–4 storeys with cornices or stripped parapets, rowhouses and two-flats behind, a 1926 mid-rise with setbacks, a ghost sign on a party wall, the riverfront park past Water Street.',
-  larkin: 'Ranches, Cape Cods, small two-storeys and a split-level on lots of 15–24 m, with drives on either side. North lots back onto Cutler Run’s woods; south lots share an alley with detached garages. The 1961 spur dead-ends the avenue.',
+  pelham: 'Commercial blocks of 2–4 stories with cornices or stripped parapets, rowhouses and two-flats behind, a 1926 mid-rise with setbacks, a ghost sign on a party wall, the riverfront park past Water Street.',
+  larkin: 'Ranches, Cape Cods, small two-stories and a split-level on lots of 15–24 m, with drives on either side. North lots back onto Cutler Run’s woods; south lots share an alley with detached garages. The 1961 spur dead-ends the avenue.',
   fox: 'Five builder plans × three elevations, mirrored, in an HOA palette. The builder’s own rule applies: no same plan and elevation within two lots. Young trees, mulch beds, the toll plaza and the strip at the parkway.',
   ashford: 'Pyramid cottages, gable-front cottages and mill duplexes, plus company rows on Spindle Street: one form, each unit diverged by its owner after the mill closed in 1998.',
   dunmore: 'I-houses, gable-front-and-wings, foursquares, Queen Annes, bungalows and one single-wide on 22–31 m lots with gravel drives to garages out back. The co-op elevator stands on the lifted rail bed.',
@@ -2001,10 +2001,10 @@ const SAMPLES = {
     { k: 'income', from: DRUG, to: { w: 'Larkin Avenue · lot 4', side: So }, t: '6:00 a.m.', amt: 612.4, what: 'Wages, part-time pharmacy technician (every two weeks)', how: 'Direct deposit' },
     { k: 'bill', from: { w: 'Larkin Avenue · lot 8', side: So }, to: { w: 'Juniper Street · lot 9' }, t: '8:20 a.m.', amt: 875, what: 'Rent for the lower unit, to the owner a block over', how: 'Check' },
     { k: 'service', from: { w: 'Larkin Avenue · lot 14', side: N }, to: { t: 'Larkin Avenue Methodist' }, t: '11:05 a.m.', amt: 0, what: 'Flu shot, county health clinic in the church hall', how: 'No charge' },
-    { k: 'unpaid', from: { w: 'Larkin Avenue · lot 7', side: N }, to: { w: 'Larkin Avenue · lot 8', side: N }, t: '3:30 p.m.', amt: 0, what: 'Watched the neighbours’ two children after school', how: 'No money moved' },
+    { k: 'unpaid', from: { w: 'Larkin Avenue · lot 7', side: N }, to: { w: 'Larkin Avenue · lot 8', side: N }, t: '3:30 p.m.', amt: 0, what: 'Watched the neighbors’ two children after school', how: 'No money moved' },
     { k: 'purchase', from: { w: 'Larkin Avenue · lot 6', side: So }, to: { t: 'Larkin Drug strip', u: 23.25, name: 'Ninth St Barber' }, t: '5:05 p.m.', amt: 22, what: 'Haircut and tip', how: 'Cash' },
     { k: 'fail', from: { w: 'Larkin Avenue · lot 12', side: N }, to: DRUG, t: '1:12 p.m.', amt: 48.19, what: 'Groceries and a refill', how: 'Debit card', why: 'Declined: insufficient funds' },
-    { k: 'fail', from: { w: 'Juniper Street · lot 15' }, to: DRUG, t: '4:40 p.m.', amt: 86, what: 'Prescription', how: 'Insurance claim', why: 'Claim denied: prior authorisation needed' },
+    { k: 'fail', from: { w: 'Juniper Street · lot 15' }, to: DRUG, t: '4:40 p.m.', amt: 86, what: 'Prescription', how: 'Insurance claim', why: 'Claim denied: prior authorization needed' },
   ],
   pelham: [
     { k: 'purchase', from: { w: 'Market Street · lot 4' }, to: CSTORE, t: '8:50 a.m.', amt: 18.62, what: 'Groceries', how: 'Debit card' },
@@ -2012,7 +2012,7 @@ const SAMPLES = {
     { k: 'income', from: { t: 'Ellery Building', name: 'The Ellery' }, to: { w: 'Market Street · lot 8' }, t: '6:00 a.m.', amt: 388.1, what: 'Wages, office cleaning crew', how: 'Direct deposit' },
     { k: 'bill', from: { t: 'Courtyard apartments' }, to: BANK, t: '9:10 a.m.', amt: 214, what: 'Car loan payment', how: 'Online transfer' },
     { k: 'service', from: { w: 'Market Street · lot 3' }, to: { t: 'Civic Center', name: 'City Clerk, Civic Center' }, t: '10:40 a.m.', amt: 25, what: 'Residential parking permit', how: 'Card' },
-    { k: 'unpaid', from: { w: 'Market Street · lot 5' }, to: { w: 'Market Street · lot 7' }, t: '6:15 p.m.', amt: 0, what: 'Brought dinner to an older neighbour and stayed to talk', how: 'No money moved' },
+    { k: 'unpaid', from: { w: 'Market Street · lot 5' }, to: { w: 'Market Street · lot 7' }, t: '6:15 p.m.', amt: 0, what: 'Brought dinner to an older neighbor and stayed to talk', how: 'No money moved' },
     { k: 'fail', from: { w: 'Market Street · lot 9' }, to: BANK, t: '7:55 p.m.', amt: 300, what: 'ATM withdrawal', how: 'Debit card', why: 'Refused: daily limit reached' },
     { k: 'fail', from: { w: 'Market Street · lot 15' }, to: BANK, t: '11:30 a.m.', amt: 140, what: 'Check deposit', how: 'Check', why: 'Rejected: the check wasn’t signed' },
     { k: 'fail', from: { w: 'Market Street · lot 2' }, to: CSTORE, t: '7:10 a.m.', amt: 9.35, what: 'Milk and bread', how: 'Debit card', why: 'Declined: card expired' },
