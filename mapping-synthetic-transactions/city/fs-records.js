@@ -244,7 +244,7 @@ export function makeRecords(scene, view) {
     }
     flagGeo.instanceCount = n; fi.iPos.needsUpdate = fi.iFlag.needsUpdate = true;
     fu.uNum.value = camH < 450 ? 1 : 0; // the count only once you are near enough to read it (3.9)
-    fu.uScale.value = 1.15 * (view.pr());
+    fu.uScale.value = (camH > 3000 ? 0.7 : 1.15) * view.pr();
   }
   function pickPin(px, py, S) {
     let best = null, bd = 1e9;

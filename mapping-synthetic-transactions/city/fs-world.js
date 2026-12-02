@@ -38,7 +38,7 @@ export function ribbon(g, pts, half, y, c, kind, ph = 128) {
     g.vert(pts[i][0], y, pts[i][1], 0, 1, 0, c, kind, ph); g.lat.push(lx, 0, lz);
     g.vert(pts[i][0], y, pts[i][1], 0, 1, 0, c, kind, ph); g.lat.push(-lx, 0, -lz);
   }
-  for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; g.idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; g.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } // wound to face up
 }
 // an offset strip with real positions (lane lines and edge lines: only drawn near, so no widening)
 function strip(g, pts, off, half, y, c) {
@@ -108,7 +108,7 @@ export function buildCounty(county) {
   const roads = county.roads.slice().sort((a, b) => a.width - b.width);
   const deck = G('solid');
   for (const r of roads) {
-    const c = rgb(shade(ROAD_C[r.kind] || '#58585c', 1.55));
+    const c = rgb(shade(ROAD_C[r.kind] || '#58585c', 1.2));
     if (r.viaduct) { viaduct(deck, G('deckMark'), r, c); continue; }
     if (WALKS.has(r.kind)) ribbon(G('sidewalk'), r.pts, r.width / 2 + 1.9, LAYERS.sidewalk.y, rgb('#b6b1a6'), 6);
     ribbon(G('road'), r.pts, r.width / 2, LAYERS.road.y, c, 5, Math.floor(((r.width * 13) % 255)));

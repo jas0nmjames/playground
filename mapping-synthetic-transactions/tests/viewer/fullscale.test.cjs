@@ -86,7 +86,7 @@ async function settle(page, ms, want = 4) { // wait until some detail chunks are
       const shot = async (name, cam, opts = {}) => {
         await page.evaluate(async (a) => { let c = a.cam; if (c.d) { const [x, z] = MVPlan.districts[c.d].centre; c = { ...c, x, z }; } FullView.flyTo(c, { instant: true }); }, { cam });
         await page.waitForTimeout(1500); await settle(page, opts.wait || 14000, opts.want || 4);
-        await page.screenshot({ path: path.join(OUTD, name + '.png') });
+        await page.screenshot({ path: path.join(OUTD, name + '.png'), timeout: 280000 });
         console.log('shot', name, JSON.stringify(await page.evaluate(() => FullView.info())));
       };
       const names = { D1: 'downtown', D2: 'inner-suburbs', D3: 'outer-suburbs', D4: 'satellite-city', D5: 'rural-town', D6: 'open-country' };
@@ -94,7 +94,7 @@ async function settle(page, ms, want = 4) { // wait until some detail chunks are
       const tp = await page.evaluate(() => FullView._plaza().canopy);
       await shot('toll-plaza', { x: tp.x, z: tp.z, h: 70, heading: 0.9, pitch: 30 }, { want: 1 });
       await shot('larkin-avenue', { x: -577, z: 1931, h: 90, heading: 0.3, pitch: 34 });
-      await shot('fox-hollow', { x: -1600, z: 8000, h: 110, heading: 0.2, pitch: 36 });
+      await shot('fox-hollow', { x: -1617, z: 7865, h: 100, heading: 0.2, pitch: 36 });
       await shot('county-40km', { x: -2000, z: 500, h: 38000, heading: 0 }, { want: 0, wait: 6000 });
       await page.setViewportSize({ width: 390, height: 844 });
       await shot('district-downtown-390', { d: 'D1', h: 900, heading: 0 });
