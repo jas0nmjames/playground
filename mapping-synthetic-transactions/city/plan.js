@@ -185,7 +185,9 @@
     const add = (r, live) => {
       const e = P.recordEnds(r), key = e.place || 'OUT';
       let p = PIN.map.get(key);
-      if (!p) { p = { key, x: e.b[0], z: e.b[1], recs: [], born: live ? S.animNow : -99, vis: 0, downAt: null }; PIN.map.set(key, p); }
+      // a flag first seen while catching up (a seek, or the sheet reopened) starts down, as the Miniature's do after a seek;
+      // otherwise its 0.7 s fall would wait on the animation clock, which stands still while paused
+      if (!p) { p = { key, x: e.b[0], z: e.b[1], recs: [], born: live ? S.animNow : -99, vis: 0, downAt: live ? null : -1e9 }; PIN.map.set(key, p); }
       else if (live) p.born = S.animNow;
       p.recs.push(r); p.last = r._t;
     };

@@ -1949,7 +1949,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // the Miniature: one home stands for a whole representative group; Full scale: the household's own address
   function standsLine(p) {
     if (S.view === 'mini' && p.home && p.home.reps && MVPlan.rep) { const n = p.home.reps.reduce((a, r) => a + ((MVPlan.rep.info.get(r) || {}).n || 0), 0); return `<p class="dim">This home stands for ${n.toLocaleString('en-US')} households, including ${esc(p.id)}.</p>`; }
-    if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}, ${esc(s0.nb)}</p>`; }
+    if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
     return '';
   }
   function openHouseholdDay(id) {
@@ -2094,7 +2094,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const st = statsOf(m.ix), nbName = m.nb ? m.nb[1] : '', where = m.nb ? `${nbName}, ${MVPlan.DNAME[m.nb[0]] || ''}` : '';
     let sub;
     if (m.mini) sub = `${esc(m.kind)} · stands for ${num(m.stands.length)} ${m.stands.length === 1 ? 'place' : 'places'} in ${esc(nbName || 'the city')}`;
-    else sub = `${esc(m.kind)} · ${esc(m.address)}, ${esc(where)}`;
+    else sub = `${esc(m.kind)} · ${esc(m.address)}${m.nb ? ` · ${esc(MVPlan.DNAME[m.nb[0]] || '')}` : ''}`;
     const lm = !m.mini ? Hist.landmarkOf(m.b) : null;
     const hist = Hist.lines(lm);
     const recent = m.ix.slice(-5).reverse().map((i) => H.records[i]);
