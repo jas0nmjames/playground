@@ -129,7 +129,7 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
 - A refreshed Miniature.
-- More detail in Full scale: owner changes in Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees.
+- More detail in Full scale: lettered signs, street-name blades, car kinds, walking legs and half-full lots.
 - Evals of how realistic the records are.
 
 ## History
