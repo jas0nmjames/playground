@@ -46,7 +46,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 **Political** (changes over decades)
 
-- **P1** · 2006 · The Parkway: a private toll road. The state leased the Parkway to a private operator for 50 years. There are no booths: cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.
+- **P1** · 2006 · The Parkway: a private toll road. The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.
   - Types: political, economic.
 - **P2** · 1996 · An HOA for every new subdivision. To avoid paying for new roads, pools and storm ponds, the county required each subdivision to form a homeowners' association. Dues pay for what a city would, and an association can fine and file liens.
   - Types: political. Rests on: H1, The dairy farms are subdivided.
