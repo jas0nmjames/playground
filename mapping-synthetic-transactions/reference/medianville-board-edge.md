@@ -1,6 +1,6 @@
 # Medianville board edge: the map's margin on the Miniature
 
-Design record, Dec 2, 2026. Built from the approved lab, [`labs/board-edge-collar/`](../labs/board-edge-collar/) (level 2 at v3's height, thin base, Map wash). The change is in `index.html`, in the Miniature module (`buildBoard`, `drawCollar`, `boardLight` and the light composite's haze).
+Design record, Dec 2, 2026. Built from the approved lab, [`labs/board-edge-collar/`](../labs/board-edge-collar/) (level 2 at v3's height, thin base, Map wash). Decision 3.33 in [the decision log](../story/decisions.md); it replaces the soft ground fade of 3.31. The change is in `index.html`, in the Miniature module (`buildBoard`, `drawCollar`, `boardLight` and the light composite's haze).
 
 ## Why
 
@@ -36,8 +36,8 @@ Headless Chromium (software WebGL) at about 7 a.m., noon, 6:40 p.m. and 10:30 p.
 - The edge matches v3's width and height: a 0.5-tile margin 0.04 below the lawn, with the board's 0.05 lip above the table.
 - The city's interior is pixel-identical to `development` at every hour and view, except for records moving at dusk.
 - No console errors.
-- The city plan's determinism tests pass (`sim/tests/test_city_plan.py --run-slow`, including the byte-identical second run). In the viewer tests (`tests/viewer/run.cjs`), 9 of 10 files pass.
-- `integration.test.cjs` fails on a page error in Full scale, `city/fullscale.js:367`, after a reload into Full scale. This is a race already in that file: `setHighlight` replaces `V.hl` before its buildings load, so a frame can read `V.hl.tintB` before it exists. It passes on `development`, so the Miniature's slower first build changes the timing enough to expose it. Full scale is out of scope here, so the fix is left for a separate decision.
+- The city plan's determinism tests pass (`sim/tests/test_city_plan.py --run-slow`, including the byte-identical second run), and so do all ten viewer test files (`tests/viewer/run.cjs`), after merging #153.
+  - Before that merge, `integration.test.cjs` hit a race in Full scale's `setHighlight`: a frame could read `V.hl.tintB` before its buildings had loaded. The Miniature's slower first build exposed it; #153's guard in `city/fullscale.js` closes it.
 - The rim stays legible at night in the sheet's blue-grey, as the map sheet does.
 
 **Phones.** One board mesh, one table and one texture replace the instances past the board.

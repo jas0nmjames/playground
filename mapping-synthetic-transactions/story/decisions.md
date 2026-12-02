@@ -392,6 +392,25 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Moving the icon to the Larkin block (needs a tag check), or keeping it as a bus stop.
 - **Who:** Jason (chose option A), Build. **When:** 2026-12-02.
 
+### 3.31 Full scale: the sky follows the camera, districts frame inside the detail range, the Miniature fades out
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** (1) The sky dome rides with the camera, so it no longer goes black when you zoom far out, and the furthest zoom-out is capped from the county's bounds (three quarters of its longer side) so the county still fits. (2) The district tabs (1 to 6) fly to a height read from the current quality's detail range (Light 300 m, Balanced 600 m, High 800 m, camera distance about 90% of it), aimed at the district's center: no per-district heights; the link keeps its camera as before. (3) The Miniature's filler grid beyond the board is removed; the board ends in one soft ground fade, and the board itself is unchanged.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.32 Fox Hollow owner changes and grown trees, on Balanced and High
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** About half of Fox Hollow's houses show owner changes ported from the era-kits lab: a screened porch, a sunroom or a bigger deck out back; a shed or a wooden play set; a privacy or black aluminum fence (which replaces the street-furniture back fence on High); solar panels on the slope that faces south (not on a front slope with a cross gable, and none on houses facing east or west); a storm door; a new front-door color; a rock bed. Each house's set is a function of its building id (its own random stream), is part of `sigOf` and so counts in the no-repeat rule, and leaves the builder's own rule (plan and elevation, from `model`) untouched. Yard trees also grow by the era of the block's kit (Pelham 1.1, Fox Hollow 1.15, Larkin 1.25, Dunmore 1.3, Ashford 1.4, Route 9 none), as a taller trunk and fuller crown on top of the base tree. All of it is one more merged mesh per chunk that Light does not show; the cache is counted by bytes as before.
+- **Considered:** The lab draws new trees at a size by era; the factors above are Build's reading of its sizes, for Jason to tune. The lab's other changes (driveway widened, repaint, replacement tree, shutters down, paver patio) are not ported.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.33 The Miniature ends in v3's board edge, printed as the map sheet's margin
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Nothing is drawn past the board: no land and no ground fade (this replaces part 3 of 3.31). The Miniature ends in v3's pale board, `RoundedBoxGeometry(21, 0.2, 21, 3, 0.08)` with its top at y = 0, on v3's dark table. The board's top face is printed in the map sheet's paper, ink and Figtree: a neatline, a hairline, tile ticks, A–T and 1–20 on each tile, and corner crosses. At night it takes the sheet's own blue-grey wash. Details are in [the design record](../reference/medianville-board-edge.md).
+- **Why:** v3's edge made the city read as a finished object. Land, or a ground fade, past the board made it look as if it were dissolving.
+- **Considered:** The lab's taller rim, a deep base in chipboard or book cloth, and a rim lit only like the city ([`labs/board-edge-collar/`](../labs/board-edge-collar/)). A title block, scale bar, north arrow, plinth and spotlight were left out of scope.
+- **Who:** Jason (brief and lab choice), Build. **When:** 2026-12-02.
+- **Not built:** Car kinds (the lab's seven ages and kinds) were skipped in this pass: `households.csv` does list vehicles, but a driveway can follow a household only by joining the addresses file and the household table inside Full scale, which loads neither at chunk time. They stay under "What's next".
+
 ---
 
 ## 4. The systems lens

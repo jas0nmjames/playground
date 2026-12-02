@@ -1954,7 +1954,6 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 
   // ---------- hooks other modules call (city/README.md) ----------
   App.toast = (m) => toast(m); App.say = (m) => say(m);
-  const DIST_H = { D1: 1400, D2: 1800, D3: 2200, D4: 1600, D5: 1200, D6: 3000 };
   async function openPlace(b, opener) {
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
     if (!MVPlan.buildingInfo(b)) {
@@ -1984,7 +1983,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       else { pt = { x: lm.x, z: lm.z }; h = 380; sheet = { type: 'scenery', name: lm.name, landmark: lm.landmark_id }; }
     }
     if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
-    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = DIST_H[ref.district] || 2000; sheet = { type: 'district', d: ref.district }; }
+    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; }
     else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
     if (!pt) return false;
     if (o.noSheet) { /* only move the camera */ } else if (building) await openPlace(building, o.opener); else pushSheet(sheet, o.opener);

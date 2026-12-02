@@ -217,8 +217,87 @@ export function recipeOf(b) {
   return { K, kh, rank: r, brick, pal, wall: pal[(kh + step) % pal.length], roof: K.roof[(kh * 7 + r) % K.roof.length], door: K.door[(kh * 3 + r + Math.floor((b.number || 0) / 100)) % K.door.length] };
 }
 // the recipe signature: the form, then everything the lot's place steps through
-export function sigOf(b) { const q = recipeOf(b); return b.model + '|' + q.wall + '|' + q.roof + '|' + q.door; }
+export function sigOf(b) { const q = recipeOf(b), O = ownerOf(b); return b.model + '|' + q.wall + '|' + q.roof + '|' + q.door + (O ? '|' + Object.entries(O).map(([k, v]) => k + v).join(',') : ''); }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 9973; }
+
+// ---------- owner changes at Fox Hollow (decision 3.31), ported from labs/era-kits ----------
+// Most owners have had their house 20 to 30 years, so changes show on some houses, not all. What a house has is a function of its id
+// (its own random stream), so it is stable, takes nothing from the recipe stream, and goes into `sigOf`: a change is a variant in the
+// no-repeat rule, and the builder's own rule (plan and elevation, from `model`) is untouched. It is drawn into its own mesh, shown on
+// Balanced and High only, so Light looks as it did.
+const OWN_DOOR = ['#2f5d7a', '#8c2f2f', '#3f5f4a', '#c9a23a', '#1d1f21', '#6a4a6e', '#b85c38'];
+function h32(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const ownCache = new Map();
+export function ownerOf(b) {
+  if (b.era_kit !== 'fox' || b.kind !== 'house') return null;
+  let O = ownCache.get(b.building_id); if (O) return O;
+  const r = mulberry(h32(b.building_id) ^ 0x0e11a5), ch = (p) => r() < p, pk = (a) => a[Math.floor(r() * a.length)];
+  const wpk = (o) => { const e = Object.entries(o), t = e.reduce((a, [, v]) => a + v, 0); let x = r() * t; for (const [k, v] of e) if ((x -= v) < 0) return k; return e[0][0]; };
+  O = {}; ownCache.set(b.building_id, O);
+  if (!ch(0.55)) return O;
+  const back = wpk({ none: 6, screen: 1.4, sun: 0.6, deck: 2.5 }); if (back !== 'none') O.back = back;
+  const kit = wpk({ none: 5, shed: 3, play: 2 }); if (kit !== 'none') O.kit = kit;
+  if (ch(0.45)) O.fence = ch(0.55) ? 'privacy' : 'alum';
+  if (ch(0.2)) O.storm = pk(['#f4f2ec', '#1d1f21', '#7a7f84']);
+  if (ch(0.25)) O.door = pk(OWN_DOOR);
+  // solar goes on the slope that faces the sun (+z is south); a front slope with a cross gable is not used, and houses facing east or west have none
+  const c = Math.cos(b.ry), sunny = c > 0.3 || (c < -0.3 && !/-A$|-C$/.test(b.model));
+  if (ch(0.15) && sunny) O.solar = c > 0 ? 1 : -1;
+  if (ch(0.15)) O.rock = true;
+  return O;
+}
+// F: the house as built (its wall height, roof, door and garage side); everything is placed from the lot's own frame
+function ownerDraw(g, T, b, O, F) {
+  const { w, d, fnd, wallH, rise, y1, doorU, garage, roof, hipped } = F, Ro = mulberry(h32(b.building_id) ^ 0x6f776e), M = { cu: 0, cv: 0, y0: fnd, w, d, h: wallH };
+  const ph = Math.floor(Ro() * 255), W = rgb('#a58a6a'), TR = rgb(F.trim), GY = 0.11; // the paving layers top out at 0.1
+  if (O.door) patch(g, T, M, 'f', doorU, 0, 1, 2.1, 0.09, rgb(O.door), 0, 128);
+  if (O.storm) { patch(g, T, M, 'f', doorU, 0, 1.1, 2.15, 0.13, rgb(O.storm), 0, 128); patch(g, T, M, 'f', doorU, 0.2, 0.7, 1.5, 0.15, rgb('#3d4e5c'), 7, 128); }
+  if (O.rock) { // a rock bed along the front, either side of the door
+    for (const [u0, u1] of [[-w / 2 + 0.4, doorU - 1.3], [doorU + 1.3, w / 2 - 0.4]]) if (u1 - u0 > 1) {
+      box(g, T, (u0 + u1) / 2, -d / 2 - 0.7, GY, u1 - u0, 1.3, 0.05, rgb('#a8a296'), 6, ph);
+      for (let k = 0, n = Math.round((u1 - u0) / 1.1); k < n; k++) box(g, T, u0 + (k + 0.5) * (u1 - u0) / n + (Ro() - 0.5) * 0.4, -d / 2 - 0.7 + (Ro() - 0.5) * 0.6, GY, 0.35 + Ro() * 0.25, 0.3 + Ro() * 0.2, 0.2 + Ro() * 0.1, rgb(['#8f897e', '#a39d92', '#7e786e'][k % 3]), 6, ph);
+    }
+  }
+  const bv = d / 2, ua = (Ro() - 0.5) * Math.max(0, w - 9); // the back of the house, and where an addition sits along it
+  if (O.back === 'screen') {
+    const cv = bv + 1.9; box(g, T, ua, cv, 0, 4.8, 3.8, 0.12, rgb('#9a7a58'), 14, ph);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, T, ua + sx * 2.3, cv + sz * 1.8, 0.12, 0.14, 0.14, 2.6, TR, 0, 0);
+    for (const [cu, cz, ww, dd] of [[ua, cv + 1.8, 4.6, 0.04], [ua - 2.3, cv, 0.04, 3.6], [ua + 2.3, cv, 0.04, 3.6]]) box(g, T, cu, cz, 0.6, ww, dd, 1.9, rgb('#5a636b'), 0, 0);
+    shedRoof(g, T, ua, cv, 2.9, 4.8, 3.8, 0.8, roof, 3, ph, false, 0.25);
+  } else if (O.back === 'sun') {
+    const cv = bv + 1.9, R2 = { cu: ua, cv, y0: 0, w: 4.4, d: 3.8, h: 2.5 };
+    box(g, T, ua, cv, 0, 4.4, 3.8, 2.5, rgb('#eeebe3'), 1, ph, { noTop: true });
+    for (const f of ['b', 'l', 'r']) patch(g, T, R2, f, 0, 0.5, f === 'b' ? 3.8 : 3.2, 1.7, 0.05, rgb('#55636e'), 7, Math.floor(Ro() * 255));
+    shedRoof(g, T, ua, cv, 2.5, 4.4, 3.8, 0.6, rgb('#e4e1d9'), 3, ph, false, 0.25);
+  } else if (O.back === 'deck') { // a bigger deck than the builder's
+    const dw = Math.min(w - 1, 8), cv = bv + 2.9, du = (Ro() - 0.5) * 2;
+    box(g, T, du, cv, 0, dw, 5.6, 0.6, W, 14, ph);
+    for (const [cu, cz, ww, dd] of [[du, cv + 2.8, dw, 0.06], [du - dw / 2, cv, 0.06, 5.6], [du + dw / 2, cv, 0.06, 5.6]]) box(g, T, cu, cz, 0.6, ww, dd, 0.95, rgb('#8a6a4a'), 14, ph);
+    box(g, T, du + dw / 2 - 1.2, bv + 1.2, 0.6, 0.9, 0.6, 1.0, rgb('#2a2c2e'), 12, ph); // a grill
+  }
+  const side = -garage; // away from the garage
+  if (O.kit === 'shed') {
+    const su = side * (w / 2 + 1.6), sv = bv + 3.6, sc = rgb(['#b8a58a', '#9aa39a', '#a8998a'][ph % 3]);
+    box(g, T, su, sv, 0, 2.6, 3.2, 2.1, sc, 14, ph, { noTop: true }); gableRoof(g, T, su, sv, 2.1, 2.6, 3.2, 0.8, rgb('#4a4540'), 3, ph, { ridge: 'u', endC: sc, endK: 14, ov: 0.2 });
+  } else if (O.kit === 'play') { // a wooden play set: four posts, a deck, a roof and a slide
+    const pu = side * (w / 2 + 1.8), pv = bv + 4;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, T, pu + sx * 1.1, pv + sz * 0.9, 0, 0.14, 0.14, 2.8, W, 14, ph);
+    box(g, T, pu, pv, 1.2, 2.4, 2.0, 0.1, W, 14, ph); box(g, T, pu, pv, 2.8, 2.7, 2.3, 0.1, rgb('#2f5d7a'), 14, ph); box(g, T, pu, pv + 2.4, 0.1, 0.7, 2.6, 1.0, rgb('#c9a23a'), 12, ph);
+  }
+  if (O.fence) { // the back yard: across the back and down both sides; privacy boards, or black aluminum rails
+    const kind = O.fence === 'privacy' ? 'privacy' : 'iron', vb = bv + 6.2, uo = side * (w / 2 + 3.2), ug = garage * (w / 2 + 6.5), v0g = d * 0.4 + 1;
+    fenceRun(g, T, kind, (uo + ug) / 2, vb, Math.abs(ug - uo), true, Ro);
+    fenceRun(g, T, kind, uo, (vb + bv - 0.2) / 2, vb - bv + 0.2, false, Ro); fenceRun(g, T, kind, ug, (vb + v0g) / 2, vb - v0g, false, Ro);
+  }
+  if (O.solar) { // panels on the sunny slope, in rows up the slope, clear of the eave and the ridge
+    const sg = O.solar, D = d + 0.8, cols = Math.max(2, Math.floor((hipped ? w * 0.3 : w * 0.55) / 1.1)), rows = hipped ? 1 : 2, pc = rgb('#1f2a36');
+    const yAt = (v) => y1 + rise * (1 - Math.abs(v) / (D / 2)) + 0.1, n = nrmSlope(T, 0, sg, rise, D / 2);
+    for (let q = 0; q < rows; q++) {
+      const t0 = rows === 1 ? 0.3 : 0.18 + q * 0.4, t1 = t0 + (rows === 1 ? 0.4 : 0.32), va = sg * t0 * D / 2, vb2 = sg * t1 * D / 2;
+      for (let k = 0; k < cols; k++) { const u0 = (k - cols / 2) * 1.1 + 0.05, u1 = u0 + 1.0; g.quad(WU(T, u0, va, yAt(va)), WU(T, u1, va, yAt(va)), WU(T, u1, vb2, yAt(vb2)), WU(T, u0, vb2, yAt(vb2)), n, pc, 12, 128); }
+    }
+  }
+}
 
 // ---------- one building ----------
 // out: { solid: Geo, flat: [Geo × 6], hit: [] }. Flat layers: 0 lawn, 1 beds, 2 paving, 3 patio and deck base, 4 parking, 5 paint
@@ -241,6 +320,16 @@ function tree(out, T, cu, cv, s, R, kind) {
   cyl(g, T, cu, cv, 0, 0.12 * s + 0.05, th, rgb('#5a4636'), 14, ph, 5);
   ball(g, T, cu, cv, th - 0.6, 2.4 * s + 0.7, 2.0 * s + 0.6, lc, ph);
   ball(g, T, cu + 0.7 * s, cv + 0.4 * s, th + 0.8 * s, 1.7 * s + 0.4, 1.5 * s + 0.4, lc, ph + 3);
+  return { cu, cv, s, th, lc, ph };
+}
+// Grown trees (decision 3.31): a yard tree is as old as its block. The base tree above is what Light draws; on Balanced and High
+// a taller trunk and a fuller crown go on top of it, by the era of the block's kit (the lab's sizes rise from the 1990s builder
+// plans through the 1950s ranches to the mill-town and farm-town yards).
+const GROWN = { pelham: 1.1, fox: 1.15, larkin: 1.25, dunmore: 1.3, ashford: 1.4, route9: 1 };
+function grow(g, T, t, f) {
+  if (!t || f <= 1) return; const up = t.th * (f - 1);
+  cyl(g, T, t.cu, t.cv, t.th - 0.6, 0.12 * t.s + 0.05 + 0.04 * (f - 1), up + 0.7, rgb('#5a4636'), 14, t.ph, 5);
+  ball(g, T, t.cu, t.cv, t.th - 0.6 + up, (2.4 * t.s + 0.7) * f, (2.0 * t.s + 0.6) * f, t.lc, t.ph);
 }
 function lamp(out, T, cu, cv) {
   box(out.solid, T, cu, cv, 0, 0.1, 0.1, 4.6, rgb('#3a3d40'), 12, 0);
@@ -284,8 +373,9 @@ export function furniture(g, b, R) {
   }
   const F = FENCES[kit]; if (!hs || !F) return;
   const [kinds, pr, front] = F, sd = R() < 0.5 ? -1 : 1, uh = w / 2 + 3.5, vb = d / 2 + 6.5, vf = -d / 2 - 5.5;
-  if (R() < pr + 0.2) fenceRun(g, T, kinds[Math.floor(R() * kinds.length)], 0, vb, 2 * uh, true, R);
-  if (R() < pr) fenceRun(g, T, kinds[Math.floor(R() * kinds.length)], sd * uh, (vb + vf) / 2, vb - vf, false, R);
+  const of = ownerOf(b) && ownerOf(b).fence, gb = of ? new Geo() : g; // an owner's own back fence (3.31) replaces the builder-era runs; the draws stay the same
+  if (R() < pr + 0.2) fenceRun(gb, T, kinds[Math.floor(R() * kinds.length)], 0, vb, 2 * uh, true, R);
+  if (R() < pr) fenceRun(gb, T, kinds[Math.floor(R() * kinds.length)], sd * uh, (vb + vf) / 2, vb - vf, false, R);
   if (front && R() < pr) fenceRun(g, T, front, -sd * (uh * 0.5 + 0.5), vf, uh - 1, true, R);
 }
 
@@ -345,12 +435,17 @@ export function buildBuilding(out, b, R) {
     const lawnC = rgb(pick(R, LAWN)), yw = w + 7 + (garage ? (b.era_kit === 'fox' ? 6.2 : 3.6) : 0), yu = garage ? garage * (b.era_kit === 'fox' ? 3.1 : 1.8) : 0;
     flatRect(out, 0, T, yu, 0.5, yw, d + 12, lawnC, 4, Math.floor(R() * 255));
     flatRect(out, 2, T, doorU, -d / 2 - 4.5, 1.2, 8, rgb('#c2bdb2'), 6, 80);
-    if (R() < 0.8) tree(out, T, (R() < 0.5 ? -1 : 1) * w * 0.35 + yu * 0.3, -d / 2 - 5, 0.8 + R() * 0.5, R);
-    if (R() < 0.5) tree(out, T, (R() < 0.5 ? -1 : 1) * (w / 2 + 3), d / 2 + 3, 0.7 + R() * 0.7, R);
+    const yt = [];
+    if (R() < 0.8) yt.push(tree(out, T, (R() < 0.5 ? -1 : 1) * w * 0.35 + yu * 0.3, -d / 2 - 5, 0.8 + R() * 0.5, R));
+    if (R() < 0.5) yt.push(tree(out, T, (R() < 0.5 ? -1 : 1) * (w / 2 + 3), d / 2 + 3, 0.7 + R() * 0.7, R));
     for (let k = 0; k < 3 && R() < 0.7; k++) tree(out, T, doorU + (k - 1) * 1.6, -d / 2 - 0.8, 0.5, R, 'shrub');
     if (R() < 0.3) lamp(out, T, w / 2 + 2, -d / 2 - 8);
     if (R() < 0.35 && !garage) { flatRect(out, 3, T, 0, d / 2 + 2.5, Math.min(w * 0.6, 5), 4, rgb('#b9b3a8'), 6, 90); }
     if (cond === 2 && R() < 0.5) box(g, T, 0, d / 2 + 4, 0, 2.6, 3.2, 2.1, rgb('#b8a58a'), 14, ph); // a shed in the back
+    if (out.own) { // Balanced and High only: grown trees (3.31), and a Fox Hollow owner's changes
+      for (const t of yt) grow(out.own, T, t, GROWN[b.era_kit] || 1);
+      const O = ownerOf(b); if (O) ownerDraw(out.own, T, b, O, { w, d, fnd, wallH, rise, y1, doorU, garage: garage || 1, roof, hipped, trim: K.trim });
+    }
     return;
   }
 
