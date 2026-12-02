@@ -91,6 +91,11 @@ body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:112px; }
 .mv-card .mv-btn.pri { background:${INK}; color:#fff; border-color:${INK}; } .mv-card .mv-btn.pri:hover { background:#1c2e49; }
 .mv-card .x { position:absolute; right:2px; top:2px; border:0; box-shadow:none; background:transparent; font-size:20px; }
 .mv-places { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+/* listed for screen readers; shown as a panel while a keyboard is in it, so its focus is visible */
+.mv-places:focus-within { width:auto; height:auto; margin:0; clip:auto; overflow:auto; white-space:normal; left:12px; top:84px; max-width:min(320px, calc(100% - 24px)); max-height:calc(100% - 168px); padding:8px 12px; background:${PAPER}; border:1px solid ${INK}; border-radius:12px; z-index:7; }
+.mv-places:focus-within h3 { margin:8px 0 4px; font:600 11px/1.3 ${UI}; letter-spacing:.08em; text-transform:uppercase; color:${INK2}; }
+.mv-places:focus-within button { display:block; width:100%; min-height:36px; text-align:left; background:transparent; border:0; border-radius:8px; font:400 14px/1.3 ${UI}; color:${INK}; cursor:pointer; }
+.mv-places:focus-within button:focus-visible { outline:2px solid ${ORANGE}; outline-offset:-2px; }
 .mv-places ul { list-style:none; margin:0; padding:0; }
 /* the control: the Miniature's button, Full scale's thumbnail */
 .mv-mapbtn { position:relative; width:44px; height:44px; padding:0; border:1px solid var(--line,#DDE2EA); border-radius:12px; background:${PAPER}; box-shadow:var(--shadow); cursor:pointer; display:block; overflow:hidden; }
@@ -549,7 +554,7 @@ body.mv-page #scene { cursor:default; }
         else if (ref.district) a.openDistrict && a.openDistrict(ref.district, root);
       }, true);
     } else if (ref) {
-      btn('Fly here', () => { const o = opener; MS.close(); a.flyToPlace && a.flyToPlace(ref, { view: mode === 'full' ? 'full' : 'mini' }); if (!o) return; }, true);
+      btn('Fly here', () => { MS.close(); a.flyToPlace && a.flyToPlace(ref, { view: mode === 'full' ? 'full' : 'mini' }); }, true);
       // flyToPlace switches views itself and waits for Full scale to load before flying
       if (mode === 'mini') btn('See in Full scale', () => { MS.close(); if (a.flyToPlace) a.flyToPlace(ref, { view: 'full' }); else if (a.setView) a.setView('full'); });
     }
@@ -596,10 +601,11 @@ body.mv-page #scene { cursor:default; }
     injectCSS();
     scene = scene || document.getElementById('scene') || document.body;
     root = el('section', 'mv-sheet'); root.hidden = true; root.id = 'mv-sheet';
-    root.setAttribute('aria-label', 'Map of Medianville');
+    // a dialog, but not modal: the header and the clock stay live while it's open (decision 3.16)
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-labelledby', 'mv-sheet-h');
     root.innerHTML = `
       <div class="mv-surface" tabindex="0" role="group" aria-label="Map. Arrow keys move the map, plus and minus zoom, zero shows the whole county."><canvas class="mv-base"></canvas><canvas class="mv-rec"></canvas><div class="mv-wash"></div></div>
-      <div class="mv-ui mv-title"><h2>Map of Medianville</h2><p>Simulated city sheet · 2027</p></div>
+      <div class="mv-ui mv-title"><h2 id="mv-sheet-h">Map of Medianville</h2><p>Simulated city sheet · 2027</p></div>
       <div class="mv-ui mv-tools"><button type="button" class="mv-btn mv-close" aria-label="Close the map"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Close</button>
         <div class="zoom" role="group" aria-label="Zoom"><button type="button" class="mv-btn sq" data-z="in" aria-label="Zoom in">+</button><button type="button" class="mv-btn sq" data-z="out" aria-label="Zoom out">−</button><button type="button" class="mv-btn sq" data-z="fit" aria-label="Show the whole county" title="Whole county"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 6V2.5H6M12 2.5h3.5V6M15.5 12v3.5H12M6 15.5H2.5V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
       <details class="mv-ui mv-key"><summary>Key</summary><div class="kb"></div></details>
@@ -656,6 +662,10 @@ body.mv-page #scene { cursor:default; }
     root.addEventListener('keydown', (e) => {
       const k = e.key;
       if (k === 'Escape') { if (card) { closeCard(true); } else if (!pageMode) MS.close(); else return; e.preventDefault(); e.stopPropagation(); return; }
+      // Space and Enter on the Key's toggle open it natively: keep the page's play/pause shortcut off them
+      if (e.target.tagName === 'SUMMARY' && (k === ' ' || k === 'Enter')) { e.stopPropagation(); return; }
+      // the district keys move the city under the sheet: not while it's open (M, L and S still work)
+      if (/^[1-6]$/.test(k) && !pageMode) { e.stopPropagation(); return; }
       if (e.target.closest && e.target.closest('.mv-ui') && !/^(Arrow|\+|-|=|_|0)/.test(k)) return;
       if (e.target.closest && e.target.closest('.mv-card, .mv-key, .mv-places')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -692,6 +702,8 @@ body.mv-page #scene { cursor:default; }
   MS.onChange = null;
   function setOpen(v) {
     opened = v; document.body.classList.toggle('mv-open', v && !pageMode);
+    // the city's own controls sit under the sheet: out of the tab order while it's open (Sound stays raised above it)
+    for (const n of document.querySelectorAll('.scene-ctrls, .dtabs, .dchipwrap, .mapctl, .scene-key, #vswrap')) n.inert = v && !pageMode;
     const a = App(); if (a.S) a.S.mapOpen = v;
     for (const c of ctl) if (c.btn) c.btn.setAttribute('aria-expanded', String(v));
     if (typeof MS.onChange === 'function') { try { MS.onChange(v); } catch (e) { /* the shell's hook must not break the sheet */ } }
@@ -721,8 +733,9 @@ body.mv-page #scene { cursor:default; }
     V.k = clamp(W / span, fitK, 1.2); centreOn(centre[0], centre[1]); baseDirty = true;
     frame(); lastFrame = performance.now();
     if (!raf) raf = requestAnimationFrame(loop);
-    if (!pageMode) surface.focus({ preventScroll: true });
-    const sayf = App().say; if (sayf && !pageMode) sayf('Map of Medianville opened. Arrow keys move the map; plus and minus zoom; Escape closes it.');
+    // reopened over the other city by a switch, focus stays on the switch (o.focus === false)
+    if (!pageMode && o.focus !== false) surface.focus({ preventScroll: true });
+    const sayf = App().say; if (sayf && !pageMode && o.focus !== false) sayf('Map of Medianville opened. Arrow keys move the map; plus and minus zoom; Escape closes it.');
   };
   function teardown() {
     if (!opened) return; closeCard(); hoverId = null; root.hidden = true; setOpen(false);
@@ -779,6 +792,7 @@ body.mv-page #scene { cursor:default; }
       b.addEventListener('click', () => openFrom(c, b)); c.el.appendChild(b); c.btn = b; c.dot = b.querySelector('.dot'); c.ox = ox; c.oy = oy; c.w = ICON_W; c.h = ICON_H;
     } else {
       const b = el('button', 'mv-thumb'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(opened));
+      b.title = 'Open the full map. Distances not to scale'; b.setAttribute('aria-description', 'Distances not to scale');
       const w = 180, h = Math.round((w * 25) / 44), cv = el('canvas'); cv.width = w * 2; cv.height = h * 2; cv.style.aspectRatio = w + '/' + h;
       b.appendChild(cv); b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><polygon class="fp" points="" fill="rgba(232,113,10,.2)" stroke="${ORANGE}" stroke-width="2"/></svg><span class="exp" aria-hidden="true">⤢</span>`);
       b.addEventListener('click', () => openFrom(c, b)); c.el.appendChild(b); c.btn = b; c.fp = b.querySelector('.fp'); c.w = w; c.h = h;

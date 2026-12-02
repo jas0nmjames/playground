@@ -175,7 +175,7 @@ footer.bar { display:flex; align-items:center; gap:12px 18px; padding:10px max(2
 .brctrls { position:absolute; right:12px; bottom:12px; z-index:5; display:flex; gap:8px; align-items:flex-end; }
 .sndwrap, .vswrap { position:relative; }
 .sndwrap .sndbtn, .vswrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
-@media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl { display:none; } .sndwrap .sndbtn, .vswrap .sndbtn { width:40px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
+@media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl { display:none; } .sndwrap .sndbtn, .vswrap .sndbtn { width:44px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
 .sndbtn { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .sndbtn:hover { background:var(--page); }
 .sndbtn.on { border-color:var(--blue); color:var(--blue); }
@@ -2482,7 +2482,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (Sheet.stack.length) Sheet.render(true); else applyHighlight();
     if (v === 'full') App.camFull = views.full.getCam();
     if (window.MapSheet) { try { MapSheet.mountControl(v, $('#mapctl')); } catch (e) { console.warn('map control', e); } }
-    if (mapWas || opts.reopenMap) openMapSheet(v, $('#v-' + v));
+    if (mapWas || opts.reopenMap) openMapSheet(v, $('#v-' + v), { focus: false });
     syncChrome();
     if (!opts.silent) {
       const where = spot ? areaAt(spot.x, spot.z) : (() => { const p = v === 'full' ? null : miniPlanPoint(); return p ? areaAt(p.x, p.z) : ''; })();
@@ -2503,13 +2503,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     document.body.classList.toggle('railopen', covered);
     chromeFor(S.view);
   }
-  function openMapSheet(mode, opener) {
+  function openMapSheet(mode, opener, o = {}) {
     if (!window.MapSheet) { S.mapOpen = true; return; }
     let centre, footprint;
     if (mode === 'full' && views.full) { centre = views.full.target(); footprint = views.full.footprint(); }
     else { const p = miniPlanPoint(); if (p) centre = [p.x, p.z]; }
     S.mapOpen = true; mapBusy = true;
-    Promise.resolve(MapSheet.open({ opener: opener || null, mode, centre, footprint })).catch((e) => console.warn('map sheet', e)).finally(() => { mapBusy = false; });
+    Promise.resolve(MapSheet.open({ opener: opener || null, mode, centre, footprint, focus: o.focus })).catch((e) => console.warn('map sheet', e)).finally(() => { mapBusy = false; });
   }
   let mapBusy = false;
   function syncMapOpen() { if (!window.MapSheet || mapBusy) return; const o = !!MapSheet.isOpen(); if (o !== S.mapOpen) S.mapOpen = o; }
@@ -2648,7 +2648,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     document.addEventListener('keydown', (e) => {
       const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' && e.target.type === 'text';
-      const onControl = ['button', 'input', 'select', 'textarea', 'a'].includes(tag);
+      const onControl = ['button', 'input', 'select', 'textarea', 'a', 'summary'].includes(tag);
       if (e.key === ' ' && !onControl) { e.preventDefault(); setPlaying(!S.playing); return; }
       if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { if (Lens.on) Lens.close({ keepView: true }); setView(S.view === 'mini' ? 'full' : 'mini'); return; }
       if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !['input', 'select', 'textarea'].includes(tag) && S.view === 'full' && !Lens.on && App.jumpDistrict) { App.jumpDistrict(+e.key - 1); return; }
@@ -2784,14 +2784,18 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   function setDistrictUI(d) {
     lastDistrict = d;
-    $$('#dtabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.d === d)));
+    $$('#dtabs [role=tab]').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.d === d)); if (!b.contains(document.activeElement)) b.tabIndex = b.dataset.d === d ? 0 : -1; });
     $$('#dlist [data-d]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.d === d)));
     const n = MVPlan.DNAME[d] || d; $('#dchip-l').textContent = n; $('#dchip').setAttribute('aria-label', `District: ${n}. Choose a district`);
   }
   // for screen readers, once a minute: the district the camera is over (rides on the city's label)
+  // at most once a real minute (architecture item 9), or when the district changes, whatever the playback speed
+  let sumText = '', sumAt = -1e9, sumD = null;
   function districtSummary() {
     Idx.extendDist(); const d = camDistrict(); if (!d || !H.realLoaded) return '';
-    return `${MVPlan.DNAME[d]}: ${num(Idx.upto(Idx.dist[d]))} records so far, ${num(Idx.upto(Idx.distF[d]))} failures.`;
+    if (d === sumD && performance.now() - sumAt < 60000) return sumText;
+    sumD = d; sumAt = performance.now();
+    return sumText = `${MVPlan.DNAME[d]}: ${num(Idx.upto(Idx.dist[d]))} records so far, ${num(Idx.upto(Idx.distF[d]))} failures.`;
   }
 
   // ---------- View settings: Quality and Tilt-shift ----------
