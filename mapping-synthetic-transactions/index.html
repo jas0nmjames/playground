@@ -278,7 +278,7 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
-/* search and fly-to (decision 3.21) */
+/* search and fly-to (decision 3.23) */
 .findwrap { position:absolute; left:12px; top:12px; z-index:6; max-width:calc(100% - 24px); }
 .findwrap[data-v="full"] { top:60px; }
 .find-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
@@ -292,7 +292,7 @@ a.go { text-decoration:none; }
 #find-list li[aria-selected="true"], #find-list li:hover { background:var(--page); outline:2px solid var(--blue); outline-offset:-2px; }
 .find-note { margin:6px 4px 2px; }
 .find-open { position:absolute; z-index:7; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:12px; padding:6px 6px 6px 14px; background:var(--surface); border-radius:999px; box-shadow:0 10px 30px rgba(14,27,46,.22); font-size:14px; max-width:calc(100% - 24px); }
-@media (max-width:1279px) { .findwrap { top:66px; } .findwrap[data-v="full"] { top:116px; } .find-l { display:none; } .find-btn { width:44px; min-height:44px; padding:0; justify-content:center; } }
+@media (max-width:1279px) { .findwrap { top:calc(var(--slb, 58px) + 8px); } .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 58px); } .find-l { display:none; } .find-btn { width:44px; min-height:44px; padding:0; justify-content:center; } }
 /* the key: a strip along the bottom of the city; where that won't fit (phones, short windows), a Key button opens it as
    a small card above the button */
 .legend-btn { display:none; }
@@ -355,7 +355,7 @@ a.go { text-decoration:none; }
 .dtabs button { min-height:34px; padding:4px 11px; border:0; border-radius:999px; background:none; font:600 13.5px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
 .dtabs button[aria-selected="true"] { background:var(--ink); color:#fff; }
 .dtabs button:focus-visible, .dchip:focus-visible, .dlist button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.dchipwrap { position:absolute; left:12px; top:66px; z-index:4; }
+.dchipwrap { position:absolute; left:12px; top:calc(var(--slb, 58px) + 8px); z-index:4; } /* --slb: the bottom of the left controls, which wrap to two rows on a phone */
 .scene-ctrls.left:empty ~ .dchipwrap { top:12px; }
 .dchip { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
 .dlist { margin-top:6px; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:6px; display:flex; flex-direction:column; min-width:200px; }
@@ -506,7 +506,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <button type="button" class="dchip" id="dchip" aria-haspopup="true" aria-expanded="false" aria-controls="dlist" aria-label="District: Downtown. Choose a district"><span id="dchip-l">Downtown</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="dlist" id="dlist" role="group" aria-label="Districts" hidden></div>
     </div>
-    <!-- Find a place, street or address: both cities (decision 3.21) -->
+    <!-- Find a place, street or address: both cities (decision 3.23) -->
     <div class="findwrap" id="findwrap" data-v="mini">
       <button type="button" class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find-pop" aria-keyshortcuts="/" aria-label="Find a place, street or address" title="Find a place, street or address (/)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="find-l">Find a place, street or address</span></button>
       <div class="find-pop" id="find-pop" hidden>
@@ -1729,7 +1729,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
   };
 
-  // ---------- find a place, street or address (decision 3.21; the lookup is city/search.js) ----------
+  // ---------- find a place, street or address (decision 3.23; the lookup is city/search.js) ----------
   const Find = {
     idx: null, loading: null, res: [], cur: -1, opener: null,
     load() {
@@ -3283,6 +3283,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   menu.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== btn) open(false); });
   q.addEventListener('change', place);
   place();
+  // the search button and the district chip sit below the left controls, which wrap to a second row on a phone
+  const sl = $('scene-left');
+  const slb = () => sl.parentElement.style.setProperty('--slb', (sl.offsetHeight ? sl.offsetTop + sl.offsetHeight : 58) + 'px');
+  if (window.ResizeObserver) new ResizeObserver(slb).observe(sl);
+  slb();
 })();
 </script>
 <script src="fflate.js"></script>

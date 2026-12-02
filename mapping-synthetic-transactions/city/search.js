@@ -1,4 +1,4 @@
-/* MVSearch: the lookup behind "Find a place, street or address" (decision 3.21). Pure functions over
+/* MVSearch: the lookup behind "Find a place, street or address" (decision 3.23). Pure functions over
    data/plan/v1/search_index.json (wave 2), no DOM, so tests can load it in Node. Positions are plan v1's; when the ring
    layout arrives (3.20) the building ids go through the v1 -> v2 id map and nothing here changes. */
 (function (root) {
@@ -8,7 +8,9 @@
   // doc: the parsed search_index.json
   function build(doc) {
     const f = doc.fields, ix = Object.fromEntries(f.map((k, i) => [k, i]));
-    return doc.entries.map((e) => ({ kind: e[ix.t], name: e[ix.name], district: e[ix.district], x: e[ix.x], z: e[ix.z], ref: e[ix.ref], n: norm(e[ix.name]) }));
+    // the index's one build-kit note ("(era kit)") is not a name a visitor would know, so it is dropped from the label
+    const label = (s) => String(s).replace(/ \(era kit\)$/, '');
+    return doc.entries.map((e) => ({ kind: e[ix.t], name: label(e[ix.name]), district: e[ix.district], x: e[ix.x], z: e[ix.z], ref: e[ix.ref], n: norm(label(e[ix.name])) }));
   }
 
   // 'H00012' / 'R0001234' (any case, a prefix is enough to be tried): household and record ids are looked up by the page

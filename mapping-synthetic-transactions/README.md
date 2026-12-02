@@ -42,7 +42,7 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 The private sector often focuses on dollars, cents and quarterly profitability. My history and liberal arts background, and my MBA in sustainability with its triple bottom line, push me to look wider, including at unpaid labor and government services.
 
-There is a banking reason too. Transactions are the material product design works on, and I design banking products. Sitting on a city's day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+There is a banking reason too. Transactions are the material product design works on, and I design banking products. Looking across a city's day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
 
 I hope it gives researchers, teams and historians ideas about what large language models can produce, and how to build richer views into the stories we tell.
 
@@ -115,7 +115,7 @@ Main limits:
 - Positions in the animated city are approximate.
 - Travel miles come from the simulator's district table, not from the city plan's map.
 
-What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning, real places) is written out on the [About page](https://medianville.netlify.app/about/#blind).
+What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.netlify.app/about/#blind).
 
 The full list is on the [About page](https://medianville.netlify.app/about/).
 

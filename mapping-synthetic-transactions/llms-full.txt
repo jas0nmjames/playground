@@ -77,7 +77,7 @@ So the city is synthetic, weighted to the whole country.
 
 The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.
 
-There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Sitting on a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
 
 The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, [Reimagining AI in Our Own Image](https://blackcomputeher.org/ai-summit/).
 
@@ -660,7 +660,7 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 - **EC1** · since 2018 · Rents up 40 percent as offices become lofts. Empty office floors are being converted to apartments that rent at the top of the market, and older walk-ups have raised rents to match. Wages for the jobs downtown have not kept pace, so rent takes more than half of many paychecks.
   - Types: economic. Rests on: H2, The rooming hotels come down.
-- **EC2** · 2014 · A plasma center a bus ride from downtown. The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is the fastest legal cash within a bus ride.
+- **EC2** · 2014 · A plasma center a bus ride from downtown. The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is one of the quickest ways to get cash within a bus ride.
   - Types: economic.
 
 **Political** (changes over decades)
@@ -1099,7 +1099,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **DW4** · 2026 · Dialysis one closure from far away. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
+- **DW4** · 2026 · Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
   - Types: political, environmental. Rests on: DH1, Fewer, bigger farms. Evidence: E051, E052.
 
 **Built & natural** (changes over generations)
@@ -1118,9 +1118,9 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **EC1** · 2019 · The park is sold to an investor. The family that owned Prairie View sold it to an out-of-state investment firm in 2019. Lot rent has gone up four times since. Residents own their homes but not the land, and moving a home costs more than it is worth.
   - Types: economic.
-- **EC2** · 2016 · The hometown bank closes. The bank that began in town closed in 2016. A few branches of larger banks remain, and the two ATMs in town belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.
+- **EC2** · 2016 · The hometown bank closes. The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.
   - Types: economic.
-- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores sell much of the everyday food, canned and packaged, and fresh food is a longer trip.
+- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.
   - Types: economic.
 
 **Political** (changes over decades)

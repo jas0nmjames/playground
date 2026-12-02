@@ -400,7 +400,7 @@
       "Plasma center opens in the inner",
       "suburbs, 2014"
      ],
-     "body": "The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is the fastest legal cash within a bus ride.",
+     "body": "The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is one of the quickest ways to get cash within a bus ride.",
      "under": [],
      "rep": [
       10,
@@ -419,7 +419,7 @@
         "t": "label",
         "c": 10,
         "r": 3.4,
-        "text": "plasma center (D2)",
+        "text": "bus to the plasma center",
         "dx": 16,
         "dy": -10
        }
@@ -6073,9 +6073,9 @@
      "title": "The hometown bank closes",
      "lines": [
       "Hometown bank closes, 2016:",
-      "only out-of-network ATMs"
+      "$3 to $5 ATM fees"
      ],
-     "body": "The bank that began in town closed in 2016. A few branches of larger banks remain, and the two ATMs in town belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.",
+     "body": "The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.",
      "under": [],
      "rep": [
       4.5,
@@ -6110,9 +6110,9 @@
      "title": "Dollar stores crowd the grocery",
      "lines": [
       "Two dollar stores; the",
-      "two groceries left"
+      "two groceries remain"
      ],
-     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores sell much of the everyday food, canned and packaged, and fresh food is a longer trip.",
+     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.",
      "under": [],
      "rep": [
       6.6,
@@ -6387,7 +6387,7 @@
      ],
      "year": "2026",
      "layer": "pol",
-     "title": "Dialysis one closure from far away",
+     "title": "Dialysis close by, for now",
      "lines": [
       "Specialty care an",
       "hour's drive away"
