@@ -87,6 +87,12 @@ MapSheet.open({opener, mode, centre, footprint}) → Promise   mode: 'mini' | 'f
 MapSheet.close()   MapSheet.isOpen()   MapSheet.frame(S)   (records, flags; called by the shell each frame while open)
 ```
 
+Additions (builder b): `MapSheet.stats()` → `{paths, failures}` (paths drawn last frame; failures counted in the pins); `MapSheet.fit()`
+(whole county); `MapSheet.enterPage()` (the no-WebGL page: sheet is the page, `#viewseg` replaced by "3D views off"; installed as `App.onNoWebGL`
+when that is unset); `MapSheet.onChange = fn(open)` and `App.S.mapOpen` set on open/close. The sheet runs its own rAF loop while open, so
+`MapSheet.frame(S)` is optional. Opening pushes a history state; Close calls `history.back()` (popstate also closes). The controls draw from
+a built-in outline and fetch nothing until the sheet is opened (Full scale's thumbnail loads `county.json`).
+
 The sheet calls back into the shell only through these `App` hooks:
 
 ```

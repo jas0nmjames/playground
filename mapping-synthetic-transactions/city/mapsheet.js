@@ -434,7 +434,7 @@ body.mv-page #scene { cursor:default; }
     S = S || App().S; if (!S) return;
     if (baseDirty) drawBase();
     drawRecords(S);
-    const wsh = clamp(((S.dark || 0) - 0.25) / 0.5, 0, 1) * 0.18 / 0.18 * 0.55;
+    const wsh = clamp(((S.dark || 0) - 0.25) / 0.5, 0, 1) * 0.3;
     if (Math.abs(wsh - wash) > 0.01) { root.querySelector('.mv-wash').style.opacity = wsh; wash = wsh; }
   }
   function loop() { raf = 0; if (!opened) return; if (performance.now() - lastFrame > 40) frame(); raf = requestAnimationFrame(loop); }
