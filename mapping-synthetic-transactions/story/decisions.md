@@ -386,6 +386,12 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** On High, each detail chunk also gets curbs on the road edge, utility poles and yard fences, ported from the era-kits lab. Fences use seven kinds (privacy, picket, chain, rail, wire, hedge, iron) chosen per district kit. It is built from the plan's buildings alone, so there is no new data file, and from its own random stream, so houses and the no-repeat rule are unchanged. It is one extra merged mesh per chunk, not GPU instancing, and Balanced and Light do not draw it. Poles have no wires yet. Owner changes at Fox Hollow stay in "What's next".
 - **Who:** Jason (brief), Build. **When:** 2026-12-02.
 
+### 3.30 Ashford hospital text, and the plasma center's "+" removed
+- **Milestone:** [M4 The refined city](04-the-refined-city/)
+- **Decided:** Ashford E1 now says Medianville Regional on Hospital Hill is "a short trip… in Ashford Mills itself", because Hospital Hill is a neighborhood of D4. On the Pelham block the plasma center's "+" icon is removed, because the center is in D2 and the icon sat on a D1 block; its label, "bus to the plasma center", stays. Display text and one drawn icon only: no tag, id or link changed (A7 still links EC2).
+- **Considered:** Moving the icon to the Larkin block (needs a tag check), or keeping it as a bus stop.
+- **Who:** Jason (chose option A), Build. **When:** 2026-12-02.
+
 ---
 
 ## 4. The systems lens

@@ -42,7 +42,7 @@ The Nov 23 commits went straight to `development`, so they can't be filed under 
 ## What I decided, and roads not taken
 
 - [3.9 End marks that linger, and failure flags that come down](../decisions.md#39-end-marks-that-linger-and-small-failure-flags-that-come-down), [3.10 Failure is crimson everywhere](../decisions.md#310-failure-is-crimson-everywhere), [3.11 The Activity feed holds still](../decisions.md#311-the-activity-feed-holds-still-while-you-use-it).
-- [4.7 Layer colors in two lightness tiers](../decisions.md#47-layer-colours-in-two-lightness-tiers), still waiting for Jason's review.
+- [4.7 Layer colors in two lightness tiers](../decisions.md#47-layer-colors-in-two-lightness-tiers), still waiting for Jason's review.
 - The polish pass, [7.1 to 7.11](../decisions.md#7-polish-pass-2026-11-22).
 - The public sharing pass: [6.6 A shorter intro](../decisions.md#66-a-shorter-intro-with-a-one-line-credit), [6.7 Features explained in the README, with GIFs](../decisions.md#67-features-explained-in-the-readme-with-gifs) and [6.8 The site describes only work done to date](../decisions.md#68-the-site-describes-only-work-done-to-date). Not taken: a welcome wizard inside the viewer.
 

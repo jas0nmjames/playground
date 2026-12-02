@@ -97,6 +97,11 @@ def test_blocks_json_gains_plan_coordinates_only():
     for d in (stripped, before):
         for b in d["blocks"]:
             b.pop("plan", None)
+    # decision 3.30 removed the plasma center's "+" icon from the Pelham block (the center is in D2); nothing else in draw changed
+    for b in before["blocks"]:
+        for c in b["contexts"]:
+            if c["id"] == "EC2" and b["id"] == "pelham":
+                c["draw"]["1"] = [x for x in c["draw"]["1"] if not (x.get("t") == "icon" and x.get("text") == "+")]
     # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
     DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text", "t"}  # "t" is also a draw type, which is a small loss of strictness that the spelling sweep (3.27) accepted for one thread line
     def blank(o):

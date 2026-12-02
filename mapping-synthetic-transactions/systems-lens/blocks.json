@@ -409,13 +409,6 @@
      "draw": {
       "1": [
        {
-        "t": "icon",
-        "kind": "sign",
-        "c": 10,
-        "r": 3.4,
-        "text": "+"
-       },
-       {
         "t": "label",
         "c": 10,
         "r": 3.4,
@@ -4988,7 +4981,7 @@
       "Ashford hospital closes, 2017:",
       "urgent care only"
      ],
-     "body": "The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a trip up to Medianville Regional on Hospital Hill.",
+     "body": "The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a short trip to Medianville Regional on Hospital Hill, in Ashford Mills itself.",
      "under": [],
      "rep": [
       9.5,

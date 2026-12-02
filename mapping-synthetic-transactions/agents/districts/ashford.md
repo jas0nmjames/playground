@@ -54,7 +54,7 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Built & natural** (changes over generations)
 
-- **E1** · 2017 · The hospital closes; urgent care stays. The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a trip up to Medianville Regional on Hospital Hill.
+- **E1** · 2017 · The hospital closes; urgent care stays. The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a short trip to Medianville Regional on Hospital Hill, in Ashford Mills itself.
   - Types: environmental, economic.
 
 **Social & cultural** (changes over generations)
