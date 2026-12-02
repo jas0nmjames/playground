@@ -274,7 +274,7 @@ The research came in four rounds, and the [About page](https://jas0nmjames.githu
 - Overdraft fees fall on fewer accounts than in life.
 - `time_minutes` counts the wait but not the travel.
 
-## How the Miniature uses the real day (since v3)
+## How the Miniature and Map use the real day (since v3)
 
 The figures in this section are for v1's March 3, the day v3 first loaded; v2's days differ a little (the explorer and each run's `summary.md` have their counts).
 
