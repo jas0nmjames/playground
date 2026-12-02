@@ -1389,6 +1389,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const a = H.anchorOf(r._from, r._i), place = r._stop ? { anchor: H.plan.anch.get(r._stop)?.[0] } : null;
     // a failure's × lands where the attempt stopped: the place, the bus stop, or (with no trip, as a bounced autopay) the home
     if (r._vk === 'fail' && r._at === 'home') { const h = H.anchorOf(r._hh, r._i); return [h, h]; }
+    if (r._vk === 'fail' && r._at === 'place' && r._atParty) return [H.anchorOf(r._hh, r._i), H.anchorOf(r._atParty, r._i)];
     const b = H.anchorOf(r._to, r._i, place);
     return [a, b];
   }
@@ -1608,11 +1609,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       this.load(b.id);
       this.post({ type: 'open', district: dm, pattern: this.cur.pattern, record: this.cur.fromId ? this.payload(r) : null, household: dm && !r ? this.cur.hhId : null,
         live: H.realLoaded ? this.live(b.id, dm ? null : hhId) : null });
+      const mapWas = !this.on && !!S.mapOpen;
+      if (mapWas && window.MapSheet) { try { MapSheet.close({ noHistory: true, noFocus: true }); } catch (e) { /* shut anyway */ } S.mapOpen = false; }
       history.replaceState(null, '', '#lens=' + [b.id, dm ? 'district' : this.cur.pattern || '', this.cur.fromId || ''].join('/').replace(/\/+$/, ''));
       if (this.on) return;
       this.on = true; this.opener = opener || document.activeElement;
-      this.saved = { view: S.view, cam: { ...App.cam }, camFull: views.full && views.full.getCam ? views.full.getCam() : null, mapOpen: !!S.mapOpen, block: this.cur && this.cur.block };
-      if (S.mapOpen && window.MapSheet) { try { MapSheet.close(); } catch (e) { /* shut anyway */ } S.mapOpen = false; }
+      this.saved = { view: S.view, cam: { ...App.cam }, camFull: views.full && views.full.getCam ? views.full.getCam() : null, mapOpen: mapWas, block: this.cur && this.cur.block };
       this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
       $('#lens-city-l').textContent = `The city, paused at ${H.fmt(S.t)}`;
       const el = $('#lens'); el.hidden = false; void el.offsetWidth; el.classList.add('open');
@@ -1651,7 +1653,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     land(id) {
       const b = this.block(id), c = b && b.plan && b.plan.centre; if (!c) return;
-      if (S.view === 'full' && views.full) views.full.flyTo({ x: c[0], z: c[1], h: 700 });
+      let span = 1000; for (const poly of (b.plan.extent || [])) for (const [x, z] of poly) span = Math.max(span, 2 * Math.abs(x - c[0]), 2 * Math.abs(z - c[1]));
+      if (S.view === 'full' && views.full) views.full.flyTo({ x: c[0], z: c[1], h: Math.min(4000, span * 0.75) });
       else { const m = MVPlan.planToMini(c[0], c[1]); App.camTo(m[0], m[1], 1.1); }
     },
     toggle(opener) {
@@ -1799,7 +1802,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const DIST_H = { D1: 1400, D2: 1800, D3: 2200, D4: 1600, D5: 1200, D6: 3000 };
   async function openPlace(b, opener) {
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
-    if (!MVPlan.buildingInfo(b)) return;
+    if (!MVPlan.buildingInfo(b)) {
+      if (b === 'OUT') { pushSheet({ type: 'scenery', name: 'Out of town', note: 'Organizations outside Medianville: federal agencies, card networks, online services. Their failures are counted here.' }, opener); return; }
+      const lm = MVPlan.county && MVPlan.county.landmarks.find((l) => (l.building_ids || []).includes(b));
+      if (lm) App.openScenery(lm.name, lm.landmark_id, opener); else toast('Nothing is recorded at this building.');
+      return;
+    }
     let v = { type: 'place', b };
     if (S.view === 'mini' && views.mini) { const v3 = miniOfBuilding(b); if (v3 && v3.type === 'org') v = { type: 'place', mini: v3.id, b }; else if (v3) v = { type: 'party', id: v3.id }; }
     pushSheet(v, opener);
@@ -1914,7 +1922,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const n = p.recs.length;
     const st = p.tile.org && p.tile.org.stands ? p.tile.org.stands.length : 0;
     return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Failures at a place</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(p.name)}</h2><p class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here so far today${st > 1 ? ` · this building stands for ${st} places in the data` : ''}</p>
-      <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}`;
+      <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}
+      <div class="closer" style="margin-top:12px">${lensRow(p.recs[0] ? p.recs[0].district : 'D1', null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
   }
   function hhDayHTML(id) {
     const p = H.party.get(id), all = H.records.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
@@ -2106,7 +2115,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function sceneryHTML(v) {
     const lm = v.landmark || (MVPlan.county && (MVPlan.county.landmarks.find((x) => x.name === v.name) || {}).landmark_id);
     const hist = Hist.lines(lm);
-    return `<p class="eyebrow"><span>Landmark</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(v.name)}</h2><p class="dim">Scenery: no organization is based here, so there are no records.</p>${hist || '<p class="hist-note">No history from the Systems lens is attached to this place.</p>'}`;
+    const L = MVPlan.county && MVPlan.county.landmarks.find((x) => x.landmark_id === lm);
+    const rows = `<div class="closer" style="margin-top:12px">${lensRow(L ? L.district : 'D1', L ? { x: L.x, z: L.z } : null)}${explorerRoot('Every record of the day, as tables')}</div>`;
+    return `<p class="eyebrow"><span>${v.note ? 'Place' : 'Landmark'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(v.name)}</h2><p class="dim">${esc(v.note || 'Scenery: no organization is based here, so there are no records.')}</p>${v.note ? '' : hist || '<p class="hist-note">No history from the Systems lens is attached to this place.</p>'}${rows}`;
   }
 
   // ---------- district and neighbourhood details ----------
@@ -2429,16 +2440,18 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return null;
   }
 
+  let viewSeq = 0;
   async function setView(v, opts) {
     if (opts === true) opts = { force: true };
     opts = opts || {};
     if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
-    const from = S.view;
+    const from = S.view, seq = ++viewSeq;
     const mapWas = !opts.keepMap && window.MapSheet && S.mapOpen;
-    if (mapWas) { try { MapSheet.close(); } catch (e) { /* a missing sheet just stays shut */ } S.mapOpen = false; }
-    const aim = opts.noAim ? null : aimFor(from, v);
+    if (mapWas) { try { MapSheet.close({ keepHistory: true, noFocus: true }); } catch (e) { /* a missing sheet just stays shut */ } S.mapOpen = false; }
+    // the Miniature's spot, read before the switch; turned into a plan point once the plan has loaded (below)
+    const fromCam = { x: App.cam.x, z: App.cam.z };
     S.view = v;
     $$('#viewseg button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.view === v)); b.removeAttribute('aria-busy'); });
     $('#L-mini').classList.toggle('on', v === 'mini'); $('#L-full').classList.toggle('on', v === 'full');
@@ -2457,9 +2470,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (S.view === 'full') { S.view = 'mini'; return setView('mini', { force: true, noAim: true, keepMap: true }); }
         return false;
       }
-      if (S.view !== 'full') return false; // switched back while it loaded
+      if (S.view !== 'full' || seq !== viewSeq) return false; // switched back (or again) while it loaded
       $('#v-full').removeAttribute('aria-busy');
     }
+    if (v === 'full' && !opts.noAim) { try { await MVPlan.load(); await MVPlan.loadAddresses(); } catch (e) { /* aim by district instead */ } if (seq !== viewSeq) return false; }
+    const aim = opts.noAim ? null : v === 'full' ? (() => { const p = MVPlan.districts ? MVPlan.miniToPlan(fromCam.x, fromCam.z) : null; return p ? { x: p.x, z: p.z } : null; })() : aimFor(from, v);
     // aim the camera
     const sheetNew = opts.noAim ? null : carry(v);
     const sel = sheetNew && sheetNew !== 'close' ? sheetNew : null;
@@ -2539,7 +2554,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (Hash.wantMap && shellReady) { Hash.wantMap = false; openMapSheet('mini', null); }
     applyHighlight();
   };
-  setTimeout(() => { if (!views.mini && !miniFailed) miniFail(); }, 12000);
+  const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  setTimeout(() => {
+    if (views.mini || miniFailed) return;
+    if (!hasGL) { miniFail(); return; }
+    const l = $('#L-mini .loading'); if (l) l.textContent = 'Still loading the 3D city…';
+    // the module (or three.js) never came: after a long wait, the map sheet stands in
+    setTimeout(() => { if (!views.mini && !miniFailed) miniFail(); }, 33000);
+  }, 12000);
 
   // ---------- view settings (Full scale): quality and tilt-shift, remembered per view ----------
   const VS = {
@@ -2870,8 +2892,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (S.mapOpen && window.MapSheet && MapSheet.frame) MapSheet.frame(S);
     chromeTick(now); Hash.write();
     const dtA = S.playing ? dt : 0;
-    if (views.full && (S.view === 'full' || fading)) views.full.frame(S, dtA, dt);
-    if (views.mini && (S.view === 'mini' || fading)) views.mini.frame(S, dtA, dt);
+    // the full map sheet is opaque: the city under it isn't drawn (and Full scale's frame-rate watch doesn't count the sheet)
+    const under = S.mapOpen && !fading && !document.body.classList.contains('mv-page');
+    if (views.full && (S.view === 'full' || fading) && !under) views.full.frame(S, dtA, dt);
+    if (views.mini && (S.view === 'mini' || fading) && !under) views.mini.frame(S, dtA, dt);
     drawOverlay();
     Feed.flush(); Summary.update(); updateTimeline(); updateSceneLabel(); updateDebug(dt);
     requestAnimationFrame(loop);

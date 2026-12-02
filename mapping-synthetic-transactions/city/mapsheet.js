@@ -737,15 +737,19 @@ body.mv-page #scene { cursor:default; }
     if (!pageMode && o.focus !== false) surface.focus({ preventScroll: true });
     const sayf = App().say; if (sayf && !pageMode && o.focus !== false) sayf('Map of Medianville opened. Arrow keys move the map; plus and minus zoom; Escape closes it.');
   };
-  function teardown() {
+  function teardown(noFocus) {
     if (!opened) return; closeCard(); hoverId = null; root.hidden = true; setOpen(false);
     const o = opener; opener = null;
+    if (noFocus) return;
     if (o && document.contains(o) && o.focus) o.focus({ preventScroll: true }); else { const s = document.getElementById('scene'); s && s.focus && s.focus({ preventScroll: true }); }
   }
-  MS.close = function () {
+  // o.keepHistory: a switch is about to reopen the sheet over the other city, so its history entry stays (no back/push race);
+  // o.noHistory: the lens writes its own address over the entry; o.noFocus: focus stays where it is (on the switch)
+  MS.close = function (o) {
+    o = o || {};
     if (!opened || pageMode) return;
-    if (pushed) { pushed = false; skipPop = true; try { history.back(); } catch (e) { skipPop = false; } }
-    teardown();
+    if (pushed && !o.keepHistory) { pushed = false; if (!o.noHistory) { skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } }
+    teardown(o.noFocus);
   };
   window.addEventListener('popstate', () => {
     if (skipPop) { skipPop = false; return; }

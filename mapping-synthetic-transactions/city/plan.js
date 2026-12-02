@@ -195,7 +195,7 @@
       PIN.cur = n;
       for (const p of PIN.map.values()) p.downAt = S.t - p.last < HOLD ? null : -1e9;
     }
-    for (; PIN.cur < S.idx; PIN.cur++) { const r = H.records[PIN.cur]; if (r._vk === 'fail') add(r, S.playing); }
+    for (; PIN.cur < S.idx; PIN.cur++) { const r = H.records[PIN.cur]; if (r._vk === 'fail') add(r, S.playing && S.t - r._t < 3); }
     for (const p of PIN.map.values()) {
       if (S.t - p.last < HOLD || S.animNow - p.born < HOLD_SEC) { p.downAt = null; p.vis = 1; continue; }
       if (p.downAt == null) p.downAt = S.animNow;
