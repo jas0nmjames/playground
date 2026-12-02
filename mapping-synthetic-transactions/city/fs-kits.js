@@ -247,6 +247,48 @@ function lamp(out, T, cu, cv) {
   box(out.solid, T, cu, cv, 4.6, 0.5, 0.3, 0.2, rgb('#ffe3b0'), 13, 0);
 }
 
+// ---------- street furniture (decision 3.27): curbs, utility poles and fences, ported from labs/era-kits ----------
+// Drawn from the building's own frame, so it needs no new data. The road edge sits GAP metres in front of a kind's front face (measured
+// from the plan: it is constant per kit and kind). Fences use seven kinds, chosen per district kit; none of it touches a building's own
+// random stream, so the no-repeat rule and every house look the same with it on or off.
+const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, ashford: { millhouse: 4, apartment: 8.7 } };
+const FENCES = {
+  pelham: [['chain', 'chain', 'picket', 'hedge'], 0.35, 'iron'], larkin: [['chain', 'privacy', 'chain', 'picket', 'hedge'], 0.55, null],
+  fox: [['privacy', 'privacy', 'picket', 'hedge'], 0.4, null], ashford: [['chain', 'chain', 'picket'], 0.4, null],
+  dunmore: [['picket', 'picket', 'hedge', 'rail'], 0.4, null], route9: [['wire', 'rail', 'chain'], 0.5, 'rail'],
+};
+const WOODS = ['#a58a6a', '#8c7458', '#b49a78', '#7d6b57'], HEDGES = ['#3f6a32', '#46713a', '#355c2c'];
+// a fence run of length L centered at (cu, cv), along u (au) or along v
+function fenceRun(g, T, kind, cu, cv, L, au, R) {
+  if (L < 1) return; const ph = Math.floor(R() * 255);
+  const part = (u, v, len, t, y0, h, c, k) => { const [w, d] = au ? [len, t] : [t, len]; box(g, T, u, v, y0, w, d, h, rgb(c), k, ph); };
+  const posts = (step, h, t, c, k) => { for (let i = 0, n = Math.max(1, Math.round(L / step)); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, t, t, 0, h, c, k); } };
+  if (kind === 'privacy') { part(cu, cv, L, 0.06, 0, 1.8, WOODS[ph & 3], 14); posts(2.4, 1.9, 0.1, '#6e5b47', 14); }
+  else if (kind === 'picket') { part(cu, cv, L, 0.05, 0.12, 0.07, '#ece9e2', 0); part(cu, cv, L, 0.05, 0.62, 0.07, '#ece9e2', 0); posts(0.9, 1.0, 0.07, '#ece9e2', 0); }
+  else if (kind === 'chain') { posts(3, 1.25, 0.06, '#9aa0a5', 12); part(cu, cv, L, 0.04, 1.2, 0.04, '#9aa0a5', 12); part(cu, cv, L, 0.012, 0.05, 1.15, '#a7adb2', 12); }
+  else if (kind === 'rail') { posts(2.5, 1.15, 0.12, '#7b6a55', 14); part(cu, cv, L, 0.06, 0.95, 0.1, '#8a7860', 14); part(cu, cv, L, 0.06, 0.5, 0.1, '#8a7860', 14); }
+  else if (kind === 'wire') { posts(4, 1.2, 0.1, '#6f6151', 14); for (const y of [0.45, 0.8, 1.1]) part(cu, cv, L, 0.02, y, 0.02, '#777777', 12); }
+  else if (kind === 'hedge') { part(cu, cv, L, 1.0, 0, 0.9 + (ph & 7) * 0.09, HEDGES[ph % 3], 8); }
+  else if (kind === 'iron') { for (let i = 0, n = Math.round(L / 0.5); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, 0.03, 0.03, 0, 1.1, '#1f2224', 12); } part(cu, cv, L, 0.04, 1.0, 0.04, '#1f2224', 12); }
+}
+const FURN_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'];
+export function furniture(g, b, R) {
+  const T = frameOf(b), kit = b.era_kit, gap = (GAP[kit] || {})[b.kind], d = b.d, w = b.w, hs = FURN_HOUSES.includes(b.kind);
+  if (gap != null) { // the curb on the road edge, as wide as the lot; a utility pole now and then on the sidewalk side
+    const yw = hs ? w + 7 : w, cv = -d / 2 - gap + 0.13;
+    box(g, T, 0, cv, 0, yw, 0.26, 0.17, rgb('#c4bfb4'), 6, 0);
+    if ((kit !== 'pelham' || hs) && R() < 0.2) {
+      const pu = w / 2 + 3.5, pv = -d / 2 - (gap >= 4 ? gap - 2.6 : gap - 0.6), pc = rgb('#6e5d4a'), ph = Math.floor(R() * 255);
+      cyl(g, T, pu, pv, 0, 0.14, 9.5, pc, 14, ph, 6); box(g, T, pu, pv, 9.0, 2.2, 0.1, 0.1, pc, 14, ph); box(g, T, pu, pv, 8.4, 1.6, 0.1, 0.1, pc, 14, ph);
+    }
+  }
+  const F = FENCES[kit]; if (!hs || !F) return;
+  const [kinds, pr, front] = F, sd = R() < 0.5 ? -1 : 1, uh = w / 2 + 3.5, vb = d / 2 + 6.5, vf = -d / 2 - 5.5;
+  if (R() < pr + 0.2) fenceRun(g, T, kinds[Math.floor(R() * kinds.length)], 0, vb, 2 * uh, true, R);
+  if (R() < pr) fenceRun(g, T, kinds[Math.floor(R() * kinds.length)], sd * uh, (vb + vf) / 2, vb - vf, false, R);
+  if (front && R() < pr) fenceRun(g, T, front, -sd * (uh * 0.5 + 0.5), vf, uh - 1, true, R);
+}
+
 export function buildBuilding(out, b, R) {
   const T = frameOf(b), Q = recipeOf(b), K = Q.K, rank = Q.rank;
   const wallBrick = Q.brick;

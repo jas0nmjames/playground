@@ -19,8 +19,8 @@ The question was how to make the animation look more like them.
 1. There was no tone mapping, so highlights clipped and there was no print-like contrast curve.
 2. There were no contact shadows, so buildings, cars and trees floated.
 3. Everything had one roughness, and nothing reflected the sky.
-4. The ground was flat colour, with no grain and no lane paint.
-5. The sun's colour and angle were loosely tied to the clock, and nothing glowed at night.
+4. The ground was flat color, with no grain and no lane paint.
+5. The sun's color and angle were loosely tied to the clock, and nothing glowed at night.
 6. The blur is a band fixed to the screen, where in a photograph blur follows depth.
 
 ## The lab
@@ -45,22 +45,22 @@ Two lessons from the lab carried over:
 
 - **Rendering, in order:**
   1. A depth pass of the town.
-  2. A colour pass into a high-dynamic-range target with shadows (4,096² map, PCF soft).
+  2. A color pass into a high-dynamic-range target with shadows (4,096² map, PCF soft).
   3. Contact shadows at half resolution: hemisphere SSAO from depth, 12 samples, radius 0.11.
-  4. Haze toward the sky colour, starting 4 units past the view distance, density 0.035, up to 90%.
+  4. Haze toward the sky color, starting 4 units past the view distance, density 0.035, up to 90%.
   5. The v3 focus band, unchanged: Off, Subtle or Full.
   6. Bloom at quarter and eighth resolution.
   7. ACES fitted tone mapping with auto exposure, saturation 1.14, an S-curve, split toning, vignette and grain.
   8. A sharp pass that copies the town's depth and draws records, pins and stopped pegs on top, as before.
 - **Sun and sky**
   - A solar path for March 3 near 39° N: sunrise 6:48 a.m., sunset 6:12 p.m., noon elevation 44°.
-  - Sky colours are keyed to the sun's height. They feed a sky dome, an environment map rebuilt every six simulated minutes, and the haze.
+  - Sky colors are keyed to the sun's height. They feed a sky dome, an environment map rebuilt every six simulated minutes, and the haze.
 - **Night lights**
   - Windows glow in v3's occupancy pattern and flash when a paycheck lands.
   - Lamps throw additive pools of light.
   - Cars carry headlights, tail lights and beams.
   - Signals cycle on a shared 15-second plan.
-- **Materials.** Eleven classes: wall, roof, concrete, paint, metal, car, glass, leaf, bark, water and wood. Most take a world-space grain from one 256² noise texture. Colours get a small random shift, and the ground is desaturated (grass the most).
+- **Materials.** Eleven classes: wall, roof, concrete, paint, metal, car, glass, leaf, bark, water and wood. Most take a world-space grain from one 256² noise texture. Colors get a small random shift, and the ground is desaturated (grass the most).
 - **Street detail.** 1,704 parts on the plan, marked `d: 1`.
 - **Past the board**
   - The board sits in a wider region out to 42 tiles beyond it.
@@ -68,7 +68,7 @@ Two lessons from the lab carried over:
   - Roads continue the board's lines, and the rail line runs on south.
   - None of it casts shadows.
 - **Turning**
-  - The heading and tilt belong to the Miniature; centre and zoom are still shared with the Map.
+  - The heading and tilt belong to the Miniature; center and zoom are still shared with the Map.
   - Buildings now have windows on all four faces. v3 only placed them on the two its fixed camera saw.
 
 ## Determinism
@@ -82,9 +82,9 @@ The shared plan is consumed in a fixed order by one random stream, and the Map, 
 The new windows carry no footprint, so the Map's night occupancy is unchanged. A comparison of the plan before and after found:
 
 - every building part identical, in the same order;
-- footprints, homes, anchors, symbols, front-facing windows, 225 households and 101 organisations all unchanged.
+- footprints, homes, anchors, symbols, front-facing windows, 225 households and 101 organizations all unchanged.
 
-The only change to the base is the 61 plain centre dashes on the main roads, which the double yellow line replaces.
+The only change to the base is the 61 plain center dashes on the main roads, which the double yellow line replaces.
 
 ## Fidelity pass, Nov 2026
 
@@ -94,7 +94,7 @@ What landed, all in `index.html`:
 
 - **Walking legs.** A person is a box torso and a head (plain meshes in a group, so a stopped failure can still turn primer on layer 1) and two legs. The legs of every walker are one shared `InstancedMesh` (256 legs at most): a box 0.16 × 0.86 × 0.15 m, pivoted at the hip, scaled to viewer units once in the geometry (instance scale 1, so the swing doesn't distort). A per-instance attribute `aPh` (x = phase, y = 1 if walking) feeds a vertex-shader swing, `sin(uTime * 7.5 + aPh.x) * 0.5 * aPh.y * uWalk`, with the two legs π apart. People now face their direction of travel. A stopped failure keeps two still legs in primer.
 - **Trees in the wind.** A patch to the leaf material only: a slow gust and a faster sway in the vertex shader, phase from the instance's position, stronger toward the top. Flat leaf pieces (crop rows) are excluded by their instance height.
-- **Softer contact shadows.** The light composite takes nine AO taps (0.36 centre, 0.11 sides, 0.05 corners) 1.5 AO texels apart, in place of four.
+- **Softer contact shadows.** The light composite takes nine AO taps (0.36 center, 0.11 sides, 0.05 corners) 1.5 AO texels apart, in place of four.
 - **Cloud shadows.** In the shared material patch, a three-octave value-noise `fbm` of world position, drifting slowly, multiplies the direct light after `lights_fragment_end` (uniform branch skips it when `uCloud` is 0). Cells are about 6 tiles wide.
 - **Reduced motion and night.** One set of uniforms (`FID`: time, walk, life, cloud) drives all three; walk, sway and cloud are 0 under `prefers-reduced-motion`, and clouds fade with sun height, so they are off at night.
 

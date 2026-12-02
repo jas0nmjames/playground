@@ -310,7 +310,7 @@ html.embed .ext { display:none; }
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tick = () => new Promise((r) => setTimeout(r, 0));
   const NF = new Intl.NumberFormat('en-US');
   const NF1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });

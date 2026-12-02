@@ -49,7 +49,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **P1** · state program · The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
-- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often cancelled.
+- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
 
 **Built & natural** (changes over generations)
@@ -91,7 +91,7 @@ A record from the block's households that matches a pattern (the first that matc
   - Care needed → Neighbors and kin help (+): More need brings more help.
   - Neighbors and kin help → Unmet care (−): More help leaves less unmet care.
   - Unmet care → Care needed (+): Unmet care turns into more need.
-  - Pushed − by P2: Short, cancelled aide visits leave more to neighbors.
+  - Pushed − by P2: Short, canceled aide visits leave more to neighbors.
   - Seen in the records of pattern N6.
 - **D1 The care gap** (reinforcing). When no aide comes, a family member covers the shift and loses work hours. The lost pay leaves less money for paid care, so more of the next week's shifts go unfilled too.
   - Aide shifts unfilled → Family member covers (+): More unfilled shifts mean more care from family.
