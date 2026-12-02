@@ -4,7 +4,7 @@ updated: 2026-11-24
 tags: generative
 url: https://medianville.netlify.app/
 title: Medianville
-summary: One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town and a printed map sheet, with a systems lens and a data explorer.
+summary: One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town, a full-scale county with every household in its own home, and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
 status: active
 issue: 115
@@ -50,13 +50,17 @@ This doesn't replace research with real people. It's a way to explore what publi
 
 A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 800 detailed records (500 in v1, 300 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction. Layout and interaction questions are settled first with quick wireframes in the conversation, and only the chosen direction is built at full fidelity, which keeps model use down ([decision 5.6](story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
 
-The city's map comes after the simulation, not before it. A separate step lays out the streets and buildings ([the city plan as data](reference/medianville-city-plan-data.md)), and another gives every household and organization a place in it, using only facts that are the same on every day, so an address never changes between days and no random numbers are drawn ([decisions 2.13 and 5.7](story/decisions.md#213-addresses-are-drawn-after-the-simulation-with-no-randomness)). A record's travel miles come from the simulator's table of distances between districts, so they can differ from distances on the map until trips are routed on the plan. The views don't draw the plan yet.
+The city's map comes after the simulation, not before it. A separate step lays out the streets and buildings ([the city plan as data](reference/medianville-city-plan-data.md)), and another gives every household and organization a place in it, using only facts that are the same on every day, so an address never changes between days and no random numbers are drawn ([decisions 2.13 and 5.7](story/decisions.md#213-addresses-are-drawn-after-the-simulation-with-no-randomness)). A record's travel miles come from the simulator's table of distances between districts, so they can differ from distances on the map until trips are routed on the plan. Full scale and the map sheet draw the plan; the Miniature shows it through representative buildings until it is rebuilt on the plan.
 
 ## The city
 
-**Miniature and map.** Switch between a miniature town and a printed map (M). Turn, tilt and zoom the miniature. People walk on two legs, trees sway in the wind, contact shadows are softer, and clouds cast slow shadows by day (all still under reduced motion). Sound is off until you turn it on.
+**Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: a small town where one home stands for about 150 households, so the whole day fits on one board. Turn, tilt and zoom it; people walk on two legs, trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
 
-[Try it: miniature →](https://medianville.netlify.app/?intro=0) · [Try it: map →](https://medianville.netlify.app/?intro=0#view=map)
+**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country, and open that district's details. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift; if the frame rate stays low, Full scale steps down a level and says so.
+
+**The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a small county button on phones); in the Miniature, the county button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
+
+[Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
 
 **Playback speed.** Live, or 1, 5 or 20 minutes a second.
 
@@ -270,13 +274,13 @@ The research came in four rounds, and the [About page](https://jas0nmjames.githu
 - Overdraft fees fall on fewer accounts than in life.
 - `time_minutes` counts the wait but not the travel.
 
-## How the Miniature and Map use the real day (since v3)
+## How the Miniature uses the real day (since v3)
 
 The figures in this section are for v1's March 3, the day v3 first loaded; v2's days differ a little (the explorer and each run's `summary.md` have their counts).
 
 v3 was built as a Claude artifact around its own placeholder day: 4,130 records among 225 homes and 100 named buildings. `real-day.js` (once `v3/real-day.js`; the copy as first shipped is in [`archive/m2-miniature-and-map/`](archive/m2-miniature-and-map/)) swaps in the real run once it has downloaded. Records keep their real ids, names, amounts, districts, job statements and narratives. Only where they are drawn is approximate, because v3 draws one small town rather than the run's six districts.
 
-**Homes.** Each household is drawn at one of v3's homes in the area its district folds into, picked by a hash of its id:
+**Homes.** Since wave 3a, each household is drawn at the v3 home that shows its representative building (`data/plan/v1/rep_buildings.csv`, [decision 3.15](story/decisions.md#315-representative-buildings-for-the-miniature-from-the-same-addresses)): neighbours in street order share a representative, about 150 households each, and every household in a representative group is drawn at the same v3 home, in the area its district folds into. Until wave 4 rebuilds the board, D1 and D2's 150 representatives get one rowhouse each, D3, D4 and D5's 121 share Brookfield Commons' 44 houses, and D6's 19 share the farm ([3.17](story/decisions.md#317-two-cities-over-one-dataset)). Before wave 3a, a hash of each household's id picked the home:
 
 | Run's districts | Drawn at | Households |
 |---|---|---|
@@ -286,7 +290,7 @@ v3 was built as a Claude artifact around its own placeholder day: 4,130 records 
 
 People are drawn at their household's home. Record sheets still name the real district, such as "Household H14044 · Inner suburbs".
 
-**Places.** Each of the 1,672 organizations is drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
+**Places.** Since wave 3a, organizations are drawn by representative place: each group of about 20 neighbouring organizations of one family is drawn at a v3 building of the kind most of them are (a group-quarters facility's own organization at its residents' home). Before, each of the 1,672 organizations was drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
 
 **Kinds.** v3 had five record kinds. Public services were 39,000 of the day's records, so they get a sixth kind of their own rather than being drawn as purchases:
 
@@ -295,13 +299,13 @@ People are drawn at their household's home. Record sheets still name the real di
 | Purchase | purchase, benefit redemption, transfer, business to business | 90,797 |
 | Income | income, benefit issuance | 10,258 |
 | Bill | bill payment, tax, insurance claim | 41,785 |
-| Public service (new: violet, long dashes, ring) | public service encounter | 38,975 |
+| Public service (new: violet; dash-dot with a triangle head since wave 3a) | public service encounter | 38,975 |
 | Unpaid work | non-monetary job | 13,042 |
 | Failure | every failed attempt, plus anything declined, abandoned, failed or rescheduled | 6,896 |
 
 **Volume.** The placeholder day had about 3 records a minute; the real one averages 140, with bursts in the hundreds. v3 now draws at most 28 new paths a second (14 on small screens) and caps the miniature's walking and driving figures. The counters, the activity feed, the failure pins and the timeline still count every record. A household whose day is open always has all of its paths drawn.
 
-**Failures.** A failure gets a pin only at a place: the building of the organization involved, the nearest bus stop for a missed bus, or Route 9 for a party out of town. Failures with no outside party, such as a missed caregiving visit, are counted but not pinned.
+**Failures.** Since wave 3a, a failure's path runs to where the attempt stopped and its flag rises there: in person, the building of the organization involved; a missed bus, the nearest bus stop; with no trip (online, by phone or mail, an autopay that bounced), the home. Every failure has a flag, so the Miniature, Full scale and the map sheet count the same failures ([3.3 as revised](story/decisions.md#33-one-record-language-across-both-views)). Before, failures were pinned only at a place, halfway along their path.
 
 **Memory.** Each record is a small object; a sheet reads the rest of the record's row from the CSV bytes only when it opens. The whole day used about 180 MB of JavaScript memory in Chromium.
 
@@ -324,7 +328,7 @@ The town itself is unchanged. Every addition draws from its own random stream, s
 
 ### Known limits
 
-- The miniature needs WebGL and loads three.js 0.160.0 from jsDelivr. If either is missing, v3 switches to the map after 12 seconds.
+- Both cities need WebGL and load three.js 0.160.0 from jsDelivr. If either is missing, the full map sheet becomes the page after 12 seconds ("3D views off"), with the records still drawn and every place's details a tap away.
 - Positions are approximate, as described above, and a building's sheet lists the real places it stands for. v3's map labels and building names are its own inventions.
 - In this container's software rendering, the miniature ran at about one frame a second, as the unmodified artifact did. Frame rates on real hardware weren't measured. The new look draws the scene twice plus its shadows, about six million triangles a frame with the land past the board, and renders at no more than 1.5 times the screen's pixel density to pay for it.
 
