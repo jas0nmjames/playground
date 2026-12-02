@@ -331,6 +331,12 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** Tapping a place opens its details: name and kind, its organizations, its address (Full scale) or what its representative stands for (Miniature), today's records there so far by kind, failures in crimson with their reasons grouped, a small histogram by hour, where today's visitors came from by home district, the latest records as rows that open, and one line of history from the lens circumstance attached to it, marked Composite. Scenery (the river, Ash River Park, a landmark with no organization) gets only its name and history. Districts and neighbourhoods get details of their own (households, records, failures and reasons, top jobs). Every details sheet ends with "Open in systems lens" and "Open in data explorer" as two equal rows. History is never labelled on the land.
 - **Who:** Jason (view architecture item 4 and the information architecture check, Nov 30). **When:** 2026-12-01.
 
+### 3.20 A ring layout for the city, in a later plan version
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The plan's Downtown, Inner suburbs and Outer suburbs, stacked north to south in spec-v1.1, make the city feel less real in Full scale. A later plan version moves to a ring layout: Downtown at the centre, the Inner suburbs as a ring around it, the Outer suburbs as a partial outer ring along Hollow Parkway. Not built in wave 3a: it is its own wave (a spec revision, then plan-v2: new chunks, addresses, representative buildings, block extents and tag sidecars, and the Miniature's 24 × 18 layout in spec section 7 follows it).
+- **Considered:** Bending the existing boundaries (cheapest), or a greenbelt and floodplain between the stacked districts.
+- **Who:** Jason, on a proposal (his review of the wave 3a preview, [PR #150](https://github.com/jas0nmjames/playground/pull/150)). **When:** 2026-12-02.
+
 ---
 
 ## 4. The systems lens
