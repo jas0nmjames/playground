@@ -160,7 +160,7 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 
 Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
 
-- **Help between households, and volunteering.** A lift to the clinic, a meal for a neighbour, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.
+- **Help between households, and volunteering.** A lift to the clinic, a meal for a neighbor, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.
 - **Costs to the planet.** Emissions, heat and flood aren’t counted. A storm day changes what households do, but nothing measures what it costs the place.
 - **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
@@ -173,7 +173,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
 
-- A ring layout and a truer city plan, with Downtown at the centre and the suburbs around it.
+- A ring layout and a truer city plan, with Downtown at the center and the suburbs around it.
 - Movers made from real trips, which you can tap.
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.

@@ -123,7 +123,7 @@ The full list is on the [About page](https://medianville.netlify.app/about/).
 
 Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
 
-- A ring layout and a truer city plan: Downtown at the centre, the suburbs around it ([decision 3.20](story/decisions.md#320-a-ring-layout-for-the-city-in-a-later-plan-version)).
+- A ring layout and a truer city plan: Downtown at the center, the suburbs around it ([decision 3.20](story/decisions.md#320-a-ring-layout-for-the-city-in-a-later-plan-version)).
 - Movers made from real trips, which you can tap.
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.

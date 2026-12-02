@@ -45,7 +45,7 @@
   }
 
   // a short line under a result: what it is, and where
-  const KIND_LABEL = { place: 'Place', landmark: 'Landmark', neighbourhood: 'Neighbourhood', district: 'District', street: 'Street', address: 'Address', household: 'Household', record: 'Record' };
+  const KIND_LABEL = { place: 'Place', landmark: 'Landmark', neighbourhood: 'Neighborhood', district: 'District', street: 'Street', address: 'Address', household: 'Household', record: 'Record' };
   const sub = (r, dname) => (KIND_LABEL[r.kind] || r.kind) + (r.district && dname && dname[r.district] ? ' · ' + dname[r.district] : '');
 
   const api = { build, query, norm, idQuery, sub };
