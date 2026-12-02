@@ -92,10 +92,12 @@ def test_blocks_json_gains_plan_coordinates_only():
                              capture_output=True, text=True, check=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         pytest.skip("no development branch to compare with")
-    stripped = json.loads(json.dumps(doc))
-    for b in stripped["blocks"]:
-        b.pop("plan")
-    assert stripped == json.loads(old), "only the plan coordinates are new; no text changed"
+    stripped, before = json.loads(json.dumps(doc)), json.loads(old)
+    # since wave 2 merged, the base already has the plan coordinates: compare everything else
+    for d in (stripped, before):
+        for b in d["blocks"]:
+            b.pop("plan", None)
+    assert stripped == before, "only the plan coordinates are new; no text changed"
 
 
 # ---------- pinned households live on (or nearest) their block ----------

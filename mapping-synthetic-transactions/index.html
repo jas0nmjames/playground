@@ -45,8 +45,6 @@ main.body { display:grid; grid-template-columns:minmax(0,1fr) 360px; min-height:
 .layer { position:absolute; inset:0; opacity:0; transition:opacity .3s ease; }
 .layer.on { opacity:1; }
 body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important; }
-#L-map { background:var(--page); }
-#L-map svg, #L-map canvas { position:absolute; inset:0; width:100%; height:100%; }
 #L-mini canvas.gl { position:absolute; inset:0; width:100%; height:100%; display:block; }
 #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .loading { position:absolute; inset:0; display:grid; place-items:center; color:#EEE8DC; font-size:15px; padding:24px; text-align:center; }
@@ -174,9 +172,10 @@ footer.bar { display:flex; align-items:center; gap:12px 18px; padding:10px max(2
 .lensbtn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .lensbtn:hover { background:var(--page); }
 /* Sound sits on the city, bottom-right (the key holds bottom-left); its panel opens upward, limited to the city's height */
-.sndwrap { position:absolute; right:12px; bottom:12px; z-index:5; }
-.sndwrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
-@media (max-width:760px) { .sndwrap .sndlbl { display:none; } .sndwrap .sndbtn { width:40px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
+.brctrls { position:absolute; right:12px; bottom:12px; z-index:5; display:flex; gap:8px; align-items:flex-end; }
+.sndwrap, .vswrap { position:relative; }
+.sndwrap .sndbtn, .vswrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
+@media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl { display:none; } .sndwrap .sndbtn, .vswrap .sndbtn { width:44px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
 .sndbtn { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .sndbtn:hover { background:var(--page); }
 .sndbtn.on { border-color:var(--blue); color:var(--blue); }
@@ -328,6 +327,60 @@ a.go { text-decoration:none; }
   #speedseg .u { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } /* "1", "5", "20 min/s" on screen; full names for screen readers */
   .tlwrap { flex-basis:100%; min-width:0; }
 }
+/* the switch: two real buttons, one pressed */
+.vsw { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+.vsw button { min-height:32px; min-width:44px; padding:5px 14px; border:0; border-radius:999px; background:none; font:600 14px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
+.vsw button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.vsw button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.vsw-off { display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font:600 14px var(--ui); color:var(--ink2); }
+.scene-ctrls.left .vsw { border-color:var(--line); box-shadow:var(--shadow); }
+@media (pointer: coarse) { .vsw button { min-height:38px; } }
+/* Full scale: district tabs, the phone chip and its list */
+.dtabs { position:absolute; left:12px; top:12px; z-index:4; display:flex; gap:2px; padding:3px; background:var(--surface); border-radius:999px; box-shadow:var(--shadow); max-width:calc(100% - 270px); overflow:hidden; }
+.dtabs button { min-height:34px; padding:4px 11px; border:0; border-radius:999px; background:none; font:600 13.5px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
+.dtabs button[aria-selected="true"] { background:var(--ink); color:#fff; }
+.dtabs button:focus-visible, .dchip:focus-visible, .dlist button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.dchipwrap { position:absolute; left:12px; top:66px; z-index:4; }
+.scene-ctrls.left:empty ~ .dchipwrap { top:12px; }
+.dchip { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
+.dlist { margin-top:6px; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:6px; display:flex; flex-direction:column; min-width:200px; }
+.dlist button { min-height:44px; padding:0 12px; border:0; border-radius:8px; background:none; text-align:left; font:600 14px var(--ui); color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.dlist button:hover { background:var(--page); }
+.dlist button[aria-current="true"] { background:#E8EEFE; color:var(--blue); }
+.dlist kbd { font:600 11px var(--ui); border:1px solid var(--ctrl); border-radius:4px; padding:0 5px; color:var(--ink2); }
+/* the map control slot: bottom right above Sound and View settings; below 1280 px the compact layout moves it to the top of the right-hand stack */
+.mapctl { position:absolute; right:12px; bottom:64px; z-index:4; }
+.mapctl:empty, body.railopen .mapctl { display:none; }
+#scene-right > .mapctl { position:static; align-self:flex-end; }
+.vspop .vsrow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; font-size:13px; font-weight:600; }
+.vspop .vsrow .seg label { min-height:40px; padding:4px 11px; font-size:13px; }
+.vspop .vstog { min-width:64px; min-height:44px; padding:0 14px; }
+.vspop .vstog[aria-checked="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+.vspop .seg input:checked + label { background:var(--ink); color:#fff; }
+.loading.full { background:#2B2622; }
+body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a cut with a short crossfade */
+/* details sheets for places, districts and neighbourhoods */
+.hist { display:block; width:100%; height:56px; margin:6px 0 2px; }
+.histx { display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink2); margin-bottom:4px; }
+.stat-list { list-style:none; margin:0 0 6px; padding:0; border-top:1px solid var(--line); }
+.stat-list li { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.stat-list li b { font-weight:700; font-variant-numeric:tabular-nums; }
+.stat-list li.f b, .stat-list li.f { color:var(--fail); }
+.stat-list .ico { vertical-align:-6px; margin-right:6px; }
+.bar-row { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px 10px; align-items:center; padding:5px 0; font-size:13.5px; }
+.bar-row .bar-t { grid-column:1 / -1; height:6px; background:var(--page); border-radius:3px; overflow:hidden; }
+.bar-row .bar-t i { display:block; height:100%; background:var(--ctrl); }
+.bar-row span:last-of-type { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.hist-note { font-size:13px; color:var(--ink2); margin:8px 0; line-height:1.45; }
+.composite { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:2px 8px; margin-right:6px; }
+.hist-line { font-size:14.5px; line-height:1.5; margin:8px 0; }
+.pager { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0; font-size:13px; color:var(--ink2); }
+.pager .btn { min-height:44px; }
+.hh-list { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.hh-list button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 4px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
+.hh-list button:hover { background:var(--page); }
+.hh-list small { color:var(--ink2); font-size:12.5px; }
+.stands { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink2); }
 /* printed map sheet */
 svg.quad text { font-family:var(--ui); }
 svg.quad .paper { stroke:var(--line); stroke-width:1px; vector-effect:non-scaling-stroke; }
@@ -409,11 +462,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <select class="runpick" id="runpick" hidden aria-label="Day to show" aria-describedby="datachip" title="Choose a day: each opens as its own link"></select>
     </label>
   </div>
-  <fieldset class="seg" id="viewseg" title="M switches the view">
-    <legend>View</legend>
-    <input type="radio" name="view" id="v-mini" value="mini" checked><label for="v-mini">Miniature</label>
-    <input type="radio" name="view" id="v-map" value="map"><label for="v-map">Map</label>
-  </fieldset>
+  <!-- the two cities: real buttons (aria-pressed), not radios; M toggles. Below 1280 px the compact layout moves it over the city. -->
+  <div class="vsw" id="viewseg" role="group" aria-label="View">
+    <button type="button" id="v-mini" data-view="mini" aria-pressed="true" aria-label="Miniature: one home stands for about 150 households" title="Miniature: one home stands for about 150 households (M switches)">Miniature</button>
+    <button type="button" id="v-full" data-view="full" aria-pressed="false" aria-label="Full scale: every household in its own home" title="Full scale: every household in its own home (M switches)">Full scale</button>
+  </div>
   <button type="button" class="lensbtn" id="lens-btn" aria-pressed="false" aria-controls="lens" aria-keyshortcuts="L" title="Systems lens (L)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Systems lens</button>
   <span class="dim small kbdhint" aria-hidden="true"><b>M</b> switches · <b>L</b> opens the lens · <b>S</b> sound</span>
   <div class="hdlinks">
@@ -428,10 +481,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <main class="body">
   <section id="scene" tabindex="0" role="application" aria-roledescription="interactive city" aria-label="City view" aria-describedby="scene-help">
     <div class="layer on" id="L-mini"><div class="loading">Loading the miniature…</div></div>
-    <div class="layer" id="L-map"></div>
+    <div class="layer" id="L-full"></div>
     <canvas id="overlay" aria-hidden="true"></canvas>
     <div id="hoverchip" hidden aria-hidden="true"></div>
     <div class="chooser" id="chooser" hidden role="dialog" aria-labelledby="ch-h"></div>
+    <!-- Full scale only: the six districts as tabs along the top edge (1280 px and wider), one chip with a list below that -->
+    <div class="dtabs" id="dtabs" role="tablist" aria-label="Districts" hidden></div>
+    <div class="dchipwrap" id="dchipwrap" hidden>
+      <button type="button" class="dchip" id="dchip" aria-haspopup="true" aria-expanded="false" aria-controls="dlist" aria-label="District: Downtown. Choose a district"><span id="dchip-l">Downtown</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="dlist" id="dlist" role="group" aria-label="Districts" hidden></div>
+    </div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
       <div class="card" id="blurset">
@@ -449,11 +508,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <button class="iconbtn" id="turn-r" aria-label="Turn the board right" aria-keyshortcuts="E" title="Turn right (E)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5A6.5 6.5 0 1 0 16.4 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.4 1.6l1.1 2.9-3 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
+    <!-- the map control (city/mapsheet.js draws it): one at a time, bottom right on desktop, top of the right-hand stack below 1280 px -->
+    <div class="mapctl" id="mapctl"></div>
     <div class="scene-key">
       <button type="button" class="lensbtn legend-btn" id="legend-btn" aria-expanded="false" aria-controls="legendstrip"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h9M2 9h9M2 13.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.5" cy="4.5" r="1.9" fill="#A65300"/><path d="M14.5 7.1l1.9 1.9-1.9 1.9-1.9-1.9z" fill="#145A33"/><path d="M13.1 12.1l2.8 2.8M15.9 12.1l-2.8 2.8" stroke="#BC2F52" stroke-width="1.7" stroke-linecap="round"/></svg>Key</button>
       <div class="legend-strip" role="group" aria-label="Key" id="legendstrip"></div>
     </div>
     <!-- Sound sits on the city it plays: bottom-right, its panel opening upward -->
+    <div class="brctrls" id="brctrls">
+    <div class="vswrap" id="vswrap" hidden>
+      <button type="button" class="sndbtn" id="vs-btn" aria-expanded="false" aria-controls="vs-pop" title="View settings" aria-label="View settings: quality and tilt-shift"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h7M13 5h2M3 13h2M8 13h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sndlbl">View settings</span></button>
+      <div class="sndpop vspop" id="vs-pop" hidden role="dialog" aria-label="View settings">
+        <h2>View settings</h2>
+        <p>Full scale draws a whole county. If it runs slowly, pick a lighter quality; it steps down on its own when frames run long.</p>
+        <div class="vsrow"><span class="lbl" id="vsq-l">Quality</span>
+          <fieldset class="seg" aria-labelledby="vsq-l">
+            <input type="radio" name="vsq" id="vsq-light" value="light"><label for="vsq-light">Light</label>
+            <input type="radio" name="vsq" id="vsq-balanced" value="balanced"><label for="vsq-balanced">Balanced</label>
+            <input type="radio" name="vsq" id="vsq-high" value="high"><label for="vsq-high">High</label>
+          </fieldset></div>
+        <div class="vsrow"><span class="lbl" id="vst-l">Tilt-shift</span>
+          <button type="button" class="sndtog vstog" id="vs-tilt" role="switch" aria-checked="false" aria-labelledby="vst-l">Off</button></div>
+      </div>
+    </div>
     <div class="sndwrap">
       <button type="button" class="sndbtn" id="snd-btn" aria-pressed="false" aria-expanded="false" aria-controls="snd-pop" aria-keyshortcuts="S" title="Sound (S)" aria-label="Sound off. Open sound settings"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7h3l4-3.5v11L6 11H3z" fill="currentColor"/><path class="snd-w" d="M12.5 6.2a4 4 0 0 1 0 5.6M14.6 4.3a6.8 6.8 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:none"/><path class="snd-x" d="M12.5 7l4 4M16.5 7l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sndlbl">Sound</span></button>
       <div class="sndpop" id="snd-pop" hidden role="dialog" aria-label="Sound">
@@ -467,8 +544,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <button type="button" class="sndreset" id="snd-reset">Reset to the default mix</button>
       </div>
     </div>
+    </div>
     <div class="debug" id="debug" hidden></div>
-    <p id="scene-help" class="sr-only">Arrow keys pan. Plus and minus zoom. In the miniature, Q and E turn the board, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and the map. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
+    <p id="scene-help" class="sr-only">Arrow keys pan. Plus and minus zoom. Q and E turn the view, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and full scale. In full scale the number keys 1 to 6 fly to a district. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
   </section>
   <aside id="rail" class="rail" aria-labelledby="rail-h">
     <div class="rail-head"><h2 id="rail-h" tabindex="-1">Activity</h2><button class="btn ghost" id="drawer-close" aria-label="Close activity">Close</button></div>
@@ -1091,11 +1169,30 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     purchase: { label: 'Purchase', mini: '#FFC83D', map: '#A65300', dash: 'solid', head: 'circle', w: 1 },
     income: { label: 'Income', mini: '#3EE08F', map: '#145A33', dash: 'solid', head: 'diamond', w: 1.6 },
     bill: { label: 'Bill', mini: '#8CC3FF', map: '#1C5C9C', dash: 'long', head: 'square', w: 1 },
-    service: { label: 'Public service', mini: '#B79CFF', map: '#5B3FA8', dash: 'long', head: 'ring', w: 1 },
+    service: { label: 'Public service', mini: '#B79CFF', map: '#5B3FA8', dash: 'dashdot', head: 'triangle', w: 1 },
     unpaid: { label: 'Unpaid work', mini: '#FFFFFF', map: '#1A1A1A', dash: 'short', head: 'ring', w: 1 },
-    fail: { label: 'Failure', mini: '#E23E5A', map: '#BC2F52', dash: 'solid', head: 'x', w: 1, stop: 0.55 },
+    fail: { label: 'Failure', mini: '#E23E5A', map: '#BC2F52', dash: 'solid', head: 'x', w: 1, stop: 1 },
   };
   H.CASING = '#0E1B2E';
+  // decision 3.3 as revised in wave 3a: public service is dash-dot with a triangle head (it was long dashes with unpaid
+  // work's ring), and a failure's path runs all the way to where the attempt stopped and ends at its × (it stopped halfway)
+  H.DASH = { solid: '', long: '6 3', short: '2 3', dashdot: '6 2.5 1.5 2.5' };
+  H.headSVG = function (head, c, r, k = 1) {
+    return head === 'circle' ? `<circle cx="${r}" cy="${r}" r="${r * .32 * k}" fill="${c}"/>`
+      : head === 'diamond' ? `<path d="M${r} ${r - r * .42 * k}L${r + r * .42 * k} ${r}L${r} ${r + r * .42 * k}L${r - r * .42 * k} ${r}Z" fill="${c}"/>`
+      : head === 'square' ? `<rect x="${r - r * .3 * k}" y="${r - r * .3 * k}" width="${r * .6 * k}" height="${r * .6 * k}" fill="${c}"/>`
+      : head === 'ring' ? `<circle cx="${r}" cy="${r}" r="${r * .3 * k}" fill="none" stroke="${c}" stroke-width="2"/>`
+      : head === 'triangle' ? `<path d="M${r} ${r - r * .42 * k}L${r + r * .4 * k} ${r + r * .3 * k}L${r - r * .4 * k} ${r + r * .3 * k}Z" fill="${c}"/>`
+      : `<path d="M${r - r * .32 * k} ${r - r * .32 * k}L${r + r * .32 * k} ${r + r * .32 * k}M${r + r * .32 * k} ${r - r * .32 * k}L${r - r * .32 * k} ${r + r * .32 * k}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
+  };
+  // a 26 × 10 key sample: the kind's line in its dash, then its head
+  H.keyLine = function (k, ink = 'map') {
+    const st = H.REC[k], c = st[ink], da = H.DASH[st.dash];
+    const head = k === 'fail' ? `<path d="M15 2l6 6M21 2l-6 6" stroke="${c}" stroke-width="2"/>` : st.head === 'circle' ? `<circle cx="22" cy="5" r="3.3" fill="${c}"/>`
+      : st.head === 'diamond' ? `<path d="M22 1l4 4-4 4-4-4z" fill="${c}"/>` : st.head === 'square' ? `<rect x="19" y="2" width="6" height="6" fill="${c}"/>`
+      : st.head === 'triangle' ? `<path d="M22 1l4 7h-8z" fill="${c}"/>` : `<circle cx="22" cy="5" r="3" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+    return `<svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H${k === 'fail' ? 13 : 19}" stroke="${c}" stroke-width="${2 * st.w}" ${da ? `stroke-dasharray="${da}"` : ''}/>${head}</svg>`;
+  };
   H.vkind = (r) => (r.outcome && r.outcome !== 'completed') || r.record_type === 'failed_attempt' ? 'fail'
     : r.record_type === 'non_monetary_job' ? 'unpaid'
     : ['income', 'benefit_issuance'].includes(r.record_type) ? 'income'
@@ -1251,436 +1348,6 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   H.placeName = (p) => (p.tile && p.tile.kind === 'road' && H.stops.includes(p.tile) ? `${H.STOP_NAME(p.tile)} bus stop` : p.name);
 })();
 </script>
-<script>// ===== Medianville in Motion v3 · Map view: a printed quadrangle sheet (SVG base + canvas records) =====
-(function () {
-  const SVGNS = 'http://www.w3.org/2000/svg';
-  const PAPER = '#FBF9F4', INK = '#0E1B2E', BROWN = '#A87A50', BLUE = '#2F6DB0', RED = '#C9402C', ROSE = '#EFD3CB', WOOD = '#CFE2BC', FIELD = '#DFEACB';
-  const NL = [-0.6, 20.6]; // neatline in map units (map unit = one block = 660 ft)
-  const SHEET = { x: -2.5, y: -2.3, w: 25.0, h: 29.6 };
-  const mx = (x) => x + 10, my = (z) => z + 10;
-  const f2 = (v) => +v.toFixed(3);
-
-  // ---------- terrain (map only) ----------
-  const CREEK = [[-0.7, 14.25], [0.9, 14.55], [1.9, 15.35], [2.9, 15.45], [3.7, 15.05], [4.6, 15.4], [5.35, 16.2], [5.45, 17.4], [5.25, 18.5], [5.55, 19.6], [5.4, 20.7]];
-  function catmull(pts, seg = 10) {
-    const out = [];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-      for (let k = 0; k < seg; k++) {
-        const t = k / seg, t2 = t * t, t3 = t2 * t;
-        out.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
-      }
-    }
-    out.push(pts[pts.length - 1]);
-    return out;
-  }
-  const creekPts = catmull(CREEK, 12);
-  function distCreek(x, y) {
-    let d = 1e9;
-    for (let i = 0; i < creekPts.length - 1; i++) {
-      const [ax, ay] = creekPts[i], [bx, by] = creekPts[i + 1], dx = bx - ax, dy = by - ay;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-      d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy));
-    }
-    return d;
-  }
-  const elev = (x, y) => 846 + 20 * Math.sin(x * 0.31 + 0.4) * Math.cos(y * 0.23 - 0.8) + 12 * Math.sin((x + y) * 0.17) + 2.4 * (10 - y)
-    + 28 * Math.exp(-((x - 16) ** 2 + (y - 3.5) ** 2) / 16) - 26 * Math.exp(-(distCreek(x, y) ** 2) / 2.4);
-
-  function contours() {
-    const step = 0.12, x0 = NL[0], n = Math.ceil((NL[1] - NL[0]) / step) + 1;
-    const G = new Float32Array(n * n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) G[j * n + i] = elev(x0 + i * step, x0 + j * step);
-    let lo = 1e9, hi = -1e9; for (const v of G) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    const levels = []; for (let L = Math.ceil(lo / 10) * 10; L <= hi; L += 10) levels.push(L);
-    const res = [];
-    for (const L of levels) {
-      const segs = [];
-      const P = (i, j, a, b, ai, aj, bi, bj) => { const t = (L - a) / (b - a); return [x0 + (ai + (bi - ai) * t) * step, x0 + (aj + (bj - aj) * t) * step]; };
-      for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
-        const a = G[j * n + i], b = G[j * n + i + 1], c = G[(j + 1) * n + i + 1], d = G[(j + 1) * n + i];
-        const e = [];
-        if ((a < L) !== (b < L)) e.push(P(i, j, a, b, i, j, i + 1, j));
-        if ((b < L) !== (c < L)) e.push(P(i, j, b, c, i + 1, j, i + 1, j + 1));
-        if ((c < L) !== (d < L)) e.push(P(i, j, c, d, i + 1, j + 1, i, j + 1));
-        if ((d < L) !== (a < L)) e.push(P(i, j, d, a, i, j + 1, i, j));
-        if (e.length === 2) segs.push(e);
-        else if (e.length === 4) { segs.push([e[0], e[1]]); segs.push([e[2], e[3]]); }
-      }
-      // join segments into polylines
-      const key = (p) => Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4);
-      const adj = new Map();
-      segs.forEach((s, i) => { for (const p of s) { const k = key(p); (adj.get(k) || adj.set(k, []).get(k)).push(i); } });
-      const used = new Uint8Array(segs.length), lines = [];
-      for (let i = 0; i < segs.length; i++) {
-        if (used[i]) continue; used[i] = 1;
-        const line = [segs[i][0], segs[i][1]];
-        for (const dir of [1, 0]) {
-          for (;;) {
-            const end = dir ? line[line.length - 1] : line[0];
-            const next = (adj.get(key(end)) || []).find((k) => !used[k]);
-            if (next == null) break;
-            used[next] = 1;
-            const s = segs[next], p = key(s[0]) === key(end) ? s[1] : s[0];
-            dir ? line.push(p) : line.unshift(p);
-          }
-        }
-        lines.push(line);
-      }
-      res.push({ L, index: L % 50 === 0, lines });
-    }
-    return res;
-  }
-  const pathD = (pts) => 'M' + pts.map((p) => f2(p[0]) + ' ' + f2(p[1])).join('L');
-
-  // ---------- build the sheet ----------
-  function buildSVG() {
-    const P = H.plan, out = [];
-    const tileRect = (t, c) => `<rect x="${t.x}" y="${t.y}" width="1.01" height="1.01" fill="${c}"/>`;
-    // tints
-    let tints = '';
-    for (const t of H.tiles) {
-      if (t.d === 'downtown' && t.kind !== 'road') tints += tileRect(t, ROSE);
-      else if (t.kind === 'tree' || t.park || t.kind === 'plaza') tints += tileRect(t, WOOD);
-      else if (t.kind === 'field' || t.kind === 'farmstand' || t.kind === 'silo' || t.kind === 'barn' || t.kind === 'farmhouse') tints += tileRect(t, FIELD);
-    }
-    // contours
-    const cs = contours();
-    let cN = '', cI = '', cLab = '';
-    for (const c of cs) {
-      for (const line of c.lines) {
-        if (line.length < 3) continue;
-        const d = pathD(line);
-        if (c.index) cI += d; else cN += d;
-        if (c.index && line.length > 30) {
-          let acc = 0;
-          for (let i = 1; i < line.length; i++) {
-            acc += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
-            if (acc > 6.5 && i < line.length - 3) {
-              acc = 0;
-              const [a, b] = [line[i - 1], line[i + 1]];
-              let ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-              if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-              const [x, y] = line[i];
-              if (x > 0 && x < 20 && y > 0 && y < 20) cLab += `<text x="${f2(x)}" y="${f2(y)}" transform="rotate(${ang.toFixed(1)} ${f2(x)} ${f2(y)})">${c.L}</text>`;
-            }
-          }
-        }
-      }
-    }
-    // roads
-    const isRoad = (x, y) => { const n = H.T(x, y); return n && n.kind === 'road'; };
-    let mainD = '', localD = '';
-    for (const t of H.roads) {
-      const cx = t.x + 0.5, cy = t.y + 0.5;
-      for (const [dx, dy] of [[1, 0], [0, 1]]) {
-        if (!isRoad(t.x + dx, t.y + dy)) continue;
-        const n = H.T(t.x + dx, t.y + dy), main = t.main && n.main && (dx ? t.y === 6 || t.y === 13 : t.x === 6 || t.x === 13);
-        const d = `M${cx} ${cy}L${cx + dx} ${cy + dy}`;
-        if (main) mainD += d; else localD += d;
-      }
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = t.x + dx, ny = t.y + dy;
-        if (nx < 0 || ny < 0 || nx >= H.N || ny >= H.N) {
-          const d = `M${cx} ${cy}L${cx + dx * 1.2} ${cy + dy * 1.2}`;
-          if (t.main && (dx ? t.y === 6 || t.y === 13 : t.x === 6 || t.x === 13)) mainD += d; else localD += d;
-        }
-      }
-    }
-    let railD = 'M19.5 13.5L19.5 20.8', ticks = '';
-    for (let y = 13.7; y < 20.7; y += 0.22) ticks += `M19.38 ${f2(y)}L19.62 ${f2(y)}`;
-    // buildings
-    let houses = '', bigs = '', canopies = '', circs = '';
-    P.foot.forEach((f, i) => {
-      const x = mx(f.x) - f.wx / 2, y = my(f.z) - f.wz / 2;
-      if (f.cls === 'house') houses += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(f.wx)}" height="${f2(f.wz)}"/>`;
-      else if (f.cls === 'canopy') canopies += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(f.wx)}" height="${f2(f.wz)}"/>`;
-      else {
-        if (f.podium) { const p = f.podium; bigs += `<rect class="pod" x="${f2(mx(f.x) - p / 2)}" y="${f2(my(f.z) - p / 2)}" width="${p}" height="${p}"/>`; }
-        bigs += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(f.wx)}" height="${f2(f.wz)}"/>`;
-      }
-    });
-    for (const c of P.circ) circs += c.water ? `<circle class="w" cx="${f2(mx(c.x))}" cy="${f2(my(c.z))}" r="${c.r}"/>` : `<circle class="${c.fill ? 'f' : ''}" cx="${f2(mx(c.x))}" cy="${f2(my(c.z))}" r="${c.r}"/>`;
-    // point symbols and their labels
-    const SYM = {
-      school: (x, y) => `<rect x="${x - 0.07}" y="${y - 0.07}" width="0.14" height="0.14"/><path d="M${x} ${y - 0.07}L${x} ${y - 0.3}" class="pole"/><path d="M${x} ${y - 0.3}L${x + 0.15} ${y - 0.255}L${x} ${y - 0.21}Z"/>`,
-      church: (x, y) => `<rect x="${x - 0.07}" y="${y - 0.07}" width="0.14" height="0.14"/><path class="pole" d="M${x} ${y - 0.07}L${x} ${y - 0.3}M${x - 0.07} ${y - 0.22}L${x + 0.07} ${y - 0.22}"/>`,
-      clinic: (x, y) => `<circle cx="${x}" cy="${y}" r="0.12" class="ring"/><path class="pole" d="M${x - 0.07} ${y}L${x + 0.07} ${y}M${x} ${y - 0.07}L${x} ${y + 0.07}"/>`,
-      cityhall: (x, y) => `<circle cx="${x}" cy="${y}" r="0.14" class="ring"/>` + star(x, y, 0.1),
-      bank: (x, y) => `<path d="M${x} ${y - 0.11}L${x + 0.11} ${y}L${x} ${y + 0.11}L${x - 0.11} ${y}Z"/>`,
-      bus: (x, y) => `<rect x="${x - 0.13}" y="${y - 0.08}" width="0.26" height="0.16" rx="0.04"/><circle cx="${x - 0.07}" cy="${y + 0.1}" r="0.03"/><circle cx="${x + 0.07}" cy="${y + 0.1}" r="0.03"/>`,
-      watertower: (x, y) => `<circle cx="${x}" cy="${y}" r="0.1" class="ring"/><circle cx="${x}" cy="${y}" r="0.03"/>`,
-    };
-    function star(x, y, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + f2(x + Math.cos(a) * rr) + ' ' + f2(y + Math.sin(a) * rr); } return `<path d="${d}Z"/>`; }
-    const LBL = { school: 'Millbank Elem. School', church: 'Church', clinic: 'Clinic', cityhall: 'City Hall', bank: 'Medianville Savings', bus: 'Transit Center', watertower: 'Water Tank' };
-    let syms = '', lab = '';
-    for (const s of P.syms) {
-      const x = f2(mx(s.x)), y = f2(my(s.z));
-      syms += SYM[s.kind](x, y);
-      // the water tank sits between two buildings, so its label tucks in closer than the others
-      lab += `<text x="${x}" y="${f2(y + (s.kind === 'watertower' ? 0.24 : 0.34))}">${LBL[s.kind]}</text>`;
-    }
-    for (const [k, txt, dx, dy] of [['tank', 'Fuel Terminal', 0, 0.55], ['silo', 'Grain Co-op', 0, 0.62], ['utility', 'Power & Water', -0.1, 0.62]]) {
-      const t = H.tiles.find((q) => q.kind === k); if (t && k !== 'utility') lab += `<text x="${t.x + 0.5 + dx}" y="${t.y + dy + 0.5}">${txt}</text>`;
-      // above its building, clear of the water tank's label below
-      if (t && k === 'utility') lab += `<text x="${t.x + 0.35}" y="${t.y + 0.02}">${txt}</text>`;
-    }
-    // district names in spaced capitals (Route 9's sits above the building it used to cross)
-    const DL = [['MILLBANK', 8.6, 1.55], ['COURTHOUSE SQUARE', 9.95, 9.6], ['BROOKFIELD COMMONS', 16.5, 4.4], ['ROUTE 9', 2.9, 8.8], ['RAILSIDE', 16.4, 17.6], ['CUTLER FIELDS', 2.5, 17.3]];
-    let dlab = DL.map(([s, x, y]) => `<text x="${x}" y="${y}">${s}</text>`).join('');
-    // street names along the line
-    let slab = '', mlab = '';
-    const streets = [];
-    for (const [k, name] of Object.entries(H.STREETS)) {
-      const hz = k[0] === 'h', v = +k.slice(1);
-      const run = []; for (let i = 0; i < H.N; i++) { const t = hz ? H.T(i, v) : H.T(v, i); if (t && t.kind === 'road') run.push(i); }
-      // stretches between cross streets
-      const cross = run.filter((i) => { const a = hz ? H.T(i, v - 1) : H.T(v - 1, i), b = hz ? H.T(i, v + 1) : H.T(v + 1, i); return (a && a.kind === 'road') || (b && b.kind === 'road'); });
-      const stops = [run[0] - 0.5, ...cross, run[run.length - 1] + 1.5];
-      const spans = []; for (let i = 0; i < stops.length - 1; i++) spans.push([stops[i], stops[i + 1]]);
-      spans.sort((a, b) => b[1] - b[0] - (a[1] - a[0]));
-      const main = v === 6 || v === 13;
-      for (const [a, b] of spans.slice(0, main ? 2 : 1)) {
-        if (b - a < 2.2) continue;
-        const c = (a + b) / 2 + 0.5;
-        const x = hz ? c : v + 0.5, y = hz ? v + 0.5 : c;
-        const tx = `<text x="${f2(x)}" y="${f2(y)}" ${hz ? '' : `transform="rotate(-90 ${f2(x)} ${f2(y)})"`}>${name.toUpperCase().replace(/ /g, '\u2002')}</text>`; // an en space: at these sizes a plain space nearly vanishes
-        if (main) mlab += tx; else slab += tx;
-      }
-    }
-    // margin: index letters and numbers, title block, scale, north arrow, legend
-    let mar = '';
-    for (let i = 0; i < 20; i++) {
-      const L = String.fromCharCode(65 + i);
-      mar += `<text x="${i + 0.5}" y="-0.95">${L}</text><text x="${i + 0.5}" y="21.25">${L}</text>`;
-      mar += `<text x="-1.05" y="${i + 0.5}">${i + 1}</text><text x="21.05" y="${i + 0.5}">${i + 1}</text>`;
-    }
-    let ticks2 = '';
-    for (let i = 1; i < 20; i++) ticks2 += `M${i} -0.6L${i} -0.75M${i} 20.6L${i} 20.75M-0.6 ${i}L-0.75 ${i}M20.6 ${i}L20.75 ${i}`;
-    const top = `<text class="hd" x="-0.6" y="-1.65">MEDIANVILLE, MID-AMERICA</text><text class="hd r" x="20.6" y="-1.65">SIMULATED CITY SHEET · 2027</text>`;
-    // the margin below the outer frame: legend on the left, scale and north arrow on the right, title block under them.
-    // Everything starts a clear 0.7 below the frame (OUT[1]) and lines up with its left and right edges.
-    const OUT = [NL[0] - 1.45, NL[1] + 1.45], MY = OUT[1] + 0.7, MR = OUT[1];
-    const title = `<g class="ttl"><text class="t1" x="${MR}" y="${f2(MY + 2.1)}">MEDIANVILLE QUADRANGLE</text><text class="t2" x="${MR}" y="${f2(MY + 2.7)}">2027 · SIMULATED</text>
-      <text class="t3" x="${MR}" y="${f2(MY + 3.3)}">An invented city drawn for study. No real places or people.</text><text class="t3" x="${MR}" y="${f2(MY + 3.7)}">Grid squares are one block, about 660 feet. Contour interval 10 feet.</text></g>`;
-    // bar scale: 1 mile = 8 blocks, ending under the north arrow's left
-    const X0 = MR - 10.05, SY = MY + 0.3;
-    let sb = '<g class="scale">';
-    for (let i = 0; i < 4; i++) sb += `<rect x="${f2(X0 + i)}" y="${f2(SY)}" width="1" height="0.14" class="${i % 2 ? 'w' : 'b'}"/>`;
-    sb += `<rect x="${f2(X0 + 4)}" y="${f2(SY)}" width="4" height="0.14" class="b"/><rect x="${f2(X0 - 1)}" y="${f2(SY)}" width="1" height="0.14" class="w"/>`;
-    for (const [x, t] of [[X0, '0'], [X0 + 4, '½'], [X0 + 8, '1 MILE'], [X0 - 1, '⅛']]) sb += `<text x="${f2(x)}" y="${f2(SY - 0.17)}">${t}</text>`;
-    const ft = 1 / 660, FY = SY + 0.5;
-    sb += `<path class="ln" d="M${f2(X0)} ${f2(FY)}L${f2(X0 + 3000 * ft)} ${f2(FY)}"/>`;
-    for (let f = 0; f <= 3000; f += 1000) sb += `<path class="ln" d="M${f2(X0 + f * ft)} ${f2(FY - 0.1)}L${f2(X0 + f * ft)} ${f2(FY + 0.1)}"/><text x="${f2(X0 + f * ft)}" y="${f2(FY + 0.42)}">${f ? f.toLocaleString('en-US') : '0'}</text>`;
-    sb += `<text x="${f2(X0 + 3000 * ft + 0.9)}" y="${f2(FY + 0.42)}">FEET</text></g>`;
-    const north = `<g class="north" transform="translate(${f2(MR - 0.6)} ${f2(MY - 0.05)})"><path d="M0 -0.05L0.22 0.75L0 0.6L-0.22 0.75Z"/><text x="0" y="1.15">N</text></g>`;
-    // legend: two columns, the second far enough right that the first column's longest label clears it
-    const LX = OUT[0], LX2 = OUT[0] + 4.6, LY = MY + 0.45;
-    const lg = [];
-    let ly = LY;
-    const row = (sym, label) => { lg.push(`<g transform="translate(${f2(LX)} ${f2(ly)})">${sym}<text x="1.15" y="0.06">${label}</text></g>`); ly += 0.4; };
-    const col2 = [];
-    let ly2 = LY;
-    const row2 = (sym, label) => { col2.push(`<g transform="translate(${f2(LX2)} ${f2(ly2)})">${sym}<text x="1.15" y="0.06">${label}</text></g>`); ly2 += 0.4; };
-    row(`<path d="M0 0L0.9 0" stroke="${INK}" stroke-width="0.2"/><path d="M0 0L0.9 0" stroke="${RED}" stroke-width="0.12"/>`, 'Main road');
-    row(`<path d="M0 0L0.9 0" stroke="${INK}" stroke-width="0.13"/><path d="M0 0L0.9 0" stroke="${PAPER}" stroke-width="0.06"/>`, 'Local street');
-    row(`<path d="M0 0L0.9 0" stroke="${INK}" stroke-width="0.04"/><path d="M0.1 -0.07L0.1 0.07M0.3 -0.07L0.3 0.07M0.5 -0.07L0.5 0.07M0.7 -0.07L0.7 0.07" stroke="${INK}" stroke-width="0.03"/>`, 'Railroad');
-    row(`<rect x="0.1" y="-0.08" width="0.16" height="0.16" fill="${INK}"/><rect x="0.42" y="-0.12" width="0.4" height="0.24" fill="#E4DDCD" stroke="${INK}" stroke-width="0.03"/>`, 'Homes · larger buildings');
-    row(`<path d="M0 0.05Q0.45 -0.15 0.9 0.05" stroke="${BROWN}" stroke-width="0.035" fill="none"/>`, 'Contour, 10 ft');
-    row(`<path d="M0 0.05Q0.45 -0.12 0.9 0.05" stroke="${BLUE}" stroke-width="0.05" fill="none"/>`, 'Creek');
-    const REC = H.REC;
-    const hd = (shape, c) => shape === 'circle' ? `<circle cx="0.9" cy="0" r="0.08" fill="${c}"/>` : shape === 'diamond' ? `<path d="M0.9 -0.1L1 0L0.9 0.1L0.8 0Z" fill="${c}"/>` : shape === 'square' ? `<rect x="0.82" y="-0.08" width="0.16" height="0.16" fill="${c}"/>` : shape === 'ring' ? `<circle cx="0.9" cy="0" r="0.07" fill="none" stroke="${c}" stroke-width="0.035"/>` : `<path d="M0.82 -0.08L0.98 0.08M0.98 -0.08L0.82 0.08" stroke="${c}" stroke-width="0.04"/>`;
-    for (const k of ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']) {
-      const r = REC[k], da = r.dash === 'long' ? 'stroke-dasharray="0.2 0.1"' : r.dash === 'short' ? 'stroke-dasharray="0.06 0.07"' : '';
-      row2(`<path d="M0 0L${k === 'fail' ? 0.5 : 0.8} 0" stroke="${r.map}" stroke-width="${0.04 * r.w}" ${da}/>` + hd(r.head, r.map), r.label);
-    }
-    row2(`<path d="M0.45 -0.12L0.6 0.12L0.3 0.12Z" fill="#BC2F52"/><text x="0.72" y="0.1" class="pc">3</text>`, 'Failures at a place');
-    const legend = `<g class="legend"><text class="lh" x="${f2(LX)}" y="${f2(MY)}">LEGEND</text>${lg.join('')}${col2.join('')}</g>`;
-
-    return `
-<svg xmlns="${SVGNS}" class="quad" preserveAspectRatio="none" aria-hidden="true">
-<defs><clipPath id="nlclip"><rect x="${NL[0]}" y="${NL[0]}" width="${NL[1] - NL[0]}" height="${NL[1] - NL[0]}"/></clipPath>
-<path id="creekpath" d="${pathD(creekPts)}"/></defs>
-<rect x="${SHEET.x + 0.04}" y="${SHEET.y + 0.1}" width="${SHEET.w}" height="${SHEET.h}" rx="0.12" class="paper-sh"/>
-<rect x="${SHEET.x}" y="${SHEET.y}" width="${SHEET.w}" height="${SHEET.h}" rx="0.12" fill="${PAPER}" class="paper"/>
-<g clip-path="url(#nlclip)">
-  <g class="tints">${tints}</g>
-  <path class="cn" d="${cN}"/><path class="ci" d="${cI}"/>
-  <path class="creek" d="${pathD(creekPts)}"/>
-  <path class="lo" d="${localD}"/><path class="mc" d="${mainD}"/><path class="li" d="${localD}"/><path class="mf" d="${mainD}"/>
-  <path class="rail" d="${railD}"/><path class="rt" d="${ticks}"/>
-  <g class="houses">${houses}</g><g class="bigs">${bigs}</g><g class="can">${canopies}</g><g class="circs">${circs}</g>
-  <g class="syms">${syms}</g>
-  <g class="lab clab">${cLab}</g>
-  <text class="lab wlab"><textPath href="#creekpath" startOffset="22%">Cutler Run</textPath></text>
-  <g class="lab mlab">${mlab}</g><g class="lab slab">${slab}</g><g class="lab llab">${lab}</g><g class="lab dlab">${dlab}</g>
-  <rect class="wash" x="${NL[0]}" y="${NL[0]}" width="${NL[1] - NL[0]}" height="${NL[1] - NL[0]}"/>
-</g>
-<rect class="nl" x="${NL[0]}" y="${NL[0]}" width="${NL[1] - NL[0]}" height="${NL[1] - NL[0]}"/>
-<rect class="nl2" x="${NL[0] - 1.45}" y="${NL[0] - 1.45}" width="${NL[1] - NL[0] + 2.9}" height="${NL[1] - NL[0] + 2.9}"/>
-<path class="tk" d="${ticks2}"/>
-<g class="margin">${mar}</g>${top}${title}${sb}${north}${legend}
-</svg>`;
-  }
-
-  // ---------- view ----------
-  let el, svg, cv, ctx, W = 0, Hh = 0, dpr = 1, lastVB = '', lastK = -1, washOn = -1, occMinute = -1;
-  let occ = new Uint8Array(0), winsByFoot = null;
-  const S0 = 75; // px per block at zoom 1 on a 1200 px wide view
-  const scale = () => (W / 16) * App.cam.zoom;
-  const camM = () => [mx(App.cam.x), my(App.cam.z)];
-  function toScreen(x, z) { const s = scale(), [cx, cy] = camM(); return [(mx(x) - cx) * s + W / 2, (my(z) - cy) * s + Hh / 2]; }
-  function toWorld(px, py) { const s = scale(), [cx, cy] = camM(); return [(px - W / 2) / s + cx - 10, (py - Hh / 2) / s + cy - 10]; }
-  // records fly as flat curves bowed to the left of travel
-  function ctrl(F) {
-    const [ax, az] = F.a, [bx, bz] = F.b, dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1, k = 0.22 * L;
-    return [(ax + bx) / 2 + (-dz / L) * k, (az + bz) / 2 + (dx / L) * k];
-  }
-  function ptWorld(F, s) { const c = ctrl(F), u = 1 - s; return [u * u * F.a[0] + 2 * u * s * c[0] + s * s * F.b[0], u * u * F.a[2] + 2 * u * s * c[1] + s * s * F.b[2]]; }
-  function pathPoint(F, s) { const [x, z] = ptWorld(F, s); return toScreen(x, z); }
-
-  function updateView() {
-    const s = scale(), [cx, cy] = camM();
-    const vb = `${f2(cx - W / 2 / s)} ${f2(cy - Hh / 2 / s)} ${f2(W / s)} ${f2(Hh / s)}`;
-    if (vb !== lastVB) { svg.setAttribute('viewBox', vb); lastVB = vb; }
-    const k = Math.max(0.55, Math.min(2.4, Math.sqrt(s / S0)));
-    if (Math.abs(k - lastK) > 0.01) {
-      lastK = k;
-      const set = (sel, prop, v) => svg.querySelectorAll(sel).forEach((n) => n.style.setProperty(prop, v));
-      svg.style.setProperty('--mc', `${7 * k}px`); svg.style.setProperty('--mf', `${4.4 * k}px`);
-      svg.style.setProperty('--lo', `${3.8 * k}px`); svg.style.setProperty('--li', `${1.7 * k}px`);
-      svg.style.setProperty('--cn', `${Math.max(0.6, 0.75 * k)}px`); svg.style.setProperty('--ci', `${Math.max(1, 1.4 * k)}px`);
-      svg.style.setProperty('--cr', `${2.4 * k}px`); svg.style.setProperty('--bo', `${Math.max(0.8, 1.1 * k)}px`);
-      const fs = (base) => (base * Math.pow(k, 0.9)) / s;
-      const sizes = { '.dlab': 12.5, '.mlab': 8.8, '.slab': 8.2, '.llab': 8.5, '.clab': 8, '.wlab': 12.5 }; // Figtree runs wider than the old condensed face
-      for (const [sel, b] of Object.entries(sizes)) set(sel, 'font-size', `${fs(b).toFixed(4)}px`);
-      for (const [sel, b] of Object.entries(sizes)) set(sel, 'stroke-width', `${(fs(b) * 0.32).toFixed(4)}px`);
-    }
-  }
-
-  function drawShape(c, shape, x, y, r, col, hollowBg) {
-    c.fillStyle = col; c.strokeStyle = col;
-    c.beginPath();
-    if (shape === 'circle') { c.arc(x, y, r, 0, 7); c.fill(); }
-    else if (shape === 'diamond') { c.moveTo(x, y - r * 1.25); c.lineTo(x + r * 1.25, y); c.lineTo(x, y + r * 1.25); c.lineTo(x - r * 1.25, y); c.closePath(); c.fill(); }
-    else if (shape === 'square') { c.rect(x - r, y - r, r * 2, r * 2); c.fill(); }
-    else if (shape === 'ring') { c.lineWidth = 2; c.arc(x, y, r, 0, 7); if (hollowBg) { c.fillStyle = hollowBg; c.fill(); } c.stroke(); }
-    else if (shape === 'x') { c.lineWidth = 2.4; c.lineCap = 'round'; c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); c.stroke(); }
-  }
-  function strokePart(c, F, s0, s1, col, w, dash, alpha) {
-    if (s1 <= s0) return;
-    const n = Math.max(2, Math.ceil((s1 - s0) * 40));
-    c.beginPath();
-    for (let i = 0; i <= n; i++) { const [x, y] = pathPoint(F, s0 + ((s1 - s0) * i) / n); i ? c.lineTo(x, y) : c.moveTo(x, y); }
-    c.globalAlpha = alpha;
-    c.setLineDash([]); c.strokeStyle = PAPER; c.lineWidth = w + 2.4; c.stroke();
-    c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = w; c.stroke();
-    c.setLineDash([]); c.globalAlpha = 1;
-  }
-  const DASH = { solid: [], long: [9, 5], short: [3, 4] };
-  function drawFlight(c, F, S) {
-    const st = H.REC[F.kind], h = F.steady ? 9 : (S.animNow - F.born) / F.dur, stop = F.stop, hh = Math.min(h, stop), L = 0.3;
-    const hov = S.hoverId === F.id, dim = S.hoverId && !hov ? 0.35 : 1;
-    const w = 2.3 * st.w * (hov ? 1.7 : 1), dash = DASH[st.dash];
-    // fade: the path after it lands; mark: its end mark, which stays and fades (hovering the mark draws the path again)
-    const landed = !F.steady && h > stop;
-    let fade = 1, mark = 0;
-    if (landed) { fade = Math.max(0, 1 - (h - stop) / (F.kind === 'fail' ? 0.55 : L * 1.6)); mark = Math.max(fade, App.linger(F)); }
-    if (landed && mark <= 0) return;
-    if (F.steady || S.rm) { strokePart(c, F, 0, stop, st.map, w, dash, 0.95 * dim); }
-    else if (landed && hov) strokePart(c, F, 0, stop, st.map, w, dash, 0.75);
-    else if (fade > 0) {
-      strokePart(c, F, 0, hh, st.map, w * 0.8, dash, 0.28 * fade * dim);
-      const segs = 6;
-      for (let i = 0; i < segs; i++) {
-        const a = Math.max(0, hh - L + (L * i) / segs), b = Math.max(0, hh - L + (L * (i + 1)) / segs);
-        if (b > a) strokePart(c, F, a, Math.min(b, hh), st.map, w, dash, ((i + 1) / segs) * fade * dim);
-      }
-    }
-    if (F.kind === 'fail' && (h >= stop || F.steady || S.rm)) { const [x, y] = pathPoint(F, stop); c.globalAlpha = (hov ? 1 : Math.max(fade, 0.8 * mark)) * dim; drawShape(c, 'x', x, y, 5, st.map); c.globalAlpha = 1; }
-    else if (F.steady || S.rm) { const [x, y] = pathPoint(F, stop); c.globalAlpha = dim; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 6.2, 0, 7); c.fill(); drawShape(c, st.head, x, y, 4.3, st.map, PAPER); c.globalAlpha = 1; }
-    else if (landed) { const [x, y] = pathPoint(F, stop), r = hov ? 7.5 : 4.4 + 1.8 * fade; c.globalAlpha = (hov ? 1 : 0.9 * mark) * dim; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); drawShape(c, st.head, x, y, r * 0.7, st.map, PAPER); c.globalAlpha = 1; }
-    else if (h <= stop) { const [x, y] = pathPoint(F, hh); c.globalAlpha = dim; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, (hov ? 8 : 6.2), 0, 7); c.fill(); drawShape(c, st.head, x, y, hov ? 5.5 : 4.3, st.map, PAPER); c.globalAlpha = 1; }
-  }
-  function drawPin(c, p, S) {
-    if (!(p.vis > 0)) return;
-    const [x, y] = toScreen(p.x, p.z);
-    c.globalAlpha = p.vis;
-    c.fillStyle = PAPER; c.beginPath(); c.moveTo(x, y - 11); c.lineTo(x + 9, y + 6); c.lineTo(x - 9, y + 6); c.closePath(); c.fill();
-    c.fillStyle = '#BC2F52'; c.beginPath(); c.moveTo(x, y - 8); c.lineTo(x + 7, y + 4.5); c.lineTo(x - 7, y + 4.5); c.closePath(); c.fill();
-    c.fillStyle = PAPER; c.beginPath(); c.arc(x, y + 0.5, 1.6, 0, 7); c.fill();
-    c.font = '700 10px Figtree, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.lineWidth = 3; c.strokeStyle = PAPER; c.strokeText(String(p.recs.length), x + 9, y - 2); c.fillStyle = '#BC2F52'; c.fillText(String(p.recs.length), x + 9, y - 2);
-    if (S.selPin === p.key) { c.strokeStyle = '#1F5AF0'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 14, 0, 7); c.stroke(); }
-    c.globalAlpha = 1;
-  }
-  function frame(S) {
-    updateView();
-    // night: pale wash on the sheet, a yellow dot on occupied buildings
-    const wash = S.dark > 0.25 ? 0.18 * Math.min(1, (S.dark - 0.25) / 0.5) : 0;
-    if (Math.abs(wash - washOn) > 0.005) { svg.querySelector('.wash').style.opacity = wash / 0.18; washOn = wash; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
-    if (wash > 0) {
-      const m = Math.floor(S.t);
-      if (m !== occMinute) {
-        occMinute = m;
-        if (!winsByFoot) { winsByFoot = H.plan.foot.map(() => []); H.plan.wins.forEach((w) => w.fi >= 0 && winsByFoot[w.fi].push(w)); }
-        occ = new Uint8Array(H.plan.foot.length);
-        H.plan.foot.forEach((f, i) => { const ws = winsByFoot[i]; if (!ws.length) return; const lit = ws.filter((w) => H.winLit(w, S.t)).length; occ[i] = f.cls === 'house' ? (lit > 0 ? 1 : 0) : (lit / ws.length >= 0.25 ? 1 : 0); });
-      }
-      const rr = Math.max(1.8, Math.min(3.4, scale() / 30));
-      ctx.fillStyle = '#F2C230'; ctx.strokeStyle = '#4A3A00'; ctx.lineWidth = 0.8;
-      H.plan.foot.forEach((f, i) => { if (!occ[i]) return; const [x, y] = toScreen(f.x, f.z); if (x < -5 || y < -5 || x > W + 5 || y > Hh + 5) return; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); ctx.stroke(); });
-    }
-    for (const p of S.pins.values()) drawPin(ctx, p, S);
-    for (const F of S.flights) if (S.hoverId !== F.id) drawFlight(ctx, F, S);
-    const hf = S.flights.find((F) => F.id === S.hoverId); if (hf) drawFlight(ctx, hf, S);
-  }
-  function pickPin(px, py, S) {
-    for (const p of S.pins.values()) { if (!(p.vis > 0.5)) continue; const [x, y] = toScreen(p.x, p.z); if (Math.hypot(px - x, py - y + 1) < 13) return p; }
-    return null;
-  }
-  function pickPlace(px, py, S) {
-    const pin = pickPin(px, py, S); if (pin) return { type: 'pin', pin };
-    const [wx, wz] = toWorld(px, py), s = scale(), pad = 4 / s;
-    const P = H.plan;
-    for (let i = P.foot.length - 1; i >= 0; i--) {
-      const f = P.foot[i];
-      if (Math.abs(wx - f.x) <= f.wx / 2 + pad && Math.abs(wz - f.z) <= f.wz / 2 + pad) {
-        if (f.dw >= 0) return { type: 'party', party: P.dwell[f.dw].hh };
-        if (f.tile.org) return { type: 'party', party: f.tile.org };
-      }
-    }
-    const t = H.T(Math.floor(wx + 10), Math.floor(wz + 10));
-    if (t && t.org) return { type: 'party', party: t.org };
-    return null;
-  }
-  function resize() {
-    const r = el.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
-    W = r.width; Hh = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-    svg.setAttribute('width', W); svg.setAttribute('height', Hh); lastVB = ''; lastK = -1;
-  }
-  window.MapView = {
-    name: 'map', ready: true,
-    mount(container) {
-      el = container;
-      el.innerHTML = buildSVG() + '<canvas class="rec"></canvas>';
-      svg = el.querySelector('svg'); cv = el.querySelector('canvas'); ctx = cv.getContext('2d');
-      new ResizeObserver(resize).observe(el); resize();
-    },
-    frame, pathPoint, pickPlace, pickPin,
-    project: (x, y, z) => toScreen(x, z),
-    toWorld,
-    panPx(dx, dy) { const s = scale(); App.cam.x -= dx / s; App.cam.z -= dy / s; },
-    zoomAt(f, px, py) {
-      const [wx, wz] = px == null ? [App.cam.x, App.cam.z] : toWorld(px, py);
-      App.cam.zoom = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
-      if (px != null) { const [nx, nz] = toWorld(px, py); App.cam.x += wx - nx; App.cam.z += wz - nz; }
-    },
-    size: () => [W, Hh],
-  };
-})();
-</script>
 <script>// ===== Medianville in Motion v3 · app shell: playback, records, interaction, UI, accessibility =====
 (function () {
   H.buildDay();
@@ -1702,20 +1369,27 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const S = {
     t: nowMinutes(), playing: !rmQuery.matches, speed: LIVE, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
-    filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle',
+    filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
-  const App = (window.App = { S, cam: { x: -1.2, z: 1.0, zoom: 1.1 }, ZMIN: 30 / 70, ZMAX: 30 / 8, timers: [] });
+  const App = (window.App = { S, cam: { x: -1.2, z: 1.0, zoom: 1.1 }, camFull: { x: 0, z: 0, h: 900, heading: 0 }, ZMIN: 30 / 70, ZMAX: 30 / 8, timers: [] });
   App.later = (dt, fn) => App.timers.push({ at: S.animNow + dt, fn });
   // how much of a path's end mark is left, 1 just landed to 0 gone, by simulated time since the record
   App.linger = (F) => (S.rm || F.steady ? 0 : Math.max(0, Math.min(1, 1 - (S.t - F.rec._t) / MARK_MIN)));
   App.MARK_MIN = MARK_MIN;
-  const views = { map: window.MapView, mini: null };
-  const active = () => views[S.view] || views.map;
+  // The two cities (decision 3.16 retired the 20 × 20 Map view). Until a city is ready, and with no WebGL, the null view
+  // stands in so hit tests and keys do nothing; with no WebGL the map sheet is the page (city/mapsheet.js).
+  const NULLVIEW = { name: 'none', frame() {}, onRecord() {}, pickPlace: () => null, pickPin: () => null, pathPoint: () => [-1e4, -1e4], project: () => [-1e4, -1e4], panPx() {}, zoomAt() {}, size: () => [1, 1], reset() {} };
+  const views = { mini: null, full: null };
+  App.views = views;
+  const active = () => views[S.view] || NULLVIEW;
 
   // ---------- records → flights and pins ----------
   const REC = H.REC;
   function anchors(r) {
     const a = H.anchorOf(r._from, r._i), place = r._stop ? { anchor: H.plan.anch.get(r._stop)?.[0] } : null;
+    // a failure's × lands where the attempt stopped: the place, the bus stop, or (with no trip, as a bounced autopay) the home
+    if (r._vk === 'fail' && r._at === 'home') { const h = H.anchorOf(r._hh, r._i); return [h, h]; }
+    if (r._vk === 'fail' && r._at === 'place' && r._atParty) return [H.anchorOf(r._hh, r._i), H.anchorOf(r._atParty, r._i)];
     const b = H.anchorOf(r._to, r._i, place);
     return [a, b];
   }
@@ -1791,9 +1465,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // ---------- money and words ----------
   const UI = { purchase: REC.purchase.map, income: REC.income.map, bill: REC.bill.map, service: REC.service.map, unpaid: REC.unpaid.map, fail: REC.fail.map };
   function iconSVG(vk, size = 32) {
-    const c = UI[vk], h = REC[vk].head, s = size / 2;
-    const shape = h === 'circle' ? `<circle cx="${s}" cy="${s}" r="${s * 0.3}" fill="${c}"/>` : h === 'diamond' ? `<path d="M${s} ${s * 0.6}L${s * 1.4} ${s}L${s} ${s * 1.4}L${s * 0.6} ${s}Z" fill="${c}"/>` : h === 'square' ? `<rect x="${s * 0.7}" y="${s * 0.7}" width="${s * 0.6}" height="${s * 0.6}" fill="${c}"/>` : h === 'ring' ? `<circle cx="${s}" cy="${s}" r="${s * 0.3}" fill="none" stroke="${c}" stroke-width="2.2"/>` : `<path d="M${s * 0.7} ${s * 0.7}L${s * 1.3} ${s * 1.3}M${s * 1.3} ${s * 0.7}L${s * 0.7} ${s * 1.3}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
-    return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${s}" fill="${c}" fill-opacity=".12"/><circle cx="${s}" cy="${s}" r="${s - 0.75}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/>${shape}</svg>`;
+    const c = UI[vk], s = size / 2;
+    return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${s}" fill="${c}" fill-opacity=".12"/><circle cx="${s}" cy="${s}" r="${s - 0.75}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/>${H.headSVG(REC[vk].head, c, s)}</svg>`;
   }
   function amountOf(r) {
     if (r._vk === 'unpaid') return { txt: H.fmtHours(r.time_minutes), cls: '', sr: `${H.fmtHours(r.time_minutes).replace('hr', 'hours')} unpaid` };
@@ -1936,9 +1609,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       this.load(b.id);
       this.post({ type: 'open', district: dm, pattern: this.cur.pattern, record: this.cur.fromId ? this.payload(r) : null, household: dm && !r ? this.cur.hhId : null,
         live: H.realLoaded ? this.live(b.id, dm ? null : hhId) : null });
+      const mapWas = !this.on && !!S.mapOpen;
+      if (mapWas && window.MapSheet) { try { MapSheet.close({ noHistory: true, noFocus: true }); } catch (e) { /* shut anyway */ } S.mapOpen = false; }
       history.replaceState(null, '', '#lens=' + [b.id, dm ? 'district' : this.cur.pattern || '', this.cur.fromId || ''].join('/').replace(/\/+$/, ''));
       if (this.on) return;
       this.on = true; this.opener = opener || document.activeElement;
+      this.saved = { view: S.view, cam: { ...App.cam }, camFull: views.full && views.full.getCam ? views.full.getCam() : null, mapOpen: mapWas, block: this.cur && this.cur.block };
       this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
       $('#lens-city-l').textContent = `The city, paused at ${H.fmt(S.t)}`;
       const el = $('#lens'); el.hidden = false; void el.offsetWidth; el.classList.add('open');
@@ -1949,7 +1625,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         : `Systems lens open on ${b.name}${p ? `, showing ${p.title.toLowerCase()}` : ''}. Escape goes back to the city.`);
     },
     refresh() { if (this.on && this.cur) this.open(this.cur.block, this.cur.pattern, this.cur.fromId, null, this.cur.hhId, this.cur.district); },
-    close() {
+    close(opts = {}) {
       if (!this.on) return;
       this.on = false;
       const el = $('#lens'); el.classList.remove('open');
@@ -1957,11 +1633,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       S.rm ? done() : setTimeout(done, 460);
       $('#scene').inert = false; syncDrawer();
       $('#lens-btn').setAttribute('aria-pressed', 'false');
-      history.replaceState(null, '', location.pathname + location.search);
+      history.replaceState(null, '', location.pathname + location.search); Hash.last = null; Hash.at = 0;
       if (this.wasPlaying) setPlaying(true);
       const o = this.opener; this.opener = null;
       if (o && document.contains(o) && !o.closest('#lens')) o.focus(); else $('#scene').focus();
       say('Back to the city.');
+      this.restore(opts);
+    },
+    // Back to the city: the same view, spot, sheet and map sheet as when the lens opened; if the person moved to another
+    // block inside the lens, the city lands on that block's street instead
+    saved: null,
+    async restore(opts) {
+      const sv = this.saved; this.saved = null; if (!sv || opts.keepView) return;
+      if (sv.view !== S.view) await setView(sv.view, { noAim: true, silent: true, keepMap: true });
+      Object.assign(App.cam, sv.cam); camTw = null;
+      if (sv.camFull && views.full) views.full.setCam(sv.camFull);
+      if (this.cur && sv.block && this.cur.block !== sv.block) this.land(this.cur.block);
+      if (sv.mapOpen) openMapSheet(S.view, $('#lens-btn'));
+    },
+    land(id) {
+      const b = this.block(id), c = b && b.plan && b.plan.centre; if (!c) return;
+      let span = 1000; for (const poly of (b.plan.extent || [])) for (const [x, z] of poly) span = Math.max(span, 2 * Math.abs(x - c[0]), 2 * Math.abs(z - c[1]));
+      if (S.view === 'full' && views.full) views.full.flyTo({ x: c[0], z: c[1], h: Math.min(4000, span * 0.75) });
+      else { const m = MVPlan.planToMini(c[0], c[1]); App.camTo(m[0], m[1], 1.1); }
     },
     toggle(opener) {
       if (this.on) return this.close();
@@ -1984,7 +1678,6 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // #view=map or #view=mini picks the view
     fromHash(realReady) {
       const q = new URLSearchParams(location.hash.slice(1)), v = q.get('view'), L = q.get('lens');
-      if (!realReady && (v === 'map' || v === 'mini')) setView(v);
       if (!L) return;
       const [block, p0, rid] = L.split('/'), dm = p0 === 'district', pat = dm ? null : p0 || null;
       if (rid) {
@@ -1999,10 +1692,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
 
   // ---------- detail sheet ----------
+  const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb']);
   const Sheet = {
     stack: [], opener: null,
     open(view, opener) { if (!this.stack.length) this.opener = opener || document.activeElement; this.stack.push(view); this.render(); },
-    replace(view) { this.stack[this.stack.length - 1] = view; this.render(); },
+    replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
     back() {
       const top = this.stack.pop();
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
@@ -2013,20 +1707,148 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     close(noFocus) {
       for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
-      this.stack = [];
+      this.stack = []; S.place = null;
       const el = $('#sheet'); el.classList.remove('open'); el.hidden = true; $('#feedwrap').inert = false; $('#feedwrap').removeAttribute('aria-hidden');
       if (S.selId) clearSelection(true);
+      applyHighlight(); syncChrome();
       const o = this.opener; this.opener = null;
       if (!noFocus && o && document.contains(o)) o.focus(); else if (!noFocus) $('#scene').focus();
     },
-    render() {
-      const v = this.stack[this.stack.length - 1], el = $('#sheet');
+    // noFocus: refresh in place (a switch, a slow update, data arriving): focus and scroll stay where they are
+    render(noFocus) {
+      const v = this.stack[this.stack.length - 1], el = $('#sheet'), body = $('#sheet-body');
+      if (!v) return;
       el.hidden = false; requestAnimationFrame(() => el.classList.add('open'));
       $('#feedwrap').inert = true; $('#feedwrap').setAttribute('aria-hidden', 'true');
-      $('#sheet-body').innerHTML = v.type === 'record' ? recordHTML(H.recById.get(v.id)) : v.type === 'party' ? partyHTML(H.party.get(v.id)) : v.type === 'pin' ? pinHTML(S.pins.get(v.key)) : hhDayHTML(v.id);
+      const keep = noFocus ? body.scrollTop : 0, hadTitle = document.activeElement && document.activeElement.id === 'sheet-title';
+      if (NEEDS_ADDR.has(v.type) && !MVPlan.addr) {
+        body.innerHTML = '<p class="eyebrow"><span>Details</span></p><h2 id="sheet-title" tabindex="-1" class="title">Loading…</h2><p class="dim">Fetching the plan’s addresses.</p>';
+        MVPlan.loadAddresses().then(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) Sheet.render(true); }).catch(() => { body.innerHTML = '<h2 id="sheet-title" tabindex="-1" class="title">The plan’s addresses didn’t load</h2>'; });
+      } else body.innerHTML = bodyOf(v);
       $('#sheet-back').setAttribute('aria-label', this.stack.length > 1 ? 'Back' : 'Close and return to activity');
-      const h = $('#sheet-title'); h && h.focus({ preventScroll: true });
+      if (noFocus) { body.scrollTop = keep; if (hadTitle) { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); } } else { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); }
+      S.place = v.type === 'place' ? v.b || (placeModel(v) || {}).b || null : null;
+      applyHighlight(); syncChrome();
     },
+  };
+  function bodyOf(v) {
+    switch (v.type) {
+      case 'record': return recordHTML(H.recById.get(v.id));
+      case 'party': return partyHTML(H.party.get(v.id));
+      case 'pin': return pinHTML(S.pins.get(v.key));
+      case 'place': return placeHTML(v);
+      case 'group': return groupHTML(v);
+      case 'district': case 'nb': return areaHTML(v);
+      case 'scenery': return sceneryHTML(v);
+      default: return hhDayHTML(v.id);
+    }
+  }
+  // ring on the Miniature's building, or in Full scale the ring and the tint (item 4)
+  function miniAnchorOf(v) {
+    if (!v) return null;
+    let p = null;
+    if (v.type === 'place') p = v.mini ? H.party.get(v.mini) : MVPlan.addr ? miniOfBuilding(v.b) : null;
+    else if (v.type === 'hhday' || v.type === 'party') { const q = H.party.get(v.id); p = q && MVPlan.miniBuildingOf(q); }
+    else if (v.type === 'group') p = v.home ? H.party.get(v.home) : v.v3 ? H.party.get(v.v3) : null;
+    else if (v.type === 'pin') { const q = S.pins.get(v.key); p = q && q.tile && q.tile.org; }
+    return p && p.anchor ? p.anchor : null;
+  }
+  function fullBuildingOf(v) {
+    if (!v || !MVPlan.addr) return null;
+    if (v.type === 'place') return v.b || (placeModel(v) || {}).b || null;
+    if (v.type === 'hhday' || v.type === 'party') { const s = MVPlan.partySite(v.id); return s && s.b ? s.b : null; }
+    return null;
+  }
+  function applyHighlight() {
+    const v = Sheet.stack[Sheet.stack.length - 1] || null;
+    if (views.mini && views.mini.ring) views.mini.ring(S.view === 'mini' ? miniAnchorOf(v) : null);
+    if (views.full && views.full.highlight) views.full.highlight({ ring: S.view === 'full' ? fullBuildingOf(v) : null, tint: S.view === 'full' && v && v.type === 'group' ? v.tint : [] });
+  }
+  const pushSheet = (v, opener) => { Sheet.stack.length ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
+
+  // ---------- the address bar: the same moment in the same spot ----------
+  // view, record or household, place, t (minute), cam (Full scale x,z,h,heading; the Miniature x,z,zoom). Written with
+  // replaceState about once a second, never while the lens owns the hash, and not before the day has processed an incoming one.
+  const Hash = {
+    ready: false, last: null, at: 0, wantMap: false,
+    touch() {},
+    parse() {
+      const q = new URLSearchParams(location.hash.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
+      const cam = q.get('cam');
+      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), place: q.get('place'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
+    },
+    build() {
+      const top = Sheet.stack[Sheet.stack.length - 1], p = [];
+      p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
+      if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
+      if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b)); }
+      p.push('t=' + Math.floor(S.t));
+      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); }
+      else if (S.view === 'mini') p.push(`cam=${App.cam.x.toFixed(2)},${App.cam.z.toFixed(2)},${App.cam.zoom.toFixed(2)}`);
+      return p.join('&');
+    },
+    write(force) {
+      if (!this.ready || Lens.on) return;
+      const now = nowMs(); if (!force && now - this.at < 1000) return; this.at = now;
+      const h = this.build(); if (h === this.last && !force) return;
+      this.last = h; try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (e) { /* a sandboxed frame */ }
+    },
+  };
+  App.writeHash = () => Hash.write(true);
+
+  // ---------- hooks other modules call (city/README.md) ----------
+  App.toast = (m) => toast(m); App.say = (m) => say(m);
+  const DIST_H = { D1: 1400, D2: 1800, D3: 2200, D4: 1600, D5: 1200, D6: 3000 };
+  async function openPlace(b, opener) {
+    try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
+    if (!MVPlan.buildingInfo(b)) {
+      if (b === 'OUT') { pushSheet({ type: 'scenery', name: 'Out of town', note: 'Organizations outside Medianville: federal agencies, card networks, online services. Their failures are counted here.' }, opener); return; }
+      const lm = MVPlan.county && MVPlan.county.landmarks.find((l) => (l.building_ids || []).includes(b));
+      if (lm) App.openScenery(lm.name, lm.landmark_id, opener); else toast('Nothing is recorded at this building.');
+      return;
+    }
+    let v = { type: 'place', b };
+    if (S.view === 'mini' && views.mini) { const v3 = miniOfBuilding(b); if (v3 && v3.type === 'org') v = { type: 'place', mini: v3.id, b }; else if (v3) v = { type: 'party', id: v3.id }; }
+    pushSheet(v, opener);
+  }
+  App.openPlace = openPlace;
+  App.openDistrict = async (d, opener) => { try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet says so */ } pushSheet({ type: 'district', d }, opener); };
+  App.openNeighbourhood = async (d, name, opener) => { try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet says so */ } pushSheet({ type: 'nb', d, name }, opener); };
+  App.openScenery = (name, landmark, opener) => pushSheet({ type: 'scenery', name, landmark: landmark || null }, opener);
+  // fly to a place in either city and open its details; in the Miniature that means the representative building, ringed
+  App.flyToPlace = async function (ref, o = {}) {
+    const view = o.view || S.view;
+    if (S.view !== view) { const ok = await setView(view, { noAim: true, keepMap: true }); if (!ok) return false; }
+    try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return false; }
+    let pt = null, h = 900, sheet = null, building = null;
+    if (ref.landmark) {
+      const lm = MVPlan.county.landmarks.find((x) => x.landmark_id === ref.landmark);
+      if (!lm) return false;
+      if (lm.building_ids && lm.building_ids[0] && MVPlan.buildingInfo(lm.building_ids[0])) ref = { building: lm.building_ids[0] };
+      else { pt = { x: lm.x, z: lm.z }; h = 380; sheet = { type: 'scenery', name: lm.name, landmark: lm.landmark_id }; }
+    }
+    if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
+    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = DIST_H[ref.district] || 2000; sheet = { type: 'district', d: ref.district }; }
+    else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
+    if (!pt) return false;
+    if (o.noSheet) { /* only move the camera */ } else if (building) await openPlace(building, o.opener); else pushSheet(sheet, o.opener);
+    if (view === 'full' && views.full) views.full.flyTo({ x: pt.x, z: pt.z, h });
+    else if (views.mini) {
+      const a = building ? miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]) : null;
+      if (a) App.camTo(a[0], a[a.length > 2 ? 2 : 1], 1.6); else { const m = MVPlan.planToMini(pt.x, pt.z); App.camTo(m[0], m[1], building ? 1.6 : 1.1); }
+    }
+    if (o.noSheet) { say(`${sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''}.`); return true; }
+    say(`${sheet ? (sheet.name || (sheet.type === 'nb' ? sheet.name : MVPlan.DNAME[sheet.d])) : (placeModel(Sheet.stack[Sheet.stack.length - 1]) || {}).name || 'Place'} open.`);
+    return true;
+  };
+  // Activity is the accessible route to every record: open it and bring the record's row into view, or open the record
+  App.showInActivity = (id) => {
+    Sheet.stack.length && Sheet.close(true);
+    if (smallScreen()) openDrawer(true);
+    const row = $(`#feed .row[data-id="${CSS.escape(id)}"]`);
+    if (row) { row.scrollIntoView({ block: 'center', behavior: S.rm ? 'auto' : 'smooth' }); row.focus({ preventScroll: true }); return; }
+    selectRecord(id, $('#drawer-btn'));
   };
   function kv(rows) { return `<dl class="kv">${rows.filter((r) => r && r[1] !== '' && r[1] != null).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; }
   const whereOf = (p) => p.where || H.DISTRICTS[p.district];
@@ -2064,10 +1886,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const k = Lens.match(r), day = r.household_id
       ? `<button class="go" data-hhday="${r.household_id}"><span class="gi">${CLOCK_ICON}</span><span><b>This household’s day</b><small>Every record for ${esc(r.household_id)}, in time order</small></span><span class="chev" aria-hidden="true">›</span></button>` : '';
     let lens, db;
-    if (k) lens = `<button class="go" data-lens="${k.block}/${k.pattern}" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>What shaped this</b><small>${esc(Lens.sub(k))}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
-    else if (r._blk) { const b = Lens.block(r._blk); lens = `<button class="go" data-lens="${r._blk}/" data-hh="${esc(r.household_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>What shapes this household’s block</b><small>${esc(b ? b.name : 'A mapped block')} · this record isn’t one of its patterns</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
-    else if ((db = Lens.districtBlock(r.district))) lens = `<button class="go" data-lens="${db.id}/district" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>What shapes places like this</b><small>Across ${esc(db.districtName)} · ${esc(db.name)} is its mapped block</small></span><span class="chev" aria-hidden="true">›</span></button>`;
-    else lens = `<div class="go off"><span class="gi">${LAYERS_ICON}</span><span><b>What shaped this</b><small>This record has no district, so there is no mapped block to open.</small></span></div>`;
+    if (k) lens = `<button class="go" data-lens="${k.block}/${k.pattern}" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this · ${esc(Lens.sub(k))}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    else if (r._blk) { const b = Lens.block(r._blk); lens = `<button class="go" data-lens="${r._blk}/" data-hh="${esc(r.household_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shapes this household’s block · ${esc(b ? b.name : 'A mapped block')}; this record isn’t one of its patterns</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
+    else if ((db = Lens.districtBlock(r.district))) lens = `<button class="go" data-lens="${db.id}/district" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shapes places like this · across ${esc(db.districtName)}, where ${esc(db.name)} is mapped</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    else lens = `<div class="go off"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>This record has no district, so there is no mapped block to open.</small></span></div>`;
     const data = r._real ? explorerGo('record', r.record_id, `${esc(r.record_id)} with every field, as a table`) : '';
     const ai = r._real ? `<button class="go" data-copyai="${esc(r.record_id)}"><span class="gi">${COPY_ICON}</span><span><b>Copy for AI</b><small>${esc(r.record_id)} as JSON, with context for an assistant</small></span></button>` : '';
     return `<h3>Look closer</h3><div class="closer">${day}${lens}${data}${ai}</div>`;
@@ -2078,19 +1900,31 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const home = H.realLoaded && p.members != null, bldg = H.realLoaded && !!p.stands;
     const list = recentFor(home ? (r) => r._hh.home === p : bldg ? (r) => r._to.v3 === p || r._from.v3 === p : (r) => r._from === p || r._to === p);
     let sub = p.type === 'household' ? `Household in ${whereOf(p)}` : `${p.sector} · ${whereOf(p)}`;
-    if (home) sub = `${p.members.toLocaleString('en-US')} households in the data are drawn at this home`;
+    if (home) { const n = (p.reps || []).reduce((a, r) => a + ((MVPlan.rep && MVPlan.rep.info.get(r) || {}).n || 0), 0), inc = MVPlan.rep && (MVPlan.rep.members.get((p.reps || [])[0]) || [])[0]; sub = `This home stands for ${(n || p.members).toLocaleString('en-US')} households${inc ? `, including ${inc}` : ''}`; }
     if (bldg) sub = `${p.sector} · stands for ${p.stands.length} ${p.stands.length === 1 ? 'place' : 'places'} in the data: ${p.stands.slice(0, 4).map((q) => q.name).join(', ')}${p.stands.length > 4 ? '…' : ''}`;
     if (p.info) sub = `${hhInfo(p)} · ${whereOf(p)}`;
+    const site = MVPlan.addr && S.view === 'full' && p.id ? MVPlan.partySite(p.id) : null; if (site && !site.outside) sub += ` · ${site.address}`;
     return `<p class="eyebrow"><span>${home ? 'Homes' : p.type === 'household' ? 'Household' : 'Place'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(p.name)}</h2><p class="dim">${esc(sub)}</p>
       ${p.type === 'household' && !home ? `<button class="btn primary wide" data-hhday="${p.id}">See this household’s day</button>` : ''}
-      <h3>Recent records</h3>${list.length ? `<ul class="feed inline">${list.map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">No records here yet today.</p>'}`;
+      <h3>Recent records</h3>${list.length ? `<ul class="feed inline">${list.map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">No records here yet today.</p>'}
+      ${partyCloser(p, home)}`;
+  }
+  function partyCloser(p, home) {
+    const d = p.dist || (p.district && MVPlan.V3_TO_D[p.district]) || 'D1';
+    let ex;
+    if (home && MVPlan.rep) { const id = (MVPlan.rep.members.get((p.reps || [])[0]) || [])[0]; ex = id ? explorerGo('household', id, `${esc(id)}: one household this home stands for`) : explorerRoot('Households, places and records, as tables'); }
+    else if (p.type === 'household' && p.info) ex = explorerGo('household', p.id, `${esc(p.id)}: its people, money and every record`);
+    else if (p.type === 'org' && H.realLoaded && !String(p.id).startsWith('ORG-')) ex = explorerGo('org', p.id, `${esc(p.id)}: this place, as a table`);
+    else ex = explorerRoot('Households, places and records, as tables');
+    return `<h3>Look closer</h3><div class="closer">${lensRow(d, null)}${ex}</div>`;
   }
   function pinHTML(p) {
     if (!p) return '<h2 id="sheet-title" tabindex="-1">No failures here</h2>';
     const n = p.recs.length;
     const st = p.tile.org && p.tile.org.stands ? p.tile.org.stands.length : 0;
     return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Failures at a place</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(p.name)}</h2><p class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here so far today${st > 1 ? ` · this building stands for ${st} places in the data` : ''}</p>
-      <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}`;
+      <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}
+      <div class="closer" style="margin-top:12px">${lensRow(p.recs[0] ? p.recs[0].district : 'D1', null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
   }
   function hhDayHTML(id) {
     const p = H.party.get(id), all = H.records.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
@@ -2099,19 +1933,25 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const db = !p.block && Lens.districtBlock(p.dist);
     return `<p class="eyebrow"><span>Household’s day</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(p.name)}</h2>${p.info ? `<p class="dim">${esc(hhInfo(p))}</p>` : ''}<p class="dim">${esc(whereOf(p))} · so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
+      ${standsLine(p)}
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
-      ${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : ''}
-      ${p.info ? `<div class="closer" style="${p.block || db ? 'border-top:0' : 'margin-top:12px'}">${explorerGo('household', id, `${esc(id)}: its people, money and every record`)}</div>` : ''}
+      <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
       <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
       ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
   }
   function hhLensHTML(p, so) {
     const b = Lens.block(p.block), n = so.filter((r) => r._pat).length;
-    return `<div class="closer" style="margin-top:12px"><button class="go" data-lens="${p.block}/" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>What shaped this household’s day</b><small>${esc(b ? b.name : 'A mapped block')} · ${n ? `${n} of its records so far follow mapped patterns` : 'none of its records so far follow mapped patterns'}</small></span><span class="chev" aria-hidden="true">›</span></button></div>`;
+    return `<button class="go" data-lens="${p.block}/" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this household’s day · ${esc(b ? b.name : 'A mapped block')} · ${n ? `${n} of its records so far follow mapped patterns` : 'none of its records so far follow mapped patterns'}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // a household off the mapped block opens its district's block on the district tier
   function hhDistrictHTML(p, db) {
-    return `<div class="closer" style="margin-top:12px"><button class="go" data-lens="${db.id}/district" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>What shaped this household’s day</b><small>Across ${esc(db.districtName)} · ${esc(db.name)} is its mapped block</small></span><span class="chev" aria-hidden="true">›</span></button></div>`;
+    return `<button class="go" data-lens="${db.id}/district" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this household’s day · across ${esc(db.districtName)}, where ${esc(db.name)} is mapped</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+  }
+  // the Miniature: one home stands for a whole representative group; Full scale: the household's own address
+  function standsLine(p) {
+    if (S.view === 'mini' && p.home && p.home.reps && MVPlan.rep) { const n = p.home.reps.reduce((a, r) => a + ((MVPlan.rep.info.get(r) || {}).n || 0), 0); return `<p class="dim">This home stands for ${n.toLocaleString('en-US')} households, including ${esc(p.id)}.</p>`; }
+    if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
+    return '';
   }
   function openHouseholdDay(id) {
     unpinHousehold(); S.hhDay = id; pinHousehold(id);
@@ -2121,6 +1961,201 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (!S.hhDay) return;
     for (const F of S.flights) if (F.rec.household_id === S.hhDay && F.id !== S.selId) F.steady = false;
     S.hhDay = null;
+  }
+
+  // ---------- the plan index: today's records by building, district and neighbourhood ----------
+  // Built on demand and only forward (a seek back just reads fewer of each list), so a places sheet never walks the whole
+  // day. Districts need no addresses (a household knows its district); buildings and neighbourhoods wait for them.
+  const Idx = {
+    dn: 0, bn: 0, dist: {}, distF: {}, b: new Map(), nb: new Map(), hhD: null, hhN: null,
+    reset() { this.dn = 0; this.bn = 0; this.dist = {}; this.distF = {}; this.b = new Map(); this.nb = new Map(); this.hhD = null; this.hhN = null; },
+    push(map, k, i) { const a = map.get(k); if (a) a.push(i); else map.set(k, [i]); },
+    extendDist() {
+      if (!H.realLoaded) return;
+      for (; this.dn < S.idx; this.dn++) {
+        const r = H.records[this.dn], d = (r._hh && r._hh.dist) || ''; if (!d) continue;
+        (this.dist[d] || (this.dist[d] = [])).push(this.dn);
+        if (r._vk === 'fail') (this.distF[d] || (this.distF[d] = [])).push(this.dn);
+      }
+    },
+    extendPlan() {
+      if (!H.realLoaded || !MVPlan.addr) return;
+      for (; this.bn < S.idx; this.bn++) {
+        const r = H.records[this.bn], e = MVPlan.recordEnds(r), seen = new Set();
+        if (e.place) seen.add(e.place);
+        const f = MVPlan.partySite(r._from), t = MVPlan.partySite(r._to);
+        if (f && f.b) seen.add(f.b); if (t && t.b) seen.add(t.b);
+        for (const b of seen) this.push(this.b, b, this.bn);
+        const hs = MVPlan.partySite(r._hh); if (hs && hs.nb) this.push(this.nb, hs.d + '/' + hs.nb, this.bn);
+      }
+    },
+    // how many of an ascending index list fall before the clock
+    upto(a) { if (!a || !a.length) return 0; let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < S.idx) lo = m + 1; else hi = m; } return lo; },
+    list(a) { return a ? a.slice(0, this.upto(a)) : []; },
+    households(d) {
+      if (!this.hhD) { this.hhD = {}; for (const p of H.party.values()) if (p.type === 'household' && p.dist) this.hhD[p.dist] = (this.hhD[p.dist] || 0) + 1; }
+      return this.hhD[d] || 0;
+    },
+    householdsIn(d, name) {
+      if (!this.hhN && MVPlan.addr) { this.hhN = {}; for (const e of MVPlan.addr.hh.values()) { const k = e.d + '/' + e.nb; this.hhN[k] = (this.hhN[k] || 0) + 1; } }
+      return this.hhN ? this.hhN[d + '/' + name] || 0 : 0;
+    },
+  };
+  const KINDS = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'];
+  // counts for a list of record indices: by kind, failure reasons, by hour, where the households came from, the jobs
+  function statsOf(ix) {
+    const o = { n: ix.length, kinds: {}, fails: 0, reasons: new Map(), hours: new Array(24).fill(0), hf: new Array(24).fill(0), from: new Map(), jobs: new Map(), hh: new Set() };
+    for (const i of ix) {
+      const r = H.records[i], vk = r._vk, hr = Math.min(23, Math.floor(r._t / 60));
+      o.kinds[vk] = (o.kinds[vk] || 0) + 1; o.hours[hr]++;
+      if (vk === 'fail') { o.fails++; o.hf[hr]++; const w = H.reason(r); o.reasons.set(w, (o.reasons.get(w) || 0) + 1); }
+      const d = r._hh && r._hh.dist; if (d) o.from.set(d, (o.from.get(d) || 0) + 1);
+      const j = H.catLabel(r); o.jobs.set(j, (o.jobs.get(j) || 0) + 1);
+      if (r._hh) o.hh.add(r._hh.id);
+    }
+    return o;
+  }
+  const topN = (m, n) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n);
+  const num = (n) => n.toLocaleString('en-US');
+  function reasonsHTML(st) {
+    if (!st.fails) return '';
+    return `<h3>Why they failed</h3><ul class="stat-list">${topN(st.reasons, 6).map(([w, n]) => `<li class="f"><span>${esc(w.split(' · ').join(', '))}</span><b>${num(n)}</b></li>`).join('')}</ul>`;
+  }
+  function kindsHTML(st) {
+    return `<ul class="stat-list">${KINDS.filter((k) => st.kinds[k]).map((k) => `<li class="${k === 'fail' ? 'f' : ''}"><span>${iconSVG(k, 22)}${k === 'fail' ? 'Failures' : REC[k].label}</span><b>${num(st.kinds[k])}</b></li>`).join('') || '<li><span class="dim">No records yet today.</span></li>'}</ul>`;
+  }
+  // 24 bars for the day's records here, so far; crimson where failures were
+  function histHTML(st, label) {
+    const mx = Math.max(1, ...st.hours), hnow = Math.floor(S.t / 60);
+    const bars = st.hours.map((n, h) => { const ht = n ? Math.max(2, (n / mx) * 48) : 0, fh = st.hf[h] ? Math.max(2, (st.hf[h] / mx) * 48) : 0;
+      return `<rect x="${h * 4.1 + 0.4}" y="${52 - ht}" width="3.3" height="${ht}" fill="${h <= hnow ? '#7D8797' : '#C9D0DA'}"/>${fh ? `<rect x="${h * 4.1 + 0.4}" y="${52 - fh}" width="3.3" height="${fh}" fill="#BC2F52"/>` : ''}`; }).join('');
+    const busy = st.hours.indexOf(Math.max(...st.hours));
+    return `<h3>${label}</h3><svg class="hist" viewBox="0 0 98.4 54" preserveAspectRatio="none" role="img" aria-label="${st.n ? `Records by hour so far. Busiest hour ${H.fmt(busy * 60).replace(/:00/, '')}, ${num(st.hours[busy])} records.` : 'No records yet'}">${bars}<path d="M0 52.5h98.4" stroke="#DDE2EA" stroke-width=".6"/></svg><div class="histx" aria-hidden="true"><span>12 a.m.</span><span>6 a.m.</span><span>Noon</span><span>6 p.m.</span></div>`;
+  }
+  function fromHTML(st, title) {
+    const rows = topN(st.from, 6), mx = rows.length ? rows[0][1] : 1;
+    return rows.length ? `<h3>${title}</h3>${rows.map(([d, n]) => `<div class="bar-row"><span>${esc(MVPlan.DNAME[d] || d)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : '';
+  }
+  const miniVoteNb = (parties) => {
+    const votes = new Map();
+    for (const p of parties) { const s = MVPlan.partySite(p); if (s && !s.outside && s.nb) { const k = s.d + '/' + s.nb; votes.set(k, (votes.get(k) || 0) + 1); } }
+    const t = topN(votes, 1)[0]; return t ? t[0].split('/') : null;
+  };
+
+  // ---------- history: the lens circumstance attached to a place (spec section 6), always marked Composite ----------
+  const Hist = {
+    att: null, started: false,
+    load() {
+      if (this.started) return; this.started = true;
+      fetch('reference/medianville-city-plan-spec.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
+        this.att = new Map();
+        if (j && j.lens_attachments) for (const [k, v] of Object.entries(j.lens_attachments)) for (const a of v.attach || []) (this.att.get(a) || this.att.set(a, []).get(a)).push({ key: k, title: v.title, year: v.year });
+        const t = Sheet.stack[Sheet.stack.length - 1]; if (t && (t.type === 'place' || t.type === 'scenery')) Sheet.render(true);
+      }).catch(() => { this.att = new Map(); });
+    },
+    landmarkOf(b) { const c = MVPlan.county; const l = c && c.landmarks.find((x) => (x.building_ids || []).includes(b)); return l ? l.landmark_id : null; },
+    lines(lmId) {
+      if (!lmId) return ''; if (!this.att) { this.load(); return ''; }
+      const list = this.att.get(lmId) || []; if (!list.length) return '';
+      return `<h3>History</h3>${list.slice(0, 2).map((a) => `<p class="hist-line"><span class="composite">Composite</span>${esc(a.title)}${a.year ? ` <span class="dim">· ${esc(a.year)}</span>` : ''}</p>`).join('')}<p class="hist-note">A composite circumstance from the Systems lens, attached to this place. It is not a record of one real event.</p>`;
+    },
+  };
+
+  // ---------- the two rows every details sheet ends with: Open in systems lens, Open in data explorer ----------
+  const explorerRoot = (sub) => `<a class="go" href="explorer/"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  function lensRow(d, pt, extra = '') {
+    // a place on a mapped block opens that block; anything else opens its district's tier (4.6)
+    let blk = null;
+    if (pt && Lens.doc) blk = Lens.doc.blocks.find((b) => b.plan && b.plan.extent && b.plan.extent.some((poly) => MVPlan.inPoly([pt.x, pt.z], poly)));
+    const db = Lens.districtBlock(d);
+    if (blk) return `<button class="go" data-lens="${blk.id}/"${extra}><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>${esc(blk.name)} is mapped here: what shapes it</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    if (db) return `<button class="go" data-lens="${db.id}/district"${extra}><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>Across ${esc(db.districtName)} · ${esc(db.name)} is its mapped block</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    return `<div class="go off"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>${Lens.doc ? 'No mapped block covers this place.' : 'The lens is still loading its blocks.'}</small></span></div>`;
+  }
+  const aiRow = (key, sub) => `<button class="go" data-copyplace="${esc(key)}"><span class="gi">${COPY_ICON}</span><span><b>Copy for AI</b><small>${sub}</small></span></button>`;
+
+  // ---------- place details ----------
+  // v: {type:'place', b} (a plan building) or {type:'place', mini: v3 building id, b?} (the Miniature's representative)
+  let aiNow = '';
+  function placeModel(v) {
+    if (v.mini) {
+      const p = H.party.get(v.mini); if (!p) return null;
+      const stands = p.stands || [], nb = miniVoteNb(stands);
+      const ix = [...new Set(stands.flatMap((q) => { const s = MVPlan.partySite(q); return s && s.b ? Idx.list(Idx.b.get(s.b)) : []; }))].sort((a, b) => a - b);
+      const first = stands.map((q) => MVPlan.partySite(q)).find((s) => s && s.b);
+      return { mini: true, name: p.name, kind: p.sector, stands, nb, d: nb ? nb[0] : MVPlan.V3_TO_D[p.district] || 'D1', ix, pt: first ? { x: first.x, z: first.z } : null, b: first ? first.b : null, orgIds: stands.map((q) => q.id) };
+    }
+    const bi = MVPlan.buildingInfo(v.b); if (!bi) return null;
+    const orgs = bi.orgs.map((id) => H.party.get(id)).filter(Boolean);
+    return { mini: false, name: orgs.length ? orgs[0].name + (orgs.length > 1 ? ` and ${orgs.length - 1} more` : '') : bi.address, kind: orgs.length ? orgs[0].sector : 'Homes', orgs, hhs: bi.households, address: bi.address, nb: [bi.d, bi.nb], d: bi.d, ix: Idx.list(Idx.b.get(v.b)), pt: { x: bi.x, z: bi.z }, b: v.b, orgIds: bi.orgs };
+  }
+  function placeHTML(v) {
+    Idx.extendPlan(); const m = placeModel(v);
+    if (!m) return '<h2 id="sheet-title" tabindex="-1">This place isn’t in the plan</h2>';
+    const st = statsOf(m.ix), nbName = m.nb ? m.nb[1] : '', where = m.nb ? `${nbName}, ${MVPlan.DNAME[m.nb[0]] || ''}` : '';
+    let sub;
+    if (m.mini) sub = `${esc(m.kind)} · stands for ${num(m.stands.length)} ${m.stands.length === 1 ? 'place' : 'places'} in ${esc(nbName || 'the city')}`;
+    else sub = `${esc(m.kind)} · ${esc(m.address)}${m.nb ? ` · ${esc(MVPlan.DNAME[m.nb[0]] || '')}` : ''}`;
+    const lm = !m.mini ? Hist.landmarkOf(m.b) : null;
+    const hist = Hist.lines(lm);
+    const recent = m.ix.slice(-5).reverse().map((i) => H.records[i]);
+    const standing = m.mini ? `<h3>Places it stands for</h3><ul class="stands">${m.stands.slice(0, 12).map((q) => `<li>${esc(q.name)}</li>`).join('')}${m.stands.length > 12 ? `<li>and ${num(m.stands.length - 12)} more</li>` : ''}</ul>` : '';
+    const homesList = !m.mini && !m.orgs.length ? `<h3>Who lives here</h3><ul class="hh-list">${m.hhs.slice(0, 12).map((id) => `<li><button type="button" data-hhday="${esc(id)}"><span>${esc(id)}</span><small>Open their day</small></button></li>`).join('')}</ul>` : '';
+    const orgRows = !m.mini && m.orgs.length > 1 ? `<h3>Organizations here</h3><ul class="stands">${m.orgs.slice(0, 10).map((q) => `<li>${esc(q.name)}</li>`).join('')}</ul>` : '';
+    aiNow = JSON.stringify({ note: 'A place in Medianville, a simulated American city (synthetic data). Context: https://medianville.netlify.app/llms.txt', place: m.name, kind: m.kind, address: m.mini ? undefined : m.address, neighbourhood: nbName, district: MVPlan.DNAME[m.d], stands_for: m.mini ? m.stands.length : undefined, organization_ids: m.orgIds.slice(0, 20), records_so_far: st.n, failures: st.fails, by_kind: st.kinds, failure_reasons: Object.fromEntries(st.reasons), time: H.fmt(S.t), composite_history: lm && Hist.att ? (Hist.att.get(lm) || []).map((a) => a.title) : undefined }, null, 2);
+    const orgId = m.orgIds[0];
+    const explorer = orgId ? explorerGo('org', orgId, `${esc(orgId)}: this place’s record, as a table`) : m.hhs && m.hhs[0] ? explorerGo('household', m.hhs[0], `${esc(m.hhs[0])}: a household who lives here`) : explorerRoot('Households, places and records, as tables');
+    return `<p class="eyebrow"><span>Place</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(m.name)}</h2><p class="dim">${sub}</p>
+      <h3>Today so far · to ${H.fmt(S.t)}</h3>${kindsHTML(st)}${reasonsHTML(st)}
+      ${st.n ? histHTML(st, 'Records here by hour') : ''}${fromHTML(st, 'Where today’s visitors came from')}
+      ${hist}${standing}${orgRows}${homesList}
+      <h3>Latest records here</h3>${recent.length ? `<ul class="feed inline">${recent.map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">No records here yet today.</p>'}
+      <h3>Look closer</h3><div class="closer">${lensRow(m.d, m.pt)}${explorer}${aiRow('place', 'This place’s counts so far as JSON, with context for an assistant')}</div>`;
+  }
+  // a landmark with no organization: the river, a park. Name and history, no counts.
+  function sceneryHTML(v) {
+    const lm = v.landmark || (MVPlan.county && (MVPlan.county.landmarks.find((x) => x.name === v.name) || {}).landmark_id);
+    const hist = Hist.lines(lm);
+    const L = MVPlan.county && MVPlan.county.landmarks.find((x) => x.landmark_id === lm);
+    const rows = `<div class="closer" style="margin-top:12px">${lensRow(L ? L.district : 'D1', L ? { x: L.x, z: L.z } : null)}${explorerRoot('Every record of the day, as tables')}</div>`;
+    return `<p class="eyebrow"><span>${v.note ? 'Place' : 'Landmark'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(v.name)}</h2><p class="dim">${esc(v.note || 'Scenery: no organization is based here, so there are no records.')}</p>${v.note ? '' : hist || '<p class="hist-note">No history from the Systems lens is attached to this place.</p>'}${rows}`;
+  }
+
+  // ---------- district and neighbourhood details ----------
+  function areaHTML(v) {
+    Idx.extendDist(); Idx.extendPlan();
+    const nb = v.type === 'nb', d = v.d, D = MVPlan.districts && MVPlan.districts[d];
+    const ix = nb ? Idx.list(Idx.nb.get(d + '/' + v.name)) : Idx.list(Idx.dist[d]);
+    const st = statsOf(ix), hh = nb ? Idx.householdsIn(d, v.name) : Idx.households(d);
+    const name = nb ? v.name : MVPlan.DNAME[d];
+    const nbs = !nb && D ? `<h3>Neighbourhoods</h3><ul class="hh-list">${D.neighbourhoods.map((n) => `<li><button type="button" data-nb="${esc(d)}/${esc(n.name)}"><span>${esc(n.name)}</span><small>Details ›</small></button></li>`).join('')}</ul>` : '';
+    const jobs = topN(st.jobs, 5), mx = jobs.length ? jobs[0][1] : 1;
+    const centre = nb ? (MVPlan.neighbourhood(d, v.name) || {}).centre : D && D.centre;
+    aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.netlify.app/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
+    return `<p class="eyebrow"><span>${nb ? 'Neighbourhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
+      <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
+      ${reasonsHTML(st)}
+      ${jobs.length ? `<h3>The top jobs</h3>${jobs.map(([j, n]) => `<div class="bar-row"><span>${esc(j)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : ''}
+      ${nbs}
+      <h3>Look closer</h3><div class="closer">${lensRow(d, centre ? { x: centre[0], z: centre[1] } : null)}${explorerRoot('Households, places and records, as tables')}${aiRow('area', 'The counts above as JSON, with context for an assistant')}</div>`;
+  }
+
+  // ---------- a Miniature home or building opened in Full scale: the households or places it stands for, paged ----------
+  const PAGE = 20;
+  function groupHTML(v) {
+    const ids = v.ids, pages = Math.max(1, Math.ceil(ids.length / PAGE)), pg = Math.min(v.page || 0, pages - 1), slice = ids.slice(pg * PAGE, pg * PAGE + PAGE);
+    const rows = slice.map((id) => {
+      const s = MVPlan.partySite(id), p = H.party.get(id);
+      if (v.kind === 'places') return `<li><button type="button" data-place="${esc(s ? s.b : '')}"><span>${esc(p ? p.name : id)}<br><small>${esc(s ? s.address : '')}</small></span><small>Details ›</small></button></li>`;
+      return `<li><button type="button" data-hhday="${esc(id)}"><span>${esc(id)}<br><small>${esc(s ? s.address : '')}</small></span><small>Their day ›</small></button></li>`;
+    }).join('');
+    const what = v.kind === 'places' ? 'places' : 'households';
+    aiNow = '';
+    return `<p class="eyebrow"><span>${v.kind === 'places' ? 'Places' : 'Homes'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${num(ids.length)} ${what} in ${esc(v.nb || 'the city')}</h2>
+      <p class="dim">${v.kind === 'places' ? 'The Miniature’s building stands for these places.' : 'One home in the Miniature stands for all of these households.'} Their ${v.kind === 'places' ? 'buildings are' : 'homes are'} tinted on the city.</p>
+      <ul class="hh-list">${rows}</ul>
+      <div class="pager"><button type="button" class="btn" data-gpage="-1" ${pg === 0 ? 'disabled' : ''}>Previous</button><span aria-live="polite">${pg * PAGE + 1}–${Math.min(ids.length, pg * PAGE + PAGE)} of ${num(ids.length)}</span><button type="button" class="btn" data-gpage="1" ${pg >= pages - 1 ? 'disabled' : ''}>Next</button></div>
+      <h3>Look closer</h3><div class="closer">${lensRow(v.d, null)}${explorerRoot('Households, places and records, as tables')}</div>`;
   }
 
   // ---------- selection ----------
@@ -2146,6 +2181,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function panIntoView(F) {
     const v = active(), [w, h] = v.size(), pts = [0, 0.5, 1].map((s) => v.pathPoint(F, Math.min(s, F.stop)));
     const off = pts.some(([x, y]) => x < 30 || y < 30 || x > w - 30 || y > h - 30);
+    if (S.view === 'full') {
+      // Full scale: the record's own ends on the plan, not the Miniature's
+      if (off && views.full && MVPlan.addr) { const e = MVPlan.recordEnds(F.rec), len = Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]); views.full.flyTo({ x: (e.a[0] + e.b[0]) / 2, z: (e.a[1] + e.b[1]) / 2, h: clamp(len * 1.4, 350, 4000) }); }
+      return;
+    }
     if (off) { const mid = [(F.a[0] + F.b[0]) / 2, (F.a[2] + F.b[2]) / 2]; App.cam.x = mid[0]; App.cam.z = mid[1]; }
   }
 
@@ -2185,13 +2225,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function pointerPos(e) { const r = scene().getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   // the miniature turns and tilts: right-drag or a modifier with the mouse, two fingers on touch
   const ptrs = new Map(); let pinch = null;
-  const mini = () => (S.view === 'mini' && views.mini && views.mini.turn ? views.mini : null);
+  const mini = () => { const v = views[S.view]; return v && v.turn ? v : null; }; // either city turns and tilts
   function twoPts() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
+  const CTRL_SEL = '.scene-ctrls,.chooser,.scene-key,.sndwrap,.brctrls,.dtabs,.dchipwrap,.mapctl';
   function initScene() {
     const sc = scene();
-    sc.addEventListener('contextmenu', (e) => { if (!e.target.closest('.scene-ctrls,.chooser,.scene-key,.sndwrap')) e.preventDefault(); });
+    sc.addEventListener('contextmenu', (e) => { if (!e.target.closest(CTRL_SEL)) e.preventDefault(); });
     sc.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.scene-ctrls,.chooser,.scene-key,.sndwrap')) return;
+      if (e.target.closest(CTRL_SEL)) return;
+      camTw = null;
       ptrs.set(e.pointerId, [e.clientX, e.clientY]); sc.setPointerCapture(e.pointerId);
       if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, turn: !!mini() && (e.button === 2 || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey), right: e.button === 2 };
       else if (ptrs.size === 2) { drag = { moved: true, two: true }; pinch = twoPts(); hideChip(); }
@@ -2224,19 +2266,21 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
-      if (!d || d.moved || d.right || e.target.closest('.scene-ctrls,.chooser,.scene-key,.sndwrap')) return;
+      if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
       closeChooser();
       if (hits.length === 1 || (hits.length > 1 && hits[0].head && !hits[1].head)) return selectRecord(hits[0].F.id, sc);
       if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
       const place = active().pickPlace(px, py, S);
-      if (place && place.type === 'pin') { S.selPin = place.pin.key; Sheet.stack.length ? Sheet.replace({ type: 'pin', key: place.pin.key }) : Sheet.open({ type: 'pin', key: place.pin.key }, sc); if (smallScreen()) openDrawer(true); return; }
-      if (place && place.type === 'party') { Sheet.stack.length ? Sheet.replace({ type: 'party', id: place.party.id }) : Sheet.open({ type: 'party', id: place.party.id }, sc); if (smallScreen()) openDrawer(true); return; }
+      if (place && place.type === 'pin') { if (!place.pin.tile) { openPlace(place.pin.key, sc); return; } S.selPin = place.pin.key; pushSheet({ type: 'pin', key: place.pin.key }, sc); return; }
+      if (place && place.type === 'party') { const q = place.party; pushSheet(q.type === 'org' && q.stands && H.realLoaded ? { type: 'place', mini: q.id } : { type: 'party', id: q.id }, sc); return; }
+      if (place && place.type === 'place') { openPlace(place.building, sc); return; }
+      if (place && place.type === 'scenery') { App.openScenery(place.name, place.landmark_id, sc); return; }
       if (S.selId || Sheet.stack.length) { clearSelection(); Sheet.close(true); }
     });
     sc.addEventListener('wheel', (e) => {
-      if (e.target.closest('.scene-key,.sndwrap')) return; // the key and the sound panel scroll themselves
+      if (e.target.closest('.scene-key,.brctrls,.dlist')) return; // the key and the sound panel scroll themselves
       e.preventDefault(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e); active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
@@ -2252,7 +2296,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     let cursor = id ? 'pointer' : 'grab';
     const pin = !id && active().pickPin ? active().pickPin(px, py, S) : null;
     if (pin) cursor = 'pointer';
-    else if (!id && S.view === 'map') { const p = active().pickPlace(px, py, S); if (p) cursor = 'pointer'; }
+    else if (!id && S.view === 'full') { const p = active().pickPlace(px, py, S); if (p) cursor = 'pointer'; }
     scene().style.cursor = cursor;
     const choose = hits.length > 1 && !(hits[0].head && !hits[1].head);
     if (id) showChip(hits[0].F.rec, px, py, choose ? hits.length : 1); else if (pin) showPinChip(pin, px, py); else hideChip();
@@ -2271,9 +2315,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // a failure flag: the place, its count so far today and the latest one (the flag itself carries no number until zoomed in)
   function showPinChip(p, px, py) {
     const c = $('#hoverchip'), n = p.recs.length, last = p.recs[n - 1];
-    c.innerHTML = `${iconSVG('fail', 20)}<span><b>${esc(p.name)}</b><br><span class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here today · latest ${H.fmt(last._t)}</span></span>`;
+    c.innerHTML = `${iconSVG('fail', 20)}<span><b>${esc(pinName(p))}</b><br><span class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here today · latest ${H.fmt(last._t)}</span></span>`;
     placeChip(c, px, py);
   }
+  function pinName(p) { if (p.name) return p.name; const bi = MVPlan.buildingInfo(p.key), o = bi && bi.orgs[0] && H.party.get(bi.orgs[0]); return o ? o.name : bi ? bi.address : 'Out of town'; }
   function hideChip() { $('#hoverchip').hidden = true; }
   function openChooser(hits, px, py) {
     const c = $('#chooser');
@@ -2303,29 +2348,242 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
 
   // ---------- views and switching ----------
-  function setView(v, fromKey) {
-    if (v === 'mini' && !views.mini) { say(miniFailed ? 'The miniature could not load on this device. Showing the map.' : 'The miniature is still loading.'); if (miniFailed) v = 'map'; }
-    if (S.view === v && !fromKey) return;
-    S.view = v;
-    $$('input[name="view"]').forEach((i) => (i.checked = i.value === v));
-    $('#L-mini').classList.toggle('on', v === 'mini'); $('#L-map').classList.toggle('on', v === 'map');
-    $('#blurset').hidden = v !== 'mini'; $('#turnset').hidden = v !== 'mini';
-    const lf = document.getElementById('lg-flag'); if (lf) lf.hidden = v !== 'mini';
-    fading = !S.rm; clearTimeout(fadeTimer); fadeTimer = setTimeout(() => (fading = false), 340);
-    S.hoverId = null; hideChip(); closeChooser();
-    updateSceneLabel(true);
+  // Two cities over one dataset (decision 3.15): the Miniature opens first; Full scale is imported on the first switch to
+  // it and never before. Clock, day, speed, filters and selection are shared; each view keeps its own camera.
+  let miniFailed = false, noGL = false, fullFailed = false, fullP = null, fullFlown = false, pendingCam = null;
+  const VNAME = { mini: 'Miniature', full: 'Full scale' };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const nowMs = () => performance.now();
+  const areaAt = (x, z) => { if (!MVPlan.districts) return ''; const d = MVPlan.districtAt(x, z), n = MVPlan.neighbourhoodAt(x, z); return `${MVPlan.DNAME[d]}${n && n.name ? ', ' + n.name : ''}`; };
+  const miniDistrict = () => { const t = H.T(clamp(Math.floor(App.cam.x + 10), 0, 19), clamp(Math.floor(App.cam.z + 10), 0, 19)); return (t && MVPlan.V3_TO_D[t.d]) || 'D1'; };
+  const camDistrict = () => { if (S.view === 'full' && views.full && MVPlan.districts) { const [x, z] = views.full.target(); return MVPlan.districtAt(x, z); } return miniDistrict(); };
+  // the plan point the Miniature's camera is over
+  const miniPlanPoint = () => (MVPlan.districts ? MVPlan.miniToPlan(App.cam.x, App.cam.z) : null);
+
+  // a camera move in the Miniature (the Full scale view flies itself)
+  let camTw = null;
+  App.camTo = (x, z, zoom) => {
+    const to = { x, z, zoom: zoom == null ? App.cam.zoom : zoom };
+    if (S.rm) { Object.assign(App.cam, to); camTw = null; return; }
+    camTw = { from: { x: App.cam.x, z: App.cam.z, zoom: App.cam.zoom }, to, t0: nowMs() };
+  };
+  function stepCam() {
+    if (!camTw) return;
+    const k = Math.min(1, (nowMs() - camTw.t0) / 700), e = 1 - Math.pow(1 - k, 3), f = camTw.from, t = camTw.to;
+    App.cam.x = f.x + (t.x - f.x) * e; App.cam.z = f.z + (t.z - f.z) * e; App.cam.zoom = f.zoom + (t.zoom - f.zoom) * e;
+    if (k >= 1) camTw = null;
   }
-  let miniFailed = false, noGL = false;
-  const miniFail = () => { miniFailed = true; const l = $('#L-mini .loading'); if (l) l.textContent = 'The miniature needs WebGL and could not load here. The map shows the same city.'; if (S.view === 'mini') setView('map'); };
+
+  function loadFull() {
+    if (fullP) return fullP;
+    const L = $('#L-full');
+    L.innerHTML = '<div class="loading full">Loading Full scale…</div>';
+    fullP = (async () => {
+      await Promise.all([import('./city/fullscale.js'), MVPlan.load()]);
+      const F = window.FullView; if (!F) throw new Error('city/fullscale.js did not define FullView');
+      try { F.mount(L); } catch (e) { noGL = true; throw e; }
+      views.full = F; F.onQualityDrop = (lvl) => { VS.set({ quality: lvl }, true); toast(`Full scale dropped to ${lvl} quality to keep things smooth.`); };
+      VS.apply();
+      MVPlan.loadAddresses().catch(() => {});
+      await F.load();
+      const l = L.querySelector('.loading'); l && l.remove();
+      if (pendingCam) { F.setCam(pendingCam); pendingCam = null; }
+      App.camFull = F.getCam();
+      return F;
+    })().catch((e) => { fullP = null; throw e; });
+    return fullP;
+  }
+
+  // the part of the other city to aim at when the view changes
+  function aimFor(from, to) {
+    if (to === 'full') { const p = miniPlanPoint(); return p ? { x: p.x, z: p.z } : null; }
+    if (from === 'full' && views.full) { const [x, z] = views.full.target(); const m = MVPlan.planToMini(x, z); return { wx: m[0], wz: m[1], x, z }; }
+    return null;
+  }
+  function selectionPhrase() {
+    const t = Sheet.stack[Sheet.stack.length - 1]; if (!t) return '';
+    if (t.type === 'record') return `Record ${t.id} open.`;
+    if (t.type === 'hhday') return `Household ${t.id} open.`;
+    if (t.type === 'place') { const m = placeModel(t); return m ? `${m.name} open.` : ''; }
+    if (t.type === 'district') return `${MVPlan.DNAME[t.d]} details open.`;
+    if (t.type === 'nb') return `${t.name} details open.`;
+    return 'Details open.';
+  }
+  // what the selection becomes in the other city (item 4): returns the sheet to show there, or null to leave it
+  function carry(to) {
+    const t = Sheet.stack[Sheet.stack.length - 1]; if (!t) return null;
+    if (to === 'mini') {
+      if (t.type === 'place' && !t.mini && MVPlan.addr) { const v3 = miniOfBuilding(t.b); if (v3 && v3.type === 'org') return { type: 'place', mini: v3.id, b: t.b }; if (v3) return { type: 'party', id: v3.id }; }
+      if (t.type === 'group') return t.home ? { type: 'party', id: t.home } : t.v3 ? { type: 'place', mini: t.v3 } : null;
+      return null;
+    }
+    if (t.type === 'party') { const p = H.party.get(t.id); if (p && p.members != null) return groupFor(p); if (p && p.stands) return groupFor(p); return null; }
+    if (t.type === 'place' && t.mini) { const p = H.party.get(t.mini); return p ? groupFor(p) : null; }
+    if (t.type === 'pin') { const p = S.pins.get(t.key), o = p && p.tile && p.tile.org; return o ? groupFor(o) : 'close'; }
+    return null;
+  }
+  // the households (or places) a v3 home (or building) stands for, with their buildings, for the tint and the paged list
+  function groupFor(p) {
+    const places = !!p.stands || p.type === 'org', reps = p.reps || (p.rep ? [p.rep] : []);
+    let ids;
+    if (places) ids = (p.stands || []).map((q) => q.id);
+    else ids = reps.flatMap((r) => (MVPlan.rep.members.get(r) || []).filter((id) => (MVPlan.rep.party.get(id) || {}).party_kind === 'household'));
+    ids = [...new Set(ids)].sort();
+    const nb = miniVoteNb(ids);
+    const bs = [...new Set(ids.map((id) => (MVPlan.partySite(id) || {}).b).filter(Boolean))];
+    const where = nb ? MVPlan.neighbourhood(nb[0], nb[1]) : null;
+    return { type: 'group', kind: places ? 'places' : 'households', ids, tint: bs, nb: nb ? nb[1] : '', d: nb ? nb[0] : p.dist || MVPlan.V3_TO_D[p.district] || 'D1', centre: where ? where.centre : null, home: places ? null : p.id, v3: places ? p.id : null, page: 0 };
+  }
+  // the v3 party (home or building) that draws a plan building's representative
+  function miniOfBuilding(b) {
+    if (!MVPlan.addr || !MVPlan.rep) return null;
+    for (const rep of MVPlan.repsOfBuilding(b)) { const v3 = MVPlan.miniOfRep(rep); if (v3) return v3; }
+    return null;
+  }
+
+  let viewSeq = 0;
+  async function setView(v, opts) {
+    if (opts === true) opts = { force: true };
+    opts = opts || {};
+    if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
+    if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
+    if (S.view === v && !opts.force) return true;
+    const from = S.view, seq = ++viewSeq;
+    const mapWas = !opts.keepMap && window.MapSheet && S.mapOpen;
+    if (mapWas) { try { MapSheet.close({ keepHistory: true, noFocus: true }); } catch (e) { /* a missing sheet just stays shut */ } S.mapOpen = false; }
+    // the Miniature's spot, read before the switch; turned into a plan point once the plan has loaded (below)
+    const fromCam = { x: App.cam.x, z: App.cam.z };
+    S.view = v;
+    $$('#viewseg button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.view === v)); b.removeAttribute('aria-busy'); });
+    $('#L-mini').classList.toggle('on', v === 'mini'); $('#L-full').classList.toggle('on', v === 'full');
+    $('#blurset').hidden = v !== 'mini';
+    $('#vswrap').hidden = v !== 'full';
+    $('#turnset').hidden = false;
+    const lf = document.getElementById('lg-flag'); if (lf) lf.hidden = v !== 'mini';
+    fading = true; clearTimeout(fadeTimer); fadeTimer = setTimeout(() => (fading = false), S.rm ? 200 : 340);
+    S.hoverId = null; hideChip(); closeChooser();
+    chromeFor(v);
+    if (v === 'full' && !views.full) {
+      $('#v-full').setAttribute('aria-busy', 'true'); say('Loading Full scale.');
+      try { await loadFull(); } catch (e) {
+        console.warn('Full scale did not load', e);
+        toast('Full scale could not load. Staying in the Miniature.');
+        if (S.view === 'full') { S.view = 'mini'; return setView('mini', { force: true, noAim: true, keepMap: true }); }
+        return false;
+      }
+      if (S.view !== 'full' || seq !== viewSeq) return false; // switched back (or again) while it loaded
+      $('#v-full').removeAttribute('aria-busy');
+    }
+    if (v === 'full' && !opts.noAim) { try { await MVPlan.load(); await MVPlan.loadAddresses(); } catch (e) { /* aim by district instead */ } if (seq !== viewSeq) return false; }
+    const aim = opts.noAim ? null : v === 'full' ? (() => { const p = MVPlan.districts ? MVPlan.miniToPlan(fromCam.x, fromCam.z) : null; return p ? { x: p.x, z: p.z } : null; })() : aimFor(from, v);
+    // aim the camera
+    const sheetNew = opts.noAim ? null : carry(v);
+    const sel = sheetNew && sheetNew !== 'close' ? sheetNew : null;
+    if (sheetNew === 'close') Sheet.close(true);
+    else if (sel) { if (sel.type === 'group') { await MVPlan.loadAddresses(); const g = groupFor(sel.home ? H.party.get(sel.home) : H.party.get(sel.v3)); Object.assign(sel, g); } Sheet.replace(sel, true); }
+    let spot = null;
+    if (opts.cam) { v === 'full' ? views.full.setCam(opts.cam) : Object.assign(App.cam, opts.cam); }
+    else if (v === 'full') {
+      const top = Sheet.stack[Sheet.stack.length - 1];
+      let tx = aim && aim.x, tz = aim && aim.z, h = 900;
+      if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
+      else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
+      if (tx != null) views.full.flyTo({ x: tx, z: tz, h }, { instant: !fullFlown });
+      fullFlown = true; spot = tx != null ? { x: tx, z: tz } : null;
+    } else if (aim) {
+      let wx = aim.wx, wz = aim.wz; const a = miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]);
+      if (a) { wx = a[0]; wz = a[a.length > 2 ? 2 : 1]; }
+      App.cam.x = wx; App.cam.z = wz; App.cam.zoom = 1.1; camTw = null; spot = { x: aim.x, z: aim.z };
+    }
+    if (Sheet.stack.length) Sheet.render(true); else applyHighlight();
+    if (v === 'full') App.camFull = views.full.getCam();
+    if (window.MapSheet) { try { MapSheet.mountControl(v, $('#mapctl')); } catch (e) { console.warn('map control', e); } }
+    if (mapWas || opts.reopenMap) openMapSheet(v, $('#v-' + v), { focus: false });
+    syncChrome();
+    if (!opts.silent) {
+      const where = spot ? areaAt(spot.x, spot.z) : (() => { const p = v === 'full' ? null : miniPlanPoint(); return p ? areaAt(p.x, p.z) : ''; })();
+      say([`${VNAME[v]}.`, where ? where + '.' : '', H.fmt(S.t), selectionPhrase()].filter(Boolean).join(' '));
+    }
+    updateSceneLabel(true); Hash.touch();
+    return true;
+  }
+  // the buttons and tabs that belong to one city
+  function chromeFor(v) {
+    $('#dtabs').hidden = v !== 'full' || smallScreen();
+    $('#dchipwrap').hidden = v !== 'full' || !smallScreen();
+    if (v !== 'full') { $('#dlist').hidden = true; $('#dchip').setAttribute('aria-expanded', 'false'); }
+  }
+  // the map control is hidden while a details sheet or the Activity drawer covers the city
+  function syncChrome() {
+    const covered = smallScreen() && $('#rail').classList.contains('open');
+    document.body.classList.toggle('railopen', covered);
+    chromeFor(S.view);
+  }
+  function openMapSheet(mode, opener, o = {}) {
+    if (!window.MapSheet) { S.mapOpen = true; return; }
+    let centre, footprint;
+    if (mode === 'full' && views.full) { centre = views.full.target(); footprint = views.full.footprint(); }
+    else { const p = miniPlanPoint(); if (p) centre = [p.x, p.z]; }
+    S.mapOpen = true; mapBusy = true;
+    Promise.resolve(MapSheet.open({ opener: opener || null, mode, centre, footprint, focus: o.focus })).catch((e) => console.warn('map sheet', e)).finally(() => { mapBusy = false; });
+  }
+  let mapBusy = false;
+  function syncMapOpen() { if (!window.MapSheet || mapBusy) return; const o = !!MapSheet.isOpen(); if (o !== S.mapOpen) S.mapOpen = o; }
+
+  const miniFail = () => {
+    miniFailed = true; const l = $('#L-mini .loading'); if (l) l.textContent = 'The Miniature needs WebGL and could not load here. The map sheet shows the same city.';
+    App.onNoWebGL && App.onNoWebGL();
+  };
+  // no WebGL: the map sheet is the page (decision 3.16); the switch says the 3D views are off
+  App.onNoWebGL = () => {
+    noGL = true;
+    const sw = $('#viewseg'); if (sw && !sw.dataset.off) { sw.dataset.off = '1'; sw.innerHTML = '<span class="vsw-off" role="status">3D views off</span>'; sw.classList.remove('vsw'); sw.removeAttribute('role'); }
+    $('#vswrap').hidden = true; $('#dtabs').hidden = true; $('#dchipwrap').hidden = true; $('#mapctl').hidden = true;
+    if (window.MapSheet) { try { MapSheet.enterPage ? MapSheet.enterPage() : MapSheet.open({ mode: 'page', opener: null }); } catch (e) { console.warn('map sheet page', e); } }
+  };
+  let shellReady = false, mapInit = false;
+  function ensureMapSheet() { if (mapInit || !window.MapSheet) return; mapInit = true; try { MapSheet.init({ scene: scene(), page: false }); } catch (e) { console.warn('map sheet', e); } }
   App.onMiniReady = () => {
+    ensureMapSheet();
     if (noGL) return;
-    // the module can load where WebGL can't start: mount throws, and the map stands in as if the module never came
+    // the module can load where WebGL can't start: mount throws, and the map sheet stands in as if the module never came
     try { window.MiniView.mount($('#L-mini')); } catch (e) { noGL = true; miniFail(); return; }
     views.mini = window.MiniView; views.mini.setBlur(S.blur);
     $('#L-mini .loading')?.remove();
-    if (S.view === 'mini') setView('mini', true);
+    if (S.view === 'mini') { chromeFor('mini'); }
+    if (window.MapSheet) { try { MapSheet.mountControl('mini', $('#mapctl')); } catch (e) { console.warn('map control', e); } }
+    if (Hash.wantMap && shellReady) { Hash.wantMap = false; openMapSheet('mini', null); }
+    applyHighlight();
   };
-  setTimeout(() => { if (!views.mini && !miniFailed) miniFail(); }, 12000);
+  const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  setTimeout(() => {
+    if (views.mini || miniFailed) return;
+    if (!hasGL) { miniFail(); return; }
+    const l = $('#L-mini .loading'); if (l) l.textContent = 'Still loading the 3D city…';
+    // the module (or three.js) never came: after a long wait, the map sheet stands in
+    setTimeout(() => { if (!views.mini && !miniFailed) miniFail(); }, 33000);
+  }, 12000);
+
+  // ---------- view settings (Full scale): quality and tilt-shift, remembered per view ----------
+  const VS = {
+    KEY: 'medianville-view-settings-v1',
+    read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+    cur() {
+      const saved = this.read().full || {}, phone = window.matchMedia('(pointer: coarse)').matches || innerWidth < 900;
+      return { quality: saved.quality || (phone ? 'light' : 'balanced'), tilt: saved.tilt === true };
+    },
+    set(patch, noSave) {
+      const c = Object.assign({}, this.shown || this.cur(), patch);
+      if (!noSave) { try { const all = this.read(); all.full = c; localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
+      this.shown = c; this.paint(c);
+      const F = views.full; if (F) { patch.quality && F.setQuality && F.setQuality(c.quality); patch.tilt !== undefined && F.setTiltShift && F.setTiltShift(c.tilt); }
+    },
+    apply() { const c = this.cur(); this.shown = c; this.paint(c); const F = views.full; if (F) { F.setQuality && F.setQuality(c.quality); F.setTiltShift && F.setTiltShift(c.tilt); } },
+    paint(c) {
+      $$('input[name="vsq"]').forEach((i) => (i.checked = i.value === c.quality));
+      const t = $('#vs-tilt'); t.setAttribute('aria-checked', String(c.tilt)); t.textContent = c.tilt ? 'On' : 'Off';
+    },
+  };
 
   // ---------- keyboard and controls ----------
   const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -2340,7 +2598,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function smallScreen() { return window.innerWidth < 1280; }
   function openDrawer(on) {
     const rail = $('#rail'); rail.classList.toggle('open', on); $('#drawer-btn').setAttribute('aria-expanded', on);
-    rail.inert = smallScreen() && !on;
+    rail.inert = smallScreen() && !on; syncChrome();
     if (on && smallScreen()) { const t = $('#sheet-title') && !$('#sheet').hidden ? $('#sheet-title') : $('#rail h2'); t && t.focus && setTimeout(() => t.focus(), 30); }
   }
   function syncDrawer() { const rail = $('#rail'); rail.inert = smallScreen() && !rail.classList.contains('open'); $('#drawer-btn').hidden = !smallScreen(); }
@@ -2360,7 +2618,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       snd.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
       $('#snd-btn').addEventListener('click', () => { $('#snd-pop').style.maxHeight = Math.max(160, scene().clientHeight - 72) + 'px'; });
     }
-    $$('input[name="view"]').forEach((i) => { i.addEventListener('change', () => { Lens.close(); setView(i.value); }); i.addEventListener('click', () => Lens.close()); });
+    $$('#viewseg button').forEach((b) => b.addEventListener('click', async () => {
+      if (Lens.on) Lens.close({ keepView: true });
+      await setView(b.dataset.view);
+      b.focus({ preventScroll: true }); // focus stays on the switch
+    }));
     $$('input[name="blur"]').forEach((i) => i.addEventListener('change', () => { S.blur = i.value; views.mini && views.mini.setBlur(i.value); }));
     $$('input[name="speed"]').forEach((i) => i.addEventListener('change', () => {
       if (i.value === 'live') { S.speed = LIVE; seek(nowMinutes()); say(`Live: playing at real speed from ${H.fmt(S.t)}.`); }
@@ -2399,15 +2661,20 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const row = e.target.closest('button.row, #chooser button[data-id]');
       if (row) { closeChooser(); selectRecord(row.dataset.id, row.closest('#chooser') ? scene() : row); return; }
       const hd = e.target.closest('[data-hhday]'); if (hd) { openHouseholdDay(hd.dataset.hhday); return; }
+      const cp = e.target.closest('[data-copyplace]'); if (cp) { copyText(aiNow, cp).then((ok) => toast(ok ? 'Copied for AI' : 'Couldn’t copy here')); return; }
+      const nbk = e.target.closest('[data-nb]'); if (nbk) { const [d0, ...nm] = nbk.dataset.nb.split('/'); App.openNeighbourhood(d0, nm.join('/'), nbk); return; }
+      const pl = e.target.closest('[data-place]'); if (pl && pl.dataset.place) { openPlace(pl.dataset.place, pl); return; }
+      const gp = e.target.closest('[data-gpage]'); if (gp) { const t0 = Sheet.stack[Sheet.stack.length - 1]; if (t0 && t0.type === 'group') { t0.page = Math.max(0, (t0.page || 0) + +gp.dataset.gpage); Sheet.render(true); const nx = $(`#sheet-body [data-gpage="${gp.dataset.gpage}"]:not([disabled])`) || $('#sheet-title'); nx && nx.focus({ preventScroll: true }); } return; }
       const ai = e.target.closest('[data-copyai]'); if (ai) { copyForAI(ai.dataset.copyai, ai); return; }
       const ln = e.target.closest('[data-lens]'); if (ln) { const [bk, pt] = ln.dataset.lens.split('/'), dm = pt === 'district'; Lens.open(bk, dm ? null : pt || null, ln.dataset.from || null, ln, ln.dataset.hh || null, dm); return; }
       const lo = e.target.closest('[data-lens-open]'); if (lo) { e.preventDefault(); Lens.open(null, null, lo); return; }
     });
     document.addEventListener('keydown', (e) => {
       const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' && e.target.type === 'text';
-      const onControl = ['button', 'input', 'select', 'textarea', 'a'].includes(tag);
+      const onControl = ['button', 'input', 'select', 'textarea', 'a', 'summary'].includes(tag);
       if (e.key === ' ' && !onControl) { e.preventDefault(); setPlaying(!S.playing); return; }
-      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { Lens.close(); setView(S.view === 'mini' ? 'map' : 'mini'); return; }
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { if (Lens.on) Lens.close({ keepView: true }); setView(S.view === 'mini' ? 'full' : 'mini'); return; }
+      if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !['input', 'select', 'textarea'].includes(tag) && S.view === 'full' && !Lens.on && App.jumpDistrict) { App.jumpDistrict(+e.key - 1); return; }
       if ((e.key === 'D') && e.shiftKey && !typing) { toggleDebug(); return; }
       if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && window.MedianvilleSound) { MedianvilleSound.toggle(); return; }
       if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { Lens.toggle(); return; }
@@ -2423,7 +2690,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if ($('#rail').classList.contains('open')) { openDrawer(false); $('#drawer-btn').focus(); }
       }
     });
-    window.addEventListener('resize', syncDrawer); syncDrawer();
+    window.addEventListener('resize', () => { syncDrawer(); syncChrome(); }); syncDrawer();
     rmQuery.addEventListener('change', () => { S.rm = rmQuery.matches; document.body.classList.toggle('rm', S.rm); });
     document.body.classList.toggle('rm', S.rm);
   }
@@ -2484,7 +2751,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function updateSceneLabel(force) {
     const m = Math.floor(S.t); if (m === lastLabelMin && !force) return; lastLabelMin = m;
     const inflight = S.flights.filter((F) => !F.steady && progress(F) <= F.stop).length;
-    scene().setAttribute('aria-label', `${S.view === 'mini' ? 'Miniature' : 'Map'} view of Medianville at ${sentence(H.fmt(S.t))} ${S.idx.toLocaleString('en-US')} records so far, ${H.cum.fails[S.idx].toLocaleString('en-US')} failures, ${inflight} in flight.`);
+    scene().setAttribute('aria-label', `${VNAME[S.view]} view of Medianville at ${sentence(H.fmt(S.t))} ${S.idx.toLocaleString('en-US')} records so far, ${H.cum.fails[S.idx].toLocaleString('en-US')} failures, ${inflight} in flight. ${districtSummary()}`);
   }
 
   // ---------- overlay: keyboard focus ring ----------
@@ -2511,6 +2778,84 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#debug').textContent = `${S.view} · ${fpsE.toFixed(0)} fps · ${S.flights.length} paths · ${S.pins.size} pins${info ? ` · ${info.calls} draws · ${(info.triangles / 1000).toFixed(0)}k tris · ${info.pr}× res` : ''} · ${S.idx}/${H.records.length} records`;
   }
   App.fps = () => fpsE;
+
+  // ---------- district tabs (Full scale only): tabs along the top edge, one chip below 1280 px; keys 1 to 6 jump ----------
+  // A tab flies the camera and opens the district's details; it never filters records. The current tab follows the camera.
+  let lastDistrict = '';
+  function initDistricts() {
+    const tabs = $('#dtabs'), list = $('#dlist'), chip = $('#dchip'), D = MVPlan.DIDS;
+    tabs.innerHTML = D.map((d, i) => `<button type="button" role="tab" id="dtab-${d}" data-d="${d}" aria-selected="false" tabindex="${i ? -1 : 0}" aria-keyshortcuts="${i + 1}" title="${MVPlan.DNAME[d]} (${i + 1})">${MVPlan.DNAME[d]}</button>`).join('');
+    list.innerHTML = D.map((d, i) => `<button type="button" data-d="${d}" aria-current="false"><span>${MVPlan.DNAME[d]}</span><kbd aria-hidden="true">${i + 1}</kbd></button>`).join('');
+    // a tab moves the camera and nothing else (Jason, PR #150: no overlays to close after every tap); a district's
+    // details already open follow the tab
+    const go = (d, opener) => { const top = Sheet.stack[Sheet.stack.length - 1]; return App.flyToPlace({ district: d }, { view: 'full', opener, noSheet: !(top && top.type === 'district') }); };
+    App.jumpDistrict = (i) => { if (S.view === 'full' && D[i]) go(D[i], scene()); };
+    tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) go(b.dataset.d, b); });
+    tabs.addEventListener('keydown', (e) => {
+      const bs = $$('[role=tab]', tabs), i = bs.indexOf(document.activeElement); let j = -1;
+      if (e.key === 'ArrowRight') j = (i + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (i - 1 + bs.length) % bs.length; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = bs.length - 1;
+      if (j >= 0) { e.preventDefault(); e.stopPropagation(); bs.forEach((b, k) => (b.tabIndex = k === j ? 0 : -1)); bs[j].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+    });
+    const open = (on) => { list.hidden = !on; chip.setAttribute('aria-expanded', String(on)); };
+    chip.addEventListener('click', () => open(list.hidden));
+    list.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) { open(false); go(b.dataset.d, chip); } });
+    $('#dchipwrap').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); open(false); chip.focus(); return; }
+      if (/^Arrow|^Enter$|^Home$|^End$/.test(e.key)) e.stopPropagation();
+    });
+    document.addEventListener('click', (e) => { if (!list.hidden && !$('#dchipwrap').contains(e.target)) open(false); });
+    setDistrictUI('D1');
+  }
+  function setDistrictUI(d) {
+    lastDistrict = d;
+    $$('#dtabs [role=tab]').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.d === d)); if (!b.contains(document.activeElement)) b.tabIndex = b.dataset.d === d ? 0 : -1; });
+    $$('#dlist [data-d]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.d === d)));
+    const n = MVPlan.DNAME[d] || d; $('#dchip-l').textContent = n; $('#dchip').setAttribute('aria-label', `District: ${n}. Choose a district`);
+  }
+  // for screen readers, once a minute: the district the camera is over (rides on the city's label)
+  // at most once a real minute (architecture item 9), or when the district changes, whatever the playback speed
+  let sumText = '', sumAt = -1e9, sumD = null;
+  function districtSummary() {
+    Idx.extendDist(); const d = camDistrict(); if (!d || !H.realLoaded) return '';
+    if (d === sumD && performance.now() - sumAt < 60000) return sumText;
+    sumD = d; sumAt = performance.now();
+    return sumText = `${MVPlan.DNAME[d]}: ${num(Idx.upto(Idx.dist[d]))} records so far, ${num(Idx.upto(Idx.distF[d]))} failures.`;
+  }
+
+  // ---------- View settings: Quality and Tilt-shift ----------
+  function initViewSettings() {
+    const btn = $('#vs-btn'), pop = $('#vs-pop'), wrap = $('#vswrap');
+    const open = (on) => { pop.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) pop.style.maxHeight = Math.max(160, scene().clientHeight - 72) + 'px'; };
+    btn.addEventListener('click', () => open(pop.hidden));
+    document.addEventListener('click', (e) => { if (!pop.hidden && !wrap.contains(e.target)) open(false); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } e.stopPropagation(); });
+    $$('input[name="vsq"]').forEach((i) => i.addEventListener('change', () => VS.set({ quality: i.value })));
+    $('#vs-tilt').addEventListener('click', () => VS.set({ tilt: !(VS.shown || VS.cur()).tilt }));
+    VS.apply();
+  }
+
+  // ---------- once a quarter second: the camera's district, the map control, the compass, a slow refresh of open details ----------
+  let tickAt = 0, tickN = 0, refreshAt = 0;
+  function chromeTick(now) {
+    if (now - tickAt < 250) return; tickAt = now; tickN++;
+    let d = null;
+    if (S.view === 'full' && views.full && views.full.getCam) {
+      App.camFull = views.full.getCam();
+      if (MVPlan.districts) { const [x, z] = views.full.target(); d = MVPlan.districtAt(x, z); }
+      if (window.MapSheet && MapSheet.updateControl && !S.mapOpen) MapSheet.updateControl({ district: d, footprint: views.full.footprint() });
+      if (views.full.angle) { const n = $('#compass-needle'), a = views.full.angle(); if (n && a) n.style.transform = `rotate(${(((a.heading * 180) / Math.PI) || 0).toFixed(1)}deg)`; }
+    } else if (S.view === 'mini' && tickN % 2 === 0) {
+      d = miniDistrict();
+      if (window.MapSheet && MapSheet.updateControl && !S.mapOpen) MapSheet.updateControl({ district: d });
+    }
+    if (d && d !== lastDistrict && S.view === 'full') setDistrictUI(d);
+    // open place, district and neighbourhood details count the day so far: refresh them while it plays, unless a control in them has focus
+    if (S.playing && now - refreshAt > 8000) {
+      refreshAt = now; const v = Sheet.stack[Sheet.stack.length - 1], body = $('#sheet-body');
+      if (v && (v.type === 'place' || v.type === 'district' || v.type === 'nb') && MVPlan.addr && (!body.contains(document.activeElement) || document.activeElement.id === 'sheet-title')) Sheet.render(true);
+    }
+  }
 
   // ---------- main loop ----------
   const FLIGHTS_PER_SEC = Math.min(innerWidth, innerHeight) < 700 ? 14 : 28;
@@ -2545,25 +2890,35 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     updatePins();
     S.dark = H.dark(S.t);
     if (window.MedianvilleSound) MedianvilleSound.frame(dt);
-    hoverTest();
+    hoverTest(); stepCam(); syncMapOpen();
+    if (MVPlan.addr && (S.view === 'full' || S.mapOpen)) MVPlan.syncPins(S);
+    if (S.mapOpen && window.MapSheet && MapSheet.frame) MapSheet.frame(S);
+    chromeTick(now); Hash.write();
     const dtA = S.playing ? dt : 0;
-    if (S.view === 'map' || fading) views.map.frame(S);
-    if (views.mini && (S.view === 'mini' || fading)) views.mini.frame(S, dtA, dt);
+    // the full map sheet is opaque: the city under it isn't drawn (and Full scale's frame-rate watch doesn't count the sheet)
+    const under = S.mapOpen && !fading && !document.body.classList.contains('mv-page');
+    if (views.full && (S.view === 'full' || fading) && !under) views.full.frame(S, dtA, dt);
+    if (views.mini && (S.view === 'mini' || fading) && !under) views.mini.frame(S, dtA, dt);
     drawOverlay();
     Feed.flush(); Summary.update(); updateTimeline(); updateSceneLabel(); updateDebug(dt);
     requestAnimationFrame(loop);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    views.map.mount($('#L-map'));
     initScene(); initControls();
     if (dbg) $('#debug').hidden = false;
     $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
     setPlaying(S.playing);
     seek(S.t);
-    setView(window.MiniView ? 'mini' : 'mini', true);
+    initDistricts(); initViewSettings(); chromeFor('mini'); ensureMapSheet();
+    const hp = Hash.parse();
+    if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); }
     if (window.MiniView) App.onMiniReady();
     Lens.fromHash(false);
+    shellReady = true;
+    if (Hash.wantMap && views.mini) { Hash.wantMap = false; openMapSheet('mini', null); }
+    // view=full loads Full scale and opens there; view=map never does
+    if (hp.view === 'full' && !hp.lens) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] } : null });
     requestAnimationFrame(loop);
   });
   // real-day.js calls these: status while the run loads, then useDay once H.records holds it
@@ -2594,28 +2949,39 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) });
   };
   App.useDay = () => {
+    Idx.reset(); Hash.ready = false;
     if (Sheet.stack.length) Sheet.close(true);
     S.selId = null; S.hhDay = null; S.selPin = null; histDrawnAt = -1;
     seek(S.t); updateSceneLabel(true); // the label still counted the sample day until the minute changed
-    if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) Lens.fromHash(true); else { Lens.refresh(); openFromHash(); }
+    if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) { Lens.fromHash(true); Hash.ready = true; } else { Lens.refresh(); openFromHash(); }
   };
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
-  // day, paused just after its last record. Both wait for the real day, and an id that isn't in it is ignored.
-  function openFromHash() {
-    const q = new URLSearchParams(location.hash.slice(1)), rid = q.get('record'), hid = q.get('household');
-    if (q.get('lens')) return;
-    if (rid) {
-      const r = H.recById.get(rid); if (!r || r.record_id !== rid) return;
-      setPlaying(false); seek(r._t + .01);
-      selectRecord(rid, scene());
-    } else if (hid) {
-      const p = H.party.get(hid); if (!p || p.type !== 'household') return;
-      let last = null; for (const r of H.records) if (r.household_id === hid) last = r;
-      setPlaying(false); if (last) seek(last._t + .01);
-      openHouseholdDay(hid);
-      if (smallScreen()) openDrawer(true);
+  // day, paused just after its last record; #place=<building id> opens the place; t seeks and cam sets the camera. All
+  // wait for the real day, and an id that isn't in it is ignored.
+  async function openFromHash() {
+    const hp = Hash.parse();
+    if (hp.lens) { Hash.ready = true; return; }
+    if (hp.t != null) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
+    if (hp.record) {
+      const r = H.recById.get(hp.record);
+      if (r && r.record_id === hp.record) { setPlaying(false); if (hp.t == null || r._t > S.t) seek(r._t + 0.01); selectRecord(hp.record, scene()); }
+    } else if (hp.household) {
+      const p = H.party.get(hp.household);
+      if (p && p.type === 'household') {
+        let last = null; for (const r of H.records) if (r.household_id === hp.household) last = r;
+        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
+        openHouseholdDay(hp.household);
+        if (smallScreen()) openDrawer(true);
+      }
     }
+    if (hp.place) { try { await MVPlan.loadAddresses(); if (MVPlan.buildingInfo(hp.place)) { setPlaying(false); await openPlace(hp.place, scene()); } } catch (e) { console.warn('place link', e); } }
+    // the camera last, so a record's pan doesn't override the link's own
+    if (hp.cam4 && hp.view === 'full') { const c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] }; if (views.full) views.full.setCam(c); else pendingCam = c; }
+    else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
+    Hash.ready = true;
   }
+  Hash.wantMap = Hash.parse().view === 'map';
+  App.Sheet = Sheet; App.Hash = Hash; App.miniOfBuilding = miniOfBuilding;
   App.headPoint = headPoint; App.progress = progress; App.seek = seek; App.select = selectRecord; App.setView = setView; App.setPlaying = setPlaying; App.hitFlights = hitFlights; App.openHouseholdDay = openHouseholdDay;
 })();
 </script>
@@ -2623,10 +2989,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 (function () {
   // filter buttons and on-scene legend use the same record language
   const order = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'];
-  const svg = (k, s) => { const c = H.REC[k].map, h = H.REC[k].head, r = s / 2;
-    const shape = h === 'circle' ? `<circle cx="${r}" cy="${r}" r="${r * .32}" fill="${c}"/>` : h === 'diamond' ? `<path d="M${r} ${r * .58}L${r * 1.42} ${r}L${r} ${r * 1.42}L${r * .58} ${r}Z" fill="${c}"/>` : h === 'square' ? `<rect x="${r * .7}" y="${r * .7}" width="${r * .6}" height="${r * .6}" fill="${c}"/>` : h === 'ring' ? `<circle cx="${r}" cy="${r}" r="${r * .3}" fill="none" stroke="${c}" stroke-width="2"/>` : `<path d="M${r * .68} ${r * .68}L${r * 1.32} ${r * 1.32}M${r * 1.32} ${r * .68}L${r * .68} ${r * 1.32}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
-    return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true" class="ico"><circle cx="${r}" cy="${r}" r="${r}" fill="${c}" fill-opacity=".12"/>${shape}</svg>`; };
-  const line = (k) => { const st = H.REC[k], da = st.dash === 'long' ? '6 3' : st.dash === 'short' ? '2 3' : ''; return `<svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H${k === 'fail' ? 13 : 19}" stroke="${st.map}" stroke-width="${2 * st.w}" ${da ? `stroke-dasharray="${da}"` : ''}/>${k === 'fail' ? `<path d="M15 2l6 6M21 2l-6 6" stroke="${st.map}" stroke-width="2"/>` : st.head === 'circle' ? `<circle cx="22" cy="5" r="3.3" fill="${st.map}"/>` : st.head === 'diamond' ? `<path d="M22 1l4 4-4 4-4-4z" fill="${st.map}"/>` : st.head === 'square' ? `<rect x="19" y="2" width="6" height="6" fill="${st.map}"/>` : `<circle cx="22" cy="5" r="3" fill="none" stroke="${st.map}" stroke-width="1.6"/>`}</svg>`; };
+  const svg = (k, s) => { const c = H.REC[k].map, r = s / 2;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true" class="ico"><circle cx="${r}" cy="${r}" r="${r}" fill="${c}" fill-opacity=".12"/>${H.headSVG(H.REC[k].head, c, r)}</svg>`; };
+  const line = (k) => H.keyLine(k);
   const NAMES = { purchase: 'Purchases', income: 'Income', bill: 'Bills', service: 'Public services', unpaid: 'Unpaid work', fail: 'Failures' };
   document.getElementById('filters').innerHTML = order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
@@ -2659,7 +3024,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
   const remember = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked: shown once per page load */ } };
   const qs = new URLSearchParams(location.search), h = location.hash.replace(/^#/, '');
-  const deepLink = /(^|&)(lens|view|rec|record|hh|household|t|time)=/.test(h) || /^(record|household)-/.test(h);
+  const deepLink = /(^|&)(lens|view|rec|record|hh|household|t|time|place|cam)=/.test(h) || /^(record|household)-/.test(h);
 
   function focusables() { return [...card.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null); }
   function open(from) {
@@ -2725,8 +3090,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 (function () {
   const $ = (id) => document.getElementById(id);
   const menu = $('hdmenu'), btn = $('menu-btn'), q = window.matchMedia('(max-width:1279px)');
-  const slots = { day: menu.querySelector('.m-day'), blur: menu.querySelector('.m-blur'), more: menu.querySelector('.m-more'), left: $('scene-left') };
-  const MOVES = [[$('daypick'), 'day'], [$('blurset'), 'blur'], [document.querySelector('.hdlinks'), 'more'], [$('viewseg'), 'left'], [$('lens-btn'), 'left']];
+  const slots = { day: menu.querySelector('.m-day'), blur: menu.querySelector('.m-blur'), more: menu.querySelector('.m-more'), left: $('scene-left'), right: $('scene-right') };
+  const MOVES = [[$('daypick'), 'day'], [$('blurset'), 'blur'], [document.querySelector('.hdlinks'), 'more'], [$('viewseg'), 'left'], [$('lens-btn'), 'left'], [$('mapctl'), 'right']];
   const homes = new Map();
   for (const [el] of MOVES) { if (!el) continue; const c = document.createComment('home of #' + (el.id || el.className)); el.before(c); homes.set(el, c); }
 
@@ -2737,7 +3102,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function place() {
     const compact = q.matches;
     open(false);
-    for (const [el, slot] of MOVES) { if (!el) continue; if (compact) slots[slot].append(el); else homes.get(el).after(el); }
+    for (const [el, slot] of MOVES) { if (!el) continue; if (compact) (slot === 'right' ? slots[slot].prepend(el) : slots[slot].append(el)); else homes.get(el).after(el); }
     document.body.classList.toggle('compact', compact);
   }
   // Opening from the keyboard (Enter/Space gives click detail 0) moves focus to the first control. A tap or click leaves
@@ -2758,6 +3123,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 </script>
 <script src="fflate.js"></script>
 <script src="runs.js"></script>
+<script src="city/plan.js"></script>
+<script src="city/mapsheet.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -3116,7 +3483,8 @@ void main(){
   }
   float on = 1.0;
   if (vStyle.x > 0.5 && vStyle.x < 1.5) on = step(0.35, fract(t * vLen / 0.32));
-  else if (vStyle.x > 1.5) on = step(0.5, fract(t * vLen / 0.11));
+  else if (vStyle.x > 1.5 && vStyle.x < 2.5) on = step(0.5, fract(t * vLen / 0.11));
+  else if (vStyle.x > 2.5) { float f = fract(t * vLen / 0.42); on = step(f, 0.5) + step(0.66, f) * step(f, 0.78); }
   a *= on * vA;
   float e = abs(vSide);
   vec3 c = vColor.rgb;
@@ -3163,6 +3531,7 @@ void main(){
   else if (vShape < 1.5) d = (abs(p.x) + abs(p.y)) * 0.78;
   else if (vShape < 2.5) d = max(abs(p.x), abs(p.y)) * 0.9;
   else if (vShape < 3.5) { float r = length(p); d = abs(r - 0.52) + 0.3; inner = 0.47; outer = 0.62; }
+  else if (vShape > 4.5) { vec2 q = p + vec2(0.0, 0.12); d = max(-q.y, 0.866 * abs(q.x) + 0.5 * q.y) * 1.75; }
   else { d = min(abs(p.x - p.y), abs(p.x + p.y)) * 0.7071 * 3.0; if (max(abs(p.x), abs(p.y)) > 0.66) d = 9.0; inner = 0.5; outer = 0.95; }
   if (d > outer) discard;
   vec3 c = d < inner ? vColor.rgb : vec3(0.055, 0.106, 0.18);
@@ -3171,7 +3540,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 const KIND = { purchase: 0, income: 0, bill: 0, service: 0, unpaid: 1, fail: 2 };
-const DASHC = { solid: 0, long: 1, short: 2 }, HEADC = { circle: 0, diamond: 1, square: 2, ring: 3, x: 4 };
+const DASHC = { solid: 0, long: 1, short: 2, dashdot: 3 }, HEADC = { circle: 0, diamond: 1, square: 2, ring: 3, x: 4, triangle: 5 };
 let attrs = {};
 function makeArcs() {
   const inst = {};
@@ -3446,7 +3815,7 @@ function onRecord(r, sampled) {
     for (let k = 0; k < 6 && Math.abs(far.x - stop.x) + Math.abs(far.y - stop.y) < 6; k++) far = H.randomRoad();
     spawn(H.path(stop, far), 'bus', { color: '#f2c14e', speed: 1.7, side: 0.17 });
     spawn(trim(H.path(r._hh.tile, stop), 3), 'peg', { speed: 0.9, onArrive(a) { primerize(a); a.wait = 3.5; a.after = kill; } });
-  } else if (vk === 'fail' && r._place) {
+  } else if (vk === 'fail' && r._place && r._at !== 'home') {
     spawn(trim(H.path(r._hh.tile, r._place), 4), 'peg', { onArrive(a) { primerize(a); a.wait = 3.5; a.after = kill; } });
   } else if (!sampled) return;
   else if (vk === 'purchase' && r._to.tile) spawn(trim(H.path(r._hh.tile, r._to.tile), 3 + Math.floor(Math.random() * 4)), 'peg', { onArrive(a) { a.wait = 0.6; a.after = kill; } });
@@ -3509,6 +3878,22 @@ function paintFlag(o) {
 }
 if (document.fonts) document.fonts.ready.then(() => { for (const o of pinObjs.values()) o.n = -1; });
 const easeOut = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+// ---------- a ring on the ground at a building (selection carried across the switch), in the sharp record layer ----------
+// Sized by the camera's distance so it reads at every zoom; it pulses gently unless motion is reduced.
+let ringAt = null, ringObj = null;
+function syncRing(S) {
+  if (!ringAt) { if (ringObj) ringObj.visible = false; return; }
+  if (!ringObj) {
+    ringObj = new THREE.Group();
+    const geo = (r0, r1) => { const g = new THREE.RingGeometry(r0, r1, 56); g.rotateX(-Math.PI / 2); return g; };
+    const mk = (g, c, o) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.layers.set(1); m.renderOrder = 8; return m; };
+    ringObj.add(mk(geo(0.86, 1.1), 0xffffff, 0.95), mk(geo(0.92, 1.04), 0x1f5af0, 1));
+    ringObj.layers.set(1); scene.add(ringObj);
+  }
+  const pulse = S.rm ? 1 : 1 + 0.07 * Math.sin(clock * 4);
+  ringObj.visible = true; ringObj.position.set(ringAt[0], Y0 + 0.01, ringAt[1]);
+  ringObj.scale.setScalar(Math.max(0.32, dist() * 0.045) * pulse);
+}
 function syncPins(S) {
   for (const [k, o] of pinObjs) if (!S.pins.has(k)) { scene.remove(o.g); o.tex.dispose(); o.cloth.material.dispose(); pinObjs.delete(k); }
   // a little bigger zoomed out, a little smaller zoomed in, so they stay findable without crowding the close view
@@ -3678,7 +4063,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     gc = true;
   }
   if (gc) winLit.instanceColor.needsUpdate = true;
-  syncFlights(S); syncPins(S);
+  syncFlights(S); syncPins(S); syncRing(S);
   render(S, dtReal);
 }
 function render(S, dt) {
@@ -3776,6 +4161,8 @@ window.MiniView = {
   resetAngle() { VIEW.headingT = shortWay(VIEW.heading, HOME_HEADING); VIEW.pitchT = PITCH_HOME; },
   angle: () => ({ heading: VIEW.headingT, pitch: VIEW.pitchT }),
   setBlur(m) { blurMode = m; },
+  // ring(anchor | null): a flat ring on the ground at a building; anchor is a v3 party's anchor [x, y, z] (or [x, z])
+  ring(a) { ringAt = a ? [a[0], a.length > 2 ? a[2] : a[1]] : null; },
   reset() { for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio() },
   size: () => [W, Hh],

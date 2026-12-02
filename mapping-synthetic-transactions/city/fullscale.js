@@ -1,0 +1,452 @@
+// ===== Medianville · Full scale: the 3D city on the plan (wave 3a) =====
+// Loaded only on the first switch to Full scale (never on first page load). Sets and exports window.FullView, which
+// implements the view interface in city/README.md. Parts:
+//   fs-world.js    the coarse county layer (ground, fields, rivers, roads, rail, runway, toll plaza)
+//   fs-kits.js     the six era kits, per building from its era_kit / model / recipe seed, and the massing boxes
+//   fs-look.js     look 4: sky, sun from S.t, the surface shader, the post chain
+//   fs-records.js  records in the shared language, and failure flags
+// Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
+import * as THREE from 'three';
+import { makeSky, light, makeSurface, FID, Post, SKY } from './fs-look.js';
+import { Geo, buildBuilding, massing, mulberry, FLAT_Y } from './fs-kits.js';
+import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
+import { makeRecords } from './fs-records.js';
+
+const DEG = Math.PI / 180, CH = 300, FOV = 30;
+const HMIN = 40, HMAX = 40000, PMIN = 8, PMAX = 85, PHOME = 42;
+const QUAL = {
+  light: { pr: 1, shadow: 0, post: false, ao: false, samples: 0, detail: 420, kit: 300 },
+  balanced: { pr: 1.5, shadow: 2048, post: true, ao: false, samples: 2, detail: 700, kit: 600 },
+  high: { pr: 2, shadow: 4096, post: true, ao: true, samples: 4, detail: 900, kit: 800 },
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// ---------- typed-array helpers ----------
+function toGeometry(p, lat) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(p.col, 3, true)); g.setAttribute('aP', new THREE.BufferAttribute(p.pk, 2));
+  if (lat) g.setAttribute('aLat', new THREE.BufferAttribute(lat, 3));
+  g.setIndex(new THREE.BufferAttribute(p.idx, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+function concat(list) {
+  let n = 0, ni = 0; for (const p of list) { n += p.n; ni += p.idx.length; }
+  const pos = new Float32Array(n * 3), nrm = new Int8Array(n * 3), col = new Uint8Array(n * 3), pk = new Uint8Array(n * 2), idx = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  let o = 0, oi = 0;
+  for (const p of list) { pos.set(p.pos, o * 3); nrm.set(p.nrm, o * 3); col.set(p.col, o * 3); pk.set(p.pk, o * 2); for (let i = 0; i < p.idx.length; i++) idx[oi + i] = p.idx[i] + o; o += p.n; oi += p.idx.length; }
+  return { pos, nrm, col, pk, idx, n };
+}
+
+const V = {
+  renderer: null, scene: null, camera: null, sun: null, hemi: null, sky: null, post: null, el: null, canvas: null, W: 1, H: 1, pr: 1,
+  mats: {}, meshes: new Map(), built: false, loaded: false, loadP: null,
+  cam: { x: 0, z: 0, h: 900, heading: 0 }, pitch: PHOME, pitchT: PHOME, headingT: 0, fly: null,
+  q: 'balanced', tilt: false, light: { dk: 0, exposure: 1 }, clock: 0,
+  chunks: new Map(), mass: new Map(), detail: new Map(), cache: [], pending: [], inflight: 0, supers: new Map(), dirty: new Set(), listed: [], lastSort: [1e9, 1e9], frames: 0,
+  county: null, world: null, plaza: null, records: null, hl: { ring: null, tint: [] }, ringMesh: null, tintMesh: null,
+  fps: { avg: 1 / 60, slow: 0, quiet: 0 }, autoQuality: true, onQualityDrop: null, shadowKey: '', stat: { detail: 0, chunks: 0, mass: 0 },
+};
+const RC = new THREE.Raycaster(), tmpV = new THREE.Vector3();
+
+// ---------- renderer, scene, lights ----------
+function build() {
+  if (V.built) return; V.built = true;
+  const canvas = document.createElement('canvas'); canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e5);
+  const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x5a4a3a, 0.5), sun = new THREE.DirectionalLight(0xffffff, 3);
+  sun.castShadow = true; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.3; scene.add(hemi, sun, sun.target);
+  scene.fog = new THREE.FogExp2(0xb8c8d8, 1e-5);
+  const sky = makeSky(scene);
+  Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0) });
+  V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid') };
+  V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
+  V.post = new Post(renderer);
+  const ro = new ResizeObserver(resize); V._ro = ro;
+  V.records = makeRecords(scene, V.api);
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+}
+function resize() {
+  if (!V.el) return;
+  const r = V.el.getBoundingClientRect(); V.W = Math.max(1, r.width); V.H = Math.max(1, r.height);
+  const q = QUAL[V.q]; V.pr = Math.min(window.devicePixelRatio || 1, q.pr);
+  V.renderer.setPixelRatio(V.pr); V.renderer.setSize(V.W, V.H, false);
+}
+
+// ---------- layers ----------
+function addLayer(name, geo, opts = {}) {
+  const spec = LAYERS[name] || { y: 0, order: 10, mat: 'solid' };
+  if (!geo || geo.empty) return null;
+  const p = geo.pack(), g = toGeometry(p, geo.lat && geo.lat.length ? new Float32Array(geo.lat) : null);
+  const m = new THREE.Mesh(g, V.mats[spec.mat === 'solid' ? 'solid' : spec.mat]);
+  m.renderOrder = opts.order ?? spec.order; m.frustumCulled = opts.cull ?? true; m.userData.layer = name;
+  if (spec.mat === 'solid') { m.castShadow = opts.cast ?? true; m.receiveShadow = true; } else m.receiveShadow = true;
+  if (opts.visible === false) m.visible = false;
+  V.scene.add(m); V.meshes.set(opts.key || name, m); return m;
+}
+
+// ---------- the coarse county ----------
+async function buildWorld() {
+  const county = V.county = MVPlan.county;
+  const W = V.world = buildCounty(county);
+  V.plaza = W.plaza;
+  for (const [name, geo] of Object.entries(W.layers)) { if (name === 'deckMark') continue; const m = addLayer(name, geo, name === 'ground' ? { cull: false } : name === 'solid' ? { key: 'county-solid' } : {}); if (m && name === 'marking') V.markMesh = m; }
+  V.meshes.get('ground').material = V.mats.ground;
+  // rivers and parks and the like are scenery for picking
+  V.scenery = { water: county.water, parks: county.parks, landmarks: county.landmarks.filter((l) => l.org === 'scenery') };
+}
+
+// ---------- chunk streaming ----------
+async function listChunks() {
+  try { const m = await (await fetch(MVPlan.BASE + 'manifest.json')).json(); return m.files.filter((f) => /^chunks\//.test(f.path)).map((f) => f.path.replace(/^chunks\/|\.json$/g, '').split('_').map(Number)); }
+  catch (e) { return []; }
+}
+const ckey = (cx, cz) => cx + '_' + cz;
+function sortPending() {
+  const t = V.cam; V.lastSort = [t.x, t.z];
+  V.pending.sort((a, b) => ((a[0] + 0.5) * CH - t.x) ** 2 + ((a[1] + 0.5) * CH - t.z) ** 2 - (((b[0] + 0.5) * CH - t.x) ** 2 + ((b[1] + 0.5) * CH - t.z) ** 2));
+}
+function stream() {
+  if (!V.listed.length && !V.pending.length) return;
+  if (Math.hypot(V.cam.x - V.lastSort[0], V.cam.z - V.lastSort[1]) > 250 || (V.frames % 90 === 0 && V.pending.length)) sortPending();
+  while (V.inflight < 6 && V.pending.length) {
+    const [cx, cz] = V.pending.shift(), k = ckey(cx, cz); V.inflight++;
+    MVPlan.chunk(cx, cz).then((list) => onChunk(k, cx, cz, list)).catch(() => {}).finally(() => { V.inflight--; stream(); });
+  }
+}
+function onChunk(k, cx, cz, list) {
+  V.chunks.set(k, { cx, cz, list });
+  const g = new Geo();
+  for (const b of list) if (b.use !== 'scenery' || b.h > 0) massing(g, b);
+  V.mass.set(k, g.empty ? null : g.pack());
+  dirtySuper(cx, cz);
+}
+const superKey = (cx, cz) => Math.floor(cx / 4) + '_' + Math.floor(cz / 4);
+function dirtySuper(cx, cz) { V.dirty.add(superKey(cx, cz)); }
+// one super-cell (4 × 4 chunks) of massing per draw call; rebuilt when one of its chunks arrives or gains/loses detail
+function rebuildSuper(sk) {
+  const [sx, sz] = sk.split('_').map(Number), parts = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = ckey(sx * 4 + i, sz * 4 + j); if (V.detail.has(k)) continue; const p = V.mass.get(k); if (p) parts.push(p); }
+  const old = V.supers.get(sk);
+  if (old) { V.scene.remove(old); old.geometry.dispose(); V.supers.delete(sk); }
+  if (!parts.length) return;
+  const m = new THREE.Mesh(toGeometry(concat(parts)), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'massing';
+  V.scene.add(m); V.supers.set(sk, m);
+}
+
+// ---------- detail: the era kits, 300 m chunk by chunk ----------
+function buildDetail(k) {
+  const c = V.chunks.get(k); if (!c) return null;
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()) };
+  c.list.forEach((b, i) => { if (b.use === 'scenery' && !b.h) return; buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); });
+  return { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())) };
+}
+function showDetail(k, d) {
+  const meshes = [];
+  if (d.solid) { const m = new THREE.Mesh(toGeometry(d.solid), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail'; V.scene.add(m); meshes.push(m); }
+  d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
+  return meshes;
+}
+function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); const c = V.chunks.get(k); if (c) dirtySuper(c.cx, c.cz); }
+function detailTick() {
+  const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
+  const Rin = q.kit, Rout = Rin * 1.4;
+  if (!near) { for (const k of [...V.detail.keys()]) hideDetail(k); return; }
+  let want = null, wd = 1e18;
+  for (const [k, c] of V.chunks) {
+    const d = Math.hypot((c.cx + 0.5) * CH - cam.x, (c.cz + 0.5) * CH - cam.z);
+    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); continue; }
+    if (d < Rin + 100 && d < wd && c.list.length) { wd = d; want = k; }
+  }
+  if (!want) return;
+  let d = V.cache.find((e) => e.k === want);
+  if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
+  V.cache.push(d); while (V.cache.length > 90) V.cache.shift();
+  const c = V.chunks.get(want);
+  V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [] }); dirtySuper(c.cx, c.cz);
+}
+
+// ---------- camera ----------
+function placeCamera() {
+  const c = V.cam, p = V.pitch * DEG, dist = c.h / Math.sin(p), cp = Math.cos(p);
+  const cam = V.camera;
+  cam.position.set(c.x + Math.sin(c.heading) * cp * dist, c.h, c.z + Math.cos(c.heading) * cp * dist);
+  cam.lookAt(c.x, 0, c.z);
+  cam.near = Math.max(0.5, dist * 0.008); cam.far = Math.max(25000, dist * 40);
+  cam.aspect = V.W / V.H; cam.fov = FOV; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  V.dist = dist;
+  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(FOV * DEG / 2)) / (V.H * V.pr);
+}
+function groundHit(px, py) {
+  RC.setFromCamera(new THREE.Vector2((px / V.W) * 2 - 1, -(py / V.H) * 2 + 1), V.camera);
+  const o = RC.ray.origin, d = RC.ray.direction; if (d.y > -1e-4) return null;
+  const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
+}
+function flyUpdate(dt) {
+  const f = V.fly; if (!f) { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); return; }
+  f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
+  c.x = f.a.x + (f.b.x - f.a.x) * u; c.z = f.a.z + (f.b.z - f.a.z) * u;
+  // the height arcs up in the middle of a long flight, so the move reads as a flight
+  const lh = Math.log(f.a.h) + (Math.log(f.b.h) - Math.log(f.a.h)) * u + f.hop * Math.sin(Math.PI * u);
+  c.h = clamp(Math.exp(lh), HMIN, HMAX); c.heading = f.a.heading + (f.b.heading - f.a.heading) * u; V.headingT = c.heading;
+  if (f.t >= 1) { V.fly = null; f.resolve(); }
+}
+
+// ---------- the quality ladder and the shadow box ----------
+function applyQuality() {
+  const q = QUAL[V.q]; resize();
+  V.renderer.shadowMap.enabled = q.shadow > 0;
+  if (q.shadow) { V.sun.castShadow = true; if (V.sun.shadow.mapSize.x !== q.shadow) { V.sun.shadow.mapSize.set(q.shadow, q.shadow); if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } } } else V.sun.castShadow = false;
+  V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
+}
+function updateSun() {
+  const q = QUAL[V.q], c = V.cam, R = Math.min(q.kit * 0.9, 420), s = V.sun;
+  s.position.set(c.x + V.sunDir.x * 800, V.sunDir.y * 800, c.z + V.sunDir.z * 800); s.target.position.set(c.x, 0, c.z);
+  const sc = s.shadow.camera; sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 10; sc.far = 1800; sc.updateProjectionMatrix();
+  const key = [Math.round(c.x / 25), Math.round(c.z / 25), Math.round(V.sunDir.y * 200), V.detail.size, V.q].join('|');
+  if (key !== V.shadowKey) { V.shadowKey = key; V.renderer.shadowMap.needsUpdate = true; }
+}
+
+// ---------- frame ----------
+function frame(S, dtA, dt = dtA) {
+  if (!V.built || !V.el) return;
+  V.frames++; V.clock += dtA;
+  if (V.fps && V.loaded) fpsTick(dt);
+  flyUpdate(dt);
+  V.cam.h = clamp(V.cam.h, HMIN, HMAX); V.pitchT = clamp(V.pitchT, PMIN, PMAX); V.pitch = clamp(V.pitch, PMIN, PMAX);
+  placeCamera();
+  const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
+  const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
+  V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
+  if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
+  if (V.loaded) { stream(); detailTick(); let n = 0; for (const sk of V.dirty) { rebuildSuper(sk); V.dirty.delete(sk); if (++n >= 2) break; } }
+  updateSun();
+  updateHighlights();
+  V.records.sync(S, V.cam.h);
+  render(S, L);
+}
+function render(S, L) {
+  const r = V.renderer, q = QUAL[V.q], cam = V.camera; r.info.reset();
+  const post = q.post || V.tilt;
+  cam.layers.enable(2);
+  if (!post) {
+    r.setRenderTarget(null); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = L.exposure; r.render(V.scene, cam);
+    r.toneMapping = THREE.NoToneMapping;
+  } else {
+    const P = V.post, w = r.domElement.width, h = r.domElement.height; P.size(w, h, q.samples);
+    const ao = q.ao;
+    if (ao) { cam.layers.set(0); V.scene.overrideMaterial = P.depthOnly; r.setRenderTarget(P.RT.depth); r.setClearColor(0, 1); r.clear(); r.render(V.scene, cam); V.scene.overrideMaterial = null; cam.layers.enable(2); }
+    r.setRenderTarget(P.RT.scene); r.render(V.scene, cam);
+    let src = P.RT.scene.texture;
+    if (ao) {
+      const ip = cam.projectionMatrixInverse; P.aoMat.uniforms.uProj.value.copy(cam.projectionMatrix); P.aoMat.uniforms.uInvProj.value.copy(ip); P.aoMat.uniforms.uTexel.value.set(1 / w, 1 / h);
+      P.aoMat.uniforms.uRadius.value = clamp(V.dist * 0.012, 0.5, 6); P.pass(P.aoMat, P.RT.ao);
+      P.litMat.uniforms.uAOTexel.value.set(1 / P.RT.ao.width, 1 / P.RT.ao.height); P.pass(P.litMat, P.RT.lit); src = P.RT.lit.texture;
+    }
+    if (V.tilt) {
+      const f = 1 - clamp((V.cam.h - 150) / 600, 0, 1) * 0.0, maxR = 4 * V.pr * f;
+      for (const m of [P.bandH, P.bandV]) { m.uniforms.maxR.value = maxR; m.uniforms.band.value = 0.45; m.uniforms.ramp.value = 0.5; }
+      P.bandH.uniforms.tex.value = src; P.bandH.uniforms.dir.value.set(1 / w, 0); P.pass(P.bandH, P.RT.a);
+      P.bandV.uniforms.tex.value = P.RT.a.texture; P.bandV.uniforms.dir.value.set(0, 1 / h); P.pass(P.bandV, P.RT.b); src = P.RT.b.texture;
+    }
+    const FU = P.finalMat.uniforms; FU.tIn.value = src; FU.uExposure.value = L.exposure; FU.uWarm.value = L.golden; FU.uTime.value = S.rm ? 0 : (V.frames % 97) / 97; FU.uGrain.value = S.rm ? 0 : 0.018; FU.uRes.value.set(w, h);
+    P.pass(P.finalMat, null);
+    // the records go on after the tone curve, so their colours on screen are the hex values
+    r.autoClear = false; r.setRenderTarget(null); r.clearDepth();
+  }
+  if (!post) r.autoClear = false;
+  cam.layers.set(1); r.render(V.scene, cam); cam.layers.set(0); r.autoClear = true;
+}
+// below 24 fps for 5 s: step down one level, and tell the shell
+function fpsTick(dt) {
+  const f = V.fps; if (!(dt > 0) || document.hidden) return;
+  if (f.quiet > 0) { f.quiet -= dt; return; }
+  f.avg += (Math.min(dt, 0.25) - f.avg) * 0.1;
+  if (f.avg > 1 / 24) f.slow += dt; else f.slow = Math.max(0, f.slow - dt * 2);
+  if (f.slow >= 5 && V.autoQuality) {
+    const next = V.q === 'high' ? 'balanced' : V.q === 'balanced' ? 'light' : null;
+    f.slow = 0; if (!next) return;
+    FullView.setQuality(next);
+    if (typeof FullView.onQualityDrop === 'function') FullView.onQualityDrop(next);
+  }
+}
+
+// ---------- picking ----------
+function rayBuilding(ray, maxT) {
+  const o = ray.origin, d = ray.direction, seen = new Set(); let best = null, bt = maxT;
+  const steps = Math.min(80, Math.ceil(maxT / 120) + 1);
+  for (let s = 0; s <= steps; s++) {
+    const t = (s / steps) * maxT, x = o.x + d.x * t, z = o.z + d.z * t, cx = Math.floor(x / CH), cz = Math.floor(z / CH);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const k = ckey(cx + i, cz + j); if (seen.has(k)) continue; seen.add(k);
+      const c = V.chunks.get(k); if (!c) continue;
+      for (const b of c.list) {
+        const dx = o.x - b.x, dz = o.z - b.z, cs = Math.cos(b.ry), sn = Math.sin(b.ry);
+        const ou = dx * cs - dz * sn, ov = dx * sn + dz * cs, du = d.x * cs - d.z * sn, dv = d.x * sn + d.z * cs;
+        let t0 = 0, t1 = bt;
+        for (const [oo, dd, lo, hi] of [[ou, du, -b.w / 2, b.w / 2], [o.y, d.y, 0, b.h], [ov, dv, -b.d / 2, b.d / 2]]) {
+          if (Math.abs(dd) < 1e-9) { if (oo < lo || oo > hi) { t1 = -1; break; } continue; }
+          let a = (lo - oo) / dd, c2 = (hi - oo) / dd; if (a > c2) [a, c2] = [c2, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c2); if (t0 > t1) break;
+        }
+        if (t1 >= t0 && t0 < bt) { bt = t0; best = b; }
+      }
+    }
+  }
+  return best;
+}
+function pickPlace(px, py, S) {
+  const pin = V.records.pickPin(px, py, S); if (pin) return { type: 'pin', pin };
+  if (!V.loaded) return null;
+  RC.setFromCamera(new THREE.Vector2((px / V.W) * 2 - 1, -(py / V.H) * 2 + 1), V.camera);
+  const gh = groundHit(px, py), maxT = gh ? Math.hypot(gh[0] - V.camera.position.x, gh[1] - V.camera.position.z, V.camera.position.y) * 1.02 : 30000;
+  const b = V.cam.h < 6000 ? rayBuilding(RC.ray, maxT) : null;
+  if (b) {
+    if (['home', 'gq', 'place', 'landmark'].includes(b.use)) return { type: 'place', building: b.building_id };
+    const lm = b.landmark_id && V.scenery.landmarks.find((l) => l.landmark_id === b.landmark_id);
+    if (lm) return { type: 'scenery', name: lm.name, landmark_id: lm.landmark_id };
+    if (b.use === 'scenery') return { type: 'scenery', name: b.kind.replace(/_/g, ' ') };
+    return null;
+  }
+  if (!gh) return null;
+  const [x, z] = gh;
+  for (const w of V.scenery.water) { const pts = w.pts; for (let i = 1; i < pts.length; i++) { const ax = pts[i - 1][0], az = pts[i - 1][1], bx = pts[i][0], bz = pts[i][1], L = (bx - ax) ** 2 + (bz - az) ** 2 || 1, t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L, 0, 1); if (Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)) < w.half_width + 4) { const lm = V.scenery.landmarks.find((l) => l.name.toLowerCase().includes(w.name.toLowerCase())); return { type: 'scenery', name: w.name, landmark_id: lm && lm.landmark_id }; } } }
+  for (const p of V.scenery.parks) if (MVPlan.inPoly([x, z], p.polygon)) { const lm = V.scenery.landmarks.find((l) => l.name === p.name); return { type: 'scenery', name: p.name, landmark_id: lm && lm.landmark_id }; }
+  return null;
+}
+
+// ---------- highlight: a ring round one building, a tint over a group ----------
+const hlCache = new Map();
+async function bld(id) { if (!hlCache.has(id)) hlCache.set(id, MVPlan.building(id).catch(() => null)); return hlCache.get(id); }
+let hlSeq = 0;
+async function setHighlight(o) {
+  const my = ++hlSeq; V.hl = { ring: o.ring || null, tint: o.tint || [] };
+  const ring = V.hl.ring ? await bld(V.hl.ring) : null, tint = (await Promise.all(V.hl.tint.slice(0, 600).map(bld))).filter(Boolean);
+  if (my !== hlSeq) return;
+  V.hl.ringB = ring; V.hl.tintB = tint; V.hlDirty = true;
+}
+function updateHighlights() {
+  const t = V.clock;
+  if (!V.ringMesh) {
+    const g = new THREE.RingGeometry(0.9, 1, 48); g.rotateX(-Math.PI / 2);
+    V.ringMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    V.ringMesh.renderOrder = 9; V.ringMesh.visible = false; V.ringMesh.frustumCulled = false; V.scene.add(V.ringMesh);
+    V.tintMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }), 600);
+    V.tintMesh.renderOrder = 11; V.tintMesh.count = 0; V.tintMesh.frustumCulled = false; V.scene.add(V.tintMesh);
+  }
+  if (V.hlDirty) {
+    V.hlDirty = false; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    V.tintMesh.count = V.hl.tintB.length;
+    V.hl.tintB.forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
+    V.tintMesh.instanceMatrix.needsUpdate = true;
+  }
+  const b = V.hl.ringB;
+  if (b) {
+    const R = Math.max(b.w, b.d) * 0.75 + 3, grow = Math.max(1, V.dist / 700); // wider ring when far, so it stays a visible band
+    V.ringMesh.visible = true; V.ringMesh.position.set(b.x, 0.3, b.z); V.ringMesh.scale.set(R * grow, 1, R * grow * 1); V.ringMesh.material.opacity = 0.75 + 0.2 * Math.sin(t * 4);
+    V.ringMesh.rotation.y = -b.ry;
+  } else V.ringMesh.visible = false;
+}
+
+// ---------- the interface ----------
+const FullView = {
+  name: 'full', ready: true,
+  mount(container) {
+    build(); V.el = container; container.appendChild(V.canvas); V._ro.observe(container); applyQuality();
+    if (!V.loaded && MVPlan.county) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; }
+  },
+  load() {
+    if (V.loadP) return V.loadP;
+    build();
+    V.loadP = (async () => {
+      const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
+      MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
+      if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.camSet = true; }
+      await buildWorld();
+      const list = await listChunks(); V.listed = list; V.pending = list.slice(); sortPending();
+      V.loaded = true; V.fps.quiet = 2; resize();
+      return county;
+    })();
+    return V.loadP;
+  },
+  frame,
+  onRecord() {},
+  pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
+  pathPoint: (F, s) => V.records.pathPoint(F, s),
+  project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
+  panPx(dx, dy) {
+    if (V.fly) V.fly = null;
+    const a = groundHit(V.W / 2, V.H / 2), b = groundHit(V.W / 2 - dx, V.H / 2 - dy); if (!a || !b) return;
+    const mx = V.cam.h * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
+    V.cam.x += ddx; V.cam.z += ddz;
+    const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
+  },
+  zoomAt(f, px = V.W / 2, py = V.H / 2) {
+    V.fly = null; const before = groundHit(px, py);
+    V.cam.h = clamp(V.cam.h / f, HMIN, HMAX); placeCamera();
+    const after = groundHit(px, py);
+    if (before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+  },
+  turn(rad, direct) { V.headingT += rad; if (direct) V.cam.heading = V.headingT; },
+  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, PMIN, PMAX); if (direct) V.pitch = V.pitchT; },
+  northUp() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); },
+  resetAngle() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); V.pitchT = PHOME; },
+  angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
+  size: () => [V.W, V.H], pr: () => V.pr,
+  info: () => V.renderer && { ...V.renderer.info.render, pr: V.pr, detail: V.detail.size, chunks: V.chunks.size, quality: V.q },
+  reset() { V.records && V.records.clear(); },
+  // ---- Full scale only ----
+  getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
+  setCam(c) { V.fly = null; V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
+  flyTo(c, o = {}) {
+    V.camSet = true;
+    const b = { x: c.x ?? V.cam.x, z: c.z ?? V.cam.z, h: clamp(c.h ?? V.cam.h, HMIN, HMAX), heading: c.heading ?? V.cam.heading };
+    if (c.pitch != null) V.pitchT = clamp(c.pitch, PMIN, PMAX);
+    const rm = window.App && App.S && App.S.rm;
+    if (o.instant || rm) {
+      V.fly = null; Object.assign(V.cam, b); V.headingT = b.heading; if (c.pitch != null) V.pitch = V.pitchT;
+      if (rm && !o.instant && V.canvas.animate) V.canvas.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 });
+      return Promise.resolve();
+    }
+    const a = { ...V.cam }, dist = Math.hypot(b.x - a.x, b.z - a.z);
+    const hop = Math.max(0, Math.log(Math.max(1, dist / Math.max(a.h, b.h) / 3 + 1))) * 0.9;
+    return new Promise((resolve) => { V.fly = { a, b, t: 0, dur: clamp(0.9 + Math.log10(1 + dist / 100) * 0.55, 0.9, 3.2), hop, resolve }; });
+  },
+  target: () => [V.cam.x, V.cam.z],
+  footprint() {
+    placeCamera();
+    const cap = Math.max(6000, V.cam.h * 8), cx = V.camera.position.x, cz = V.camera.position.z, out = [];
+    for (const [px, py] of [[0, 0], [V.W, 0], [V.W, V.H], [0, V.H]]) {
+      let g = groundHit(px, py);
+      if (g && Math.hypot(g[0] - cx, g[1] - cz) > cap) g = null;
+      if (!g) { const d = RC.ray.direction, L = Math.hypot(d.x, d.z) || 1; g = [cx + (d.x / L) * cap, cz + (d.z / L) * cap]; }
+      out.push(g);
+    }
+    return out;
+  },
+  setQuality(q) { if (!QUAL[q]) return; V.q = q; if (V.built) applyQuality(); },
+  quality: () => V.q,
+  setTiltShift(on) { V.tilt = !!on; },
+  highlight(o) { return setHighlight(o || {}); },
+  onQualityDrop: null,
+  // ---- for the tests ----
+  set autoQuality(v) { V.autoQuality = !!v; }, get autoQuality() { return V.autoQuality; },
+  _layers() { // every ground layer: name, height, render order, whether it depth tests
+    const out = [];
+    for (const [k, m] of V.meshes) { const p = m.geometry.getAttribute('position'); out.push({ name: m.userData.layer, key: k, y: p.getY(0), order: m.renderOrder, depthTest: m.material.depthTest }); }
+    for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-flat') out.push({ name: 'detail-flat', key: 'detail', y: m.userData.y, order: m.renderOrder, depthTest: m.material.depthTest });
+    return out;
+  },
+  _plaza() { return V.plaza; },
+  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
+  _fps(dt) { fpsTick(dt); },
+  _chunk: (k) => V.chunks.get(k),
+};
+V.api = FullView;
+window.FullView = FullView;
+export { FullView };
+export default FullView;
