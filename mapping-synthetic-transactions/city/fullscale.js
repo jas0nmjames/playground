@@ -368,8 +368,8 @@ function updateHighlights() {
   }
   if (V.hlDirty) {
     V.hlDirty = false; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    V.tintMesh.count = V.hl.tintB.length;
-    V.hl.tintB.forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
+    V.tintMesh.count = (V.hl.tintB || []).length;
+    (V.hl.tintB || []).forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
     V.tintMesh.instanceMatrix.needsUpdate = true;
   }
   const b = V.hl.ringB;
