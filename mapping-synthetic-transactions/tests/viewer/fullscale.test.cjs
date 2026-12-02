@@ -58,7 +58,7 @@ async function settle(page, ms, want = 4) { // wait until some detail chunks are
     const rep = await page.evaluate(async () => {
       const kits = await import('./city/fs-kits.js'); const streets = new Map(); let pairs = 0, ident = 0;
       for (const k of FullView._state().detail) { const c = FullView._chunk(k); for (const b of c.list) if (b.use === 'home' && ['house', 'rowhouse', 'millhouse', 'farmhouse'].includes(b.kind)) { const id = b.street_id + b.side; (streets.get(id) || streets.set(id, []).get(id)).push(b); } }
-      for (const list of streets.values()) { list.sort((a, b) => a.along - b.along); for (let i = 0; i < list.length; i++) for (let j = i + 1; j <= i + 2 && j < list.length; j++) { pairs++; if (kits.sigOf(list[i]) === kits.sigOf(list[j])) ident++; } }
+      for (const list of streets.values()) { list.sort((a, b) => a.along - b.along); for (let i = 0; i < list.length; i++) for (let j = i + 1; j <= i + 2 && j < list.length; j++) { if (list[j].along - list[i].along > 120) continue; pairs++; if (kits.sigOf(list[i]) === kits.sigOf(list[j])) ident++; } }
       return { pairs, ident };
     });
     console.log('no-repeat', JSON.stringify(rep));

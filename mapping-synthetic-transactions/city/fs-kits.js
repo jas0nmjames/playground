@@ -4,9 +4,12 @@
 // Math.random). Parts go straight into merged arrays (Geo), one pair per 300 m chunk: solid parts, and flat ground
 // details in layers painted in order (lawn, beds, paving, patios, parking, paint) so no flat overlap can flicker.
 //
-// The no-repeat rule: walls, roof and door colours step with the lot's rank along its street (`along` / 9 m) so no two
-// lots on the same side of a street within two lots of each other share a recipe; the plan's own `model` supplies the
-// form. `sigOf(b)` gives the signature the tests count.
+// The no-repeat rule: walls, roof and door colours step with the lot's place along its side of the street (its house
+// number: neighbours are numbered two apart, spec section 8 rule 6), one colour per lot, so no two lots on the same side
+// within two lots of each other share a recipe; the plan's own `model` supplies the form. A shift every 24 lots keeps
+// numbers that jump at a block's end from lining up again, and the door also steps with the hundreds block. Neighbours
+// are lots within two of each other and 120 m apart along the street (farmhouses miles apart are not). `sigOf(b)` gives
+// the signature the tests count (tests/viewer/norepeat.test.cjs checks every street side in the county).
 
 const TAU = Math.PI * 2;
 export const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -205,13 +208,16 @@ const FIELD = { corn: '#9a9a52', soy: '#6f8f4a', wheat: '#b8a766', hay: '#9aa05a
 export { LAWN, LEAF, FIELD };
 
 const pick = (R, a) => a[Math.floor(R() * a.length)];
-export const lotRank = (b) => Math.round((b.along || 0) / 9) + (b.side === 'R' ? 4 : 0);
-// the recipe signature: the form, then everything the lot's rank steps through
-export function sigOf(b) {
-  const K = KITS[b.era_kit] || KITS.larkin, r = lotRank(b), kh = hashStr(b.street_id || b.building_id);
-  const pal = K.brick && (b.kind === 'rowhouse' || b.kind === 'threeflat' || b.kind === 'midrise') ? K.brick : K.siding;
-  return b.model + '|' + ((kh + r * 3) % 8 % pal.length) + '|' + ((kh + r * 2) % K.roof.length);
+export const lotRank = (b) => (b.number ? Math.floor(b.number / 2) : Math.round((b.along || 0) / 9)) + (b.side === 'R' ? 4 : 0);
+const brickWalls = (b) => (b.era_kit === 'pelham' && ['rowhouse', 'threeflat', 'midrise', 'tower', 'office', 'shop', 'bank', 'courthouse'].includes(b.kind)) || (b.era_kit === 'ashford' && ['mill', 'warehouse', 'company_row', 'dorm', 'jail', 'college'].includes(b.kind));
+// the colours a lot gets: wall, roof and door indices, each one step per lot along the street
+export function recipeOf(b) {
+  const K = KITS[b.era_kit] || KITS.larkin, r = lotRank(b), kh = hashStr(b.street_id || b.building_id), brick = brickWalls(b);
+  const pal = brick && K.brick ? K.brick : K.siding, step = r + Math.floor(r / 24);
+  return { K, kh, rank: r, brick, pal, wall: pal[(kh + step) % pal.length], roof: K.roof[(kh * 7 + r) % K.roof.length], door: K.door[(kh * 3 + r + Math.floor((b.number || 0) / 100)) % K.door.length] };
 }
+// the recipe signature: the form, then everything the lot's place steps through
+export function sigOf(b) { const q = recipeOf(b); return b.model + '|' + q.wall + '|' + q.roof + '|' + q.door; }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 9973; }
 
 // ---------- one building ----------
@@ -242,12 +248,12 @@ function lamp(out, T, cu, cv) {
 }
 
 export function buildBuilding(out, b, R) {
-  const T = frameOf(b), K = KITS[b.era_kit] || KITS.larkin, kh = hashStr(b.street_id || b.building_id), rank = lotRank(b);
-  const wallBrick = (b.era_kit === 'pelham' && ['rowhouse', 'threeflat', 'midrise', 'tower', 'office', 'shop', 'bank', 'courthouse'].includes(b.kind)) || (b.era_kit === 'ashford' && ['mill', 'warehouse', 'company_row', 'dorm', 'jail', 'college'].includes(b.kind));
-  const pal = wallBrick ? K.brick : K.siding, wallC = pal[(kh + rank * 3) % 8 % pal.length], roofC = K.roof[(kh + rank * 2) % K.roof.length];
+  const T = frameOf(b), Q = recipeOf(b), K = Q.K, rank = Q.rank;
+  const wallBrick = Q.brick;
+  const wallC = Q.wall, roofC = Q.roof;
   const cond = R() < 0.62 ? 0 : R() < 0.7 ? 1 : 2; // kept, fair, tired
   const wear = (c) => cond === 0 ? c : mix(c, '#a8a398', cond === 1 ? 0.1 : 0.28);
-  const H = { trim: K.trim, door: K.door[(kh + rank) % K.door.length], glass: pick(R, ['#3d4e5c', '#45586a', '#33414d', '#5f6b78']), shut: R() < 0.35 ? pick(R, ['#2f3e55', '#2f4a3a', '#3b3b3f', '#6b2f2f']) : null };
+  const H = { trim: K.trim, door: Q.door, glass: pick(R, ['#3d4e5c', '#45586a', '#33414d', '#5f6b78']), shut: R() < 0.35 ? pick(R, ['#2f3e55', '#2f4a3a', '#3b3b3f', '#6b2f2f']) : null };
   const wk = wallBrick ? 2 : 1, ph = Math.floor(R() * 255), wall = rgb(wear(wallC)), roof = rgb(wear(shade(roofC, 1.35)));
   const g = out.solid, w = b.w, d = b.d, h = b.h, kind = b.kind;
   const house = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'].includes(kind);
@@ -430,15 +436,14 @@ export function buildBuilding(out, b, R) {
 
 // ---------- coarse massing: one box (and a roof) per building ----------
 export function massing(g, b) {
-  const T = frameOf(b), K = KITS[b.era_kit] || KITS.larkin, kh = hashStr(b.street_id || b.building_id), r = lotRank(b);
+  // the same wall and roof colours as the lot's detail, so nothing changes colour as detail comes in
+  const T = frameOf(b), Q = recipeOf(b), K = Q.K;
   const rnd = mulberry(b.recipe | 0)();
-  const brick = ['rowhouse', 'threeflat', 'midrise', 'tower', 'office', 'mill', 'warehouse', 'dorm', 'jail'].includes(b.kind);
-  const pal = brick && K.brick ? K.brick : K.siding;
-  let c = rgb(pal[(kh + r * 3) % 8 % pal.length]), ph = Math.floor(rnd * 255), h = b.h;
+  let c = rgb(Q.wall), ph = Math.floor(rnd * 255), h = b.h;
   if (b.kind === 'barn') c = rgb('#8f3a2a'); else if (b.kind === 'silo' || b.kind === 'water_tower') c = rgb('#b8bcc0');
   else if (b.kind === 'pond') { g.quad(WU(T, -b.w / 2, -b.d / 2, 0.1), WU(T, b.w / 2, -b.d / 2, 0.1), WU(T, b.w / 2, b.d / 2, 0.1), WU(T, -b.w / 2, b.d / 2, 0.1), [0, 1, 0], rgb('#4f7a8a'), 9, ph); return; }
   const house = h < 9.5 && !['barn', 'silo', 'warehouse', 'bigbox', 'shop', 'strip_bay', 'school', 'water_tower', 'terminal', 'hangar', 'church', 'pad', 'mobile_home'].includes(b.kind);
-  const roofC = rgb(shade(K.roof[(kh + r * 2) % K.roof.length], 1.35));
+  const roofC = rgb(shade(Q.roof, 1.35));
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
   else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
