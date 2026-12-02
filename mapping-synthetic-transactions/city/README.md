@@ -123,3 +123,13 @@ Additions to the view interface (nothing renamed):
 - `highlight({ring, tint})` returns a Promise (it resolves building records through `MVPlan.building`).
 
 Vertical order of the ground (fs-world.js `LAYERS`): ground plane (writes depth), fields, woodlot floors, park, river banks, water, rail, building details (lawn, beds, paving, patio, parking, paint: 5.0 to 5.5), sidewalks, roads, the toll plaza apron, markings. Every flat layer has its own height and render order and is painted in that order with no depth test, so nothing can float above a road at any zoom. Only solid parts (buildings, trees, cars, viaduct decks) depth-test.
+
+## App shell additions (wave 3a, builder c)
+
+- `MiniView.ring(anchor | null)`: a flat ring on the ground at a v3 building (`anchor` is the party's `[x, y, z]`), drawn in the sharp record layer at every zoom; no pulse under reduced motion.
+- `App.openScenery(name, landmark_id, opener)`, `App.camTo(x, z, zoom)` (a Miniature camera move; a cut under reduced motion), `App.jumpDistrict(i)` (Full scale, 0 to 5), `App.writeHash()` (write the address bar now), `App.Sheet`, `App.Hash`, `App.miniOfBuilding(id)`.
+- The shell calls `MapSheet.init({scene, page: false})` once, `MapSheet.mountControl(view, #mapctl)` on every switch, `MapSheet.updateControl({district, footprint?})` four times a second while the sheet is shut, `MapSheet.open({opener, mode, centre, footprint})` to reopen the sheet over the other city on a switch, `MapSheet.close()`, `MapSheet.isOpen()` (polled each frame into `App.S.mapOpen`), `MapSheet.frame(S)` while open, and `MapSheet.enterPage()` when there is no WebGL (falling back to `open({mode: 'page'})`). The shell calls `MVPlan.syncPins(S)` once a frame in Full scale or while the sheet is open.
+- Details sheets (`App.Sheet.stack` entries): `record`, `hhday`, `party`, `pin` (Miniature flags), `place` (`{b}` a plan building, or `{mini}` a v3 building with `b` its first place), `group` (a Miniature home or building's households or places, paged, tinted in Full scale), `district`, `nb`, `scenery`. Place history reads `reference/medianville-city-plan-spec.json` (`lens_attachments`) on first use.
+- URL hash: `view` is written as `map` while the sheet is open over the Miniature. `place` is a plan building id in both cities (the Miniature writes its first place's building).
+- Full scale view settings are remembered in `localStorage['medianville-view-settings-v1']` (`full: {quality, tilt}`); the first switch defaults to Light on a phone and Balanced elsewhere, tilt-shift off. No prefetch of `county.json` is done (a plain first load requests nothing for Full scale).
+- Compass needle: the shell rotates `#compass-needle` from `FullView.angle().heading` (radians) in Full scale.
