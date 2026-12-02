@@ -80,7 +80,8 @@
 @media (max-width:520px) { .mv-key .kb { grid-template-columns:1fr; } }
 .mv-note { right:12px; bottom:12px; font:600 11px ${UI}; letter-spacing:.1em; text-transform:uppercase; color:${INK2}; background:${PAPER}; border:1px solid var(--line,#DDE2EA); border-radius:10px; padding:7px 10px; display:flex; gap:10px; align-items:center; pointer-events:none; }
 .mv-note svg { flex:none; }
-body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:64px; }
+body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:112px; }
+@media (max-width:520px) { body.mv-open .mv-note { right:64px; } .mv-note svg { display:none; } }
 .mv-load { left:50%; top:50%; transform:translate(-50%,-50%); background:${PAPER}; border:1px solid var(--line,#DDE2EA); border-radius:12px; padding:12px 16px; font:600 14px ${UI}; box-shadow:var(--shadow); }
 .mv-card { width:272px; max-width:calc(100% - 16px); background:#fff; border:1px solid var(--line,#DDE2EA); border-radius:12px; box-shadow:0 10px 30px rgba(14,27,46,.22); padding:12px 14px 12px; }
 .mv-card h3 { margin:0 28px 2px 0; font:700 15px/1.25 ${UI}; overflow-wrap:anywhere; }
@@ -296,7 +297,7 @@ body.mv-page #scene { cursor:default; }
     }
     // names, in order of rank: districts, big roads, neighbourhoods, avenues, landmarks, streets
     c.textBaseline = 'middle'; c.textAlign = 'center';
-    if (k < 0.3) for (const d of C.districts) {
+    if (k < 0.3) for (const d of Object.values(MVPlan.districts)) {
       const [x, z] = DC[d.id] || d.centre || [0, 0]; if (!inView(x, z, x, z, 200)) continue;
       c.font = `600 ${d.id === 'D6' ? 15 : 12.5}px ${UI}`; setSpacing(c, d.id === 'D6' ? 7 : 4); const t = d.name.toUpperCase(), tw = width(c, t);
       const bw = (d.bbox.x1 - d.bbox.x0) * k; if (tw > bw * 1.8 && d.id !== 'D6') continue;
@@ -307,7 +308,7 @@ body.mv-page #scene { cursor:default; }
     if (waterNames) for (const w of C.water) { const o = { r: w, len: 5000 }; roadLabel(c, o, w.name, 12, 500, '#245C99', 520); }
     for (const ci of [9, 8, 7, 6]) for (const o of vis[ci]) { if (o.r.name) roadLabel(c, o, o.r.name, ci >= 7 ? 11.5 : 11, 700, INK, 420); }
     c.font = `600 10.5px ${UI}`; setSpacing(c, 0.6);
-    if (k >= 0.045) for (const d of C.districts) for (const n of d.neighbourhoods) {
+    if (k >= 0.045) for (const d of Object.values(MVPlan.districts)) for (const n of d.neighbourhoods) {
       if (n.name === 'Open country' || n.name === 'Downtown') continue;
       const X = sx(n.centre[0]), Y = sy(n.centre[1]); if (X < 0 || X > W || Y < 0 || Y > Hh) continue;
       const t = n.name.toUpperCase(), tw = width(c, t), bw = (n.bbox.x1 - n.bbox.x0) * k; if (tw > bw * 1.35 || k > 1.4) continue;
@@ -669,8 +670,8 @@ body.mv-page #scene { cursor:default; }
     const nav = root.querySelector('.mv-places'); if (nav.dataset.done) return; nav.dataset.done = '1';
     const sect = (title, items) => `<h3>${title}</h3><ul>${items.join('')}</ul>`;
     const b = (kind, id, text) => `<li><button type="button" data-k="${kind}" data-id="${esc(id)}">${esc(text)}</button></li>`;
-    const ds = C.districts.map((d) => b('d', d.id, d.name));
-    const ns = []; for (const d of C.districts) for (const n of d.neighbourhoods) if (n.name !== 'Open country') ns.push(b('n', d.id + '|' + n.name, `${n.name}, ${d.name}`));
+    const ds = Object.values(MVPlan.districts).map((d) => b('d', d.id, d.name));
+    const ns = []; for (const d of Object.values(MVPlan.districts)) for (const n of d.neighbourhoods) if (n.name !== 'Open country') ns.push(b('n', d.id + '|' + n.name, `${n.name}, ${d.name}`));
     const ls = C.landmarks.map((l) => b('l', l.landmark_id, `${l.name}, ${l.neighbourhood}`));
     nav.innerHTML = sect('Districts', ds) + sect('Neighbourhoods', ns) + sect('Landmarks', ls);
     nav.addEventListener('click', (e) => {
@@ -711,6 +712,7 @@ body.mv-page #scene { cursor:default; }
       }
     } catch (err) { root.querySelector('.mv-load').textContent = 'The map could not load. Try again.'; return; }
     C = MVPlan.county; indexBuildings(); buildList();
+    const kb = root.querySelector('.kb'); if (!kb.firstChild) kb.innerHTML = keyHTML();
     root.querySelector('.mv-load').hidden = true;
     resize(); setFit();
     let span = 7000; if (footprint && footprint.length) { const xs = footprint.map((p) => p[0]); span = clamp((Math.max(...xs) - Math.min(...xs)) * 3, 3000, 20000); }
@@ -749,7 +751,7 @@ body.mv-page #scene { cursor:default; }
     const hint = document.querySelector('.kbdhint'); if (hint) hint.hidden = true;
     MS.open({ mode: 'page', centre: [300, 900] });
   };
-  if (window.App && !App.onNoWebGL) App.onNoWebGL = () => MS.enterPage();
+  if (window.App && !window.App.onNoWebGL) window.App.onNoWebGL = () => MS.enterPage();
 
   // ---------- the map controls ----------
   const ICON_W = 32, ICON_H = Math.round((32 * 25) / 44); // the county, at 32 px wide
