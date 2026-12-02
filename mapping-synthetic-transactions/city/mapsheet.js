@@ -550,7 +550,8 @@ body.mv-page #scene { cursor:default; }
       }, true);
     } else if (ref) {
       btn('Fly here', () => { const o = opener; MS.close(); a.flyToPlace && a.flyToPlace(ref, { view: mode === 'full' ? 'full' : 'mini' }); if (!o) return; }, true);
-      if (mode === 'mini') btn('See in Full scale', () => { MS.close(); a.setView && a.setView('full'); a.flyToPlace && a.flyToPlace(ref, { view: 'full' }); });
+      // flyToPlace switches views itself and waits for Full scale to load before flying
+      if (mode === 'mini') btn('See in Full scale', () => { MS.close(); if (a.flyToPlace) a.flyToPlace(ref, { view: 'full' }); else if (a.setView) a.setView('full'); });
     }
     card.querySelector('.x').addEventListener('click', () => closeCard(true));
     root.appendChild(card); cardRef = r;
