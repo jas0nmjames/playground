@@ -128,11 +128,16 @@ const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWi
       await pg.evaluate(() => { App.Sheet.close(true); document.getElementById('scene').focus(); });
       const tabs = await pg.evaluate(() => ({ role: document.getElementById('dtabs').getAttribute('role'), n: document.querySelectorAll('#dtabs [role=tab]').length, shown: !document.getElementById('dtabs').hidden }));
       assert.deepStrictEqual(tabs, { role: 'tablist', n: 6, shown: true });
+      // a tab (or key) only flies: no details, no drawer (Jason, PR #150)
       await pg.keyboard.press('3');
+      await pg.waitForFunction((c) => { const l = window.__fullCalls.flyTo.at(-1); return l && l.x === c[0] && l.z === c[1]; }, await pg.evaluate(() => MVPlan.districts.D3.centre));
+      assert.strictEqual(await pg.evaluate(() => App.Sheet.stack.length), 0, 'key 3 flies to the Outer suburbs and opens nothing');
+      // with a district's details open, they follow the tab
+      await pg.evaluate(() => App.openDistrict('D3'));
       await pg.waitForFunction(() => App.Sheet.stack[0] && App.Sheet.stack[0].type === 'district' && App.Sheet.stack[0].d === 'D3');
-      const fly = await pg.evaluate(() => ({ last: window.__fullCalls.flyTo.at(-1), c: MVPlan.districts.D3.centre }));
-      assert.deepStrictEqual([fly.last.x, fly.last.z], fly.c, 'key 3 flies to the Outer suburbs');
       await page_shot(pg, 'district-details-1440.png');
+      await pg.evaluate(() => document.getElementById('scene').focus()); await pg.keyboard.press('2');
+      await pg.waitForFunction(() => { const t = App.Sheet.stack[App.Sheet.stack.length - 1]; return t && t.type === 'district' && t.d === 'D2'; });
       await pg.focus('#dtab-D1'); await pg.keyboard.press('End');
       assert.strictEqual(await pg.evaluate(() => document.activeElement.id), 'dtab-D6', 'End goes to the last tab');
       await pg.keyboard.press('ArrowRight'); assert.strictEqual(await pg.evaluate(() => document.activeElement.id), 'dtab-D1', 'arrows wrap');

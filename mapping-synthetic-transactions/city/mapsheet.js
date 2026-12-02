@@ -628,7 +628,10 @@ body.mv-page #scene { cursor:default; }
     const pos = (e) => { const r = surface.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     surface.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      ptrs.set(e.pointerId, pos(e)); surface.setPointerCapture(e.pointerId); closeCard();
+      // a new gesture starts clean: iOS can end a touch without a pointerup (a lost capture), and a stale second
+      // pointer would turn the next one-finger drag into a pinch
+      if (e.isPrimary) { ptrs.clear(); pinch = null; drag = null; }
+      ptrs.set(e.pointerId, pos(e)); try { surface.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ } closeCard();
       if (ptrs.size === 1) drag = { x: pos(e)[0], y: pos(e)[1], moved: false, t: performance.now() };
       else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; if (drag) drag.moved = true; }
       root.classList.add('mv-drag');
@@ -654,7 +657,7 @@ body.mv-page #scene { cursor:default; }
       if (was === 1 && drag && !drag.moved && e.type === 'pointerup') { const p = pos(e); click(p[0], p[1]); }
       if (ptrs.size < 2) pinch = null; if (!ptrs.size) { drag = null; root.classList.remove('mv-drag'); } else if (ptrs.size === 1) { const p = [...ptrs.values()][0]; drag = { x: p[0], y: p[1], moved: true, t: 0 }; }
     };
-    surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up);
+    surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up); surface.addEventListener('lostpointercapture', up);
     surface.addEventListener('pointerleave', () => { if (hoverId) hoverId = null; });
     surface.addEventListener('wheel', (e) => { e.preventDefault(); const p = pos(e); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), p[0], p[1]); }, { passive: false });
   }
@@ -698,6 +701,7 @@ body.mv-page #scene { cursor:default; }
   MS.init = function (o) { o = o || {}; if (o.scene) scene = o.scene; if (o.page) MS.enterPage(); };
   MS.isOpen = () => opened;
   MS.stats = () => ({ paths: stat.paths, failures: stat.failures });
+  MS._view = () => ({ k: V.k, cx: V.cx, cz: V.cz }); // for tests
   MS.frame = frame;
   MS.onChange = null;
   function setOpen(v) {

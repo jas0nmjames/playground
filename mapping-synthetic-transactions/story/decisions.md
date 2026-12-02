@@ -323,7 +323,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.18 Full scale's navigation
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** Full scale has the six district names as tabs along the city's top edge at 1,280 px and wider, and one chip with the current district below that; keys 1 to 6 jump. A tab flies the camera and opens the district's details; it never filters records. The minimap is Full scale's one map control (3.16), with the county line and "Distances not to scale"; true miles stay in records and details. Drag to pan, scroll or pinch to zoom, turn and tilt with the right button, Shift or two fingers, as in the Miniature. Search and fly-to follow in wave 3b.
+- **Decided:** Full scale has the six district names as tabs along the city's top edge at 1,280 px and wider, and one chip with the current district below that; keys 1 to 6 jump. A tab only flies the camera (if a district's details are open, they follow it); it never filters records and opens no overlay, so moving between districts on a phone needs no closing (Jason, on the preview, Dec 2). District details open from the map sheet's districts and from places' links. The minimap is Full scale's one map control (3.16), with the county line and "Distances not to scale"; true miles stay in records and details. Drag to pan, scroll or pinch to zoom, turn and tilt with the right button, Shift or two fingers, as in the Miniature. Search and fly-to follow in wave 3b.
 - **Who:** Jason (view architecture item 3, Nov 30). **When:** 2026-12-01.
 
 ### 3.19 A place's details
