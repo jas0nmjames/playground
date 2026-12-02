@@ -18,7 +18,7 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The miniature town around noon, playing at five minutes a second: record paths arc between homes, towers and stores, with the Activity panel counting money moved, records, failures and unpaid hours. The pointer switches to the Map view, the same town as a printed map sheet, and back.](readme-media/01-city.gif)
+![The Miniature at 11:52 a.m. on the baseline day: the whole 20 × 20 board, downtown towers in the middle, failure flags on homes and stores, and the board's pale edge printed like the map sheet's margin, with a black neatline, tile ticks and the index letters and numbers, on a dark wooden table, beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
 ## One household's day
 
@@ -248,7 +248,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `story/` | How the project was made, one folder per milestone: the documents behind it, the decision log and the screenshots, listed below |
 | `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, Pages and the Netlify site |
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
-| `readme-media/`, `tools/capture_readme_gifs.mjs` | The GIFs in this README, and the script that retakes them (see [Running them locally](#running-them-locally)). No page on the site loads them. |
+| `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
 | `LICENSE-DATA`, `CITATION.cff` | The CC BY 4.0 notice for the data and documents, and how to cite them (see [License](#license)) |
 
