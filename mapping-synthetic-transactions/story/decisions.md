@@ -405,10 +405,10 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.33 The Miniature ends in v3's board edge, printed as the map sheet's margin
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** Nothing is drawn past the board: no land and no ground fade (this replaces part 3 of 3.31). The Miniature ends in v3's pale board, `RoundedBoxGeometry(21, 0.2, 21, 3, 0.08)` with its top at y = 0, on v3's dark table. The board's top face is printed in the map sheet's paper, ink and Figtree: a neatline, a hairline, tile ticks, A–T and 1–20 on each tile, and corner crosses. At night it takes the sheet's own blue-grey wash. Details are in [the design record](../reference/medianville-board-edge.md).
+- **Decided:** Nothing is drawn past the board: no land, no ground fade and no table (this replaces part 3 of 3.31). The Miniature ends in v3's pale board, `RoundedBoxGeometry(21, 0.2, 21, 3, 0.08)` with its top at y = 0, standing on its own in the sky's haze, which shows below the horizon. The board's top face is printed in the map sheet's paper, ink and Figtree: a neatline, a hairline, tile ticks, A–T and 1–20 on each tile, and corner crosses. At night it takes the sheet's own blue-grey wash. Details are in [the design record](../reference/medianville-board-edge.md).
 - **Why:** v3's edge made the city read as a finished object. Land, or a ground fade, past the board made it look as if it were dissolving.
-- **Considered:** The lab's taller rim, a deep base in chipboard or book cloth, and a rim lit only like the city ([`labs/board-edge-collar/`](../labs/board-edge-collar/)). A title block, scale bar, north arrow, plinth and spotlight were left out of scope.
-- **Who:** Jason (brief and lab choice), Build. **When:** 2026-12-02.
+- **Considered:** The lab's taller rim, a deep base in chipboard or book cloth, and a rim lit only like the city ([`labs/board-edge-collar/`](../labs/board-edge-collar/)). v3's dark 60 × 60 table was built first, but zoomed fully out at a low tilt on a phone its far edge showed as a ledge. A table running to the horizon was rendered beside the board on its own, and Jason chose the board on its own (Dec 3). A title block, scale bar, north arrow, plinth and spotlight were left out of scope.
+- **Who:** Jason (brief, lab choice and the board on its own), Build. **When:** 2026-12-02 and 03.
 - **Not built:** Car kinds (the lab's seven ages and kinds) were skipped in this pass: `households.csv` does list vehicles, but a driveway can follow a household only by joining the addresses file and the household table inside Full scale, which loads neither at chunk time. They stay under "What's next".
 
 ---

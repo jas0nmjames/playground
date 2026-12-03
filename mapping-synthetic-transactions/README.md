@@ -18,7 +18,7 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The Miniature at 11:52 a.m. on the baseline day: the whole 20 × 20 board, downtown towers in the middle, failure flags on homes and stores, and the board's pale edge printed like the map sheet's margin, with a black neatline, tile ticks and the index letters and numbers, on a dark wooden table, beside the Activity panel.](readme-media/00-miniature-board.jpg)
+![The Miniature at 11:52 a.m. on the baseline day: the whole 20 × 20 board, downtown towers in the middle, failure flags on homes and stores, and the board's pale edge printed like the map sheet's margin, with a black neatline, tile ticks and the index letters and numbers, standing on its own against a blue-grey haze, beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
 ## One household's day
 

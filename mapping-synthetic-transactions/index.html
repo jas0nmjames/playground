@@ -3302,8 +3302,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">// ===== Medianville in Motion v3 · Miniature view: photographic light and surface, the board edge as the map's margin, turns and tilts =====
 // From the realism lab (Nov 19, 2026): sun and sky through the day, filmic tone, contact shadows, night lights,
-// street detail, materials with grain and haze. The board ends in v3's pale board edge on its dark table, with the map sheet's
-// margin printed on it (Dec 2, 2026; the land past the board was removed). Focus blur is still the v3 band.
+// street detail, materials with grain and haze. The board ends in v3's pale board edge, with the map sheet's margin printed
+// on it and nothing past it (Dec 2–3, 2026: the land past the board was removed, and the board stands on its own). Focus blur is still the v3 band.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -3517,27 +3517,25 @@ function build() {
   built = true;
 }
 
-// ---------- the board and the table: v3's pale board on its dark table, with the map sheet's margin printed on the board's rim ----------
+// ---------- the board: v3's pale board, with the map sheet's margin printed on its rim, and nothing past it ----------
 // The board is v3's RoundedBoxGeometry(21, 0.2, 21, 3, 0.08) with its top at y = 0, under the 0.04-tall tiles: a 0.5-tile margin
 // 0.04 below the lawn. Its top face (group 2) carries the collar, one square canvas drawn in the map sheet's paper, ink and type
-// (city/mapsheet.js); the other faces are plain paper. Nothing is placed past the board's edge but the table.
+// (city/mapsheet.js); the other faces are plain paper. Nothing is placed past the board's edge, not even v3's table (Jason, Dec 3):
+// the board stands on its own in the sky's haze, which shows below the horizon.
 const SHEET = { paper: '#FBF9F4', ink: '#0E1B2E', ink2: '#5B6676', wash: '#5D7393', font: 'Figtree, "Hanken Grotesk", system-ui, sans-serif' };
 const BOARD = { w: 21, h: 0.2, r: 0.08, city: 10 }, BOARD_FLAT = BOARD.w / 2 - BOARD.r; // the top's flat runs to ±10.42
-let collar = null, boardTop, boardSide, table, collarSize = 2048;
+let collar = null, boardTop, boardSide, collarSize = 2048;
 const WARM_LIFT = new THREE.Color('#F4D9C0'), WASH_TINT = new THREE.Color(), EMI = new THREE.Color(), WASH_SRGB = col(SHEET.wash).convertLinearToSRGB();
 function buildBoard() {
-  // v3's dark table, a box 60 × 1 × 60 with its top at y = −0.05. v3 drew #4a3b30 with no grade; through this view's filmic tone,
-  // contrast and cool shadow tint that colour went near black at night and plum at dawn. A slightly lighter albedo, a steady
-  // #4a3b30 glow and less sky reflection keep it on screen at about #45322A by day and #3B2A20 at night (measured in the
-  // headless renders at 7 a.m., noon, 6:40 p.m. and 10:30 p.m.); the haze leaves it alone until near its own edge.
-  table = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), new THREE.MeshStandardMaterial({ color: col('#5A4739'), emissive: col('#4a3b30'), emissiveIntensity: 0.55, envMapIntensity: 0.4, roughness: 0.8 }));
-  table.position.y = -0.55; table.receiveShadow = true; scene.add(table);
   collar = { cv: document.createElement('canvas'), tex: null, font: false, paper: null };
   boardTop = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.92 });
   boardSide = new THREE.MeshStandardMaterial({ color: col(SHEET.paper), emissive: 0x000000, roughness: 0.92 });
   sizeCollar(collarSize);
-  // BoxGeometry's groups: +x, −x, +y, −y, +z, −z
-  const board = new THREE.Mesh(new RoundedBoxGeometry(BOARD.w, BOARD.h, BOARD.w, 3, BOARD.r), [boardSide, boardSide, boardTop, boardSide, boardSide, boardSide]);
+  // BoxGeometry's groups run +x, −x, +y, −y, +z, −z, equal in size. Three draws instead of six: the ±x sides, the top (the
+  // collar), then the bottom and the ±z sides (the bottom's group holds the lower rounded edge, which shows from the side).
+  const bg = new RoundedBoxGeometry(BOARD.w, BOARD.h, BOARD.w, 3, BOARD.r), f = bg.groups[0].count;
+  bg.clearGroups(); bg.addGroup(0, 2 * f, 0); bg.addGroup(2 * f, f, 1); bg.addGroup(3 * f, 3 * f, 0);
+  const board = new THREE.Mesh(bg, [boardSide, boardTop]);
   board.position.y = -BOARD.h / 2; board.receiveShadow = true; board.castShadow = true; scene.add(board);
   if (document.fonts) {
     document.fonts.ready.then(() => drawCollar());
@@ -3628,7 +3626,7 @@ function buildSky() {
         c += uSunCol * (pow(s, 900.0) * 30.0 + pow(s, 10.0) * 0.35 + pow(s, 3.0) * 0.12 * max(0.0, 1.0 - h * 3.0)) * uSunI;
         gl_FragColor = vec4(c, 1.0); }`,
   });
-  // below the horizon the dome is the haze colour: from a low tilt it shows past the table's far edge, which fades into the same colour
+  // below the horizon the dome is the haze colour, the backdrop the board stands in at low tilts
   // (uBelow = 1). The environment map keeps the darker ground (uBelow = 0), so the city's light is unchanged.
   const dome = new THREE.Mesh(new THREE.SphereGeometry(380, 32, 16), skyMat); dome.frustumCulled = false; dome.renderOrder = -10; dome.layers.set(2); scene.add(dome);
   envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
@@ -3857,8 +3855,8 @@ function makePost() {
     }`);
   // light composite: contact shadows, then haze toward the colour of the sky
   litMat = sh({ tScene: { value: RT.scene.texture }, tDepth: { value: RT.depth.depthTexture }, tAO: { value: RT.ao.texture }, uInvProj: { value: new THREE.Matrix4() }, uAOTexel: { value: new THREE.Vector2() },
-    uHaze: { value: 0.9 }, uHazeColor: { value: new THREE.Color() }, uHazeStart: { value: 30 }, uHazeDensity: { value: 0.035 }, uCamWorld: { value: new THREE.Matrix4() } }, `
-    uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tAO; uniform vec2 uAOTexel; uniform float uHaze; uniform vec3 uHazeColor; uniform float uHazeStart; uniform float uHazeDensity; uniform mat4 uCamWorld; varying vec2 vUv;
+    uHaze: { value: 0.9 }, uHazeColor: { value: new THREE.Color() }, uHazeStart: { value: 30 }, uHazeDensity: { value: 0.035 } }, `
+    uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tAO; uniform vec2 uAOTexel; uniform float uHaze; uniform vec3 uHazeColor; uniform float uHazeStart; uniform float uHazeDensity; varying vec2 vUv;
     ${VPOS}
     void main(){
       vec3 c = texture2D(tScene, vUv).rgb; float d = texture2D(tDepth, vUv).x;
@@ -3869,13 +3867,7 @@ function makePost() {
           + 0.11 * (texture2D(tAO, vUv + vec2(ao1.x, 0.0)).r + texture2D(tAO, vUv - vec2(ao1.x, 0.0)).r + texture2D(tAO, vUv + vec2(0.0, ao1.y)).r + texture2D(tAO, vUv - vec2(0.0, ao1.y)).r)
           + 0.05 * (texture2D(tAO, vUv + ao1).r + texture2D(tAO, vUv - ao1).r + texture2D(tAO, vUv + vec2(ao1.x, -ao1.y)).r + texture2D(tAO, vUv + vec2(-ao1.x, ao1.y)).r);
         c *= mix(1.0, pow(ao, 1.5), 0.9);
-        vec3 vp = vpos(vUv, d);
-        float h = (1.0 - exp(-max(0.0, length(vp) - uHazeStart) * uHazeDensity)) * uHaze;
-        // the table (below the board's top, top at y = -0.05) keeps v3's dark brown: haze reaches it only near its own edge,
-        // 22 to 29.5 tiles out, so it never washes to sky at any hour and its far edge meets the dome's below-horizon colour
-        vec3 wp = (uCamWorld * vec4(vp, 1.0)).xyz;
-        if (wp.y < -0.045) h = smoothstep(22.0, 29.5, max(abs(wp.x), abs(wp.z)));
-        c = mix(c, uHazeColor, h);
+        float h = (1.0 - exp(-max(0.0, length(vpos(vUv, d)) - uHazeStart) * uHazeDensity)) * uHaze; c = mix(c, uHazeColor, h);
       }
       gl_FragColor = vec4(c, 1.0);
     }`);
@@ -4299,7 +4291,7 @@ function render(S, dt) {
   aoMat.uniforms.uProj.value.copy(camera.projectionMatrix); aoMat.uniforms.uInvProj.value.copy(invP); aoMat.uniforms.uTexel.value.set(1 / w, 1 / h); pass(aoMat, RT.ao);
   // 4. light composite: contact shadows and haze
   const LU = litMat.uniforms, d = dist();
-  LU.uInvProj.value.copy(invP); LU.uCamWorld.value.copy(camera.matrixWorld); LU.uAOTexel.value.set(1 / RT.ao.width, 1 / RT.ao.height);
+  LU.uInvProj.value.copy(invP); LU.uAOTexel.value.set(1 / RT.ao.width, 1 / RT.ao.height);
   LU.uHazeStart.value = d + 4; LU.uHazeColor.value.copy(SKY.haze);
   pass(litMat, RT.lit);
   // 5. focus blur: the v3 band, Off / Subtle / Full, faded out as you zoom in
