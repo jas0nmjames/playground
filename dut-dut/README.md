@@ -99,7 +99,36 @@ Settings has three export buttons: **MIDI file** (`dut-dut.mid`, note numbers fr
 
 ## Why I made this
 
-TODO: Jason to write this in his own words. The existing README doesn't say why.
+Hi there! *It's all Jason typing in this section.*
+
+I've loved sharing the experience of mass consumer music creation software like [GarageBand](https://www.apple.com/mac/garageband/) with my kids, but it didn't have a great path into drumline music specifically.
+
+The more advanced music making applications seem more oriented towards scoring (writing music notation) and lose the common person accessibility of a drum machine or beat maker.
+
+What I love about this project is you can approach creating drumline cadences or 'beats' like a drum machine and not only get music notation as output, but be educated **in plain language** about that music notation output.
+
+THIS is an application of [LLMs](https://www.ibm.com/think/topics/large-language-models) that enable a user experience that was not possible before.
+
+### Oakton High School & The University of Virginia
+
+My formative experiences in high school and college marching band drumline set the bar high for collaborative and organized creative endeavor:
+
+
+<img width="604" height="365" alt="uva-drumline-2" src="https://github.com/user-attachments/assets/241848ef-58d0-4497-9857-cd31d0047f8f" />
+
+UVa Drumline, 2006
+
+
+<img width="604" height="453" alt="uva-drumline-1" src="https://github.com/user-attachments/assets/596c1209-76c7-4779-8d9b-ee2f4361356d" />
+
+In the stands
+
+
+<img width="1024" height="768" alt="UVa_Marching_Band_V_Scott_Stadium_2007" src="https://github.com/user-attachments/assets/f45f9469-0d48-416f-b34b-5f101f3c5dbc" />
+
+I'm on this field (look for the biggest bass drum)
+
+Credit: <a href="https://commons.wikimedia.org/wiki/File:UVa_Marching_Band_V_Scott_Stadium_2007.jpg">Terren</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via Wikimedia Commons
 
 ## How it was made
 
