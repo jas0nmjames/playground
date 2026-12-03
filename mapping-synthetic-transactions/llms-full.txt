@@ -77,6 +77,8 @@ So the city is synthetic, weighted to the whole country.
 
 The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.
 
+There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+
 The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, [Reimagining AI in Our Own Image](https://blackcomputeher.org/ai-summit/).
 
 The name nods to Robert and Helen Lynd’s *Middletown* (1929), the study of Muncie, Indiana that started a long line of “typical town” research. Unlike their Muncie, Medianville’s typicality comes from weighting, not from leaving groups out.
@@ -93,6 +95,9 @@ The city was called Halvern until November 20, 2026. The first run as it shipped
 - Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.
 - The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
 - v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was frozen, two readers read 200 of its records, and 300 more of the baseline day were written by hand.
+- The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. The views don’t draw this map yet.
+
+**Sketch before rendering.** Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.
 
 The city on this site opens on v2’s Wednesday. The day menu holds the 18 other days and the first version of the Wednesday, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.
 
@@ -187,7 +192,7 @@ Households in both versions are built by rule to match national shares. They are
 
 - **Real:** national rates and program rules, and the names of federal programs and agencies, such as the IRS, Medicare, SNAP and the Postal Service. The jobs make no sense without them.
 - **Invented:** every person, household, business, local agency, church and street.
-- The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labelled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.
+- The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labeled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.
 - No real quote or real person ever appears in a record. Real evidence enters only as numbers.
 
 ## Limits
@@ -202,6 +207,34 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 - Each typed day is simulated on its own. Only the March month carries unpaid bills and loans from one day to the next.
 - Some 2027 figures, such as the Medicare Part B premium, are projections.
 - In the animated city, positions are approximate: the run’s six districts are drawn on a smaller model town.
+- A record’s travel miles come from the simulator’s table of distances between districts, so they can differ from distances on the city’s map until trips are routed on it.
+
+## What Medianville can’t see yet
+
+Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
+
+- **Help between households, and volunteering.** A lift to the clinic, a meal for a neighbor, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.
+- **Costs to the planet.** Emissions, heat and flood aren’t counted. A storm day changes what households do, but nothing measures what it costs the place.
+- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
+- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
+- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
+- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
+- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+
+## What’s next
+
+Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
+
+- A ring layout and a truer city plan, with Downtown at the center and the suburbs around it.
+- Movers made from real trips, which you can tap.
+- The systems lens showing what helped places, not only what held them back.
+- A triple bottom line overlay: people, planet, profit.
+- Unpaid help between households, in the next simulator run.
+- The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–T / 1–20 grid on the county map sheet.
+- More detail in Full scale, not built yet: car kinds, lettered signs, street-name blades, half-full lots, mid detail (sills, muntins, porch forms, wings, condition detail), pole wires and walking legs.
+- Evals of how realistic the records are.
+- Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 
 ## Who made it
 
@@ -604,7 +637,7 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 - **DW1** · 2025 · Fees fall on thin balances. Across downtown, short balances cost money. Nationally an out-of-network ATM withdrawal averages $4.86 and an overdraft about $27, and about 9% of accounts pay 79% of all overdraft and returned-payment fees.
   - Types: economic. Evidence: E009, E011.
-- **DW3** · 2024 · Schedules with little notice. Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift cancelled in the past month.
+- **DW3** · 2024 · Schedules with little notice. Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift canceled in the past month.
   - Types: economic, social. Evidence: E040, E046.
 
 **Political** (changes over decades)
@@ -628,7 +661,7 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 - **EC1** · since 2018 · Rents up 40 percent as offices become lofts. Empty office floors are being converted to apartments that rent at the top of the market, and older walk-ups have raised rents to match. Wages for the jobs downtown have not kept pace, so rent takes more than half of many paychecks.
   - Types: economic. Rests on: H2, The rooming hotels come down.
-- **EC2** · 2014 · A plasma center in the old department store. The plasma center pays about $40 a visit, more for new donors, up to twice a week. For people between paychecks it is the fastest legal cash downtown.
+- **EC2** · 2014 · A plasma center a bus ride from downtown. The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is one of the quickest ways to get cash within a bus ride.
   - Types: economic.
 
 **Political** (changes over decades)
@@ -878,7 +911,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 **Political** (changes over decades)
 
-- **P1** · 2006 · The Parkway: a private toll road. The state leased the Parkway to a private operator for 50 years. There are no booths: cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.
+- **P1** · 2006 · The Parkway: a private toll road. The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.
   - Types: political, economic.
 - **P2** · 1996 · An HOA for every new subdivision. To avoid paying for new roads, pools and storm ponds, the county required each subdivision to form a homeowners' association. Dues pay for what a city would, and an association can fine and file liens.
   - Types: political. Rests on: H1, The dairy farms are subdivided.
@@ -993,7 +1026,7 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Built & natural** (changes over generations)
 
-- **E1** · 2017 · The hospital closes; urgent care stays. The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a 19-mile trip to Medianville.
+- **E1** · 2017 · The hospital closes; urgent care stays. The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a short trip to Medianville Regional on Hospital Hill, in Ashford Mills itself.
   - Types: environmental, economic.
 
 **Social & cultural** (changes over generations)
@@ -1050,7 +1083,7 @@ A record from the block's households that matches a pattern (the first that matc
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
 
-Block id `dunmore`, on Main St. A grain-and-rail town that lost its railroad, its bank and its grocery; the mobile home park was sold to an investor in 2019.
+Block id `dunmore`, on Main St. A grain-and-rail town that lost its railroad, its hometown bank and its independent grocery; the mobile home park was sold to an investor in 2019.
 
 The simulator puts 380 of the district's households on this block (`block_id = dunmore` in households.csv and records.csv).
 
@@ -1058,7 +1091,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Economic** (changes over years)
 
-- **DW1** · 2023 · Cash where the banks left. Across the rural towns, banking means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.
+- **DW1** · 2023 · Cash where banking got thin. Across the rural towns, banking often means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.
   - Types: economic, social. Evidence: E011, E014.
 - **DW2** · 2016 · Home care hours go unfilled. Approved home care often goes unstaffed. In one agency survey, 85% lacked staff to cover every shift and 43% left shifts unfilled at least seven times a month; one rural state counted about 11,000 approved hours unstaffed each week.
   - Types: economic, social. Rests on: DH1, Fewer, bigger farms. Evidence: E053, E054, E055.
@@ -1067,7 +1100,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **DW4** · 2026 · Dialysis an hour away. Rural residents average about 14 miles to the nearest dialysis unit, but closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
+- **DW4** · 2026 · Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
   - Types: political, environmental. Rests on: DH1, Fewer, bigger farms. Evidence: E051, E052.
 
 **Built & natural** (changes over generations)
@@ -1086,21 +1119,21 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **EC1** · 2019 · The park is sold to an investor. The family that owned Prairie View sold it to an out-of-state investment firm in 2019. Lot rent has gone up four times since. Residents own their homes but not the land, and moving a home costs more than it is worth.
   - Types: economic.
-- **EC2** · 2016 · The last bank branch closes. The last branch closed in 2016. The two ATMs in town belong to other networks and charge $3 to $5 a withdrawal, and many older residents still pay with cash.
+- **EC2** · 2016 · The hometown bank closes. The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.
   - Types: economic.
-- **EC3** · 2014 · Dollar stores replace the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Fresh food now means a 19-mile drive, so most shopping is canned and packaged food from the dollar store.
+- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.
   - Types: economic.
 
 **Political** (changes over decades)
 
 - **P1** · state program · The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
-- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often cancelled.
+- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
 
 **Built & natural** (changes over generations)
 
-- **E1** · today · Thirty-five miles to the hospital. The nearest hospital and specialists are in Medianville, 35 miles on a two-lane highway. A routine appointment takes most of a day and someone to drive.
+- **E1** · today · A long drive to the regional hospital. The nearest hospital and specialists are at Medianville Regional on Hospital Hill, in Ashford Mills, a long drive on a two-lane highway. A routine appointment takes most of a day and someone to drive.
   - Types: environmental.
 
 **Social & cultural** (changes over generations)
@@ -1137,7 +1170,7 @@ A record from the block's households that matches a pattern (the first that matc
   - Care needed → Neighbors and kin help (+): More need brings more help.
   - Neighbors and kin help → Unmet care (−): More help leaves less unmet care.
   - Unmet care → Care needed (+): Unmet care turns into more need.
-  - Pushed − by P2: Short, cancelled aide visits leave more to neighbors.
+  - Pushed − by P2: Short, canceled aide visits leave more to neighbors.
   - Seen in the records of pattern N6.
 - **D1 The care gap** (reinforcing). When no aide comes, a family member covers the shift and loses work hours. The lost pay leaves less money for paid care, so more of the next week's shifts go unfilled too.
   - Aide shifts unfilled → Family member covers (+): More unfilled shifts mean more care from family.

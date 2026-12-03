@@ -1,0 +1,7 @@
+{"plan_version":"plan-v1","chunk":[59,-38],"buildings":[
+{"building_id":"D6-001143","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17880,"z":-11333,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1208927296,"street_id":"D6-county-4","street":"County Rd 4","number":26024,"side":"L","along":41880,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001144","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17920,"z":-11388,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2999415779},
+{"building_id":"D6-003393","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17769,"z":-11280,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":983203447,"street_id":"D6-township-26","street":"Township Rd 26","number":448,"side":"L","along":720,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003394","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17824,"z":-11240,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":1110602738},
+{"building_id":"D6-003395","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":17823.5,"z":-11218,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2889180626}
+]}

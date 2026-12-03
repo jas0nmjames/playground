@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[3,10],"buildings":[
+{"building_id":"D2-000198","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":1075.8,"z":3293.4,"ry":3.112,"w":19.9,"d":17.2,"h":5.4,"era_kit":"larkin","model":"shop","recipe":1826599045,"street_id":"D2-j20","street":"Clearview Avenue","number":1100,"side":"L","along":3193,"cell":[10,19],"family":"shop"},
+{"building_id":"D2-000405","district":"D2","neighbourhood":"Airport Road","kind":"office","use":"place","x":1111.4,"z":3297.3,"ry":3.112,"w":26.1,"d":15.6,"h":8.4,"era_kit":"larkin","model":"office","recipe":792744129,"street_id":"D2-j20","street":"Clearview Avenue","number":1102,"side":"L","along":3228.7,"cell":[10,19],"family":"office"}
+]}

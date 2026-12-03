@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-43,-9],"buildings":[
+{"building_id":"D6-001469","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-12802,"z":-2460,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3890536131,"street_id":"D6-township-7","street":"Township Rd 7","number":5928,"side":"L","along":9540,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001470","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-12747,"z":-2420,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2128373067}
+]}

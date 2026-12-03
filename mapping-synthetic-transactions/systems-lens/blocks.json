@@ -395,12 +395,12 @@
      ],
      "year": "2014",
      "layer": "econ",
-     "title": "A plasma center in the old department store",
+     "title": "A plasma center a bus ride from downtown",
      "lines": [
-      "Plasma center opens in the",
-      "old department store, 2014"
+      "Plasma center opens in the inner",
+      "suburbs, 2014"
      ],
-     "body": "The plasma center pays about $40 a visit, more for new donors, up to twice a week. For people between paychecks it is the fastest legal cash downtown.",
+     "body": "The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is one of the quickest ways to get cash within a bus ride.",
      "under": [],
      "rep": [
       10,
@@ -409,17 +409,10 @@
      "draw": {
       "1": [
        {
-        "t": "icon",
-        "kind": "sign",
-        "c": 10,
-        "r": 3.4,
-        "text": "+"
-       },
-       {
         "t": "label",
         "c": 10,
         "r": 3.4,
-        "text": "plasma center",
+        "text": "bus to the plasma center",
         "dx": 16,
         "dy": -10
        }
@@ -883,7 +876,7 @@
       "Hourly schedules posted",
       "less than two weeks out"
      ],
-     "body": "Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift cancelled in the past month.",
+     "body": "Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift canceled in the past month.",
      "under": [],
      "rep": [
       11.1,
@@ -1363,6 +1356,35 @@
    },
    "districtStart": {
     "loop": "D1"
+   },
+   "plan": {
+    "plan_version": "plan-v1",
+    "area": "d1-pelham-block",
+    "centre": [
+     276.0,
+     372.5
+    ],
+    "extent": [
+     [
+      [
+       121,
+       182
+      ],
+      [
+       335,
+       134
+      ],
+      [
+       431,
+       563
+      ],
+      [
+       217,
+       611
+      ]
+     ]
+    ],
+    "street": "Pelham Street"
    }
   },
   {
@@ -3122,6 +3144,35 @@
    },
    "districtStart": {
     "loop": "D1"
+   },
+   "plan": {
+    "plan_version": "plan-v1",
+    "area": "d2-larkin-block",
+    "centre": [
+     -128.5,
+     1986.5
+    ],
+    "extent": [
+     [
+      [
+       -1174,
+       1829
+      ],
+      [
+       925,
+       1892
+      ],
+      [
+       917,
+       2144
+      ],
+      [
+       -1182,
+       2081
+      ]
+     ]
+    ],
+    "street": "Larkin Avenue"
    }
   },
   {
@@ -3403,7 +3454,7 @@
       "Private toll concession, 2006:",
       "$4.50 fee per mailed bill"
      ],
-     "body": "The state leased the Parkway to a private operator for 50 years. There are no booths: cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.",
+     "body": "The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.",
      "under": [],
      "rep": [
       3,
@@ -4242,6 +4293,35 @@
    },
    "districtStart": {
     "loop": "D1"
+   },
+   "plan": {
+    "plan_version": "plan-v1",
+    "area": "d3-fox-hollow-pod",
+    "centre": [
+     -1600.0,
+     6800.0
+    ],
+    "extent": [
+     [
+      [
+       -2000,
+       6400
+      ],
+      [
+       -1200,
+       6400
+      ],
+      [
+       -1200,
+       7200
+      ],
+      [
+       -2000,
+       7200
+      ]
+     ]
+    ],
+    "street": "Fox Hollow Drive"
    }
   },
   {
@@ -4901,7 +4981,7 @@
       "Ashford hospital closes, 2017:",
       "urgent care only"
      ],
-     "body": "The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a 19-mile trip to Medianville.",
+     "body": "The 60-bed hospital closed in 2017 after it was bought by a regional system. An urgent care clinic stayed in part of the building. Anything serious means a short trip to Medianville Regional on Hospital Hill, in Ashford Mills itself.",
      "under": [],
      "rep": [
       9.5,
@@ -5534,6 +5614,35 @@
    },
    "districtStart": {
     "loop": "D1"
+   },
+   "plan": {
+    "plan_version": "plan-v1",
+    "area": "d4-mill-street-block",
+    "centre": [
+     11274.5,
+     -1009.8
+    ],
+    "extent": [
+     [
+      [
+       11287,
+       -1366
+      ],
+      [
+       11477,
+       -1303
+      ],
+      [
+       11262,
+       -654
+      ],
+      [
+       11072,
+       -716
+      ]
+     ]
+    ],
+    "street": "Mill Street"
    }
   },
   {
@@ -5542,12 +5651,12 @@
    "district": "D5",
    "districtName": "Rural town",
    "street": "Main St",
-   "summary": "A grain-and-rail town that lost its railroad, its bank and its grocery; the mobile home park was sold to an investor in 2019.",
+   "summary": "A grain-and-rail town that lost its railroad, its hometown bank and its independent grocery; the mobile home park was sold to an investor in 2019.",
    "plateSubs": [
     "the day’s records",
     "lot rent, ATMs, dollar stores",
     "Medicare help, home care",
-    "35 miles to the hospital",
+    "a long drive to the hospital",
     "aging in place",
     "the railroad, 1879–1979"
    ],
@@ -5954,12 +6063,12 @@
      ],
      "year": "2016",
      "layer": "econ",
-     "title": "The last bank branch closes",
+     "title": "The hometown bank closes",
      "lines": [
-      "Bank branch closes, 2016:",
-      "only out-of-network ATMs"
+      "Hometown bank closes, 2016:",
+      "$3 to $5 ATM fees"
      ],
-     "body": "The last branch closed in 2016. The two ATMs in town belong to other networks and charge $3 to $5 a withdrawal, and many older residents still pay with cash.",
+     "body": "The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.",
      "under": [],
      "rep": [
       4.5,
@@ -5991,12 +6100,12 @@
      ],
      "year": "2014",
      "layer": "econ",
-     "title": "Dollar stores replace the grocery",
+     "title": "Dollar stores crowd the grocery",
      "lines": [
       "Two dollar stores; the",
-      "nearest grocery 19 miles"
+      "two groceries remain"
      ],
-     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Fresh food now means a 19-mile drive, so most shopping is canned and packaged food from the dollar store.",
+     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.",
      "under": [],
      "rep": [
       6.6,
@@ -6068,7 +6177,7 @@
       "Low Medicaid home-care rates:",
       "aides drive in from Medianville"
      ],
-     "body": "Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often cancelled.",
+     "body": "Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.",
      "under": [],
      "rep": [
       1.5,
@@ -6103,12 +6212,12 @@
      ],
      "year": "today",
      "layer": "env",
-     "title": "Thirty-five miles to the hospital",
+     "title": "A long drive to the regional hospital",
      "lines": [
-      "Hospital and specialists",
-      "35 miles away"
+      "Regional hospital and specialists",
+      "on Hospital Hill, a long drive"
      ],
-     "body": "The nearest hospital and specialists are in Medianville, 35 miles on a two-lane highway. A routine appointment takes most of a day and someone to drive.",
+     "body": "The nearest hospital and specialists are at Medianville Regional on Hospital Hill, in Ashford Mills, a long drive on a two-lane highway. A routine appointment takes most of a day and someone to drive.",
      "under": [],
      "rep": [
       8,
@@ -6130,7 +6239,7 @@
         "t": "label",
         "c": 8,
         "r": 0,
-        "text": "35 miles to Medianville Regional",
+        "text": "to Medianville Regional, Hospital Hill",
         "dx": 10,
         "dy": -8
        }
@@ -6194,12 +6303,12 @@
      ],
      "year": "2023",
      "layer": "econ",
-     "title": "Cash where the banks left",
+     "title": "Cash where banking got thin",
      "lines": [
       "More cash, more ATM fees",
-      "where branches closed"
+      "where branches thinned"
      ],
-     "body": "Across the rural towns, banking means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.",
+     "body": "Across the rural towns, banking often means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.",
      "under": [],
      "rep": [
       10.9,
@@ -6271,12 +6380,12 @@
      ],
      "year": "2026",
      "layer": "pol",
-     "title": "Dialysis an hour away",
+     "title": "Dialysis close by, for now",
      "lines": [
       "Specialty care an",
       "hour's drive away"
      ],
-     "body": "Rural residents average about 14 miles to the nearest dialysis unit, but closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.",
+     "body": "Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.",
      "under": [
       "DH1"
      ],
@@ -6642,7 +6751,7 @@
      "drivers": [
       {
        "sign": "−",
-       "t": "Short, cancelled aide visits leave more to neighbors.",
+       "t": "Short, canceled aide visits leave more to neighbors.",
        "to": "c",
        "from": "P2"
       }
@@ -6734,6 +6843,165 @@
    },
    "districtStart": {
     "loop": "D1"
+   },
+   "plan": {
+    "plan_version": "plan-v1",
+    "area": "d5-main-street-block",
+    "centre": [
+     -17021.7,
+     2741.4
+    ],
+    "extent": [
+     [
+      [
+       -17132,
+       2507
+      ],
+      [
+       -16893,
+       2516
+      ],
+      [
+       -16911,
+       2976
+      ],
+      [
+       -17151,
+       2966
+      ]
+     ],
+     [
+      [
+       -15335.0,
+       3067.0
+      ],
+      [
+       -15338.1,
+       3098.2
+      ],
+      [
+       -15347.2,
+       3128.2
+      ],
+      [
+       -15362.0,
+       3155.9
+      ],
+      [
+       -15381.9,
+       3180.1
+      ],
+      [
+       -15406.1,
+       3200.0
+      ],
+      [
+       -15433.8,
+       3214.8
+      ],
+      [
+       -15463.8,
+       3223.9
+      ],
+      [
+       -15495.0,
+       3227.0
+      ],
+      [
+       -15526.2,
+       3223.9
+      ],
+      [
+       -15556.2,
+       3214.8
+      ],
+      [
+       -15583.9,
+       3200.0
+      ],
+      [
+       -15608.1,
+       3180.1
+      ],
+      [
+       -15628.0,
+       3155.9
+      ],
+      [
+       -15642.8,
+       3128.2
+      ],
+      [
+       -15651.9,
+       3098.2
+      ],
+      [
+       -15655.0,
+       3067.0
+      ],
+      [
+       -15651.9,
+       3035.8
+      ],
+      [
+       -15642.8,
+       3005.8
+      ],
+      [
+       -15628.0,
+       2978.1
+      ],
+      [
+       -15608.1,
+       2953.9
+      ],
+      [
+       -15583.9,
+       2934.0
+      ],
+      [
+       -15556.2,
+       2919.2
+      ],
+      [
+       -15526.2,
+       2910.1
+      ],
+      [
+       -15495.0,
+       2907.0
+      ],
+      [
+       -15463.8,
+       2910.1
+      ],
+      [
+       -15433.8,
+       2919.2
+      ],
+      [
+       -15406.1,
+       2934.0
+      ],
+      [
+       -15381.9,
+       2953.9
+      ],
+      [
+       -15362.0,
+       2978.1
+      ],
+      [
+       -15347.2,
+       3005.8
+      ],
+      [
+       -15338.1,
+       3035.8
+      ]
+     ]
+    ],
+    "street": "Main Street"
    }
   },
   {
@@ -8054,6 +8322,275 @@
    },
    "districtStart": {
     "loop": "D1"
+   },
+   "plan": {
+    "plan_version": "plan-v1",
+    "area": "d6-crossroads-block",
+    "centre": [
+     -9000,
+     1609
+    ],
+    "extent": [
+     [
+      [
+       -7500.0,
+       1609.0
+      ],
+      [
+       -7507.2,
+       1756.0
+      ],
+      [
+       -7528.8,
+       1901.6
+      ],
+      [
+       -7564.6,
+       2044.4
+      ],
+      [
+       -7614.2,
+       2183.0
+      ],
+      [
+       -7677.1,
+       2316.1
+      ],
+      [
+       -7752.8,
+       2442.4
+      ],
+      [
+       -7840.5,
+       2560.6
+      ],
+      [
+       -7939.3,
+       2669.7
+      ],
+      [
+       -8048.4,
+       2768.5
+      ],
+      [
+       -8166.6,
+       2856.2
+      ],
+      [
+       -8292.9,
+       2931.9
+      ],
+      [
+       -8426.0,
+       2994.8
+      ],
+      [
+       -8564.6,
+       3044.4
+      ],
+      [
+       -8707.4,
+       3080.2
+      ],
+      [
+       -8853.0,
+       3101.8
+      ],
+      [
+       -9000.0,
+       3109.0
+      ],
+      [
+       -9147.0,
+       3101.8
+      ],
+      [
+       -9292.6,
+       3080.2
+      ],
+      [
+       -9435.4,
+       3044.4
+      ],
+      [
+       -9574.0,
+       2994.8
+      ],
+      [
+       -9707.1,
+       2931.9
+      ],
+      [
+       -9833.4,
+       2856.2
+      ],
+      [
+       -9951.6,
+       2768.5
+      ],
+      [
+       -10060.7,
+       2669.7
+      ],
+      [
+       -10159.5,
+       2560.6
+      ],
+      [
+       -10247.2,
+       2442.4
+      ],
+      [
+       -10322.9,
+       2316.1
+      ],
+      [
+       -10385.8,
+       2183.0
+      ],
+      [
+       -10435.4,
+       2044.4
+      ],
+      [
+       -10471.2,
+       1901.6
+      ],
+      [
+       -10492.8,
+       1756.0
+      ],
+      [
+       -10500.0,
+       1609.0
+      ],
+      [
+       -10492.8,
+       1462.0
+      ],
+      [
+       -10471.2,
+       1316.4
+      ],
+      [
+       -10435.4,
+       1173.6
+      ],
+      [
+       -10385.8,
+       1035.0
+      ],
+      [
+       -10322.9,
+       901.9
+      ],
+      [
+       -10247.2,
+       775.6
+      ],
+      [
+       -10159.5,
+       657.4
+      ],
+      [
+       -10060.7,
+       548.3
+      ],
+      [
+       -9951.6,
+       449.5
+      ],
+      [
+       -9833.4,
+       361.8
+      ],
+      [
+       -9707.1,
+       286.1
+      ],
+      [
+       -9574.0,
+       223.2
+      ],
+      [
+       -9435.4,
+       173.6
+      ],
+      [
+       -9292.6,
+       137.8
+      ],
+      [
+       -9147.0,
+       116.2
+      ],
+      [
+       -9000.0,
+       109.0
+      ],
+      [
+       -8853.0,
+       116.2
+      ],
+      [
+       -8707.4,
+       137.8
+      ],
+      [
+       -8564.6,
+       173.6
+      ],
+      [
+       -8426.0,
+       223.2
+      ],
+      [
+       -8292.9,
+       286.1
+      ],
+      [
+       -8166.6,
+       361.8
+      ],
+      [
+       -8048.4,
+       449.5
+      ],
+      [
+       -7939.3,
+       548.3
+      ],
+      [
+       -7840.5,
+       657.4
+      ],
+      [
+       -7752.8,
+       775.6
+      ],
+      [
+       -7677.1,
+       901.9
+      ],
+      [
+       -7614.2,
+       1035.0
+      ],
+      [
+       -7564.6,
+       1173.6
+      ],
+      [
+       -7528.8,
+       1316.4
+      ],
+      [
+       -7507.2,
+       1462.0
+      ]
+     ]
+    ],
+    "street": "County Rd 12"
    }
   }
  ]

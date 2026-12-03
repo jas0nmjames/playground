@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-32,7],"buildings":[
+{"building_id":"D6-001621","district":"D6","neighbourhood":"Crossroads","kind":"farmhouse","use":"home","x":-9584,"z":2160,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":233261938,"street_id":"D6-township-9","street":"Township Rd 9","number":8800,"side":"L","along":14160,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001622","district":"D6","neighbourhood":"Crossroads","kind":"barn","use":"outbuilding","x":-9529,"z":2200,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":1618100074}
+]}

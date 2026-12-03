@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[39,-5],"buildings":[
+{"building_id":"D4-004348","district":"D4","neighbourhood":"Ashford East","kind":"millhouse","use":"home","x":11703.1,"z":-1213.3,"ry":-0.32,"w":7.3,"d":8.4,"h":6.2,"era_kit":"ashford","model":"pyramid","recipe":3805501926,"street_id":"D4-j00","street":"Riverside Street","number":1905,"side":"R","along":1843,"cell":[18,0],"tenure_class":"house","units":[""]},
+{"building_id":"D4-004349","district":"D4","neighbourhood":"Ashford East","kind":"millhouse","use":"home","x":11716.4,"z":-1209,"ry":-0.32,"w":7.4,"d":8.2,"h":5,"era_kit":"ashford","model":"millhouse","recipe":1756038906,"street_id":"D4-j00","street":"Riverside Street","number":1907,"side":"R","along":1857,"cell":[18,0],"tenure_class":"house","units":[""]}
+]}

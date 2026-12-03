@@ -1,0 +1,3 @@
+{"plan_version":"plan-v1","chunk":[-9,24],"buildings":[
+{"building_id":"D3-007891","district":"D3","neighbourhood":"Fox Hollow","kind":"warehouse","use":"place","x":-2690.1,"z":7235.3,"ry":0,"w":57.3,"d":34.6,"h":8.1,"era_kit":"fox","model":"warehouse","recipe":2813389406,"street_id":"D3-az7200","street":"Highland Parkway","number":1561,"side":"R","along":2509.9,"cell":[3,4],"family":"industrial"}
+]}

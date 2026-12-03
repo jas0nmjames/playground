@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[4,26],"buildings":[
+{"building_id":"D3-007906","district":"D3","neighbourhood":"Highland Meadows","kind":"strip_bay","use":"place","x":1246.3,"z":8028,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":703247124,"street_id":"D3-az8000","street":"Prairie Crossing Parkway","number":4007,"side":"R","along":6446.3,"cell":[8,5],"family":"shop"},
+{"building_id":"D3-007907","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":1266.2,"z":8026.3,"ry":0,"w":21.2,"d":16.5,"h":5.8,"era_kit":"fox","model":"office","recipe":2175720937,"street_id":"D3-az8000","street":"Prairie Crossing Parkway","number":4019,"side":"R","along":6466.2,"cell":[8,5],"family":"office"}
+]}

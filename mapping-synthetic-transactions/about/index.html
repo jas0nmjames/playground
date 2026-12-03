@@ -746,6 +746,8 @@ footer a { color:var(--ink2); }
       <li><a href="#sources">Data sources</a></li>
       <li><a href="#real">What’s real and what isn’t</a></li>
       <li><a href="#limits">Limits</a></li>
+      <li><a href="#blind">What Medianville can’t see yet</a></li>
+      <li><a href="#next">What’s next</a></li>
       <li><a href="#credits">Who made it</a></li>
       <li><a href="#links">Links</a></li>
     </ol>
@@ -761,6 +763,7 @@ footer a { color:var(--ink2); }
   <p>It began with a question Jason asked: which American city or town best matches the country’s mix of wealth, race, class, industry and gender? The published rankings each pick a different winner, and the places that score well tend to leave out rural and small-town life, where many of the hardest daily jobs are.</p>
   <p>So the city is synthetic, weighted to the whole country.</p>
   <p>The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.</p>
+  <p>There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.</p>
   <p>The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, <a href="https://blackcomputeher.org/ai-summit/">Reimagining AI in Our Own Image</a>.</p>
   <p>The name nods to Robert and Helen Lynd’s <cite>Middletown</cite> (1929), the study of Muncie, Indiana that started a long line of “typical town” research. Unlike their Muncie, Medianville’s typicality comes from weighting, not from leaving groups out.</p>
   <p class="note">The city was called Halvern until November 20, 2026. The first run as it shipped and the archived versions keep that name.</p>
@@ -774,9 +777,11 @@ footer a { color:var(--ink2); }
     <li>Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.</li>
     <li>The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.</li>
     <li>v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was frozen, two readers read 200 of its records, and 300 more of the baseline day were written by hand.</li>
+    <li>The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. The views don’t draw this map yet.</li>
   </ul>
+  <p><strong>Sketch before rendering.</strong> Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.</p>
   <p>The city on this site opens on v2’s Wednesday. The day menu holds the 18 other days and the first version of the Wednesday, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.</p>
-  <p>The longer account is in <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md">how the first day was built</a>, the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/01-one-day/medianville-2027-03-03-run-record.md">first run record</a>, the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/03-grounding-in-evidence/medianville-data-update-plan.md">data update plan</a> and the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/05-more-time/medianville-v2-run-record.md">v2 run record</a>.</p>
+  <p>The longer account is in <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md">how the first day was built</a>, the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-2027-03-03-run-record.md">first run record</a>, the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/03-grounding-in-evidence/medianville-data-update-plan.md">data update plan</a> and the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-run-record.md">v2 run record</a>.</p>
 
   <h2 id="sources">Data sources</h2>
   <p>The research came in four rounds. Real evidence enters Medianville only as numbers: rates, shares and calendars. No real person’s words or record appear in a record.</p>
@@ -792,13 +797,13 @@ footer a { color:var(--ink2); }
     <li><a href="https://www.bls.gov/cex/">Consumer Expenditure Survey</a> (BLS): the order of spending, housing first, then transportation, then food</li>
     <li>2027 program figures from <a href="https://www.ssa.gov/cola/">Social Security</a>, <a href="https://www.fns.usda.gov/snap">SNAP</a> and <a href="https://www.medicare.gov/basics/costs/medicare-costs">Medicare</a></li>
   </ul>
-  <p>The thinking behind the city is in the white paper, <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/00-the-idea/seeing-the-margins.md">Seeing the Margins</a>, and the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/00-the-idea/synthetic-mid-america-city-design-v0.1.md">city design</a>.</p>
+  <p>The thinking behind the city is in the white paper, <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/00-the-idea/seeing-the-margins.md">Seeing the Margins</a>, and the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/00-the-idea/synthetic-mid-america-city-design-v0.1.md">city design</a>.</p>
 
   <h3>2. Real accounts beside the first day</h3>
-  <p>Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/evidence/report.md">evidence report</a> scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The <a href="https://github.com/jas0nmjames/playground/tree/development/mapping-synthetic-transactions/evidence">evidence folder</a> holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident.</p>
+  <p>Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md">evidence report</a> scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence">evidence folder</a> holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident.</p>
 
   <h3>3. Downloaded datasets that set v2’s rates</h3>
-  <p>Then 42 public datasets were downloaded, each logged in the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/sources/manifest.csv">sources manifest</a> with its publisher, vintage, files, checksums and terms:</p>
+  <p>Then 42 public datasets were downloaded, each logged in the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv">sources manifest</a> with its publisher, vintage, files, checksums and terms:</p>
   <p class="group"><strong>Time and care</strong></p>
   <ul>
     <li><a href="https://www.bls.gov/tus/">American Time Use Survey</a> (BLS): annual tables, the eldercare release and the 2003–2025 microdata, for caregiving hours and when in the day errands, care and shopping happen</li>
@@ -850,22 +855,22 @@ footer a { color:var(--ink2); }
     <li><a href="https://www.cdc.gov/nchs/nvss/marriage-divorce.htm">Births, deaths, marriages and divorces</a> (CDC NCHS) and <a href="https://www.irs.gov/statistics/soi-tax-stats-migration-data">migration data</a> (IRS)</li>
     <li><a href="https://www.ncei.noaa.gov/stormevents/ftp.jsp">Storm Events Database</a> and <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">GHCN-Daily</a> for Atlanta’s airport (NOAA): how often storm and heat days come</li>
   </ul>
-  <p>v2 is checked against them across the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/sim/evidence/results/v2_phase5_typed_days_2027/evidence_checks.md">typed-day year</a> and the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md">March month</a>.</p>
+  <p>v2 is checked against them across the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_phase5_typed_days_2027/evidence_checks.md">typed-day year</a> and the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md">March month</a>.</p>
 
   <h3>4. History behind the systems lens</h3>
-  <p>Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s <a href="https://dsl.richmond.edu/panorama/redlining/">Mapping Inequality</a> and <a href="https://dsl.richmond.edu/panorama/renewal/">Renewing Inequality</a>; the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md">design record</a> lists the figures that were checked and reworded.</p>
+  <p>Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s <a href="https://dsl.richmond.edu/panorama/redlining/">Mapping Inequality</a> and <a href="https://dsl.richmond.edu/panorama/renewal/">Renewing Inequality</a>; the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md">design record</a> lists the figures that were checked and reworded.</p>
   <p class="note">Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.</p>
 
   <h2 id="real">What’s real and what isn’t</h2>
   <ul>
     <li><strong>Real:</strong> national rates and program rules, and the names of federal programs and agencies, such as the IRS, Medicare, SNAP and the Postal Service. The jobs make no sense without them.</li>
     <li><strong>Invented:</strong> every person, household, business, local agency, church and street.</li>
-    <li>The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labelled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.</li>
+    <li>The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labeled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.</li>
     <li>No real quote or real person ever appears in a record. Real evidence enters only as numbers.</li>
   </ul>
 
   <h2 id="limits">Limits</h2>
-  <p>v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> lists them:</p>
+  <p>v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> lists them:</p>
   <ul>
     <li>Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.</li>
     <li>Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.</li>
@@ -875,6 +880,34 @@ footer a { color:var(--ink2); }
     <li>Each typed day is simulated on its own. Only the March month carries unpaid bills and loans from one day to the next.</li>
     <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
     <li>In the animated city, positions are approximate: the run’s six districts are drawn on a smaller model town.</li>
+    <li>A record’s travel miles come from the simulator’s table of distances between districts, so they can differ from distances on the city’s map until trips are routed on it.</li>
+  </ul>
+
+  <h2 id="blind">What Medianville can’t see yet</h2>
+  <p>Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.</p>
+  <ul>
+    <li><strong>Help between households, and volunteering.</strong> A lift to the clinic, a meal for a neighbor, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.</li>
+    <li><strong>Costs to the planet.</strong> Emissions, heat and flood aren’t counted. A storm day changes what households do, but nothing measures what it costs the place.</li>
+    <li><strong>Wealth.</strong> The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.</li>
+    <li><strong>History as an input.</strong> History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.</li>
+    <li><strong>Time beyond one day.</strong> Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.</li>
+    <li><strong>People in no dataset.</strong> The rates come from public datasets, and people those datasets miss or count badly are missed here too.</li>
+    <li><strong>Meaning and relationships.</strong> A record says what someone did and what it cost, not why it mattered or who they were with.</li>
+    <li><strong>Real places.</strong> Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.</li>
+  </ul>
+
+  <h2 id="next">What’s next</h2>
+  <p>Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:</p>
+  <ul>
+    <li>A ring layout and a truer city plan, with Downtown at the center and the suburbs around it.</li>
+    <li>Movers made from real trips, which you can tap.</li>
+    <li>The systems lens showing what helped places, not only what held them back.</li>
+    <li>A triple bottom line overlay: people, planet, profit.</li>
+    <li>Unpaid help between households, in the next simulator run.</li>
+    <li>The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–T / 1–20 grid on the county map sheet.</li>
+    <li>More detail in Full scale, not built yet: car kinds, lettered signs, street-name blades, half-full lots, mid detail (sills, muntins, porch forms, wings, condition detail), pole wires and walking legs.</li>
+    <li>Evals of how realistic the records are.</li>
+    <li>Clean-up: a sweep of all older text for British spellings, so it is American English throughout.</li>
   </ul>
 
   <h2 id="credits">Who made it</h2>
@@ -884,21 +917,21 @@ footer a { color:var(--ink2); }
     <dt>Claude (Anthropic’s AI model)</dt>
     <dd>Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 800 detailed records (500 in the first run, 300 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.</dd>
   </dl>
-  <p>Every design decision, and why, is in the <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/decisions.md">decision log</a>.</p>
+  <p>Every design decision, and why, is in the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md">decision log</a>.</p>
 
   <h2 id="links">Links</h2>
   <ul class="links">
     <li><a href="../llms.txt">For agents and LLMs</a> <span class="dim">· what to read first, the data dictionary, every day’s summary and the downloads, as plain text</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/tree/development/mapping-synthetic-transactions">The repository</a> <span class="dim">· code, data and documents</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/README.md">README</a> <span class="dim">· the views, how they work, and what Claude did</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/decisions.md">Decision log</a></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/01-one-day/medianville-2027-03-03-run-record.md">First run record</a> <span class="dim">· the first day’s calibration and checks</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/05-more-time/medianville-v2-run-record.md">v2 run record</a> <span class="dim">· the 19 published days, their weights and checks</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/03-grounding-in-evidence/medianville-data-update-plan.md">Data update plan</a> <span class="dim">· how the evidence moved each rate</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/evidence/report.md">Evidence report</a> and <a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/sources/manifest.csv">sources manifest</a> <span class="dim">· the real accounts and the downloaded datasets</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">Close reading</a> <span class="dim">· two readers on 200 records before v2 was frozen, and what was fixed</span></li>
-    <li><a href="https://github.com/jas0nmjames/playground/blob/development/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md">How the first day was built</a></li>
-    <li>Earlier versions are kept in the <a href="../archive/">archive</a>, and how the project was made is in <a href="https://github.com/jas0nmjames/playground/tree/development/mapping-synthetic-transactions/story">the story</a>.</li>
+    <li><a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">The repository</a> <span class="dim">· code, data and documents</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md">README</a> <span class="dim">· the views, how they work, and what Claude did</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md">Decision log</a></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-2027-03-03-run-record.md">First run record</a> <span class="dim">· the first day’s calibration and checks</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-run-record.md">v2 run record</a> <span class="dim">· the 19 published days, their weights and checks</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/03-grounding-in-evidence/medianville-data-update-plan.md">Data update plan</a> <span class="dim">· how the evidence moved each rate</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md">Evidence report</a> and <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv">sources manifest</a> <span class="dim">· the real accounts and the downloaded datasets</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">Close reading</a> <span class="dim">· two readers on 200 records before v2 was frozen, and what was fixed</span></li>
+    <li><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md">How the first day was built</a></li>
+    <li>Earlier versions are kept in the <a href="../archive/">archive</a>, and how the project was made is in <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story">the story</a>.</li>
   </ul>
 </article>
 <footer>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Medianville edge lab: level 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: a working bench lab, quiet chrome, the board is the subject
+   IDEA: the Map's printed collar wrapped around the Miniature
+   PICTURE: the live three.js board, full width, first thing on screen
+   COLOUR and TYPE: v3 app chrome (navy pills on near-white); map paper and ink on the rim; Barlow Condensed for map lettering
+   LAYOUT: title, scene, controls in wrapping rows, notes */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f8,#121418);--ink:light-dark(#0f1b2e,#e9ecf2);--mute:light-dark(#5b6474,#9aa3b2);--line:light-dark(#c9ced8,#353b46);--sel:light-dark(#0f1b2e,#e9ecf2);--selink:light-dark(#fff,#0f1b2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:18px max(4vw,16px) 12px}
+h1{font:600 clamp(24px,4vw,34px)/1.1 Inter,system-ui,sans-serif;margin:0 0 8px;text-wrap:balance}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mute)}
+#stage{position:relative;height:min(68vh,640px);min-height:380px;background:#3a2e27;touch-action:none;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#zoom{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+#zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#0f1b2e;font:600 22px Inter,sans-serif;cursor:pointer}
+#clock{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);color:#0f1b2e;border-radius:10px;padding:6px 12px;font:600 15px Inter,sans-serif}
+.controls{padding:14px max(4vw,16px) 8px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.row>span{width:7.5em;font-size:14px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selink)}
+button:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.notes{padding:4px max(4vw,16px) 28px;color:var(--mute);font-size:14px;max-width:760px}
+.notes p{margin:6px 0}
+@media(max-width:600px){.row>span{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Board edge lab: the Map's collar on the Miniature</h1>
+  <span class="chip">Stand-in 20 × 20 city · not the real plan</span>
+</header>
+<div id="stage" aria-label="Miniature board. Drag to turn and tilt, pinch or scroll to zoom.">
+  <div id="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div>
+  <div id="clock">Loading…</div>
+</div>
+<div class="controls" id="controls"></div>
+<div class="notes">
+  <p><b>Rim, level 2:</b> the Map's paper and ink on a bevelled rim, at v3's height by default ("Raised" lifts it 0.08 tile). The black neatline sits at the inner edge, with tile ticks and A–T and 1–20 centred on each tile. North is at the top, as on the Map.</p>
+  <p><b>Paper at night:</b> "Map wash" keeps the rim partly self-lit and tints it the Map's blue-grey from dusk to dawn. "Lit like the city" lets it darken with the scene.</p>
+  <p>Drag to turn and tilt, and pinch or scroll to zoom. There's no focus blur here, so you're seeing the edge at its sharpest.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+const T = THREE;
+const stage = document.getElementById('stage');
+const clockEl = document.getElementById('clock');
+const N = 20, H = N/2, RW = 0.6, L = H + RW;           // board half-size, rim width
+const RIM_V3 = 0.02, RIM_RAISED = 0.10, RIM_BOT = -0.12;
+
+// ---------- renderer, scene, camera ----------
+const renderer = new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(30, 1, 0.1, 400);
+let dirty = true; const req = () => { dirty = true; };
+
+// ---------- lights ----------
+const hemi = new T.HemisphereLight(0xffffff, 0x3a2e27, 0.6); scene.add(hemi);
+const sun = new T.DirectionalLight(0xffffff, 2.4);
+sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:80});
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+// ---------- deterministic stand-in city ----------
+let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const roads = new Set([3,9,10,16]);
+const groups = { ground:[], bld:[], roof:[], tree:[], car:[], lamp:[] };
+const box = (g,x,y,z,sx,sy,sz,c,ry=0) => groups[g].push({x,y,z,sx,sy,sz,c,ry});
+const lawn = ['#5f9a45','#679f4a','#5a9242'], brick = ['#8a3b2c','#9a4632','#7d3a2b','#a0583d','#7a4a33'];
+for (let i=0;i<N;i++) for (let j=0;j<N;j++) {
+  const cx = -H+i+0.5, cz = -H+j+0.5, rI = roads.has(i), rJ = roads.has(j);
+  if (rI || rJ) {
+    box('ground',cx,-0.06,cz,1,0.12,1,'#4a4b52');
+    if (rI !== rJ && (i+j)%3===0) { const s = rI ? [cx+0.42,cz] : [cx,cz+0.42]; box('lamp',s[0],0.28,s[1],0.06,0.06,0.06,'#fff'); }
+    continue;
+  }
+  const comm = i>10 && j>10;
+  box('ground',cx,-0.05,cz,1,0.1,1, comm ? '#b9b4aa' : lawn[(rnd()*3)|0]);
+  // sidewalks on road-facing sides
+  [[i-1,j,-0.43,0,0.14,1],[i+1,j,0.43,0,0.14,1],[i,j-1,0,-0.43,1,0.14],[i,j+1,0,0.43,1,0.14]].forEach(([a,b,dx,dz,sx,sz])=>{
+    if (roads.has(a)||roads.has(b)) box('ground',cx+dx,0.012,cz+dz,sx,0.025,sz,'#cfc9bd');
+  });
+  if (comm) {
+    if (rnd()<0.45) { const cc=['#d9d9d9','#30343c','#7c8ea6','#9b2f2f','#c9b27c','#5d6b52'];
+      for (let k=0;k<6;k++) box('car',cx-0.28+(k%3)*0.28,0.05,cz-0.18+((k/3)|0)*0.36,0.13,0.08,0.22,cc[(rnd()*cc.length)|0]); }
+    else { const h = 0.35+rnd()*0.6; box('bld',cx,h/2,cz,0.78,h,0.78,['#c9c2b3','#a9acb3','#bdb2a0'][(rnd()*3)|0]); }
+  } else {
+    if (rnd()<0.78) {
+      const ox=(rnd()-0.5)*0.18, oz=(rnd()-0.5)*0.18, w=0.42+rnd()*0.12, d=0.36+rnd()*0.1, hh=0.26+rnd()*0.08;
+      box('bld',cx+ox,hh/2,cz+oz,w,hh,d,brick[(rnd()*brick.length)|0]);
+      box('roof',cx+ox,hh+0.11,cz+oz,w*1.12,0.22,d*1.12,rnd()<0.5?'#4b3a33':'#3c3a3d');
+    }
+    const nt = 1+((rnd()*2)|0);
+    for (let k=0;k<nt;k++) { const s=0.09+rnd()*0.06; box('tree',cx+(rnd()-0.5)*0.8,0.12+s,cz+(rnd()-0.5)*0.8,s,s*1.2,s,['#3f7a37','#4c8a3c','#356b30'][(rnd()*3)|0]); }
+  }
+}
+const mats = {
+  ground: new T.MeshStandardMaterial({roughness:0.95}),
+  bld: new T.MeshStandardMaterial({roughness:0.85, emissive:new T.Color('#ffc979'), emissiveIntensity:0}),
+  roof: new T.MeshStandardMaterial({roughness:0.9}),
+  tree: new T.MeshStandardMaterial({roughness:0.9, flatShading:true}),
+  car: new T.MeshStandardMaterial({roughness:0.5, metalness:0.1}),
+  lamp: new T.MeshBasicMaterial({color:'#ffffff'})
+};
+const geos = {
+  ground:new T.BoxGeometry(1,1,1), bld:new T.BoxGeometry(1,1,1), car:new T.BoxGeometry(1,1,1),
+  roof:new T.ConeGeometry(Math.SQRT1_2,1,4,1).rotateY(Math.PI/4), tree:new T.IcosahedronGeometry(1,0), lamp:new T.SphereGeometry(1,8,6)
+};
+const m4 = new T.Matrix4(), q = new T.Quaternion(), col = new T.Color();
+for (const k in groups) {
+  const arr = groups[k], im = new T.InstancedMesh(geos[k], mats[k], arr.length);
+  arr.forEach((b,n)=>{ q.setFromAxisAngle(new T.Vector3(0,1,0),b.ry); m4.compose(new T.Vector3(b.x,b.y,b.z),q,new T.Vector3(b.sx,b.sy,b.sz)); im.setMatrixAt(n,m4); im.setColorAt(n,col.set(b.c)); });
+  im.castShadow = k!=='ground' && k!=='lamp'; im.receiveShadow = k!=='lamp';
+  scene.add(im);
+}
+
+// ---------- the collar texture (map paper + ink) ----------
+const PAPER = '#EDE6D5', INK = '#1d1b18';
+const S = 2048, k = S/(2*L);
+const cv = document.createElement('canvas'); cv.width = cv.height = S;
+const cx2 = cv.getContext('2d');
+const P = v => (v + L) * k;               // shape x -> canvas x ; for y use (L - y)*k
+function drawCollar() {
+  cx2.fillStyle = PAPER; cx2.fillRect(0,0,S,S);
+  // paper grain
+  const img = cx2.getImageData(0,0,S,S), d = img.data;
+  for (let n=0;n<d.length;n+=4){ const g=(Math.random()-0.5)*10; d[n]+=g; d[n+1]+=g; d[n+2]+=g*0.9; }
+  cx2.putImageData(img,0,0);
+  cx2.strokeStyle = INK; cx2.fillStyle = INK;
+  // neatline (inner) and outer hairline
+  cx2.lineWidth = 0.055*k; const ni = 0.03;
+  cx2.strokeRect(P(-H-ni), P(-H-ni), (2*H+2*ni)*k, (2*H+2*ni)*k);
+  cx2.lineWidth = 0.018*k; const no = L-0.1;
+  cx2.strokeRect(P(-no), P(-no), 2*no*k, 2*no*k);
+  // tile ticks outward from the neatline
+  cx2.lineWidth = 0.02*k;
+  for (let t=-H;t<=H;t++) {
+    const a = P(t), i0 = P(-H-ni), i1 = P(-H-ni-0.12), o0 = P(H+ni), o1 = P(H+ni+0.12);
+    cx2.beginPath();
+    cx2.moveTo(a,i0); cx2.lineTo(a,i1); cx2.moveTo(a,o0); cx2.lineTo(a,o1);
+    cx2.moveTo(i0,a); cx2.lineTo(i1,a); cx2.moveTo(o0,a); cx2.lineTo(o1,a);
+    cx2.stroke();
+  }
+  // index: A–T across top and bottom, 1–20 down both sides (north at top)
+  cx2.font = `600 ${0.34*k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+  const band = H + RW/2 + 0.02;
+  for (let n=0;n<N;n++) {
+    const c = P(-H+n+0.5);
+    const letter = String.fromCharCode(65+n);
+    cx2.fillText(letter, c, P(-band)); cx2.fillText(letter, c, P(band));
+    cx2.fillText(String(n+1), P(-band), c); cx2.fillText(String(n+1), P(band), c);
+  }
+  // corner crosses
+  cx2.lineWidth = 0.02*k;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{ const x=P(sx*band), y=P(sy*band), r=0.09*k; cx2.beginPath(); cx2.moveTo(x-r,y); cx2.lineTo(x+r,y); cx2.moveTo(x,y-r); cx2.lineTo(x,y+r); cx2.stroke(); });
+  tex.needsUpdate = true; req();
+}
+const tex = new T.CanvasTexture(cv);
+tex.colorSpace = T.SRGBColorSpace;
+tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+tex.repeat.set(1/(2*L), 1/(2*L)); tex.offset.set(0.5, 0.5);
+
+// ---------- rims ----------
+function frameShape(outer, inner) {
+  const s = new T.Shape(); s.moveTo(-outer,-outer); s.lineTo(outer,-outer); s.lineTo(outer,outer); s.lineTo(-outer,outer); s.lineTo(-outer,-outer);
+  const h = new T.Path(); h.moveTo(-inner,-inner); h.lineTo(-inner,inner); h.lineTo(inner,inner); h.lineTo(inner,-inner); h.lineTo(-inner,-inner);
+  s.holes.push(h); return s;
+}
+const bt = 0.02, RIM_H = RIM_V3 - RIM_BOT;
+const g2 = new T.ExtrudeGeometry(frameShape(L, H), {depth:RIM_H-2*bt, bevelEnabled:true, bevelThickness:bt, bevelSize:bt, bevelOffset:-bt, bevelSegments:2, curveSegments:1});
+g2.rotateX(-Math.PI/2); g2.translate(0, bt, 0);
+const topMat = new T.MeshStandardMaterial({map:tex, emissiveMap:tex, emissive:new T.Color('#fff'), emissiveIntensity:0, roughness:0.92});
+const sideMat = new T.MeshStandardMaterial({color:'#e2dac7', emissive:new T.Color('#fff'), emissiveIntensity:0, roughness:0.92});
+const rim2 = new T.Mesh(g2, [topMat, sideMat]);
+rim2.position.y = RIM_BOT; rim2.castShadow = rim2.receiveShadow = true; scene.add(rim2);
+
+const g3 = new T.ExtrudeGeometry(frameShape(L, H), {depth:0.14, bevelEnabled:false});
+g3.rotateX(-Math.PI/2);
+const rim3 = new T.Mesh(g3, new T.MeshStandardMaterial({color:'#c9c2b5', roughness:0.95}));
+rim3.position.y = RIM_BOT; rim3.receiveShadow = true; rim3.castShadow = true; scene.add(rim3);
+
+// ---------- plinth, backdrop, contact shadow ----------
+const plinth = new T.Mesh(new T.BoxGeometry(2*L, 1, 2*L), new T.MeshStandardMaterial({roughness:0.95}));
+plinth.castShadow = plinth.receiveShadow = true; scene.add(plinth);
+const back = new T.Mesh(new T.PlaneGeometry(300,300), new T.MeshStandardMaterial({color:'#3a2e27', roughness:1}));
+back.rotation.x = -Math.PI/2; back.receiveShadow = true; scene.add(back);
+const sc = document.createElement('canvas'); sc.width = sc.height = 256;
+{ const c = sc.getContext('2d'); c.filter = 'blur(18px)'; c.fillStyle = 'rgba(0,0,0,0.85)'; c.beginPath(); c.roundRect ? c.roundRect(40,40,176,176,14) : c.rect(40,40,176,176); c.fill(); }
+const shadowQuad = new T.Mesh(new T.PlaneGeometry(2*L*1.32, 2*L*1.32), new T.MeshBasicMaterial({map:new T.CanvasTexture(sc), transparent:true, depthWrite:false, opacity:0.55}));
+shadowQuad.rotation.x = -Math.PI/2; scene.add(shadowQuad);
+
+// ---------- state ----------
+const state = { time:'Noon', rim:'Level 2', height:'v3 height', base:'Thin (v3)', night:'Map wash' };
+const BASES = { 'Thin (v3)':{h:0.08,c:'#d8d1c0'}, 'Chipboard':{h:0.65,c:'#2b2724'}, 'Book cloth':{h:0.65,c:'#24392f'} };
+const TIMES = {
+  'Dawn':  {label:'6:58 a.m.', az:95,  el:7,  sun:'#ffb07a', si:1.7, hs:'#ffd9b8', hg:'#3a2a22', hi:0.45, bg:'#2f2520', win:0.25, lamp:'#ffd27a', wash:'#f4d9c0', wi:0.12},
+  'Noon':  {label:'12:19 p.m.',az:175, el:58, sun:'#fff6ea', si:2.6, hs:'#e9f0ff', hg:'#4a3a30', hi:0.65, bg:'#3a2e27', win:0,    lamp:'#8a8a88', wash:'#ffffff', wi:0},
+  'Dusk':  {label:'6:41 p.m.', az:265, el:8,  sun:'#ff9858', si:1.6, hs:'#c9b0d8', hg:'#32241e', hi:0.4,  bg:'#2b211d', win:0.35, lamp:'#ffd27a', wash:'#d9c9d4', wi:0.15},
+  'Night': {label:'10:30 p.m.',az:220, el:38, sun:'#9fb4ff', si:0.35,hs:'#3b4a6b', hg:'#140f0d', hi:0.18, bg:'#17120f', win:0.9,  lamp:'#ffd27a', wash:'#b7c3d6', wi:0.42}
+};
+function apply() {
+  const t = TIMES[state.time], b = BASES[state.base];
+  const a = T.MathUtils.degToRad(t.az), e = T.MathUtils.degToRad(t.el);
+  sun.position.set(Math.sin(a)*Math.cos(e)*40, Math.sin(e)*40, -Math.cos(a)*Math.cos(e)*40);
+  sun.color.set(t.sun); sun.intensity = t.si;
+  hemi.color.set(t.hs); hemi.groundColor.set(t.hg); hemi.intensity = t.hi;
+  scene.background = new T.Color(t.bg); back.material.color.set(t.bg).multiplyScalar(1.15);
+  mats.bld.emissiveIntensity = t.win*0.35; mats.lamp.color.set(t.lamp);
+  const wash = state.night==='Map wash';
+  topMat.emissive.set(t.wash); topMat.emissiveIntensity = wash ? t.wi : 0;
+  sideMat.emissive.set(t.wash); sideMat.emissiveIntensity = wash ? t.wi*0.6 : 0;
+  rim2.scale.y = state.height==='Raised' ? (RIM_RAISED-RIM_BOT)/RIM_H : 1;
+  rim2.visible = state.rim==='Level 2'; rim3.visible = !rim2.visible;
+  plinth.scale.y = b.h; plinth.position.y = RIM_BOT - b.h/2; plinth.material.color.set(b.c);
+  const floor = RIM_BOT - b.h;
+  back.position.y = floor - 0.01; shadowQuad.position.y = floor - 0.005;
+  shadowQuad.material.opacity = state.time==='Night' ? 0.35 : (t.el<10 ? 0.45 : 0.6);
+  clockEl.textContent = t.label;
+  req();
+}
+
+// ---------- controls ----------
+const ctl = document.getElementById('controls');
+const ROWS = [['time','Time',Object.keys(TIMES)],['rim','Rim',['v3','Level 2']],['height','Rim height',['v3 height','Raised']],['base','Board base',Object.keys(BASES)],['night','Paper at night',['Map wash','Lit like the city']],['view','View',['Whole board','NW corner','Low angle','Turned']]];
+ctl.innerHTML = ROWS.map(([key,lab,opts])=>`<div class="row"><span id="l-${key}">${lab}</span><div class="seg" role="group" aria-labelledby="l-${key}">${opts.map(o=>`<button data-k="${key}" data-v="${o}" aria-pressed="${state[key]===o}">${o}</button>`).join('')}</div></div>`).join('');
+ctl.addEventListener('click', ev => {
+  const btn = ev.target.closest('button'); if (!btn) return;
+  const key = btn.dataset.k, v = btn.dataset.v;
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b===btn));
+  if (key==='view') return fly(VIEWS[v]);
+  state[key] = v; apply();
+});
+
+// ---------- camera orbit ----------
+const VIEWS = {
+  'Whole board': {tx:0,tz:0,az:-35,tilt:38,dist:46},
+  'NW corner':   {tx:-9.6,tz:-9.6,az:-35,tilt:30,dist:8},
+  'Low angle':   {tx:0,tz:0,az:-35,tilt:13,dist:42},
+  'Turned':      {tx:0,tz:0,az:140,tilt:40,dist:40}
+};
+const cam = {...VIEWS['Whole board']}; let goal = null;
+function fly(v){ goal = {...v}; if (Math.abs(goal.az-cam.az)>180) goal.az += goal.az>cam.az ? -360 : 360; req(); }
+function placeCamera() {
+  const a = T.MathUtils.degToRad(cam.az), t = T.MathUtils.degToRad(cam.tilt);
+  camera.position.set(cam.tx + Math.sin(a)*Math.cos(t)*cam.dist, Math.sin(t)*cam.dist, cam.tz + Math.cos(a)*Math.cos(t)*cam.dist);
+  camera.lookAt(cam.tx, 0, cam.tz);
+}
+const ptrs = new Map(); let pinch0 = 0, mid0 = null;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); goal=null; resetPinch(); });
+stage.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const p = ptrs.get(e.pointerId), dx = e.clientX-p.x, dy = e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+  if (ptrs.size===1) { cam.az -= dx*0.3; cam.tilt = T.MathUtils.clamp(cam.tilt + dy*0.25, 8, 80); }
+  else if (ptrs.size===2) {
+    const [a,b] = [...ptrs.values()], dist = Math.hypot(a.x-b.x,a.y-b.y), mid = {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    if (pinch0) cam.dist = T.MathUtils.clamp(cam.dist * pinch0/dist, 4, 90);
+    if (mid0) pan(mid.x-mid0.x, mid.y-mid0.y);
+    pinch0 = dist; mid0 = mid;
+  }
+  req();
+});
+const up = e => { ptrs.delete(e.pointerId); resetPinch(); };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+function resetPinch(){ pinch0 = 0; mid0 = null; }
+function pan(dx,dy){ const a = T.MathUtils.degToRad(cam.az), s = cam.dist*0.0016;
+  cam.tx = T.MathUtils.clamp(cam.tx - (Math.cos(a)*dx + Math.sin(a)*dy)*s, -14, 14);
+  cam.tz = T.MathUtils.clamp(cam.tz - (-Math.sin(a)*dx + Math.cos(a)*dy)*s, -14, 14); }
+stage.addEventListener('wheel', e => { e.preventDefault(); goal=null; cam.dist = T.MathUtils.clamp(cam.dist*Math.exp(e.deltaY*0.001), 4, 90); req(); }, {passive:false});
+document.getElementById('zin').onclick = () => { goal=null; cam.dist = Math.max(4, cam.dist*0.8); req(); };
+document.getElementById('zout').onclick = () => { goal=null; cam.dist = Math.min(90, cam.dist*1.25); req(); };
+
+// ---------- loop ----------
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); req(); }
+const ro = new ResizeObserver(resize); ro.observe(stage);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(){
+  requestAnimationFrame(frame);
+  if (goal) {
+    let done = true;
+    for (const key in goal) { const d = goal[key]-cam[key]; if (Math.abs(d) > 0.01) { cam[key] += reduce ? d : d*0.12; done = false; } else cam[key] = goal[key]; }
+    if (done) goal = null; dirty = true;
+  }
+  if (!dirty) return; dirty = false;
+  placeCamera(); renderer.render(scene, camera);
+}
+apply(); resize(); frame();
+drawCollar();
+(document.fonts ? document.fonts.load('600 40px "Barlow Condensed"') : Promise.resolve()).then(drawCollar, ()=>{});
+}
+</script>
+</body>
+</html>

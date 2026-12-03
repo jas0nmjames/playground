@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-37,-16],"buildings":[
+{"building_id":"D6-001812","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-11100,"z":-4757,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1424369714,"street_id":"D6-county-8","street":"County Rd 8","number":8017,"side":"R","along":12900,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001813","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-11060,"z":-4702,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":4102617305},
+{"building_id":"D6-001814","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-11038,"z":-4702.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2246134109}
+]}

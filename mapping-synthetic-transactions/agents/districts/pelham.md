@@ -14,7 +14,7 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 - **DW1** · 2025 · Fees fall on thin balances. Across downtown, short balances cost money. Nationally an out-of-network ATM withdrawal averages $4.86 and an overdraft about $27, and about 9% of accounts pay 79% of all overdraft and returned-payment fees.
   - Types: economic. Evidence: E009, E011.
-- **DW3** · 2024 · Schedules with little notice. Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift cancelled in the past month.
+- **DW3** · 2024 · Schedules with little notice. Downtown jobs are mostly hourly service work. Nationally about two-thirds of service workers get their schedules with less than two weeks' notice, and 11% had a shift canceled in the past month.
   - Types: economic, social. Evidence: E040, E046.
 
 **Political** (changes over decades)
@@ -38,7 +38,7 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 - **EC1** · since 2018 · Rents up 40 percent as offices become lofts. Empty office floors are being converted to apartments that rent at the top of the market, and older walk-ups have raised rents to match. Wages for the jobs downtown have not kept pace, so rent takes more than half of many paychecks.
   - Types: economic. Rests on: H2, The rooming hotels come down.
-- **EC2** · 2014 · A plasma center in the old department store. The plasma center pays about $40 a visit, more for new donors, up to twice a week. For people between paychecks it is the fastest legal cash downtown.
+- **EC2** · 2014 · A plasma center a bus ride from downtown. The plasma center in the inner suburbs pays about $40 a visit, more for new donors, up to twice a week. For people downtown between paychecks it is one of the quickest ways to get cash within a bus ride.
   - Types: economic.
 
 **Political** (changes over decades)

@@ -4,7 +4,7 @@
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
 
-Block id `dunmore`, on Main St. A grain-and-rail town that lost its railroad, its bank and its grocery; the mobile home park was sold to an investor in 2019.
+Block id `dunmore`, on Main St. A grain-and-rail town that lost its railroad, its hometown bank and its independent grocery; the mobile home park was sold to an investor in 2019.
 
 The simulator puts 380 of the district's households on this block (`block_id = dunmore` in households.csv and records.csv).
 
@@ -12,7 +12,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Economic** (changes over years)
 
-- **DW1** · 2023 · Cash where the banks left. Across the rural towns, banking means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.
+- **DW1** · 2023 · Cash where banking got thin. Across the rural towns, banking often means a drive or a fee. About two-thirds of unbanked households use only cash, and an out-of-network ATM withdrawal averages a record $4.86.
   - Types: economic, social. Evidence: E011, E014.
 - **DW2** · 2016 · Home care hours go unfilled. Approved home care often goes unstaffed. In one agency survey, 85% lacked staff to cover every shift and 43% left shifts unfilled at least seven times a month; one rural state counted about 11,000 approved hours unstaffed each week.
   - Types: economic, social. Rests on: DH1, Fewer, bigger farms. Evidence: E053, E054, E055.
@@ -21,7 +21,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **DW4** · 2026 · Dialysis an hour away. Rural residents average about 14 miles to the nearest dialysis unit, but closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
+- **DW4** · 2026 · Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
   - Types: political, environmental. Rests on: DH1, Fewer, bigger farms. Evidence: E051, E052.
 
 **Built & natural** (changes over generations)
@@ -40,21 +40,21 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **EC1** · 2019 · The park is sold to an investor. The family that owned Prairie View sold it to an out-of-state investment firm in 2019. Lot rent has gone up four times since. Residents own their homes but not the land, and moving a home costs more than it is worth.
   - Types: economic.
-- **EC2** · 2016 · The last bank branch closes. The last branch closed in 2016. The two ATMs in town belong to other networks and charge $3 to $5 a withdrawal, and many older residents still pay with cash.
+- **EC2** · 2016 · The hometown bank closes. The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.
   - Types: economic.
-- **EC3** · 2014 · Dollar stores replace the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Fresh food now means a 19-mile drive, so most shopping is canned and packaged food from the dollar store.
+- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.
   - Types: economic.
 
 **Political** (changes over decades)
 
 - **P1** · state program · The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
-- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often cancelled.
+- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
 
 **Built & natural** (changes over generations)
 
-- **E1** · today · Thirty-five miles to the hospital. The nearest hospital and specialists are in Medianville, 35 miles on a two-lane highway. A routine appointment takes most of a day and someone to drive.
+- **E1** · today · A long drive to the regional hospital. The nearest hospital and specialists are at Medianville Regional on Hospital Hill, in Ashford Mills, a long drive on a two-lane highway. A routine appointment takes most of a day and someone to drive.
   - Types: environmental.
 
 **Social & cultural** (changes over generations)
@@ -91,7 +91,7 @@ A record from the block's households that matches a pattern (the first that matc
   - Care needed → Neighbors and kin help (+): More need brings more help.
   - Neighbors and kin help → Unmet care (−): More help leaves less unmet care.
   - Unmet care → Care needed (+): Unmet care turns into more need.
-  - Pushed − by P2: Short, cancelled aide visits leave more to neighbors.
+  - Pushed − by P2: Short, canceled aide visits leave more to neighbors.
   - Seen in the records of pattern N6.
 - **D1 The care gap** (reinforcing). When no aide comes, a family member covers the shift and loses work hours. The lost pay leaves less money for paid care, so more of the next week's shifts go unfilled too.
   - Aide shifts unfilled → Family member covers (+): More unfilled shifts mean more care from family.

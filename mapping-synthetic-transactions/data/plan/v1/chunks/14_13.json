@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[14,13],"buildings":[
+{"building_id":"D3-007924","district":"D3","neighbourhood":"Lakeshore","kind":"strip_bay","use":"place","x":4446.3,"z":4028,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":2109543351,"street_id":"D3-az4000","street":"North Line Road","number":5995,"side":"R","along":9646.3,"cell":[12,0],"family":"shop"},
+{"building_id":"D3-007925","district":"D3","neighbourhood":"Lakeshore","kind":"office","use":"place","x":4467.4,"z":4026.7,"ry":0,"w":23.7,"d":17.4,"h":5.1,"era_kit":"fox","model":"office","recipe":2378462091,"street_id":"D3-az4000","street":"North Line Road","number":6007,"side":"R","along":9667.4,"cell":[12,0],"family":"office"}
+]}

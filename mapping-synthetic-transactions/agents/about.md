@@ -24,6 +24,8 @@ So the city is synthetic, weighted to the whole country.
 
 The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.
 
+There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+
 The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, [Reimagining AI in Our Own Image](https://blackcomputeher.org/ai-summit/).
 
 The name nods to Robert and Helen Lynd’s *Middletown* (1929), the study of Muncie, Indiana that started a long line of “typical town” research. Unlike their Muncie, Medianville’s typicality comes from weighting, not from leaving groups out.
@@ -40,6 +42,9 @@ The city was called Halvern until November 20, 2026. The first run as it shipped
 - Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.
 - The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
 - v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was frozen, two readers read 200 of its records, and 300 more of the baseline day were written by hand.
+- The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. The views don’t draw this map yet.
+
+**Sketch before rendering.** Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.
 
 The city on this site opens on v2’s Wednesday. The day menu holds the 18 other days and the first version of the Wednesday, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.
 
@@ -134,7 +139,7 @@ Households in both versions are built by rule to match national shares. They are
 
 - **Real:** national rates and program rules, and the names of federal programs and agencies, such as the IRS, Medicare, SNAP and the Postal Service. The jobs make no sense without them.
 - **Invented:** every person, household, business, local agency, church and street.
-- The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labelled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.
+- The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labeled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.
 - No real quote or real person ever appears in a record. Real evidence enters only as numbers.
 
 ## Limits
@@ -149,6 +154,34 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 - Each typed day is simulated on its own. Only the March month carries unpaid bills and loans from one day to the next.
 - Some 2027 figures, such as the Medicare Part B premium, are projections.
 - In the animated city, positions are approximate: the run’s six districts are drawn on a smaller model town.
+- A record’s travel miles come from the simulator’s table of distances between districts, so they can differ from distances on the city’s map until trips are routed on it.
+
+## What Medianville can’t see yet
+
+Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
+
+- **Help between households, and volunteering.** A lift to the clinic, a meal for a neighbor, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.
+- **Costs to the planet.** Emissions, heat and flood aren’t counted. A storm day changes what households do, but nothing measures what it costs the place.
+- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
+- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
+- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
+- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
+- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+
+## What’s next
+
+Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
+
+- A ring layout and a truer city plan, with Downtown at the center and the suburbs around it.
+- Movers made from real trips, which you can tap.
+- The systems lens showing what helped places, not only what held them back.
+- A triple bottom line overlay: people, planet, profit.
+- Unpaid help between households, in the next simulator run.
+- The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–T / 1–20 grid on the county map sheet.
+- More detail in Full scale, not built yet: car kinds, lettered signs, street-name blades, half-full lots, mid detail (sills, muntins, porch forms, wings, condition detail), pole wires and walking legs.
+- Evals of how realistic the records are.
+- Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 
 ## Who made it
 

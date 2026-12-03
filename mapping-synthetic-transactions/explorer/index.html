@@ -256,7 +256,10 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
   .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .brow { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 8.5rem; }
 }
+/* inside the viewer's Data overlay (?embed=1) the viewer has its own bar */
+html.embed .ext { display:none; }
 </style>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
 <header class="top" id="top">
@@ -307,7 +310,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tick = () => new Promise((r) => setTimeout(r, 0));
   const NF = new Intl.NumberFormat('en-US');
   const NF1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
@@ -470,6 +473,17 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
     return T;
   }
   function findRow(T, col, code) { const c = T.cols[col].c; for (let i = 0; i < T.n; i++) if (c[i] === code) return i; return -1; }
+
+  // The stable-block sidecar (runs.js loadTags): the published zip's block columns were tagged day by day, so the records the
+  // sidecar lists take its block, pattern and circumstances, and every household takes its block from the fixed map.
+  function applyTags(raw, tags) {
+    if (!tags) return;
+    const put = (col, i, v) => { let k = col.m.get(v); if (k === undefined) { k = col.d.length; col.d.push(v); col.m.set(v, k); } col.c[i] = k; };
+    const R = raw.rec, cols = ['block_id', 'block_pattern', 'context_ids'].map((n) => R.cols[n]);
+    if (cols.every(Boolean)) for (const [id, t] of tags.records) { const i = R.row(id); if (i >= 0) cols.forEach((c, j) => put(c, i, t[j])); }
+    const H = raw.hh;
+    if (H && H.cols.block_id) for (let i = 0; i < H.n; i++) put(H.cols.block_id, i, tags.households.get(H.s('household_id', i)) || '');
+  }
 
   // ---------- the data, once loaded ----------
   let D = null; // {rec, hh, per, org, led, ...derived}
@@ -1302,6 +1316,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
       $('#load-h').textContent = 'Loading ' + dayLong();
       $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";
       $('#status').textContent = 'Downloading the day…';
+      const tagging = window.MedianvilleRuns && MedianvilleRuns.loadTags ? MedianvilleRuns.loadTags(RUNSEL) : Promise.resolve(null);
       const bytes = await download((p) => { setBar(p * 0.55); $('#load-sub').textContent = Math.round(p * 100) + '% downloaded'; });
       $('#load-msg').textContent = 'Reading the tables.';
       const raw = {};
@@ -1315,6 +1330,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
         raw[k] = await parseCSV(bytes[k], num, (p) => setBar(0.55 + 0.4 * (done + weight[k] * p)));
         done += weight[k]; bytes[k] = null; await tick();
       }
+      applyTags(raw, await tagging);
       $('#load-sub').textContent = 'Linking records to households, people and places…'; await tick();
       D = derive(raw); buildViews(); setBar(1);
       $('#status').textContent = fmt(D.rec.n) + ' records · ' + dayLong(false);

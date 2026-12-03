@@ -4,7 +4,7 @@ updated: 2026-11-24
 tags: generative
 url: https://medianville.netlify.app/
 title: Medianville
-summary: One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town and a printed map sheet, with a systems lens and a data explorer.
+summary: One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town, a full-scale county with every household in its own home, and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
 status: active
 issue: 115
@@ -18,7 +18,7 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The miniature town around noon, playing at five minutes a second: record paths arc between homes, towers and stores, with the Activity panel counting money moved, records, failures and unpaid hours. The pointer switches to the Map view, the same town as a printed map sheet, and back.](readme-media/01-city.gif)
+![The Miniature at 11:52 a.m. on the baseline day: the whole 20 × 20 board, downtown towers in the middle, failure flags on homes and stores, and the board's pale edge printed like the map sheet's margin, with a black neatline, tile ticks and the index letters and numbers, standing on its own against a blue-grey haze, beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
 ## One household's day
 
@@ -42,19 +42,27 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 The private sector often focuses on dollars, cents and quarterly profitability. My history and liberal arts background, and my MBA in sustainability with its triple bottom line, push me to look wider, including at unpaid labor and government services.
 
+There is a banking reason too. Transactions are the material product design works on, and I design banking products. Looking across a city's day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.
+
 I hope it gives researchers, teams and historians ideas about what large language models can produce, and how to build richer views into the stories we tell.
 
 This doesn't replace research with real people. It's a way to explore what public research says and find questions worth checking.
 
 ## How it was made
 
-A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 800 detailed records (500 in v1, 300 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction.
+A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 800 detailed records (500 in v1, 300 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction. Layout and interaction questions are settled first with quick wireframes in the conversation, and only the chosen direction is built at full fidelity, which keeps model use down ([decision 5.6](story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
+
+The city's map comes after the simulation, not before it. A separate step lays out the streets and buildings ([the city plan as data](reference/medianville-city-plan-data.md)), and another gives every household and organization a place in it, using only facts that are the same on every day, so an address never changes between days and no random numbers are drawn ([decisions 2.13 and 5.7](story/decisions.md#213-addresses-are-drawn-after-the-simulation-with-no-randomness)). A record's travel miles come from the simulator's table of distances between districts, so they can differ from distances on the map until trips are routed on the plan. Full scale and the map sheet draw the plan; the Miniature shows it through representative buildings until it is rebuilt on the plan.
 
 ## The city
 
-**Miniature and map.** Switch between a miniature town and a printed map (M). Turn, tilt and zoom the miniature. People walk on two legs, trees sway in the wind, contact shadows are softer, and clouds cast slow shadows by day (all still under reduced motion). Sound is off until you turn it on.
+**Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: a small town where one home stands for about 150 households, so the whole day fits on one board. Turn, tilt and zoom it; people walk on two legs, trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. In Full scale the sky follows the camera, about half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) and the builder's trees stand grown, on Balanced and High ([3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
 
-[Try it: miniature →](https://medianville.netlify.app/?intro=0) · [Try it: map →](https://medianville.netlify.app/?intro=0#view=map)
+**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift; if the frame rate stays low, Full scale steps down a level and says so.
+
+**The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a small county button on phones); in the Miniature, the county button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
+
+[Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
 
 **Playback speed.** Live, or 1, 5 or 20 minutes a second.
 
@@ -105,8 +113,24 @@ Main limits:
 - Wages run about 14% high on purpose, to make up for households smaller than real ones.
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
 - Positions in the animated city are approximate.
+- Travel miles come from the simulator's district table, not from the city plan's map.
+
+What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.netlify.app/about/#blind).
 
 The full list is on the [About page](https://medianville.netlify.app/about/).
+
+## What's next
+
+Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
+
+- A ring layout and a truer city plan: Downtown at the center, the suburbs around it ([decision 3.20](story/decisions.md#320-a-ring-layout-for-the-city-in-a-later-plan-version)).
+- Movers made from real trips, which you can tap.
+- The systems lens showing what helped places, not only what held them back.
+- A triple bottom line overlay: people, planet, profit.
+- Unpaid help between households, in the next simulator run.
+- The board's edge, next: a title block, a scale bar and a north arrow on the rim, and the same A to T / 1 to 20 grid on the county map sheet.
+- More detail in Full scale, not built yet: car kinds, lettered signs, street-name blades, half-full lots, mid detail (sills, muntins, porch forms, wings, condition detail), pole wires and walking legs.
+- Evals of how realistic the records are.
 
 ## History
 
@@ -206,6 +230,8 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `data/halvern_2027-03-03.zip` | The v1 run, frozen exactly as delivered under the city's first name: the data tables, the simulator, and the hand-written records. The archived viewers load this file. |
 | `data/medianville_2027-03-03.zip` | The same run with only the name changed, in every file's contents and paths (`medianville/`). The day menu lists it as v1. |
 | `data/runs/manifest.json`, `data/runs/v2/medianville_<date>.zip` | v2's published days: the baseline day and the 18 typed days, each a zip of the day's tables, the systems lens's blocks, the simulator, a README and `SHA256SUMS` (the baseline day also carries the hand-written text). The manifest lists every run, v1 included, with its size and SHA-256. |
+| `data/runs/v2/tags-v2.1/<date>.csv`, `systems-lens/block-households.csv` | The systems lens's block households, pinned once from the baseline day, and for each v2 day the records whose block tags change because of it. The zips are not rewritten ([decision 4.8](story/decisions.md#48-block-households-pinned-once-living-on-their-blocks)); `runs.js` applies the sidecars where the viewer and the explorer read records. |
+| `data/plan/v1/`, `tools/city_plan.mjs`, `tools/assign_addresses.py` | The city plan as data (`plan-v1`): `county.json` for the coarse view and the minimap, buildings in 300 m chunks, and, drawn after the simulation, every household's address, every organization's site, the Miniature's representative buildings and a search index. See [the format record](reference/medianville-city-plan-data.md). |
 | `tools/rename_run.py` | Writes the renamed copy from the frozen zip. Mapping the copy back gives every file of the original byte for byte; `sim/tests/test_rename_run.py` checks it. |
 | `data/halvern/` | The frozen v1 package unpacked so it can be read on GitHub, without the four large tables (`records.csv`, 77 MB; `persons.csv`; `households.csv`; `household_ledger.csv`), which are only in the zip |
 | `data/halvern/out/summary.md` | Counts, calibration against the anchors, fees, public dollars and the costliest frictions |
@@ -222,7 +248,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `story/` | How the project was made, one folder per milestone: the documents behind it, the decision log and the screenshots, listed below |
 | `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, Pages and the Netlify site |
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
-| `readme-media/`, `tools/capture_readme_gifs.mjs` | The GIFs in this README, and the script that retakes them (see [Running them locally](#running-them-locally)). No page on the site loads them. |
+| `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
 | `LICENSE-DATA`, `CITATION.cff` | The CC BY 4.0 notice for the data and documents, and how to cite them (see [License](#license)) |
 
@@ -237,6 +263,8 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 - **M3 Grounding in evidence:** the [data update plan](story/03-grounding-in-evidence/medianville-data-update-plan.md): how the evidence was folded in and the run went past one day, phase by phase, with each phase's status; and the [human evidence report](evidence/report.md): the first day scored against 69 real sources, kept as written, with its [sources](evidence/sources.csv), [findings](evidence/evidence.csv), [quotes](evidence/quotes.csv) and [research prompt](evidence/research-prompt.md).
 - **M4 The refined city:** the [systems lens design record](story/04-the-refined-city/medianville-systems-lens.md): the directions tried, what was decided, and what waits for the next run; and the [miniature realism design record](story/04-the-refined-city/medianville-miniature-realism.md): the tilt-shift references, the iterations tried in the realism lab, what was kept and how it works.
 - **M5 More time:** the [v2 run record](story/05-more-time/medianville-v2-run-record.md): the 19 published days (phase 5): kinds, weights, records, sizes, SHA-256, how they were checked and how to rebuild them; the [month run record](story/05-more-time/medianville-2027-03-month-run-record.md): the March 2027 month (phase 4, rebuilt in phase 5): dates, seed, records, size, SHA-256, how to rebuild it, and where to download it; and the [v2 close reading](story/05-more-time/medianville-v2-close-reading.md): 200 records read by two readers before v2 was frozen, what they found, what was fixed and what was left for v3. The second readers' reports on [the sample](story/05-more-time/medianville-v2-second-reader.md) and on [the hand-written records](story/05-more-time/medianville-v2-handwritten-second-reader.md) are kept as written.
+
+- **M6 Refinements:** the [city plan spec](reference/medianville-city-plan-spec.md) (`spec-v1.1`, with its [data](reference/medianville-city-plan-spec.json)): the single source the next builds work from for the Detailed city and the Miniature: the geography, the six districts with their counts from the run, landmarks with their organization ids, street names, which lens circumstance belongs to which place, the Miniature's district layout, the rules for household addresses, the conflicts between the sources and Jason's answers to the open questions; and [the city plan as data](reference/medianville-city-plan-data.md) (`plan-v1`), the format of the plan, the addresses and the Miniature's representative buildings in `data/plan/v1/`, and how to regenerate them.
 
 The documents were in `reference/` until 2026-11-24. The frozen simulator in `sim/`, its targets and the packing tools still name them by their old `reference/` paths, because changing them would change the published zips; [the story's README](story/README.md#where-the-documents-were) maps each old path to its new one.
 
@@ -269,7 +297,7 @@ The figures in this section are for v1's March 3, the day v3 first loaded; v2's 
 
 v3 was built as a Claude artifact around its own placeholder day: 4,130 records among 225 homes and 100 named buildings. `real-day.js` (once `v3/real-day.js`; the copy as first shipped is in [`archive/m2-miniature-and-map/`](archive/m2-miniature-and-map/)) swaps in the real run once it has downloaded. Records keep their real ids, names, amounts, districts, job statements and narratives. Only where they are drawn is approximate, because v3 draws one small town rather than the run's six districts.
 
-**Homes.** Each household is drawn at one of v3's homes in the area its district folds into, picked by a hash of its id:
+**Homes.** Since wave 3a, each household is drawn at the v3 home that shows its representative building (`data/plan/v1/rep_buildings.csv`, [decision 3.15](story/decisions.md#315-representative-buildings-for-the-miniature-from-the-same-addresses)): neighbors in street order share a representative, about 150 households each, and every household in a representative group is drawn at the same v3 home, in the area its district folds into. Until wave 4 rebuilds the board, D1 and D2's 150 representatives get one rowhouse each, D3, D4 and D5's 121 share Brookfield Commons' 44 houses, and D6's 19 share the farm ([3.17](story/decisions.md#317-two-cities-over-one-dataset)). Before wave 3a, a hash of each household's id picked the home:
 
 | Run's districts | Drawn at | Households |
 |---|---|---|
@@ -279,7 +307,7 @@ v3 was built as a Claude artifact around its own placeholder day: 4,130 records 
 
 People are drawn at their household's home. Record sheets still name the real district, such as "Household H14044 · Inner suburbs".
 
-**Places.** Each of the 1,672 organizations is drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
+**Places.** Since wave 3a, organizations are drawn by representative place: each group of about 20 neighboring organizations of one family is drawn at a v3 building of the kind most of them are (a group-quarters facility's own organization at its residents' home). Before, each of the 1,672 organizations was drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
 
 **Kinds.** v3 had five record kinds. Public services were 39,000 of the day's records, so they get a sixth kind of their own rather than being drawn as purchases:
 
@@ -288,13 +316,13 @@ People are drawn at their household's home. Record sheets still name the real di
 | Purchase | purchase, benefit redemption, transfer, business to business | 90,797 |
 | Income | income, benefit issuance | 10,258 |
 | Bill | bill payment, tax, insurance claim | 41,785 |
-| Public service (new: violet, long dashes, ring) | public service encounter | 38,975 |
+| Public service (new: violet; dash-dot with a triangle head since wave 3a) | public service encounter | 38,975 |
 | Unpaid work | non-monetary job | 13,042 |
 | Failure | every failed attempt, plus anything declined, abandoned, failed or rescheduled | 6,896 |
 
 **Volume.** The placeholder day had about 3 records a minute; the real one averages 140, with bursts in the hundreds. v3 now draws at most 28 new paths a second (14 on small screens) and caps the miniature's walking and driving figures. The counters, the activity feed, the failure pins and the timeline still count every record. A household whose day is open always has all of its paths drawn.
 
-**Failures.** A failure gets a pin only at a place: the building of the organization involved, the nearest bus stop for a missed bus, or Route 9 for a party out of town. Failures with no outside party, such as a missed caregiving visit, are counted but not pinned.
+**Failures.** Since wave 3a, a failure's path runs to where the attempt stopped and its flag rises there: in person, the building of the organization involved; a missed bus, the nearest bus stop; with no trip (online, by phone or mail, an autopay that bounced), the home. Every failure has a flag, so the Miniature, Full scale and the map sheet count the same failures ([3.3 as revised](story/decisions.md#33-one-record-language-across-both-views)). Before, failures were pinned only at a place, halfway along their path.
 
 **Memory.** Each record is a small object; a sheet reads the rest of the record's row from the CSV bytes only when it opens. The whole day used about 180 MB of JavaScript memory in Chromium.
 
@@ -304,20 +332,20 @@ By midnight v3 shows $56.1 million moved, 6,896 failures and 15,650 unpaid hours
 
 The miniature's look came out of a realism lab built against tilt-shift photographs (see [the design record](story/04-the-refined-city/medianville-miniature-realism.md)). It keeps the town, the record language and the focus blur, and adds:
 
-- **Sun and sky.** A solar path for March 3 near 39° N, with north up as on the Map: sunrise 6:48 a.m., sunset 6:12 p.m., the sun 44° high at noon. Sky colours follow the sun's height and light the town through an environment map, so shade takes the sky's colour and glass and paint reflect it. Exposure adjusts to the light.
+- **Sun and sky.** A solar path for March 3 near 39° N, with north up as on the Map: sunrise 6:48 a.m., sunset 6:12 p.m., the sun 44° high at noon. Sky colors follow the sun's height and light the town through an environment map, so shade takes the sky's color and glass and paint reflect it. Exposure adjusts to the light.
 - **Filmic tone.** Highlights roll off instead of clipping, with the saturation, contrast, split toning and grain of a print.
 - **Contact shadows.** Darkening where things meet the ground and each other, so nothing floats.
 - **Night lights.** Windows glow in the same occupancy pattern as before, lamps throw pools of light, cars have headlights and tail lights, signals cycle, and bright light blooms.
 - **Street detail.** Lane lines, a double yellow line on the main roads, crosswalks and stop bars, signals and stop signs, cars parked along the curbs, hydrants, manholes, street trees downtown, lamps on the local streets, and units and water tanks on flat roofs.
-- **Materials.** Paint, glass and water reflect the sky; walls, roofs, pavement and grass carry grain; no two parts are exactly the same colour.
-- **Past the board.** The town sits in a wider region instead of on a table: suburbs, farms to the south-west and industry to the south-east, fading into haze.
+- **Materials.** Paint, glass and water reflect the sky; walls, roofs, pavement and grass carry grain; no two parts are exactly the same color.
+- **The board's edge.** Nothing is drawn past the board: no table and no land. The Miniature ends in v3's pale edge, printed like the map sheet's margin (a black neatline, tile ticks and the index letters A to T and numbers 1 to 20), standing on its own in the sky's haze ([decision 3.33](story/decisions.md#333-the-miniature-ends-in-v3s-board-edge-printed-as-the-map-sheets-margin)).
 - **Windows on every side,** so the board can turn.
 
-The town itself is unchanged. Every addition draws from its own random stream, so each building, footprint, home, anchor and front-facing window is the same as before, in the same order; the plain centre dashes on the main roads gave way to the double yellow line. The Map and the run see the same city.
+The town itself is unchanged. Every addition draws from its own random stream, so each building, footprint, home, anchor and front-facing window is the same as before, in the same order; the plain center dashes on the main roads gave way to the double yellow line. The Map and the run see the same city.
 
 ### Known limits
 
-- The miniature needs WebGL and loads three.js 0.160.0 from jsDelivr. If either is missing, v3 switches to the map after 12 seconds.
+- Both cities need WebGL and load three.js 0.160.0 from jsDelivr. If either is missing, the full map sheet becomes the page after 12 seconds ("3D views off"), with the records still drawn and every place's details a tap away.
 - Positions are approximate, as described above, and a building's sheet lists the real places it stands for. v3's map labels and building names are its own inventions.
 - In this container's software rendering, the miniature ran at about one frame a second, as the unmodified artifact did. Frame rates on real hardware weren't measured. The new look draws the scene twice plus its shadows, about six million triangles a frame with the land past the board, and renders at no more than 1.5 times the screen's pixel density to pay for it.
 
@@ -371,6 +399,8 @@ The public sharing pass was one Claude Code session (claude-opus-5-5) on Novembe
 
 The lens on laptops was one Claude Code session (claude-opus-5-5) on November 25, 2026, started by the public sharing pass. That pass had found that in the viewer the systems lens is 112 px narrower than the window, so at 1280 × 800 it fell under its 1,240 px breakpoint and stacked, cutting off three of its six layer buttons. Measuring every block in headless Chrome showed the same at 1366 × 768, where the lens kept three columns but its tools column ran past the frame. The session let the lens's side columns give way, so the three columns hold down to 1,100 px, and tightened the tools column's spacing when the lens is 720 px tall or less. It checked all six blocks at 1280 × 800 and 1366 × 768 in the viewer (every layer button in view, and a real pointer hover lifting each one), other desktop sizes, the standalone page, and 1024 px and phone widths (unchanged). It changed the 07 GIF's scene to lift all six layers, retook it, and opened [#139](https://github.com/jas0nmjames/playground/pull/139) into `development`, stacked on #138.
 
+The chapter-one release was one Claude Code session (claude-sonnet-5-5) on December 2, 2026, from Jason's brief, to close the project's current phase after wave 3a. It added a phone guard to Full scale's detail cache, made Data an overlay beside the Systems lens, added search and fly-to in both cities, reworded the lens text that disagreed with the run, checked three lab defects in the code, wrote the banking framing, "What Medianville can't see yet" and "What's next", added cloud shadows and trees in the wind to Full scale, and switched the repository links to `main`. [Decisions 3.21 to 3.26](story/decisions.md#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default) record the choices.
+
 | Created | Tool | Model | Estimated energy consumption[^claude] | Estimated carbon emissions | Estimated water usage |
 |---|---|---|---|---|---|
 | November 16, 2026 | Claude app | claude-fable-5-2 | not measurable from here | — | — |
@@ -394,6 +424,7 @@ The lens on laptops was one Claude Code session (claude-opus-5-5) on November 25
 | November 24–25, 2026 | Claude Code (M7 first pass: open to agents) | claude-opus-5-5 | 2.970 kWh | 1.146 kg CO₂ | 1.485 L |
 | November 25, 2026 | Claude Code (public sharing pass: intro, README and GIFs) | claude-opus-5-5 | 2.700 kWh | 1.042 kg CO₂ | 1.350 L |
 | November 25, 2026 | Claude Code (the systems lens on laptops) | claude-opus-5-5 | 1.260 kWh | 0.486 kg CO₂ | 0.630 L |
+| December 2, 2026 | Claude Code, cloud (chapter-one release) | claude-sonnet-5-5 | not measured | — | — |
 | **Total (countable)** | | | **34.380 kWh** | **13.271 kg CO₂** | **17.190 L** |
 
 [^claude]: assuming 18 Wh per model API request; carbon at 0.386 kg CO₂ per kWh and water at 0.5 L per kWh, as across this playground; does not include estimate for foundation model training. The Claude Code rows are the three passes above: 39 and 6 requests measured in the session transcript, and 56 for the third, of which 41 were measured before this README was written and 15 are an estimate for the README, the commit, the pull request and the reply. The first pass was estimated at 32 requests when it shipped and measured at 39 afterwards. That's 101 requests in all; at the time of measuring, the session had used ≈ 24M tokens, about 97% of them cache reads. The phase 5 row is 300 requests: 285 measured in the session's transcript and its two reader agents' transcripts (deduplicated by message id; about 106M tokens, nearly all cache reads), and 15 estimated for the last commit, the pull request and the reply. The phase 6 row is 181 requests: 151 measured in the session's transcript and its three web-reading agents' transcripts (deduplicated by message id; about 42M tokens, 98% of them cache reads), and 30 estimated for the README, the commits, the pull request and the reply. The polish pass row is 120 requests: 104 measured in the session's transcript (deduplicated by message id; about 18M tokens, 98% of them cache reads), and 16 estimated for the README, the last commit and the reply. The sources and docs review is an estimate of about 45 requests, counted from the session's tool calls. The M7 first pass row is 165 requests: 157 measured in the session's transcript (deduplicated by message id; about 54M tokens, 98% of them cache reads), and 8 estimated for the last commit, the pull request's update and the reply. The public sharing pass row is 150 requests: 128 measured in the session's transcript (deduplicated by message id; about 34M tokens, 99% of them cache reads), and 22 estimated for the last edits, the commit, the pull request and the reply. The lens on laptops row is 70 requests: 55 measured in the session's transcript (deduplicated by message id; about 8.5M tokens, 97% of them cache reads), and 15 estimated for the README, the commits, the pull request and the reply.

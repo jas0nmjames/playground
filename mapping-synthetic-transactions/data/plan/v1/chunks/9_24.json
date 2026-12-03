@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[9,24],"buildings":[
+{"building_id":"D3-007921","district":"D3","neighbourhood":"Highland Meadows","kind":"strip_bay","use":"place","x":2846.3,"z":7228,"ry":0,"w":12.6,"d":20,"h":5.5,"era_kit":"fox","model":"strip","recipe":417623964,"street_id":"D3-az7200","street":"Highland Parkway","number":5001,"side":"R","along":8046.3,"cell":[10,4],"family":"shop"},
+{"building_id":"D3-007922","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":2865.3,"z":7226.2,"ry":0,"w":19.4,"d":16.4,"h":5.1,"era_kit":"fox","model":"office","recipe":1945583318,"street_id":"D3-az7200","street":"Highland Parkway","number":5013,"side":"R","along":8065.3,"cell":[10,4],"family":"office"},
+{"building_id":"D3-007923","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":2888.3,"z":7225.9,"ry":0,"w":20.6,"d":15.7,"h":7.8,"era_kit":"fox","model":"office","recipe":3068168745,"street_id":"D3-az7200","street":"Highland Parkway","number":5027,"side":"R","along":8088.3,"cell":[10,4],"family":"office"}
+]}

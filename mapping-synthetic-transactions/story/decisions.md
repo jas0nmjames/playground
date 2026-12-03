@@ -195,6 +195,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** 2.6's "next time": a reader who knows the code reads past what it expects. The outside reader found the $380 rent floor and the ignored travel time, which the first reader had missed.
 - **Who:** Build, following 2.6. **When:** 2026-11-21. **Source:** close reading; `sim/detail_parts/`.
 
+### 2.13 Addresses are drawn after the simulation, with no randomness
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Where each household and organization lives on the city plan is a separate step, `tools/assign_addresses.py`, run after the days are simulated. It reads only `households.csv` and `organizations.csv` from the 19 v2 zips, and from them only the fields that are the same on every day (district, household type, size, tenure, monthly housing cost and group-quarters facility; an organization's id, name, type, sector and district), and stops if any of them differ between days. It assigns once, over the union of the 43,521 household ids, and draws no random numbers: every order and tie-break is `sha256("medianville-address-v1|" + id)`. Renters fill apartments smallest household first, owners take houses, the lowest-cost owners take the three mobile home parks' pads, group quarters go to their facilities and H-2A beds fill in id order (spec section 8).
+- **Why:** The simulator is frozen (2.5), so addresses can't come from it, and an address that moved between typed days would make the same household live in two places. Hashing by id gives a fixed, explainable order without any generator to keep in step.
+- **Considered:** Drawing addresses inside the simulator (redraws its random numbers and breaks the hand-written records); a seeded shuffle (works, but needs its own seed and generator kept stable, and is harder to check).
+- **Cost:** A record's `travel_miles` still come from the simulator's district table, so they can differ from the map's distances until trips are routed on the plan. Tests run the step under an import guard and against a spy on the zips, rather than trusting a read of the code.
+- **Who:** Jason (the Nov 30 build plan, wave 2), Build (how). **When:** 2026-12-01. **Source:** [city plan spec](../reference/medianville-city-plan-spec.md) section 8; [the plan as data](../reference/medianville-city-plan-data.md).
+
 ---
 
 ## 3. The viewer: how the day is shown
@@ -207,16 +215,19 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.2 Two views of one city: Miniature and Map
 - **Milestone:** [M2 Miniature and Map](02-miniature-and-map/)
-- **Decided:** Two views of the same city: the Miniature, and an invented quadrangle map sheet. They share centre, zoom, records, filters and selection, and the M key switches between them.
+- **Decided:** Two views of the same city: the Miniature, and an invented quadrangle map sheet. They share center, zoom, records, filters and selection, and the M key switches between them.
 - **Why:** The Miniature makes the city feel lived in. The Map makes places and distance readable.
 - **Who:** Jason. **When:** 2026-11-17. **Source:** `halvern-two-views-refinement-prompt.md`.
+- *Partly superseded 2026-12-01:* the Map stops being a view of its own. Each view opens one full map sheet, redrawn from the city plan, and the old 20 × 20 map is removed. See [3.16](#316-one-map-control-per-view-all-opening-the-same-full-map-sheet).
+- *Superseded 2026-12-01 (wave 3a, as built):* the two views of the land are the Miniature and Full scale ([3.17](#317-two-cities-over-one-dataset)). The Map is the full map sheet that each view's one map control opens (3.16): a live thumbnail with the camera's footprint in Full scale on desktop, an outline button on phones and in the Miniature.
 
 ### 3.3 One record language across both views
 - **Milestone:** [M2 Miniature and Map](02-miniature-and-map/)
-- **Decided:** Each record kind gets a colour, a line pattern and a head shape: purchase amber with a circle, income green with a diamond, bill blue dashes with a square, unpaid work short dashes with a ring, and a failure plum, stopping halfway at an ×.
-- **Why:** Pattern and shape carry the type as well as colour, so the record kind still reads for colour-blind viewers (checked against Machado 2009 simulations).
+- **Decided:** Each record kind gets a color, a line pattern and a head shape: purchase amber with a circle, income green with a diamond, bill blue dashes with a square, unpaid work short dashes with a ring, and a failure plum, stopping halfway at an ×.
+- **Why:** Pattern and shape carry the type as well as color, so the record kind still reads for color-blind viewers (checked against Machado 2009 simulations).
 - **Source:** visual directions prototypes.
 - *Partly superseded 2026-11-23:* failure is crimson now, not plum (or pink in the Miniature). See 3.10.
+- *Revised 2026-12-01 (wave 3a):* public service is dash-dot with a triangle head; it had long dashes like a bill and the same ring as unpaid work, two clashes for red-green color-blind viewers. A failure's path no longer stops halfway: it runs to where the attempt stopped and ends at its ×, and the place's failure flag rises on the same spot. In person that's the place (the store that declined the card, the closed office); a missed bus, its stop (in the Miniature; the plan has no bus stops yet, so in Full scale and on the map sheet that × is at the home until wave 3b routes trips); with no trip (online, by phone or mail, an autopay that bounced), the home, which now raises a flag too, so every failure has one. Crimson and the × still mark a failure without color. Both cities draw paths in the bright Miniature colors; the map sheet and the minimap use the darker map inks. Source: [view architecture](../reference/medianville-view-architecture.md) item 6.
 
 ### 3.4 Failures are never sampled
 - **Milestone:** [M2 Miniature and Map](02-miniature-and-map/)
@@ -249,17 +260,17 @@ New decisions go at the end of their section with a date. A reversed decision st
 ### 3.9 End marks that linger, and small failure flags that come down
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** A record's path still fades as it lands, but its end mark (the kind's icon, a little smaller; the × for a failure) stays where the record ended and fades over three simulated minutes. At Live the city shows where its last few minutes of activity went; at 5 or 20 min/s a mark is gone in a blink. A mark can be hovered, which draws its path again and shows the record, and clicked, which opens it; stacked marks open the chooser. Opening or scrubbing to a time draws the marks of the minutes before it, thinned to what playing at that speed would have drawn.
-- **Decided:** In the Miniature, a failure raises a small flag at its place (in the failure colour, with a notch, on a pale pole) instead of a pink pin. It rises out of the ground, runs its cloth back up the pole at each further failure there, and sinks once the place has gone eight simulated minutes without one, staying at least four real seconds so it can be seen and tapped at fast speeds. It turns to face the camera and doesn't flutter. The cloth carries the place's failure count for the day only once you zoom in far enough to read it; hovering a flag shows the place, the count and the latest failure's time, and clicking lists them. The Map's triangles follow the same timing and fade out. The on-scene legend adds "Recent failure at a place" in the Miniature.
+- **Decided:** In the Miniature, a failure raises a small flag at its place (in the failure color, with a notch, on a pale pole) instead of a pink pin. It rises out of the ground, runs its cloth back up the pole at each further failure there, and sinks once the place has gone eight simulated minutes without one, staying at least four real seconds so it can be seen and tapped at fast speeds. It turns to face the camera and doesn't flutter. The cloth carries the place's failure count for the day only once you zoom in far enough to read it; hovering a flag shows the place, the count and the latest failure's time, and clicking lists them. The Map's triangles follow the same timing and fade out. The on-scene legend adds "Recent failure at a place" in the Miniature.
 - **Why:** The pins read as pink decoration, didn't match the plum used for failures elsewhere, and their counts were too small to read. They stayed all day while every record's path vanished in seconds, so the board showed the day's failures against almost none of its activity: at Live, about four paths were in flight at once. Failures hold longer than the end marks because they are what the project is looking for.
 - **Considered:** Faint trails along the whole path for three minutes. They were tried and dropped the same day: they couldn't be clicked, since hundreds of them would catch clicks meant for buildings, so they added only noise, and on the Map they covered the sheet. A first flag, larger, unlit, with its number always on and a breeze, dominated the view, so it was cut to about two thirds of the size and lost the number at normal zoom. A count of only the recent failures on each flag was also considered; the day's count was kept because it matches the place's sheet ("N failures here so far today") and shows where failures pile up.
 - **Who:** Jason, on a proposal (lingering activity came from a design critique; the red flag, failures that come down but stay longer than activity, lingering end marks instead of trails, and a quieter flag were his). **When:** 2026-11-23.
 
 ### 3.10 Failure is crimson everywhere
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** Failure has one colour family across the viewer, the data explorer and the systems lens: crimson `#BC2F52` for ink (the Map, badges, the timeline's marks, text and legends; the CSS variable is `--fail`) and a lighter crimson `#E23E5A` for the Miniature's paths, × marks and flags. It replaces plum `#8E3B6D` for ink and pink `#F4A3DA` in the Miniature. The flag's cloth uses the Miniature colour exactly, outside the scene's tone curve, as the paths do. Pale tints for chips and badges are `#FCEFF2` and `#F0C3CE`.
-- **Why:** Failure had three colours (plum, pink and the flag's red), and plum and pink both sat next to public service's violet: ΔE2000 about 19 and 17 for typical vision, and down to 12 and 10 for protanopes. Crimson roughly doubles the gap from public service (31 and 36 for typical vision, 26 and 40 for protanopes) and joins the red flag. It also raises the weakest colour-blind pairing on the Map from 9.8 to 12.6 and in the Miniature from 6.2 to 16.7. Text contrast stays AA: 5.7:1 on white, 5.4:1 on the map paper, and white on a crimson badge 5.7:1.
+- **Decided:** Failure has one color family across the viewer, the data explorer and the systems lens: crimson `#BC2F52` for ink (the Map, badges, the timeline's marks, text and legends; the CSS variable is `--fail`) and a lighter crimson `#E23E5A` for the Miniature's paths, × marks and flags. It replaces plum `#8E3B6D` for ink and pink `#F4A3DA` in the Miniature. The flag's cloth uses the Miniature color exactly, outside the scene's tone curve, as the paths do. Pale tints for chips and badges are `#FCEFF2` and `#F0C3CE`.
+- **Why:** Failure had three colors (plum, pink and the flag's red), and plum and pink both sat next to public service's violet: ΔE2000 about 19 and 17 for typical vision, and down to 12 and 10 for protanopes. Crimson roughly doubles the gap from public service (31 and 36 for typical vision, 26 and 40 for protanopes) and joins the red flag. It also raises the weakest color-blind pairing on the Map from 9.8 to 12.6 and in the Miniature from 6.2 to 16.7. Text contrast stays AA: 5.7:1 on white, 5.4:1 on the map paper, and white on a crimson badge 5.7:1.
 - **Considered:** Pure red. Against purchase's brown `#A65300` it measured 2.8 ΔE for deuteranopes, and against income's green `#145A33` 2.8 for protanopes, so a failure would look the same as either to them. A search of hues from 325° to 360° found crimson (about 345°) the best balance. Making the flag plum instead was dropped: it would have lost the red flag and left the public-service clash.
-- **Costs:** For tritanopes (about 1 in 10,000), failure and purchase drop from 9.6 to 5.9 ΔE; the × and the path stopping halfway still mark a failure. In the explorer, crimson and its income green `#0A7A4B` measure 4.8 for deuteranopes (plum measured 19), but there both always come with a label, a sign or a key shape; its teal unpaid work against failure rises from 7.4 to 28. In the systems lens, crimson sits 8 ΔE from the Social layer's rose `#C2556A` (plum was 17). Moving Social toward magenta clears crimson but collides with the Cultural violet and Political blue for protanopes, and Social was already 4.3 from Built & natural for deuteranopes, so the lens's layer colours are left for a review of their own (4.7).
+- **Costs:** For tritanopes (about 1 in 10,000), failure and purchase drop from 9.6 to 5.9 ΔE; the × and the path stopping halfway still mark a failure. In the explorer, crimson and its income green `#0A7A4B` measure 4.8 for deuteranopes (plum measured 19), but there both always come with a label, a sign or a key shape; its teal unpaid work against failure rises from 7.4 to 28. In the systems lens, crimson sits 8 ΔE from the Social layer's rose `#C2556A` (plum was 17). Moving Social toward magenta clears crimson but collides with the Cultural violet and Political blue for protanopes, and Social was already 4.3 from Built & natural for deuteranopes, so the lens's layer colors are left for a review of their own (4.7).
 - **Who:** Jason, on a proposal. **When:** 2026-11-23.
 
 ### 3.11 The Activity feed holds still while you use it
@@ -278,11 +289,127 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** The lens blur dropped in [3.6](#36-a-photographic-miniature-without-lens-blur) returns as a setting, off by default. This revises 3.6. Not built yet.
 - **Who:** Jason. **When:** 2026-11-26.
+- *Revised 2026-12-01:* tilt-shift is set per view: on by default in the Miniature, off in Full scale. In wave 3a it is built in Full scale's View settings (off); the Miniature keeps its Focus blur control until its refresh in wave 4. Source: [view architecture](../reference/medianville-view-architecture.md) items 3 and 8.
 
 ### 3.14 The minimum phone is an iPhone 14 or newer
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** The Miniature targets an iPhone 14 or newer, at about 30 fps on the Balanced or Light quality level. The quality levels don't exist yet.
 - **Who:** Jason. **When:** 2026-11-26.
+- *Revised 2026-12-01:* the floor applies per view: about 30 fps at Balanced in the Miniature and at Light in Full scale. Full scale has the quality levels from wave 3a (Light on phones and Balanced on desktop by default, remembered per view), and drops one level with a note if it stays under 24 fps for five seconds. Source: [view architecture](../reference/medianville-view-architecture.md) item 8.
+
+### 3.15 Representative buildings for the Miniature, from the same addresses
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Every household and organization is mapped to the one Miniature building that stands for it, in `data/plan/v1/rep_buildings.csv`. In each district, households are put in street order (neighborhood, street, number, unit) and cut into the spec's 92, 53, 56, 36, 23 and 16 representative homes, as equal as possible, so a representative home stands for neighbors. Each group-quarters facility has its own building, landmarks with organizations keep fixed tiles, and the remaining organizations are grouped by family into one representative place per 20. Each row carries the building's tile on the 24 × 18 board and how many it stands for.
+- **Why:** The Nov 30 view architecture keeps two cities over one dataset. Deriving the Miniature from the Full scale addresses means a household tapped in one view is the same household, on the same street, in the other, and wave 4 can rebuild the Miniature without inventing its own placement.
+- **Considered:** Hashing each household to a representative home (as `real-day.js` folds districts today): even but scatters neighbors across the board.
+- **Who:** Jason (view architecture, Nov 30), Build (grouping rule). **When:** 2026-12-01. **Source:** spec section 7.
+
+### 3.16 One map control per view, all opening the same full map sheet
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Each view has one map control, and every one of them opens the same full topographic map sheet.
+  - **Miniature** (the default): no minimap. A 44 px map button (the county outline with a district dot) sits at the top of the phone's right-hand stack, and in the minimap's corner on desktop; it opens the full sheet. Fly here stays in the Miniature and aims at the representative building (a ring, with its "stands for" details); the card's "See in Full scale" switches views and flies there.
+  - **Full scale:** the minimap is the only map control and opens the full sheet: a live thumbnail of about 180 px with an orange footprint on desktop, a 44 px outline button on phones. There is no separate map button. The minimap draws no record paths.
+  - **No WebGL:** the full sheet is the page, drawn in 2D. The view switch is replaced by "3D views off", there is no Close and no footprint, and Fly here becomes "Show details" / "Show in Activity".
+- **The full sheet** works like today's Map, redrawn from the city plan: every record path in the shared record language (3.3) at wave 3a's real addresses, failure pins, the key, and clickable records and places. Today's record layer carries over to the new base map in wave 3a.
+- **Also decided:** The old 20 × 20 map is removed in wave 3a; `view=map` links open the Miniature with the sheet open. The systems lens stays an overlay in all three (4.4).
+- **Who:** Jason. **When:** 2026-12-01 (follow-up for wave 3a).
+
+### 3.17 Two cities over one dataset
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The switch holds two cities, `Miniature | Full scale`, over the same day. Everything the day is carries across a switch: clock, day, speed, play or pause, filters, the open record, household or place, the Activity feed's hold, sound and whether the map sheet is open. Each city keeps its own camera, but a switch aims the other at the same part of the city. The Miniature opens first and Full scale downloads nothing until the first switch (or a link that names it). Every household and organization has one representative building in the Miniature (3.15): a household chosen in Full scale is ringed at its representative home, whose details say how many households it stands for; a home chosen in the Miniature opens its neighborhood in Full scale with the households it stands for tinted and listed, never one picked at random. Links carry `view`, `record`, `household`, `place`, `t` and `cam`, so a link reopens the same moment in the same spot; old `view=map` links open the Miniature with the map sheet open and don't start Full scale's download.
+- **Why:** The Miniature shows the whole day at once; Full scale shows where it happened, one home per household. Sharing the day means switching changes only how the land is drawn.
+- **Cost:** Until wave 4 rebuilds the Miniature on the spec's 24 × 18 board, today's 20 × 20 board shows the representative buildings through a fold: D1 and D2's representatives on Millbank's 180 rowhouses, one each; D3, D4 and D5's on Brookfield Commons' 44 houses, about three each; D6's on the one farm. A v3 building's details count everyone it shows.
+- **Who:** Jason (view architecture item 2, Nov 30), Build (the fold). **When:** 2026-12-01. **Source:** [view architecture](../reference/medianville-view-architecture.md) items 1, 2 and 8.
+
+### 3.18 Full scale's navigation
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Full scale has the six district names as tabs along the city's top edge at 1,280 px and wider, and one chip with the current district below that; keys 1 to 6 jump. A tab only flies the camera (if a district's details are open, they follow it); it never filters records and opens no overlay, so moving between districts on a phone needs no closing (Jason, on the preview, Dec 2). District details open from the map sheet's districts and from places' links. The minimap is Full scale's one map control (3.16), with the county line and "Distances not to scale"; true miles stay in records and details. Drag to pan, scroll or pinch to zoom, turn and tilt with the right button, Shift or two fingers, as in the Miniature. Search and fly-to follow in wave 3b.
+- **Who:** Jason (view architecture item 3, Nov 30). **When:** 2026-12-01.
+
+### 3.19 A place's details
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Tapping a place opens its details: name and kind, its organizations, its address (Full scale) or what its representative stands for (Miniature), today's records there so far by kind, failures in crimson with their reasons grouped, a small histogram by hour, where today's visitors came from by home district, the latest records as rows that open, and one line of history from the lens circumstance attached to it, marked Composite. Scenery (the river, Ash River Park, a landmark with no organization) gets only its name and history. Districts and neighborhoods get details of their own (households, records, failures and reasons, top jobs). Every details sheet ends with "Open in systems lens" and "Open in data explorer" as two equal rows. History is never labeled on the land.
+- **Who:** Jason (view architecture item 4 and the information architecture check, Nov 30). **When:** 2026-12-01.
+
+### 3.20 A ring layout for the city, in a later plan version
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The plan's Downtown, Inner suburbs and Outer suburbs, stacked north to south in spec-v1.1, make the city feel less real in Full scale. A later plan version moves to a ring layout: Downtown at the center, the Inner suburbs as a ring around it, the Outer suburbs as a partial outer ring along Hollow Parkway. Not built in wave 3a: it is its own wave (a spec revision, then plan-v2: new chunks, addresses, representative buildings, block extents and tag sidecars, and the Miniature's 24 × 18 layout in spec section 7 follows it).
+- **Considered:** Bending the existing boundaries (cheapest), or a greenbelt and floodplain between the stacked districts.
+- **Who:** Jason, on a proposal (his review of the wave 3a preview, [PR #150](https://github.com/jas0nmjames/playground/pull/150)). **When:** 2026-12-02.
+
+### 3.21 A phone guard for Full scale: a byte budget and a light default
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Full scale's detail cache is capped by bytes, not by count, and evicts the least recently used chunks first (never the chunk just added or one on screen): about 120 MB on desktop and about 48 MB on a touch device with a small screen (a coarse pointer and a short side under 900 px). A chunk is counted as its packed geometry on the CPU plus about the same again on the GPU once shown; the surface is procedural, so chunks have no textures and that term is 0. On a touch device under 900 px wide, Full scale defaults to Light quality; a quality the person has chosen and the viewer remembered still wins. Full scale still downloads nothing until the first switch (or a link that names it).
+- **Why:** The old cap of 90 chunks was a count, so a dense district could cost far more memory than an empty one, and phones were the likeliest place to run out. The Light default used to apply to any narrow window; a narrow desktop window has the memory for Balanced.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.22 Data is a button beside the Systems lens
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Data is a button at the same level as Systems lens, in both cities (in the header on a laptop, on the city's top-left corner below 1,280 px). It opens the data explorer as an overlay on the city, built the way the lens opens and closes: the city pauses, the overlay takes the city's place, **Back to the city**, Esc or the browser's Back close it, and focus returns to the button. The link keeps the open state as `#data`. The explorer reads `?embed=1` to drop its "Open the animation" link when it is inside the overlay; the explorer page itself is unchanged, and the footer's Data link still opens it as its own page.
+- **Why:** Data was the one header item that took you away from the city. It is part of the same loop as the lens: look at the day, open the table behind it, go back to where you were.
+- **Who:** Jason (view architecture, Nov 30; brief), Build. **When:** 2026-12-02.
+
+### 3.23 Search and fly-to, on plan v1
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** "Find a place, street or address" opens from a button on the city (the `/` key too) in both cities. It searches wave 2's `search_index.json` (places, landmarks, streets, neighborhoods, districts and addresses) and also takes a household id (`H00012`) or a record id. Results are a keyboard-navigable list (arrows, Enter, Esc). In Full scale, choosing one flies the camera there and selects it (the place's details, the household's day, the record); in the Miniature it selects the representative building and offers "Open in Full scale". A chosen place is in the link as `place=`, so the link reopens it. It uses plan v1 positions: when the ring layout (3.20) arrives, search will remap through the v1 → v2 building id map, so a v1 link still lands on the same building.
+- **Considered:** A server-side search; ruled out, the index is one 3.4 MB file the page already loads lazily, only on first use.
+- **Who:** Jason (view architecture item 3, Nov 30; 3.18 deferred it to wave 3b), Build. **When:** 2026-12-02.
+
+### 3.24 The lens text agrees with the run and the plan
+- **Milestone:** [M4 The refined city](04-the-refined-city/)
+- **Decided:** Display text in `systems-lens/blocks.json` was reworded where it contradicted the run or the city plan: Dunmore has branches, two groceries and a dialysis center; the regional hospital is on Hospital Hill in D4; the plasma center is in D2; Hollow Parkway has a toll plaza. Only titles, lines, bodies, labels and one summary changed. No tag, id or pattern did, so record tags and the published counts are unchanged. Each before and after was listed in the pull request for Jason to approve.
+- **Why:** A lens that says a town has no bank, while the day shows five, reads as wrong to the first person who checks.
+- **Who:** Jason, Build. **When:** 2026-12-02.
+
+### 3.25 Full scale fidelity, first steps: cloud shadows and trees in the wind
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** On Balanced and High, one scrolling cloud shadow darkens the ground and roofs in daylight, and tree canopies (the leaf surface kind) sway with height; Light and reduced motion have neither. Both live in the one surface shader (`city/fs-look.js`), so they cost no new geometry or data. Flat detail layers also get a fixed per-chunk draw order, so where two chunks' flat surfaces overlap, the winner no longer flips as the camera moves. Street furniture, owner changes at Fox Hollow, lettered signs, street-name blades, car kinds, walking legs, half-full lots and grown builder trees are not built; they are listed under "What's next".
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.26 Chapter one closes: a banking framing, what the model can't see, what's next
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The README and About say why a banking designer made this (transactions are the material product design works on), list what Medianville can't see yet (help between households, costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places), and say what's next in a short, calm list rather than a backlog. The ring layout (3.20), wave 3b as planned and the Miniature rebuild (wave 4) are deferred, so this phase ends with Full scale, the Miniature, search and Data in place. Credits match everywhere: Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2.
+- **Who:** Jason, Build (draft for Jason to edit). **When:** 2026-12-02.
+
+### 3.27 American English in prose
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Prose across the site, README, story, decision log, lens display text and UI strings uses American spellings (neighborhood, color, center, cancel*, gray, meter, and the rest of a fixed word list). Code identifiers, JSON keys, data fields, ids, URLs and file names are unchanged: `neighbourhood` in the plan data stays.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.28 "Explore the data" on the intro opens the Data overlay
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The intro's "Explore the data" closes the intro and opens the Data overlay, the same as the header's Data button (3.22), instead of leaving the city. It is still a link to the explorer, so it works without script and in a new tab.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.29 Street furniture in Full scale, on High
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** On High, each detail chunk also gets curbs on the road edge, utility poles and yard fences, ported from the era-kits lab. Fences use seven kinds (privacy, picket, chain, rail, wire, hedge, iron) chosen per district kit. It is built from the plan's buildings alone, so there is no new data file, and from its own random stream, so houses and the no-repeat rule are unchanged. It is one extra merged mesh per chunk, not GPU instancing, and Balanced and Light do not draw it. Poles have no wires yet. Owner changes at Fox Hollow stay in "What's next".
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.30 Ashford hospital text, and the plasma center's "+" removed
+- **Milestone:** [M4 The refined city](04-the-refined-city/)
+- **Decided:** Ashford E1 now says Medianville Regional on Hospital Hill is "a short trip… in Ashford Mills itself", because Hospital Hill is a neighborhood of D4. On the Pelham block the plasma center's "+" icon is removed, because the center is in D2 and the icon sat on a D1 block; its label, "bus to the plasma center", stays. Display text and one drawn icon only: no tag, id or link changed (A7 still links EC2).
+- **Considered:** Moving the icon to the Larkin block (needs a tag check), or keeping it as a bus stop.
+- **Who:** Jason (chose option A), Build. **When:** 2026-12-02.
+
+### 3.31 Full scale: the sky follows the camera, districts frame inside the detail range, the Miniature fades out
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** (1) The sky dome rides with the camera, so it no longer goes black when you zoom far out, and the furthest zoom-out is capped from the county's bounds (three quarters of its longer side) so the county still fits. (2) The district tabs (1 to 6) fly to a height read from the current quality's detail range (Light 300 m, Balanced 600 m, High 800 m, camera distance about 90% of it), aimed at the district's center: no per-district heights; the link keeps its camera as before. (3) The Miniature's filler grid beyond the board is removed; the board ends in one soft ground fade, and the board itself is unchanged.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.32 Fox Hollow owner changes and grown trees, on Balanced and High
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** About half of Fox Hollow's houses show owner changes ported from the era-kits lab: a screened porch, a sunroom or a bigger deck out back; a shed or a wooden play set; a privacy or black aluminum fence (which replaces the street-furniture back fence on High); solar panels on the slope that faces south (not on a front slope with a cross gable, and none on houses facing east or west); a storm door; a new front-door color; a rock bed. Each house's set is a function of its building id (its own random stream), is part of `sigOf` and so counts in the no-repeat rule, and leaves the builder's own rule (plan and elevation, from `model`) untouched. Yard trees also grow by the era of the block's kit (Pelham 1.1, Fox Hollow 1.15, Larkin 1.25, Dunmore 1.3, Ashford 1.4, Route 9 none), as a taller trunk and fuller crown on top of the base tree. All of it is one more merged mesh per chunk that Light does not show; the cache is counted by bytes as before.
+- **Considered:** The lab draws new trees at a size by era; the factors above are Build's reading of its sizes, for Jason to tune. The lab's other changes (driveway widened, repaint, replacement tree, shutters down, paver patio) are not ported.
+- **Who:** Jason (brief), Build. **When:** 2026-12-02.
+
+### 3.33 The Miniature ends in v3's board edge, printed as the map sheet's margin
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Nothing is drawn past the board: no land, no ground fade and no table (this replaces part 3 of 3.31). The Miniature ends in v3's pale board, `RoundedBoxGeometry(21, 0.2, 21, 3, 0.08)` with its top at y = 0, standing on its own in the sky's haze, which shows below the horizon. The board's top face is printed in the map sheet's paper, ink and Figtree: a neatline, a hairline, tile ticks, A–T and 1–20 on each tile, and corner crosses. At night it takes the sheet's own blue-grey wash. Details are in [the design record](../reference/medianville-board-edge.md).
+- **Why:** v3's edge made the city read as a finished object. Land, or a ground fade, past the board made it look as if it were dissolving.
+- **Considered:** The lab's taller rim, a deep base in chipboard or book cloth, and a rim lit only like the city ([`labs/board-edge-collar/`](../labs/board-edge-collar/)). v3's dark 60 × 60 table was built first, but zoomed fully out at a low tilt on a phone its far edge showed as a ledge. A table running to the horizon was rendered beside the board on its own, and Jason chose the board on its own (Dec 3). A title block, scale bar, north arrow, plinth and spotlight were left out of scope.
+- **Who:** Jason (brief, lab choice and the board on its own), Build. **When:** 2026-12-02 and 03.
+- **Not built:** Car kinds (the lab's seven ages and kinds) were skipped in this pass: `households.csv` does list vehicles, but a driveway can follow a household only by joining the addresses file and the household table inside Full scale, which loads neither at chunk time. They stay under "What's next".
 
 ---
 
@@ -302,7 +429,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 4.3 One visual system, with Biesty in the structure only
 - **Milestone:** [M4 The refined city](04-the-refined-city/)
-- **Decided:** The lens uses the viewer's design system. Stephen Biesty's influence survives in the structure (exploded layers, callouts with leader lines), not in an ink-and-watercolour rendering.
+- **Decided:** The lens uses the viewer's design system. Stephen Biesty's influence survives in the structure (exploded layers, callouts with leader lines), not in an ink-and-watercolor rendering.
 - **Who:** Jason. **When:** 2026-11-18.
 
 ### 4.4 The lens as an overlay on the city
@@ -314,7 +441,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 ### 4.5 One mapped block per district, from one file
 - **Milestone:** [M4 The refined city](04-the-refined-city/)
 - **Decided:** One composite block per district. `systems-lens/blocks.json` is the single source: the lens draws from it, and the simulator tags records from it after the day without drawing any random numbers.
-- **Cost:** The circumstances and figures are Claude-drafted composites of documented US patterns. They're labelled composite on screen and are waiting for Jason's review.
+- **Cost:** The circumstances and figures are Claude-drafted composites of documented US patterns. They're labeled composite on screen and are waiting for Jason's review.
 - **Source:** mapped blocks.
 
 ### 4.6 A district tier, so no record is a dead end
@@ -325,14 +452,22 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Display content only: no simulator change, no new or changed patterns or select rules, so every published run's tags stay valid. The district circumstances are Claude-drafted from the human-evidence report and national history, with figures checked against their sources; they wait for Jason's review like the blocks.
 - **Who:** Jason. **When:** 2026-11-21. **Source:** `medianville-phase6-lens-dead-ends-handoff.md` and its district history addendum.
 
-### 4.7 Layer colours in two lightness tiers
+### 4.7 Layer colors in two lightness tiers
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** New layer colours, chosen so that every pair, and every layer against failure crimson `#BC2F52`, stays apart for typical, protan and deutan vision: Historical `#6A3A04` (dark brown), Political `#1F3B83` (navy), Economic `#A77D1E` (ochre), Built & natural `#38927D` (jade), Social & cultural `#785D7F` (dusty plum) and Cultural `#8D78C0` (soft violet). They replace `#8C6239`, `#3457A6`, `#B7832A`, `#3F8758`, `#C2556A` and `#7A5BB0`. Only the six `--c-*` variables in `systems-lens/index.html` change: `blocks.json` names the colours by variable, and the viewer shows the lens in an iframe, so nothing else keeps a copy. The earlier directions page, `systems-lens/directions.html`, keeps its own palette.
-- **Why:** Protanopes and deuteranopes keep lightness and a blue–yellow axis but lose red–green. The old colours all sat at a similar lightness (L* 38–58), so they depended on red–green. Measured as CIEDE2000 on Machado (2009) simulations at full severity, eight of the 21 pairs fell under 12 for at least one of the three visions. The weakest were Built & natural against crimson (3.2 for deuteranopes), Political against Cultural (4.3 for protanopes), Social against Built & natural (4.3 for deuteranopes), Historical against crimson (5.0 for deuteranopes), and Social against crimson (8.2 for typical vision, 8.5 for protanopes, 7.2 for deuteranopes). The new colours sit in two lightness tiers: dark (Historical, Political, Social & cultural; L* 27–43) and mid (Economic, Built & natural, Cultural; L* 55). Within each tier, one colour sits at the yellow end, one near neutral and one at the blue end. Crimson, which protanopes see as a dark grey and deuteranopes as a mid olive, falls in the gaps. The lowest pair goes from 8.2 to 15.6 for typical vision, 4.3 to 14.8 for protanopes, 3.2 to 14.8 for deuteranopes, and 8.5 to 16.5 for tritanopes. Social against crimson becomes 21.8, 14.8 and 26.7. Historical, the bedrock layer, is now the darkest. Every layer is also at least 8.8 from the record-kind colours and the loop blue `#1F5AF0`, where Political against the bill blue `#2F5E9E` was 2.2, Cultural 3.6, and Historical against purchase 7.5. Political no longer reads as a bill record.
-- **Considered:** Moving only Social toward magenta (`#B04C8C`, `#B8509A`): that clears crimson, but for protanopes it lands 5–8 from Cultural and Political, and it leaves Built & natural 3.2 from crimson. Keeping Built & natural a true green: green and crimson both turn olive for deuteranopes, so capping its hue at 158° held the best set to 11.0, and at 165° to 12.2. The jade at 174° reaches 14.8. A dark berry for Social scored as well but read as a darker red beside crimson. A bright violet for Cultural clashed with the earthier colours. Taking every layer to 4.5:1 on white, so the white text on type pills passes AA, held the best set to 13.6. It also pushed Economic to an orange on top of purchase `#A65300` (4.6) and cut tritan to about 9.
+- **Decided:** New layer colors, chosen so that every pair, and every layer against failure crimson `#BC2F52`, stays apart for typical, protan and deutan vision: Historical `#6A3A04` (dark brown), Political `#1F3B83` (navy), Economic `#A77D1E` (ochre), Built & natural `#38927D` (jade), Social & cultural `#785D7F` (dusty plum) and Cultural `#8D78C0` (soft violet). They replace `#8C6239`, `#3457A6`, `#B7832A`, `#3F8758`, `#C2556A` and `#7A5BB0`. Only the six `--c-*` variables in `systems-lens/index.html` change: `blocks.json` names the colors by variable, and the viewer shows the lens in an iframe, so nothing else keeps a copy. The earlier directions page, `systems-lens/directions.html`, keeps its own palette.
+- **Why:** Protanopes and deuteranopes keep lightness and a blue–yellow axis but lose red–green. The old colors all sat at a similar lightness (L* 38–58), so they depended on red–green. Measured as CIEDE2000 on Machado (2009) simulations at full severity, eight of the 21 pairs fell under 12 for at least one of the three visions. The weakest were Built & natural against crimson (3.2 for deuteranopes), Political against Cultural (4.3 for protanopes), Social against Built & natural (4.3 for deuteranopes), Historical against crimson (5.0 for deuteranopes), and Social against crimson (8.2 for typical vision, 8.5 for protanopes, 7.2 for deuteranopes). The new colors sit in two lightness tiers: dark (Historical, Political, Social & cultural; L* 27–43) and mid (Economic, Built & natural, Cultural; L* 55). Within each tier, one color sits at the yellow end, one near neutral and one at the blue end. Crimson, which protanopes see as a dark gray and deuteranopes as a mid olive, falls in the gaps. The lowest pair goes from 8.2 to 15.6 for typical vision, 4.3 to 14.8 for protanopes, 3.2 to 14.8 for deuteranopes, and 8.5 to 16.5 for tritanopes. Social against crimson becomes 21.8, 14.8 and 26.7. Historical, the bedrock layer, is now the darkest. Every layer is also at least 8.8 from the record-kind colors and the loop blue `#1F5AF0`, where Political against the bill blue `#2F5E9E` was 2.2, Cultural 3.6, and Historical against purchase 7.5. Political no longer reads as a bill record.
+- **Considered:** Moving only Social toward magenta (`#B04C8C`, `#B8509A`): that clears crimson, but for protanopes it lands 5–8 from Cultural and Political, and it leaves Built & natural 3.2 from crimson. Keeping Built & natural a true green: green and crimson both turn olive for deuteranopes, so capping its hue at 158° held the best set to 11.0, and at 165° to 12.2. The jade at 174° reaches 14.8. A dark berry for Social scored as well but read as a darker red beside crimson. A bright violet for Cultural clashed with the earthier colors. Taking every layer to 4.5:1 on white, so the white text on type pills passes AA, held the best set to 13.6. It also pushed Economic to an orange on top of purchase `#A65300` (4.6) and cut tritan to about 9.
 - **Costs:** Economic, Built & natural and Cultural sit at the 3:1 floor: 3.75–3.77 on white and 3.0 on the darkest layer fill. That passes for swatches and plates, but the 12 px white text on their pills and badges fails AA. Economic improves from 3.34, Built & natural drops from 4.36, Cultural drops from 5.32, and Social rises from 4.37 to 5.72. Economic against purchase drops from 12.4 to 9.0 for deuteranopes, and Social against bill is 8.8 for protanopes. Built & natural reads bluer than the old green. The layers no longer share one lightness: three are dark, and the Political plate's outline and route line are now navy.
-- **How:** A Node script converts sRGB to linear, applies the Machado matrices, clips, converts to CIELAB and takes CIEDE2000. It was checked against Sharma's test pairs and reproduces the lens figures in 3.10. An annealed search inside each layer's hue family then treated 3:1 against white and against every layer's 13% plate fill as a hard limit, and distance from the record-kind and loop colours as a soft one.
+- **How:** A Node script converts sRGB to linear, applies the Machado matrices, clips, converts to CIELAB and takes CIEDE2000. It was checked against Sharma's test pairs and reproduces the lens figures in 3.10. An annealed search inside each layer's hue family then treated 3:1 against white and against every layer's 13% plate fill as a hard limit, and distance from the record-kind and loop colors as a soft one.
 - **Who:** Build, at Jason's request after 3.10; waiting for his review. **When:** 2026-11-23.
+
+### 4.8 Block households pinned once, living on their blocks
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Each mapped block's households are chosen once, from the baseline day (Wednesday, March 3, 2027), and saved as `systems-lens/block-households.csv`. The Tagger takes that map and never re-selects (for the full city; a 10% test city still selects). The address step houses each pinned household inside its block's extent, by its renter or owner rule, and overflows to the nearest homes of its class when the block is full; each block in `blocks.json` gains its center and extent in plan coordinates (new fields only; no text changed). Optional new pattern links for jobs that match no pattern were left for a later wave: they change `patterns`, which every published run is checked against.
+- **Why:** The Tagger picked each block's households from that day's records, so a household could change blocks between typed days, and the lens would say a family lived on Larkin Avenue one day and not the next. With the city plan, the lens and the land have to agree on who lives where.
+- **How the 19 days were retagged:** not by rewriting the zips. Decision 5.5 commits each zip once, and rewriting all 19 would add about 280 MB to the repository's history. The tags that change are small sidecars, `data/runs/v2/tags-v2.1/<date>.csv` (only the rows that change), listed beside each day in `data/runs/manifest.json` and applied where records are read: `runs.js` loads them for the viewer (and so the systems lens) and for the explorer. The baseline day's sidecar is empty, because the map came from it.
+- **Cost:** A reader of a zip alone sees the old tags; the sidecar and the manifest say so (each sidecar names the zip it was made for, and the readers ignore it for any other). Two read paths carry a few more lines. Not every block holds its households at the lab's density: Pelham Street, Larkin Avenue and the crossroads keep all but six, but 239 of Fox Hollow's 420 and 197 of Dunmore's 380 live on the nearest streets instead, and Mill Street's are nearly all in the jail and the college dorms ([the numbers](../reference/medianville-city-plan-data.md#the-mapped-blocks-in-plan-v1)).
+- **Who:** Jason (group A in the Nov 30 build plan), Build (the sidecar). **When:** 2026-12-01.
 
 ---
 
@@ -366,6 +501,22 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The site must serve them (Pages doesn't serve Git LFS), and a zip committed twice stays in the history twice.
 - **Cost:** The repository grows by about 280 MB. The month stays a Release download (1.15).
 - **Who:** Jason (plan section 7), Build (when). **When:** 2026-11-21.
+
+### 5.6 Wireframes in the chat before full renders
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Layout and interaction questions are worked out first as light wireframes drawn inline in the Claude conversation: gray boxes, labels and a few taps between states, at the phone width they're meant for. Only the direction Jason picks goes on to a full-fidelity lab or into the viewer. Each wireframe is recorded in the project doc that settles the question, as a text sketch or a description of what was chosen.
+- **Why:** A wireframe answers "where does this go and what happens when I tap it" for a small fraction of the tokens and time a three.js lab costs, so several options can be compared in one sitting, even from a phone. Full renders are saved for questions about how things look, such as materials, light and density. The view architecture session (2026-11-30) settled how the minimap opens into the full map sheet this way: three corner options compared side by side, then a live thumbnail on desktop and a small button with a static county outline on phones.
+- **Considered:** Building every option as a lab, which is what the visual directions (3.1) and the era kits did. That stays right for look and feel, where a wireframe can't tell you anything.
+- **Cost:** Wireframes don't test rendering, frame rate or legibility at street level. Those still need a lab or the build, checked on a real GPU and an iPhone 14 (3.14).
+- **Who:** Jason. **When:** 2026-11-30. **Source:** `medianville-view-architecture.md`.
+
+### 5.7 The city plan is data, versioned apart from the runs
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The city plan lab's generator is ported to `tools/city_plan.mjs`, which reads the spec's JSON and writes one deterministic plan to `data/plan/v1/`: a coarse `county.json` (water, rail, named roads, district and neighborhood outlines, landmarks, fields, the airfield, the toll plaza, the county line for the minimap) and every building in 300 m chunks, each with a stable id, district, neighborhood, footprint, kind, units and era-kit model. The plan has its own version (`plan-v1`), separate from the runs.
+- **Why:** The Full scale city (wave 3) and the rebuilt Miniature (wave 4) need one shared ground to draw and to address, and it must be the same on every load. Versioning it apart from the runs means a plan change doesn't need a new run, and a new run doesn't move the city.
+- **Considered:** Generating the layout in the browser at load, as the lab does (each viewer would have to reproduce it exactly, and addresses couldn't be checked); committing one big file (wave 3 couldn't stream it).
+- **Cost:** The plan files add to the repository (sizes in the [data format record](../reference/medianville-city-plan-data.md)); regenerating them is a deliberate step, checked byte for byte.
+- **Who:** Jason (the Nov 30 build plan, wave 2 of 6), Build (format). **When:** 2026-12-01. **Source:** [the plan as data](../reference/medianville-city-plan-data.md).
 
 ---
 
@@ -443,7 +594,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 7.5 The map sheet joins the viewer's look
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** The Map keeps its topographic drawing (contours, cased roads, creek, symbols) but takes the viewer's design system: Figtree instead of Barlow Condensed, navy ink (`#0E1B2E`) instead of black, lighter paper (`#FBF9F4`), and the slate page behind the sheet instead of warm grey, with a thin border and soft shadow like the viewer's cards. The italic serif stays only for the creek's name, as on printed maps. Street names use an en space between words, since a plain space nearly vanishes at map sizes.
+- **Decided:** The Map keeps its topographic drawing (contours, cased roads, creek, symbols) but takes the viewer's design system: Figtree instead of Barlow Condensed, navy ink (`#0E1B2E`) instead of black, lighter paper (`#FBF9F4`), and the slate page behind the sheet instead of warm gray, with a thin border and soft shadow like the viewer's cards. The italic serif stays only for the creek's name, as on printed maps. Street names use an en space between words, since a plain space nearly vanishes at map sizes.
 - **Decided:** The margin below the frame is laid out in clear columns: the legend on the left, the scale and north arrow on the right, and the title block under them. It starts a clear gap below the outer frame line, which used to run through the LEGEND heading.
 - **Who:** Jason, on a proposal.
 
@@ -458,8 +609,8 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 7.7 A Key button where the legend strip doesn't fit
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** Below 760 px wide or 620 px tall, where the record legend strip along the bottom of the city is hidden, a **Key** button sits in its place at the bottom-left. It opens the same legend as a small two-column card above the button (with "Recent failure at a place" across both columns in the Miniature), and closes it again. It starts closed, and the choice is remembered in the browser (`medianville-key-v1`). The legend is now a labelled group ("Key") for screen readers rather than hidden from them.
-- **Why:** On a phone nothing on screen said what the colours, line patterns, end marks and flags meant; the filter chips that double as a key are inside the Activity drawer. Found in a design critique on 2026-11-23.
+- **Decided:** Below 760 px wide or 620 px tall, where the record legend strip along the bottom of the city is hidden, a **Key** button sits in its place at the bottom-left. It opens the same legend as a small two-column card above the button (with "Recent failure at a place" across both columns in the Miniature), and closes it again. It starts closed, and the choice is remembered in the browser (`medianville-key-v1`). The legend is now a labeled group ("Key") for screen readers rather than hidden from them.
+- **Why:** On a phone nothing on screen said what the colors, line patterns, end marks and flags meant; the filter chips that double as a key are inside the Activity drawer. Found in a design critique on 2026-11-23.
 - **Considered:** Putting the key in the header menu, which is easy to miss, and opening it by default on a phone, which covers the city on a first visit, and in landscape takes about half its height.
 - **Who:** Jason, on a proposal. **When:** 2026-11-23.
 
@@ -477,7 +628,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 7.10 Smaller fixes from the design critique
 - **Milestone:** [M6 Refinements](06-refinements/)
-- **Decided:** Category names keep their acronyms and compounds: "ATM withdrawal", "Grocery SNAP purchase", "Over-the-counter medicine", "Medicare Part B premium" (the same acronyms as the data explorer, plus 23 hyphenated or capitalised compounds from the run's 383 categories). A feed row's time moves under its amount, place names may wrap to a second line, and a failure's second line no longer repeats the word in its badge. The Map's "Power & Water" label moves above its building, clear of "Water Tank", and "ROUTE 9" moves off the building it crossed. Spoken labels lose a doubled full stop after "a.m." and "p.m.", the failure count gets its thousands comma, and the city's label is refreshed as soon as the full day loads rather than a minute later. On touch screens every control is at least 44 px on its shorter side; inline links in the credit line keep text spacing.
+- **Decided:** Category names keep their acronyms and compounds: "ATM withdrawal", "Grocery SNAP purchase", "Over-the-counter medicine", "Medicare Part B premium" (the same acronyms as the data explorer, plus 23 hyphenated or capitalized compounds from the run's 383 categories). A feed row's time moves under its amount, place names may wrap to a second line, and a failure's second line no longer repeats the word in its badge. The Map's "Power & Water" label moves above its building, clear of "Water Tank", and "ROUTE 9" moves off the building it crossed. Spoken labels lose a doubled full stop after "a.m." and "p.m.", the failure count gets its thousands comma, and the city's label is refreshed as soon as the full day loads rather than a minute later. On touch screens every control is at least 44 px on its shorter side; inline links in the credit line keep text spacing.
 - **Who:** Jason, on a design critique. **When:** 2026-11-23.
 
 ### 7.11 Sound on the city

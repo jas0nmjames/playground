@@ -53,7 +53,7 @@ Sim references: **F1–F6** are the findings in the run record. **R-numbers** ar
 
 **4. Unreliable buses.** No MARTA bus route met its service target in 2025. A legally blind rider asked simply: "Just come when you say you're going to come." A Memphis rider whose free bus often didn't show spent $130 on rideshare in three months. *Diagnoses:* more operators and funding (left), or better management and cost control. (E041–E043, E067)
 
-**5. Schedule volatility.** About two-thirds of service workers get less than two weeks' notice of their schedules, and 11% had a shift cancelled in the past month. One worker said: "Having to give them that much availability, it means you're at their mercy." *Diagnoses:* fair-workweek laws (left), or flexible labor markets and voluntary scheduling tools (right). (E040, E044–E047)
+**5. Schedule volatility.** About two-thirds of service workers get less than two weeks' notice of their schedules, and 11% had a shift canceled in the past month. One worker said: "Having to give them that much availability, it means you're at their mercy." *Diagnoses:* fair-workweek laws (left), or flexible labor markets and voluntary scheduling tools (right). (E040, E044–E047)
 
 **6. Unpaid caregiving.** About 63 million caregivers give an average of 27 hours a week, and their out-of-pocket costs now average about $11,508 a year. A caregiver who left her career called it "definitely scary." A daughter who rides her mother's dialysis bus said, "I don't have much free time anymore." *Diagnoses:* paid leave and caregiver tax credits (left), or family-centered support and tax relief (right). (E048–E050)
 

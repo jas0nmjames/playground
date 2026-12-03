@@ -1,0 +1,4 @@
+{"plan_version":"plan-v1","chunk":[-5,6],"buildings":[
+{"building_id":"D2-000245","district":"D2","neighbourhood":"Garfield Park","kind":"shop","use":"place","x":-1390.6,"z":1872.7,"ry":3.112,"w":23.2,"d":21.5,"h":5.5,"era_kit":"larkin","model":"shop","recipe":1267220148,"street_id":"D2-j04","street":"Larkin Avenue","number":300,"side":"L","along":685.1,"cell":[2,3],"family":"shop"},
+{"building_id":"D2-000255","district":"D2","neighbourhood":"Garfield Park","kind":"office","use":"place","x":-1425.9,"z":1934.5,"ry":-0.03,"w":24.4,"d":16.1,"h":6.6,"era_kit":"larkin","model":"office","recipe":1051537968,"street_id":"D2-j04","street":"Larkin Avenue","number":301,"side":"R","along":651.7,"cell":[2,4],"family":"office"}
+]}

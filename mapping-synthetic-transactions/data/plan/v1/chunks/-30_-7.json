@@ -1,0 +1,5 @@
+{"plan_version":"plan-v1","chunk":[-30,-7],"buildings":[
+{"building_id":"D6-000389","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"place","x":-8924,"z":-1900,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":622247273,"street_id":"route-9","street":"Route 9","number":5654,"side":"L","along":9100,"family":"farm","landmark_id":"d6-okafor-farm","prefer_orgs":["O1589"]},
+{"building_id":"D6-000390","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-8934,"z":-1870,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3355420376,"street_id":"route-9","street":"Route 9","number":5674,"side":"L","along":9130,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000404","district":"D6","neighbourhood":"Route 9","kind":"office","use":"place","x":-8980,"z":-1917.4,"ry":1.571,"w":20.4,"d":12,"h":5,"era_kit":"route9","model":"office","recipe":416098629,"street_id":"route-9","street":"Route 9","number":5644,"side":"L","along":9082.6,"family":"office"}
+]}
