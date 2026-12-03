@@ -98,9 +98,10 @@ body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:112px; }
 .mv-places:focus-within button:focus-visible { outline:2px solid ${ORANGE}; outline-offset:-2px; }
 .mv-places ul { list-style:none; margin:0; padding:0; }
 /* the control: the Miniature's button, Full scale's thumbnail */
-.mv-mapbtn { position:relative; width:44px; height:44px; padding:0; border:1px solid var(--line,#DDE2EA); border-radius:12px; background:${PAPER}; box-shadow:var(--shadow); cursor:pointer; display:block; overflow:hidden; }
-.mv-mapbtn:hover { background:#fff; } .mv-mapbtn:focus-visible, .mv-thumb:focus-visible { outline:3px solid var(--blue,#1F5AF0); outline-offset:2px; }
-.mv-mapbtn svg, .mv-thumb svg { position:absolute; inset:0; width:100%; height:100%; }
+.mv-mapcard { background:var(--surface,#fff); border-radius:var(--r,12px); box-shadow:var(--shadow); padding:4px; display:flex; }
+.mv-mapbtn { width:44px; height:44px; padding:0; border:1px solid var(--ctrl,#7D8797); border-radius:10px; background:#fff; color:${INK}; cursor:pointer; display:grid; place-items:center; }
+.mv-mapbtn:hover { background:var(--page,#F3F5F8); } .mv-mapbtn:focus-visible, .mv-thumb:focus-visible { outline:3px solid var(--blue,#1F5AF0); outline-offset:2px; }
+.mv-thumb svg { position:absolute; inset:0; width:100%; height:100%; }
 .mv-thumb { position:relative; display:block; width:180px; padding:0; border:1px solid var(--line,#DDE2EA); border-radius:12px; background:${PAPER}; box-shadow:var(--shadow); cursor:pointer; overflow:hidden; }
 .mv-thumb canvas { display:block; width:100%; height:auto; }
 .mv-thumb .exp { position:absolute; right:4px; bottom:4px; width:22px; height:22px; border-radius:6px; background:rgba(251,249,244,.92); border:1px solid var(--line,#DDE2EA); display:grid; place-items:center; font:700 14px/1 ${UI}; color:${INK}; }
@@ -776,28 +777,22 @@ body.mv-page #scene { cursor:default; }
   if (window.App && !window.App.onNoWebGL) window.App.onNoWebGL = () => MS.enterPage();
 
   // ---------- the map controls ----------
-  const ICON_W = 32, ICON_H = Math.round((32 * 25) / 44); // the county, at 32 px wide
   const kx = (x, w, x0 = BOUNDS.x0, x1 = BOUNDS.x1) => ((x - x0) / (x1 - x0)) * w, kz = (z, h) => ((z - BOUNDS.z0) / (BOUNDS.z1 - BOUNDS.z0)) * h;
-  function outlineSVG(w, h, ox, oy) {
-    const pp = PARTS.map((p) => 'M' + p.map((q) => (ox + kx(q[0], w)).toFixed(1) + ' ' + (oy + kz(q[1], h)).toFixed(1)).join('L') + 'Z').join('');
-    return `<rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="1.5" fill="#fff" stroke="${INK}" stroke-width="1.4"/>
-      <path d="${pp}" fill="${ROSE}" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M${(ox + kx(COUNTY_LINE_X, w)).toFixed(1)} ${oy}V${oy + h}" stroke="${INK}" stroke-width=".8" stroke-dasharray="2 1.6"/>`;
-  }
   function centreOfFp(fp) { return fp && fp.length ? [fp.reduce((s, p) => s + p[0], 0) / fp.length, fp.reduce((s, p) => s + p[1], 0) / fp.length] : null; }
   function openFrom(c, btn) {
     if (opened) { MS.close(); return; }
     const fp = ctlState.footprint, ce = centreOfFp(fp) || (ctlState.district && DC[ctlState.district]) || [300, 900];
     MS.open({ opener: btn, mode: c.view === 'full' ? 'full' : 'mini', centre: ce, footprint: c.view === 'full' ? fp : fp });
   }
+  const MAP_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
   function mountOne(c) {
-    c.el.innerHTML = ''; c.btn = null; c.dot = null; c.fp = null;
-    const wide = c.view === 'full' && window.matchMedia('(min-width:1280px)').matches;
+    c.el.innerHTML = ''; c.btn = null; c.fp = null;
+    const wide = c.view === 'full' && window.matchMedia('(min-width:1280px)').matches; // only Full scale keeps the live thumbnail
     if (!wide) {
-      const b = el('button', 'mv-mapbtn'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(opened));
-      const ox = (44 - ICON_W) / 2, oy = (44 - ICON_H) / 2;
-      b.innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">${outlineSVG(ICON_W, ICON_H, ox, oy)}<circle class="dot" r="3.6" fill="${ORANGE}" stroke="#fff" stroke-width="1.5" cx="${ox + kx(300, ICON_W)}" cy="${oy + kz(480, ICON_H)}"/></svg>`;
-      b.addEventListener('click', () => openFrom(c, b)); c.el.appendChild(b); c.btn = b; c.dot = b.querySelector('.dot'); c.ox = ox; c.oy = oy; c.w = ICON_W; c.h = ICON_H;
+      // a plain icon button, built like the zoom and turn buttons under it (a 44 px button in a 4 px card): no live render
+      const card = el('div', 'mv-mapcard'), b = el('button', 'mv-mapbtn'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(opened));
+      b.innerHTML = MAP_ICON;
+      b.addEventListener('click', () => openFrom(c, b)); card.appendChild(b); c.el.appendChild(card); c.btn = b;
     } else {
       const b = el('button', 'mv-thumb'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(opened));
       b.title = 'Open the full map. Distances not to scale'; b.setAttribute('aria-description', 'Distances not to scale');
@@ -833,10 +828,6 @@ body.mv-page #scene { cursor:default; }
     const st = ctlState, name = st.district ? dname(st.district) : null;
     c.btn.setAttribute('aria-label', name ? `Map: you're in ${name}` : 'Map of Medianville');
     const fp = st.footprint, ce = centreOfFp(fp) || (st.district && DC[st.district]) || null;
-    if (c.dot) {
-      c.dot.style.display = ce ? '' : 'none';
-      if (ce) { c.dot.setAttribute('cx', c.ox + clamp(kx(ce[0], c.w), 0, c.w)); c.dot.setAttribute('cy', c.oy + clamp(kz(ce[1], c.h), 0, c.h)); }
-    }
     if (c.fp) {
       if (fp && fp.length) {
         let pts = fp.map((p) => [kx(p[0], c.w), kz(p[1], c.h)]);
