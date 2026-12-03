@@ -2702,7 +2702,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     ensureMapSheet();
     if (noGL) return;
     // the module can load where WebGL can't start: mount throws, and the map sheet stands in as if the module never came
-    try { window.MiniView.mount($('#L-mini')); } catch (e) { noGL = true; miniFail(); return; }
+    try { window.MiniView.mount($('#L-mini'), { quality: (VS.shown || VS.cur()).quality }); } catch (e) { noGL = true; miniFail(); return; }
     views.mini = window.MiniView; views.mini.setBlur(S.blur);
     $('#L-mini .loading')?.remove();
     if (S.view === 'mini') { chromeFor('mini'); }
@@ -2732,8 +2732,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (!noSave) { try { const all = this.read(); all.full = c; localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
       this.shown = c; this.paint(c);
       const F = views.full; if (F) { patch.quality && F.setQuality && F.setQuality(c.quality); patch.tilt !== undefined && F.setTiltShift && F.setTiltShift(c.tilt); }
+      if (patch.quality && views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); // the Miniature's board collar: 1024² on Light
     },
-    apply() { const c = this.cur(); this.shown = c; this.paint(c); const F = views.full; if (F) { F.setQuality && F.setQuality(c.quality); F.setTiltShift && F.setTiltShift(c.tilt); } },
+    apply() { const c = this.cur(); this.shown = c; this.paint(c); if (views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); const F = views.full; if (F) { F.setQuality && F.setQuality(c.quality); F.setTiltShift && F.setTiltShift(c.tilt); } },
     paint(c) {
       $$('input[name="vsq"]').forEach((i) => (i.checked = i.value === c.quality));
       const t = $('#vs-tilt'); t.setAttribute('aria-checked', String(c.tilt)); t.textContent = c.tilt ? 'On' : 'Off';
@@ -3299,9 +3300,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module">// ===== Medianville in Motion v3 · Miniature view: photographic light and surface, the city past the board, turns and tilts =====
+<script type="module">// ===== Medianville in Motion v3 · Miniature view: photographic light and surface, the board edge as the map's margin, turns and tilts =====
 // From the realism lab (Nov 19, 2026): sun and sky through the day, filmic tone, contact shadows, night lights,
-// street detail, materials with grain, haze, and land beyond the board. Focus blur is still the v3 band.
+// street detail, materials with grain and haze. The board ends in v3's pale board edge, with the map sheet's margin printed
+// on it and nothing past it (Dec 2–3, 2026: the land past the board was removed, and the board stands on its own). Focus blur is still the v3 band.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -3330,10 +3332,9 @@ function makeGeoms() {
   G.gable = new THREE.ExtrudeGeometry(tri, { depth: 1, bevelEnabled: false }); G.gable.translate(0, 0, -0.5); G.gable.rotateY(Math.PI / 2);
   G.hip = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); G.hip.rotateY(Math.PI / 4); G.hip.translate(0, 0.5, 0);
   G.cyl = new THREE.CylinderGeometry(1, 1, 1, 28); G.cyl.translate(0, 0.5, 0);
-  G.cylLo = new THREE.CylinderGeometry(1, 1, 1, 6); G.cylLo.translate(0, 0.5, 0);
   G.cone = new THREE.ConeGeometry(1, 1, 20); G.cone.translate(0, 0.5, 0);
   G.dome = new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-  G.ball = new THREE.IcosahedronGeometry(1, 2); G.ballLo = new THREE.IcosahedronGeometry(1, 1);
+  G.ball = new THREE.IcosahedronGeometry(1, 2);
   G.wheel = new THREE.CylinderGeometry(0.018, 0.018, 0.014, 16); G.wheel.rotateX(Math.PI / 2);
   G.plane = new THREE.PlaneGeometry(1, 1); G.plane.rotateX(-Math.PI / 2);
   G.bulb = new THREE.SphereGeometry(1, 10, 8);
@@ -3510,42 +3511,130 @@ function build() {
   SG.forEach((s, i) => { for (let k = 0; k < 3; k++) { bulbIM.setMatrixAt(i * 3 + k, tmpM.compose(tmpP.set(s.x, s.y + 0.048 - k * 0.018, s.z), tmpQ.identity(), tmpS.setScalar(0.0075))); bulbIM.setColorAt(i * 3 + k, col('#222')); } });
   if (!SG.length) bulbIM.count = 0;
   scene.add(bulbIM);
-  buildBeyond();
+  buildBoard();
   buildSky();
   makeArcs(); makePost();
   built = true;
 }
 
-// ---------- past the board: one ground disc that fades out softly (no filler grid) ----------
-function buildBeyond() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, '#fff'); gr.addColorStop(0.56, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); // opaque past the board's corners (14.2), clear at the rim
-  const alpha = new THREE.CanvasTexture(cv);
-  const field = new THREE.Mesh(new THREE.PlaneGeometry(52, 52).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: groundTone(col('#7f9a5c')), roughness: 0.95, envMapIntensity: 0.55, transparent: true, alphaMap: alpha, depthWrite: false }));
-  field.position.y = 0.035; field.renderOrder = -5; scene.add(field);
+// ---------- the board: v3's pale board, with the map sheet's margin printed on its rim, and nothing past it ----------
+// The board is v3's RoundedBoxGeometry(21, 0.2, 21, 3, 0.08) with its top at y = 0, under the 0.04-tall tiles: a 0.5-tile margin
+// 0.04 below the lawn. Its top face (group 2) carries the collar, one square canvas drawn in the map sheet's paper, ink and type
+// (city/mapsheet.js); the other faces are plain paper. Nothing is placed past the board's edge, not even v3's table (Jason, Dec 3):
+// the board stands on its own in the sky's haze, which shows below the horizon.
+const SHEET = { paper: '#FBF9F4', ink: '#0E1B2E', ink2: '#5B6676', wash: '#5D7393', font: 'Figtree, "Hanken Grotesk", system-ui, sans-serif' };
+const BOARD = { w: 21, h: 0.2, r: 0.08, city: 10 }, BOARD_FLAT = BOARD.w / 2 - BOARD.r; // the top's flat runs to ±10.42
+let collar = null, boardTop, boardSide, collarSize = 2048;
+const WARM_LIFT = new THREE.Color('#F4D9C0'), WASH_TINT = new THREE.Color(), EMI = new THREE.Color(), WASH_SRGB = col(SHEET.wash).convertLinearToSRGB();
+function buildBoard() {
+  collar = { cv: document.createElement('canvas'), tex: null, font: false, paper: null };
+  boardTop = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.92 });
+  boardSide = new THREE.MeshStandardMaterial({ color: col(SHEET.paper), emissive: 0x000000, roughness: 0.92 });
+  sizeCollar(collarSize);
+  // BoxGeometry's groups run +x, −x, +y, −y, +z, −z, equal in size. Three draws instead of six: the ±x sides, the top (the
+  // collar), then the bottom and the ±z sides (the bottom's group holds the lower rounded edge, which shows from the side).
+  const bg = new RoundedBoxGeometry(BOARD.w, BOARD.h, BOARD.w, 3, BOARD.r), f = bg.groups[0].count;
+  bg.clearGroups(); bg.addGroup(0, 2 * f, 0); bg.addGroup(2 * f, f, 1); bg.addGroup(3 * f, 3 * f, 0);
+  const board = new THREE.Mesh(bg, [boardSide, boardTop]);
+  board.position.y = -BOARD.h / 2; board.receiveShadow = true; board.castShadow = true; scene.add(board);
+  if (document.fonts) {
+    document.fonts.ready.then(() => drawCollar());
+    document.fonts.load(`500 40px Figtree`).then((f) => { if (f && f.length && !collar.font) { collar.font = true; drawCollar(); } }, () => {});
+  }
 }
+function sizeCollar(n) {
+  collarSize = n; collar.cv.width = collar.cv.height = n;
+  if (collar.tex) collar.tex.dispose();
+  const t = (collar.tex = new THREE.CanvasTexture(collar.cv));
+  t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  boardTop.map = boardTop.emissiveMap = t; boardTop.needsUpdate = true;
+  drawCollar();
+}
+// RoundedBoxGeometry gives the top's flat (±10.42 tiles) the UVs a … 1 − a, and the rounded rim the last a on each side.
+// Canvas x runs west to east and canvas y north to south (flipY puts the canvas top at v = 1, the board's north edge).
+const ARC_UV = (0.5 * (Math.PI * BOARD.r / 2)) / (Math.PI * BOARD.r / 2 + 2 * BOARD_FLAT);
+function drawCollar() {
+  if (!collar) return;
+  const S = collarSize, g = collar.cv.getContext('2d');
+  const P = (v) => S * (ARC_UV + ((v + BOARD_FLAT) / (2 * BOARD_FLAT)) * (1 - 2 * ARC_UV)); // board x or z (tiles) to canvas px
+  const k = (S * (1 - 2 * ARC_UV)) / (2 * BOARD_FLAT); // px per tile
+  // paper with a faint grain, ±5 in 0–255 from a fixed seed, so every render matches
+  // (made once per size and kept: the redraws after the fonts load only re-ink it)
+  if (!collar.paper || collar.paper.width !== S) {
+    g.fillStyle = SHEET.paper; g.fillRect(0, 0, S, S);
+    const img = g.getImageData(0, 0, S, S), d = img.data, r = H.mulberry(20261202);
+    for (let i = 0; i < d.length; i += 4) { const n = Math.round((r() - 0.5) * 10); d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    collar.paper = img;
+  }
+  g.putImageData(collar.paper, 0, 0);
+  const C = BOARD.city, NI = C + 0.03, TICK = 0.12, MID = (C + BOARD.w / 2) / 2; // neatline 0.03 out; labels centred in the margin
+  g.strokeStyle = g.fillStyle = SHEET.ink; g.lineCap = 'butt';
+  // neatline just outside the tiles, and a hairline 0.08 inside the board's outer edge
+  g.lineWidth = 0.05 * k; g.strokeRect(P(-NI), P(-NI), P(NI) - P(-NI), P(NI) - P(-NI));
+  const HL = BOARD.w / 2 - 0.08; g.lineWidth = Math.max(1, 0.014 * k); g.strokeRect(P(-HL), P(-HL), P(HL) - P(-HL), P(HL) - P(-HL));
+  // ticks at every tile boundary, running outward from the neatline
+  g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
+  const o0 = NI + 0.025, o1 = o0 + TICK;
+  for (let t = -C; t <= C; t++) {
+    const a = P(t);
+    g.moveTo(a, P(-o0)); g.lineTo(a, P(-o1)); g.moveTo(a, P(o0)); g.lineTo(a, P(o1));
+    g.moveTo(P(-o0), a); g.lineTo(P(-o1), a); g.moveTo(P(o0), a); g.lineTo(P(o1), a);
+  }
+  g.stroke();
+  // the index, as v3's Map: A–T along the top and bottom (west to east), 1–20 down the left and right (north to south)
+  g.fillStyle = SHEET.ink2; g.font = `500 ${0.3 * k}px ${SHEET.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const mw = 0.32 * k;
+  for (let i = 0; i < 2 * C; i++) {
+    const c = P(-C + i + 0.5), L = String.fromCharCode(65 + i), N = String(i + 1);
+    g.fillText(L, c, P(-MID), mw); g.fillText(L, c, P(MID), mw);
+    g.fillText(N, P(-MID), c, mw); g.fillText(N, P(MID), c, mw);
+  }
+  // small crosses at the corners
+  g.strokeStyle = SHEET.ink; g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = P(sx * MID), y = P(sz * MID), a = 0.08 * k; g.moveTo(x - a, y); g.lineTo(x + a, y); g.moveTo(x, y - a); g.lineTo(x, y + a); }
+  g.stroke();
+  collar.tex.needsUpdate = true;
+}
+// the rim through the day: lit like the city, plus the map sheet's own night wash so it stays legible after dark
+// (emissive = paper × mix(white, #5D7393, w), w = night × 0.3, at 0.4 × night), and a small warm lift at sunrise and sunset.
+// Everything follows the clock; the sides do the same at 60%.
+function boardLight(t, golden) {
+  if (!boardTop) return;
+  const night = Math.min(1, Math.max(0, (H.dark(t) - 0.25) / 0.5)), w = night * 0.3;
+  const wc = WASH_SRGB;
+  WASH_TINT.setRGB(lerp(1, wc.r, w), lerp(1, wc.g, w), lerp(1, wc.b, w), THREE.SRGBColorSpace);
+  const iN = 0.4 * night, iW = 0.12 * golden, sum = iN + iW;
+  EMI.copy(WASH_TINT).multiplyScalar(iN).add(tmpC.copy(WARM_LIFT).multiplyScalar(iW));
+  if (sum > 1e-4) EMI.multiplyScalar(1 / sum); else EMI.copy(WASH_TINT);
+  boardTop.emissive.copy(EMI); boardTop.emissiveIntensity = sum; // the emissive map is the collar itself, so this is paper × tint
+  boardSide.emissive.copy(EMI).multiply(boardSide.color); boardSide.emissiveIntensity = sum * 0.6;
+}
+const tmpC = new THREE.Color();
 
 // ---------- sky: a dome you can see from low angles, and the source of the environment light ----------
-const SKY = { zen: new THREE.Color(), hor: new THREE.Color(), gnd: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color() };
+const SKY = { zen: new THREE.Color(), hor: new THREE.Color(), gnd: new THREE.Color(), haze: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color() };
 function buildSky() {
   skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
-    uniforms: { uZen: { value: SKY.zen }, uHor: { value: SKY.hor }, uGnd: { value: SKY.gnd }, uSunDir: { value: SKY.sunDir }, uSunCol: { value: SKY.sunCol }, uSunI: { value: 0 } },
+    uniforms: { uZen: { value: SKY.zen }, uHor: { value: SKY.hor }, uGnd: { value: SKY.gnd }, uHaze: { value: SKY.haze }, uBelow: { value: 1 }, uSunDir: { value: SKY.sunDir }, uSunCol: { value: SKY.sunCol }, uSunI: { value: 0 } },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec3 vDir;
+    fragmentShader: `uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uHaze; uniform float uBelow; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec3 vDir;
       void main(){ vec3 d = normalize(vDir); float h = d.y;
-        vec3 c = h > 0.0 ? mix(uHor, uZen, pow(smoothstep(0.0, 1.0, h), 0.55)) : mix(uHor, uGnd, smoothstep(0.0, -0.2, h));
+        vec3 c = h > 0.0 ? mix(uHor, uZen, pow(smoothstep(0.0, 1.0, h), 0.55)) : mix(uHor, mix(uGnd, uHaze, uBelow), smoothstep(0.0, mix(-0.2, -0.06, uBelow), h));
         float s = max(0.0, dot(d, normalize(uSunDir)));
         c += uSunCol * (pow(s, 900.0) * 30.0 + pow(s, 10.0) * 0.35 + pow(s, 3.0) * 0.12 * max(0.0, 1.0 - h * 3.0)) * uSunI;
         gl_FragColor = vec4(c, 1.0); }`,
   });
+  // below the horizon the dome is the haze colour, the backdrop the board stands in at low tilts
+  // (uBelow = 1). The environment map keeps the darker ground (uBelow = 0), so the city's light is unchanged.
   const dome = new THREE.Mesh(new THREE.SphereGeometry(380, 32, 16), skyMat); dome.frustumCulled = false; dome.renderOrder = -10; dome.layers.set(2); scene.add(dome);
   envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
   pmrem = new THREE.PMREMGenerator(renderer);
 }
 function updateEnv(key) {
   if (key === envKey && envRT) return; envKey = key;
-  const rt = pmrem.fromScene(envScene, 0, 0.1, 50);
+  skyMat.uniforms.uBelow.value = 0; const rt = pmrem.fromScene(envScene, 0, 0.1, 50); skyMat.uniforms.uBelow.value = 1;
   if (envRT) envRT.dispose(); envRT = rt; scene.environment = envRT.texture;
 }
 let WIN_BY_TILE = new Map();
@@ -4076,9 +4165,11 @@ function light(t) {
   hemi.intensity = 0.4 + 0.18 * (1 - dk) + 0.25 * golden;
   const gain = lerp(1.0, 0.06, dk);
   SKY.zen.copy(k.zen).multiplyScalar(gain * 0.9); SKY.hor.copy(k.hor).multiplyScalar(gain * 1.05); SKY.gnd.copy(col('#3a3a34')).multiplyScalar(gain * 0.5);
+  SKY.haze.copy(SKY.hor).lerp(SKY.zen, 0.3).multiplyScalar(0.78);
   SKY.sunDir.copy(dir); SKY.sunCol.copy(k.sunc); skyMat.uniforms.uSunI.value = k.si * (el > -3 ? 1 : 0);
   // auto exposure from an estimate of the light reaching the ground
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
+  boardLight(t, golden);
   LIGHT = { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), sunUp: sm(-1, 7, el) };
   updateEnv(String(Math.round(t / 6)));
   // windows, lamps, car lights: emissive after dark
@@ -4201,7 +4292,7 @@ function render(S, dt) {
   // 4. light composite: contact shadows and haze
   const LU = litMat.uniforms, d = dist();
   LU.uInvProj.value.copy(invP); LU.uAOTexel.value.set(1 / RT.ao.width, 1 / RT.ao.height);
-  LU.uHazeStart.value = d + 4; LU.uHazeColor.value.copy(SKY.hor).lerp(SKY.zen, 0.3).multiplyScalar(0.78);
+  LU.uHazeStart.value = d + 4; LU.uHazeColor.value.copy(SKY.haze);
   pass(litMat, RT.lit);
   // 5. focus blur: the v3 band, Off / Subtle / Full, faded out as you zoom in
   const pr = renderer.getPixelRatio(), zoomFade = THREE.MathUtils.smoothstep(d, 10, 24);
@@ -4257,7 +4348,8 @@ function pickPlace(px, py, S) {
 }
 window.MiniView = {
   name: 'mini', ready: true,
-  mount(container) { if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
+  // o.quality: the view settings' quality level; Light draws the board's collar at 1024² instead of 2048²
+  mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
   pathPoint(F, s) { const [x, y] = project(pathPointWorld(F, s)); return [x, y]; },
   project(x, y, z) { const [a, b] = project(new THREE.Vector3(x, y, z)); return [a, b]; },
@@ -4274,10 +4366,11 @@ window.MiniView = {
   resetAngle() { VIEW.headingT = shortWay(VIEW.heading, HOME_HEADING); VIEW.pitchT = PITCH_HOME; },
   angle: () => ({ heading: VIEW.headingT, pitch: VIEW.pitchT }),
   setBlur(m) { blurMode = m; },
+  setQuality(q) { const n = q === 'light' ? 1024 : 2048; if (collar && n !== collarSize) sizeCollar(n); else collarSize = n; },
   // ring(anchor | null): a flat ring on the ground at a building; anchor is a v3 party's anchor [x, y, z] (or [x, z])
   ring(a) { ringAt = a ? [a[0], a.length > 2 ? a[2] : a[1]] : null; },
   reset() { for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
-  info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio() },
+  info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio(), collar: collar ? collar.cv.width : 0 },
   size: () => [W, Hh],
 };
 if (window.App && App.onMiniReady) App.onMiniReady();
