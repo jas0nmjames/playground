@@ -231,8 +231,8 @@ Medianville is finished for now. This is what Jason would like to do with it nex
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
-- A refreshed Miniature.
-- More detail in Full scale: lettered signs, street-name blades, car kinds, walking legs and half-full lots.
+- The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–T / 1–20 grid on the county map sheet.
+- More detail in Full scale, not built yet: car kinds, lettered signs, street-name blades, half-full lots, mid detail (sills, muntins, porch forms, wings, condition detail), pole wires and walking legs.
 - Evals of how realistic the records are.
 - Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 
