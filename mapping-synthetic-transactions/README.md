@@ -134,19 +134,30 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 
 ## History
 
-The work is told as milestones, each with its own chapter in [the story](story/). Folders, tags and milestone titles use these names; viewers and data runs keep their own version numbers.
+The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5) name tags and archive folders; milestones (M1 to M6) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
 
-| Milestone | Viewer | Data run | Data plan phases |
-|---|---|---|---|
-| [M1 One day](story/01-one-day/) | v1, the first viewer ([archived](archive/)) | v1: `halvern_2027-03-03.zip` | — |
-| [M2 Miniature and Map](story/02-miniature-and-map/) | v3 as first shipped ([archived](archive/)) | v1 | — |
-| [M3 Grounding in evidence](story/03-grounding-in-evidence/) | — | v1, measured against evidence targets | 0, 1, 2 |
-| [M4 The refined city](story/04-the-refined-city/) | latest (root) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
-| [M5 More time](story/05-more-time/) | latest, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
-| [M6 Refinements](story/06-refinements/) | latest | v2 | — |
-| [M7 Open to agents](story/07-open-to-agents/) | latest, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
+| Milestone | Shipped as | Viewer | Data run | Data plan phases |
+|---|---|---|---|---|
+| [M1 One day](story/01-one-day/) | v1 | v1, the first viewer ([archived](archive/m1-night-map/)) | v1: `halvern_2027-03-03.zip` | — |
+| [M2 Miniature and Map](story/02-miniature-and-map/) | v3 | v3 as first shipped ([archived](archive/m2-miniature-and-map/)) | v1 | — |
+| [M3 Grounding in evidence](story/03-grounding-in-evidence/) | not released | — | v1, measured against evidence targets | 0, 1, 2 |
+| [M4 The refined city](story/04-the-refined-city/) | v4 | v4, the refined city ([archived](archive/v4-refined-city/)) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
+| [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
+| [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
+| [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
+
+No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and 2026-12-03.
+
+**Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
+
+| Viewer | Commit | Shipped | What it is | Where |
+|---|---|---|---|---|
+| v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The night map: the first day, drawn as lights on an abstract map | [Archive](archive/m1-night-map/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
+| v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
+| v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
+| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 

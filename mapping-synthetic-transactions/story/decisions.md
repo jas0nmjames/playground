@@ -533,6 +533,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The plan files add to the repository (sizes in the [data format record](../reference/medianville-city-plan-data.md)); regenerating them is a deliberate step, checked byte for byte.
 - **Who:** Jason (the Nov 30 build plan, wave 2 of 6), Build (format). **When:** 2026-12-01. **Source:** [the plan as data](../reference/medianville-city-plan-data.md).
 
+### 5.8 Two axes: viewer versions and milestones
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Two axes, kept apart. Viewer versions (v1, v3, v4, v5) name Git tags (`viewer-v4`, `viewer-v5`) and archive folders; milestones (M1 to M6) are the plan and the story. The version table maps one to the other and says which milestones have no release of their own (M3) or share one (M4 to M6 shipped as v4 and v5). No viewer v2 shipped, and the numbering skips it. The existing archive folders (`m1-night-map`, `m2-miniature-and-map`) and the `medianville-m*` release tags keep their names for now; renaming them is a follow-up.
+- **Why:** Milestones turned out to be a poor name for a build. M4 to M6 ran side by side and produced two viewers, and a visitor who opens an old link wants "the build before Full scale", not a milestone. A version number says which build it is; a milestone says why it was made.
+- **Considered:** Keeping milestone names only; numbering milestones and viewers together.
+- **Cost:** Two names for each shipped build, so the table has to be kept current. Superseded: the 2026-11-30 rule that folders and tags use milestone names only, and the matching line in the story's version table.
+- **Who:** Jason. **When:** 2026-12-02.
+
 ---
 
 ## 6. Explaining the project (2026-11-20)

@@ -6,19 +6,30 @@ Each milestone has a folder with its documents, screenshots and a README: when, 
 
 ## Versions
 
-Folders, tags and milestone titles use milestone names; viewers and data runs keep their own version numbers.
+Two axes ([decision 5.8](decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5) name tags and archive folders; milestones (M1 to M6) are the plan and the story. The table maps one to the other. Data runs keep their own version numbers.
 
-| Milestone | Viewer | Data run | Data plan phases |
-|---|---|---|---|
-| M1 One day | v1, the night map ([archived](../archive/m1-night-map/)) | v1: `halvern_2027-03-03.zip` | — |
-| M2 Miniature and Map | v3 as first shipped ([archived](../archive/m2-miniature-and-map/)) | v1 | — |
-| M3 Grounding in evidence | — | v1, measured against evidence targets | 0, 1, 2 |
-| M4 The refined city | latest (root) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
-| M5 More time | latest, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
-| M6 Refinements | latest | v2 | — |
-| M7 Open to agents | latest, with Copy for AI | v2, with pages for agents | — |
+| Milestone | Shipped as | Viewer | Data run | Data plan phases |
+|---|---|---|---|---|
+| M1 One day | v1 | v1, the night map ([archived](../archive/m1-night-map/)) | v1: `halvern_2027-03-03.zip` | — |
+| M2 Miniature and Map | v3 | v3 as first shipped ([archived](../archive/m2-miniature-and-map/)) | v1 | — |
+| M3 Grounding in evidence | not released | — | v1, measured against evidence targets | 0, 1, 2 |
+| M4 The refined city | v4 | v4, the refined city ([archived](../archive/v4-refined-city/)) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
+| M5 More time | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
+| M6 Refinements | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
+| M7 Open to agents | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2. The [data update plan](03-grounding-in-evidence/medianville-data-update-plan.md#8-phases)'s own phase 6 (households from ACS microdata, a year at 10%) is still to come.
+
+No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and 2026-12-03; before the `viewer-v4` tag the latest viewer was untagged.
+
+**Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
+
+| Viewer | Commit | Shipped | What it is | Where |
+|---|---|---|---|---|
+| v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The night map: the first day, drawn as lights on an abstract map | [Archive](../archive/m1-night-map/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
+| v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](../archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
+| v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](../archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
+| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](../) |
 
 ## The milestones
 
