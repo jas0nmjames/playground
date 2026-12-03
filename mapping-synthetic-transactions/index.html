@@ -2533,11 +2533,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const L = $('#L-full');
     L.innerHTML = '<div class="loading full">Loading Full scale…</div>';
     fullP = (async () => {
+      VS.arm();
       await Promise.all([import('./city/fullscale.js'), MVPlan.load()]);
       const F = window.FullView; if (!F) throw new Error('city/fullscale.js did not define FullView');
       try { F.mount(L); } catch (e) { noGL = true; throw e; }
       views.full = F; F.onQualityDrop = (lvl) => { VS.set({ quality: lvl }, true); toast(`Full scale dropped to ${lvl} quality to keep things smooth.`); };
       VS.apply();
+      if (VS.crashed && !(VS.read().full || {}).quality) { VS.crashed = false; VS.set({ quality: 'light' }); toast('The last Full scale session ended unexpectedly, so it started on Light quality. Choose High in the view settings to try again.'); }
       MVPlan.loadAddresses().catch(() => {});
       await F.load();
       const l = L.querySelector('.loading'); l && l.remove();
@@ -2723,9 +2725,21 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const VS = {
     KEY: 'medianville-view-settings-v1',
     read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+    get PHONE() { return window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; },
+    // a touch device under 900 px starts on High (decision 3.35). If the last Full scale session never cleared its flag, the page was
+    // probably killed for memory: start on Light once, and remember it, so the next load can't loop. A remembered setting still wins.
+    GUARD: 'medianville-full-loading',
+    crashed: (() => { try { return localStorage.getItem('medianville-full-loading') === '1'; } catch (e) { return false; } })(),
     cur() {
-      const saved = this.read().full || {}, phone = window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; // touch and under 900 px: Light (decision 3.21); a remembered setting still wins
-      return { quality: saved.quality || (phone ? 'light' : 'balanced'), tilt: saved.tilt === true };
+      const saved = this.read().full || {};
+      return { quality: saved.quality || (this.PHONE ? (this.crashed ? 'light' : 'high') : 'balanced'), tilt: saved.tilt === true };
+    },
+    // set when Full scale starts to load, cleared after it has drawn for a while or on a normal exit (pagehide); a killed page never gets to
+    arm() {
+      if (!this.PHONE) return;
+      try { localStorage.setItem(this.GUARD, '1'); } catch (e) { return; }
+      const clear = () => { try { localStorage.removeItem(this.GUARD); } catch (e) { /* ignore */ } };
+      setTimeout(clear, 10000); addEventListener('pagehide', clear);
     },
     set(patch, noSave) {
       const c = Object.assign({}, this.shown || this.cur(), patch);

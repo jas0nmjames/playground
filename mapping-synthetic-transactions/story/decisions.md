@@ -413,6 +413,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ---
 
+### 3.35 Full scale starts on High on a phone, with a crash guard
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Revises the Light default in [3.21](#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default). A touch device under 900 px starts Full scale on High, like the best quality the device can show, and still steps down on its own below 24 fps. The byte cap on the detail cache stays. Because the step-down watches frame rate and cannot see a page killed for memory, Full scale sets a flag in `localStorage` when it starts loading and clears it after 10 s or on `pagehide`. If a load finds the flag still set, the last session probably died: it starts on Light, saves that, and says so in a toast. A remembered choice still wins.
+- **Why:** Jason's iPhone renders High well, and the Light default was a guess about phones in general.
+- **Cost:** An older phone can crash once before the guard moves it to Light.
+- **Who:** Jason. **When:** 2026-12-03.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
