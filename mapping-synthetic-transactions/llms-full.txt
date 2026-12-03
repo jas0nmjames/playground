@@ -35,7 +35,7 @@ llms.txt, the About page, the data dictionary, the runs, the districts and the b
 
 ## Human pages
 
-- [The viewer](https://medianville.netlify.app/): the day played back on a miniature town and a printed map, with the systems lens over it
+- [The viewer](https://medianville.netlify.app/): the day played back on a miniature town and a county-sized Full scale city, each opening a printed map sheet, with the systems lens over it
 - [The data explorer](https://medianville.netlify.app/explorer/): the same day as tables to filter, search and group
 - [The systems lens](https://medianville.netlify.app/systems-lens/): one composite block in each district, as layers of circumstances
 - [About](https://medianville.netlify.app/about/)
@@ -67,7 +67,7 @@ Each one is a *job to be done*: something a person was trying to get done. A rec
 
 Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. declines a card at 5 p.m.) and the systems underneath that decide who they work for. The goal is to find small, practical fixes for daily life at the margins.
 
-There are two ways in. [The city](https://medianville.netlify.app/) plays the day back on a miniature town or a printed map, with a systems lens that opens over it. The [data explorer](https://medianville.netlify.app/explorer/) lays out the same records as tables to filter, search and group.
+There are two ways in. [The city](https://medianville.netlify.app/) plays the day back on a miniature town or a county-sized Full scale city, each opening a printed map sheet, with a systems lens that opens over it. The [data explorer](https://medianville.netlify.app/explorer/) lays out the same records as tables to filter, search and group.
 
 ## Where it came from
 
