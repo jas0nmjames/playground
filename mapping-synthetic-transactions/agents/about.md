@@ -14,7 +14,7 @@ Each one is a *job to be done*: something a person was trying to get done. A rec
 
 Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. declines a card at 5 p.m.) and the systems underneath that decide who they work for. The goal is to find small, practical fixes for daily life at the margins.
 
-There are two ways in. [The city](https://medianville.netlify.app/) plays the day back on a miniature town or a printed map, with a systems lens that opens over it. The [data explorer](https://medianville.netlify.app/explorer/) lays out the same records as tables to filter, search and group.
+There are two ways in. [The city](https://medianville.netlify.app/) plays the day back on a miniature town or a county-sized Full scale city, each opening a printed map sheet, with a systems lens that opens over it. The [data explorer](https://medianville.netlify.app/explorer/) lays out the same records as tables to filter, search and group.
 
 ## Where it came from
 
