@@ -142,7 +142,7 @@ The work is told as milestones, each with its own chapter in [the story](story/)
 
 | Milestone | Shipped as | Viewer | Data run | Data plan phases |
 |---|---|---|---|---|
-| [M1 One day](story/01-one-day/) | v1 | v1, the first viewer ([archived](archive/m1-night-map/)) | v1: `halvern_2027-03-03.zip` | — |
+| [M1 One day](story/01-one-day/) | v1 | v1, the first viewer ([archived](archive/)) | v1: `halvern_2027-03-03.zip` | — |
 | [M2 Miniature and Map](story/02-miniature-and-map/) | v3 | v3 as first shipped ([archived](archive/m2-miniature-and-map/)) | v1 | — |
 | [M3 Grounding in evidence](story/03-grounding-in-evidence/) | not released | — | v1, measured against evidence targets | 0, 1, 2 |
 | [M4 The refined city](story/04-the-refined-city/) | v4 | v4, the refined city ([archived](archive/v4-refined-city/)) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
@@ -158,7 +158,7 @@ No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and
 
 | Viewer | Commit | Shipped | What it is | Where |
 |---|---|---|---|---|
-| v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The night map: the first day, drawn as lights on an abstract map | [Archive](archive/m1-night-map/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
+| v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The first viewer: the first day, drawn as lights on an abstract map | [Archive](archive/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
 | v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
 | v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](./) |
