@@ -307,8 +307,8 @@ New decisions go at the end of their section with a date. A reversed decision st
 ### 3.16 One map control per view, all opening the same full map sheet
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** Each view has one map control, and every one of them opens the same full topographic map sheet.
-  - **Miniature** (the default): no minimap. A 44 px map button (the county outline with a district dot) sits at the top of the phone's right-hand stack, and in the minimap's corner on desktop; it opens the full sheet. Fly here stays in the Miniature and aims at the representative building (a ring, with its "stands for" details); the card's "See in Full scale" switches views and flies there.
-  - **Full scale:** the minimap is the only map control and opens the full sheet: a live thumbnail of about 180 px with an orange footprint on desktop, a 44 px outline button on phones. There is no separate map button. The minimap draws no record paths.
+  - **Miniature** (the default): no minimap. A 44 px map button (a folded-map icon; it was the county outline with a district dot until 3.34) sits at the top of the phone's right-hand stack, and in the minimap's corner on desktop; it opens the full sheet. Fly here stays in the Miniature and aims at the representative building (a ring, with its "stands for" details); the card's "See in Full scale" switches views and flies there.
+  - **Full scale:** the minimap is the only map control and opens the full sheet: a live thumbnail of about 180 px with an orange footprint on desktop, a 44 px icon button on phones. There is no separate map button. The minimap draws no record paths.
   - **No WebGL:** the full sheet is the page, drawn in 2D. The view switch is replaced by "3D views off", there is no Close and no footprint, and Fly here becomes "Show details" / "Show in Activity".
 - **The full sheet** works like today's Map, redrawn from the city plan: every record path in the shared record language (3.3) at wave 3a's real addresses, failure pins, the key, and clickable records and places. Today's record layer carries over to the new base map in wave 3a.
 - **Also decided:** The old 20 × 20 map is removed in wave 3a; `view=map` links open the Miniature with the sheet open. The systems lens stays an overlay in all three (4.4).
@@ -412,6 +412,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Not built:** Car kinds (the lab's seven ages and kinds) were skipped in this pass: `households.csv` does list vehicles, but a driveway can follow a household only by joining the addresses file and the household table inside Full scale, which loads neither at chunk time. They stay under "What's next".
 
 ---
+
+### 3.34 The phone map button is a static icon, and one finger only pans the Miniature
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Revises [3.16](#316-one-map-control-per-view-all-opening-the-same-full-map-sheet) (the brief called it 8.2 and 8.3; those numbers are the agents section, and 3.16 holds the map control). Below 1,280 px the map button is a static inline SVG of a folded map, not a county outline with a district dot. It is the same 44 px button as the zoom and turn buttons under it, in the same 4 px card, so the border, background, radius, shadow and width match and the stack lines up. Its accessible name is still "Map: you're in <district>" and still follows the camera; there is still one map control per view, in the same corner. Full scale's live thumbnail from 1,280 px is unchanged. Also: the Miniature starts every touch gesture clean, so a pointer whose `pointerup` never arrived can't turn the next one-finger drag into a pinch (PR #66's behavior, lost again).
+- **Why:** The miniature face looked unclean, and its width didn't match the stack.
+- **Considered:** A smaller county outline and a thumbnail on phones; both stay a drawing of the land in a control that only needs to say "map".
+- **Cost:** The button no longer shows where you are; the district name is in its label and the sheet opens centred there.
+- **Who:** Jason. **When:** 2026-12-03.
 
 ## 4. The systems lens
 
