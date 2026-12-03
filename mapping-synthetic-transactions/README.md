@@ -58,9 +58,13 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 **Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: a small town where one home stands for about 150 households, so the whole day fits on one board. Turn, tilt and zoom it; people walk on two legs, trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. In Full scale the sky follows the camera, about half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) and the builder's trees stand grown, on Balanced and High ([3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
 
-**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift; if the frame rate stays low, Full scale steps down a level and says so.
+![Full scale at 5:03 a.m.: the district tabs along the top with Inner suburbs chosen, the county's houses lit in the dark, the minimap in the corner, and the details of Marlow's Market in the panel on the right: records by kind, a histogram by hour and where its visitors came from.](readme-media/08-full-scale.webp)
+
+**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High; on a phone Full scale starts on High) and tilt-shift; if the frame rate stays low, Full scale steps down a level and says so.
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
+
+![The map sheet opened over the Miniature at 5:03 a.m.: a printed sheet of the county with the six districts, the Ash River, the interstate and failure markers, a key at the lower left, and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
 
 [Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
 
@@ -134,19 +138,30 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 
 ## History
 
-The work is told as milestones, each with its own chapter in [the story](story/). Folders, tags and milestone titles use these names; viewers and data runs keep their own version numbers.
+The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5) name tags and archive folders; milestones (M1 to M6) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
 
-| Milestone | Viewer | Data run | Data plan phases |
-|---|---|---|---|
-| [M1 One day](story/01-one-day/) | v1, the first viewer ([archived](archive/)) | v1: `halvern_2027-03-03.zip` | — |
-| [M2 Miniature and Map](story/02-miniature-and-map/) | v3 as first shipped ([archived](archive/)) | v1 | — |
-| [M3 Grounding in evidence](story/03-grounding-in-evidence/) | — | v1, measured against evidence targets | 0, 1, 2 |
-| [M4 The refined city](story/04-the-refined-city/) | latest (root) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
-| [M5 More time](story/05-more-time/) | latest, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
-| [M6 Refinements](story/06-refinements/) | latest | v2 | — |
-| [M7 Open to agents](story/07-open-to-agents/) | latest, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
+| Milestone | Shipped as | Viewer | Data run | Data plan phases |
+|---|---|---|---|---|
+| [M1 One day](story/01-one-day/) | v1 | v1, the first viewer ([archived](archive/)) | v1: `halvern_2027-03-03.zip` | — |
+| [M2 Miniature and Map](story/02-miniature-and-map/) | v3 | v3 as first shipped ([archived](archive/m2-miniature-and-map/)) | v1 | — |
+| [M3 Grounding in evidence](story/03-grounding-in-evidence/) | not released | — | v1, measured against evidence targets | 0, 1, 2 |
+| [M4 The refined city](story/04-the-refined-city/) | v4 | v4, the refined city ([archived](archive/v4-refined-city/)) | v1 renamed: `medianville_2027-03-03.zip` | 3b (rename) |
+| [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
+| [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
+| [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
+
+No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and 2026-12-03.
+
+**Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
+
+| Viewer | Commit | Shipped | What it is | Where |
+|---|---|---|---|---|
+| v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The first viewer: the first day, drawn as lights on an abstract map | [Archive](archive/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
+| v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
+| v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
+| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 
@@ -216,13 +231,13 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer, Miniature and Map: the city plan, both views, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `index.html` | The latest viewer (v5): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
 | `sound.js` | The latest viewer's sound, generated in the browser with Web Audio |
-| `archive/` | The frozen viewers, one folder per milestone (M1's first viewer, and v3 as first shipped with its `real-day.js`), each with its own README, and an [index page](archive/) that shows them side by side |
-| `v1/index.html`, `v3/index.html` | Redirects to the archive, so old links and bookmarks still work |
+| `archive/` | The frozen viewers, one folder each (v1, the first viewer; v3 as first shipped with its `real-day.js`; v4, the refined city, the last build before Full scale, with its own `systems-lens/` and `explorer/`), each with its own README, and an [index page](archive/) that shows them side by side |
+| `v1/index.html`, `v3/index.html`, `v4/index.html` | Redirects to the archive, so old links and bookmarks still work |
 | `systems-lens/index.html` | The systems lens: the layers, callouts, loops and details sheet, with its prototype content built in |
 | `explorer/index.html` | The data explorer: loading, tables, filters, search, group-by, detail sheets and summary, in one page |
 | `systems-lens/directions.html` | The three directions tried first (Section, Exploded view, The Works), in their original hand-drawn style |
@@ -248,7 +263,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `story/` | How the project was made, one folder per milestone: the documents behind it, the decision log and the screenshots, listed below |
 | `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, Pages and the Netlify site |
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
-| `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
+| `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, two stills of Full scale and the map sheet (`08-full-scale.webp`, `09-map-sheet.webp`, copied from `screenshots/wave3a/` until they can be retaken as GIFs), and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
 | `LICENSE-DATA`, `CITATION.cff` | The CC BY 4.0 notice for the data and documents, and how to cite them (see [License](#license)) |
 
@@ -291,7 +306,7 @@ The research came in four rounds, and the [About page](https://jas0nmjames.githu
 - Overdraft fees fall on fewer accounts than in life.
 - `time_minutes` counts the wait but not the travel.
 
-## How the Miniature and Map use the real day (since v3)
+## How the Miniature and the map sheet use the real day (since v3)
 
 The figures in this section are for v1's March 3, the day v3 first loaded; v2's days differ a little (the explorer and each run's `summary.md` have their counts).
 
@@ -332,7 +347,7 @@ By midnight v3 shows $56.1 million moved, 6,896 failures and 15,650 unpaid hours
 
 The miniature's look came out of a realism lab built against tilt-shift photographs (see [the design record](story/04-the-refined-city/medianville-miniature-realism.md)). It keeps the town, the record language and the focus blur, and adds:
 
-- **Sun and sky.** A solar path for March 3 near 39° N, with north up as on the Map: sunrise 6:48 a.m., sunset 6:12 p.m., the sun 44° high at noon. Sky colors follow the sun's height and light the town through an environment map, so shade takes the sky's color and glass and paint reflect it. Exposure adjusts to the light.
+- **Sun and sky.** A solar path for March 3 near 39° N, with north up as on the map sheet: sunrise 6:48 a.m., sunset 6:12 p.m., the sun 44° high at noon. Sky colors follow the sun's height and light the town through an environment map, so shade takes the sky's color and glass and paint reflect it. Exposure adjusts to the light.
 - **Filmic tone.** Highlights roll off instead of clipping, with the saturation, contrast, split toning and grain of a print.
 - **Contact shadows.** Darkening where things meet the ground and each other, so nothing floats.
 - **Night lights.** Windows glow in the same occupancy pattern as before, lamps throw pools of light, cars have headlights and tail lights, signals cycle, and bright light blooms.
@@ -346,7 +361,7 @@ The town itself is unchanged. Every addition draws from its own random stream, s
 ### Known limits
 
 - Both cities need WebGL and load three.js 0.160.0 from jsDelivr. If either is missing, the full map sheet becomes the page after 12 seconds ("3D views off"), with the records still drawn and every place's details a tap away.
-- Positions are approximate, as described above, and a building's sheet lists the real places it stands for. v3's map labels and building names are its own inventions.
+- Positions are approximate, as described above, and a building's sheet lists the real places it stands for. v3's building names are its own inventions; the map sheet's street names and labels come from the city plan.
 - In this container's software rendering, the miniature ran at about one frame a second, as the unmodified artifact did. Frame rates on real hardware weren't measured. The new look draws the scene twice plus its shadows, about six million triangles a frame with the land past the board, and renders at no more than 1.5 times the screen's pixel density to pay for it.
 
 ## License
