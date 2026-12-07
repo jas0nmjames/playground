@@ -1415,7 +1415,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   App.MARK_MIN = MARK_MIN;
   // The two cities (decision 3.16 retired the 20 × 20 Map view). Until a city is ready, and with no WebGL, the null view
   // stands in so hit tests and keys do nothing; with no WebGL the map sheet is the page (city/mapsheet.js).
-  const NULLVIEW = { name: 'none', frame() {}, onRecord() {}, pickPlace: () => null, pickPin: () => null, pathPoint: () => [-1e4, -1e4], project: () => [-1e4, -1e4], panPx() {}, zoomAt() {}, size: () => [1, 1], reset() {} };
+  const NULLVIEW = { name: 'none', frame() {}, onRecord() {}, pickPlace: () => null, pickPin: () => null, pickMover: () => null, setMoverHover() {}, followMover: () => false, stopFollow: () => false, moverStats: () => null, pathPoint: () => [-1e4, -1e4], project: () => [-1e4, -1e4], panPx() {}, zoomAt() {}, size: () => [1, 1], reset() {} };
   const views = { mini: null, full: null };
   App.views = views;
   const active = () => views[S.view] || NULLVIEW;
@@ -2313,7 +2313,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
 
   // ---------- selection ----------
-  function selectRecord(id, opener) {
+  function selectRecord(id, opener, o = {}) {
     const r = H.recById.get(id); if (!r) return;
     if (S.selId && S.selId !== id) { const old = S.fmap.get(S.selId); if (old && !(S.hhDay && old.rec.household_id === S.hhDay)) old.steady = false; }
     S.selId = id;
@@ -2322,7 +2322,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (F) F.steady = true;
     Feed.mark();
     const row = $(`#feed .row[data-id="${id}"]`); if (row) row.scrollIntoView({ block: 'nearest', behavior: S.rm ? 'auto' : 'smooth' });
-    if (F) panIntoView(F);
+    if (F && !o.noPan) panIntoView(F);
     if (Sheet.stack.length && Sheet.stack[Sheet.stack.length - 1].type === 'record') Sheet.replace({ type: 'record', id }); else Sheet.open({ type: 'record', id }, opener);
     if (smallScreen()) openDrawer(true);
   }
@@ -2427,6 +2427,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
       closeChooser();
+      // a mover is a record in motion: tapping it opens that record (the household is one tap further), and the camera follows for a few seconds
+      const mover = active().pickMover && active().pickMover(px, py, e.pointerType !== 'mouse');
+      if (mover) { selectRecord(mover.id, sc, { noPan: true }); active().followMover && active().followMover(mover.id); return; }
       if (hits.length === 1 || (hits.length > 1 && hits[0].head && !hits[1].head)) return selectRecord(hits[0].F.id, sc);
       if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
       const place = active().pickPlace(px, py, S);
@@ -2448,6 +2451,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (!hoverReq || drag) return;
     const [px, py] = hoverReq; hoverReq = null;
     const hits = hitFlights(px, py);
+    const mover = active().pickMover && active().pickMover(px, py, false);
+    if (active().setMoverHover) active().setMoverHover(mover ? mover.id : null);
+    if (mover) { // a mover under the pointer: highlight its ring, and its path if the record's path is up
+      S.hoverId = S.fmap.has(mover.id) ? mover.id : null; scene().style.cursor = 'pointer'; showChip(mover.rec, px, py, 1); return;
+    }
     const id = hits.length ? hits[0].F.id : null;
     S.hoverId = id;
     let cursor = id ? 'pointer' : 'grab';
@@ -2866,6 +2874,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (e.key === 'Escape' && Lens.on) { Lens.close(); return; }
       if (e.key === 'Escape' && Data.on) { Data.close(); return; }
       if (e.key === 'Escape') {
+        if (active().stopFollow && active().stopFollow()) return; // Escape lets go of a followed mover first
         if (!$('#chooser').hidden) { closeChooser(); scene().focus(); return; }
         if (Sheet.stack.length) { Sheet.back(); return; }
         if (S.selId) { clearSelection(); return; }
@@ -3312,6 +3321,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="fflate.js"></script>
 <script src="runs.js"></script>
 <script src="city/plan.js"></script>
+<script src="city/route.js"></script>
+<script src="city/movers.js"></script>
 <script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
 <script src="real-day.js"></script>
@@ -3327,8 +3338,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const col = (h) => new THREE.Color(h);
 const Y0 = H.Y0, W2 = H.W2;
 const PRIMER = '#B9B4AC';
-const SKIN = ['#f5d7c0', '#eac09a', '#d6a27a', '#c08857', '#a26a3f', '#85532f', '#6a3f24', '#4b2c1b'];
-const CLOTH = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#e9c46a', '#8d5bb5', '#f1faee', '#1d3557', '#6a994e', '#bc4749', '#ff7f51', '#3d405b'];
+const SKIN = MVMovers.SKIN, CLOTH = MVMovers.CLOTH; // city/movers.js: eight evenly spread tones, chosen by a hash of the person, in every district
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -3948,7 +3958,7 @@ let agents = [], pinObjs = new Map(), lastWinKey = '', glowTiles = new Map(), cl
 // people (Nov 26 fidelity pass): torso and head are plain meshes in the group (so a stopped failure can still turn primer on layer 1); the two legs
 // of every walking person are one shared InstancedMesh whose swing runs in the vertex shader (see makeWalkers). Geometry is at real size in
 // metres times PM, instance scale 1, hip at the pivot.
-const PM = 0.065, HIP = 0.86, TROUSERS = ['#2f3542', '#3b4252', '#4a5568', '#6b5b4b', '#1d3557', '#5a5f6b', '#3a3226'];
+const PM = 0.065, HIP = 0.86, TROUSERS = MVMovers.TROUSERS;
 let legIM = null, legPh = null;
 const LEG_CAP = 256;
 function makeWalkers() {
@@ -3968,9 +3978,17 @@ function makeWalkers() {
   legIM = new THREE.InstancedMesh(geo, m, LEG_CAP); legIM.count = 0; legIM.frustumCulled = false; legIM.castShadow = true;
   legIM.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(legIM);
 }
-function addPeg() {
-  const g = new THREE.Group(), body = new THREE.Mesh(G.torso, mat(pick(CLOTH))), head = new THREE.Mesh(G.head, mat(pick(SKIN), { roughness: 0.6 }));
-  body.castShadow = head.castShadow = true; g.add(body, head); g.userData.leg = { col: col(pick(TROUSERS)), ph: Math.random() * 6.2832 }; scene.add(g); return g;
+function addPeg(L) {
+  // L: the mover's look from city/movers.js (height from age, tone, clothes, and a cane, wheelchair or stroller only where the data calls for one)
+  const sc = L.h / 1.75, seated = L.acc === 'chair';
+  const g = new THREE.Group(), body = new THREE.Mesh(G.torso, mat(CLOTH[L.cloth])), head = new THREE.Mesh(G.head, mat(SKIN[L.skin], { roughness: 0.6 }));
+  body.castShadow = head.castShadow = true; g.add(body, head);
+  const dark = mat('#3a3f47'), bit = (w, h, d, x, y, z, m = dark) => { const o = new THREE.Mesh(G.box, m); o.scale.set(w * PM, h * PM, d * PM); o.position.set(x * PM, y * PM, z * PM); g.add(o); return o; };
+  if (seated) { body.position.y = head.position.y = -0.34 * PM; bit(0.46, 0.05, 0.44, 0, 0.48, 0); bit(0.05, 0.4, 0.44, -0.22, 0.7, 0); bit(0.6, 0.6, 0.03, -0.05, 0.3, 0.3); bit(0.6, 0.6, 0.03, -0.05, 0.3, -0.3); }
+  else if (L.acc === 'cane') bit(0.03, 0.82, 0.03, 0.2, 0.41, 0.26, mat('#8a7a5f'));
+  else if (L.acc === 'stroller') { bit(0.5, 0.06, 0.4, 0.7, 0.38, 0, mat('#47546a')); bit(0.5, 0.22, 0.4, 0.7, 0.5, 0, mat('#47546a')); bit(0.04, 0.5, 0.34, 0.36, 0.72, 0); }
+  g.scale.setScalar(sc);
+  g.userData.leg = seated ? null : { col: col(TROUSERS[L.trousers]), ph: (L.seed % 628) / 100, sc }; scene.add(g); return g;
 }
 // a person who stops (a failed purchase, shown in primer) keeps two still legs of their own, so the shared swinging pair lets go of them
 function primerize(a) {
@@ -3984,9 +4002,9 @@ function updateLegs() {
     const u = a.kind === 'peg' && !a.dead ? a.obj.userData.leg : null;
     if (!u || n >= LEG_CAP - 1) continue;
     const moving = a.wait <= 0 && !a.arrived ? 1 : 0;
-    tmpQ.setFromAxisAngle(UP, a.obj.rotation.y); tmpS.set(1, 1, 1);
+    tmpQ.setFromAxisAngle(UP, a.obj.rotation.y); tmpS.set(u.sc || 1, u.sc || 1, u.sc || 1);
     for (let k = 0; k < 2; k++) {
-      tmpP.set(0, HIP * PM, (k ? 1 : -1) * 0.1 * PM).applyQuaternion(tmpQ).add(a.obj.position);
+      tmpP.set(0, HIP * PM * (u.sc || 1), (k ? 1 : -1) * 0.1 * PM * (u.sc || 1)).applyQuaternion(tmpQ).add(a.obj.position);
       legIM.setMatrixAt(n, tmpM.compose(tmpP, tmpQ, tmpS)); legIM.setColorAt(n, u.col);
       ph[n * 2] = u.ph + k * Math.PI; ph[n * 2 + 1] = moving; n++;
     }
@@ -4020,33 +4038,37 @@ function pathPos(a) {
 }
 function spawn(path, kind, o = {}) {
   if (!path || path.length < 2) return null;
-  const obj = kind === 'peg' ? addPeg() : addCar(kind, o.color || pick(H.CARC), o.ribbon);
-  const a = { kind, obj, path, i: 0, u: 0, speed: o.speed || (kind === 'peg' ? 1.0 : 2.0), side: o.side ?? (kind === 'peg' ? (Math.random() < 0.5 ? -0.4 : 0.4) : 0.15), wait: 0, ...o };
+  const obj = kind === 'peg' ? addPeg(o.look) : addCar(kind, o.color || pick(H.CARC), o.ribbon);
+  const a = { kind, obj, path, i: 0, u: 0, speed: o.speed || (kind === 'peg' ? 1.0 : 2.0), side: o.side ?? (kind === 'peg' ? (o.look && o.look.seed & 1 ? -0.4 : 0.4) : 0.15), wait: 0, ...o };
   const [x, z] = pathPos(a); obj.position.set(x, Y0, z); agents.push(a); return a;
 }
 function kill(a) { a.dead = true; scene.remove(a.obj); }
 const trim = (p, n) => (p.length > n ? p.slice(p.length - n) : p);
+// A mover is a record in motion (decision 3.37): only a record with a travel mode and a time becomes a figure, from the household's home to the
+// record's place. No filler people or cars. The buses (a missed bus at its stop) and the train are the transit service: they carry no household
+// and cannot be tapped.
+const moverCount = () => { let n = 0; for (const a of agents) if (a.rec && !a.dead) n++; return n; };
 function onRecord(r, sampled) {
   if (App.S.rm || agents.length > 150) return;
-  const vk = r._vk;
+  const vk = r._vk, mk = r._real ? r._mk : 0;
   if (vk === 'fail' && r._stop) {
     const stop = r._stop; let far = H.randomRoad();
     for (let k = 0; k < 6 && Math.abs(far.x - stop.x) + Math.abs(far.y - stop.y) < 6; k++) far = H.randomRoad();
     spawn(H.path(stop, far), 'bus', { color: '#f2c14e', speed: 1.7, side: 0.17 });
-    spawn(trim(H.path(r._hh.tile, stop), 3), 'peg', { speed: 0.9, onArrive(a) { primerize(a); a.wait = 3.5; a.after = kill; } });
-  } else if (vk === 'fail' && r._place && r._at !== 'home') {
-    spawn(trim(H.path(r._hh.tile, r._place), 4), 'peg', { onArrive(a) { primerize(a); a.wait = 3.5; a.after = kill; } });
-  } else if (!sampled) return;
-  else if (vk === 'purchase' && r._to.tile) spawn(trim(H.path(r._hh.tile, r._to.tile), 3 + Math.floor(Math.random() * 4)), 'peg', { onArrive(a) { a.wait = 0.6; a.after = kill; } });
-  else if (vk === 'unpaid') spawn(trim(H.path(r._hh.tile, r._to.tile), 12), 'car', { ribbon: true, speed: 1.9, onArrive(a) { a.wait = 0.8; a.after = kill; } });
-  else if (vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
+  }
+  if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
+  if (!mk || moverCount() >= MVMovers.miniCap()) return;
+  const from = r._hh && r._hh.tile, dp = MVMovers.destParty(r), to = vk === 'fail' ? r._place : dp && dp.tile;
+  if (!from || !to || from === to || (vk !== 'fail' && !sampled)) return;
+  const path = H.path(from, to), look = r._look || (r._look = MVMovers.look(r._who, mk));
+  if (!path || path.length < 2) return;
+  const stops = vk === 'fail';
+  if (mk === 1) spawn(path, 'peg', { rec: r, look, speed: 0.9 * look.speed / 1.4, onArrive(a) { if (stops) { primerize(a); a.wait = 3.5; } else a.wait = 0.6; a.after = kill; } });
+  else spawn(path, 'car', { rec: r, look, color: MVMovers.CAR_COLORS[look.car], speed: 1.9, onArrive(a) { a.wait = stops ? 2 : 0.8; a.after = kill; } });
 }
-function ambient(dt, t) {
+// the train is transit service, not a record: it runs now and then in the daytime
+function transit(dt, t) {
   if (App.S.rm) return;
-  const act = Math.min(1, H.RATE.purchase(t) / 3.6);
-  const cars = agents.filter((a) => a.kind === 'car' && a.amb).length, pegs = agents.filter((a) => a.kind === 'peg' && a.amb).length;
-  if (cars < 8 + 30 * act && Math.random() < dt * 7) { const p = H.path(H.randomRoad(), H.randomRoad()); if (p.length > 3) spawn(p, 'car', { amb: true }); }
-  if (pegs < 6 + 30 * act && Math.random() < dt * 7) { const p = H.path(H.randomRoad(), H.randomRoad()); if (p.length > 2) spawn(trim(p, 7), 'peg', { amb: true, speed: 0.75 }); }
   if (!agents.some((a) => a.kind === 'train') && Math.random() < dt * 0.08 && H.dark(t) < 0.9) {
     const g = new THREE.Group();
     for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(G.box, mat(k ? '#3E6FB0' : '#c0392b')); c.scale.set(0.16, 0.12, 0.42); c.position.set(0, 0.024, -k * 0.46); c.castShadow = true; g.add(c); }
@@ -4112,6 +4134,30 @@ function syncRing(S) {
   const pulse = S.rm ? 1 : 1 + 0.07 * Math.sin(clock * 4);
   ringObj.visible = true; ringObj.position.set(ringAt[0], Y0 + 0.01, ringAt[1]);
   ringObj.scale.setScalar(Math.max(0.32, dist() * 0.045) * pulse);
+}
+// ---------- movers: pick them, ring the hovered and the selected one, follow one for a few seconds (decision 3.37) ----------
+let moverHoverId = null, follow = null, moverRings = null;
+const moverPx = (a) => project(new THREE.Vector3(a.obj.position.x, Y0 + 0.07, a.obj.position.z));
+function pickMover(px, py, touch) {
+  let best = null, bd = MVMovers.pickRadius(touch);
+  for (const a of agents) {
+    if (!a.rec || a.dead) continue;
+    const q = moverPx(a); if (q[2] > 1) continue;
+    const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = a; }
+  }
+  return best ? { id: best.rec.record_id, rec: best.rec, kind: best.kind === 'peg' ? 'walker' : 'car' } : null;
+}
+function syncMoverRings(S) {
+  if (!moverRings) {
+    const mk = (c, order) => { const g = new THREE.RingGeometry(0.8, 1, 40); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.layers.set(1); m.renderOrder = order; m.visible = false; scene.add(m); return m; };
+    moverRings = { sel: mk(0xff8a1f, 40), hov: mk(0xffffff, 39) };
+  }
+  const place = (m, id, pulse) => {
+    const a = id && agents.find((q) => q.rec && !q.dead && q.rec.record_id === id);
+    if (!a) { m.visible = false; return; }
+    m.visible = true; m.position.set(a.obj.position.x, Y0 + 0.02, a.obj.position.z); m.scale.setScalar(Math.max(0.12, dist() * 0.016) * (pulse && !S.rm ? 1 + 0.07 * Math.sin(clock * 5) : 1));
+  };
+  place(moverRings.sel, S.selId, true); place(moverRings.hov, moverHoverId !== S.selId ? moverHoverId : null, false);
 }
 function syncPins(S) {
   for (const [k, o] of pinObjs) if (!S.pins.has(k)) { scene.remove(o.g); o.tex.dispose(); o.cloth.material.dispose(); pinObjs.delete(k); }
@@ -4271,9 +4317,13 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     a.obj.position.set(x, Y0 + (a.kind === 'peg' ? Math.abs(Math.sin(clock * 11 + a.side * 9)) * 0.012 : 0), z);
   }
   agents = agents.filter((a) => !a.dead);
+  if (follow) { // the camera follows a tapped mover for a few seconds, then lets go
+    if (follow.a.dead || S.rm || performance.now() > follow.until) follow = null;
+    else { const k = 1 - Math.exp(-dtReal * 4); App.cam.x += (follow.a.obj.position.x - App.cam.x) * k; App.cam.z += (follow.a.obj.position.z - App.cam.z) * k; }
+  }
   FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp;
   updateLegs();
-  if (dtAnim > 0) { ambient(dtAnim, S.t); castersMoved = true; }
+  if (dtAnim > 0) { transit(dtAnim, S.t); castersMoved = true; }
   // a paycheck lands: the employer's windows flash
   let gc = false;
   for (const [t2, until] of glowTiles) {
@@ -4284,7 +4334,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     gc = true;
   }
   if (gc) winLit.instanceColor.needsUpdate = true;
-  syncFlights(S); syncPins(S); syncRing(S);
+  syncFlights(S); syncPins(S); syncRing(S); syncMoverRings(S);
   render(S, dtReal);
 }
 function render(S, dt) {
@@ -4368,9 +4418,14 @@ window.MiniView = {
   // o.quality: the view settings' quality level; Light draws the board's collar at 1024² instead of 2048²
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
+  pickMover, setMoverHover(id) { moverHoverId = id || null; },
+  followMover(id) { const a = agents.find((q) => q.rec && !q.dead && q.rec.record_id === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
+  stopFollow() { const was = !!follow; follow = null; return was; },
+  moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id) }; },
   pathPoint(F, s) { const [x, y] = project(pathPointWorld(F, s)); return [x, y]; },
   project(x, y, z) { const [a, b] = project(new THREE.Vector3(x, y, z)); return [a, b]; },
   panPx(dx, dy) {
+    follow = null;
     const k = dist() / 900, v = 1 / Math.max(0.2, Math.sin(VIEW.pitch * DEG)), hd = VIEW.heading;
     App.cam.x += -dx * k * Math.cos(hd) - dy * k * v * Math.sin(hd);
     App.cam.z += dx * k * Math.sin(hd) - dy * k * v * Math.cos(hd);
@@ -4386,7 +4441,7 @@ window.MiniView = {
   setQuality(q) { const n = q === 'light' ? 1024 : 2048; if (collar && n !== collarSize) sizeCollar(n); else collarSize = n; },
   // ring(anchor | null): a flat ring on the ground at a building; anchor is a v3 party's anchor [x, y, z] (or [x, z])
   ring(a) { ringAt = a ? [a[0], a.length > 2 ? a[2] : a[1]] : null; },
-  reset() { for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
+  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio(), collar: collar ? collar.cv.width : 0 },
   size: () => [W, Hh],
 };
