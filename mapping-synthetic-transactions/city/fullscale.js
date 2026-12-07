@@ -165,7 +165,7 @@ function runDetail(k, tier, base) {
     if (b.use === 'scenery' && !b.h) return;
     out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
     buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), tier >= 2 ? poles : null);
-    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b)) || decor;
+    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor;
   });
   const r = { tier, carsDecor: decor, stale: false };
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack() });

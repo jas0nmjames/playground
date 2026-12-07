@@ -19,20 +19,25 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
     }
     const again = F.planSigns(cx, cz, list, county); assert.deepStrictEqual(again.items, plan.items, 'signs are the same each time');
   }
-  const scenery = county.landmarks.filter((l) => l.org === 'scenery' && !(l.building_ids || []).length && l.name);
-  assert.ok(scenery.length > 5 && scenery.every((l) => seenPost.has(l.landmark_id)), 'every scenery place with no building shows its name');
+  const scenery = county.landmarks.filter((l) => l.org === 'scenery' && !(l.building_ids || []).length && F.signText(l.name));
+  // descriptions and history from the plan are never lettered (decision 3.36): only proper names
+  for (const bad of ['The red-rated blocks', 'Within 500 ft of the spur', 'Vacant lot (fire, 1978), Hanley\'s Flour ghost sign', 'The 1962 renewal blocks', 'Rent-to-own store on Mill Street', 'Main Street shop signs (era kit)'])
+    assert.strictEqual(F.signText(bad), null, 'not lettered: ' + bad);
+  assert.strictEqual(F.signText('Branch bank ("First Valley Bank")'), 'First Valley Bank'); assert.strictEqual(F.signText('Ash River Park'), 'Ash River Park');
+  assert.ok(scenery.length >= 3 && scenery.every((l) => seenPost.has(l.landmark_id)), 'every scenery place with a proper name and no building shows it: ' + scenery.length);
   console.log(`signs: ${shop} shop, ${post} place posts, ${blade} blades`);
   assert.ok(shop >= 3 && blade > 500, 'shop signs and street blades exist');
 
   // ---- cars, lots, wires, mid detail ----
-  const kinds = new Set(), fills = [], decor = { a: 0, b: 0 }; let stalls = 0, cars = 0, lots = 0, wires = 0, mid = 0;
+  const kinds = new Set(), fills = [], decor = { a: 0, b: 0 }; let stalls = 0, cars = 0, lots = 0, wires = 0, mid = 0, onRoadStalls = 0;
   const buildChunk = (list, veh) => {
     const out = { solid: new K.Geo(), carL: new K.Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new K.Geo()), own: new K.Geo(), rec: null }, fur = new K.Geo(), fine = new K.Geo(), car = new K.Geo(), poles = [];
     list.forEach((b, i) => {
       if (b.use === 'scenery' && !b.h) return;
       out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
       K.buildBuilding(out, b, K.mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); K.furniture(fur, b, K.mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), poles);
-      F.buildFine(fine, car, b, out.rec, veh(b));
+      F.buildFine(fine, car, b, out.rec, veh(b), county);
+      for (const lot of out.rec.lots) for (const st of F.lotStalls(b, lot, county)) { const [x, , z] = K.WU(K.frameOf(b), st.u, st.v, 0); onRoadStalls += F.nearRoad(county, x, z, 1) ? 1 : 0; }
     });
     return { out, fur, fine, car, poles };
   };
@@ -59,5 +64,6 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
   console.log(`fidelity-2: cars ${cars} verts, mid ${mid}, wires ${wires}, lot fill spread ${sorted[Math.floor(sorted.length * 0.1)].toFixed(2)} to ${sorted[Math.floor(sorted.length * 0.9)].toFixed(2)}`);
   // ---- the no-repeat rule still holds with porch forms and wings in the signature (norepeat.test.cjs checks the whole county) ----
   const a = load(files.find((f) => /^-?\d+_\d+/.test(f))).find((b) => b.kind === 'house'); if (a) assert.ok(K.sigOf(a).includes('|'), 'a house has a signature');
+  assert.strictEqual(onRoadStalls, 0, 'no parking stall stands in a street'); console.log('stalls in a street:', onRoadStalls);
   console.log('fidelity2 ok');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -87,8 +87,22 @@ export function stallsOf(b, lot) {
   }
   return out;
 }
-function fillLot(g, b, lot, i, heavy) {
-  const T = frameOf(b), st = stallsOf(b, lot), p = lotFillOf(b, i), R = mulberry(h32(b.building_id + '#cars' + i)), paint = rgb('#d8d6cc');
+// true when (x, z) is within `pad` metres of a road's paved edge: a stall there would sit in the street
+function onRoad(I, x, z, pad) {
+  for (const s of I.cell.get(Math.floor(x / 300) + '_' + Math.floor(z / 300)) || []) {
+    const dx = s.bx - s.ax, dz = s.bz - s.az, L2 = dx * dx + dz * dz || 1, t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / L2, 0, 1);
+    if (Math.hypot(s.ax + dx * t - x, s.az + dz * t - z) < I.roads[s.i].half_width + pad) return true;
+  }
+  return false;
+}
+// a lot's stalls, less any that would stand in a street (review, Dec 7: a lot's rectangle can reach over the road in front)
+export function lotStalls(b, lot, county) {
+  const T = frameOf(b), I = county ? roadIndex(county) : null;
+  return stallsOf(b, lot).filter((o) => { if (!I) return true; const [x, , z] = WU(T, o.u, o.v, 0); return !onRoad(I, x, z, 2.5); });
+}
+export const nearRoad = (county, x, z, pad) => onRoad(roadIndex(county), x, z, pad);
+function fillLot(g, b, lot, i, heavy, county) {
+  const T = frameOf(b), st = lotStalls(b, lot, county), p = lotFillOf(b, i), R = mulberry(h32(b.building_id + '#cars' + i)), paint = rgb('#d8d6cc');
   let cars = 0;
   const has = new Set(st.map((o) => o.row + ':' + o.i)), line = (u, v) => g.quad(WU(T, u - 0.05, v - 2.3, 0.106), WU(T, u + 0.05, v - 2.3, 0.106), WU(T, u + 0.05, v + 2.3, 0.106), WU(T, u - 0.05, v + 2.3, 0.106), [0, 1, 0], paint, 15, 128);
   for (const s of st) { line(s.u - SW / 2, s.v); if (!has.has(s.row + ':' + (s.i + 1))) line(s.u + SW / 2, s.v); } // the lines first, one between neighbouring stalls
@@ -164,7 +178,7 @@ function houseDetail(g, b, rec) {
       else if (f === 'hip') hipRoof(g, T, doorU, -d / 2 - 1.2, 3.0, pw, 2.2, 0.7, roof, 3, ph, 0.12);
       else shedRoof(g, T, doorU, -d / 2 - 1.2, 3.0, pw, 2.2, 0.6, roof, 3, ph, true, 0.1);
     } else { // a stoop with iron rails
-      box(g, T, doorU, -d / 2 - 1.2, 0.2, 2.4, 1.8, 0.4, pc, 6, ph, { topC: pc });
+      box(g, T, doorU, -d / 2 - 1.2, 0.2, 2.4, 1.8, 0.42, pc, 6, ph, { topC: pc }); // 0.42: its top clears the kit's own stoop (0.6), no flicker
       for (const s of [-1, 1]) { box(g, T, doorU + s * 1.05, -d / 2 - 1.2, 0.6, 0.04, 1.6, 0.04, rgb('#1f2224'), 12, ph); box(g, T, doorU + s * 1.05, -d / 2 - 2.0, 0.6, 0.05, 0.05, 0.9, rgb('#1f2224'), 12, ph); }
     }
   } else if (F.porch !== 'plain') {
@@ -194,12 +208,12 @@ function houseDetail(g, b, rec) {
 // ---------- one building's share of the mid-detail and cars meshes ----------
 // fine: sills, muntins, porches, wings, lot lines, sign posts (solid material); cars: parked cars. Returns true when a driveway car is
 // decorative because the household data was not there.
-export function buildFine(fine, cars, b, rec, veh) {
+export function buildFine(fine, cars, b, rec, veh, county) {
   let decor = false;
   if (rec.win && rec.win.length) windowsDetail(fine, b, rec, mulberry(h32(b.building_id) ^ 0x5111));
   if (rec.house) houseDetail(fine, b, rec);
   const heavy = ['warehouse', 'bigbox', 'mill', 'hangar', 'packing_shed', 'garage', 'bus_terminal'].includes(b.kind);
-  rec.lots.forEach((lot, i) => fillLot(cars, b, lot, i, heavy));
+  rec.lots.forEach((lot, i) => fillLot(cars, b, lot, i, heavy, county));
   if (HOME_KINDS.includes(b.kind)) decor = driveCars(cars, b, rec, veh);
   return decor;
 }
@@ -251,8 +265,17 @@ export function roadIndex(county) {
   const lm = new Map(); for (const l of county.landmarks) lm.set(l.landmark_id, l);
   I = { cell, segs, lm, roads: county.roads }; idx.set(county, I); return I;
 }
-// a landmark named `Branch bank ("First Valley Bank")` reads as what is in quotes on its sign; any other name is lettered as it is
-export const signText = (name) => { const m = /"([^"]+)"/.exec(name); return m ? m[1] : name; };
+// A sign letters only a proper name (decision 3.36, after review): the plan's landmark names mix names ("Hollow Commons") with
+// descriptions and history ("The red-rated blocks", "Vacant lot (fire, 1978)"), and history is never labelled on the land. A
+// name is proper when, past small joining words, every word starts with a capital or a digit, with no comma and no year. The
+// quoted part wins when it is proper (`Branch bank ("First Valley Bank")`); otherwise a parenthetical is dropped. null: no sign.
+const JOIN = new Set(['and', 'of', 'the', 'at', 'on', 'in', '&', '–', '-']);
+const proper = (t) => !!t && !/[,]/.test(t) && !/\b1[89]\d\d\b|\b20\d\d\b/.test(t) && t.split(/\s+/).every((w, i) => (i > 0 && JOIN.has(w)) || /^[A-Z0-9]/.test(w));
+export const signText = (name) => {
+  if (/^former\b/i.test(name || '')) return null; // a place that is gone is history, not a sign
+  const m = /"([^"]+)"/.exec(name || ''); if (m && proper(m[1])) return m[1];
+  const t = (name || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(); return proper(t) ? t : null;
+};
 const SHOP_STYLES = [['#1d2b36', '#f2e9d0'], ['#f2efe6', '#2e4f3f'], ['#2e4f3f', '#f2efe6'], ['#1d1f21', '#e3c27a'], ['#e8dcc4', '#3b2a20'], ['#f2f2ee', '#1f4e8a'], ['#5b3f6e', '#ffffff'], ['#7a2e2e', '#ffe7a0']];
 export const shopStyle = (text) => SHOP_STYLES[h32(text) % SHOP_STYLES.length];
 // every sign of the chunk (cx, cz): { type: 'shop' | 'post' | 'blade', text, x, y, z, nx, nz, w, h }
@@ -260,12 +283,12 @@ export function planSigns(cx, cz, list, county) {
   const I = roadIndex(county), out = [], posts = [];
   for (const b of list) {
     if (!b.landmark_id || (b.use === 'scenery' && !b.h)) continue;
-    const l = I.lm.get(b.landmark_id); if (!l || !l.name || (l.building_ids && l.building_ids.length && l.building_ids[0] !== b.building_id)) continue;
+    const l = I.lm.get(b.landmark_id); if (!l || !l.name || l.org === 'scenery' || !signText(l.name) || (l.building_ids && l.building_ids.length && l.building_ids[0] !== b.building_id)) continue;
     const T = frameOf(b), sw = Math.min(b.w * 0.7, 9), y = b.h < 9 ? Math.max(2.7, b.h - 1.6) : Math.min(3.6, b.h * 0.4), [x, , z] = WU(T, 0, -b.d / 2 - 0.2, 0), n = NU(T, 0, -1);
     out.push({ type: 'shop', text: signText(l.name), x, y, z, nx: n[0], nz: n[2], w: sw, h: sw / 8, id: b.building_id });
   }
   for (const l of county.landmarks) { // scenery with no building: a name on two posts, turned to the nearest road
-    if (l.org !== 'scenery' || (l.building_ids && l.building_ids.length) || Math.floor(l.x / 300) !== cx || Math.floor(l.z / 300) !== cz || !l.name) continue;
+    if (l.org !== 'scenery' || (l.building_ids && l.building_ids.length) || Math.floor(l.x / 300) !== cx || Math.floor(l.z / 300) !== cz || !signText(l.name)) continue;
     let best = null, bd = 1e18;
     for (const s of I.cell.get(cx + '_' + cz) || []) { const dx = s.bx - s.ax, dz = s.bz - s.az, L2 = dx * dx + dz * dz || 1, t = clamp(((l.x - s.ax) * dx + (l.z - s.az) * dz) / L2, 0, 1), d2 = (s.ax + dx * t - l.x) ** 2 + (s.az + dz * t - l.z) ** 2; if (d2 < bd) { bd = d2; best = s; } }
     const tl = best ? Math.hypot(best.bx - best.ax, best.bz - best.az) || 1 : 1, tx = best ? (best.bx - best.ax) / tl : 1, tz = best ? (best.bz - best.az) / tl : 0;

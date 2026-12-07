@@ -22,7 +22,7 @@ export class Atlas {
     let p = this.pages[i]; if (p) return p;
     const c = document.createElement('canvas'); c.width = this.s.pw; c.height = this.s.ph;
     const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
-    const mat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 });
+    const mat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: this.name === 'shop' ? 0.45 : 0.3 });
     mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
     p = this.pages[i] = { c, g: c.getContext('2d'), tex, mat }; this.mats.push(mat); return p;
   }
@@ -41,6 +41,6 @@ export class Atlas {
   // texture bytes held: every page, RGBA with its mip chain
   get bytes() { return this.pages.length * this.s.pw * this.s.ph * 4 * (4 / 3); }
   // night: a shop sign glows a little (a lit sign), a blade barely
-  setNight(k) { for (const m of this.mats) m.emissiveIntensity = (this.name === 'shop' ? 0.55 : 0.12) * k; }
+  setNight(k) { for (const m of this.mats) m.emissiveIntensity = this.name === 'shop' ? 0.45 + 0.15 * k : 0.3 + 0.1 * k; } // a daytime floor, so a sign in shade still reads
   dispose() { for (const p of this.pages) { p.tex.dispose(); p.mat.dispose(); } this.pages = []; this.map.clear(); this.mats = []; this.n = 0; }
 }
