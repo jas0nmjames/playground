@@ -8,8 +8,8 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
 (async () => {
   // ---- no browser: the rules ----
   const MV = require(path.join(__dirname, '..', '..', 'city', 'movers.js'));
-  const stroller = MV.look({ age: 30, dis: 0, baby: true, seed: 1 }, 1), cane = MV.look({ age: 70, dis: 1, baby: false, seed: 2 }, 1), chair = MV.look({ age: 50, dis: 2, baby: false, seed: 3 }, 1), plain = MV.look({ age: 30, dis: 0, baby: false, seed: 4 }, 1);
-  assert.strictEqual(stroller.acc, 'stroller'); assert.strictEqual(cane.acc, 'cane'); assert.strictEqual(chair.acc, 'chair'); assert.strictEqual(plain.acc, '', 'no aid unless the person or trip calls for one');
+  const stroller = MV.look({ age: 30, dis: 0, baby: true, seed: 1 }, 1), aids = [...Array(64).keys()].map((seed) => MV.look({ age: 50, dis: 1, baby: false, seed }, 1).acc), cane = { acc: aids.includes('cane') ? 'cane' : '' }, chair = { acc: aids.includes('chair') ? 'chair' : '' }, multi = MV.look({ age: 50, dis: 2, baby: false, seed: 3 }, 1), plain = MV.look({ age: 30, dis: 0, baby: false, seed: 4 }, 1);
+  assert.strictEqual(stroller.acc, 'stroller'); assert.strictEqual(cane.acc, 'cane'); assert.strictEqual(chair.acc, 'chair'); assert.ok(aids.filter((x) => x === 'chair').length < aids.filter((x) => x === 'cane').length, 'most people with an ambulatory difficulty walk with a cane'); assert.strictEqual(multi.acc, '', '"multiple" alone draws no aid'); assert.strictEqual(plain.acc, '', 'no aid unless the person or trip calls for one');
   assert.ok(MV.look({ age: 6, dis: 0, baby: false, seed: 5 }, 1).h < 1.3 && plain.h > 1.55, 'height follows age');
   const tones = new Array(MV.SKIN.length).fill(0); for (let i = 0; i < 40000; i++) tones[MV.look({ age: 30, dis: 0, baby: false, seed: MV.mix(i, 9) }, 1).skin]++;
   assert.ok(Math.max(...tones) / Math.min(...tones) < 1.12, 'the tone palette is even: ' + tones.join(','));

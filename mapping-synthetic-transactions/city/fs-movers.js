@@ -34,7 +34,7 @@ function geometries() {
   G.torso = part(new THREE.CapsuleGeometry(0.17, 0.34, 3, 10), '#ffffff', M4(0, HIP + 0.3, 0, 0.62, 1, 1)); // wide across the shoulders (z), shallow front to back (x)
   G.head = part(new THREE.SphereGeometry(0.115, 14, 10), '#ffffff', M4(0, HIP + 0.66 + 0.1, 0.0, 0.95, 1.08, 0.95));
   G.leg = part(new THREE.CapsuleGeometry(0.075, 0.66, 3, 6), '#ffffff', M4(0, -0.42, 0));
-  // seated person in a wheelchair: torso and head lower, no legs; the chair is its own mesh
+  // seated person in a wheelchair: torso and head lower; the chair mesh carries their legs (thighs, shins, shoes)
   G.torsoSeat = part(new THREE.CapsuleGeometry(0.17, 0.3, 3, 10), '#ffffff', M4(0, 0.52 + 0.28, 0, 0.62, 1, 1));
   G.headSeat = part(new THREE.SphereGeometry(0.115, 14, 10), '#ffffff', M4(0.0, 0.52 + 0.6 + 0.1, 0, 0.95, 1.08, 0.95));
   G.lap = part(new THREE.BoxGeometry(0.42, 0.14, 0.3), '#ffffff', M4(0.2, 0.55, 0));
@@ -43,6 +43,7 @@ function geometries() {
     part(new THREE.TorusGeometry(0.3, 0.025, 6, 16), '#2a2d33', M4(-0.05, 0.3, 0.3)), part(new THREE.TorusGeometry(0.3, 0.025, 6, 16), '#2a2d33', M4(-0.05, 0.3, -0.3)),
     part(new THREE.TorusGeometry(0.09, 0.02, 6, 10), '#2a2d33', M4(0.3, 0.09, 0.2)), part(new THREE.TorusGeometry(0.09, 0.02, 6, 10), '#2a2d33', M4(0.3, 0.09, -0.2)),
     box(0.24, 0.03, 0.34, '#3a3f47', 0.42, 0.18, 0, 0, -0.35),
+    box(0.42, 0.14, 0.3, '#3b4252', 0.2, 0.58, 0), box(0.12, 0.4, 0.28, '#3b4252', 0.38, 0.36, 0), box(0.16, 0.06, 0.26, '#2a2d33', 0.44, 0.19, 0), // the person's thighs, shins and shoes
   ]);
   G.cane = merge([box(0.025, 0.82, 0.025, '#8a7a5f', 0.2, 0.41, 0.26), box(0.1, 0.025, 0.025, '#8a7a5f', 0.16, 0.83, 0.26)]);
   G.stroller = merge([
@@ -54,7 +55,7 @@ function geometries() {
   // a car faces +x, origin on the ground at its middle; the instance matrix scales length, width and height (unit body 1 × 1 × 1).
   // The body takes the instance colour; glass and wheels are their own mesh so a red car does not get red windows.
   G.car = merge([box(1, 0.46, 1, '#ffffff', 0, 0.38, 0), box(0.5, 0.3, 0.86, '#ffffff', -0.06, 0.76, 0)]);
-  G.carTrim = merge([box(0.5, 0.2, 0.9, '#8fa3b2', -0.06, 0.76, 0),
+  G.carTrim = merge([box(0.52, 0.2, 0.9, '#8fa3b2', -0.06, 0.76, 0), // 0.52: the glass stands proud of the cabin's ends, so no flicker
     ...[[0.31, 0.5], [0.31, -0.5], [-0.31, 0.5], [-0.31, -0.5]].map(([x, z]) => part(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 10), '#18191c', new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 0.11, z)))]);
   G.mark = part(new THREE.OctahedronGeometry(1, 0), '#ffffff', M4(0, 1, 0, 0.6, 1, 0.6));
   return G;
@@ -115,14 +116,15 @@ export function makeMovers(scene, view, env) {
   function scan(S, cap, cam, viewR) {
     const MV = window.MVMovers, H_ = window.H, router = S0.router, out = [], pending = [];
     for (const [list, win] of [[H_.movers.walk, MV.MAX_WALK_MIN], [H_.movers.car, MV.MAX_CAR_MIN]]) {
-      for (let i = lowerBound(list, S.t - win); i < list.length && list[i]._t <= S.t; i++) {
+      // a trip ends at its record's time (it leaves `dur` before): in motion are the records due within `win`; end marks are those just past
+      for (let i = lowerBound(list, S.t - (S.rm ? MV.MARK_MIN : 0)); i < list.length && list[i]._t <= S.t + (S.rm ? 0 : win); i++) {
         const r = list[i]; if (!S.filters.has(r._vk)) continue;
         const tr = tripOf(r); if (!tr || tr.bad) continue;
         const look = r._look || (r._look = MV.look(r._who, r._mk));
-        if (S.rm) { const d = Math.hypot(tr.b[0] - cam.x, tr.b[1] - cam.z); if (S.t <= r._t + MV.MARK_MIN && d < viewR * 1.25) out.push({ d, r, id: r.record_id, tr, R: null, look }); continue; }
+        if (S.rm) { const d = Math.hypot(tr.b[0] - cam.x, tr.b[1] - cam.z); if (S.t >= r._t && S.t <= r._t + MV.MARK_MIN && d < viewR * 1.25) out.push({ d, r, id: r.record_id, tr, R: null, look }); continue; }
         if (tr.R === undefined) { const d = dseg(cam.x, cam.z, tr.a, tr.b); if (d <= viewR * 1.4 + 500) pending.push([d, tr]); continue; } // a straight line is never longer than the street route
-        const R = tr.R, dur = R.len / look.speed / 60; if (S.t > r._t + dur) continue;
-        MVRoute.Router.at(R, (S.t - r._t) * 60 * look.speed, pos0);
+        const R = tr.R, dur = R.len / look.speed / 60; if (S.t < r._t - dur || S.t > r._t) continue;
+        MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
         const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;
         out.push({ d, r, id: r.record_id, tr, R, look, durMin: dur });
       }
@@ -138,7 +140,7 @@ export function makeMovers(scene, view, env) {
 
   const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function placeAt(m, S) {
-    const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t) * 60 * look.speed);
+    const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t + m.durMin) * 60 * look.speed);
     MVRoute.Router.at(R, Math.min(d, R.len), pos);
     let x = pos.x, z = pos.z; const inner = pos.leg > 0 && pos.leg < R.pts.length - 2;
     if (inner) { const off = m.r._mk === 1 ? pos.half + 0.6 : pos.half * 0.5; x += -pos.dz * off; z += pos.dx * off; }

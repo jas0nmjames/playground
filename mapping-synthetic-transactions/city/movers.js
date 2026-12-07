@@ -34,7 +34,9 @@
     if (mk === 1) {
       const dis = DIS[who.dis] || 'none';
       if (who.baby) { o.acc = 'stroller'; o.speed = 1.25; }
-      else if (dis === 'multiple' && age >= 8) { o.acc = 'chair'; o.speed = 1.2; }
+      // a mobility aid only for an ambulatory difficulty (serious difficulty walking): about one in four of them uses a wheelchair, the rest a
+      // cane, fixed per person. "multiple" alone does not say walking is hard, so it draws no aid (review, Dec 7)
+      else if (dis === 'ambulatory' && age >= 8 && mix(seed, 7) % 4 === 0) { o.acc = 'chair'; o.speed = 1.2; }
       else if (dis === 'ambulatory' && age >= 12) { o.acc = 'cane'; o.speed = 1.0; }
       else if (age >= 0 && age < 10) o.speed = 1.0;
       else if (age >= 75) o.speed = 1.1;
