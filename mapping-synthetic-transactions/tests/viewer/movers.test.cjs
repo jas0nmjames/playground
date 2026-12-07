@@ -51,6 +51,9 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     const st = await page.evaluate(() => ({ s: FullView.moverStats(), list: FullView._movers(), cap: MVMovers.fullCap('high') }));
     console.log('high', JSON.stringify(st.s), 'graph', JSON.stringify(st.s.graph));
     assert.ok(st.s.live > 0 && st.s.live <= st.cap, `live ${st.s.live} within the cap ${st.cap}`);
+    // figures must draw after every flat ground layer: those skip the depth test, so a figure drawn first is painted over (it was, in the first build)
+    const ord = await page.evaluate(() => { const flat = FullView._layers().filter((l) => !l.depthTest).map((l) => l.order); return { flatMax: Math.max(...flat), movers: Object.values(FullView._moverDebug()).map((m) => m.order) }; });
+    assert.ok(ord.movers.length && ord.movers.every((o) => o > ord.flatMax), 'movers draw after the ground layers: ' + JSON.stringify(ord));
     const chk = await page.evaluate((ids) => ids.map((id) => { const r = H.recById.get(id); return !!r && ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratransit'].includes(r.travel_mode) && !!r.timestamp_local && !!r.household_id; }), st.list.map((m) => m.id));
     assert.ok(chk.every(Boolean), 'every mover is a record that exists, with a travel mode, a time and a household');
     assert.ok(new Set(st.list.map((m) => m.id)).size === st.list.length, 'one mover per record');

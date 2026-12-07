@@ -4057,14 +4057,42 @@ function onRecord(r, sampled) {
     spawn(H.path(stop, far), 'bus', { color: '#f2c14e', speed: 1.7, side: 0.17 });
   }
   if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
-  if (!mk || moverCount() >= MVMovers.miniCap()) return;
-  const from = r._hh && r._hh.tile, dp = MVMovers.destParty(r), to = vk === 'fail' ? r._place : dp && dp.tile;
-  if (!from || !to || from === to || (vk !== 'fail' && !sampled)) return;
-  const path = H.path(from, to), look = r._look || (r._look = MVMovers.look(r._who, mk));
-  if (!path || path.length < 2) return;
-  const stops = vk === 'fail';
-  if (mk === 1) spawn(path, 'peg', { rec: r, look, speed: 0.9 * look.speed / 1.4, onArrive(a) { if (stops) { primerize(a); a.wait = 3.5; } else a.wait = 0.6; a.after = kill; } });
-  else spawn(path, 'car', { rec: r, look, color: MVMovers.CAR_COLORS[look.car], speed: 1.9, onArrive(a) { a.wait = stops ? 2 : 0.8; a.after = kill; } });
+}
+// Trips from the clock (decision 3.37, after the first look at the preview): a figure is on the street while its trip is under way, and the
+// trip ends at its record's time. How long it takes comes from the record's own travel_miles (walking about 3 mph, driving about 25), so the
+// board shows the day's trips in progress at any speed, paused or playing, the same rule as Full scale. Walkers get the first share of the cap:
+// there are about 20 car trips for each walk, and a nearest- or first-come cap would fill with cars.
+const TRIPS = new Map(); // record id -> agent
+const tripMin = (r) => { const mi = +r.travel_miles || 0; return r._mk === 1 ? Math.max(4, Math.min(45, mi * 20)) : Math.max(3, Math.min(30, mi * 2.4)); };
+const firstAt = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]._t < t) lo = m + 1; else hi = m; } return lo; };
+function tripPath(r) {
+  if (r._mpath !== undefined) return r._mpath;
+  const from = r._hh && r._hh.tile, dp = MVMovers.destParty(r), to = r._vk === 'fail' ? r._place : dp && dp.tile;
+  const p = from && to && from !== to ? H.path(from, to) : null; return (r._mpath = p && p.length >= 2 ? p : null);
+}
+function syncTrips(S) {
+  if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); return; }
+  const cap = MVMovers.miniCap(), want = new Map();
+  for (const [list, max, lim] of [[H.movers.walk, 45, Math.ceil(cap * 0.6)], [H.movers.car, 30, cap]]) {
+    for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max && want.size < lim; i++) {
+      const r = list[i]; if (!S.filters.has(r._vk)) continue;
+      const d = tripMin(r), f = 1 - (r._t - S.t) / d; if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2))) continue; // a failed trip stands a moment where it failed
+      if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
+    }
+  }
+  for (const [id, a] of TRIPS) if (!want.has(id)) { kill(a); TRIPS.delete(id); }
+  for (const [id, { r, f }] of want) {
+    let a = TRIPS.get(id);
+    if (!a) {
+      const look = r._look || (r._look = MVMovers.look(r._who, r._mk));
+      a = r._mk === 1 ? spawn(r._mpath, 'peg', { rec: r, look, clk: true }) : spawn(r._mpath, 'car', { rec: r, look, clk: true, color: MVMovers.CAR_COLORS[look.car] });
+      if (!a) continue; TRIPS.set(id, a);
+    }
+    const k = f * (a.path.length - 1); a.i = Math.min(a.path.length - 2, Math.floor(k)); a.u = k - a.i; a.arrived = f >= 1;
+    if (a.arrived && a.kind === 'peg' && r._vk === 'fail' && !a.primed) { primerize(a); a.primed = true; }
+    const [x, z] = pathPos(a); if (a.dir) a.obj.rotation.y = Math.atan2(-a.dir[1], a.dir[0]);
+    a.obj.position.set(x, Y0 + (a.kind === 'peg' && !a.arrived ? Math.abs(Math.sin(clock * 11 + a.side * 9)) * 0.012 : 0), z);
+  }
 }
 // the train is transit service, not a record: it runs now and then in the daytime
 function transit(dt, t) {
@@ -4304,8 +4332,9 @@ function adaptResolution(dt) {
 function frame(S, dtAnim, dtReal = dtAnim) {
   clock += dtAnim;
   light(S.t);
+  syncTrips(S);
   for (const a of agents) {
-    if (a.dead) continue;
+    if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
     if (a.kind === 'train') { a.obj.position.z += a.v * dtAnim; if (a.obj.position.z > 12) kill(a); continue; }
     if (a.wait > 0) { a.wait -= dtAnim; if (a.wait <= 0 && a.after) a.after(a); continue; }
     if (a.arrived) continue;

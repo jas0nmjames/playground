@@ -65,7 +65,8 @@ export function makeMovers(scene, view, env) {
   // env: { clock(), quality(), camera, cam: {x,z,h}, dist(), fov, W(), H(), pr() }
   const G = geometries();
   const std = (o = {}) => new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, ...o });
-  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.userData.layer = name; m.visible = false; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; };
+  // figures draw after the flat ground layers (order 10, like the city's solid parts): the roads draw without a depth test and would paint over them
+  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; };
   const flat = std(), vcol = std({ vertexColors: true });
   // legs: shared, swing in the vertex shader
   const legGeo = G.leg.clone(), legPh = new THREE.InstancedBufferAttribute(new Float32Array(MAXPOP * 2 * 2), 2); legGeo.setAttribute('aPh', legPh);
@@ -135,7 +136,10 @@ export function makeMovers(scene, view, env) {
       for (const [, tr] of pending) { if (performance.now() - t0 > ms) break; tr.R = router.route(tr.a[0], tr.a[1], tr.b[0], tr.b[1]); if (tr.R === null) { tr.bad = true; S0.noRoute++; } else S0.routes++; }
     }
     out.sort((p, q) => p.d - q.d);
-    return out.length > cap ? out.slice(0, cap) : out;
+    if (out.length <= cap) return out;
+    // walkers first, up to 60% of the cap: there are about 20 car trips for each walk, and nearest-first alone would show only cars
+    const walk = out.filter((m) => m.r._mk === 1).slice(0, Math.ceil(cap * 0.6)), rest = out.filter((m) => m.r._mk !== 1).slice(0, cap - walk.length);
+    return walk.concat(rest).sort((p, q) => p.d - q.d);
   }
 
   const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
@@ -249,7 +253,7 @@ export function makeMovers(scene, view, env) {
     isFollowing: () => !!S0.follow,
     stats() { return { live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
     list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, kind: m.r._mk, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
-    debug() { return Object.fromEntries(Object.entries(I).map(([k, m]) => [k, { count: m.count, visible: m.visible, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
+    debug() { return Object.fromEntries(Object.entries(I).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
     meshes: Object.values(I).concat([ringSel, ringHov]), meshMap: I,
     reset() { cache = new Map(); S0.live = []; S0.byId.clear(); S0.lastKey = ''; },
   };
