@@ -144,6 +144,9 @@
     wait_minutes: { get() { return Math.round(this._row().wait_minutes || 0); } },
     narrative: { get() { return (this._row().narrative || '').replace(/^\[detailed\]\s*/, ''); } },
     _handWritten: { get() { return D.hand[this._i] === 1; } },
+    // a record in motion (decision 3.37): 0 none, 1 walker, 2 car, 3 paratransit van; who it is, from the run's persons table
+    _mk: { get() { return D.mk[this._i]; } },
+    _who: { get() { const i = this._i; return { age: D.age[i], dis: D.dis[i], baby: D.baby[i] === 1, seed: D.seed[i] }; } },
   });
 
   // ---------- build ----------
@@ -212,7 +215,12 @@
     });
     await tick();
     const PER = new Map();
-    if (b.persons) eachRow(b.persons, (R, Hd) => { const h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(R.str(Hd.person_id), h); });
+    // who a mover is: age and the disability field, by person id (decision 3.37); skin tone and clothes are not in the run
+    const PI = new Map(), DIS = ['none', 'ambulatory', 'multiple', 'self_care', 'independent_living', 'cognitive', 'hearing', 'vision'];
+    if (b.persons) eachRow(b.persons, (R, Hd) => {
+      const pid = R.str(Hd.person_id), h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(pid, h);
+      if (Hd.age != null) { const di = Hd.disability != null ? DIS.indexOf(R.str(Hd.disability)) : 0; PI.set(pid, (Math.max(0, Math.min(120, Math.round(R.num(Hd.age)))) << 4) | (di < 0 ? 0 : di)); }
+    });
     b.persons = null;
     await tick();
 
@@ -221,8 +229,9 @@
     const R = new Reader(bytes), N = bytes.length, Hd = header(R), c = (k) => (Hd[k] == null ? -1 : Hd[k]);
     if (c('timestamp_local') < 0 || c('record_type') < 0) throw new Error('records.csv is missing its columns');
     const cT = c('timestamp_local'), cTy = c('record_type'), cCat = c('job_category'), cHH = c('household_id'), cFr = c('from_party_id'), cTo = c('to_party_id'), cG = c('amount_gross'), cU = c('amount_paid_by_user'), c3 = c('amount_paid_by_third_party'), cMin = c('time_minutes'), cOut = c('outcome'), cNar = c('narrative'), cId = c('record_id');
-    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), hand: new Uint8Array(cap), cats: [], hhList, ids: null };
-    const cBlk = c('block_id'), cPat = c('block_pattern');
+    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
+    const cBlk = c('block_id'), cPat = c('block_pattern'), cAct = c('actor_person_id'), cBen = c('beneficiary_person_id');
+    const MK = { walk: 1, car: 2, carpool: 2, ride_from_family_or_friend: 2, paratransit: 3 }; // movers: walkers, cars, paratransit vans (buses, bikes and ambulances are not drawn)
     // per-minute counts the sound uses for traffic, buses, people walking and people out in person
     const cTm = c('travel_mode'), cCh = c('channel'), SD = { car: new Float32Array(1440), bus: new Float32Array(1440), walk: new Float32Array(1440), inp: new Float32Array(1440) };
     const CAR = new Set(['car', 'ride_from_family_or_friend', 'carpool']), BUS = new Set(['transit', 'school_bus', 'paratransit']), WALK = new Set(['walk', 'bike']);
@@ -252,6 +261,15 @@
       if (cId >= 0) { if (!i) firstId = R.str(cId); lastId = R.str(cId); }
       const hhP = cHH < 0 ? null : HHM.get(R.str(cHH)) || null;
       D.hid[i] = hhP ? hhP.hi : -1;
+      if (cTm >= 0) {
+        const mk = MK[R.str(cTm)] || 0;
+        if (mk) {
+          D.mk[i] = mk; const aid = cAct < 0 ? '' : R.str(cAct), bid = cBen < 0 ? '' : R.str(cBen), a = PI.get(aid), bn = PI.get(bid);
+          if (a !== undefined) { D.age[i] = a >> 4; D.dis[i] = a & 15; }
+          D.baby[i] = mk === 1 && a !== undefined && bn !== undefined && (a >> 4) >= 14 && (bn >> 4) < 3 ? 1 : 0;
+          let h = 2166136261; const key = aid || (hhP ? hhP.id : '') || String(i); for (let q = 0; q < key.length; q++) h = Math.imul(h ^ key.charCodeAt(q), 16777619); D.seed[i] = h >>> 0;
+        }
+      }
       const r = new Rec(i);
       { // the sidecar's block, pattern and circumstances win for the records it lists
         const tg = TAGS && cId >= 0 ? TAGS.records.get(R.str(cId)) : null;
@@ -304,8 +322,9 @@
     for (const hh of H.households) { hh.members = members.get(hh) || 0; hh.name = `${H.DISTRICTS[hh.district]}, home ${hh.dwell + 1}`; }
     for (const [v3, list] of stands) v3.stands = list;
     const mx = Math.max(...hourly) || 1;
+    const movers = { walk: recs.filter((r) => D.mk[r._i] === 1), car: recs.filter((r) => D.mk[r._i] >= 2) }; // in time order
     return {
-      records: recs, date: (/^\d{4}-\d{2}-\d{2}/.exec(firstTs) || [''])[0], cum: { money: cm, fails: cf, unpaid: cu }, minuteIdx: minute, soundDensity: SD,
+      movers, records: recs, date: (/^\d{4}-\d{2}-\d{2}/.exec(firstTs) || [''])[0], cum: { money: cm, fails: cf, unpaid: cu }, minuteIdx: minute, soundDensity: SD,
       recById: { get: (id) => { const ii = byId ? byId.get(id) : /^R\d+$/.test(id) ? parseInt(id.slice(1), 10) - 1 : -1; return ii >= 0 && ii < n ? recs[pos[ii]] : undefined; } },
       purchaseRate: (t) => { const h = (t / 60) % 24, a = Math.floor(h), f = h - a; return (4 * (hourly[a] * (1 - f) + hourly[(a + 1) % 24] * f)) / mx; },
     };
@@ -356,7 +375,7 @@
       const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45 }), await repping);
       patchWords();
       H.realLoaded = true;
-      Object.assign(H, { records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
+      Object.assign(H, { movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
       H.RATE.purchase = day.purchaseRate;
       App.useDay();
       status({ state: 'real', n: day.records.length, date: day.date });
