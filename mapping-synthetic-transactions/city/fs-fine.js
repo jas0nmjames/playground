@@ -24,18 +24,19 @@ const SHAPES = {
   old: { L: 5.1, W: 1.86, y0: 0.25, h: 0.58, cab: [-0.15, 2.6, 1.7, 0.5], wb: 1.6 },
   box: { L: 6.2, W: 2.1, y0: 0.4, h: 0.3, cab: null, wb: 2.3 },
 };
-// what is parked, by era kit: the 1990s plans are SUVs and vans, the 1950s ranches and mill-town streets sedans and old cars
+// what is parked, by era kit: the 1990s plans lean to SUVs and vans, the older streets to sedans and pickups. How old the cars
+// are is the same everywhere (decision 3.36): car age is not drawn as a mark of a district.
 const MIX = {
-  fox: { suv: 4, sedan: 3, pickup: 2, compact: 2, van: 2, old: 0.2 }, larkin: { sedan: 4, old: 2.5, pickup: 2, compact: 2, suv: 1.2, van: 0.6 },
-  pelham: { sedan: 3, compact: 3, old: 1.5, suv: 1.5, van: 1, pickup: 1 }, ashford: { old: 3, sedan: 3, pickup: 3, compact: 1.5, van: 0.5 },
-  dunmore: { pickup: 3, sedan: 3, old: 2.5, suv: 1.5, compact: 1 }, route9: { pickup: 4, old: 2, sedan: 2, suv: 1, van: 0.5 },
+  fox: { suv: 4, sedan: 3, pickup: 2, compact: 2, van: 2, old: 0.8 }, larkin: { sedan: 4, pickup: 2, compact: 2, suv: 1.5, van: 0.8, old: 0.8 },
+  pelham: { sedan: 3, compact: 3, suv: 1.5, van: 1, pickup: 1, old: 0.8 }, ashford: { sedan: 3, pickup: 3, compact: 1.5, suv: 1.5, van: 0.8, old: 0.8 },
+  dunmore: { pickup: 3, sedan: 3, suv: 1.5, compact: 1, van: 0.8, old: 0.8 }, route9: { pickup: 4, sedan: 2, suv: 1.5, van: 0.8, old: 0.8 },
 };
-const MID_AGE = { pelham: 0.2, larkin: 0.35, ashford: 0.4, dunmore: 0.35, fox: 0.2, route9: 0.5 };
+const MID_AGE = 0.3;
 // a kind and a paint for one parked car; `heavy` lots (warehouses, big boxes, mills) also get box trucks
 export function carLook(kit, R, heavy) {
   const m = { ...(MIX[kit] || MIX.larkin) }; if (heavy) m.box = 1.4;
   const kind = wpick(R, m), farm = kit === 'route9' && R() < 0.45;
-  let age = kind === 'old' ? 'old' : R() < (MID_AGE[kit] ?? 0.3) ? 'mid' : 'new', c;
+  let age = kind === 'old' ? 'old' : R() < MID_AGE ? 'mid' : 'new', c;
   if (age === 'old') c = pickOf(R, OLDC); else c = pickOf(R, farm ? FARMC : MODERN);
   if (age === 'mid') c = mix(c, '#8b8a84', 0.3);
   if (kind === 'box') c = pickOf(R, ['#e8e8e8', '#b8bcc2', '#1e3a66', '#8c1c1c']);
