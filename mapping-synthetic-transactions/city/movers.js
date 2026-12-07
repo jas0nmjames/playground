@@ -57,7 +57,7 @@
   // phone: a touch device with a small screen, the same test as the detail cache's byte budget (decision 3.21)
   function phone() { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; } }
   // live movers at once: none on Light (a quiet street stays quiet), some on Balanced, more on High; fewer than half on a phone
-  const CAPS = { full: { light: 0, balanced: 120, high: 240 }, fullPhone: { light: 0, balanced: 40, high: 80 }, mini: 90, miniPhone: 40 };
+  const CAPS = { full: { light: 30, balanced: 120, high: 240 }, fullPhone: { light: 20, balanced: 40, high: 80 }, mini: 90, miniPhone: 40 };
   const fullCap = (q) => (phone() ? CAPS.fullPhone : CAPS.full)[q] || 0;
   const miniCap = () => (phone() ? CAPS.miniPhone : CAPS.mini);
   // pick radius in screen px: generous, since a figure is a few px

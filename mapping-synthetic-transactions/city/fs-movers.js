@@ -2,7 +2,7 @@
 // A mover is a record with a travel mode and a time, going from the household's address to the record's place. Where it is at any
 // moment follows from the simulated clock alone (S.t): it leaves home at the record's time, walks or drives the shortest route on the
 // plan's streets (city/route.js) at a real pace, and is gone on arrival. So pausing, seeking and rewinding just work, and nothing is
-// stored per mover. Light draws none; Balanced and High cap how many are live (city/movers.js). Walkers use the Miniature's idea:
+// stored per mover. Each quality caps how many are live, Light only a few (city/movers.js). Walkers use the Miniature's idea:
 // the two legs of every walker are one shared instanced mesh whose swing runs in the vertex shader. With reduced motion nothing moves:
 // each trip is a still end mark at the place. Drawn with the same care everywhere: no faces, no caricature.
 import * as THREE from 'three';

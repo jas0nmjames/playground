@@ -13,7 +13,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
   assert.ok(MV.look({ age: 6, dis: 0, baby: false, seed: 5 }, 1).h < 1.3 && plain.h > 1.55, 'height follows age');
   const tones = new Array(MV.SKIN.length).fill(0); for (let i = 0; i < 40000; i++) tones[MV.look({ age: 30, dis: 0, baby: false, seed: MV.mix(i, 9) }, 1).skin]++;
   assert.ok(Math.max(...tones) / Math.min(...tones) < 1.12, 'the tone palette is even: ' + tones.join(','));
-  assert.deepStrictEqual([MV.fullCap('light')], [0], 'no Full scale movers on Light');
+  assert.ok(MV.fullCap('light') > 0 && MV.fullCap('light') < MV.fullCap('balanced'), 'a small cap on Light');
   // the router: routes follow streets (never shorter than the straight line), on the real county
   const fs = require('fs'), { Router } = require(path.join(__dirname, '..', '..', 'city', 'route.js'));
   const county = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v1', 'county.json')));
@@ -44,7 +44,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     await page.evaluate((s) => FullView.flyTo({ x: s.x, z: s.z, h: 300, heading: 0, pitch: 50 }, { instant: true }), spot);
     await page.waitForTimeout(3000);
     const light = await page.evaluate(() => FullView.moverStats());
-    assert.strictEqual(light.live, 0, 'Light draws no movers'); assert.strictEqual(light.cap, 0);
+    assert.ok(light.cap > 0 && light.live <= light.cap, 'Light draws a few movers, within its cap: ' + JSON.stringify(light));
 
     await page.evaluate(() => FullView.setQuality('high'));
     await wait(page, () => { const s = FullView.moverStats(); return s && s.graph && FullView._movers().length > 3; }, null, 300000);
