@@ -167,7 +167,7 @@ function runDetail(k, tier, base) {
     if (b.use === 'scenery' && !b.h) return;
     out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
     buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), tier >= 2 ? poles : null);
-    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b)) || decor;
+    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor;
   });
   const r = { tier, carsDecor: decor, stale: false };
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack() });
@@ -547,8 +547,12 @@ const FullView = {
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
-  _firstCar() { // a point on a parked car, for the picking test
-    for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-cars' && m.visible) { const p = m.geometry.getAttribute('position'); return [p.getX(5), p.getY(5) + 0.4, p.getZ(5)]; }
+  _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test
+    const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+    for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-cars' && m.visible) {
+      const p = m.geometry.getAttribute('position');
+      for (let i = 5; i < p.count; i += 97) { down.origin.set(p.getX(i), 80, p.getZ(i)); if (!rayBuilding(down, 200)) return [p.getX(i), p.getY(i) + 0.4, p.getZ(i)]; }
+    }
     return null;
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
