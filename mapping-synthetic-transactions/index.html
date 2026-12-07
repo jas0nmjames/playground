@@ -3970,7 +3970,7 @@ function makeWalkers() {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uTime: FID.uTime, uWalk: FID.uWalk });
     sh.vertexShader = 'attribute vec2 aPh; uniform float uTime; uniform float uWalk;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float a = sin(uTime * 7.5 + aPh.x) * 0.5 * aPh.y * uWalk;
+      float a = sin(aPh.x) * 0.5 * aPh.y * uWalk; // aPh.x is the stride phase, set from the distance walked (updateLegs)
       float c = cos(a), s = sin(a);
       transformed.xy = vec2(transformed.x * c - transformed.y * s, transformed.x * s + transformed.y * c);`);
   };
@@ -3996,6 +3996,9 @@ function primerize(a) {
   if (u.leg) { u.leg = null; for (const s of [-1, 1]) { const l = new THREE.Mesh(G.leg, lm); l.position.set(0, HIP * PM, s * 0.1 * PM); a.obj.add(l); } }
   a.obj.traverse((o) => { if (o.isMesh) { o.material = lm; o.layers.set(1); } });
 }
+// the legs swing with the ground covered, not with the clock: one stride cycle is 1.4 m of the figure's own scale, so a figure that crawls across
+// the board in Miniature, or stands because the day is paused, swings its legs just as slowly or not at all
+const STRIDE_W = 1.4 * PM;
 function updateLegs() {
   let n = 0; const ph = legPh.array;
   for (const a of agents) {
@@ -4006,7 +4009,7 @@ function updateLegs() {
     for (let k = 0; k < 2; k++) {
       tmpP.set(0, HIP * PM * (u.sc || 1), (k ? 1 : -1) * 0.1 * PM * (u.sc || 1)).applyQuaternion(tmpQ).add(a.obj.position);
       legIM.setMatrixAt(n, tmpM.compose(tmpP, tmpQ, tmpS)); legIM.setColorAt(n, u.col);
-      ph[n * 2] = u.ph + k * Math.PI; ph[n * 2 + 1] = moving; n++;
+      ph[n * 2] = u.ph + k * Math.PI + (((a.walkW || 0) / STRIDE_W) % 1) * 2 * Math.PI; ph[n * 2 + 1] = moving; if (!k) u.phNow = ph[n * 2]; n++;
     }
   }
   legIM.count = n; legIM.instanceMatrix.needsUpdate = true; legIM.instanceColor.needsUpdate = true; legPh.needsUpdate = true;
@@ -4088,7 +4091,8 @@ function syncTrips(S) {
       a = r._mk === 1 ? spawn(r._mpath, 'peg', { rec: r, look, clk: true }) : spawn(r._mpath, 'car', { rec: r, look, clk: true, color: MVMovers.CAR_COLORS[look.car] });
       if (!a) continue; TRIPS.set(id, a);
     }
-    const k = f * (a.path.length - 1); a.i = Math.min(a.path.length - 2, Math.floor(k)); a.u = k - a.i; a.arrived = f >= 1;
+    if (!a.cum) { a.cum = [0]; for (let j = 1; j < a.path.length; j++) { const [px, pz] = W2(a.path[j - 1]), [qx, qz] = W2(a.path[j]); a.cum.push(a.cum[j - 1] + Math.hypot(qx - px, qz - pz)); } }
+    const k = f * (a.path.length - 1); a.i = Math.min(a.path.length - 2, Math.floor(k)); a.u = k - a.i; a.arrived = f >= 1; a.walkW = a.cum[a.i] + (a.cum[a.i + 1] - a.cum[a.i]) * a.u;
     if (a.arrived && a.kind === 'peg' && r._vk === 'fail' && !a.primed) { primerize(a); a.primed = true; }
     const [x, z] = pathPos(a); if (a.dir) a.obj.rotation.y = Math.atan2(-a.dir[1], a.dir[0]);
     a.obj.position.set(x, Y0 + (a.kind === 'peg' && !a.arrived ? Math.abs(Math.sin(clock * 11 + a.side * 9)) * 0.012 : 0), z);
@@ -4450,7 +4454,7 @@ window.MiniView = {
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
   followMover(id) { const a = agents.find((q) => q.rec && !q.dead && q.rec.record_id === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
-  moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id) }; },
+  moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id), walkers: list.filter((a) => a.kind === 'peg' && a.rec && a.obj.userData.leg).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ph: a.obj.userData.leg.phNow, w: a.walkW || 0, stride: STRIDE_W })) }; },
   pathPoint(F, s) { const [x, y] = project(pathPointWorld(F, s)); return [x, y]; },
   project(x, y, z) { const [a, b] = project(new THREE.Vector3(x, y, z)); return [a, b]; },
   panPx(dx, dy) {

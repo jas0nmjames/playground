@@ -70,11 +70,10 @@ export function makeMovers(scene, view, env) {
   const flat = std(), vcol = std({ vertexColors: true });
   // legs: shared, swing in the vertex shader
   const legGeo = G.leg.clone(), legPh = new THREE.InstancedBufferAttribute(new Float32Array(MAXPOP * 2 * 2), 2); legGeo.setAttribute('aPh', legPh);
-  const legTime = { value: 0 }, legMat = std({ vertexColors: false });
+  const legMat = std({ vertexColors: false });
   legMat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uMTime: legTime });
-    sh.vertexShader = 'attribute vec2 aPh; uniform float uMTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float sw = sin(uMTime * 6.5 + aPh.x) * 0.55 * aPh.y;
+    sh.vertexShader = 'attribute vec2 aPh;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float sw = sin(aPh.x) * 0.55 * aPh.y; // aPh.x: stride phase from the distance walked
       float cs = cos(sw), sn = sin(sw);
       transformed.xy = vec2(transformed.x * cs - transformed.y * sn, transformed.x * sn + transformed.y * cs);`);
   };
@@ -142,13 +141,14 @@ export function makeMovers(scene, view, env) {
     return walk.concat(rest).sort((p, q) => p.d - q.d);
   }
 
+  const STRIDE = 1.4; // metres per leg cycle
   const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function placeAt(m, S) {
     const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t + m.durMin) * 60 * look.speed);
     MVRoute.Router.at(R, Math.min(d, R.len), pos);
     let x = pos.x, z = pos.z; const inner = pos.leg > 0 && pos.leg < R.pts.length - 2;
     if (inner) { const off = m.r._mk === 1 ? pos.half + 0.6 : pos.half * 0.5; x += -pos.dz * off; z += pos.dx * off; }
-    m.x = x; m.z = z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = d >= R.len;
+    m.x = x; m.z = z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = d >= R.len; m.d = d;
   }
 
   const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
@@ -161,7 +161,6 @@ export function makeMovers(scene, view, env) {
     S0.visible = on; S0.cap = cap;
     if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
     ensureRouter(); if (!S0.router) return;
-    legTime.value = env.clock();
     const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes].join('|');
     if (key !== S0.lastKey || S0.routes !== S0.lastRoutes) {
       S0.lastKey = key; S0.lastRoutes = S0.routes;
@@ -194,11 +193,11 @@ export function makeMovers(scene, view, env) {
           if (nT >= MAXPOP) continue;
           put(I.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
           nT++;
-          const tc = C.set(window.MVMovers.TROUSERS[look.trousers]);
+          const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = (m.d / STRIDE % 1) * 2 * Math.PI; m.sph = sph; // legs swing with the ground covered: one cycle per 1.4 m, so they slow and stop with the figure (paused included)
           for (let k = 0; k < 2; k++) {
             const lz = (k ? 1 : -1) * 0.1 * sx, ox = -Math.sin(m.ry) * lz, oz = Math.cos(m.ry) * lz;
             put(I.leg, nL, m.x + ox, y0 + HIP * sx, m.z + oz, m.ry, sx, sx, sx, tc);
-            legPh.array[nL * 2] = look.seed % 7 + k * Math.PI; legPh.array[nL * 2 + 1] = moving ? (look.acc === 'cane' ? 0.6 : 1) : 0; nL++;
+            legPh.array[nL * 2] = look.seed % 7 + k * Math.PI + sph; legPh.array[nL * 2 + 1] = look.acc === 'cane' ? 0.6 : 1; nL++;
           }
           if (look.acc === 'cane' && nCa < 48) put(I.cane, nCa++, m.x, y0, m.z, m.ry, sx, sx, sx);
           else if (look.acc === 'stroller' && nC < 24) put(I.stroller, nC++, m.x, y0, m.z, m.ry, sx, sx, sx);
@@ -252,7 +251,7 @@ export function makeMovers(scene, view, env) {
     stopFollow() { const was = !!S0.follow; S0.follow = null; return was; },
     isFollowing: () => !!S0.follow,
     stats() { return { live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
-    list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, kind: m.r._mk, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
+    list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, kind: m.r._mk, d: m.d, sph: m.sph, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
     debug() { return Object.fromEntries(Object.entries(I).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
     meshes: Object.values(I).concat([ringSel, ringHov]), meshMap: I,
     reset() { cache = new Map(); S0.live = []; S0.byId.clear(); S0.lastKey = ''; },

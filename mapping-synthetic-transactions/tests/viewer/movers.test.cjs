@@ -78,6 +78,23 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     const pl = await page.evaluate(() => { for (let i = 0; i < 40; i++) { const r = FullView.pickPlace(40 + i * 7, 60 + i * 3, App.S); if (r && r.type === 'place') return 1; } return 0; });
     console.log('place pick still works:', pl);
 
+    // ---- legs follow the ground covered, not the clock (Full scale): at 5 min/s a walker's position and its leg phase both move, in proportion; paused, neither ----
+    const TAU = Math.PI * 2, wrap = (x) => ((x % TAU) + 3 * TAU + Math.PI) % TAU - Math.PI;
+    const fsSample = () => page.evaluate(() => Object.fromEntries(FullView._movers().filter((m) => m.kind === 1 && m.d !== undefined && m.acc !== 'chair').map((m) => [m.id, { x: m.x, z: m.z, d: m.d, sph: m.sph }])));
+    await page.evaluate(() => { App.seek(600); App.S.speed = 5; App.setPlaying(true); }); await page.waitForTimeout(1500);
+    const f0 = await fsSample(); await page.waitForTimeout(2000); const f1 = await fsSample();
+    const fids = Object.keys(f0).filter((id) => f1[id] && f1[id].d - f0[id].d > 5);
+    console.log('full walkers sampled', Object.keys(f0).length, 'moved', fids.length);
+    assert.ok(fids.length > 0, 'a Full scale walker moves along the street at 5 min/s');
+    for (const id of fids) {
+      const dd = f1[id].d - f0[id].d;
+      assert.ok(Math.hypot(f1[id].x - f0[id].x, f1[id].z - f0[id].z) > 1, 'its world position changed: ' + id);
+      assert.ok(Math.abs(wrap(f1[id].sph - f0[id].sph - TAU * dd / 1.4)) < 0.05, `leg phase moves with the distance walked (${dd.toFixed(1)} m): ` + id);
+    }
+    await page.evaluate(() => App.setPlaying(false)); await page.waitForTimeout(1200);
+    const p0 = await fsSample(); await page.waitForTimeout(1500); const p1 = await fsSample();
+    for (const id of Object.keys(p0)) if (p1[id]) assert.ok(Math.abs(p1[id].sph - p0[id].sph) < 1e-6 && Math.abs(p1[id].d - p0[id].d) < 1e-6, 'paused: legs stand with the figure: ' + id);
+
     // ---- reduced motion: no moving figures, end marks only ----
     await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForTimeout(2500);
     await page.evaluate((s) => { App.seek(s.t); }, spot); await page.waitForTimeout(4000);
@@ -96,6 +113,21 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     assert.strictEqual(mini.s.ambient, 0, 'the Miniature has no filler people or cars');
     assert.ok(mini.s.live <= mini.s.cap, 'Miniature movers under the cap');
     assert.ok(mini.modes.every((m) => MODES.includes(m)), 'every Miniature mover has a travel mode');
+    // ---- legs follow the ground covered (Miniature): at 5 min/s a walker's position changes between two samples 2 s apart, and the leg phase with it; paused, neither ----
+    const miSample = () => page.evaluate(() => Object.fromEntries(App.views.mini.moverStats().walkers.map((w) => [w.id, w])));
+    const m0 = await miSample(); await page.waitForTimeout(2000); const m1 = await miSample();
+    const mids = Object.keys(m0).filter((id) => m1[id] && Math.hypot(m1[id].x - m0[id].x, m1[id].z - m0[id].z) > 1e-3);
+    console.log('mini walkers sampled', Object.keys(m0).length, 'moved', mids.length);
+    assert.ok(mids.length > 0, 'a Miniature walker changes position between samples 2 s apart at 5 min/s');
+    for (const id of mids) {
+      const dw = m1[id].w - m0[id].w;
+      assert.ok(dw > 0, 'it has walked further along its path: ' + id);
+      assert.ok(Math.abs(wrap(m1[id].ph - m0[id].ph - TAU * dw / m0[id].stride)) < 0.05, `leg phase moves with the distance walked (${dw.toFixed(2)} tiles): ` + id);
+    }
+    await page.evaluate(() => App.setPlaying(false)); await page.waitForTimeout(1500);
+    const q0 = await miSample(); await page.waitForTimeout(1500); const q1 = await miSample();
+    for (const id of Object.keys(q0)) if (q1[id]) assert.ok(q1[id].ph === q0[id].ph && q1[id].x === q0[id].x && q1[id].z === q0[id].z, 'paused: legs stand with the figure: ' + id);
+    await page.evaluate(() => App.setPlaying(true));
     assert.deepStrictEqual(await page.evaluate(() => H.records.filter((r) => r._vk === 'fail').length), nums.fail, 'the viewer failure count is unchanged');
     assert.deepStrictEqual(log.errors, [], 'no page errors on desktop');
 
