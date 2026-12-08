@@ -248,7 +248,7 @@ def test_every_v1_building_with_a_record_maps_to_a_v2_building():
     m = {r["v1_building_id"]: r for r in rows}
     need = set()
     v1_addr = read_csv(os.path.join(PLAN_V1_DIR, "addresses.csv"))
-    v1_org = read_csv(os.path.join(PLAN_V1_DIR, "org_sites.csv"))
+    v1_org = [r for r in read_csv(os.path.join(PLAN_V1_DIR, "org_sites.csv")) if r["building_id"]]  # outside organizations have none
     need |= {r["building_id"] for r in v1_addr} | {r["building_id"] for r in v1_org}
     v1c = json.load(open(os.path.join(PLAN_V1_DIR, "county.json"), encoding="utf-8"))
     for l in v1c["landmarks"]:
