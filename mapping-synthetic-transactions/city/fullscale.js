@@ -7,7 +7,8 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, sunHeading } from './fs-look.js';
+import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { OBLIQUE, frameDistance, denseSpot } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
@@ -447,6 +448,14 @@ function updateHighlights() {
   } else V.ringMesh.visible = false;
 }
 
+// ---------- framing (M8 C2) ----------
+const FOCUS = { D1: 'd1-courthouse' }; // a district's own landmark in the plan: where its tab looks
+function framedView(x, z, nb) {
+  const cap = 0.9 * QUAL.high.kit, ext = nb ? Math.max(nb.bbox.x1 - nb.bbox.x0, nb.bbox.z1 - nb.bbox.z0) : 0;
+  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap;
+  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading: sunHeading(window.App && App.S ? App.S.t : 720, 0) }; // the sun behind or beside the camera (3.47)
+}
+
 // ---------- the interface ----------
 const FullView = {
   name: 'full', ready: true,
@@ -505,6 +514,27 @@ const FullView = {
   // ---- Full scale only ----
   // a height that puts the camera inside this quality's detail range, aimed at the point (districts, step 2)
   detailH: () => QUAL[V.q].kit * 0.9 * Math.sin(V.pitchT * DEG),
+  // M8 C2: where the camera goes for a district tab, and for Full scale's first frame (city/fs-frame.js holds the pure parts).
+  // A district with a focus landmark (Downtown: the courthouse, whose square the towers stand round) is framed low and oblique, as much of the
+  // landmark's neighbourhood as fits, inside High quality's full-detail radius, the sun behind or beside the camera. The others look from the
+  // default pitch at the district's centre (or, if no buildings stand round it, at where they are thickest). All of it comes from plan-v2.
+  districtFrame(id) {
+    const D = MVPlan.districts && MVPlan.districts[id]; if (!D) return null;
+    const focus = FOCUS[id] && MVPlan.county.landmarks.find((l) => l.landmark_id === FOCUS[id]);
+    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z));
+    let pt = { x: D.centre[0], z: D.centre[1] };
+    if (MVPlan.addr) { // a centre in a thin spot (Outer suburbs: the north community's meadow) moves to where the district's buildings are thickest
+      const bl = []; for (const b of MVPlan.addr.bld.values()) if (b.d === id) bl.push(b);
+      const s = bl.length > 40 ? denseSpot(bl, D.centre) : null; if (s && s.at < 0.7 * s.n) pt = { x: s.x, z: s.z };
+    }
+    return { x: pt.x, z: pt.z, h: FullView.detailH() };
+  },
+  // the first frame on entering Full scale with nothing to carry over: Downtown's frame if the aim is Downtown, else the aim, low and oblique
+  firstFrame(x, z) {
+    if (!MVPlan.districts) return null;
+    if (MVPlan.districtAt(x, z) === 'D1') { const f = FullView.districtFrame('D1'); if (f) return f; }
+    return framedView(x, z, null);
+  },
   // the heading that keeps the sun behind or beside the camera at sim minute t, nearest to `near` (default: where the camera faces now); see fs-look.js sunHeading
   sunHeading: (t = simMinute(), near = V.headingT) => sunHeading(t, near),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
