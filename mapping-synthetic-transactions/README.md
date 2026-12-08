@@ -18,13 +18,15 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The Miniature at 11:52 a.m. on the baseline day: the whole 20 × 20 board, downtown towers in the middle, failure flags on homes and stores, and the board's pale edge printed like the map sheet's margin, with a black neatline, tile ticks and the index letters and numbers, standing on its own against a blue-grey haze, beside the Activity panel.](readme-media/00-miniature-board.jpg)
+![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city, Downtown's towers in the middle with the Ash River and the rail beside them, the inner suburbs, the outer suburbs and the open country around it, failure flags on homes and places, and the Key with the line "One home stands for about 150 households · one place for about 20 organizations", beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
 ## One household's day
 
 This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Car insurance ($268.45) drafts at 1:46 a.m. At 11:23 a.m. the debit card is declined for $36.84 of gas, so they pay cash. At 6:05 p.m. they give up on the week's groceries ($56.81): there isn't enough on hand or on any card.
 
 ![Household H22924's declined $36.84 gas purchase at 11:23 a.m., open in the record sheet. The timeline is dragged into the evening, and the household's day then lists the abandoned groceries at 6:05 p.m., the cash fill-up, the declined card and the car insurance at 1:46 a.m.](readme-media/02-household.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 [Try it →](https://medianville.netlify.app/?intro=0&run=v2-2027-03-03#household=H22924)
 
@@ -37,6 +39,8 @@ Government services and unpaid labor are records too. On the baseline day, more 
 - A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.netlify.app/explorer/?run=v2-2027-03-03#record-R0188947)
 
 ![The Activity panel's chips switch off purchases, income, bills and failures one at a time, until only public services (violet dashed paths) and unpaid work (white dotted paths) cross the miniature town on a weekday morning.](readme-media/03-beyond-money.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 ## Why I made this
 
@@ -58,13 +62,13 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 **Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: the same A5 valley city on a 24 × 18 board, where one home stands for about 150 households and one place for about 20 organizations, so the whole day fits on one board. The six districts sit in their cells as on the map sheet, each in its own era's buildings (rowhouses and towers Downtown, ranches in the inner suburbs, builder plans in the outer suburbs, mill cottages in Ashford Mills, farm-town houses in Dunmore, farmsteads in the open country), with the Ash River, the creeks, the rail, the interstate, the spur and the Parkway between them. A Flows button draws ribbons between the districts for the day so far, by records, money or failures. Turn, tilt and zoom it; people walk on two legs (every figure is a real trip, and tapping one opens its record), trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. In Full scale the sky follows the camera, about half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) and the builder's trees are the era kits lab's lobed trees on Balanced and High, lit like the lab by the sky as well as the sun ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high), [3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
 
-![Full scale at 5:03 a.m.: the district tabs along the top with Inner suburbs chosen, the county's houses lit in the dark, the minimap in the corner, and the details of Marlow's Market in the panel on the right: records by kind, a histogram by hour and where its visitors came from.](readme-media/08-full-scale.webp)
+![Full scale at noon on High quality, lit like the era kits lab: Downtown's grid of brick rowhouses, apartment blocks and towers from above, failure flags on the places where attempts stopped, the district tabs along the top with Downtown chosen, the minimap in the corner and the Activity panel on the right.](readme-media/08-full-scale.webp)
 
 **Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country, turned so the sun is behind or beside you ([3.47](story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). In Full scale on Balanced and High, walkers and cars are the day's real trips from home to the place on the plan's streets; tap one to open its record, and the camera follows it for a few seconds ([3.37](story/decisions.md#337-movers-are-records-in-motion-in-both-cities)). Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High; on a phone Full scale starts on High) and tilt-shift; if the frame rate stays low, Full scale steps down a level and says so.
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
-![The map sheet opened over the Miniature at 5:03 a.m.: a printed sheet of the county with the six districts, the Ash River, the interstate and failure markers, a key at the lower left, and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
+![The map sheet opened over the Miniature at noon: a printed sheet of plan-v2's Downtown with its neighbourhoods (Riverfront, Foundry District, Old Depot, Midtown, College Hill), the Ash River, the rail, the I-361 spur toward Garfield Park in the inner suburbs, and failure markers, with the key at the lower left and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
 
 [Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
 
@@ -72,11 +76,15 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ![Playback in Live at 7:41 a.m., when the city is taking children to school; the pointer switches to 5 and then 20 minutes a second, and drags the timeline into the evening.](readme-media/04-speed.gif)
 
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
+
 [Try it →](https://medianville.netlify.app/?intro=0)
 
 **Change the day.** The baseline Wednesday plus 18 other typed days of 2027, including a winter storm, a heat wave, tax refunds and Social Security Wednesdays.
 
 ![The day menu opens under the day control and lists v2's 19 days and v1's March 3. Choosing Tuesday, January 19, the winter storm, reloads the city on that day, with power outages among the latest records.](readme-media/05-days.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 [Try it: winter storm →](https://medianville.netlify.app/?intro=0&run=v2-2027-01-19)
 
@@ -97,6 +105,8 @@ Records, households, people, organizations and a summary, with filters, search, 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](readme-media/07-lens.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 [Try it →](https://medianville.netlify.app/#lens=larkin/district)
 

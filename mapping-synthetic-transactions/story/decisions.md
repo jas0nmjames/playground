@@ -504,7 +504,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.45 The systems lens and the Miniature share one grid
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
-- **Decided:** As a direction: the systems lens and the Miniature share one grid, the board's 24 × 18 tiles with their A–T / 1–20 collar. In M8 only a locator ties them (where a block sits on the board, as a grid reference), and only if there is time. Drawing the lens's blocks on the Miniature's cells is a lab after M8.
+- **Decided:** As a direction: the systems lens and the Miniature share one grid, the board's 24 × 18 tiles with their collar (A–X / 1–18 as built, [3.53](#353-the-miniature-is-plan-v2s-board)). In M8 only a locator ties them (where a block sits on the board, as a grid reference), and only if there is time. Drawing the lens's blocks on the Miniature's cells is a lab after M8.
 - **Why:** The lens describes places on the land; one grid lets a reader find a block on the board and the board's area in the lens without a second map.
 - **Considered:** Keeping the lens as an overlay with no tie to the board ([4.4](#44-the-lens-as-an-overlay-on-the-city) stays: the lens is still an overlay).
 - **Who:** Jason. **When:** 2026-12-08. **Source:** [the M8 brief](08-realistic-city/prompts/m8-realistic-city.md).
@@ -538,7 +538,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.50 Full scale's first frame looks at Courthouse Square from low and oblique
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
-- **Decided:** The Downtown tab, and Full scale's first frame when the aim is Downtown, look at the courthouse landmark of plan-v2 at a 24 degree pitch, as much of its neighbourhood as fits across the view, inside 0.9 of High quality's full-detail radius (720 m), with the sun behind or beside the camera. The heading comes from one function, `sunSafeHeading` in `city/fs-frame.js`, for track E's sun-aware heading to replace. A first frame elsewhere keeps its aim, low and oblique. Outer suburbs' tab moves off a thin spot (the north community's meadow) to where the district's buildings are thickest. The other four tabs were checked and stay.
+- **Decided:** The Downtown tab, and Full scale's first frame when the aim is Downtown, look at the courthouse landmark of plan-v2 at a 24 degree pitch, as much of its neighbourhood as fits across the view, inside 0.9 of High quality's full-detail radius (720 m), with the sun behind or beside the camera. The heading comes from track E's `sunHeading` in `city/fs-look.js` ([3.47](#347-cameras-keep-the-sun-behind-or-beside-them)), the one function every flight without its own heading uses. A first frame elsewhere keeps its aim, low and oblique. Outer suburbs' tab moves off a thin spot (the north community's meadow) to where the district's buildings are thickest. The other four tabs were checked and stay.
 - **Why:** The first frame showed the west end's rowhouse courts from 900 m up, outside full detail, which read flat and repetitive.
 - **Considered:** Hard-coded camera positions (no: from the plan); framing every tab obliquely (not needed).
 - **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.

@@ -860,6 +860,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   // one dwelling per representative home: a second block of the same building (a garage, an annex) joins the first
   function dwelling(F, b) {
+    // only a home or group-quarters representative is a dwelling: a place drawn in a bunkhouse or apartment kind makes no household (3.37)
+    if (CUR && CUR.rep && CUR.rep.kind !== 'home' && CUR.rep.kind !== 'gq') return -1;
     if (CUR && CUR.i != null) { if (b.fi >= 0) PLAN.foot[b.fi].dw = CUR.i; return CUR.i; }
     const i = PLAN.dwell.length; PLAN.dwell.push({ tile: F.t, x: b.x, z: b.z, top: b.top, fi: b.fi, rep: CUR ? CUR.rep : null }); if (b.fi >= 0) PLAN.foot[b.fi].dw = i;
     if (CUR) CUR.i = i; return i;

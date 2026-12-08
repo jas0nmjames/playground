@@ -24,7 +24,7 @@ SPEC = os.path.join(ROOT, 'reference', 'medianville-city-plan-spec.json')
 PLAN = os.path.join(ROOT, 'data', 'plan', 'v2')
 OUT = os.path.join(PLAN, 'miniature.js')
 
-DNAMES = {'D1': 'Downtown', 'D2': 'Inner suburbs', 'D3': 'Outer suburbs', 'D4': 'Ashford Mills', 'D5': 'Dunmore', 'D6': 'Open country'}
+DNAMES = {}  # district names, filled from plan-v2's county.json in load()
 
 # The proper-name rule of decision 3.36 (city/fs-fine.js, signText): history is never lettered on the land.
 JOIN = {'and', 'of', 'the', 'at', 'on', 'in', '&', '–', '-'}
@@ -80,6 +80,7 @@ def load():
     nx, ny = m['board']['tiles_x'], m['board']['tiles_y']
     cells = m['cells']
     county = json.load(open(os.path.join(PLAN, 'county.json')))
+    DNAMES.update({d['id']: d['name'] for d in county['districts']})
     lm = {l['landmark_id']: l for l in county['landmarks']}
     pos = {}
     for f in sorted(glob.glob(os.path.join(PLAN, 'chunks', '*.json'))):
@@ -409,7 +410,12 @@ def build():
     for c in cells:
         t = c['tiles']
         nbs = c.get('neighbourhoods')
-        name = ' and '.join(nbs) if nbs else ('' if c['role'] == 'farms' else DNAMES.get(c['district'], ''))
+        # a town cell without listed neighbourhoods takes its namesake in the plan: the neighbourhoods of its district whose
+        # first word is the cell's id, the one with the most outline parts, then the plan's order (ashford: Ashford Mills)
+        kin = [(-len(n['outline']), i, n['name']) for i, n in enumerate(county['neighbourhoods'])
+               if n.get('district') == c['district'] and n['name'].lower().split()[0] == c['id']]
+        town = min(kin)[2] if kin else None
+        name = ' and '.join(nbs) if nbs else ('' if c['role'] == 'farms' else town or DNAMES.get(c['district'], ''))
         if c['id'] == 'crossroads': name = 'Route 9 Crossroads'
         out_cells.append(dict(id=c['id'], district=c['district'], role='farms' if c['role'] == 'farms' else
                               ('hamlet' if c['id'] == 'crossroads' else 'town'), name=name,
@@ -433,6 +439,9 @@ def build():
     share = sum(seg[:bi]) / tot
     pk = paths['hollow-parkway']
     ti = min(len(pk) - 1, max(0, round(share * (len(pk) - 1))))
+    # booths stand across the roadway, so the plaza takes the nearest straight tile (not a bend) to that share
+    straight = [i for i in range(1, len(pk) - 1) if pk[i - 1][0] == pk[i + 1][0] or pk[i - 1][1] == pk[i + 1][1]]
+    if straight: ti = min(straight, key=lambda i: (abs(i - ti), i))
     a, b2 = pk[max(0, ti - 1)], pk[min(len(pk) - 1, ti + 1)]
     toll = dict(tile=list(pk[ti]), along='x' if abs(b2[0] - a[0]) >= abs(b2[1] - a[1]) else 'y')
 
