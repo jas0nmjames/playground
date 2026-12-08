@@ -1,7 +1,21 @@
 {
- "version": "spec-v1.1",
- "date": "2026-12-01",
+ "version": "spec-v2",
+ "date": "2026-12-08",
  "changelog": [
+  {
+   "version": "spec-v2",
+   "date": "2026-12-08",
+   "changes": [
+    "The city's shape follows A5, the valley city (decisions 3.20, 3.38, 3.39): Downtown, the inner suburbs and the outer suburbs are no longer stacked north to south",
+    "Geography: the Ash River's meander west of Downtown, Cutler Run upstream, seven named creeks and one unnamed, the north bluff, Weller Reservoir, terrain as build data, the spur's east half, the runway 650 m north, three boulevards, six interchanges, and a section-road rule that keeps the county roads into the outer suburbs (decision 3.41)",
+    "D2 as six tracts on their own grid angles; Larkin Avenue runs 2.1 km from Brannock Run, a new creek with a floodplain at its west end, east to Ninth Street (decision 3.40)",
+    "D3 as four communities of phases with phase styles as parameters; Fox Hollow is a loop with three courts; Sycamore Ridge and Willow Bend are in the north community across the river (decision 3.42)",
+    "Landmarks moved or added: the Works, the Kettle Creek Mobile Home Community, Wexford Commons, the reservoir, schools, a town centre, corner strips and exit clusters; Brannock Run's floodplain replaces Cutler Run's",
+    "The Miniature's 24 × 18 layout redrawn to A5's relative positions; representative counts unchanged",
+    "Lens rewordings, smallest that make the text true of the new land (decision 3.43): larkin/E1, larkin/H3, the foxhollow summary and foxhollow/EC1",
+    "Every count stays as spec-v1.1 has it"
+   ]
+  },
   {
    "version": "spec-v1.1",
    "date": "2026-12-01",
@@ -151,47 +165,508 @@
    "block_street": "Larkin Ave",
    "era": "1946–1963 postwar grid; red-rated 1938; spur 1961",
    "era_kit": "larkin (1950s)",
-   "position": "South of Downtown, between Cutler Run (west) and the interstate (east); the spur cuts its north-east corner",
+   "position": "Six postwar tracts round Downtown, each on its own grid angle (A5): Garfield Park (Larkin) east of Downtown between Brannock Run and the interstate, Millrace west across Cutler Run, Kettle Creek on the north bank, Southgate up the south road, and Eastgate and Airport Road beyond the interstate. The spur splits Garfield Park. The airfield is an annex of Airport Road",
    "centre": [
-    -150,
-    2700
+    2950,
+    1450
    ],
    "form": {
-    "kind": "grid",
-    "cx": -150,
-    "cz": 2700,
-    "rot": 0.03,
-    "nx": 13,
-    "nz": 26,
-    "bx": 300,
-    "bz": 84,
-    "sw": 12,
-    "aw": 18,
-    "art_i": "i % 2 == 0",
-    "art_j": "j % 4 == 0",
-    "skip": "block centre z < 1750",
-    "fill": "houses on 16 m lots (setback 6, driveways); shops, churches (7%), schools (4%) and nursing homes on the east–west avenues; 12–24-unit apartment buildings on the rows backing onto avenues",
-    "lots": "house lot 16 m (era kit 15–24 m, depth 39–40 m); apartments 36–40 m frontage",
-    "source": "lab lines 613–635"
+    "kind": "pieces",
+    "pieces": [
+     {
+      "id": "garfield-park",
+      "neighbourhood": "Garfield Park",
+      "era": "1946–1958; the Works from 1922; cut by the spur 1961",
+      "outline": [
+       [
+        2260,
+        150
+       ],
+       [
+        3350,
+        80
+       ],
+       [
+        3620,
+        500
+       ],
+       [
+        4040,
+        940
+       ],
+       [
+        4140,
+        1700
+       ],
+       [
+        4130,
+        2250
+       ],
+       [
+        3300,
+        2520
+       ],
+       [
+        2250,
+        2470
+       ],
+       [
+        2010,
+        2180
+       ],
+       [
+        2010,
+        1450
+       ],
+       [
+        2180,
+        950
+       ],
+       [
+        2270,
+        520
+       ]
+      ],
+      "form": {
+       "kind": "grid",
+       "cx": 3068.4,
+       "cz": 1376.8,
+       "rot": 0.03,
+       "nx": 7,
+       "nz": 29,
+       "bx": 300,
+       "bz": 84,
+       "sw": 12,
+       "aw": 18,
+       "art_i": "i % 2 == 0 or i == 7",
+       "art_j": "(j - 22) % 4 == 0",
+       "keep": "a block is kept when its centre is inside the outline and clear of water, rail and highways"
+      },
+      "streets": {
+       "north_south_by_i": {
+        "0": "Linden Avenue",
+        "1": "Birch Street",
+        "2": "Garfield Avenue",
+        "3": "Hazel Street",
+        "4": "Maplewood Avenue",
+        "5": "Rowan Street",
+        "6": "Aspen Street",
+        "7": "Ninth Street"
+       },
+       "east_west_by_j": {
+        "0": "Rail Street",
+        "1": "Clover Street",
+        "2": "Works Street",
+        "3": "Kettle Street",
+        "4": "Fern Street",
+        "5": "Primrose Street",
+        "6": "Ironworks Avenue",
+        "7": "Violet Street",
+        "8": "Aster Street",
+        "9": "Daisy Street",
+        "10": "Garfield Park Avenue",
+        "11": "Iris Street",
+        "12": "Lilac Street",
+        "13": "Peony Street",
+        "14": "Midway Avenue",
+        "15": "Tulip Street",
+        "16": "Zinnia Street",
+        "17": "Marigold Street",
+        "18": "Overpass Avenue",
+        "19": "Heather Street",
+        "20": "Bluebell Street",
+        "21": "Camellia Street",
+        "22": "Larkin Avenue",
+        "23": "Juniper Street",
+        "24": "Dahlia Street",
+        "25": "Gardenia Street",
+        "26": "Clearview Avenue",
+        "27": "Hyacinth Street",
+        "28": "Jasmine Street",
+        "29": "Brannock Road"
+       }
+      },
+      "note": "Larkin's tract. Larkin Avenue is ew line j22, from line i0 at Brannock Run's floodplain east to Ninth Street (i7), 2.1 km, where the spur dead-ends it. Juniper Street (j23) backs onto it. The Works site, warehouses since 1983, is the tract's north end (blocks with centre z < 560, by the rail). The spur crosses the tract from Larkin at Ninth north-west to Exit 4"
+     },
+     {
+      "id": "millrace",
+      "neighbourhood": "Millrace",
+      "era": "1948–1960; west of Cutler Run's floodplain, south of the State Road",
+      "outline": [
+       [
+        -1830,
+        1160
+       ],
+       [
+        -2520,
+        1330
+       ],
+       [
+        -3380,
+        1630
+       ],
+       [
+        -3600,
+        2150
+       ],
+       [
+        -2860,
+        2400
+       ],
+       [
+        -2090,
+        2150
+       ],
+       [
+        -1880,
+        1720
+       ]
+      ],
+      "form": {
+       "kind": "grid",
+       "cx": -2644.4,
+       "cz": 1778.6,
+       "rot": 0.12,
+       "nx": 7,
+       "nz": 18,
+       "bx": 300,
+       "bz": 84,
+       "sw": 12,
+       "aw": 18,
+       "art_i": "i % 2 == 0",
+       "art_j": "j % 4 == 0",
+       "keep": "a block is kept when its centre is inside the outline and clear of water, rail and highways"
+      },
+      "streets": {
+       "north_south_by_i": {
+        "0": "Millrace Road",
+        "1": "Lavender Street",
+        "2": "Lily Street",
+        "3": "Lotus Street",
+        "4": "Orchid Street",
+        "5": "Pansy Street",
+        "6": "Petunia Street",
+        "7": "Poppy Street"
+       },
+       "east_west_by_j": {
+        "0": "Rosebud Street",
+        "1": "Snapdragon Street",
+        "2": "Sunflower Street",
+        "3": "Verbena Street",
+        "4": "Wisteria Street",
+        "5": "Azalea Street",
+        "6": "Begonia Street",
+        "7": "Carnation Street",
+        "8": "Cosmos Street",
+        "9": "Foxglove Street",
+        "10": "Goldenrod Street",
+        "11": "Hibiscus Street",
+        "12": "Honeysuckle Street",
+        "13": "Morning Glory Street",
+        "14": "Myrtle Street",
+        "15": "Phlox Street",
+        "16": "Rosemary Street",
+        "17": "Saffron Street",
+        "18": "Tansy Street"
+       }
+      }
+     },
+     {
+      "id": "kettle-creek",
+      "neighbourhood": "Kettle Creek",
+      "era": "1950–1963; on the north bank, either side of Kettle Creek below the bluff",
+      "outline": [
+       [
+        1700,
+        -1090
+       ],
+       [
+        2820,
+        -1050
+       ],
+       [
+        3210,
+        -1690
+       ],
+       [
+        2780,
+        -2210
+       ],
+       [
+        1790,
+        -2210
+       ],
+       [
+        1490,
+        -1600
+       ]
+      ],
+      "form": {
+       "kind": "grid",
+       "cx": 2386.8,
+       "cz": -1622.1,
+       "rot": -0.08,
+       "nx": 7,
+       "nz": 16,
+       "bx": 300,
+       "bz": 84,
+       "sw": 12,
+       "aw": 18,
+       "art_i": "i % 2 == 0",
+       "art_j": "j % 4 == 0",
+       "keep": "a block is kept when its centre is inside the outline and clear of water, rail and highways"
+      },
+      "streets": {
+       "north_south_by_i": {
+        "0": "Trillium Street",
+        "1": "Yarrow Street",
+        "2": "Chamomile Street",
+        "3": "Clematis Street",
+        "4": "Columbine Street",
+        "5": "Coral Bell Street",
+        "6": "Crocus Street",
+        "7": "Edelweiss Street"
+       },
+       "east_west_by_j": {
+        "0": "Freesia Street",
+        "1": "Geranium Street",
+        "2": "Gladiola Street",
+        "3": "Hollyhock Street",
+        "4": "Lupine Street",
+        "5": "Mimosa Street",
+        "6": "Nasturtium Street",
+        "7": "Oleander Street",
+        "8": "Kettle Creek Avenue",
+        "9": "Plumeria Street",
+        "10": "Primula Street",
+        "11": "Ranunculus Street",
+        "12": "Rockrose Street",
+        "13": "Salvia Street",
+        "14": "Spirea Street",
+        "15": "Starflower Street",
+        "16": "Sweet Pea Street"
+       }
+      }
+     },
+     {
+      "id": "eastgate",
+      "neighbourhood": "Eastgate",
+      "era": "1955–1963; beyond the interstate, south of the rail",
+      "outline": [
+       [
+        4810,
+        0
+       ],
+       [
+        5920,
+        -220
+       ],
+       [
+        6230,
+        430
+       ],
+       [
+        5320,
+        860
+       ],
+       [
+        4810,
+        560
+       ]
+      ],
+      "form": {
+       "kind": "grid",
+       "cx": 5517.1,
+       "cz": 316.9,
+       "rot": 0.15,
+       "nx": 6,
+       "nz": 15,
+       "bx": 300,
+       "bz": 84,
+       "sw": 12,
+       "aw": 18,
+       "art_i": "i % 2 == 0",
+       "art_j": "j % 4 == 0",
+       "keep": "a block is kept when its centre is inside the outline and clear of water, rail and highways"
+      },
+      "streets": {
+       "north_south_by_i": {
+        "0": "Violetta Street",
+        "1": "Windflower Street",
+        "2": "Woodbine Street",
+        "3": "Agate Street",
+        "4": "Amber Street",
+        "5": "Beryl Street",
+        "6": "Coral Street"
+       },
+       "east_west_by_j": {
+        "0": "Garnet Street",
+        "1": "Jasper Street",
+        "2": "Jade Street",
+        "3": "Onyx Street",
+        "4": "Eastgate Avenue",
+        "5": "Pearl Street",
+        "6": "Quartz Street",
+        "7": "Ruby Street",
+        "8": "Topaz Street",
+        "9": "Sapphire Street",
+        "10": "Emerald Street",
+        "11": "Crystal Street",
+        "12": "Diamond Street",
+        "13": "Turquoise Street",
+        "14": "Amethyst Street",
+        "15": "Citrine Street"
+       }
+      }
+     },
+     {
+      "id": "southgate",
+      "neighbourhood": "Southgate",
+      "era": "1950–1962; up the south road from Downtown, between the two floodplains",
+      "outline": [
+       [
+        430,
+        2100
+       ],
+       [
+        1290,
+        2020
+       ],
+       [
+        1420,
+        2960
+       ],
+       [
+        1120,
+        3520
+       ],
+       [
+        520,
+        3350
+       ]
+      ],
+      "form": {
+       "kind": "grid",
+       "cx": 1029.0,
+       "cz": 2771.8,
+       "rot": 0.0,
+       "nx": 5,
+       "nz": 19,
+       "bx": 300,
+       "bz": 84,
+       "sw": 12,
+       "aw": 18,
+       "art_i": "i % 2 == 0",
+       "art_j": "j % 4 == 0",
+       "keep": "a block is kept when its centre is inside the outline and clear of water, rail and highways"
+      },
+      "streets": {
+       "north_south_by_i": {
+        "0": "Skyline Street",
+        "1": "Horizon Street",
+        "2": "Starlight Street",
+        "3": "Moonbeam Street",
+        "4": "Sunrise Street",
+        "5": "Sundown Street"
+       },
+       "east_west_by_j": {
+        "0": "Rainbow Street",
+        "1": "Twilight Street",
+        "2": "Daybreak Street",
+        "3": "Westwind Street",
+        "4": "Northwind Street",
+        "5": "Breeze Street",
+        "6": "Cloud Street",
+        "7": "Meteor Street",
+        "8": "Southgate Avenue",
+        "9": "Aurora Street",
+        "10": "Sunbeam Street",
+        "11": "Starfire Street",
+        "12": "Skyview Street",
+        "13": "Fairwood Street",
+        "14": "Glenwood Street",
+        "15": "Brookwood Street",
+        "16": "Sunnywood Street",
+        "17": "Greenwood Street",
+        "18": "Shadywood Street",
+        "19": "Rosewood Street"
+       }
+      }
+     },
+     {
+      "id": "airport-road",
+      "neighbourhood": "Airport Road",
+      "era": "1952–1963; beyond the interstate, by the airfield",
+      "outline": [
+       [
+        4790,
+        1380
+       ],
+       [
+        5830,
+        1290
+       ],
+       [
+        6000,
+        2330
+       ],
+       [
+        4880,
+        2450
+       ]
+      ],
+      "form": {
+       "kind": "grid",
+       "cx": 5528.4,
+       "cz": 1915.3,
+       "rot": 0.03,
+       "nx": 6,
+       "nz": 16,
+       "bx": 300,
+       "bz": 84,
+       "sw": 12,
+       "aw": 18,
+       "art_i": "i % 2 == 0",
+       "art_j": "j % 4 == 0",
+       "keep": "a block is kept when its centre is inside the outline and clear of water, rail and highways"
+      },
+      "streets": {
+       "north_south_by_i": {
+        "0": "Bellwood Street",
+        "1": "Lakewood Street",
+        "2": "Springwood Street",
+        "3": "Clearwood Street",
+        "4": "Silverwood Street",
+        "5": "Goldenwood Street",
+        "6": "Airport Road"
+       },
+       "east_west_by_j": {
+        "0": "Applewood Street",
+        "1": "Plumwood Street",
+        "2": "Pearwood Street",
+        "3": "Peachwood Street",
+        "4": "Lemonwood Street",
+        "5": "Briarwood Street",
+        "6": "Mosswood Street",
+        "7": "Fernwood Street",
+        "8": "Stonewood Street",
+        "9": "Hollywood Street",
+        "10": "Wrenwood Street",
+        "11": "Robinwood Street",
+        "12": "Dovewood Street",
+        "13": "Kingswood Street",
+        "14": "Queenswood Street",
+        "15": "Fairdale Street",
+        "16": "Glendale Street"
+       }
+      }
+     }
+    ],
+    "fill": "as spec-v1.1 (houses on 16 m lots, setback 6 m; shops, churches, schools and nursing homes on the avenues; 12–24-unit apartments on the rows backing onto them), filled block by block nearest Downtown's centre (300, 480) first, Garfield Park's blocks east of the spur early, until the district's households are housed; blocks left over stay fields",
+    "lots": "house lot 16 m; apartments 36–40 m frontage",
+    "source": "spec-v2 from A5 (decision 3.39); grids as spec-v1.1's (lab lines 613–635)"
    },
-   "corners": [
-    [
-     -2071,
-     1718
-    ],
-    [
-     1827,
-     1835
-    ],
-    [
-     1766,
-     3850
-    ],
-    [
-     -2132,
-     3733
-    ]
-   ],
+   "corners": null,
    "counts": {
     "households": 8023,
     "group_quarters_units": 220,
@@ -234,7 +709,177 @@
     "Kettle Creek": 20,
     "Southgate": 18,
     "Millrace": 16
-   }
+   },
+   "outline": [
+    [
+     [
+      2260,
+      150
+     ],
+     [
+      3350,
+      80
+     ],
+     [
+      3620,
+      500
+     ],
+     [
+      4040,
+      940
+     ],
+     [
+      4140,
+      1700
+     ],
+     [
+      4130,
+      2250
+     ],
+     [
+      3300,
+      2520
+     ],
+     [
+      2250,
+      2470
+     ],
+     [
+      2010,
+      2180
+     ],
+     [
+      2010,
+      1450
+     ],
+     [
+      2180,
+      950
+     ],
+     [
+      2270,
+      520
+     ]
+    ],
+    [
+     [
+      -1830,
+      1160
+     ],
+     [
+      -2520,
+      1330
+     ],
+     [
+      -3380,
+      1630
+     ],
+     [
+      -3600,
+      2150
+     ],
+     [
+      -2860,
+      2400
+     ],
+     [
+      -2090,
+      2150
+     ],
+     [
+      -1880,
+      1720
+     ]
+    ],
+    [
+     [
+      1700,
+      -1090
+     ],
+     [
+      2820,
+      -1050
+     ],
+     [
+      3210,
+      -1690
+     ],
+     [
+      2780,
+      -2210
+     ],
+     [
+      1790,
+      -2210
+     ],
+     [
+      1490,
+      -1600
+     ]
+    ],
+    [
+     [
+      4810,
+      0
+     ],
+     [
+      5920,
+      -220
+     ],
+     [
+      6230,
+      430
+     ],
+     [
+      5320,
+      860
+     ],
+     [
+      4810,
+      560
+     ]
+    ],
+    [
+     [
+      430,
+      2100
+     ],
+     [
+      1290,
+      2020
+     ],
+     [
+      1420,
+      2960
+     ],
+     [
+      1120,
+      3520
+     ],
+     [
+      520,
+      3350
+     ]
+    ],
+    [
+     [
+      4790,
+      1380
+     ],
+     [
+      5830,
+      1290
+     ],
+     [
+      6000,
+      2330
+     ],
+     [
+      4880,
+      2450
+     ]
+    ]
+   ]
   },
   "D3": {
    "id": "D3",
@@ -244,23 +889,2787 @@
    "block_street": "Fox Hollow Dr",
    "era": "1991–2008 subdivisions on dairy farms; Hollow Parkway 2006",
    "era_kit": "fox (1990s–2000s)",
-   "position": "South of the inner suburbs, both sides of the interstate's west flank; Hollow Parkway runs through it",
+   "position": "Four contiguous communities of phases on the old dairies (A5): the Fox Branch community (Prairie Crossing and Fox Hollow) and the Stonebridge community (Stonebridge and Highland Meadows) south of the city, threaded by Hollow Parkway; the north uplands community (Sycamore Ridge and Willow Bend) above the bluff across the river; and Lakeshore round Weller Reservoir east of the interstate",
    "centre": [
     0,
     6800
    ],
    "form": {
-    "kind": "pods",
-    "pod": 800,
-    "box": {
-     "x0": -5200,
-     "x1": 5200,
-     "z0": 4000,
-     "z1": 9600
+    "kind": "communities",
+    "communities": [
+     {
+      "id": "sw",
+      "name": "Fox Branch community",
+      "outline": [
+       [
+        -1610,
+        7700
+       ],
+       [
+        -1140,
+        7360
+       ],
+       [
+        -1330,
+        6900
+       ],
+       [
+        -1300,
+        6370
+       ],
+       [
+        -1490,
+        5840
+       ],
+       [
+        -1870,
+        5650
+       ],
+       [
+        -2360,
+        5460
+       ],
+       [
+        -3120,
+        5350
+       ],
+       [
+        -4050,
+        5380
+       ],
+       [
+        -4050,
+        7700
+       ],
+       [
+        -3120,
+        7630
+       ],
+       [
+        -2510,
+        7740
+       ]
+      ]
+     },
+     {
+      "id": "se",
+      "name": "Stonebridge community",
+      "outline": [
+       [
+        390,
+        7110
+       ],
+       [
+        1150,
+        7220
+       ],
+       [
+        1680,
+        6880
+       ],
+       [
+        1490,
+        6350
+       ],
+       [
+        1530,
+        5740
+       ],
+       [
+        2140,
+        5320
+       ],
+       [
+        2750,
+        5090
+       ],
+       [
+        2900,
+        4710
+       ],
+       [
+        2440,
+        4370
+       ],
+       [
+        1760,
+        4070
+       ],
+       [
+        160,
+        4140
+       ],
+       [
+        10,
+        5360
+       ],
+       [
+        320,
+        6040
+       ],
+       [
+        160,
+        6580
+       ]
+      ]
+     },
+     {
+      "id": "n",
+      "name": "the north uplands community",
+      "outline": [
+       [
+        400,
+        -2640
+       ],
+       [
+        1100,
+        -2670
+       ],
+       [
+        1190,
+        -2720
+       ],
+       [
+        1340,
+        -2700
+       ],
+       [
+        2450,
+        -2840
+       ],
+       [
+        2710,
+        -3400
+       ],
+       [
+        2650,
+        -4060
+       ],
+       [
+        1790,
+        -4320
+       ],
+       [
+        860,
+        -4290
+       ],
+       [
+        -130,
+        -4320
+       ],
+       [
+        -980,
+        -4290
+       ],
+       [
+        -1120,
+        -3530
+       ],
+       [
+        -920,
+        -2930
+       ],
+       [
+        -320,
+        -2740
+       ]
+      ]
+     },
+     {
+      "id": "lake",
+      "name": "Lakeshore",
+      "outline": [
+       [
+        6920,
+        6460
+       ],
+       [
+        7000,
+        5500
+       ],
+       [
+        6440,
+        4940
+       ],
+       [
+        5640,
+        4700
+       ],
+       [
+        4920,
+        4860
+       ],
+       [
+        4920,
+        6220
+       ],
+       [
+        5400,
+        6860
+       ],
+       [
+        6280,
+        6940
+       ]
+      ]
+     }
+    ],
+    "phase_styles": {
+     "rows": {
+      "lot_m": [
+       22,
+       26
+      ],
+      "setback_m": [
+       8,
+       10
+      ],
+      "street_spacing_m": [
+       80,
+       92
+      ],
+      "bend_m": [
+       20,
+       90
+      ],
+      "fan_deg": [
+       0,
+       14
+      ],
+      "cross_street_every_m": [
+       380,
+       520
+      ],
+      "street_width_m": 10,
+      "about": "Levittown's banana rows: 6–10 parallel streets that bend together and may fan, cross streets every 400–500 m"
+     },
+     "loops": {
+      "lot_m": [
+       21,
+       24
+      ],
+      "setback_m": [
+       8,
+       10
+      ],
+      "street_spacing_m": [
+       78,
+       88
+      ],
+      "bend_m": [
+       10,
+       50
+      ],
+      "fan_deg": [
+       0,
+       8
+      ],
+      "court_len_m": [
+       90,
+       160
+      ],
+      "street_width_m": 10,
+      "about": "2000s: rows paired into long loops, courts at the loose ends"
+     },
+     "courts": {
+      "lot_m": [
+       24,
+       28
+      ],
+      "setback_m": [
+       9,
+       11
+      ],
+      "street_spacing_m": [
+       86,
+       96
+      ],
+      "bend_m": [
+       30,
+       120
+      ],
+      "fan_deg": [
+       0,
+       0
+      ],
+      "court_len_m": [
+       100,
+       180
+      ],
+      "bulb_r_m": 30,
+      "street_width_m": 10,
+      "about": "1990s: a curving collector with cul-de-sacs both sides, bulbs of 7 pie lots"
+     },
+     "estates": {
+      "lot_m": [
+       40,
+       50
+      ],
+      "setback_m": [
+       14,
+       20
+      ],
+      "street_spacing_m": [
+       120,
+       140
+      ],
+      "bend_m": [
+       40,
+       160
+      ],
+      "fan_deg": [
+       0,
+       0
+      ],
+      "court_len_m": [
+       140,
+       240
+      ],
+      "bulb_r_m": 38,
+      "street_width_m": 9,
+      "about": "big lots on long courts"
+     },
+     "apartments": {
+      "building_m": [
+       44,
+       16
+      ],
+      "units_per_building": 24,
+      "gap_m": 14,
+      "street_width_m": 9,
+      "about": "garden apartments: 24-unit, three-storey buildings round parking courts off one ring drive"
+     }
     },
-    "fill": "each 800 m pod: a loop road (radius 255–285 m) with 4–6 cul-de-sacs (stems 120–180 m, bulbs of 7 houses); a strip mall of 8–13 bays at the arterial corner; a big box on every third pod; garden apartments (5 × 5 buildings of 24 units) on every third pod; arterials 16 m on the 800 m grid",
-    "lots": "house spacing 24–25 m, setback 9 m (era kit lot 22 × 38 m, cul-de-sac 44 m)",
-    "source": "lab lines 638–696"
+    "phases": [
+     {
+      "id": "d3-n-08",
+      "name": "Sycamore Ridge Cove",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "loops",
+      "year": 1991,
+      "outline": [
+       [
+        1160,
+        -2726
+       ],
+       [
+        1242,
+        -2727
+       ],
+       [
+        999,
+        -3169
+       ],
+       [
+        237,
+        -3169
+       ],
+       [
+        237,
+        -3056
+       ],
+       [
+        223,
+        -3031
+       ],
+       [
+        50,
+        -3023
+       ],
+       [
+        50,
+        -2697
+       ],
+       [
+        403,
+        -2649
+       ],
+       [
+        1094,
+        -2680
+       ]
+      ],
+      "area_m2": 508900,
+      "houses_estimate": 447,
+      "fill_order": 1
+     },
+     {
+      "id": "d3-se-21",
+      "name": "Stonebridge Walk",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "courts",
+      "year": 1991,
+      "outline": [
+       [
+        118,
+        4611
+       ],
+       [
+        811,
+        4195
+       ],
+       [
+        846,
+        4125
+       ],
+       [
+        175,
+        4156
+       ]
+      ],
+      "area_m2": 168800,
+      "houses_estimate": 111,
+      "fill_order": 2
+     },
+     {
+      "id": "d3-sw-35",
+      "name": "Fox Hollow Village",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "courts",
+      "year": 1991,
+      "outline": [
+       [
+        -2444,
+        6128
+       ],
+       [
+        -2065,
+        5832
+       ],
+       [
+        -1907,
+        5647
+       ],
+       [
+        -2363,
+        5472
+       ],
+       [
+        -2863,
+        5397
+       ],
+       [
+        -2863,
+        5535
+       ],
+       [
+        -2480,
+        6143
+       ]
+      ],
+      "area_m2": 378600,
+      "houses_estimate": 249,
+      "fill_order": 3
+     },
+     {
+      "id": "d3-lake-00",
+      "name": "Lakeshore Terrace",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "estates",
+      "year": 1991,
+      "outline": [
+       [
+        5105,
+        4878
+       ],
+       [
+        5087,
+        4878
+       ],
+       [
+        5087,
+        5003
+       ],
+       [
+        5076,
+        5027
+       ],
+       [
+        5053,
+        5037
+       ],
+       [
+        4932,
+        5037
+       ],
+       [
+        4932,
+        5971
+       ],
+       [
+        5411,
+        5876
+       ],
+       [
+        5433,
+        5766
+       ]
+      ],
+      "area_m2": 351400,
+      "houses_estimate": 101,
+      "fill_order": 4
+     },
+     {
+      "id": "d3-n-09",
+      "name": "Sycamore Ridge Brook",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "rows",
+      "year": 1992,
+      "outline": [
+       [
+        -909,
+        -2943
+       ],
+       [
+        -321,
+        -2748
+       ],
+       [
+        -50,
+        -2711
+       ],
+       [
+        -50,
+        -3169
+       ],
+       [
+        -984,
+        -3169
+       ]
+      ],
+      "area_m2": 317400,
+      "houses_estimate": 250,
+      "fill_order": 5
+     },
+     {
+      "id": "d3-se-22",
+      "name": "Stonebridge Hill",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "estates",
+      "year": 1992,
+      "outline": [
+       [
+        833,
+        4205
+       ],
+       [
+        900,
+        4778
+       ],
+       [
+        1413,
+        4778
+       ],
+       [
+        1414,
+        4713
+       ],
+       [
+        1430,
+        4689
+       ],
+       [
+        1559,
+        4683
+       ],
+       [
+        1559,
+        4090
+       ],
+       [
+        873,
+        4124
+       ]
+      ],
+      "area_m2": 452200,
+      "houses_estimate": 131,
+      "fill_order": 6
+     },
+     {
+      "id": "d3-sw-36",
+      "name": "Fox Hollow Farms",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "courts",
+      "year": 1993,
+      "outline": [
+       [
+        -1309,
+        6387
+       ],
+       [
+        -1496,
+        5849
+       ],
+       [
+        -1559,
+        5817
+       ],
+       [
+        -1559,
+        6387
+       ]
+      ],
+      "area_m2": 87100,
+      "houses_estimate": 57,
+      "fill_order": 7
+     },
+     {
+      "id": "d3-n-10",
+      "name": "Sycamore Ridge Run",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "loops",
+      "year": 1994,
+      "outline": [
+       [
+        1343,
+        -2709
+       ],
+       [
+        1559,
+        -2736
+       ],
+       [
+        1559,
+        -3169
+       ],
+       [
+        1026,
+        -3169
+       ],
+       [
+        1272,
+        -2721
+       ]
+      ],
+      "area_m2": 183600,
+      "houses_estimate": 161,
+      "fill_order": 8
+     },
+     {
+      "id": "d3-se-23",
+      "name": "Stonebridge Pointe",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "rows",
+      "year": 1994,
+      "outline": [
+       [
+        97,
+        4778
+       ],
+       [
+        876,
+        4778
+       ],
+       [
+        811,
+        4223
+       ],
+       [
+        114,
+        4641
+       ]
+      ],
+      "area_m2": 260400,
+      "houses_estimate": 205,
+      "fill_order": 9
+     },
+     {
+      "id": "d3-sw-37",
+      "name": "Fox Hollow Fields",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "rows",
+      "year": 1994,
+      "outline": [
+       [
+        -1880,
+        5903
+       ],
+       [
+        -1849,
+        5944
+       ],
+       [
+        -1868,
+        5989
+       ],
+       [
+        -2087,
+        6086
+       ],
+       [
+        -2475,
+        6387
+       ],
+       [
+        -1659,
+        6387
+       ],
+       [
+        -1659,
+        5767
+       ],
+       [
+        -1733,
+        5730
+       ]
+      ],
+      "area_m2": 259200,
+      "houses_estimate": 204,
+      "fill_order": 10
+     },
+     {
+      "id": "d3-n-11",
+      "name": "Willow Bend Walk",
+      "community": "n",
+      "neighbourhood": "Willow Bend",
+      "style": "estates",
+      "year": 1995,
+      "outline": [
+       [
+        1659,
+        -2749
+       ],
+       [
+        2290,
+        -2827
+       ],
+       [
+        2358,
+        -3169
+       ],
+       [
+        1837,
+        -3169
+       ],
+       [
+        1837,
+        -3076
+       ],
+       [
+        1821,
+        -3050
+       ],
+       [
+        1659,
+        -3043
+       ]
+      ],
+      "area_m2": 229600,
+      "houses_estimate": 66,
+      "fill_order": 11
+     },
+     {
+      "id": "d3-se-24",
+      "name": "Stonebridge Crossing",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "loops",
+      "year": 1995,
+      "outline": [
+       [
+        1966,
+        4686
+       ],
+       [
+        1997,
+        4663
+       ],
+       [
+        2210,
+        4664
+       ],
+       [
+        2236,
+        4692
+       ],
+       [
+        2237,
+        4778
+       ],
+       [
+        2330,
+        4778
+       ],
+       [
+        2224,
+        4654
+       ],
+       [
+        1841,
+        4117
+       ],
+       [
+        1758,
+        4080
+       ],
+       [
+        1659,
+        4085
+       ],
+       [
+        1659,
+        4683
+       ]
+      ],
+      "area_m2": 222100,
+      "houses_estimate": 195,
+      "fill_order": 12
+     },
+     {
+      "id": "d3-lake-01",
+      "name": "Lakeshore Meadow",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "courts",
+      "year": 1995,
+      "outline": [
+       [
+        5442,
+        5722
+       ],
+       [
+        5491,
+        5655
+       ],
+       [
+        5820,
+        5492
+       ],
+       [
+        5880,
+        5492
+       ],
+       [
+        6185,
+        5579
+       ],
+       [
+        6248,
+        5525
+       ],
+       [
+        5906,
+        4878
+       ],
+       [
+        5737,
+        4878
+       ],
+       [
+        5736,
+        5008
+       ],
+       [
+        5723,
+        5029
+       ],
+       [
+        5700,
+        5037
+       ],
+       [
+        5390,
+        5036
+       ],
+       [
+        5364,
+        5007
+       ],
+       [
+        5363,
+        4878
+       ],
+       [
+        5131,
+        4878
+       ]
+      ],
+      "area_m2": 509200,
+      "houses_estimate": 336,
+      "fill_order": 13
+     },
+     {
+      "id": "d3-n-12",
+      "name": "Sycamore Ridge Estates",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "courts",
+      "year": 1996,
+      "outline": [
+       [
+        606,
+        -3649
+       ],
+       [
+        50,
+        -3717
+       ],
+       [
+        50,
+        -3269
+       ],
+       [
+        894,
+        -3269
+       ],
+       [
+        760,
+        -3681
+       ]
+      ],
+      "area_m2": 318700,
+      "houses_estimate": 210,
+      "fill_order": 14
+     },
+     {
+      "id": "d3-se-25",
+      "name": "Stonebridge Terrace",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "rows",
+      "year": 1996,
+      "outline": [
+       [
+        68,
+        5011
+       ],
+       [
+        799,
+        5148
+       ],
+       [
+        1417,
+        5016
+       ],
+       [
+        1413,
+        4878
+       ],
+       [
+        84,
+        4878
+       ]
+      ],
+      "area_m2": 271500,
+      "houses_estimate": 214,
+      "fill_order": 15
+     },
+     {
+      "id": "d3-sw-38",
+      "name": "Fox Hollow Landing",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "estates",
+      "year": 1996,
+      "outline": [
+       [
+        -2615,
+        6201
+       ],
+       [
+        -2503,
+        6153
+       ],
+       [
+        -2863,
+        5580
+       ],
+       [
+        -2865,
+        5641
+       ],
+       [
+        -2890,
+        5666
+       ],
+       [
+        -3169,
+        5667
+       ],
+       [
+        -3169,
+        6280
+       ],
+       [
+        -3099,
+        6298
+       ]
+      ],
+      "area_m2": 310900,
+      "houses_estimate": 90,
+      "fill_order": 16
+     },
+     {
+      "id": "d3-fox-hollow",
+      "name": "Fox Hollow",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "fox_hollow",
+      "year": 1996,
+      "outline": [
+       [
+        -2470,
+        6470
+       ],
+       [
+        -1690,
+        6470
+       ],
+       [
+        -1690,
+        6985
+       ],
+       [
+        -2470,
+        7200
+       ]
+      ],
+      "area_m2": 485600,
+      "houses_estimate": 170,
+      "fill_order": 17
+     },
+     {
+      "id": "d3-n-13",
+      "name": "Sycamore Ridge Glen",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "courts",
+      "year": 1998,
+      "outline": [
+       [
+        -798,
+        -3710
+       ],
+       [
+        -715,
+        -3269
+       ],
+       [
+        -50,
+        -3269
+       ],
+       [
+        -50,
+        -3730
+       ],
+       [
+        -593,
+        -3798
+       ]
+      ],
+      "area_m2": 349800,
+      "houses_estimate": 230,
+      "fill_order": 18
+     },
+     {
+      "id": "d3-se-26",
+      "name": "Stonebridge Meadow",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "rows",
+      "year": 1998,
+      "outline": [
+       [
+        2885,
+        4718
+       ],
+       [
+        2438,
+        4382
+       ],
+       [
+        2176,
+        4266
+       ],
+       [
+        2373,
+        4543
+       ],
+       [
+        2575,
+        4778
+       ],
+       [
+        2861,
+        4778
+       ]
+      ],
+      "area_m2": 122600,
+      "houses_estimate": 96,
+      "fill_order": 19
+     },
+     {
+      "id": "d3-sw-40",
+      "name": "Fox Hollow Grove",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "loops",
+      "year": 1998,
+      "outline": [
+       [
+        -1559,
+        6940
+       ],
+       [
+        -1344,
+        6876
+       ],
+       [
+        -1316,
+        6487
+       ],
+       [
+        -1559,
+        6487
+       ]
+      ],
+      "area_m2": 95900,
+      "houses_estimate": 84,
+      "fill_order": 20
+     },
+     {
+      "id": "d3-lake-02",
+      "name": "Lakeshore Springs",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "loops",
+      "year": 1998,
+      "outline": [
+       [
+        6192,
+        4878
+       ],
+       [
+        5933,
+        4878
+       ],
+       [
+        6267,
+        5509
+       ],
+       [
+        6387,
+        5405
+       ],
+       [
+        6387,
+        4937
+       ]
+      ],
+      "area_m2": 169400,
+      "houses_estimate": 149,
+      "fill_order": 21
+     },
+     {
+      "id": "d3-n-14",
+      "name": "Sycamore Ridge Park",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "loops",
+      "year": 1999,
+      "outline": [
+       [
+        1559,
+        -3269
+       ],
+       [
+        1559,
+        -3848
+       ],
+       [
+        783,
+        -3686
+       ],
+       [
+        919,
+        -3269
+       ]
+      ],
+      "area_m2": 358300,
+      "houses_estimate": 315,
+      "fill_order": 22
+     },
+     {
+      "id": "d3-se-27",
+      "name": "Highland Meadows Meadow",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "loops",
+      "year": 1999,
+      "outline": [
+       [
+        786,
+        5249
+       ],
+       [
+        55,
+        5112
+       ],
+       [
+        50,
+        5416
+       ],
+       [
+        190,
+        5732
+       ],
+       [
+        520,
+        5687
+       ],
+       [
+        393,
+        5686
+       ],
+       [
+        365,
+        5661
+       ],
+       [
+        363,
+        5299
+       ],
+       [
+        377,
+        5271
+       ],
+       [
+        786,
+        5263
+       ]
+      ],
+      "area_m2": 186200,
+      "houses_estimate": 163,
+      "fill_order": 23
+     },
+     {
+      "id": "d3-sw-41",
+      "name": "Prairie Crossing Meadow",
+      "community": "sw",
+      "neighbourhood": "Prairie Crossing",
+      "style": "courts",
+      "year": 1999,
+      "outline": [
+       [
+        -3906,
+        5908
+       ],
+       [
+        -3853,
+        5921
+       ],
+       [
+        -3319,
+        6241
+       ],
+       [
+        -3269,
+        6254
+       ],
+       [
+        -3269,
+        5667
+       ],
+       [
+        -3623,
+        5659
+       ],
+       [
+        -3637,
+        5633
+       ],
+       [
+        -3637,
+        5379
+       ],
+       [
+        -4043,
+        5396
+       ],
+       [
+        -4043,
+        5929
+       ]
+      ],
+      "area_m2": 411500,
+      "houses_estimate": 271,
+      "fill_order": 24
+     },
+     {
+      "id": "d3-n-15",
+      "name": "Sycamore Ridge Haven",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "rows",
+      "year": 2000,
+      "outline": [
+       [
+        -1094,
+        -3583
+       ],
+       [
+        -1104,
+        -3529
+       ],
+       [
+        -1017,
+        -3269
+       ],
+       [
+        -739,
+        -3269
+       ],
+       [
+        -820,
+        -3700
+       ]
+      ],
+      "area_m2": 111100,
+      "houses_estimate": 87,
+      "fill_order": 25
+     },
+     {
+      "id": "d3-se-28",
+      "name": "Highland Meadows Springs",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "courts",
+      "year": 2000,
+      "outline": [
+       [
+        810,
+        5250
+       ],
+       [
+        810,
+        5263
+       ],
+       [
+        860,
+        5264
+       ],
+       [
+        883,
+        5283
+       ],
+       [
+        887,
+        5401
+       ],
+       [
+        1559,
+        5653
+       ],
+       [
+        1559,
+        5127
+       ],
+       [
+        1496,
+        5103
+       ]
+      ],
+      "area_m2": 246600,
+      "houses_estimate": 162,
+      "fill_order": 26
+     },
+     {
+      "id": "d3-sw-42",
+      "name": "Fox Hollow Bend",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "loops",
+      "year": 2001,
+      "outline": [
+       [
+        -1559,
+        7343
+       ],
+       [
+        -1243,
+        7344
+       ],
+       [
+        -1218,
+        7362
+       ],
+       [
+        -1213,
+        7396
+       ],
+       [
+        -1159,
+        7356
+       ],
+       [
+        -1299,
+        7019
+       ],
+       [
+        -1559,
+        7096
+       ]
+      ],
+      "area_m2": 98300,
+      "houses_estimate": 86,
+      "fill_order": 27
+     },
+     {
+      "id": "d3-lake-03",
+      "name": "Lakeshore Heights",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "courts",
+      "year": 2001,
+      "outline": [
+       [
+        5060,
+        6264
+       ],
+       [
+        5086,
+        6292
+       ],
+       [
+        5087,
+        6387
+       ],
+       [
+        5870,
+        6387
+       ],
+       [
+        5674,
+        6359
+       ],
+       [
+        5619,
+        6327
+       ],
+       [
+        5400,
+        6051
+       ],
+       [
+        5388,
+        5999
+       ],
+       [
+        5406,
+        5901
+       ],
+       [
+        4932,
+        5996
+       ],
+       [
+        4932,
+        6216
+       ],
+       [
+        4967,
+        6263
+       ]
+      ],
+      "area_m2": 232500,
+      "houses_estimate": 153,
+      "fill_order": 28
+     },
+     {
+      "id": "d3-n-16",
+      "name": "Willow Bend Hill",
+      "community": "n",
+      "neighbourhood": "Willow Bend",
+      "style": "loops",
+      "year": 2002,
+      "outline": [
+       [
+        2378,
+        -3269
+       ],
+       [
+        2442,
+        -3692
+       ],
+       [
+        1797,
+        -3897
+       ],
+       [
+        1659,
+        -3869
+       ],
+       [
+        1659,
+        -3269
+       ]
+      ],
+      "area_m2": 411800,
+      "houses_estimate": 362,
+      "fill_order": 29
+     },
+     {
+      "id": "d3-se-29",
+      "name": "Stonebridge Springs",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "style": "courts",
+      "year": 2002,
+      "outline": [
+       [
+        1987,
+        4895
+       ],
+       [
+        1987,
+        5004
+       ],
+       [
+        1967,
+        5033
+       ],
+       [
+        1659,
+        5037
+       ],
+       [
+        1659,
+        5055
+       ],
+       [
+        2238,
+        5272
+       ],
+       [
+        2628,
+        5126
+       ],
+       [
+        2416,
+        4878
+       ],
+       [
+        2232,
+        4878
+       ],
+       [
+        2201,
+        4897
+       ]
+      ],
+      "area_m2": 208100,
+      "houses_estimate": 137,
+      "fill_order": 30
+     },
+     {
+      "id": "d3-n-17",
+      "name": "Sycamore Ridge Overlook",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "estates",
+      "year": 2003,
+      "outline": [
+       [
+        50,
+        -4302
+       ],
+       [
+        50,
+        -3820
+       ],
+       [
+        598,
+        -3752
+       ],
+       [
+        636,
+        -3760
+       ],
+       [
+        382,
+        -4291
+       ]
+      ],
+      "area_m2": 231600,
+      "houses_estimate": 67,
+      "fill_order": 31
+     },
+     {
+      "id": "d3-se-30",
+      "name": "Highland Meadows Heights",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "estates",
+      "year": 2003,
+      "outline": [
+       [
+        2105,
+        5331
+       ],
+       [
+        1659,
+        5164
+       ],
+       [
+        1659,
+        5638
+       ]
+      ],
+      "area_m2": 105600,
+      "houses_estimate": 30,
+      "fill_order": 32
+     },
+     {
+      "id": "d3-sw-43",
+      "name": "Prairie Crossing Springs",
+      "community": "sw",
+      "neighbourhood": "Prairie Crossing",
+      "style": "loops",
+      "year": 2003,
+      "outline": [
+       [
+        -4043,
+        6148
+       ],
+       [
+        -4043,
+        6387
+       ],
+       [
+        -3433,
+        6387
+       ],
+       [
+        -3636,
+        6266
+       ],
+       [
+        -4013,
+        6169
+       ]
+      ],
+      "area_m2": 83100,
+      "houses_estimate": 73,
+      "fill_order": 33
+     },
+     {
+      "id": "d3-n-18",
+      "name": "Sycamore Ridge Village",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "courts",
+      "year": 2004,
+      "outline": [
+       [
+        -50,
+        -4305
+       ],
+       [
+        -163,
+        -4307
+       ],
+       [
+        -164,
+        -4143
+       ],
+       [
+        -176,
+        -4122
+       ],
+       [
+        -199,
+        -4113
+       ],
+       [
+        -560,
+        -4114
+       ],
+       [
+        -586,
+        -4143
+       ],
+       [
+        -587,
+        -4290
+       ],
+       [
+        -763,
+        -4283
+       ],
+       [
+        -767,
+        -4003
+       ],
+       [
+        -797,
+        -3983
+       ],
+       [
+        -1025,
+        -3983
+       ],
+       [
+        -1073,
+        -3703
+       ],
+       [
+        -605,
+        -3901
+       ],
+       [
+        -50,
+        -3833
+       ]
+      ],
+      "area_m2": 287800,
+      "houses_estimate": 189,
+      "fill_order": 34
+     },
+     {
+      "id": "d3-se-31",
+      "name": "Highland Meadows Green",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "rows",
+      "year": 2004,
+      "outline": [
+       [
+        1559,
+        5707
+       ],
+       [
+        1559,
+        5679
+       ],
+       [
+        887,
+        5427
+       ],
+       [
+        887,
+        5653
+       ],
+       [
+        873,
+        5679
+       ],
+       [
+        551,
+        5687
+       ],
+       [
+        536,
+        5705
+       ],
+       [
+        722,
+        6263
+       ],
+       [
+        1504,
+        5996
+       ],
+       [
+        1520,
+        5738
+       ]
+      ],
+      "area_m2": 496100,
+      "houses_estimate": 391,
+      "fill_order": 35
+     },
+     {
+      "id": "d3-sw-44",
+      "name": "Fox Hollow Phase 8",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "courts",
+      "year": 2004,
+      "outline": [
+       [
+        -2835,
+        6667
+       ],
+       [
+        -3169,
+        7075
+       ],
+       [
+        -3169,
+        7422
+       ],
+       [
+        -2816,
+        7316
+       ],
+       [
+        -2827,
+        7291
+       ],
+       [
+        -2827,
+        7040
+       ],
+       [
+        -2810,
+        7009
+       ],
+       [
+        -2512,
+        7003
+       ],
+       [
+        -2512,
+        6487
+       ],
+       [
+        -2604,
+        6487
+       ]
+      ],
+      "area_m2": 315800,
+      "houses_estimate": 208,
+      "fill_order": 36
+     },
+     {
+      "id": "d3-n-19",
+      "name": "Sycamore Ridge Farms",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "style": "courts",
+      "year": 2006,
+      "outline": [
+       [
+        409,
+        -4290
+       ],
+       [
+        660,
+        -3765
+       ],
+       [
+        1559,
+        -3952
+       ],
+       [
+        1559,
+        -4300
+       ],
+       [
+        864,
+        -4275
+       ]
+      ],
+      "area_m2": 448900,
+      "houses_estimate": 296,
+      "fill_order": 37
+     },
+     {
+      "id": "d3-se-32",
+      "name": "Highland Meadows Cove",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "loops",
+      "year": 2006,
+      "outline": [
+       [
+        699,
+        6271
+       ],
+       [
+        514,
+        5716
+       ],
+       [
+        201,
+        5755
+       ],
+       [
+        328,
+        6044
+       ],
+       [
+        230,
+        6387
+       ],
+       [
+        309,
+        6387
+       ]
+      ],
+      "area_m2": 209000,
+      "houses_estimate": 183,
+      "fill_order": 38
+     },
+     {
+      "id": "d3-sw-45",
+      "name": "Prairie Crossing Heights",
+      "community": "sw",
+      "neighbourhood": "Prairie Crossing",
+      "style": "courts",
+      "year": 2006,
+      "outline": [
+       [
+        -3269,
+        6487
+       ],
+       [
+        -4043,
+        6487
+       ],
+       [
+        -4043,
+        6726
+       ],
+       [
+        -3431,
+        7102
+       ],
+       [
+        -3269,
+        6904
+       ]
+      ],
+      "area_m2": 344600,
+      "houses_estimate": 227,
+      "fill_order": 39
+     },
+     {
+      "id": "d3-lake-05",
+      "name": "Lakeshore Cove",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "estates",
+      "year": 2006,
+      "outline": [
+       [
+        5406,
+        6849
+       ],
+       [
+        5958,
+        6899
+       ],
+       [
+        5892,
+        6487
+       ],
+       [
+        5136,
+        6487
+       ]
+      ],
+      "area_m2": 248300,
+      "houses_estimate": 71,
+      "fill_order": 40
+     },
+     {
+      "id": "d3-lake-04",
+      "name": "Lakeshore Green",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "courts",
+      "year": 2006,
+      "outline": [
+       [
+        6988,
+        5505
+       ],
+       [
+        6789,
+        5306
+       ],
+       [
+        6487,
+        5567
+       ],
+       [
+        6487,
+        6387
+       ],
+       [
+        6914,
+        6387
+       ]
+      ],
+      "area_m2": 449300,
+      "houses_estimate": 296,
+      "fill_order": 41
+     },
+     {
+      "id": "d3-n-20",
+      "name": "Willow Bend Pointe",
+      "community": "n",
+      "neighbourhood": "Willow Bend",
+      "style": "loops",
+      "year": 2007,
+      "outline": [
+       [
+        1659,
+        -4303
+       ],
+       [
+        1659,
+        -3973
+       ],
+       [
+        1811,
+        -4000
+       ],
+       [
+        2455,
+        -3795
+       ],
+       [
+        2492,
+        -4091
+       ],
+       [
+        1786,
+        -4308
+       ]
+      ],
+      "area_m2": 249300,
+      "houses_estimate": 219,
+      "fill_order": 42
+     },
+     {
+      "id": "d3-se-33",
+      "name": "Highland Meadows Brook",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "rows",
+      "year": 2007,
+      "outline": [
+       [
+        1483,
+        6352
+       ],
+       [
+        1494,
+        6158
+       ],
+       [
+        822,
+        6387
+       ],
+       [
+        1495,
+        6387
+       ]
+      ],
+      "area_m2": 75800,
+      "houses_estimate": 59,
+      "fill_order": 43
+     },
+     {
+      "id": "d3-se-34",
+      "name": "Highland Meadows Run",
+      "community": "se",
+      "neighbourhood": "Highland Meadows",
+      "style": "rows",
+      "year": 2007,
+      "outline": [
+       [
+        308,
+        6544
+       ],
+       [
+        564,
+        6832
+       ],
+       [
+        763,
+        6987
+       ],
+       [
+        763,
+        6487
+       ],
+       [
+        500,
+        6487
+       ]
+      ],
+      "area_m2": 129900,
+      "houses_estimate": 102,
+      "fill_order": 44
+     },
+     {
+      "id": "d3-sw-47",
+      "name": "Fox Hollow Orchard",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "style": "rows",
+      "year": 2007,
+      "outline": [
+       [
+        -2511,
+        7728
+       ],
+       [
+        -1659,
+        7692
+       ],
+       [
+        -1659,
+        7126
+       ],
+       [
+        -1684,
+        7133
+       ],
+       [
+        -1683,
+        7334
+       ],
+       [
+        -1710,
+        7366
+       ],
+       [
+        -2301,
+        7527
+       ],
+       [
+        -2324,
+        7518
+       ],
+       [
+        -2336,
+        7497
+       ],
+       [
+        -2337,
+        7329
+       ],
+       [
+        -3169,
+        7579
+       ],
+       [
+        -3169,
+        7618
+       ],
+       [
+        -3118,
+        7614
+       ]
+      ],
+      "area_m2": 369900,
+      "houses_estimate": 292,
+      "fill_order": 45
+     },
+     {
+      "id": "d3-sw-46",
+      "name": "Prairie Crossing Green",
+      "community": "sw",
+      "neighbourhood": "Prairie Crossing",
+      "style": "estates",
+      "year": 2007,
+      "outline": [
+       [
+        -3446,
+        7121
+       ],
+       [
+        -4043,
+        6754
+       ],
+       [
+        -4043,
+        7611
+       ],
+       [
+        -3818,
+        7575
+       ]
+      ],
+      "area_m2": 300000,
+      "houses_estimate": 87,
+      "fill_order": 46
+     },
+     {
+      "id": "d3-lake-06",
+      "name": "Lakeshore Brook",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "loops",
+      "year": 2007,
+      "outline": [
+       [
+        6149,
+        6916
+       ],
+       [
+        6276,
+        6928
+       ],
+       [
+        6387,
+        6844
+       ],
+       [
+        6387,
+        6487
+       ],
+       [
+        6080,
+        6487
+       ]
+      ],
+      "area_m2": 114400,
+      "houses_estimate": 100,
+      "fill_order": 47
+     },
+     {
+      "id": "d3-lake-07",
+      "name": "Lakeshore Run",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "style": "courts",
+      "year": 2008,
+      "outline": [
+       [
+        6863,
+        6487
+       ],
+       [
+        6487,
+        6487
+       ],
+       [
+        6487,
+        6769
+       ]
+      ],
+      "area_m2": 53100,
+      "houses_estimate": 35,
+      "fill_order": 48
+     }
+    ],
+    "sites": [
+     {
+      "id": "fox-hollow-school",
+      "kind": "school",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "outline": [
+       [
+        -2790,
+        7040
+       ],
+       [
+        -2510,
+        7040
+       ],
+       [
+        -2510,
+        7245
+       ],
+       [
+        -2790,
+        7290
+       ]
+      ],
+      "note": "Fox Hollow's elementary school (O1092): fronts Hollow Parkway on its north side, with no sidewalk along the frontage"
+     },
+     {
+      "id": "hollow-commons",
+      "kind": "commons",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "outline": [
+       [
+        -2300,
+        7300
+       ],
+       [
+        -1720,
+        7140
+       ],
+       [
+        -1720,
+        7330
+       ],
+       [
+        -2300,
+        7490
+       ]
+      ],
+      "note": "Hollow Commons (2001): seven strip bays on the Parkway's south side, facing it across a parking lot"
+     },
+     {
+      "id": "stonebridge-school",
+      "kind": "school",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "outline": [
+       [
+        400,
+        5300
+       ],
+       [
+        850,
+        5300
+       ],
+       [
+        850,
+        5650
+       ],
+       [
+        400,
+        5650
+       ]
+      ],
+      "note": "A5's school"
+     },
+     {
+      "id": "uplands-school",
+      "kind": "school",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "outline": [
+       [
+        -550,
+        -4450
+       ],
+       [
+        -200,
+        -4450
+       ],
+       [
+        -200,
+        -4150
+       ],
+       [
+        -550,
+        -4150
+       ]
+      ],
+      "note": "A5's school"
+     },
+     {
+      "id": "lakeshore-school",
+      "kind": "school",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "outline": [
+       [
+        5400,
+        4750
+       ],
+       [
+        5700,
+        4750
+       ],
+       [
+        5700,
+        5000
+       ],
+       [
+        5400,
+        5000
+       ]
+      ],
+      "note": "A5's school"
+     },
+     {
+      "id": "stonebridge-town-center",
+      "kind": "town_centre",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "outline": [
+       [
+        1450,
+        4720
+       ],
+       [
+        1950,
+        4720
+       ],
+       [
+        1950,
+        5000
+       ],
+       [
+        1450,
+        5000
+       ]
+      ],
+      "note": "a town centre on Heritage Boulevard: shops, offices, a church"
+     },
+     {
+      "id": "stonebridge-east-center",
+      "kind": "town_centre",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "outline": [
+       [
+        3300,
+        4850
+       ],
+       [
+        3850,
+        4850
+       ],
+       [
+        3850,
+        5200
+       ],
+       [
+        3300,
+        5200
+       ]
+      ],
+      "note": "shops and offices by the Parkway exit"
+     },
+     {
+      "id": "corner-prairie",
+      "kind": "corner_strip",
+      "community": "sw",
+      "neighbourhood": "Prairie Crossing",
+      "outline": [
+       [
+        -3200,
+        6460
+       ],
+       [
+        -3020,
+        6460
+       ],
+       [
+        -3020,
+        6600
+       ],
+       [
+        -3200,
+        6600
+       ]
+      ],
+      "note": "a gas-and-strip corner"
+     },
+     {
+      "id": "corner-fox-branch",
+      "kind": "corner_strip",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "outline": [
+       [
+        -1590,
+        4850
+       ],
+       [
+        -1430,
+        4850
+       ],
+       [
+        -1430,
+        4980
+       ],
+       [
+        -1590,
+        4980
+       ]
+      ],
+      "note": "a gas-and-strip corner"
+     },
+     {
+      "id": "corner-uplands-west",
+      "kind": "corner_strip",
+      "community": "n",
+      "neighbourhood": "Sycamore Ridge",
+      "outline": [
+       [
+        20,
+        -3200
+       ],
+       [
+        200,
+        -3200
+       ],
+       [
+        200,
+        -3060
+       ],
+       [
+        20,
+        -3060
+       ]
+      ],
+      "note": "a gas-and-strip corner"
+     },
+     {
+      "id": "corner-uplands-east",
+      "kind": "corner_strip",
+      "community": "n",
+      "neighbourhood": "Willow Bend",
+      "outline": [
+       [
+        1630,
+        -3200
+       ],
+       [
+        1800,
+        -3200
+       ],
+       [
+        1800,
+        -3080
+       ],
+       [
+        1630,
+        -3080
+       ]
+      ],
+      "note": "a gas-and-strip corner"
+     },
+     {
+      "id": "corner-lakeshore",
+      "kind": "corner_strip",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "outline": [
+       [
+        4850,
+        4850
+       ],
+       [
+        5050,
+        4850
+       ],
+       [
+        5050,
+        5000
+       ],
+       [
+        4850,
+        5000
+       ]
+      ],
+      "note": "a gas-and-strip corner"
+     },
+     {
+      "id": "exit-cluster-south",
+      "kind": "exit_cluster",
+      "community": "lake",
+      "neighbourhood": "Lakeshore",
+      "outline": [
+       [
+        4500,
+        6300
+       ],
+       [
+        5050,
+        6300
+       ],
+       [
+        5050,
+        6600
+       ],
+       [
+        4500,
+        6600
+       ]
+      ],
+      "note": "big boxes at the County Rd 16 exit"
+     },
+     {
+      "id": "exit-cluster-north",
+      "kind": "exit_cluster",
+      "community": "n",
+      "neighbourhood": "Willow Bend",
+      "outline": [
+       [
+        4750,
+        -3450
+       ],
+       [
+        5250,
+        -3450
+       ],
+       [
+        5250,
+        -3150
+       ],
+       [
+        4750,
+        -3150
+       ]
+      ],
+      "note": "big boxes at the County Rd 9 exit"
+     },
+     {
+      "id": "garden-apartments-east",
+      "kind": "apartments",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "outline": [
+       [
+        3050,
+        4250
+       ],
+       [
+        3500,
+        4250
+       ],
+       [
+        3500,
+        4620
+       ],
+       [
+        3050,
+        4620
+       ]
+      ],
+      "note": "garden apartments by the interstate"
+     },
+     {
+      "id": "garden-apartments-commons",
+      "kind": "apartments",
+      "community": "sw",
+      "neighbourhood": "Fox Hollow",
+      "outline": [
+       [
+        -1570,
+        7380
+       ],
+       [
+        -1250,
+        7380
+       ],
+       [
+        -1250,
+        7700
+       ],
+       [
+        -1570,
+        7700
+       ]
+      ],
+      "note": "garden apartments behind Hollow Commons"
+     },
+     {
+      "id": "wexford-commons",
+      "kind": "assisted_living",
+      "community": "se",
+      "neighbourhood": "Stonebridge",
+      "outline": [
+       [
+        2000,
+        4700
+       ],
+       [
+        2200,
+        4700
+       ],
+       [
+        2200,
+        4860
+       ],
+       [
+        2000,
+        4860
+       ]
+      ],
+      "note": "Wexford Commons Senior Living (O0560), one building, 80 units"
+     }
+    ],
+    "holdout_farms": [
+     {
+      "id": "holdout-farm-south",
+      "outline": [
+       [
+        800,
+        6440
+       ],
+       [
+        1610,
+        6440
+       ],
+       [
+        1610,
+        7240
+       ],
+       [
+        800,
+        7240
+       ]
+      ],
+      "district": "D6",
+      "note": "a dairy that didn't sell: farmhouse, barn and silo, a D6 farmstead inside the community"
+     },
+     {
+      "id": "holdout-farm-north",
+      "outline": [
+       [
+        -1610,
+        -4830
+       ],
+       [
+        -800,
+        -4830
+       ],
+       [
+        -800,
+        -4020
+       ],
+       [
+        -1610,
+        -4020
+       ]
+      ],
+      "district": "D6",
+      "note": "a dairy that didn't sell: farmhouse, barn and silo, a D6 farmstead inside the community"
+     },
+     {
+      "id": "holdout-farm-west",
+      "outline": [
+       [
+        -3600,
+        5050
+       ],
+       [
+        -2900,
+        5050
+       ],
+       [
+        -2900,
+        5630
+       ],
+       [
+        -3600,
+        5630
+       ]
+      ],
+      "district": "D6",
+      "note": "a dairy that didn't sell: farmhouse, barn and silo, a D6 farmstead inside the community"
+     }
+    ],
+    "rules": {
+     "greenbelt": "no D3 building within a creek's half-width + 75 m (geography greenbelt_m), within 45 m of Hollow Parkway's edge (63 m of its centre line), within 100 m of Weller Reservoir, or within 120 m of the interstate",
+     "mile_roads": "phases stop at the mile roads (x or z = k·1609.344): no phase street crosses one; phases enter from the mile roads, the boulevards or the Parkway's frontage roads",
+     "fill": "phases are built in fill_order (by year, then nearer Downtown) until the district's houses and apartments are housed; a phase not reached stays a field",
+     "houses": "each house fronts a phase street at its style's lot width and setback, inside its phase outline; plans from the fox era kit (no same plan and elevation within two lots)",
+     "apartments": "the apartment queue (830 units, section 8) goes to the two garden-apartment sites in 24-unit buildings; renters beyond it rent houses (1,338 renters in all)",
+     "places": "the district's 410 places stand in its sites: Hollow Commons, the town centres, the corner strips and the exit clusters, then along the boulevards and mile roads beside them, schools' family in the school sites"
+    },
+    "capacity_estimate": {
+     "houses": 8417,
+     "needed_houses": 7522,
+     "apartment_units_needed": 830
+    },
+    "source": "spec-v2 from A5 (screenshots/layout-exploration/src/a5_valley.py, topo4.py): the communities widened from A5's 0.6–0.7 to 0.8–0.9 of their drawn size so the houses fit; phases partitioned by screenshots/spec-v2/src/build_spec_v2.py"
    },
    "corners": [
     [
@@ -316,7 +3725,209 @@
     "Fox Hollow": 20,
     "Prairie Crossing": 19,
     "Willow Bend": 17
-   }
+   },
+   "outline": [
+    [
+     [
+      -1610,
+      7700
+     ],
+     [
+      -1140,
+      7360
+     ],
+     [
+      -1330,
+      6900
+     ],
+     [
+      -1300,
+      6370
+     ],
+     [
+      -1490,
+      5840
+     ],
+     [
+      -1870,
+      5650
+     ],
+     [
+      -2360,
+      5460
+     ],
+     [
+      -3120,
+      5350
+     ],
+     [
+      -4050,
+      5380
+     ],
+     [
+      -4050,
+      7700
+     ],
+     [
+      -3120,
+      7630
+     ],
+     [
+      -2510,
+      7740
+     ]
+    ],
+    [
+     [
+      390,
+      7110
+     ],
+     [
+      1150,
+      7220
+     ],
+     [
+      1680,
+      6880
+     ],
+     [
+      1490,
+      6350
+     ],
+     [
+      1530,
+      5740
+     ],
+     [
+      2140,
+      5320
+     ],
+     [
+      2750,
+      5090
+     ],
+     [
+      2900,
+      4710
+     ],
+     [
+      2440,
+      4370
+     ],
+     [
+      1760,
+      4070
+     ],
+     [
+      160,
+      4140
+     ],
+     [
+      10,
+      5360
+     ],
+     [
+      320,
+      6040
+     ],
+     [
+      160,
+      6580
+     ]
+    ],
+    [
+     [
+      400,
+      -2640
+     ],
+     [
+      1100,
+      -2670
+     ],
+     [
+      1190,
+      -2720
+     ],
+     [
+      1340,
+      -2700
+     ],
+     [
+      2450,
+      -2840
+     ],
+     [
+      2710,
+      -3400
+     ],
+     [
+      2650,
+      -4060
+     ],
+     [
+      1790,
+      -4320
+     ],
+     [
+      860,
+      -4290
+     ],
+     [
+      -130,
+      -4320
+     ],
+     [
+      -980,
+      -4290
+     ],
+     [
+      -1120,
+      -3530
+     ],
+     [
+      -920,
+      -2930
+     ],
+     [
+      -320,
+      -2740
+     ]
+    ],
+    [
+     [
+      6920,
+      6460
+     ],
+     [
+      7000,
+      5500
+     ],
+     [
+      6440,
+      4940
+     ],
+     [
+      5640,
+      4700
+     ],
+     [
+      4920,
+      4860
+     ],
+     [
+      4920,
+      6220
+     ],
+     [
+      5400,
+      6860
+     ],
+     [
+      6280,
+      6940
+     ]
+    ]
+   ]
   },
   "D4": {
    "id": "D4",
@@ -608,22 +4219,23 @@
    "order": "a cell takes the first that fits: Northside, Riverfront, Courthouse Square, Old Depot, Foundry District, Downtown (cell centre within 560 m of (300, 480)), Midtown, College Hill"
   },
   "D2": {
-   "Millrace": "i0–1, west of Cutler Run",
-   "Garfield Park": "i2–8, j2–9 (Larkin Avenue)",
-   "Eastgate": "i9–12, j2–13",
-   "Kettle Creek": "i2–8, j10–17",
-   "Airport Road": "i9–12, j14–25, and the airfield annex east of the interstate (spec-v1.1)",
-   "Southgate": "i0–8, j18–25",
-   "order": "a cell takes the first that fits: Millrace, Garfield Park, Eastgate, Kettle Creek, Airport Road, Southgate"
+   "Garfield Park": "the garfield-park tract (districts.D2.form.pieces)",
+   "Millrace": "the millrace tract (districts.D2.form.pieces)",
+   "Kettle Creek": "the kettle-creek tract (districts.D2.form.pieces)",
+   "Eastgate": "the eastgate tract (districts.D2.form.pieces)",
+   "Southgate": "the southgate tract (districts.D2.form.pieces)",
+   "Airport Road": "the airport-road tract (districts.D2.form.pieces), and the airfield annex",
+   "order": "a block takes its tract's neighbourhood"
   },
   "D3": {
-   "Sycamore Ridge": "x −5200…−2800, z 4000…6400",
-   "Willow Bend": "x −2800…−400, z 4000…6400",
-   "Stonebridge": "x −400…2000, z 4000…6400",
-   "Lakeshore": "x 2000…5200, z 4000…6400",
-   "Prairie Crossing": "x −5200…−2800, z 6400…9600",
-   "Fox Hollow": "x −2800…−400, z 6400…9600",
-   "Highland Meadows": "x −400…5200, z 6400…9600"
+   "Sycamore Ridge": "the phases of districts.D3.form.phases with neighbourhood 'Sycamore Ridge'",
+   "Willow Bend": "the phases of districts.D3.form.phases with neighbourhood 'Willow Bend'",
+   "Stonebridge": "the phases of districts.D3.form.phases with neighbourhood 'Stonebridge'",
+   "Lakeshore": "the phases of districts.D3.form.phases with neighbourhood 'Lakeshore'",
+   "Prairie Crossing": "the phases of districts.D3.form.phases with neighbourhood 'Prairie Crossing'",
+   "Fox Hollow": "the phases of districts.D3.form.phases with neighbourhood 'Fox Hollow'",
+   "Highland Meadows": "the phases of districts.D3.form.phases with neighbourhood 'Highland Meadows'",
+   "rule": "Fox Branch community: west of x −3219 Prairie Crossing, else Fox Hollow; Stonebridge community: north of z 5150 Stonebridge, else Highland Meadows; north uplands: west of x 1609 Sycamore Ridge, else Willow Bend; Lakeshore"
   },
   "D4": {
    "Ashford Mills": "i0–13, j0–11 (the mill village and the river)",
@@ -705,15 +4317,27 @@
      -330
     ],
     [
-     -2800,
-     -120
+     -2700,
+     50
+    ],
+    [
+     -3300,
+     450
     ],
     [
      -4200,
-     350
+     550
     ],
     [
-     -6000,
+     -5000,
+     300
+    ],
+    [
+     -5800,
+     600
+    ],
+    [
+     -7000,
      950
     ],
     [
@@ -741,7 +4365,7 @@
      2400
     ]
    ],
-   "source": "lab line 486"
+   "source": "lab line 486; west of Downtown (x −2700…−7000) A5's meander (spec-v2)"
   },
   {
    "id": "cutler-run",
@@ -751,28 +4375,32 @@
    "smooth": "every 25 m",
    "pts": [
     [
-     -600,
-     4800
-    ],
-    [
-     -1000,
-     4100
+     -200,
+     8600
     ],
     [
      -700,
-     3500
+     7400
     ],
     [
-     -1150,
-     2900
+     -1000,
+     6200
     ],
     [
-     -950,
-     2300
+     -1000,
+     5200
     ],
     [
      -1350,
-     1700
+     4000
+    ],
+    [
+     -1300,
+     3000
+    ],
+    [
+     -1550,
+     2000
     ],
     [
      -1450,
@@ -787,8 +4415,9 @@
      -230
     ]
    ],
-   "source": "lab line 487",
-   "note": "rises south of the inner suburbs and runs north along D2's west side into the Ash River west of Downtown"
+   "source": "lab line 487; upstream of z 1050 A5's course, rising at about (−200, 8600) (spec-v2)",
+   "note": "rises in the south communities, runs north between Southgate and Millrace, its floodplain left unbuilt, and enters the Ash River west of Downtown",
+   "greenbelt_m": 75
   },
   {
    "id": "freight-rail",
@@ -838,12 +4467,16 @@
      120
     ],
     [
-     -2600,
-     300
+     -2500,
+     720
     ],
     [
-     -4500,
-     820
+     -3800,
+     1000
+    ],
+    [
+     -5200,
+     1000
     ],
     [
      -6500,
@@ -870,7 +4503,7 @@
      -5600
     ]
    ],
-   "source": "lab line 488",
+   "source": "lab line 488; west of x −1000 A5's line, clear of the new meander (spec-v2)",
    "note": "active; crosses Pelham Street between 1st and 2nd Streets"
   },
   {
@@ -959,41 +4592,41 @@
    "smooth": "every 50 m",
    "pts": [
     [
-     4330,
-     3600
+     4400,
+     2900
     ],
     [
-     3000,
-     3500
+     4260,
+     2450
     ],
     [
-     1900,
-     3350
+     4099,
+     2038
     ],
     [
-     1250,
-     3000
+     3650,
+     1600
     ],
     [
-     1000,
-     2500
+     3050,
+     1210
     ],
     [
-     922,
-     1976
+     2450,
+     960
     ],
     [
-     650,
-     1550
+     1950,
+     840
     ],
     [
-     250,
-     1200
+     1650,
+     790
     ]
    ],
-   "source": "lab line 491, bent further into D2 in spec-v1.1 (C11); name from era kit line 1526",
+   "source": "lab line 491; spec-v2 moves its east half with A5 and with Larkin (decision 3.40)",
    "years": "1961",
-   "note": "leaves the interstate at about (4330, 3600), enters D2 from the east at about z 3350, runs north-west and crosses Larkin Avenue at Ninth Street (922, 1976), where it dead-ends Larkin Avenue, then ends at Exit 4, Downtown. It splits D2: Eastgate and Airport Road (i10–12) lie east of it. The first point snaps to the smoothed interstate."
+   "note": "leaves the interstate at about z 2900 (the first point snaps to the smoothed interstate), crosses Larkin Avenue at Ninth Street (4099, 2038), dead-ending it, and runs north-west through Garfield Park, splitting it, over Brannock Run to Exit 4 at Downtown's east edge (1650, 790)"
   },
   {
    "id": "hollow-parkway",
@@ -1194,6 +4827,702 @@
    ],
    "source": "new in this spec (Jason, Nov 30); name and riverfront trail from era kit line 1407",
    "note": "Downtown's riverfront, between Water Street and the Ash River's south bank, from Franklin Avenue to Foundry Avenue, centred on the foot of Pelham Street. Replaces the warehouse lots the lab would put there. A 3 m riverfront trail, lamps and benches every 40 m. Scenery: no organization, opens no record."
+  },
+  {
+   "id": "brannock-run",
+   "name": "Brannock Run",
+   "kind": "creek",
+   "half_width": 7,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     1650,
+     3550
+    ],
+    [
+     1720,
+     2900
+    ],
+    [
+     1760,
+     2400
+    ],
+    [
+     1800,
+     1950
+    ],
+    [
+     1950,
+     1450
+    ],
+    [
+     2050,
+     950
+    ],
+    [
+     2120,
+     450
+    ],
+    [
+     2250,
+     -320
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "new in spec-v2 (decision 3.40): rises south of Garfield Park and runs north past Larkin Avenue's west end, where its floodplain is, along Downtown's east edge, under the rail and into the Ash River"
+  },
+  {
+   "id": "yoder-branch",
+   "name": "Yoder Branch",
+   "kind": "creek",
+   "half_width": 6,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     2300,
+     8600
+    ],
+    [
+     1400,
+     7600
+    ],
+    [
+     500,
+     6900
+    ],
+    [
+     -300,
+     6000
+    ],
+    [
+     -1000,
+     5500
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; into Cutler Run"
+  },
+  {
+   "id": "fox-branch",
+   "name": "Fox Branch",
+   "kind": "creek",
+   "half_width": 6,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     -4600,
+     8600
+    ],
+    [
+     -3800,
+     7700
+    ],
+    [
+     -2900,
+     6600
+    ],
+    [
+     -2000,
+     5900
+    ],
+    [
+     -1150,
+     4900
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; into Cutler Run, past Fox Hollow"
+  },
+  {
+   "id": "prairie-run",
+   "name": "Prairie Run",
+   "kind": "creek",
+   "half_width": 5,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     -6600,
+     5600
+    ],
+    [
+     -5200,
+     6200
+    ],
+    [
+     -3900,
+     6000
+    ],
+    [
+     -2900,
+     6600
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; into Fox Branch"
+  },
+  {
+   "id": "shale-run",
+   "name": "Shale Run",
+   "kind": "creek",
+   "half_width": 6,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     1800,
+     3900
+    ],
+    [
+     2300,
+     4600
+    ],
+    [
+     2900,
+     5300
+    ],
+    [
+     3400,
+     6100
+    ],
+    [
+     3900,
+     7200
+    ],
+    [
+     4400,
+     8600
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5's Stone Creek, renamed by the name check (a Stone Creek subdivision near Fayetteville, Georgia); flows south"
+  },
+  {
+   "id": "clabber-branch",
+   "name": "Clabber Branch",
+   "kind": "creek",
+   "half_width": 6,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     6400,
+     8600
+    ],
+    [
+     6100,
+     7200
+    ],
+    [
+     5900,
+     5950
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; feeds Weller Reservoir from the south"
+  },
+  {
+   "id": "weller-creek",
+   "name": "Weller Creek",
+   "kind": "creek",
+   "half_width": 7,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     5900,
+     5950
+    ],
+    [
+     7000,
+     5000
+    ],
+    [
+     7900,
+     3600
+    ],
+    [
+     8300,
+     2000
+    ],
+    [
+     8500,
+     300
+    ],
+    [
+     8700,
+     -1100
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; dammed for Weller Reservoir, then north past the airfield into the Ash River"
+  },
+  {
+   "id": "kettle-creek",
+   "name": "Kettle Creek",
+   "kind": "creek",
+   "half_width": 7,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     2900,
+     -5100
+    ],
+    [
+     2600,
+     -4200
+    ],
+    [
+     2500,
+     -3400
+    ],
+    [
+     2300,
+     -2400
+    ],
+    [
+     2100,
+     -1400
+    ],
+    [
+     2000,
+     -330
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; down off the uplands through the Kettle Creek tract into the Ash River opposite Downtown's east end"
+  },
+  {
+   "id": "kettle-creek-tributary",
+   "name": null,
+   "kind": "creek",
+   "half_width": 5,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     4000,
+     -5100
+    ],
+    [
+     3400,
+     -4100
+    ],
+    [
+     2600,
+     -3600
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5; an unnamed tributary of Kettle Creek"
+  },
+  {
+   "id": "sycamore-run",
+   "name": "Sycamore Run",
+   "kind": "creek",
+   "half_width": 6,
+   "greenbelt_m": 75,
+   "smooth": "every 25 m",
+   "pts": [
+    [
+     -1900,
+     -5100
+    ],
+    [
+     -1650,
+     -3700
+    ],
+    [
+     -1450,
+     -2400
+    ],
+    [
+     -1450,
+     -1200
+    ],
+    [
+     -1500,
+     -320
+    ]
+   ],
+   "source": "spec-v2 from A5 (screenshots/layout-exploration/05-a5-valley-city.svg)",
+   "note": "A5, nudged 200 m west to clear Northside; down the bluff into the Ash River"
+  },
+  {
+   "id": "weller-reservoir",
+   "name": "Weller Reservoir",
+   "kind": "reservoir",
+   "polygon": [
+    [
+     5550,
+     5750
+    ],
+    [
+     5850,
+     5600
+    ],
+    [
+     6200,
+     5700
+    ],
+    [
+     6300,
+     6050
+    ],
+    [
+     6050,
+     6300
+    ],
+    [
+     5700,
+     6250
+    ],
+    [
+     5500,
+     6000
+    ]
+   ],
+   "shore_buffer_m": 40,
+   "source": "spec-v2 from A5's lake",
+   "note": "a water-supply reservoir on Weller Creek; Lakeshore sits round it. Scenery"
+  },
+  {
+   "id": "brannock-run-floodplain",
+   "name": "Brannock Run floodplain",
+   "kind": "floodplain",
+   "polygon": [
+    [
+     1580,
+     1450
+    ],
+    [
+     2000,
+     1450
+    ],
+    [
+     2000,
+     2700
+    ],
+    [
+     1880,
+     2950
+    ],
+    [
+     1600,
+     2950
+    ],
+    [
+     1620,
+     2250
+    ]
+   ],
+   "source": "spec-v2 (decision 3.40)",
+   "note": "the 100-year floodplain at Larkin Avenue's west end: lawns and the creek's wooded strip; no building stands in it. Larkin Avenue's west end touches it"
+  },
+  {
+   "id": "north-bluff",
+   "name": null,
+   "kind": "bluff",
+   "pts": [
+    [
+     -6500,
+     -1400
+    ],
+    [
+     -4500,
+     -1600
+    ],
+    [
+     -2500,
+     -1900
+    ],
+    [
+     -1200,
+     -1850
+    ],
+    [
+     600,
+     -2000
+    ],
+    [
+     1200,
+     -2600
+    ],
+    [
+     3500,
+     -2200
+    ],
+    [
+     5500,
+     -1900
+    ],
+    [
+     8000,
+     -2300
+    ],
+    [
+     12500,
+     -3500
+    ]
+   ],
+   "rise_m": 38,
+   "scale_m": 130,
+   "source": "A5",
+   "note": "the foot of the north uplands; the ground rises about 38 m across it (a logistic step of scale 130 m). Section roads from the north stop at its top"
+  },
+  {
+   "id": "founders-boulevard",
+   "name": "Founders Boulevard",
+   "kind": "boulevard",
+   "half_width": 14,
+   "median_m": 6,
+   "community": "sw",
+   "pts": [
+    [
+     -4000,
+     6120
+    ],
+    [
+     -3100,
+     6350
+    ],
+    [
+     -2600,
+     6250
+    ],
+    [
+     -1900,
+     5950
+    ]
+   ],
+   "smooth": "every 40 m",
+   "source": "A5's boulevards",
+   "note": "a divided four-lane collector through its community; phases back onto it or enter from it"
+  },
+  {
+   "id": "heritage-boulevard",
+   "name": "Heritage Boulevard",
+   "kind": "boulevard",
+   "half_width": 14,
+   "median_m": 6,
+   "community": "se",
+   "pts": [
+    [
+     0,
+     5050
+    ],
+    [
+     800,
+     5200
+    ],
+    [
+     1500,
+     5050
+    ],
+    [
+     2300,
+     5350
+    ],
+    [
+     3100,
+     5450
+    ]
+   ],
+   "smooth": "every 40 m",
+   "source": "A5's boulevards",
+   "note": "a divided four-lane collector through its community; phases back onto it or enter from it"
+  },
+  {
+   "id": "ridgeway-boulevard",
+   "name": "Ridgeway Boulevard",
+   "kind": "boulevard",
+   "half_width": 14,
+   "median_m": 6,
+   "community": "n",
+   "pts": [
+    [
+     -1300,
+     -3550
+    ],
+    [
+     -600,
+     -3850
+    ],
+    [
+     600,
+     -3700
+    ],
+    [
+     1800,
+     -3950
+    ],
+    [
+     2900,
+     -3600
+    ]
+   ],
+   "smooth": "every 40 m",
+   "source": "A5's boulevards",
+   "note": "a divided four-lane collector through its community; phases back onto it or enter from it"
+  },
+  {
+   "id": "interchanges",
+   "kind": "interchanges",
+   "source": "A5 (exits at the mile roads and the Parkway)",
+   "rule": "a diamond is four ramps 420 m long, 60 m off the interstate's centre line, meeting the crossing road 180 m either side; a trumpet is two ramps joining the crossing road on its own side. Ramps are 9 m wide, kind 'ramp'. The land the ramps enclose stays empty",
+   "items": [
+    {
+     "id": "exit-county-rd-15",
+     "road": "County Rd 15",
+     "at": [
+      4210,
+      4827
+     ],
+     "form": "diamond"
+    },
+    {
+     "id": "exit-county-rd-16",
+     "road": "County Rd 16",
+     "at": [
+      4162,
+      6436
+     ],
+     "form": "diamond"
+    },
+    {
+     "id": "exit-county-rd-9",
+     "road": "County Rd 9",
+     "at": [
+      4362,
+      -3218
+     ],
+     "form": "diamond"
+    },
+    {
+     "id": "exit-hollow-parkway",
+     "road": "Hollow Parkway",
+     "at": [
+      4166,
+      5300
+     ],
+     "form": "trumpet"
+    },
+    {
+     "id": "exit-i-361-spur",
+     "road": "I-361 Spur",
+     "at": [
+      4391,
+      2900
+     ],
+     "form": "trumpet"
+    },
+    {
+     "id": "exit-ashford-road",
+     "road": "Ashford Road",
+     "at": [
+      4268,
+      -900
+     ],
+     "form": "diamond"
+    }
+   ]
+  },
+  {
+   "id": "terrain",
+   "kind": "terrain",
+   "source": "A5 (topo.py's Terrain, in metres)",
+   "formula": "h = 200 + 7·min(d_river_km, 7) + 38 / (1 + exp(−(z_bluff(x) − z) / 130)) + Σ knolls a·exp(−r²/2σ²) − Σ creeks depth·exp(−d/width) − Σ basins a·exp(−r²/2σ²); d_river_km in km, everything else in m",
+   "creek_valleys": {
+    "depth_m": 8,
+    "width_m": 300
+   },
+   "knolls": [
+    [
+     600,
+     -3900,
+     10,
+     700
+    ],
+    [
+     3600,
+     -3400,
+     8,
+     600
+    ],
+    [
+     -800,
+     -4600,
+     7,
+     500
+    ],
+    [
+     -1500,
+     6700,
+     9,
+     600
+    ],
+    [
+     900,
+     5600,
+     8,
+     700
+    ],
+    [
+     -4300,
+     6900,
+     7,
+     600
+    ],
+    [
+     2400,
+     7300,
+     7,
+     600
+    ],
+    [
+     300,
+     7900,
+     6,
+     600
+    ],
+    [
+     6800,
+     6900,
+     6,
+     600
+    ],
+    [
+     4900,
+     4600,
+     5,
+     500
+    ],
+    [
+     -3400,
+     5200,
+     6,
+     600
+    ]
+   ],
+   "basins": [
+    [
+     5850,
+     5950,
+     12,
+     350
+    ]
+   ],
+   "note": "build data: the plan may shade it or lift the ground by it; it moves no building. Knolls and basins are [x, z, height_m, sigma_m]"
+  },
+  {
+   "id": "section-roads",
+   "kind": "section road rule",
+   "source": "lab lines 731–734; spec-v2 from A5",
+   "rule": "The one-mile lines x = k·1609.344 and z = k·1609.344 over D6's box. As in spec-v1.1 they are cut where a 200 m cell is urban (D1, D2, D4, D5, the airfield and Weller Reservoir), but not in D3: inside an outer-suburb community a mile line is that community's arterial (16 m, named in section 5), and the phases stop at it. North–south lines never bridge the Ash River: south of it a line runs north only to the first of the State Road, the rail or 150 m from the river; north of it a line runs south only to the top of the north bluff. The county roads into the outer suburbs stay, toll-free (decision 3.41)"
   }
  ],
  "landmarks": [
@@ -1697,11 +6026,16 @@
    "district": "D2",
    "year": null,
    "at": {
-    "note": "era kit draws it near Larkin Avenue"
+    "note": "near Larkin Avenue, in Garfield Park (block i1 j21)",
+    "xz": [
+     2451,
+     1947
+    ]
    },
    "kind": "water tower",
    "source": "era kit line 1527",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-larkin-avenue",
@@ -1711,19 +6045,20 @@
    "at": {
     "line": [
      [
-      -2076,
-      1886
+      2000,
+      1975
      ],
      [
-      1822,
-      2003
+      4099,
+      2038
      ]
     ],
-    "grid": "D2 avenue j4, from Cutler Run (i≈3) east to Ninth Street (i10), dead-ended by the spur"
+    "grid": "Garfield Park tract, east–west line j22, from Brannock Run's floodplain (line i0) east to Ninth Street (i7), about 2.1 km, dead-ended by the spur"
    },
    "kind": "street",
    "source": "blocks.json larkin; era kit line 1507",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-medianville-works-site",
@@ -1731,26 +6066,34 @@
    "district": "D2",
    "year": "closed 1983",
    "at": {
-    "grid": "D2 blocks i6–8 j2–3",
+    "grid": "Garfield Park blocks whose centre is north of z 560: the tract's north end, by the rail",
     "polygon": [
      [
-      -272,
-      1772
+      3620,
+      500
      ],
      [
-      627,
-      1799
+      3350,
+      80
      ],
      [
-      622,
-      1967
+      2260,
+      150
      ],
      [
-      -277,
-      1940
+      2270,
+      520
+     ],
+     [
+      2262,
+      560
+     ],
+     [
+      3677,
+      560
      ]
     ],
-    "street": "Works Street, north of Larkin Avenue"
+    "street": "Works Street and Rail Street, at the north end of Garfield Park"
    },
    "kind": "warehouses on the old stamping plant",
    "source": "blocks.json larkin H3 (\"at the north end of the district\"), EC1; today layer \"warehouses\"",
@@ -1762,7 +6105,8 @@
     "candidates": [],
     "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
     "name_kept": null
-   }
+   },
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-old-medianville-savings",
@@ -1770,12 +6114,12 @@
    "district": "D2",
    "year": 2009,
    "at": {
-    "grid": "D2 block i7 j4",
+    "grid": "Garfield Park block i4 j22",
     "xz": [
-     171,
-     1995
+     3348,
+     2057
     ],
-    "street": "Larkin Avenue, north side"
+    "street": "Larkin Avenue, on the row facing it"
    },
    "kind": "former bank, now a check casher",
    "source": "blocks.json larkin P1",
@@ -1787,7 +6131,8 @@
      "org_district": "D2"
     }
    ],
-   "match": "function: \"The old Medianville Savings building is a check casher\""
+   "match": "function: \"The old Medianville Savings building is a check casher\"",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-larkin-strip",
@@ -1795,23 +6140,23 @@
    "district": "D2",
    "year": 2011,
    "at": {
-    "grid": "D2 blocks i5–9 j3–4 (Larkin Avenue frontages)",
+    "grid": "Garfield Park blocks i2–6 j21–22 (Larkin Avenue frontages)",
     "polygon": [
      [
-      -575,
-      1847
+      2602,
+      1909
      ],
      [
-      925,
-      1892
+      4102,
+      1954
      ],
      [
-      920,
-      2060
+      4097,
+      2122
      ],
      [
-      -580,
-      2015
+      2597,
+      2077
      ]
     ]
    },
@@ -1825,7 +6170,8 @@
      "org_district": "D2"
     }
    ],
-   "match": "function: the dollar store blocks.json P4 names"
+   "match": "function: the dollar store blocks.json P4 names",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-larkin-drug-strip",
@@ -1833,7 +6179,7 @@
    "district": "D2",
    "year": 1955,
    "at": {
-    "grid": "D2 block i9 j4",
+    "grid": "Garfield Park block i6 j22",
     "street": "Larkin Avenue at Ninth Street"
    },
    "kind": "four-storefront strip (Larkin Drug, Coin Laundry, Tax Service, Ninth St Barber)",
@@ -1845,7 +6191,8 @@
     "candidates": [],
     "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
     "name_kept": null
-   }
+   },
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-larkin-methodist",
@@ -1853,7 +6200,7 @@
    "district": "D2",
    "year": 1957,
    "at": {
-    "grid": "D2 block i9 j3",
+    "grid": "Garfield Park block i6 j21",
     "street": "Larkin Avenue at Ninth Street"
    },
    "kind": "church",
@@ -1869,7 +6216,8 @@
     ],
     "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
     "name_kept": null
-   }
+   },
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-route-6-stop",
@@ -1877,7 +6225,7 @@
    "district": "D2",
    "year": 2019,
    "at": {
-    "grid": "D2 block i9 j4"
+    "grid": "Garfield Park block i6 j22"
    },
    "kind": "bus stop",
    "source": "blocks.json larkin H2, P3",
@@ -1889,37 +6237,8 @@
      "org_district": "D1"
     }
    ],
-   "match": "function: the agency that runs Route 6"
-  },
-  {
-   "id": "d2-cutler-run-floodplain",
-   "name": "Cutler Run floodplain",
-   "district": "D2",
-   "year": null,
-   "at": {
-    "grid": "D2 blocks i2–4, all rows",
-    "polygon": [
-     [
-      -1472,
-      1736
-     ],
-     [
-      -572,
-      1763
-     ],
-     [
-      -633,
-      3778
-     ],
-     [
-      -1532,
-      3751
-     ]
-    ]
-   },
-   "kind": "area",
-   "source": "blocks.json larkin E1",
-   "org": "scenery"
+   "match": "function: the agency that runs Route 6",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-spur-exhaust-zone",
@@ -1939,29 +6258,30 @@
    "district": "D2",
    "year": 1938,
    "at": {
-    "grid": "D2 blocks i3–9 j2–9",
+    "grid": "Garfield Park blocks i0–6 j20–27",
     "polygon": [
      [
-      -1172,
-      1745
+      2005,
+      1807
      ],
      [
-      927,
-      1808
+      4104,
+      1870
      ],
      [
-      907,
-      2480
+      4084,
+      2542
      ],
      [
-      -1192,
-      2417
+      1985,
+      2479
      ]
     ]
    },
    "kind": "area",
    "source": "blocks.json larkin H1",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-maple-glen",
@@ -1969,7 +6289,7 @@
    "district": "D2",
    "year": null,
    "at": {
-    "grid": "D2, an avenue row in Garfield Park"
+    "grid": "Garfield Park, an avenue row south of Larkin (blocks i1–2 j26)"
    },
    "kind": "nursing home, 180 beds (two buildings of 90)",
    "source": "run",
@@ -1981,7 +6301,8 @@
      "org_district": "D2"
     }
    ],
-   "match": "exact"
+   "match": "exact",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-airfield",
@@ -1990,15 +6311,15 @@
    "year": null,
    "at": {
     "xz": [
-     6000,
-     3000
+     6420,
+     2350
     ],
     "street": "Airport Road, east of the interstate",
     "box": [
-     5500,
-     2000,
+     6200,
+     1250,
      7500,
-     4000
+     3450
     ]
    },
    "kind": "regional airfield: one 2 km runway, a terminal and hangars",
@@ -2012,7 +6333,8 @@
     }
    ],
    "match": "exact",
-   "note": "the terminal opens O1144; the airfield is an annex of D2's Airport Road neighbourhood"
+   "note": "the terminal opens O1144; the airfield is an annex of D2's Airport Road neighbourhood",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d2-kettle-creek-mhc",
@@ -2020,7 +6342,8 @@
    "district": "D2",
    "year": null,
    "at": {
-    "grid": "D2, Kettle Creek (i3–8, j10–17)"
+    "grid": "the Kettle Creek tract, on the rows nearest Kettle Creek's east bank",
+    "note": "120 pads and the office"
    },
    "kind": "mobile home park",
    "source": "run",
@@ -2032,7 +6355,8 @@
      "org_district": "D2"
     }
    ],
-   "match": "exact"
+   "match": "exact",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-fox-hollow-pod",
@@ -2040,15 +6364,34 @@
    "district": "D3",
    "year": "1994–2008",
    "at": {
-    "pod": "x −2000…−1200, z 6400…7200",
+    "phase": "d3-fox-hollow",
     "xz": [
-     -1600,
-     6800
+     -2102,
+     6784
+    ],
+    "outline": [
+     [
+      -2470,
+      6470
+     ],
+     [
+      -1690,
+      6470
+     ],
+     [
+      -1690,
+      6985
+     ],
+     [
+      -2470,
+      7200
+     ]
     ]
    },
-   "kind": "subdivision: Fox Hollow Drive loop, Bramble Way, Thistle Court, Larkspur Court",
+   "kind": "subdivision phase: the Fox Hollow Drive loop with three courts, Bramble Way, Thistle Court and Larkspur Court",
    "source": "blocks.json foxhollow; era kit; lab pods",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-hollow-commons",
@@ -2056,9 +6399,10 @@
    "district": "D3",
    "year": 2001,
    "at": {
+    "site": "hollow-commons",
     "xz": [
-     -1600,
-     7110
+     -2010,
+     7315
     ],
     "street": "south side of Hollow Parkway, facing it"
    },
@@ -2072,7 +6416,8 @@
     "candidates": [],
     "rule": "takes run organizations of this family in this district (open question 3, answer a): the candidates first when they are in the landmark's district, then others in sha256 order, preferring the landmark's neighbourhood. The era-kit shop names are not shown.",
     "name_kept": "HOLLOW COMMONS on the pylon sign"
-   }
+   },
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-toll-plaza",
@@ -2104,10 +6449,12 @@
    "district": "D3",
    "year": null,
    "at": {
+    "site": "fox-hollow-school",
     "xz": [
-     -1800,
-     6600
-    ]
+     -2655,
+     7154
+    ],
+    "street": "Hollow Parkway frontage, north side, with no sidewalk along it"
    },
    "kind": "school",
    "source": "blocks.json foxhollow today layer",
@@ -2120,7 +6467,8 @@
     }
    ],
    "match": "function: the D3 school whose name carries \"Fox Hollow\"",
-   "note": "O1081 \"Fox Hollow Elementary School\" is in D1 in the run; see conflict C16"
+   "note": "O1081 \"Fox Hollow Elementary School\" is in D1 in the run; see conflict C16",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-kettle-yoder-dairies",
@@ -2128,14 +6476,12 @@
    "district": "D3",
    "year": "1994–2008",
    "at": {
-    "pods": [
-     "x −2000…−1200, z 6400…7200",
-     "x −2000…−1200, z 5600…6400"
-    ]
+    "phases": "d3-fox-hollow and the Fox Hollow phases beside it"
    },
    "kind": "area: history only, nothing drawn",
    "source": "blocks.json foxhollow H1",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-stormwater-pond",
@@ -2143,11 +6489,12 @@
    "district": "D3",
    "year": null,
    "at": {
-    "pod": "Fox Hollow"
+    "phase": "d3-fox-hollow"
    },
    "kind": "pond",
    "source": "era kit line 1576",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-water-tower",
@@ -2155,11 +6502,12 @@
    "district": "D3",
    "year": null,
    "at": {
-    "pod": "Fox Hollow"
+    "phase": "d3-fox-hollow"
    },
    "kind": "water tower",
    "source": "era kit line 1588",
-   "org": "scenery"
+   "org": "scenery",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d3-wexford-commons",
@@ -2167,7 +6515,12 @@
    "district": "D3",
    "year": null,
    "at": {
-    "note": "Stonebridge"
+    "site": "wexford-commons",
+    "xz": [
+     2100,
+     4780
+    ],
+    "note": "Stonebridge, by the town centre"
    },
    "kind": "assisted living, 80 units",
    "source": "run",
@@ -2179,7 +6532,8 @@
      "org_district": "D3"
     }
    ],
-   "match": "exact"
+   "match": "exact",
+   "spec_v2": "moved with A5 (decision 3.39)"
   },
   {
    "id": "d4-ashford-mills",
@@ -3075,6 +7429,168 @@
     }
    ],
    "match": "exact"
+  },
+  {
+   "id": "d2-brannock-run-floodplain",
+   "name": "Brannock Run floodplain",
+   "district": "D2",
+   "year": null,
+   "at": {
+    "polygon": [
+     [
+      1580,
+      1450
+     ],
+     [
+      2000,
+      1450
+     ],
+     [
+      2000,
+      2700
+     ],
+     [
+      1880,
+      2950
+     ],
+     [
+      1600,
+      2950
+     ],
+     [
+      1620,
+      2250
+     ]
+    ],
+    "note": "at Larkin Avenue's west end; Larkin's first blocks back onto it"
+   },
+   "kind": "area",
+   "source": "blocks.json larkin E1; decision 3.40",
+   "org": "scenery",
+   "spec_v2": "replaces d2-cutler-run-floodplain: Larkin's floodplain is Brannock Run's in spec-v2 (decision 3.40)"
+  },
+  {
+   "id": "d3-weller-reservoir",
+   "name": "Weller Reservoir",
+   "district": "D3",
+   "year": null,
+   "at": {
+    "polygon": [
+     [
+      5550,
+      5750
+     ],
+     [
+      5850,
+      5600
+     ],
+     [
+      6200,
+      5700
+     ],
+     [
+      6300,
+      6050
+     ],
+     [
+      6050,
+      6300
+     ],
+     [
+      5700,
+      6250
+     ],
+     [
+      5500,
+      6000
+     ]
+    ]
+   },
+   "kind": "reservoir",
+   "source": "A5; new in spec-v2",
+   "org": "scenery"
+  },
+  {
+   "id": "d3-stonebridge-school",
+   "name": "Stonebridge's elementary school",
+   "district": "D3",
+   "year": null,
+   "at": {
+    "site": "stonebridge-school"
+   },
+   "kind": "school",
+   "source": "A5; new in spec-v2",
+   "org": "assigned",
+   "assign": {
+    "family": "school",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes a run organization of this family in this district"
+   }
+  },
+  {
+   "id": "d3-uplands-school",
+   "name": "The uplands' elementary school",
+   "district": "D3",
+   "year": null,
+   "at": {
+    "site": "uplands-school"
+   },
+   "kind": "school",
+   "source": "A5; new in spec-v2",
+   "org": "assigned",
+   "assign": {
+    "family": "school",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes a run organization of this family in this district"
+   }
+  },
+  {
+   "id": "d3-lakeshore-school",
+   "name": "Lakeshore's elementary school",
+   "district": "D3",
+   "year": null,
+   "at": {
+    "site": "lakeshore-school"
+   },
+   "kind": "school",
+   "source": "A5; new in spec-v2",
+   "org": "assigned",
+   "assign": {
+    "family": "school",
+    "buildings": 1,
+    "candidates": [],
+    "rule": "takes a run organization of this family in this district"
+   }
+  },
+  {
+   "id": "d3-stonebridge-town-center",
+   "name": "Stonebridge Town Center",
+   "district": "D3",
+   "year": null,
+   "at": {
+    "site": "stonebridge-town-center"
+   },
+   "kind": "area: shops and offices on Heritage Boulevard",
+   "source": "A5; new in spec-v2",
+   "org": "scenery"
+  },
+  {
+   "id": "d3-holdout-farms",
+   "name": "The dairies that didn't sell",
+   "district": "D6",
+   "year": null,
+   "at": {
+    "farms": [
+     "holdout-farm-south",
+     "holdout-farm-north",
+     "holdout-farm-west"
+    ]
+   },
+   "kind": "area: three farmsteads inside the communities",
+   "source": "A5; new in spec-v2",
+   "org": "scenery"
   }
  ],
  "areas": {
@@ -3100,43 +7616,43 @@
    ]
   },
   "d2-larkin-block": {
-   "grid": "D2 blocks i3–9 j3–5: Larkin Avenue from Cutler Run to Ninth Street, with Juniper Street",
+   "grid": "Garfield Park blocks i0–6 j21–23: Larkin Avenue from Brannock Run to Ninth Street, with Juniper Street",
    "polygon": [
     [
-     -1174,
-     1829
+     2002,
+     1891
     ],
     [
-     925,
-     1892
+     4102,
+     1954
     ],
     [
-     917,
-     2144
+     4094,
+     2206
     ],
     [
-     -1182,
-     2081
+     1995,
+     2143
     ]
    ]
   },
   "d3-fox-hollow-pod": {
-   "pod": "x −2000…−1200, z 6400…7200, with Hollow Commons across the Parkway",
+   "phase": "d3-fox-hollow: the Fox Hollow Drive loop and its three courts, with Hollow Commons across the Parkway",
    "polygon": [
     [
-     -2000,
-     6400
+     -2470,
+     6470
     ],
     [
-     -1200,
-     6400
+     -1690,
+     6470
     ],
     [
-     -1200,
-     7200
+     -1690,
+     6985
     ],
     [
-     -2000,
+     -2470,
      7200
     ]
    ]
@@ -3255,55 +7771,214 @@
    ]
   },
   "D2": {
-   "north_south_by_i": {
-    "0": "Millrace Road",
-    "1": "Alder Street",
-    "2": "Linden Avenue",
-    "3": "Birch Street",
-    "4": "Garfield Avenue",
-    "5": "Hazel Street",
-    "6": "Maplewood Avenue",
-    "7": "Rowan Street",
-    "8": "Eastgate Avenue",
-    "9": "Aspen Street",
-    "10": "Ninth Street",
-    "11": "Tenth Street",
-    "12": "Eleventh Street",
-    "13": "Airport Road"
+   "by_piece": {
+    "garfield-park": {
+     "north_south_by_i": {
+      "0": "Linden Avenue",
+      "1": "Birch Street",
+      "2": "Garfield Avenue",
+      "3": "Hazel Street",
+      "4": "Maplewood Avenue",
+      "5": "Rowan Street",
+      "6": "Aspen Street",
+      "7": "Ninth Street"
+     },
+     "east_west_by_j": {
+      "0": "Rail Street",
+      "1": "Clover Street",
+      "2": "Works Street",
+      "3": "Kettle Street",
+      "4": "Fern Street",
+      "5": "Primrose Street",
+      "6": "Ironworks Avenue",
+      "7": "Violet Street",
+      "8": "Aster Street",
+      "9": "Daisy Street",
+      "10": "Garfield Park Avenue",
+      "11": "Iris Street",
+      "12": "Lilac Street",
+      "13": "Peony Street",
+      "14": "Midway Avenue",
+      "15": "Tulip Street",
+      "16": "Zinnia Street",
+      "17": "Marigold Street",
+      "18": "Overpass Avenue",
+      "19": "Heather Street",
+      "20": "Bluebell Street",
+      "21": "Camellia Street",
+      "22": "Larkin Avenue",
+      "23": "Juniper Street",
+      "24": "Dahlia Street",
+      "25": "Gardenia Street",
+      "26": "Clearview Avenue",
+      "27": "Hyacinth Street",
+      "28": "Jasmine Street",
+      "29": "Brannock Road"
+     }
+    },
+    "millrace": {
+     "north_south_by_i": {
+      "0": "Millrace Road",
+      "1": "Lavender Street",
+      "2": "Lily Street",
+      "3": "Lotus Street",
+      "4": "Orchid Street",
+      "5": "Pansy Street",
+      "6": "Petunia Street",
+      "7": "Poppy Street"
+     },
+     "east_west_by_j": {
+      "0": "Rosebud Street",
+      "1": "Snapdragon Street",
+      "2": "Sunflower Street",
+      "3": "Verbena Street",
+      "4": "Wisteria Street",
+      "5": "Azalea Street",
+      "6": "Begonia Street",
+      "7": "Carnation Street",
+      "8": "Cosmos Street",
+      "9": "Foxglove Street",
+      "10": "Goldenrod Street",
+      "11": "Hibiscus Street",
+      "12": "Honeysuckle Street",
+      "13": "Morning Glory Street",
+      "14": "Myrtle Street",
+      "15": "Phlox Street",
+      "16": "Rosemary Street",
+      "17": "Saffron Street",
+      "18": "Tansy Street"
+     }
+    },
+    "kettle-creek": {
+     "north_south_by_i": {
+      "0": "Trillium Street",
+      "1": "Yarrow Street",
+      "2": "Chamomile Street",
+      "3": "Clematis Street",
+      "4": "Columbine Street",
+      "5": "Coral Bell Street",
+      "6": "Crocus Street",
+      "7": "Edelweiss Street"
+     },
+     "east_west_by_j": {
+      "0": "Freesia Street",
+      "1": "Geranium Street",
+      "2": "Gladiola Street",
+      "3": "Hollyhock Street",
+      "4": "Lupine Street",
+      "5": "Mimosa Street",
+      "6": "Nasturtium Street",
+      "7": "Oleander Street",
+      "8": "Kettle Creek Avenue",
+      "9": "Plumeria Street",
+      "10": "Primula Street",
+      "11": "Ranunculus Street",
+      "12": "Rockrose Street",
+      "13": "Salvia Street",
+      "14": "Spirea Street",
+      "15": "Starflower Street",
+      "16": "Sweet Pea Street"
+     }
+    },
+    "eastgate": {
+     "north_south_by_i": {
+      "0": "Violetta Street",
+      "1": "Windflower Street",
+      "2": "Woodbine Street",
+      "3": "Agate Street",
+      "4": "Amber Street",
+      "5": "Beryl Street",
+      "6": "Coral Street"
+     },
+     "east_west_by_j": {
+      "0": "Garnet Street",
+      "1": "Jasper Street",
+      "2": "Jade Street",
+      "3": "Onyx Street",
+      "4": "Eastgate Avenue",
+      "5": "Pearl Street",
+      "6": "Quartz Street",
+      "7": "Ruby Street",
+      "8": "Topaz Street",
+      "9": "Sapphire Street",
+      "10": "Emerald Street",
+      "11": "Crystal Street",
+      "12": "Diamond Street",
+      "13": "Turquoise Street",
+      "14": "Amethyst Street",
+      "15": "Citrine Street"
+     }
+    },
+    "southgate": {
+     "north_south_by_i": {
+      "0": "Skyline Street",
+      "1": "Horizon Street",
+      "2": "Starlight Street",
+      "3": "Moonbeam Street",
+      "4": "Sunrise Street",
+      "5": "Sundown Street"
+     },
+     "east_west_by_j": {
+      "0": "Rainbow Street",
+      "1": "Twilight Street",
+      "2": "Daybreak Street",
+      "3": "Westwind Street",
+      "4": "Northwind Street",
+      "5": "Breeze Street",
+      "6": "Cloud Street",
+      "7": "Meteor Street",
+      "8": "Southgate Avenue",
+      "9": "Aurora Street",
+      "10": "Sunbeam Street",
+      "11": "Starfire Street",
+      "12": "Skyview Street",
+      "13": "Fairwood Street",
+      "14": "Glenwood Street",
+      "15": "Brookwood Street",
+      "16": "Sunnywood Street",
+      "17": "Greenwood Street",
+      "18": "Shadywood Street",
+      "19": "Rosewood Street"
+     }
+    },
+    "airport-road": {
+     "north_south_by_i": {
+      "0": "Bellwood Street",
+      "1": "Lakewood Street",
+      "2": "Springwood Street",
+      "3": "Clearwood Street",
+      "4": "Silverwood Street",
+      "5": "Goldenwood Street",
+      "6": "Airport Road"
+     },
+     "east_west_by_j": {
+      "0": "Applewood Street",
+      "1": "Plumwood Street",
+      "2": "Pearwood Street",
+      "3": "Peachwood Street",
+      "4": "Lemonwood Street",
+      "5": "Briarwood Street",
+      "6": "Mosswood Street",
+      "7": "Fernwood Street",
+      "8": "Stonewood Street",
+      "9": "Hollywood Street",
+      "10": "Wrenwood Street",
+      "11": "Robinwood Street",
+      "12": "Dovewood Street",
+      "13": "Kingswood Street",
+      "14": "Queenswood Street",
+      "15": "Fairdale Street",
+      "16": "Glendale Street"
+     }
+    }
    },
-   "east_west_by_j": {
-    "2": "Works Street",
-    "3": "Kettle Street",
-    "4": "Larkin Avenue",
-    "5": "Juniper Street",
-    "6": "Clover Street",
-    "7": "Fern Street",
-    "8": "Garfield Park Avenue",
-    "9": "Primrose Street",
-    "10": "Violet Street",
-    "11": "Aster Street",
-    "12": "Kettle Creek Avenue",
-    "13": "Daisy Street",
-    "14": "Iris Street",
-    "15": "Lilac Street",
-    "16": "Southgate Avenue",
-    "17": "Peony Street",
-    "18": "Tulip Street",
-    "19": "Zinnia Street",
-    "20": "Clearview Avenue",
-    "21": "Marigold Street",
-    "22": "Laurelwood Street",
-    "23": "Heather Street",
-    "24": "Sunset Avenue",
-    "25": "Bluebell Street",
-    "26": "Cutler Road"
-   },
-   "avenues": "i % 2 == 0 (north–south) and j % 4 == 0 (east–west), 18 m; others 12 m",
+   "avenues": "each tract's art_i and art_j (form.pieces[].form), 18 m; others 12 m",
    "from_sources": [
     "Larkin Avenue (blocks.json, era kit)",
     "Juniper Street (era kit)",
     "Ninth Street (era kit)"
-   ]
+   ],
+   "rule": "spec-v2: each tract names its own lines (districts.D2.form.pieces[].streets). Garfield Park keeps spec-v1.1's Larkin names; the other tracts take plain flower, gem, sky and '-wood/-dale/-view' words from a pool, each base used once in the city"
   },
   "D3": {
    "fox_hollow_pod": [
@@ -3312,38 +7987,31 @@
     "Thistle Court",
     "Larkspur Court"
    ],
-   "rule": "each pod's loop is \"<neighbourhood> <Drive|Lane|Circle|Trail>\" plus a pod word, its cul-de-sacs are Courts named for wildflowers and birds; the 800 m arterials are Parkways and Roads",
+   "rule": "spec-v2: a phase's streets are '<neighbourhood> <phase word> <Drive|Lane|Circle|Trail|Way>' for its main loop or collector and '<adjective bird> Court' for its courts, as spec-v1.1's pods; rows-style phases name their parallel streets '<phase word> <ordinal word>' (First to Tenth are not used: '<phase word> North/Middle/South Drive' etc.); the boulevards are Founders, Heritage and Ridgeway Boulevard; a mile road inside a community is a D3 arterial named from arterials_x / arterials_z by its mile index; Fox Hollow keeps Fox Hollow Drive, Bramble Way, Thistle Court and Larkspur Court",
    "arterials_x": {
-    "-5200": "Sycamore Ridge Road",
-    "-4400": "Crossing Road",
-    "-3600": "Willow Bend Road",
-    "-2800": "Dairy Road",
-    "-2000": "Yoder Road",
-    "-1200": "Fox Hollow Road",
-    "-400": "Bramble Road",
-    "400": "Stonebridge Road",
-    "1200": "Highland Road",
-    "2000": "Meadows Road",
-    "2800": "Lakeshore Road",
-    "3600": "Interstate Road",
-    "4400": "East Line Road",
-    "5200": "Far East Road"
+    "-4": "Hayfield Road",
+    "-3": "Crossing Road",
+    "-2": "Dairy Road",
+    "-1": "Yoder Road",
+    "0": "Bramble Road",
+    "1": "Stonebridge Road",
+    "2": "Highland Road",
+    "3": "Lakeshore Road",
+    "4": "Far East Road"
    },
    "arterials_z": {
-    "4000": "North Line Road",
-    "4800": "Stonebridge Parkway",
-    "5600": "Sycamore Parkway",
-    "6400": "Willow Parkway",
-    "7200": "Highland Parkway",
-    "8000": "Prairie Crossing Parkway",
-    "8800": "Meadows Parkway",
-    "9600": "South Line Road"
+    "-3": "Upland Parkway",
+    "-2": "Ridge Line Parkway",
+    "3": "Stonebridge Parkway",
+    "4": "Prairie Parkway",
+    "5": "Meadows Parkway"
    },
    "from_sources": [
     "Fox Hollow Dr (blocks.json)",
     "Bramble Way, Thistle Court, Larkspur Court (era kit)",
     "Hollow Parkway (blocks.json)"
-   ]
+   ],
+   "arterials_note": "keys are mile indices k: the line x = k·1609.344 (arterials_x) or z = k·1609.344 (arterials_z), inside a D3 community only; outside it the same line is D6's County Rd / Township Rd"
   },
   "D4": {
    "north_south_by_i": {
@@ -3459,6 +8127,24 @@
    "Fox Hollow Parkway": "era kit name for the toll road; blocks.json calls it Hollow Parkway",
    "Fox Hollow Tollway": "era kit toll-plaza sign",
    "BUS 7": "era kit shelter sign; blocks.json numbers the Pelham–Larkin route 6"
+  },
+  "boulevards": {
+   "founders-boulevard": "Founders Boulevard",
+   "heritage-boulevard": "Heritage Boulevard",
+   "ridgeway-boulevard": "Ridgeway Boulevard"
+  },
+  "creeks": {
+   "cutler-run": "Cutler Run",
+   "brannock-run": "Brannock Run",
+   "yoder-branch": "Yoder Branch",
+   "fox-branch": "Fox Branch",
+   "prairie-run": "Prairie Run",
+   "shale-run": "Shale Run",
+   "clabber-branch": "Clabber Branch",
+   "weller-creek": "Weller Creek",
+   "kettle-creek": "Kettle Creek",
+   "kettle-creek-tributary": null,
+   "sycamore-run": "Sycamore Run"
   }
  },
  "lens_attachments": {
@@ -3676,13 +8362,13 @@
    "attach_kind": "geography"
   },
   "larkin/E1": {
-   "title": "Cutler Run floodplain",
+   "title": "Brannock Run floodplain",
    "scope": "block",
    "year": "today",
    "layer": "env",
    "evidence_ids": [],
    "attach": [
-    "d2-cutler-run-floodplain"
+    "d2-brannock-run-floodplain"
    ],
    "attach_kind": "area"
   },
@@ -4531,183 +9217,298 @@
    "tiles_x": 24,
    "tiles_y": 18,
    "north": "up (−z)",
-   "column_widths": [
-    5,
-    5,
-    8,
-    6
-   ],
-   "row_heights": [
-    7,
-    6,
-    5
-   ]
+   "column_widths": null,
+   "row_heights": null,
+   "layout": "spec-v2: free tile rectangles at A5's relative positions (cells[].tiles); no shared columns or rows"
   },
   "cells": [
    {
+    "id": "farms-nw",
     "row": "north",
     "col": "west",
     "district": "D6",
     "tiles": {
      "x": 0,
      "y": 0,
-     "w": 5,
-     "h": 7
+     "w": 6,
+     "h": 5
     },
     "role": "farms"
    },
    {
+    "id": "farms-n",
     "row": "north",
     "col": "centre-west",
     "district": "D6",
     "tiles": {
-     "x": 5,
+     "x": 6,
      "y": 0,
-     "w": 5,
-     "h": 7
+     "w": 4,
+     "h": 5
     },
     "role": "farms"
    },
    {
+    "id": "uplands",
     "row": "north",
     "col": "centre",
-    "district": "D1",
+    "district": "D3",
     "tiles": {
      "x": 10,
      "y": 0,
-     "w": 8,
-     "h": 7
+     "w": 6,
+     "h": 4
     },
-    "role": "town"
+    "role": "town: the north uplands community",
+    "neighbourhoods": [
+     "Sycamore Ridge",
+     "Willow Bend"
+    ]
    },
    {
+    "id": "farms-ne",
     "row": "north",
     "col": "east",
-    "district": "D4",
+    "district": "D6",
     "tiles": {
-     "x": 18,
+     "x": 16,
      "y": 0,
-     "w": 6,
-     "h": 7
+     "w": 8,
+     "h": 4
     },
-    "role": "town"
+    "role": "farms"
    },
    {
+    "id": "dunmore",
     "row": "middle",
     "col": "west",
     "district": "D5",
     "tiles": {
      "x": 0,
-     "y": 7,
-     "w": 5,
+     "y": 5,
+     "w": 4,
      "h": 6
     },
     "role": "town"
    },
    {
+    "id": "crossroads",
     "row": "middle",
     "col": "centre-west",
     "district": "D6",
     "tiles": {
-     "x": 5,
-     "y": 7,
-     "w": 5,
+     "x": 4,
+     "y": 5,
+     "w": 4,
      "h": 6
     },
     "role": "Route 9 Crossroads hamlet"
    },
    {
+    "id": "millrace",
     "row": "middle",
-    "col": "centre",
+    "col": "centre-west-2",
     "district": "D2",
     "tiles": {
+     "x": 8,
+     "y": 6,
+     "w": 2,
+     "h": 4
+    },
+    "role": "town: Millrace",
+    "neighbourhoods": [
+     "Millrace"
+    ]
+   },
+   {
+    "id": "downtown",
+    "row": "middle",
+    "col": "centre",
+    "district": "D1",
+    "tiles": {
      "x": 10,
-     "y": 7,
-     "w": 8,
+     "y": 4,
+     "w": 5,
+     "h": 7
+    },
+    "role": "town"
+   },
+   {
+    "id": "kettle-creek",
+    "row": "middle",
+    "col": "centre-north",
+    "district": "D2",
+    "tiles": {
+     "x": 15,
+     "y": 4,
+     "w": 2,
+     "h": 2
+    },
+    "role": "town: Kettle Creek",
+    "neighbourhoods": [
+     "Kettle Creek"
+    ]
+   },
+   {
+    "id": "garfield-park",
+    "row": "middle",
+    "col": "centre-east",
+    "district": "D2",
+    "tiles": {
+     "x": 15,
+     "y": 6,
+     "w": 3,
+     "h": 4
+    },
+    "role": "town: Garfield Park (Larkin)",
+    "neighbourhoods": [
+     "Garfield Park"
+    ]
+   },
+   {
+    "id": "beyond-interstate",
+    "row": "middle",
+    "col": "east-2",
+    "district": "D2",
+    "tiles": {
+     "x": 18,
+     "y": 4,
+     "w": 2,
+     "h": 6
+    },
+    "role": "town: Eastgate and Airport Road",
+    "neighbourhoods": [
+     "Eastgate",
+     "Airport Road"
+    ]
+   },
+   {
+    "id": "ashford",
+    "row": "middle",
+    "col": "east",
+    "district": "D4",
+    "tiles": {
+     "x": 20,
+     "y": 4,
+     "w": 4,
      "h": 6
     },
     "role": "town"
    },
    {
+    "id": "southgate",
     "row": "middle",
-    "col": "east",
-    "district": "D6",
+    "col": "centre-south",
+    "district": "D2",
     "tiles": {
-     "x": 18,
-     "y": 7,
-     "w": 6,
-     "h": 6
+     "x": 11,
+     "y": 11,
+     "w": 2,
+     "h": 2
     },
-    "role": "farms"
+    "role": "town: Southgate",
+    "neighbourhoods": [
+     "Southgate"
+    ]
    },
    {
+    "id": "fox-branch",
+    "row": "south",
+    "col": "centre-west-2",
+    "district": "D3",
+    "tiles": {
+     "x": 6,
+     "y": 13,
+     "w": 5,
+     "h": 5
+    },
+    "role": "town: Prairie Crossing and Fox Hollow",
+    "neighbourhoods": [
+     "Prairie Crossing",
+     "Fox Hollow"
+    ]
+   },
+   {
+    "id": "stonebridge",
+    "row": "south",
+    "col": "centre",
+    "district": "D3",
+    "tiles": {
+     "x": 11,
+     "y": 13,
+     "w": 5,
+     "h": 5
+    },
+    "role": "town: Stonebridge and Highland Meadows",
+    "neighbourhoods": [
+     "Stonebridge",
+     "Highland Meadows"
+    ]
+   },
+   {
+    "id": "lakeshore",
+    "row": "south",
+    "col": "east-2",
+    "district": "D3",
+    "tiles": {
+     "x": 17,
+     "y": 11,
+     "w": 4,
+     "h": 5
+    },
+    "role": "town: Lakeshore",
+    "neighbourhoods": [
+     "Lakeshore"
+    ]
+   },
+   {
+    "id": "farms-sw",
     "row": "south",
     "col": "west",
     "district": "D6",
     "tiles": {
      "x": 0,
-     "y": 13,
-     "w": 5,
-     "h": 5
+     "y": 11,
+     "w": 6,
+     "h": 7
     },
     "role": "farms"
    },
    {
-    "row": "south",
-    "col": "centre-west",
-    "district": "D6",
-    "tiles": {
-     "x": 5,
-     "y": 13,
-     "w": 5,
-     "h": 5
-    },
-    "role": "farms"
-   },
-   {
-    "row": "south",
-    "col": "centre",
-    "district": "D3",
-    "tiles": {
-     "x": 10,
-     "y": 13,
-     "w": 8,
-     "h": 5
-    },
-    "role": "town"
-   },
-   {
+    "id": "farms-se",
     "row": "south",
     "col": "east",
     "district": "D6",
     "tiles": {
-     "x": 18,
-     "y": 13,
-     "w": 6,
-     "h": 5
+     "x": 21,
+     "y": 10,
+     "w": 3,
+     "h": 8
     },
     "role": "farms"
    }
   ],
   "diagram": [
-   "        west      centre-west   centre        east",
-   "north   farms     farms         D1 Downtown   D4 Satellite city",
-   "middle  D5 Rural  D6 Crossroads D2 Inner      farms",
-   "south   farms     farms         D3 Outer      farms"
+   "y  0  farms (NW)   farms   | D3 north uplands |  farms (NE)",
+   "y  4                       | D1 Downtown | Kettle Creek / Garfield Park | Eastgate, Airport Road | D4 Ashford",
+   "y  5  D5 Dunmore | Crossroads | Millrace |",
+   "y 11  farms (SW)        Southgate                 Lakeshore     farms (SE)",
+   "y 13              D3 Fox Branch | D3 Stonebridge"
   ],
   "features": {
-   "Ash River": "west to east along the top of the middle row in the west, rising to run along the north edges of D1 and D4",
-   "Cutler Run": "north along D2's west edge into the river at D1's west side",
-   "Interstate": "north–south on the line between the centre and east columns",
-   "I-361 Spur": "from the interstate into D1 across D2's north-east corner",
-   "Hollow Parkway": "from the interstate west across the top of D3",
+   "Ash River": "west to east across the board between the north uplands and Downtown, past Northside, on to D4",
+   "Cutler Run": "from the Fox Branch community north between Millrace and Southgate into the river west of Downtown",
+   "Interstate": "north–south between Garfield Park and the Eastgate–Airport Road cell, past Lakeshore's west side",
+   "I-361 Spur": "from the interstate across Garfield Park (Larkin at Ninth) to Downtown's east edge",
+   "Hollow Parkway": "from the interstate south-west between the two south communities, past Fox Hollow",
    "State Road": "from D1 west through the Crossroads cell to D5",
    "Route 9": "north–south through the centre-west column",
    "Freight main line": "beside the river from the east edge through D1, then north-west out of the board",
    "Old rail bed": "from the main line in the centre-west column west to D5",
    "Ashford Road": "from the interstate east to D4",
    "Ash River Park": "D1's river edge at the foot of Pelham Street",
-   "out of town": "the 79 organizations outside Medianville keep one tile at the board's west edge on the State Road"
+   "out of town": "the 79 organizations outside Medianville keep one tile at the board's west edge on the State Road",
+   "Brannock Run": "north between Southgate and Garfield Park, past Larkin Avenue's west end, into the river east of Downtown"
   },
   "representatives": {
    "rule": "one representative home per 150 households (at least 8 a district); every group-quarters facility its own building; one representative place per 20 organizations (at least 3), plus every landmark that has an organization",
@@ -4761,7 +9562,8 @@
      "representative_places": 3
     }
    },
-   "spec_v1_1": "Landmarks whose org is \"assigned\" (open question 3) are ordinary representative places, not fixed tiles; the fixed tiles are the landmarks with listed orgs. The 79 organizations outside Medianville share one out-of-town tile at (0, 9), where the State Road leaves the board's west edge."
+   "spec_v1_1": "Landmarks whose org is \"assigned\" (open question 3) are ordinary representative places, not fixed tiles; the fixed tiles are the landmarks with listed orgs. The 79 organizations outside Medianville share one out-of-town tile at (0, 9), where the State Road leaves the board's west edge.",
+   "spec_v2": "Counts unchanged. A district with several cells puts each representative in the cell that lists its neighbourhood, scaled within the bounding box of that cell's buildings; D6's farms and the crossroads as in spec-v1.1. The out-of-town tile stays at (0, 9), in D5's cell's west edge on the State Road"
   },
   "tilt_shift": "on by default in the Miniature (Jason, Nov 30); still a setting. Decision 3.13 says off by default and needs revising when this is built."
  },
@@ -5096,6 +9898,12 @@
    "extent": "systems-lens/blocks.json blocks[].plan.extent",
    "rule": "within each class, pinned households in sha256 order take free units of their class inside their block's extent first; the rest take the nearest free units of their class (distance, then building_id, then unit). Pinned group-quarters residents live in their facility.",
    "report": "data/plan/v1/assignment.json blocks: pinned, in_group_quarters, in_block, overflow, overflow_max_m"
+  },
+  "spec_v2": {
+   "unchanged": "the order key sha256(\"medianville-address-v1|\" + id), the stable fields read from the 19 zips, the apartment queue, the renter and owner rules, group quarters, H-2A beds, mobile home parks, the place families and the pinned block households: only the buildings move",
+   "d2": "each tract numbers its own grid as spec-v1.1's D2 did (rule 6), the tract's west and north lines being 100; neighbourhood = the tract's",
+   "d3": "phases number along each street from its entrance (rule 6); neighbourhood = the phase's; renters in the queue take the garden apartments smallest household first, owners and the rest of the renters take houses",
+   "stable": "addresses are drawn once over the union of the 43,521 household ids, so they are the same on every typed day and every day of the March month"
   }
  },
  "scale": {
@@ -5122,20 +9930,20 @@
   "district": "D2",
   "neighbourhood": "Airport Road",
   "box": {
-   "x0": 5500,
+   "x0": 6200,
    "x1": 7500,
-   "z0": 2000,
-   "z1": 4000
+   "z0": 1250,
+   "z1": 3450
   },
   "runway": {
    "ends": [
     [
-     6900,
-     2000
+     6950,
+     1350
     ],
     [
-     6900,
-     4000
+     6950,
+     3350
     ]
    ],
    "length_m": 2000,
@@ -5144,14 +9952,15 @@
   },
   "terminal": {
    "at": [
-    6000,
-    3000
+    6420,
+    2350
    ],
    "org": "O1144"
   },
-  "hangars": "a row of four to six hangars south of the terminal, west of the runway",
-  "road": "Airport Road runs along D2's east edge (street line i13) and turns east at about z 3000, passing under the interstate's viaduct, to the terminal",
-  "note": "open question 5, answer a. It lies east of the interstate, outside D2's grid; it is an annex of D2's Airport Road neighbourhood so that O1144 opens in its run district (decision: the run's district wins for addresses)."
+  "hangars": "a row of five hangars south of the terminal, west of the runway, from about (6640, 2600) south every 85 m",
+  "road": "Airport Road leaves the Airport Road tract's east edge and runs east to the terminal at (6420, 2350)",
+  "note": "open question 5, answer a. It lies east of the interstate, outside D2's grid; it is an annex of D2's Airport Road neighbourhood so that O1144 opens in its run district (decision: the run's district wins for addresses).",
+  "spec_v2": "moved about 650 m north with A5 (runway x 6950, z 1350…3350); still east of the interstate, an annex of D2's Airport Road neighbourhood"
  },
  "toll_plaza": {
   "road": "hollow-parkway",
