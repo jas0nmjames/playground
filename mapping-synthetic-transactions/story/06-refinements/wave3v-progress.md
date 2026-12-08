@@ -19,9 +19,9 @@ A check-in is scheduled into this session with `send_later`
 | 4c Builder B (Sonnet, worktree): assign_addresses v2 tiles, building_id_map.py, tag comparison | done (tags unchanged: all 19 sidecars byte-identical, so no tags-v2.2) | 5dc892e |
 | 4d Viewer pointer (city/plan.js PLAN, plan= in links, id-map translation) | done | 0ad008b |
 | 4e Merge builders, fixes, addresses/id map on v2; plan/address/lens suites 62 passed | done | 97e951f |
-| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | next | |
-| 6 Docs | todo | |
-| 7 Review, ready for review | todo | |
+| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | in progress: fast suite 175 passed; links 0 broken; screenshots in screenshots/wave3v/; road network and Larkin fill fixed; --run-slow running | 0218d0a, bce9c8b, df1335d |
+| 6 Docs | done (decisions, references, README, About, agents; plan-data notes for connectors and Larkin) | a895c77, aa9346c, bce9c8b |
+| 7 Review, ready for review | review running (Fable 5.2 needs usage credits: fell back to Opus 5.5, max effort) | |
 
 ## Judgment calls
 - Name check: a few standard web searches, despite "no web search", because the prompt's own name-check method needs it. A5's Stone Creek is real near Fayetteville (subdivision, street) -> Shale Run; Little Kettle Creek is real (Wilkes Co.) -> Kettle Creek's tributary left unnamed. Fox Branch exists far away (Jeff Davis Co.), kept as Kettle Creek was. Generic street words (flowers, gems) not checked, as the method excludes them.
