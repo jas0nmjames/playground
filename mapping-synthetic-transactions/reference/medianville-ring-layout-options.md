@@ -1,9 +1,11 @@
 ---
-status: options for review
+status: not chosen (decision 3.38); kept for reference
 version: drawn against spec-v1.1 and plan-v1
 date: 2026-12-07
 ---
 # Medianville ring layout: options
+
+**Not chosen.** [Decision 3.38](../story/decisions.md#338-the-three-ring-layout-drawings-are-a-no-go): none of these three goes ahead. They are kept as a design record.
 
 **Decision 3.20, step 1.** [Decision 3.20](../story/decisions.md#320-a-ring-layout-for-the-city-in-a-later-plan-version) moves the city to a ring layout in a later plan version: Downtown at the center, the Inner suburbs as a ring around it, the Outer suburbs as a partial outer ring along Hollow Parkway. Its plan starts with a spec revision, then plan-v2. This record is input to that spec revision. It sets out three ways to draw the ring, checks each one against [spec-v1.1](medianville-city-plan-spec.md), the systems lens (`systems-lens/blocks.json`) and the spec's counts, sketches the Miniature's 24 × 18 board under each, and recommends one.
 

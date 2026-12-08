@@ -444,6 +444,12 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Not built:** Buses with riders, bicycles, ambulances and school buses as vehicles; return trips; a figure's lateral weaving at corners. A walker's legs swing with the ground it has covered (one cycle per 1.4 m, in the figure's own scale), not with the animation clock, so they slow and stop with the figure, paused included; before, they swung at a fixed rate while the day's clock carried the figure along. In the Miniature a trip's duration comes from its path at a real pace (walker 1.4 m/s, car 25 mph, in the figures' own scale), so cars cross the board about eight times faster than walkers, and a walker's small bob is one per step, in time with the legs.
 - **Who:** Jason (brief), Build. **When:** 2026-12-07.
 
+### 3.38 The three ring layout drawings are a no-go
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** None of the three ring options drawn for [3.20](#320-a-ring-layout-for-the-city-in-a-later-plan-version) goes ahead, including the recommended B. The city should feel real: imperfect, and grown organically over time. Layout exploration continues. Nothing is built, and the spec and plan stay as they are.
+- **Considered (all kept for reference):** [A, south-bank horseshoe](../screenshots/ring-options/option-a.svg), [B, full ring across the river](../screenshots/ring-options/option-b.svg), [C, full ring with a three-quarter outer ring](../screenshots/ring-options/option-c.svg); the full comparison is in [ring layout options](../reference/medianville-ring-layout-options.md).
+- **Who:** Jason. **When:** 2026-12-07.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
