@@ -2,16 +2,18 @@
 """Give every household an address and every organization a site on the Medianville city plan (spec section 8),
 and write the Miniature's representative buildings and the search index (spec section 7).
 
-    python3 tools/assign_addresses.py [--out DIR] [--plan DIR] [--zip PATH ...]
+    python3 tools/assign_addresses.py [--out DIR] [--plan DIR] [--spec PATH] [--blocks PATH] [--zip PATH ...]
 
-Defaults: --plan and --out are data/plan/v1; --zip is every data/runs/v2/medianville_*.zip.
+Defaults: --plan and --out are data/plan/v2; --zip is every data/runs/v2/medianville_*.zip. The spec follows the plan's manifest
+spec_version ("spec-v1.1": reference/medianville-city-plan-spec-v1.1.json, "spec-v2": reference/medianville-city-plan-spec.json);
+--spec overrides that (a test aid: plan-v1's buildings with spec-v2's miniature cells).
 
 Standard library only, no randomness, no simulator. Every order and tie-break is key(id) = sha256("medianville-address-v1|" + id)
 as hex, and everything is sorted explicitly, so the output depends on neither the order of --zip nor on dict or set order.
 The step reads only the fields that are the same on every day: households.csv (district, type, size, tenure, housing cost and
 the facility note) and organizations.csv (id, name, type, sector, district); it stops if a field differs between days.
 
-Reads:  the plan (manifest.json, county.json, chunks/), reference/medianville-city-plan-spec.json,
+Reads:  the plan (manifest.json, county.json, chunks/), the spec of the plan's spec_version (reference/),
         systems-lens/block-households.csv and systems-lens/blocks.json (each block's plan.extent).
 Writes: addresses.csv, org_sites.csv, rep_buildings.csv, search_index.json, assignment.json.
 """
@@ -30,7 +32,8 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SPEC_JSON = os.path.join(ROOT, "reference", "medianville-city-plan-spec.json")
+SPEC_BY_VERSION = {"spec-v1.1": os.path.join(ROOT, "reference", "medianville-city-plan-spec-v1.1.json"),
+                   "spec-v2": os.path.join(ROOT, "reference", "medianville-city-plan-spec.json")}
 BLOCKS_JSON = os.path.join(ROOT, "systems-lens", "blocks.json")
 BLOCK_HOUSEHOLDS = os.path.join(ROOT, "systems-lens", "block-households.csv")
 ADDRESS_VERSION = "address-v1"
@@ -423,19 +426,28 @@ def assign_orgs(orgs, B, spec):
 
 # ---------- the miniature ----------
 class Tiles:
+    """Miniature tiles. spec-v1.1: one cell per district on a 3 x 4 grid of cells. spec-v2: free rectangles (cells[].tiles, each with an
+    id and, in a district with several cells, the neighbourhoods it shows); the v1.1 code path is unchanged."""
     X = [-24000, -13000, -2200, 4300, 20000]
     Z = [-12000, 1700, 3900, 13000]
     COLS = ["west", "centre-west", "centre", "east"]
     ROWS = ["north", "middle", "south"]
+    D6_BOX = (-24000.0, 20000.0, -12000.0, 13000.0)     # spec-v2: the D6 box that is mapped linearly onto the 24 x 18 board
+    BOARD = (24, 18)
 
     def __init__(self, spec, B, county):
+        self.v2 = spec.get("version") == "spec-v2"
         self.cells = collections.defaultdict(list)
         self.by_pos = {}
+        self.cell_by_id = {}
         for c in spec["miniature"]["cells"]:
             t = c["tiles"]
             cell = (t["x"], t["y"], t["w"], t["h"])
             self.cells[c["district"]].append(cell)
-            self.by_pos[(c["row"], c["col"])] = (c["district"], c["role"], cell)
+            if self.v2:
+                self.cell_by_id[c["id"]] = (c, cell)
+            else:
+                self.by_pos[(c["row"], c["col"])] = (c["district"], c["role"], cell)
         self.box = {}
         self.cross = None
         lo = {}
@@ -449,8 +461,66 @@ class Tiles:
                 r[0], r[1], r[2], r[3] = min(r[0], b["x"]), max(r[1], b["x"]), min(r[2], b["z"]), max(r[3], b["z"])
         self.box = {d: tuple(lo[d]) for d in DISTRICTS}
         self.cross = tuple(lo["D6x"])
-        self.farm = sorted(((r, c) for (r, c), (d, role, cell) in self.by_pos.items() if d == "D6" and role == "farms"),
-                           key=lambda rc: (self.ROWS.index(rc[0]), self.COLS.index(rc[1])))
+        if self.v2:
+            self._init_v2(spec, B)
+        else:
+            self.farm = sorted(((r, c) for (r, c), (d, role, cell) in self.by_pos.items() if d == "D6" and role == "farms"),
+                               key=lambda rc: (self.ROWS.index(rc[0]), self.COLS.index(rc[1])))
+
+    # ----- spec-v2 -----
+    def _init_v2(self, spec, B):
+        self.nb_cell = {}       # (district, neighbourhood) -> cell id, in a district with several cells
+        self.multi = collections.defaultdict(list)      # district -> [cell id] of the cells that list neighbourhoods
+        self.farm_ids = sorted(i for i, (c, _) in self.cell_by_id.items() if c["district"] == "D6" and c["role"] == "farms")
+        self.cross_id = next(i for i, (c, _) in self.cell_by_id.items() if i == "crossroads")
+        for i, (c, _) in sorted(self.cell_by_id.items()):
+            for nb in c.get("neighbourhoods") or []:
+                self.nb_cell[(c["district"], nb)] = i
+                if i not in self.multi[c["district"]]:
+                    self.multi[c["district"]].append(i)
+        self.cbox = {}          # cell id -> bounding box of the record buildings it shows
+        for b in B:
+            if b["use"] not in RECORD_USES:
+                continue
+            cid = self._cell_id(b["district"], b["neighbourhood"], b["x"], b["z"])
+            if cid in self.multi.get(b["district"], ()) or cid in self.farm_ids:
+                r = self.cbox.setdefault(cid, [b["x"], b["x"], b["z"], b["z"]])
+                r[0], r[1], r[2], r[3] = min(r[0], b["x"]), max(r[1], b["x"]), min(r[2], b["z"]), max(r[3], b["z"])
+
+    def _farm_cell(self, x, z):
+        """The farm cell nearest (by centre) to the point (x, z) of the D6 box mapped linearly onto the board."""
+        x0, x1, z0, z1 = self.D6_BOX
+        gx, gy = (x - x0) / (x1 - x0) * self.BOARD[0], (z - z0) / (z1 - z0) * self.BOARD[1]
+        def dist(i):
+            cx, cy, w, h = self.cell_by_id[i][1]
+            return (hyp(cx + w / 2.0 - gx, cy + h / 2.0 - gy), i)
+        return min(self.farm_ids, key=dist)
+
+    def _cell_id(self, district, neighbourhood, x, z):
+        if district == "D6":
+            return self.cross_id if neighbourhood == "Crossroads" else self._farm_cell(x, z)
+        ids = self.multi.get(district)
+        if not ids:
+            return next(i for i, (c, _) in sorted(self.cell_by_id.items()) if c["district"] == district)
+        if (district, neighbourhood) in self.nb_cell:
+            return self.nb_cell[(district, neighbourhood)]
+        def gap(i):     # a point that names no neighbourhood: the cell whose buildings' box is nearest
+            r = self.cbox.get(i)
+            if r is None:
+                return (float("inf"), i)
+            return (hyp(max(r[0] - x, 0, x - r[1]), max(r[2] - z, 0, z - r[3])), i)
+        return min(ids, key=gap)
+
+    def _tile_v2(self, district, neighbourhood, x, z):
+        cid = self._cell_id(district, neighbourhood, x, z)
+        cell = self.cell_by_id[cid][1]
+        if cid == self.cross_id:
+            box = self.cross
+        elif cid in self.cbox:
+            box = tuple(self.cbox[cid])
+        else:
+            box = self.box[district]
+        return (self._scale(x, box[0], box[1], cell[2], cell[0]), self._scale(z, box[2], box[3], cell[3], cell[1]))
 
     @staticmethod
     def _scale(v, lo, hi, n, base):
@@ -458,6 +528,8 @@ class Tiles:
         return base + min(n - 1, max(0, int(math.floor(f * n))))
 
     def tile(self, district, neighbourhood, x, z):
+        if self.v2:
+            return self._tile_v2(district, neighbourhood, x, z)
         if district == "D6":
             if neighbourhood == "Crossroads":
                 cell, box = self.by_pos[("middle", "centre-west")][2], self.cross
@@ -620,18 +692,22 @@ def search_index(B, county, manifest, orgs, site, where, tiles, hh):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "plan", "v1"))
-    ap.add_argument("--plan", default=os.path.join(ROOT, "data", "plan", "v1"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "plan", "v2"))
+    ap.add_argument("--plan", default=os.path.join(ROOT, "data", "plan", "v2"))
+    ap.add_argument("--blocks", default=BLOCKS_JSON, help="blocks.json (default systems-lens/blocks.json; a test aid)")
+    ap.add_argument("--spec", help="a spec file, instead of the one the plan's manifest spec_version names (a test aid)")
     ap.add_argument("--zip", action="append", help="a v2 run's zip (repeat); default every data/runs/v2/medianville_*.zip")
     a = ap.parse_args()
     zips = sorted(a.zip or glob.glob(os.path.join(ROOT, "data", "runs", "v2", "medianville_*.zip")), key=date_of)
-    with open(SPEC_JSON, encoding="utf-8") as f:
-        spec = json.load(f)
-    with open(BLOCKS_JSON, encoding="utf-8") as f:
+    with open(a.blocks, encoding="utf-8") as f:
         blocks_doc = json.load(f)
     with open(BLOCK_HOUSEHOLDS, newline="", encoding="utf-8") as f:
         pinned = {r["household_id"]: r["block_id"] for r in csv.DictReader(f)}
     B, county, manifest = load_plan(a.plan)
+    if a.spec is None and manifest["spec_version"] not in SPEC_BY_VERSION:
+        raise SystemExit("no spec file for spec_version %r" % manifest["spec_version"])
+    with open(a.spec or SPEC_BY_VERSION[manifest["spec_version"]], encoding="utf-8") as f:
+        spec = json.load(f)
     bid = {b["building_id"]: b for b in B}
     hh, days = load_universe(zips)
     orgs = load_orgs(zips)
