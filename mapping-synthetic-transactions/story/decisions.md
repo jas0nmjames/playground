@@ -450,6 +450,20 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered (all kept for reference):** [A, south-bank horseshoe](../screenshots/ring-options/option-a.svg), [B, full ring across the river](../screenshots/ring-options/option-b.svg), [C, full ring with a three-quarter outer ring](../screenshots/ring-options/option-c.svg); the full comparison is in [ring layout options](../reference/medianville-ring-layout-options.md).
 - **Who:** Jason. **When:** 2026-12-07.
 
+### 3.39 A5, the valley city, is the layout direction
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The spec revision that [3.20](#320-a-ring-layout-for-the-city-in-a-later-plan-version) called for works toward A5, the valley city, instead of a ring:
+  - Downtown keeps its turned grid on the south bank.
+  - The postwar tracts sit around it on both banks, each on its own grid angle.
+  - The outer suburbs are four contiguous communities of phases on the dairies, the north uplands and a reservoir. They are threaded by the 2006 toll Parkway and stop at the mile roads.
+  - The north-to-south stack is gone.
+  - Nothing is built yet. The spec and plan stay as they are until that revision.
+- **Why:** It reads as a city that grew imperfectly, era by era: grids that clash where eras meet, a floodplain left open, ramps that leave dead land, and holdout farms between the subdivisions. The suburbs follow Jason's reference images: a road hierarchy, uniform lots, Levittown's curving street families and a builder's phase map.
+- **Considered (all kept):** round 01, [A valley city](../screenshots/layout-exploration/01-a-valley-city.svg), [B two towns grew together](../screenshots/layout-exploration/01-b-two-towns.svg) and [C fingers along the old roads](../screenshots/layout-exploration/01-c-fingers.svg); then revisions of A in [round 02](../screenshots/layout-exploration/02-a2-valley-city.svg) (contour-following streets), [round 03](../screenshots/layout-exploration/03-a3-valley-city.svg) (one designed tract per farm parcel) and [round 04](../screenshots/layout-exploration/04-a4-valley-city.svg) (communities of phases). The chosen one is [round 05, A5](../screenshots/layout-exploration/05-a5-valley-city.svg) ([close-up](../screenshots/layout-exploration/05-a5-valley-city-closeup.svg)). Notes on every round are in the [exploration notes](../screenshots/layout-exploration/README.md).
+- **Costs:** The counts fit: D2 has room to spare, and D3 is about 1.3% short at sketch accuracy. But A5 changes spec sections 2–8 and puts several lens texts at risk: `larkin/E1` reads wrong, `larkin.plan` goes stale, `larkin/H3` is loose, and Fox Hollow's toll-road texts need the Parkway-only access rule. The full list is in [the A5 fit check](../reference/medianville-organic-layout-a5.md). A5 also adds new terrain, creeks, a bluff and a reservoir to the city's geography.
+- **Later:** Two points from the round-05 review are logged for later, not this week: a 1965–90 growth era filling the corridors between the inner and outer suburbs, and inner-suburb pieces whose edges and grids fit the rail, the river and the mile roads ([logged for later](../reference/medianville-organic-layout-a5.md#logged-for-later)).
+- **Who:** Jason, on a proposal. **When:** 2026-12-08.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
