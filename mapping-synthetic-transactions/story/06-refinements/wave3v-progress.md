@@ -4,17 +4,17 @@ Prompt: [prompts/wave3v-a5-spec-plan-v2.md](prompts/wave3v-a5-spec-plan-v2.md).
 Branch: `medianville-a5-spec-plan-v2` (from origin/development at b682375).
 
 A check-in is scheduled into this session with `send_later`
-(trigger trig_01MJpQWxeKxmsQkcmZzWuCDf, 11:30 UTC Dec 8); it is moved ahead after each step.
+(trigger trig_01MqJEbuq1QvgYxG6DdPCDp7, 11:53 UTC Dec 8); it is moved ahead after each step.
 
 ## Steps
 | Step | State | Commit |
 |---|---|---|
 | 0 Setup (branch, prompt, this file) | done | 9461955 |
 | 1 Inventories (Haiku, low; a: src/a5_geometry.json; b–d: wave3v/inventory-*.md) | done | e38821e |
-| 2 Spec-v2 (md+json, frozen v1.1 copies, screenshots/spec-v2/) | done | step-2 commit |
-| 2b Draft PR | next | |
-| 3 Lens rewordings | todo | |
-| 4 Plan-v2 and everything on it | todo | |
+| 2 Spec-v2 (md+json, frozen v1.1 copies, screenshots/spec-v2/) | done | 938ac6e |
+| 2b Draft PR | done | #170 |
+| 3 Lens rewordings (blocks.json text + all six plan fields -> plan-v2; agent pages regenerated) | done | step-3 commit |
+| 4 Plan-v2 and everything on it | next | |
 | 5 Tests, checks, screenshots | todo | |
 | 6 Docs | todo | |
 | 7 Review, ready for review | todo | |
@@ -31,6 +31,8 @@ A check-in is scheduled into this session with `send_later`
 - Miniature: cells are free rectangles on the same 24 x 18 board; D2 and D3 split across cells.
 - Lens rewordings planned (step 3): larkin/E1 title + lines[0] Cutler -> Brannock Run; larkin/H3 "district" -> "neighborhood"; foxhollow summary "reached by" -> "reached fastest by"; EC1 "by the Parkway" -> "by the Parkway or the county roads". P1, F1 and plates unchanged (no only-way-in claim, no wrong direction).
 - Decision numbers: 3.40 Larkin/Brannock Run, 3.41 county roads, 3.42 north community, 3.43 lens rewordings; 5.9 plan versions and id map.
+- systems-lens/directions.html (the earlier directions, kept as history) still says "Cutler Run floodplain" and "north end of the district": left as it is, like the archive.
+- All six blocks' plan_version set to plan-v2 (only larkin and foxhollow extents move); centre = mean of the area polygon's corners, as in v1.
 - Branch named as the prompt asks (`medianville-a5-spec-plan-v2`), not the session's default `claude/...` branch.
 
 ## Notes for a fresh start

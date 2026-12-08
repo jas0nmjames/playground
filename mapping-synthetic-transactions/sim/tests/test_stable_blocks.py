@@ -76,7 +76,7 @@ def test_blocks_json_gains_plan_coordinates_only():
            "dunmore": "d5-main-street-block", "crossroads": "d6-crossroads-block"}
     for b in doc["blocks"]:
         p = b["plan"]
-        assert p["plan_version"] == "plan-v1" and p["area"] == ids[b["id"]]
+        assert p["plan_version"] == "plan-v2" and p["area"] == ids[b["id"]]
         assert len(p["centre"]) == 2 and p["extent"] and all(len(poly) >= 3 for poly in p["extent"])
         a = areas[ids[b["id"]]]
         if "polygon" in a:

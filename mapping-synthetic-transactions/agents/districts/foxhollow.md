@@ -4,7 +4,7 @@
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
 
-Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached by a private toll road, and run by homeowners’ associations instead of a city.
+Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached fastest by a private toll road, and run by homeowners’ associations instead of a city.
 
 The simulator puts 420 of the district's households on this block (`block_id = foxhollow` in households.csv and records.csv).
 
@@ -39,7 +39,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 **Economic** (changes over years)
 
-- **EC1** · today · Jobs 13 miles away, two cars needed. Most jobs are downtown or along the interstate, 13 miles or more by the Parkway. With two earners and no bus, a family needs two cars, and car payments and insurance are the second-largest bill after the mortgage.
+- **EC1** · today · Jobs 13 miles away, two cars needed. Most jobs are downtown or along the interstate, 13 miles or more by the Parkway or the county roads. With two earners and no bus, a family needs two cars, and car payments and insurance are the second-largest bill after the mortgage.
   - Types: economic.
 - **EC2** · 2026 · The reassessment raises escrow. The county reassessed every home last year. Mortgage servicers recalculated escrow, and monthly payments rose about $210 with no change in the loan.
   - Types: economic, political. Rests on: H1, The dairy farms are subdivided.
