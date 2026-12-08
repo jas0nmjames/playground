@@ -21,13 +21,12 @@ Resume from here: read this file, then [the brief](prompts/m8-realistic-city.md)
 
 ## In progress
 
-- Full viewer suite on the stacked branch; PR bodies; the finish message.
+Nothing. The run is finished: #173, #172 and #171 are ready for review, to be merged in that order. Viewer suite 19 of 19, pytest `--run-slow` 194 passed, check_links 0 broken.
 
 ## Next
 
-1. Revert the wave3a screenshots the suite rewrites; `pytest --run-slow` once.
-2. C7 skipped (listed for the lab).
-3. Cancel the check-in when done.
+1. Jason: check the previews (iPhone lists in each PR), merge #173, #172, #171 into development, run the milestone script, then promote as v6.
+2. Next run: car movement; the review's minor items listed in #171; C7 (the lab); E's fidelity gaps.
 
 ## Decision numbers
 
