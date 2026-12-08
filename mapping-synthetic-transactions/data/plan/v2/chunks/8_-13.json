@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[8,-13],"buildings":[
+{"building_id":"D3-005233","district":"D3","neighbourhood":"Willow Bend","kind":"house","use":"home","x":2409.3,"z":-3654.3,"ry":2.706,"w":13.6,"d":11.9,"h":6.4,"era_kit":"fox","model":"everett-A","recipe":650813598,"street_id":"d3-n-16-l0-0","street":"Hill North Trail","number":144,"side":"L","along":572.7,"tenure_class":"house","units":[""]},
+{"building_id":"D3-005234","district":"D3","neighbourhood":"Willow Bend","kind":"house","use":"home","x":2421.1,"z":-3611.4,"ry":1.152,"w":14.9,"d":12.9,"h":3.6,"era_kit":"fox","model":"brookfield-A","recipe":2292699727,"street_id":"d3-n-16-l0-0","street":"Hill North Trail","number":146,"side":"L","along":594,"tenure_class":"house","units":[""]}
+]}

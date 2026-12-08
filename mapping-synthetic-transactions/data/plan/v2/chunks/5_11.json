@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[5,11],"buildings":[
+{"building_id":"D6-000379","district":"D6","neighbourhood":"Open country","kind":"warehouse","use":"place","x":1583,"z":3464.7,"ry":-1.571,"w":36.4,"d":24,"h":8,"era_kit":"route9","model":"warehouse","recipe":3548448879,"street_id":"D6-township-16","street":"Township Rd 16","number":9609,"side":"R","along":15464.7,"family":"industrial"}
+]}

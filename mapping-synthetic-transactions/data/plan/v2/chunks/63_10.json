@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[63,10],"buildings":[
+{"building_id":"D6-003039","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":19140,"z":3148,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1668072984,"street_id":"D6-county-13","street":"County Rd 13","number":26806,"side":"L","along":43140,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003040","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":19180,"z":3093,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3750013057}
+]}

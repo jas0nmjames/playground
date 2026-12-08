@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-27,-34],"buildings":[
+{"building_id":"D6-000343","district":"D6","neighbourhood":"Route 9","kind":"office","use":"place","x":-8065,"z":-10196.3,"ry":-1.571,"w":18.3,"d":12,"h":5,"era_kit":"route9","model":"office","recipe":3730421878,"street_id":"D6-township-10","street":"Township Rd 10","number":1121,"side":"R","along":1803.7,"family":"office"}
+]}

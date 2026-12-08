@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[38,32],"buildings":[
+{"building_id":"D6-002329","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":11580,"z":9724,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2532268590,"street_id":"D6-county-17","street":"County Rd 17","number":22109,"side":"R","along":35580,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002330","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":11620,"z":9779,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":2834705483},
+{"building_id":"D6-002331","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":11642,"z":9778.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2512696268}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[49,-11],"buildings":[
+{"building_id":"D6-003506","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":14940,"z":-3148,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1947808586,"street_id":"D6-county-9","street":"County Rd 9","number":24197,"side":"R","along":38940,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003507","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":14980,"z":-3093,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":1623785645}
+]}

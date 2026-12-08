@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[9,-7],"buildings":[
+{"building_id":"D2-000279","district":"D2","neighbourhood":"Kettle Creek","kind":"school","use":"place","x":2936.1,"z":-1968.1,"ry":0.08,"w":55.4,"d":24,"h":8,"era_kit":"larkin","model":"school","recipe":1705478487,"street_id":"D2-kettle-creek-ew04","street":"Lupine Street","number":601,"side":"R","along":1625.2,"cell":[5,4],"family":"school"}
+]}

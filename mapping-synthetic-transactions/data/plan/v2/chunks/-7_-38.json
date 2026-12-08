@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-7,-38],"buildings":[
+{"building_id":"D6-000626","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-1860,"z":-11193,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2520944299,"street_id":"D6-county-4","street":"County Rd 4","number":13757,"side":"R","along":22140,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000627","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-1820,"z":-11138,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":290994354}
+]}

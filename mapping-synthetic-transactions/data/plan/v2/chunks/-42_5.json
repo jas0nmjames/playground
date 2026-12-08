@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-42,5],"buildings":[
+{"building_id":"D6-000332","district":"D6","neighbourhood":"Tolliver Valley","kind":"packing_shed","use":"scenery","x":-12581.6,"z":1622.6,"ry":0,"w":30,"d":20,"h":7,"era_kit":"route9","model":"shed","recipe":3999068637,"landmark_id":"d6-packing-shed"}
+]}

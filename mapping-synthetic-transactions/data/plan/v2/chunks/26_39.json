@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[26,39],"buildings":[
+{"building_id":"D6-000372","district":"D6","neighbourhood":"Open country","kind":"church","use":"place","x":8019,"z":11989.6,"ry":-1.571,"w":13.5,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":1127545105,"street_id":"D6-township-20","street":"Township Rd 20","number":14907,"side":"R","along":23989.6,"family":"church"}
+]}

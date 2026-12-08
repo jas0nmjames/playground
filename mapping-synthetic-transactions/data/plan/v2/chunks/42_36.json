@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[42,36],"buildings":[
+{"building_id":"D6-004566","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":12802,"z":10980,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":102368229,"street_id":"D6-township-23","street":"Township Rd 23","number":14279,"side":"R","along":22980,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004567","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":12747,"z":11020,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3332029092},
+{"building_id":"D6-004568","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":12747.5,"z":11042,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":532000772}
+]}

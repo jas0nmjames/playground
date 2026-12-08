@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[59,10],"buildings":[
+{"building_id":"D6-000371","district":"D6","neighbourhood":"Open country","kind":"church","use":"place","x":17819.4,"z":3244,"ry":0,"w":18.2,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":468501173,"street_id":"D6-county-13","street":"County Rd 13","number":25985,"side":"R","along":41819.4,"family":"church"},
+{"building_id":"D6-000970","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17880,"z":3288,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2363619271,"street_id":"D6-county-13","street":"County Rd 13","number":26023,"side":"R","along":41880,"tenure_class":"house","units":[""]}
+]}

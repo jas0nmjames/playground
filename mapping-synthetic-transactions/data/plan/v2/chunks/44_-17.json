@@ -1,0 +1,6 @@
+{"plan_version":"plan-v2","chunk":[44,-17],"buildings":[
+{"building_id":"D6-000380","district":"D6","neighbourhood":"Open country","kind":"warehouse","use":"place","x":13416.2,"z":-4853,"ry":3.142,"w":37.6,"d":24,"h":8,"era_kit":"route9","model":"warehouse","recipe":1399790115,"street_id":"D6-county-8","street":"County Rd 8","number":23250,"side":"L","along":37416.2,"family":"industrial"},
+{"building_id":"D6-000514","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":13260,"z":-4897,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2032567642,"street_id":"D6-county-8","street":"County Rd 8","number":23152,"side":"L","along":37260,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000515","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":13300,"z":-4952,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":3889870497},
+{"building_id":"D6-000516","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":13322,"z":-4951.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":297826105}
+]}

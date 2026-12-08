@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-11,6],"buildings":[
+{"building_id":"D2-000290","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-3013.3,"z":1932.6,"ry":-0.12,"w":19.5,"d":18.2,"h":5.4,"era_kit":"larkin","model":"shop","recipe":209082597,"street_id":"D2-millrace-ew11","street":"Hibiscus Street","number":301,"side":"R","along":702.2,"cell":[2,11],"family":"shop"},
+{"building_id":"D2-000296","district":"D2","neighbourhood":"Millrace","kind":"office","use":"place","x":-3220.5,"z":1932.5,"ry":3.022,"w":20.9,"d":18.5,"h":8.9,"era_kit":"larkin","model":"office","recipe":3255615972,"street_id":"D2-millrace-ew12","street":"Honeysuckle Street","number":200,"side":"L","along":496.5,"cell":[1,11],"family":"office"},
+{"building_id":"D2-000327","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-3060.3,"z":2014.2,"ry":-0.12,"w":29.1,"d":17.4,"h":7.5,"era_kit":"larkin","model":"shop","recipe":4087539551,"street_id":"D2-millrace-ew12","street":"Honeysuckle Street","number":301,"side":"R","along":665.3,"cell":[2,12],"family":"shop"}
+]}

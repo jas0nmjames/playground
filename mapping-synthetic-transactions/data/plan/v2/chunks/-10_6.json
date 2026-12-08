@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-10,6],"buildings":[
+{"building_id":"D2-000364","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-2702.3,"z":2058.8,"ry":-0.12,"w":25.8,"d":20.2,"h":5.1,"era_kit":"larkin","model":"shop","recipe":3846670529,"street_id":"D2-millrace-ew12","street":"Honeysuckle Street","number":401,"side":"R","along":1026.1,"cell":[3,12],"family":"shop"}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[12,6],"buildings":[
+{"building_id":"D2-000243","district":"D2","neighbourhood":"Garfield Park","kind":"shop","use":"place","x":3851.5,"z":1998.6,"ry":3.112,"w":18.8,"d":18,"h":6.2,"era_kit":"larkin","model":"shop","recipe":3849163720,"street_id":"D2-garfield-park-ew22","street":"Larkin Avenue","number":700,"side":"L","along":1851.4,"cell":[6,21],"family":"shop"},
+{"building_id":"D2-000497","district":"D2","neighbourhood":"Garfield Park","kind":"warehouse","use":"place","x":3719,"z":1917.5,"ry":3.112,"w":41.2,"d":26.2,"h":11.1,"era_kit":"larkin","model":"warehouse","recipe":334686126,"street_id":"D2-garfield-park-ew21","street":"Camellia Street","number":600,"side":"L","along":1716.5,"cell":[5,20],"family":"industrial"}
+]}

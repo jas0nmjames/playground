@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[37,37],"buildings":[
+{"building_id":"D6-003365","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":11160,"z":11333,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":189949128,"street_id":"D6-county-18","street":"County Rd 18","number":21847,"side":"R","along":35160,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003366","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":11200,"z":11388,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1887738930},
+{"building_id":"D6-003367","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":11222,"z":11387.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1758757028}
+]}

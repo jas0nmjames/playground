@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[19,4],"buildings":[
+{"building_id":"D2-000214","district":"D2","neighbourhood":"Airport Road","kind":"school","use":"place","x":5738.1,"z":1449.4,"ry":-0.03,"w":49.6,"d":24,"h":8,"era_kit":"larkin","model":"school","recipe":2832822130,"street_id":"D2-airport-road-ew02","street":"Pearwood Street","number":401,"side":"R","along":1095.6,"cell":[3,2],"family":"school"}
+]}

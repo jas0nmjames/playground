@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[19,7],"buildings":[
+{"building_id":"D2-000202","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5904.6,"z":2295.4,"ry":-0.03,"w":23.1,"d":19.4,"h":6.2,"era_kit":"larkin","model":"shop","recipe":3480180904,"street_id":"D2-airport-road-ew12","street":"Dovewood Street","number":501,"side":"R","along":1287.4,"cell":[4,12],"family":"shop"},
+{"building_id":"D2-000204","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5885.6,"z":2229.9,"ry":3.112,"w":22,"d":18.6,"h":7,"era_kit":"larkin","model":"shop","recipe":2485189536,"street_id":"D2-airport-road-ew12","street":"Dovewood Street","number":500,"side":"L","along":1266.5,"cell":[4,11],"family":"shop"},
+{"building_id":"D2-000344","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5967.4,"z":2296.2,"ry":-0.03,"w":24.5,"d":17.2,"h":6.2,"era_kit":"larkin","model":"shop","recipe":891044691,"street_id":"D2-airport-road-ew12","street":"Dovewood Street","number":503,"side":"R","along":1350.2,"cell":[4,12],"family":"shop"}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[19,5],"buildings":[
+{"building_id":"D2-000192","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5700,"z":1615.5,"ry":-0.03,"w":16.1,"d":16.3,"h":4.9,"era_kit":"larkin","model":"shop","recipe":1756176259,"street_id":"D2-airport-road-ew04","street":"Lemonwood Street","number":405,"side":"R","along":1062.5,"cell":[3,4],"family":"shop"},
+{"building_id":"D2-000435","district":"D2","neighbourhood":"Airport Road","kind":"office","use":"place","x":5720.5,"z":1615.2,"ry":-0.03,"w":21.1,"d":18.6,"h":8.8,"era_kit":"larkin","model":"office","recipe":27793576,"street_id":"D2-airport-road-ew04","street":"Lemonwood Street","number":407,"side":"R","along":1083,"cell":[3,4],"family":"office"}
+]}

@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[12,7],"buildings":[
+{"building_id":"D2-000425","district":"D2","neighbourhood":"Garfield Park","kind":"office","use":"place","x":3720.2,"z":2332,"ry":3.112,"w":29.1,"d":19.6,"h":5.6,"era_kit":"larkin","model":"office","recipe":3391783510,"street_id":"D2-garfield-park-ew26","street":"Clearview Avenue","number":600,"side":"L","along":1730.2,"cell":[5,25],"family":"office"}
+]}

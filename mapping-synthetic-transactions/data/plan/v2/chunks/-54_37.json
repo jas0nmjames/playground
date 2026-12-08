@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-54,37],"buildings":[
+{"building_id":"D6-001119","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-16140,"z":11193,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3278540192,"street_id":"D6-county-18","street":"County Rd 18","number":4884,"side":"L","along":7860,"tenure_class":"house","units":[""]}
+]}

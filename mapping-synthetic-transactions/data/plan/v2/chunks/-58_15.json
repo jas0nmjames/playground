@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-58,15],"buildings":[
+{"building_id":"D6-000623","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-17400,"z":4757,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":4117884616,"street_id":"D6-county-14","street":"County Rd 14","number":4102,"side":"L","along":6600,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000624","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-17360,"z":4702,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2542995965},
+{"building_id":"D6-000625","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-17338,"z":4702.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2636807697}
+]}

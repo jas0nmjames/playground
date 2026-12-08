@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[10,7],"buildings":[
+{"building_id":"D2-000249","district":"D2","neighbourhood":"Garfield Park","kind":"shop","use":"place","x":3011.7,"z":2118.3,"ry":-0.03,"w":18.3,"d":17.8,"h":4.9,"era_kit":"larkin","model":"shop","recipe":3281894544,"street_id":"D2-garfield-park-ew23","street":"Juniper Street","number":401,"side":"R","along":1015.6,"cell":[3,23],"family":"shop"},
+{"building_id":"D2-000251","district":"D2","neighbourhood":"Garfield Park","kind":"shop","use":"place","x":3281.5,"z":2382.2,"ry":-0.03,"w":16.5,"d":19.1,"h":7.5,"era_kit":"larkin","model":"shop","recipe":85907834,"street_id":"D2-garfield-park-ew26","street":"Clearview Avenue","number":501,"side":"R","along":1293.2,"cell":[4,26],"family":"shop"},
+{"building_id":"D2-000429","district":"D2","neighbourhood":"Garfield Park","kind":"office","use":"place","x":3246,"z":2318.4,"ry":3.112,"w":27.4,"d":18.3,"h":7.4,"era_kit":"larkin","model":"office","recipe":2865789408,"street_id":"D2-garfield-park-ew26","street":"Clearview Avenue","number":500,"side":"L","along":1255.8,"cell":[4,25],"family":"office"}
+]}

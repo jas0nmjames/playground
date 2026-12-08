@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-7,42],"buildings":[
+{"building_id":"D6-004032","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-1860,"z":12802,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3647568729,"street_id":"D6-county-19","street":"County Rd 19","number":13758,"side":"L","along":22140,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004033","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-1820,"z":12747,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1963117671}
+]}

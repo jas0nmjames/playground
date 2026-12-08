@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[16,-1],"buildings":[
+{"building_id":"D2-000224","district":"D2","neighbourhood":"Eastgate","kind":"shop","use":"place","x":5098.9,"z":-11.3,"ry":-0.15,"w":18,"d":18,"h":6.5,"era_kit":"larkin","model":"shop","recipe":2656896234,"street_id":"D2-eastgate-ew04","street":"Eastgate Avenue","number":203,"side":"R","along":437.5,"cell":[1,4],"family":"shop"},
+{"building_id":"D2-000235","district":"D2","neighbourhood":"Eastgate","kind":"office","use":"place","x":5076.8,"z":-18.6,"ry":-0.15,"w":27.2,"d":14.1,"h":8.5,"era_kit":"larkin","model":"office","recipe":2531029645,"street_id":"D2-eastgate-ew04","street":"Eastgate Avenue","number":201,"side":"R","along":414.5,"cell":[1,4],"family":"office"}
+]}

@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-76,-27],"buildings":[
+{"building_id":"D6-000357","district":"D6","neighbourhood":"Tolliver Valley","kind":"shop","use":"place","x":-22505,"z":-7844.4,"ry":1.571,"w":14.1,"d":14,"h":5,"era_kit":"route9","model":"shop","recipe":1394498115,"street_id":"D6-township-1","street":"Township Rd 1","number":2582,"side":"L","along":4155.6,"family":"shop"},
+{"building_id":"D6-000818","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22596,"z":-7920,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":4078775820,"street_id":"D6-township-1","street":"Township Rd 1","number":2535,"side":"R","along":4080,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000819","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-22651,"z":-7880,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3443017322}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[4,-2],"buildings":[
+{"building_id":"D1-000406","district":"D1","neighbourhood":"Northside","kind":"shop","use":"place","x":1381.3,"z":-344.8,"ry":-2.922,"w":18.7,"d":18,"h":10.3,"era_kit":"pelham","model":"shop","recipe":888293815,"street_id":"D1-j05E","street":"East Water Street","number":1200,"side":"L","along":1235.2,"cell":[23,4],"family":"shop"},
+{"building_id":"D1-000569","district":"D1","neighbourhood":"Northside","kind":"office","use":"place","x":1432.6,"z":-358.4,"ry":-2.922,"w":25.2,"d":22,"h":13.7,"era_kit":"pelham","model":"office","recipe":3199599278,"street_id":"D1-j05E","street":"East Water Street","number":1202,"side":"L","along":1288.3,"cell":[23,4],"family":"office"}
+]}

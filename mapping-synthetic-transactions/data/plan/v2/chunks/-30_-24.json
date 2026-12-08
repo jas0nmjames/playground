@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-30,-24],"buildings":[
+{"building_id":"D6-000346","district":"D6","neighbourhood":"Route 9","kind":"school","use":"place","x":-8976,"z":-7176.5,"ry":1.571,"w":35.6,"d":20,"h":7,"era_kit":"route9","model":"school","recipe":2398889461,"street_id":"route-9","street":"Route 9","number":2376,"side":"L","along":3823.5,"family":"school"}
+]}

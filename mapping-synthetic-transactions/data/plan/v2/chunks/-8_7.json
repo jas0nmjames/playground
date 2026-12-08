@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-8,7],"buildings":[
+{"building_id":"D2-000283","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-2371.1,"z":2121.5,"ry":3.022,"w":26.7,"d":16.6,"h":4.9,"era_kit":"larkin","model":"shop","recipe":1224701097,"street_id":"D2-millrace-ew13","street":"Morning Glory Street","number":500,"side":"L","along":1362.4,"cell":[4,12],"family":"shop"},
+{"building_id":"D2-000407","district":"D2","neighbourhood":"Millrace","kind":"office","use":"place","x":-2319.9,"z":2100,"ry":-0.12,"w":24.2,"d":14.5,"h":8.9,"era_kit":"larkin","model":"office","recipe":3016618234,"street_id":"D2-millrace-ew12","street":"Honeysuckle Street","number":503,"side":"R","along":1410.6,"cell":[4,12],"family":"office"}
+]}

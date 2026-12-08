@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[17,2],"buildings":[
+{"building_id":"D2-000239","district":"D2","neighbourhood":"Eastgate","kind":"office","use":"place","x":5114.8,"z":668.2,"ry":-0.15,"w":19.8,"d":16.9,"h":5.3,"era_kit":"larkin","model":"office","recipe":1492952088,"street_id":"D2-eastgate-ew12","street":"Diamond Street","number":201,"side":"R","along":554.7,"cell":[1,12],"family":"office"},
+{"building_id":"D2-000397","district":"D2","neighbourhood":"Eastgate","kind":"office","use":"place","x":5277.7,"z":632.3,"ry":2.992,"w":24.1,"d":18.8,"h":8,"era_kit":"larkin","model":"office","recipe":2043102858,"street_id":"D2-eastgate-ew12","street":"Diamond Street","number":300,"side":"L","along":710.4,"cell":[2,11],"family":"office"},
+{"building_id":"D2-000455","district":"D2","neighbourhood":"Eastgate","kind":"office","use":"place","x":5238.3,"z":687.8,"ry":-0.15,"w":21.4,"d":18.8,"h":5.2,"era_kit":"larkin","model":"office","recipe":303641833,"street_id":"D2-eastgate-ew12","street":"Diamond Street","number":301,"side":"R","along":679.8,"cell":[2,12],"family":"office"}
+]}

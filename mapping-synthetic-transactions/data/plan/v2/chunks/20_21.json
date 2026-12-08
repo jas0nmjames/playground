@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[20,21],"buildings":[
+{"building_id":"D3-007639","district":"D3","neighbourhood":"Lakeshore","kind":"church","use":"place","x":6141.3,"z":6408,"ry":3.142,"w":18,"d":28,"h":10,"era_kit":"fox","model":"church","recipe":3847925632,"street_id":"D3-az4","street":"Prairie Crossing Parkway","number":18730,"side":"L","along":30141.3,"family":"church"}
+]}

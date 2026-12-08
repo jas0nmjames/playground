@@ -1,0 +1,6 @@
+{"plan_version":"plan-v2","chunk":[37,21],"buildings":[
+{"building_id":"D6-000773","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":11160,"z":6506,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3790173604,"street_id":"D6-county-15","street":"County Rd 15","number":21847,"side":"R","along":35160,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000774","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":11200,"z":6561,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":2576600454},
+{"building_id":"D6-002801","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":11333,"z":6360,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1171531797,"street_id":"D6-township-22","street":"Township Rd 22","number":11408,"side":"L","along":18360,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002802","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":11388,"z":6400,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3255416405}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[11,6],"buildings":[
+{"building_id":"D2-000008","district":"D2","neighbourhood":"Garfield Park","kind":"bank","use":"landmark","x":3350.1,"z":2040.5,"ry":-0.03,"w":20,"d":16,"h":6,"era_kit":"larkin","model":"bank","recipe":1941237848,"street_id":"D2-garfield-park-ew22","street":"Larkin Avenue","number":501,"side":"R","along":1351.5,"cell":[4,22],"landmark_id":"d2-old-medianville-savings","org_ids":["O0651"]},
+{"building_id":"D2-000365","district":"D2","neighbourhood":"Garfield Park","kind":"shop","use":"place","x":3535.5,"z":1987.3,"ry":3.112,"w":24.4,"d":21.6,"h":7.4,"era_kit":"larkin","model":"shop","recipe":2991380211,"street_id":"D2-garfield-park-ew22","street":"Larkin Avenue","number":600,"side":"L","along":1535.2,"cell":[5,21],"family":"shop"}
+]}

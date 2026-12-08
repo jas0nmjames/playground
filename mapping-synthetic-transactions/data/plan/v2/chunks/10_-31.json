@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[10,-31],"buildings":[
+{"building_id":"D6-000383","district":"D6","neighbourhood":"Open country","kind":"warehouse","use":"place","x":3192,"z":-9006,"ry":-1.571,"w":26.5,"d":24,"h":8,"era_kit":"route9","model":"warehouse","recipe":2649915361,"street_id":"D6-township-17","street":"Township Rd 17","number":1861,"side":"R","along":2994,"family":"industrial"},
+{"building_id":"D6-003774","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":3288,"z":-9180,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":41871909,"street_id":"D6-township-17","street":"Township Rd 17","number":1752,"side":"L","along":2820,"tenure_class":"house","units":[""]}
+]}

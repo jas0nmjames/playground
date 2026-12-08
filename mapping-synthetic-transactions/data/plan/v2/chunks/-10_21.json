@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-10,21],"buildings":[
+{"building_id":"D3-007581","district":"D3","neighbourhood":"Fox Hollow","kind":"office","use":"place","x":-2738.8,"z":6321.7,"ry":0.294,"w":24.7,"d":14.3,"h":8.2,"era_kit":"fox","model":"office","recipe":2489609729,"street_id":"D3-founders-boulevard","street":"Founders Boulevard","number":803,"side":"R","along":1290.4,"family":"office"}
+]}

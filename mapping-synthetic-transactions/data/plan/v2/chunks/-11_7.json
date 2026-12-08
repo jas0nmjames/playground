@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-11,7],"buildings":[
+{"building_id":"D2-000352","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-3187.1,"z":2273.5,"ry":3.022,"w":23.3,"d":17.4,"h":6.2,"era_kit":"larkin","model":"shop","recipe":641810003,"street_id":"D2-millrace-ew16","street":"Rosemary Street","number":200,"side":"L","along":570.4,"cell":[1,15],"family":"shop"},
+{"building_id":"D2-000358","district":"D2","neighbourhood":"Millrace","kind":"shop","use":"place","x":-3074.5,"z":2285.3,"ry":3.022,"w":25.2,"d":20.9,"h":5.1,"era_kit":"larkin","model":"shop","recipe":4127832747,"street_id":"D2-millrace-ew16","street":"Rosemary Street","number":300,"side":"L","along":683.7,"cell":[2,15],"family":"shop"}
+]}

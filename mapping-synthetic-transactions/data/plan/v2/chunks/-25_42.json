@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-25,42],"buildings":[
+{"building_id":"D6-005377","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-7320,"z":12802,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":689433083,"street_id":"D6-county-19","street":"County Rd 19","number":10364,"side":"L","along":16680,"tenure_class":"house","units":[""]},
+{"building_id":"D6-005378","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-7280,"z":12747,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":530413840},
+{"building_id":"D6-005379","district":"D6","neighbourhood":"Route 9","kind":"silo","use":"outbuilding","x":-7258,"z":12747.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1497698386}
+]}

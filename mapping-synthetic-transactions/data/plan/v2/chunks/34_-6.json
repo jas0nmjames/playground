@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[34,-6],"buildings":[
+{"building_id":"D4-000095","district":"D4","neighbourhood":"Ashford Mills","kind":"school","use":"place","x":10342.5,"z":-1565.4,"ry":-0.32,"w":59.9,"d":24,"h":8,"era_kit":"ashford","model":"school","recipe":1603393478,"street_id":"D4-j01","street":"Spindle Street","number":501,"side":"R","along":440.7,"cell":[4,1],"family":"school"},
+{"building_id":"D4-000170","district":"D4","neighbourhood":"Ashford Mills","kind":"shop","use":"place","x":10226.2,"z":-1589.8,"ry":2.822,"w":26.5,"d":18.1,"h":4.7,"era_kit":"ashford","model":"shop","recipe":3383283279,"street_id":"D4-j02","street":"Front Avenue","number":400,"side":"L","along":322.7,"cell":[3,1],"family":"shop"}
+]}

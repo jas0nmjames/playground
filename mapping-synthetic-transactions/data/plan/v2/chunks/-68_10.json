@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-68,10],"buildings":[
+{"building_id":"D6-001517","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-20340,"z":3288,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2024644982,"street_id":"D6-county-13","street":"County Rd 13","number":2275,"side":"R","along":3660,"tenure_class":"house","units":[""]}
+]}

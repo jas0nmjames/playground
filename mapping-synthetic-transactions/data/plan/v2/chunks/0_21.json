@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[0,21],"buildings":[
+{"building_id":"D3-007131","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":280,"z":6337.5,"ry":1.541,"w":12.5,"d":12.8,"h":6.4,"era_kit":"fox","model":"everett-C","recipe":370018540,"street_id":"d3-se-32-s5-1","street":"Cove Upper Circle","number":100,"side":"L","along":20.9,"tenure_class":"house","units":[""]},
+{"building_id":"D3-007607","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"place","x":234.6,"z":6414.3,"ry":3.142,"w":27.5,"d":15.5,"h":8.5,"era_kit":"fox","model":"office","recipe":3575084273,"street_id":"D3-az4","street":"Prairie Crossing Parkway","number":15060,"side":"L","along":24234.6,"family":"office"}
+]}

@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[5,-8],"buildings":[
+{"building_id":"D2-006399","district":"D2","neighbourhood":"Kettle Creek","kind":"house","use":"home","x":1766,"z":-2144.7,"ry":0.08,"w":9.5,"d":10.8,"h":6,"era_kit":"larkin","model":"cape","recipe":3219805120,"street_id":"D2-kettle-creek-ew01","street":"Geranium Street","number":201,"side":"R","along":472.9,"cell":[1,1],"tenure_class":"house","units":[""]},
+{"building_id":"D2-006400","district":"D2","neighbourhood":"Kettle Creek","kind":"house","use":"home","x":1782,"z":-2146.5,"ry":0.08,"w":11.2,"d":9.9,"h":6,"era_kit":"larkin","model":"cape","recipe":242324322,"street_id":"D2-kettle-creek-ew01","street":"Geranium Street","number":203,"side":"R","along":489,"cell":[1,1],"tenure_class":"house","units":[""]},
+{"building_id":"D2-006401","district":"D2","neighbourhood":"Kettle Creek","kind":"house","use":"home","x":1798,"z":-2146.8,"ry":0.08,"w":11.4,"d":11.8,"h":3.4,"era_kit":"larkin","model":"ranch","recipe":2432168428,"street_id":"D2-kettle-creek-ew01","street":"Geranium Street","number":205,"side":"R","along":505,"cell":[1,1],"tenure_class":"house","units":[""]}
+]}

@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-30,0],"buildings":[
+{"building_id":"D6-000115","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-8974.9,"z":186.4,"ry":1.571,"w":9.7,"d":12,"h":5.6,"era_kit":"route9","model":"ranch","recipe":1824601516,"street_id":"route-9","street":"Route 9","number":6952,"side":"L","along":11186.4,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000116","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-8977,"z":268.9,"ry":1.571,"w":11.6,"d":11.5,"h":5.6,"era_kit":"route9","model":"ihouse","recipe":1634772687,"street_id":"route-9","street":"Route 9","number":7002,"side":"L","along":11268.9,"tenure_class":"house","units":[""]}
+]}

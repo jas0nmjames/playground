@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[58,26],"buildings":[
+{"building_id":"D6-001556","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17460,"z":7975,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2100491191,"street_id":"D6-county-16","street":"County Rd 16","number":25762,"side":"L","along":41460,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001557","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17500,"z":7920,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3069186224}
+]}

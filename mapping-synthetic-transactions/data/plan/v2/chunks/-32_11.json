@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-32,11],"buildings":[
+{"building_id":"D6-003281","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-9584,"z":3420,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3097721544,"street_id":"D6-township-9","street":"Township Rd 9","number":9582,"side":"L","along":15420,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003282","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-9529,"z":3460,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2314369089},
+{"building_id":"D6-003283","district":"D6","neighbourhood":"Route 9","kind":"silo","use":"outbuilding","x":-9529.5,"z":3482,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":648432692}
+]}
