@@ -1,5 +1,5 @@
 // Wave 3v screenshots: plan-v2 in the viewer at 1440 and 390 px, headless Chromium with software WebGL.
-// Run from the site folder: node screenshots/wave3v/src/shots.cjs [desktop|phone|lens]  (PNG out; to_webp.py converts)
+// Run from the site folder: node screenshots/wave3v/src/shots.cjs [desktop|phone|lens]  (PNG out; the committed copies are WebP, quality 82)
 const path = require('path'), fs = require('fs');
 const { chromium, serve, open, waitDay, ROOT } = require('../../../tests/viewer/helper.cjs');
 const OUT = path.join(ROOT, 'screenshots', 'wave3v'); fs.mkdirSync(OUT, { recursive: true });
@@ -19,9 +19,10 @@ async function toFull(page) {
 }
 const snap = (page, name, opts = {}) => page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 280000, ...opts });
 async function fly(page, name, cam, ms) {
-  await page.evaluate((c) => { App.Sheet.stack.length && App.Sheet.close(true); FullView.flyTo(c, { instant: true }); }, cam);
-  await page.waitForTimeout(1500); await settle(page, ms);
-  await snap(page, name); log('shot', name);
+  // twice: right after Full scale starts, its own first camera move can land after ours
+  for (let k = 0; k < 2; k++) { await page.evaluate((c) => { App.Sheet.stack.length && App.Sheet.close(true); FullView.flyTo(c, { instant: true }); }, cam); await page.waitForTimeout(1500); }
+  await settle(page, ms);
+  await snap(page, name); log('shot', name, JSON.stringify(await page.evaluate(() => FullView.getCam && FullView.getCam())));
 }
 async function crop(page, sel, name, pad = 24) {
   const r = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, W: innerWidth, H: innerHeight }; }, sel);
