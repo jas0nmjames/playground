@@ -7,7 +7,7 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY } from './fs-look.js';
+import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, sunHeading } from './fs-look.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
@@ -22,6 +22,7 @@ const QUAL = {
   balanced: { pr: 1.5, shadow: 2048, post: true, ao: false, samples: 2, detail: 700, kit: 600 },
   high: { pr: 2, shadow: 4096, post: true, ao: true, samples: 4, detail: 900, kit: 800 },
 };
+const simMinute = () => (window.App && App.S && Number.isFinite(App.S.t) ? App.S.t : 720); // the sim clock, for a default heading
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -451,7 +452,7 @@ const FullView = {
   name: 'full', ready: true,
   mount(container) {
     build(); V.el = container; container.appendChild(V.canvas); V._ro.observe(container); applyQuality();
-    if (!V.loaded && MVPlan.county) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; }
+    if (!V.loaded && MVPlan.county) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); }
   },
   load() {
     if (V.loadP) return V.loadP;
@@ -459,7 +460,7 @@ const FullView = {
     V.loadP = (async () => {
       const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
       MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
-      if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.camSet = true; }
+      if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); V.camSet = true; }
       await buildWorld();
       const list = await listChunks(); V.listed = list; V.pending = list.slice(); sortPending();
       V.loaded = true; V.fps.quiet = 2; resize();
@@ -504,6 +505,8 @@ const FullView = {
   // ---- Full scale only ----
   // a height that puts the camera inside this quality's detail range, aimed at the point (districts, step 2)
   detailH: () => QUAL[V.q].kit * 0.9 * Math.sin(V.pitchT * DEG),
+  // the heading that keeps the sun behind or beside the camera at sim minute t, nearest to `near` (default: where the camera faces now); see fs-look.js sunHeading
+  sunHeading: (t = simMinute(), near = V.headingT) => sunHeading(t, near),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
   setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
   flyTo(c, o = {}) {
@@ -564,6 +567,7 @@ const FullView = {
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
   _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
+  _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },
   _chunk: (k) => V.chunks.get(k),
 };

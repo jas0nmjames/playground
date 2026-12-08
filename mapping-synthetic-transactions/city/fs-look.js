@@ -16,6 +16,15 @@ export function solar(t) {
   const dn = h > set ? h - set : rise - h;
   return { el: -Math.min(40, dn * 12), az: h > set ? 263 + dn * 12 : 97 - dn * 12 };
 }
+// The heading that keeps the sun behind or beside the camera (decision 3.47). The camera stands on the +(sin h, cos h) side of the point it looks at,
+// and the sun's compass bearing az puts it on the +(sin az, -cos az) side, so the sun is exactly behind the camera at h = PI - az. `near` is the heading
+// to stay close to (the camera's now, or a street's own): the result is the nearest heading, in turns of `near`, within `slack` radians (default 70
+// degrees, so the sun is always in the rear half) of that. With the sun down it returns `near` (or 0). Derived from solar(t), nothing hard-coded.
+export function sunHeading(t, near = 0, slack = 70 * DEG) {
+  const { el, az } = solar(t); if (el <= 0.5) return near;
+  const back = Math.PI - az * DEG, d = Math.atan2(Math.sin(near - back), Math.cos(near - back)), c = Math.max(-slack, Math.min(slack, d));
+  return near - d + c;
+}
 // [elevation, zenith, horizon, sun colour, sun disc]
 const SKYK = [
   [-30, '#010208', '#04060c', '#000000', 0.0], [-12, '#03050f', '#0a0d18', '#000000', 0.0], [-6, '#0d1636', '#2a2740', '#000000', 0.0],
