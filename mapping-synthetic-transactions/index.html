@@ -1033,6 +1033,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         for (const [u, v] of [[0, 0.3], [0, -0.3]]) { const [a, c] = P2(u, v); put('box', a, Y0, c, 0.12, 0.02, 0.03, '#7a5a46', F.rot); }
         break;
       }
+      case 'plaza2': { // Courthouse Square: pavers, trees, benches and a fountain; the courthouse stands at the centre (drawn by its own slot)
+        for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { [x, z] = P2(i * 0.2, j * 0.2); put('flat', x, Y0, z, 0.185, 0.004, 0.185, (i + j) % 2 ? '#d6c9aa' : '#e8dcc2', F.rot, 'paint'); }
+        [x, z] = P2(0, 0.27); put('cyl', x, Y0, z, 0.1, 0.03, 0.1, '#cfc8b8'); put('cyl', x, Y0 + 0.001, z, 0.085, 0.031, 0.085, '#6f9bb3', 0, 'water'); put('cyl', x, Y0, z, 0.014, 0.08, 0.014, '#e8e1d0');
+        PLAN.circ.push({ x, z, r: 0.11, tile: t, water: true });
+        for (const [u, v] of [[-0.23, 0.3], [0.23, 0.3], [-0.46, -0.46], [0.46, -0.46]]) { const [a, c] = P2(u, v); tree(a, c, 0.9); }
+        for (const [u, v] of [[-0.16, 0.14], [0.16, 0.14], [-0.3, 0.3], [0.3, 0.3]]) { const [a, c] = P2(u, v); put('box', a, Y0 + 0.004, c, 0.1, 0.018, 0.03, '#7a5a46', F.rot); }
+        break;
+      }
       case 'bigbox': case 'grocery': {
         const g = kind === 'grocery';
         blk(F, 0, -0.2, 0.88, 0.5, g ? 0.18 : 0.16, g ? '#f1ece0' : '#e3ded3', { parapet: g ? '#d8d2c2' : '#c9c4b8' });
@@ -1267,6 +1275,18 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     }
     return out;
   }
+  // Courthouse Square: the courthouse at the centre of its tile, the tile's other buildings small round the edge
+  function courtSlots(t, list) {
+    const court = list.find((r) => r.bk === 'courthouse' && r.d === 'D1');
+    if (!court) return null;
+    drawKind(t, 'plaza2', frameOf(t), {});
+    const out = new Map([[court, { u: 0, v: -0.17, s: 0.6 }]]);
+    const ring = [];
+    for (const v of [-0.36, -0.11, 0.14]) ring.push({ u: -0.41, v, s: 0.18 }, { u: 0.41, v, s: 0.18 });
+    for (const u of [-0.34, 0.34, -0.2, 0.2]) ring.push({ u, v: 0.41, s: 0.16 });
+    list.filter((r) => r !== court).sort((a, b) => b.h - a.h).forEach((r, i) => out.set(r, ring[Math.min(i, ring.length - 1)]));
+    return out;
+  }
   function buildLots() {
     for (const t of tiles) {
       if (t.kind === 'road' || t.kind === 'water' || t.kind === 'rail') continue;
@@ -1278,7 +1298,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       else if (t.kind === 'plaza') drawKind(t, 'plaza', F, {});
       if (t.reps.length) {
         const list = t.reps.slice().sort((a, b) => HU(a.h) - HU(b.h) || (a.id < b.id ? -1 : 1)), sl = slotsFor(list.length);
-        const ls = lotSlots(list);
+        const ls = courtSlots(t, list) || lotSlots(list);
         list.forEach((r, i) => drawRep(t, r, F, ls ? ls.get(r) : sl[i]));
       }
     }
@@ -3703,6 +3723,7 @@ function groundColor(t) {
     case 'plaza': return '#e3d6bb';
     case 'lot': {
       const places = t.reps.some((r) => r.kind !== 'home' && r.kind !== 'gq' && !['church', 'school', 'farmstand', 'barn', 'elevator'].includes(r.bk));
+      if (t.reps.some((r) => r.bk === 'courthouse' && r.d === 'D1')) return '#e3d6bb';
       if (t.d === 'D1') return '#cfc7b6';
       if (places) return '#7d7c80';
       if (t.d === 'D6') return '#8a9a5a';
