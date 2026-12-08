@@ -46,6 +46,22 @@ export function makeSky(scene) {
   return { mat, dome };
 }
 
+// The sky as light, ported from the era kits lab (decision 3.46): the dome is drawn once into a small PMREM and set as scene.environment,
+// so every shaded wall, roof and tree takes a soft blue fill from the whole sky, not only the hemisphere term. Redrawn when the sim clock has
+// moved 5 minutes. The cost is one 6-face draw of a sphere, the same on every quality level; if it throws, Full scale carries on without it.
+export function makeEnv(renderer, scene, sky) {
+  const envScene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); let rt = null, at = -1e9, dead = false;
+  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), sky.mat));
+  return {
+    update(t) {
+      if (dead || Math.abs(t - at) <= 5) return; at = t;
+      try { const n = pm.fromScene(envScene, 0, 0.1, 50); if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
+      catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
+    },
+    dispose() { if (rt) rt.dispose(); pm.dispose(); scene.environment = null; },
+  };
+}
+
 // the shared state the surface shader reads
 export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 },
   uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
@@ -58,15 +74,17 @@ export function light(t, L) {
   const k = skyAt(el), sunI = 3.9 * sm(-1, 7, el), moonI = 0.32 * dk;
   if (sunI >= moonI) { L.sunDir.copy(dir); L.sun.color.copy(k.sunc); L.sun.intensity = sunI; }
   else { L.sunDir.set(-0.4, 0.85, 0.45).normalize(); L.sun.color.setRGB(0.55, 0.66, 1.0); L.sun.intensity = moonI; }
-  L.hemi.color.copy(k.zen).lerp(k.hor, 0.35); L.hemi.groundColor.copy(col('#4a3e32')).multiplyScalar(1 - dk * 0.9);
-  L.hemi.intensity = 0.4 + 0.18 * (1 - dk) + 0.25 * golden;
+  // Fill light, ported from the era kits lab (decision 3.46): the hemisphere is the lab's (sky tint lifted toward white, a warm dark ground,
+  // 0.62 by day at 0.78 gain), and the sky also lights every surface as an image (makeEnv, below). Night keeps Full scale's own.
+  L.hemi.color.copy(k.zen).lerp(col('#ffffff'), 0.35); L.hemi.groundColor.copy(col('#5a4a3a')).lerp(col('#141418'), dk);
+  L.hemi.intensity = lerp(lerp(0.62, 0.12, dk) * 0.78, 0.4 + 0.18 * (1 - dk) + 0.25 * golden, dk);
   const gain = lerp(1.0, 0.06, dk);
   SKY.zen.copy(k.zen).multiplyScalar(gain * 0.9); SKY.hor.copy(k.hor).multiplyScalar(gain * 1.05); SKY.gnd.copy(col('#3a3a34')).multiplyScalar(gain * 0.5);
   SKY.sunDir.copy(dir); SKY.sunCol.copy(k.sunc); L.sky.mat.uniforms.uSunI.value = k.si * (el > -3 ? 1 : 0);
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   FID.uNight.value = sm(0.12, 0.6, dk); FID.uLamp.value = sm(0.25, 0.55, dk); FID.uLit.value = 0.78 * sm(0.12, 0.6, dk);
   FID.uSkyHor.value.copy(SKY.hor);
-  return { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), sunUp: sm(-1, 7, el), el };
+  return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95, Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el), el };
 }
 
 // ---------- the surface: one material for the whole city ----------
@@ -148,7 +166,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
 // depth for the contact shadows), 'ribbon' (flat, widened to stay at least about a pixel wide when far away).
 export function makeSurface(kind) {
   const ribbon = kind === 'ribbon';
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.6 }); // 0.6: the lab's sky-light strength
   if (ribbon) { m.defines = { RIBBON: '' }; }
   m.onBeforeCompile = (sh) => patch(sh, ribbon);
   m.customProgramCacheKey = () => 'fs-surface' + (ribbon ? '-r' : '');
@@ -221,8 +239,8 @@ export class Post {
       'for (int i = -6; i <= 6; i++) { float fi = float(i); float g = exp(-fi * fi / 18.0); c += texture2D(tex, vUv + dir * fi * r / 6.0) * g; w += g; } gl_FragColor = c / w; }';
     const bu = () => ({ tex: { value: null }, dir: { value: new THREE.Vector2() }, band: { value: 0.5 }, ramp: { value: 0.45 }, maxR: { value: 4 } });
     this.bandH = sh(bu(), bandFS); this.bandV = sh(bu(), bandFS);
-    this.finalMat = sh({ tIn: { value: null }, uExposure: { value: 1 }, uSat: { value: 1.12 }, uContrast: { value: 0.26 }, uSplit: { value: 0.7 }, uVig: { value: 0.3 }, uGrain: { value: 0.018 }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uWarm: { value: 0 } }, `
-      uniform sampler2D tIn; uniform float uExposure; uniform float uSat; uniform float uContrast; uniform float uSplit; uniform float uVig; uniform float uGrain; uniform float uTime; uniform vec2 uRes; uniform float uWarm; varying vec2 vUv;
+    this.finalMat = sh({ tIn: { value: null }, uExposure: { value: 1 }, uSat: { value: 0.93 }, uContrast: { value: 0.17 }, uLift: { value: 0.01 }, uSplit: { value: 0.6 }, uVig: { value: 0.3 }, uGrain: { value: 0.018 }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uWarm: { value: 0 } }, `
+      uniform sampler2D tIn; uniform float uExposure; uniform float uSat; uniform float uContrast; uniform float uLift; uniform float uSplit; uniform float uVig; uniform float uGrain; uniform float uTime; uniform vec2 uRes; uniform float uWarm; varying vec2 vUv;
       vec3 rrt(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
       vec3 aces(vec3 c){
         const mat3 IN = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
@@ -237,6 +255,7 @@ export class Post {
         c = mix(c, c * c * (3.0 - 2.0 * c), uContrast);
         vec3 tint = mix(vec3(0.94, 1.0, 1.07), vec3(1.05 + 0.03 * uWarm, 1.0, 0.92 - 0.04 * uWarm), smoothstep(0.05, 0.8, l));
         c *= mix(vec3(1.0), tint, uSplit);
+        c = uLift + c * (1.0 - uLift);
         vec2 q = vUv - 0.5; float r = length(q * vec2(uRes.x / uRes.y, 1.0)) / length(vec2(uRes.x / uRes.y, 1.0) * 0.5);
         c *= 1.0 - uVig * smoothstep(0.45, 1.05, r);
         c = srgb(clamp(c, 0.0, 1.0));

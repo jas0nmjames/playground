@@ -7,7 +7,7 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, light, makeSurface, FID, Post, SKY } from './fs-look.js';
+import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY } from './fs-look.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
@@ -66,7 +66,7 @@ function build() {
   sun.castShadow = true; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.3; scene.add(hemi, sun, sun.target);
   scene.fog = new THREE.FogExp2(0xb8c8d8, 1e-5);
   const sky = makeSky(scene);
-  Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0) });
+  Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
   V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid') };
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
@@ -309,6 +309,7 @@ function frame(S, dtA, dt = dtA) {
   V.cam.h = clamp(V.cam.h, HMIN, HMAX); V.pitchT = clamp(V.pitchT, PMIN, PMAX); V.pitch = clamp(V.pitch, PMIN, PMAX);
   placeCamera();
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
+  V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
     FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
   if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); }
