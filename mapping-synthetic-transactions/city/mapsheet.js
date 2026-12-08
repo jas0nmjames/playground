@@ -13,17 +13,39 @@
   const SERIF = '"Source Serif 4", Georgia, serif';
   const MS = (window.MapSheet = {});
 
-  // ---------- a small built-in outline for the controls (the plan's county box and the quad of each district) ----------
-  // So the Miniature's button draws on every page load without fetching the 860 KB plan.
-  const BOUNDS = { x0: -24000, x1: 20000, z0: -12000, z1: 13000 }, COUNTY_LINE_X = -6000;
-  const PARTS = [
-    [[-1228, -305], [1348, -882], [1828, 1265], [-748, 1842]],
-    [[-2071, 1718], [1827, 1835], [1766, 3850], [-2132, 3733]], [[5500, 2000], [7500, 2000], [7500, 4000], [5500, 4000]],
-    [[-5200, 4000], [5200, 4000], [5200, 9600], [-5200, 9600]],
-    [[9958, -1806], [12616, -925], [12042, 806], [9384, -75]],
-    [[-18186, 1820], [-15548, 1925], [-15614, 3580], [-18252, 3475]],
-  ];
-  const DC = { D1: [300, 480], D2: [-152, 2784], D3: [0, 6800], D4: [11000, -500], D5: [-16900, 2700], D6: [-12000, -5000] };
+  // ---------- a small built-in outline for the controls (plan-v2's county box and each district's rings, rounded to the metre) ----------
+  // So the Miniature's button draws on every page load without fetching the 860 KB plan. Once the plan has loaded, everything below
+  // is replaced by the plan's own (loadedPlan); sim/tests/test_mapsheet_builtin.py keeps this copy equal to data/plan/v2/county.json.
+  const BOUNDS = { x0: -24000, x1: 20000, z0: -12000, z1: 13000 };
+  let COUNTY_LINE_X = -6000;
+  const PARTS = {
+    D1: [[[-1228,-305],[1348,-882],[1828,1265],[-748,1842]]],
+    D2: [[[2260,150],[3350,80],[3620,500],[4040,940],[4140,1700],[4130,2250],[3300,2520],[2250,2470],[2010,2180],[2010,1450],[2180,950],[2270,520]],[[-1830,1160],[-2520,1330],[-3380,1630],[-3600,2150],[-2860,2400],[-2090,2150],[-1880,1720]],[[1700,-1090],[2820,-1050],[3210,-1690],[2780,-2210],[1790,-2210],[1490,-1600]],[[4810,0],[5920,-220],[6230,430],[5320,860],[4810,560]],[[430,2100],[1290,2020],[1420,2960],[1120,3520],[520,3350]],[[4790,1380],[5830,1290],[6000,2330],[4880,2450]],[[6200,1250],[7500,1250],[7500,3450],[6200,3450]]],
+    D3: [[[-3600,5365],[-4050,5380],[-4050,7700],[-3600,7666]],[[-1610,7700],[-1140,7360],[-1330,6900],[-1300,6370],[-1490,5840],[-1870,5650],[-2360,5460],[-2900,5382],[-2900,7670],[-2510,7740]],[[-3600,5630],[-3600,7666],[-3120,7630],[-2900,7670],[-2900,5630]],[[390,7110],[800,7169],[800,4112],[160,4140],[10,5360],[320,6040],[160,6580]],[[1610,6925],[1680,6880],[1610,6685],[1610,5685],[2140,5320],[2750,5090],[2900,4710],[2440,4370],[1760,4070],[1610,4077]],[[1522,6440],[1490,6350],[1530,5740],[1610,5685],[1610,4077],[800,4112],[800,6440]],[[400,-2640],[1100,-2670],[1190,-2720],[1340,-2700],[2450,-2840],[2710,-3400],[2650,-4060],[1790,-4320],[860,-4290],[-130,-4320],[-800,-4296],[-800,-2892],[-320,-2740]],[[-1030,-4020],[-1120,-3530],[-920,-2930],[-800,-2892],[-800,-4020]],[[6920,6460],[7000,5500],[6440,4940],[5640,4700],[4920,4860],[4920,6220],[5400,6860],[6280,6940]],[[-2790,7040],[-2510,7040],[-2510,7245],[-2790,7290]],[[-2300,7300],[-1720,7140],[-1720,7330],[-2300,7490]],[[400,5300],[850,5300],[850,5650],[400,5650]],[[-550,-4450],[-200,-4450],[-200,-4150],[-550,-4150]],[[5400,4750],[5700,4750],[5700,5000],[5400,5000]],[[1450,4720],[1950,4720],[1950,5000],[1450,5000]],[[3300,4850],[3850,4850],[3850,5200],[3300,5200]],[[-3200,6460],[-3020,6460],[-3020,6600],[-3200,6600]],[[-1590,4850],[-1430,4850],[-1430,4980],[-1590,4980]],[[20,-3200],[200,-3200],[200,-3060],[20,-3060]],[[1630,-3200],[1800,-3200],[1800,-3080],[1630,-3080]],[[4850,4850],[5050,4850],[5050,5000],[4850,5000]],[[4500,6300],[5050,6300],[5050,6600],[4500,6600]],[[4750,-3450],[5250,-3450],[5250,-3150],[4750,-3150]],[[3050,4250],[3500,4250],[3500,4620],[3050,4620]],[[-1570,7380],[-1250,7380],[-1250,7700],[-1570,7700]],[[2000,4700],[2200,4700],[2200,4860],[2000,4860]],[[2745,5687],[2744,5700],[2742,5713],[2737,5725],[2732,5737],[2724,5748],[2716,5758],[2706,5766],[2695,5774],[2683,5779],[2671,5784],[2658,5786],[2645,5787],[2632,5786],[2619,5784],[2607,5779],[2595,5774],[2584,5766],[2574,5758],[2566,5748],[2558,5737],[2553,5725],[2548,5713],[2546,5700],[2545,5687],[2546,5674],[2548,5661],[2553,5649],[2558,5637],[2566,5626],[2574,5616],[2584,5608],[2595,5600],[2607,5595],[2619,5590],[2632,5588],[2645,5587],[2658,5588],[2671,5590],[2683,5595],[2695,5600],[2706,5608],[2716,5616],[2724,5626],[2732,5637],[2737,5649],[2742,5661],[2744,5674]]],
+    D4: [[[9958,-1806],[12616,-925],[12042,806],[9384,-75]],[[11387,-1425],[11385,-1403],[11381,-1381],[11374,-1360],[11364,-1340],[11352,-1322],[11337,-1305],[11320,-1290],[11302,-1278],[11282,-1268],[11261,-1261],[11239,-1257],[11217,-1255],[11194,-1257],[11173,-1261],[11152,-1268],[11132,-1278],[11113,-1290],[11096,-1305],[11082,-1322],[11069,-1340],[11060,-1360],[11052,-1381],[11048,-1403],[11047,-1425],[11048,-1447],[11052,-1469],[11060,-1490],[11069,-1510],[11082,-1529],[11096,-1545],[11113,-1560],[11132,-1572],[11152,-1582],[11173,-1589],[11194,-1594],[11217,-1595],[11239,-1594],[11261,-1589],[11282,-1582],[11302,-1572],[11320,-1560],[11337,-1545],[11352,-1529],[11364,-1510],[11374,-1490],[11381,-1469],[11385,-1447]],[[12400,-350],[12397,-311],[12390,-272],[12377,-235],[12360,-200],[12338,-167],[12312,-138],[12283,-112],[12250,-90],[12215,-73],[12178,-60],[12139,-53],[12100,-50],[12061,-53],[12022,-60],[11985,-73],[11950,-90],[11917,-112],[11888,-138],[11862,-167],[11840,-200],[11823,-235],[11810,-272],[11803,-311],[11800,-350],[11803,-389],[11810,-428],[11823,-465],[11840,-500],[11862,-533],[11888,-562],[11917,-588],[11950,-610],[11985,-627],[12022,-640],[12061,-647],[12100,-650],[12139,-647],[12178,-640],[12215,-627],[12250,-610],[12283,-588],[12312,-562],[12338,-533],[12360,-500],[12377,-465],[12390,-428],[12397,-389]]],
+    D5: [[[-18186,1820],[-15548,1925],[-15614,3580],[-18252,3475]],[[-15335,3067],[-15336,3088],[-15340,3108],[-15347,3128],[-15356,3147],[-15368,3164],[-15382,3180],[-15398,3194],[-15415,3206],[-15434,3215],[-15454,3222],[-15474,3226],[-15495,3227],[-15516,3226],[-15536,3222],[-15556,3215],[-15575,3206],[-15592,3194],[-15608,3180],[-15622,3164],[-15634,3147],[-15643,3128],[-15650,3108],[-15654,3088],[-15655,3067],[-15654,3046],[-15650,3026],[-15643,3006],[-15634,2987],[-15622,2970],[-15608,2954],[-15592,2940],[-15575,2928],[-15556,2919],[-15536,2912],[-15516,2908],[-15495,2907],[-15474,2908],[-15454,2912],[-15434,2919],[-15415,2928],[-15398,2940],[-15382,2954],[-15368,2970],[-15356,2987],[-15347,3006],[-15340,3026],[-15336,3046]],[[-17301,2277],[-17301,2285],[-17303,2293],[-17305,2300],[-17309,2307],[-17313,2314],[-17318,2320],[-17324,2325],[-17331,2329],[-17338,2332],[-17345,2335],[-17353,2337],[-17361,2337],[-17368,2337],[-17376,2335],[-17384,2332],[-17391,2329],[-17397,2325],[-17403,2320],[-17408,2314],[-17413,2307],[-17416,2300],[-17419,2293],[-17420,2285],[-17421,2277],[-17420,2269],[-17419,2262],[-17416,2254],[-17413,2247],[-17408,2241],[-17403,2235],[-17397,2230],[-17391,2225],[-17384,2222],[-17376,2219],[-17368,2218],[-17361,2217],[-17353,2218],[-17345,2219],[-17338,2222],[-17331,2225],[-17324,2230],[-17318,2235],[-17313,2241],[-17309,2247],[-17305,2254],[-17303,2262],[-17301,2269]]],
+  };
+  const area = (poly) => { let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1]; return Math.abs(a) / 2; };
+  // where a district's name goes: on the ring (part of the district) whose centre is nearest the area-weighted centre of all its rings, so the name sits
+  // over real land of the district, not between its parts. D6, the county minus the others, has no rings: a point in its north-west.
+  const ringCentre = (r) => { let A = 0, X = 0, Z = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const f = r[j][0] * r[i][1] - r[i][0] * r[j][1]; A += f; X += (r[j][0] + r[i][0]) * f; Z += (r[j][1] + r[i][1]) * f; } return [X / (3 * A), Z / (3 * A)]; };
+  function labelPoint(rings, b) {
+    if (!rings || !rings.length) return [Math.round(b.x0 + 0.3 * (b.x1 - b.x0)), Math.round(b.z0 + 0.25 * (b.z1 - b.z0))];
+    const cs = rings.map(ringCentre), as = rings.map(area), A = as.reduce((a, v) => a + v, 0);
+    const mx = cs.reduce((a, c, i) => a + c[0] * as[i], 0) / A, mz = cs.reduce((a, c, i) => a + c[1] * as[i], 0) / A;
+    let best = 0, bd = 1e18; cs.forEach((c, i) => { const d = (c[0] - mx) ** 2 + (c[1] - mz) ** 2; if (d < bd) { bd = d; best = i; } });
+    return [Math.round(cs[best][0]), Math.round(cs[best][1])];
+  }
+  const DC = {};
+  const setDC = (rings, b) => { for (const id of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6']) DC[id] = labelPoint(rings[id], b); };
+  setDC(PARTS, BOUNDS);
+  // the plan, once loaded, is the truth: its box, county line and district rings replace the built-in copy
+  function adoptPlan(c) {
+    if (!c || c._adopted) return; c._adopted = true;
+    Object.assign(BOUNDS, c.bounds); if (c.county_line) COUNTY_LINE_X = c.county_line.x;
+    const rings = {}; for (const d of c.districts) if (!d.minus) rings[d.id] = d.outline;
+    setDC(rings, BOUNDS);
+  }
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country' };
   const dname = (d) => (window.MVPlan && MVPlan.DNAME ? MVPlan.DNAME[d] : DNAME[d]) || d;
 
@@ -165,6 +187,7 @@ body.mv-page #scene { cursor:default; }
   const width = (c, text) => { const k = c.font + '|' + text + '|' + (c.letterSpacing || ''); let w = nameCache.get(k); if (w == null) { w = c.measureText(text).width; if (nameCache.size > 4000) nameCache.clear(); nameCache.set(k, w); } return w; };
   const setSpacing = (c, px) => { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; };
   function halo(c, text, x, y, fill, w = 3.2) { c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = PAPER; c.strokeText(text, x, y); c.fillStyle = fill; c.fillText(text, x, y); }
+  const P_nbAt = (x, z) => (window.MVPlan && MVPlan.neighbourhoodAt ? MVPlan.neighbourhoodAt(x, z) : null);
   let placed = [];
   const freeBox = (x0, y0, x1, y1) => { for (const b of placed) if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) return false; return true; };
   const claim = (x0, y0, x1, y1) => placed.push([x0, y0, x1, y1]);
@@ -227,7 +250,10 @@ body.mv-page #scene { cursor:default; }
     for (const d of C.districts) { if (d.minus) continue; c.beginPath(); for (const p of d.outline) { poly(c, p); c.closePath(); } c.stroke(); }
     c.setLineDash([]);
     // water: the river and the creek, then the rail line
+    // floodplains (plan-v2: Brannock Run's, at Larkin's west end) as a faint tint under the water
+    c.fillStyle = 'rgba(47,109,176,.13)'; for (const f of C.floodplains || []) { c.beginPath(); poly(c, f.polygon); c.closePath(); c.fill(); }
     for (const w of C.water) {
+      if (w.kind === 'reservoir') { c.beginPath(); poly(c, w.pts); c.closePath(); c.fillStyle = WATER; c.fill(); c.strokeStyle = BLUE; c.lineWidth = 1.6; c.lineJoin = 'round'; c.stroke(); continue; }
       const real = w.half_width * 2 * k;
       c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); poly(c, w.pts);
       if (real < 3) { c.strokeStyle = BLUE; c.lineWidth = Math.max(1.4, real); c.stroke(); }
@@ -290,7 +316,7 @@ body.mv-page #scene { cursor:default; }
     c.restore();
     // landmarks: a square for the places the day touches, a ring for scenery
     c.lineWidth = 1.3;
-    const lmShown = [];
+    const lmShown = [], markBoxes = [];
     for (const l of C.landmarks) {
       const solid = l.org !== 'scenery', mk = solid ? 0.08 : 0.22; if (k < mk) continue;
       if (l.x < vx0 || l.x > vx1 || l.z < vz0 || l.z > vz1) continue;
@@ -299,7 +325,7 @@ body.mv-page #scene { cursor:default; }
       c.fillStyle = PAPER; c.strokeStyle = INK;
       if (solid) { c.beginPath(); c.rect(x - 4.5, y - 4.5, 9, 9); c.fill(); c.stroke(); c.fillStyle = INK; c.fillRect(x - 2.2, y - 2.2, 4.4, 4.4); }
       else { c.beginPath(); c.arc(x, y, 3.6, 0, 7); c.fill(); c.stroke(); }
-      lmShown.push(l);
+      lmShown.push(l); markBoxes.push([x - 6, y - 6, x + 6, y + 6]);
     }
     // names, in order of rank: districts, big roads, neighbourhoods, avenues, landmarks, streets
     c.textBaseline = 'middle'; c.textAlign = 'center';
@@ -307,19 +333,41 @@ body.mv-page #scene { cursor:default; }
       const [x, z] = DC[d.id] || d.centre || [0, 0]; if (!inView(x, z, x, z, 200)) continue;
       c.font = `600 ${d.id === 'D6' ? 15 : 12.5}px ${UI}`; setSpacing(c, d.id === 'D6' ? 7 : 4); const t = d.name.toUpperCase(), tw = width(c, t);
       const bw = (d.bbox.x1 - d.bbox.x0) * k; if (tw > bw * 1.8 && d.id !== 'D6') continue;
-      const X = sx(x), Y = sy(z); if (!freeBox(X - tw / 2, Y - 9, X + tw / 2, Y + 9)) continue; claim(X - tw / 2, Y - 9, X + tw / 2, Y + 9);
-      halo(c, t, X, Y, INK, 4);
+      const X = sx(x); let Y = sy(z), at = null; // its own spot first, then a little above or below it
+      for (const dy of [0, -22, 22, -44, 44]) if (freeBox(X - tw / 2, Y + dy - 9, X + tw / 2, Y + dy + 9)) { at = Y + dy; break; }
+      if (at == null) continue; claim(X - tw / 2, at - 9, X + tw / 2, at + 9);
+      halo(c, t, X, at, INK, 4);
     }
+    for (const b of markBoxes) claim(b[0], b[1], b[2], b[3]); // no name is set over a landmark's square or ring
     const waterNames = k >= 0.012;
-    if (waterNames) for (const w of C.water) { const o = { r: w, len: 5000 }; roadLabel(c, o, w.name, 12, 500, '#245C99', 520); }
+    if (waterNames) for (const w of C.water) {
+      if (!w.name) continue; // the unnamed tributary
+      if (w.kind === 'reservoir') { // the reservoir's name sits on it when it is big enough, else beside it
+        if (k < 0.03) continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of w.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+        c.font = `500 12px ${UI}`; setSpacing(c, 0.4); const tw = width(c, w.name), X = sx((x0 + x1) / 2), Y = sy((z0 + z1) / 2), inside = tw < (x1 - x0) * k - 6, ty = inside ? Y : sy(z1) + 12;
+        if (!freeBox(X - tw / 2, ty - 8, X + tw / 2, ty + 8)) continue; claim(X - tw / 2, ty - 8, X + tw / 2, ty + 8); halo(c, w.name, X, ty, '#245C99', 3.4); continue;
+      }
+      roadLabel(c, { r: w, len: 5000 }, w.name, 12, 500, '#245C99', 520);
+    }
     for (const ci of [9, 8, 7, 6]) for (const o of vis[ci]) { if (o.r.name) roadLabel(c, o, o.r.name, ci >= 7 ? 11.5 : 11, 700, INK, 420); }
     c.font = `600 10.5px ${UI}`; setSpacing(c, 0.6);
+    // a neighbourhood's name sits at its centre on a paper plate (so the streets under it do not strike it through); if that spot is taken by a
+    // name, a landmark or a big road's label it tries a few places round it, and is left off rather than set over another name
     if (k >= 0.045) for (const d of Object.values(MVPlan.districts)) for (const n of d.neighbourhoods) {
       if (n.name === 'Open country' || n.name === 'Downtown') continue;
       const X = sx(n.centre[0]), Y = sy(n.centre[1]); if (X < 0 || X > W || Y < 0 || Y > Hh) continue;
       const t = n.name.toUpperCase(), tw = width(c, t), bw = (n.bbox.x1 - n.bbox.x0) * k; if (tw > bw * 1.35 || k > 1.4) continue;
-      if (!freeBox(X - tw / 2, Y - 8, X + tw / 2, Y + 8)) continue; claim(X - tw / 2, Y - 8, X + tw / 2, Y + 8);
-      halo(c, t, X, Y, '#4A5568', 3.4);
+      const step = Math.max(14, Math.min(tw * 0.35, 40));
+      const cands = [[0, 0], [0, -step], [0, step], [-step, 0], [step, 0], [-step, -step], [step, step], [step, -step], [-step, step]];
+      for (const [dx, dy] of cands) {
+        const px = X + dx, py = Y + dy;
+        if (!(px - tw / 2 > 4 && px + tw / 2 < W - 4 && py > 8 && py < Hh - 8)) continue;
+        if (dx || dy) { const nb = P_nbAt(wx(px), wz(py)); if (nb !== n) continue; } // a moved name stays inside its own neighbourhood
+        if (!freeBox(px - tw / 2 - 3, py - 9, px + tw / 2 + 3, py + 9)) continue;
+        claim(px - tw / 2 - 3, py - 9, px + tw / 2 + 3, py + 9);
+        c.fillStyle = 'rgba(251,249,244,.82)'; c.beginPath(); c.roundRect ? c.roundRect(px - tw / 2 - 3, py - 8, tw + 6, 16, 4) : c.rect(px - tw / 2 - 3, py - 8, tw + 6, 16); c.fill();
+        halo(c, t, px, py, '#4A5568', 3.4); break;
+      }
     }
     for (const ci of [5, 4]) if (k >= (ci === 5 ? 0.04 : 0.2)) for (const o of vis[ci]) if (o.r.name) roadLabel(c, o, o.r.name, 10, 600, INK, 380);
     // landmark names
@@ -729,7 +777,7 @@ body.mv-page #scene { cursor:default; }
         await loading;
       }
     } catch (err) { root.querySelector('.mv-load').textContent = 'The map could not load. Try again.'; return; }
-    C = MVPlan.county; indexBuildings(); buildList();
+    C = MVPlan.county; adoptPlan(C); indexBuildings(); buildList();
     const kb = root.querySelector('.kb'); if (!kb.firstChild) kb.innerHTML = keyHTML();
     root.querySelector('.mv-load').hidden = true;
     resize(); setFit();
@@ -796,11 +844,11 @@ body.mv-page #scene { cursor:default; }
     } else {
       const b = el('button', 'mv-thumb'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', String(opened));
       b.title = 'Open the full map. Distances not to scale'; b.setAttribute('aria-description', 'Distances not to scale');
-      const w = 180, h = Math.round((w * 25) / 44), cv = el('canvas'); cv.width = w * 2; cv.height = h * 2; cv.style.aspectRatio = w + '/' + h;
+      const w = 180, h = Math.round((w * (BOUNDS.z1 - BOUNDS.z0)) / (BOUNDS.x1 - BOUNDS.x0)), cv = el('canvas'); cv.width = w * 2; cv.height = h * 2; cv.style.aspectRatio = w + '/' + h;
       b.appendChild(cv); b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><polygon class="fp" points="" fill="rgba(232,113,10,.2)" stroke="${ORANGE}" stroke-width="2"/></svg><span class="exp" aria-hidden="true">⤢</span>`);
       b.addEventListener('click', () => openFrom(c, b)); c.el.appendChild(b); c.btn = b; c.fp = b.querySelector('.fp'); c.w = w; c.h = h;
       drawThumb(cv, w, h);
-      if (!C) Promise.resolve(MVPlan.load()).then(() => { C = MVPlan.county; drawThumb(cv, w, h); }).catch(() => {});
+      if (!C) Promise.resolve(MVPlan.load()).then(() => { C = MVPlan.county; adoptPlan(C); drawThumb(cv, w, h); }).catch(() => {});
     }
     c.wide = wide; applyControl(c);
   }
@@ -811,7 +859,7 @@ body.mv-page #scene { cursor:default; }
     const trace = (pts) => { g.moveTo(X(pts[0][0]), Y(pts[0][1])); for (let i = 1; i < pts.length; i++) g.lineTo(X(pts[i][0]), Y(pts[i][1])); };
     const cn = window.MVPlan && MVPlan.county;
     if (cn) {
-      g.fillStyle = FIELD; g.globalAlpha = 0.7; g.beginPath(); for (const f of cn.fields) g.rect(X(f.x), Y(f.z), f.w * w / 44000 + 0.4, f.d * w / 44000 + 0.4); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = FIELD; g.globalAlpha = 0.7; g.beginPath(); for (const f of cn.fields) g.rect(X(f.x), Y(f.z), f.w * w / (BOUNDS.x1 - BOUNDS.x0) + 0.4, f.d * w / (BOUNDS.x1 - BOUNDS.x0) + 0.4); g.fill(); g.globalAlpha = 1;
       for (const d of cn.districts) { if (d.minus) continue; g.fillStyle = d.id === 'D1' ? ROSE : '#EADFC8'; g.beginPath(); for (const p of d.outline) { trace(p); g.closePath(); } g.fill(); }
       g.fillStyle = WOOD; for (const p of cn.parks) { g.beginPath(); trace(p.polygon); g.fill(); }
       g.lineCap = 'round'; g.lineJoin = 'round';
@@ -819,7 +867,7 @@ body.mv-page #scene { cursor:default; }
       for (const r of cn.rail) { if (r.kind === 'railbed') continue; g.beginPath(); trace(r.pts); g.strokeStyle = INK; g.lineWidth = 0.8; g.stroke(); }
       for (const r of cn.roads) { const kd = r.kind; if (kd !== 'interstate' && kd !== 'spur' && kd !== 'toll' && kd !== 'state' && kd !== 'route' && kd !== 'arterial') continue; g.beginPath(); trace(r.pts); g.strokeStyle = kd === 'interstate' || kd === 'spur' ? RED : kd === 'toll' ? '#C98A1E' : 'rgba(14,27,46,.7)'; g.lineWidth = kd === 'interstate' ? 1.6 : kd === 'arterial' ? 0.5 : 0.9; g.stroke(); }
     } else {
-      g.fillStyle = ROSE; g.strokeStyle = INK; g.lineWidth = 0.8; for (const p of PARTS) { g.beginPath(); trace(p); g.closePath(); g.fill(); g.stroke(); }
+      g.fillStyle = ROSE; g.strokeStyle = INK; g.lineWidth = 0.8; for (const id in PARTS) for (const p of PARTS[id]) { g.beginPath(); trace(p); g.closePath(); g.fill(); g.stroke(); }
     }
     g.setLineDash([3, 2]); g.strokeStyle = INK; g.lineWidth = 0.8; g.beginPath(); g.moveTo(X(COUNTY_LINE_X), 0); g.lineTo(X(COUNTY_LINE_X), h); g.stroke(); g.setLineDash([]);
   }
