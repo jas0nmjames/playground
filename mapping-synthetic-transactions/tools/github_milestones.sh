@@ -69,6 +69,8 @@ Release: medianville-m5-more-time; the month is medianville-v2-month-2027-03."
 Pushed straight to development on Nov 23, so not filed here: 63c8731, 384a19f, 46851e2, 9ccbd7a, a49d14c, d08935d, 175551d, 8275a2e."
   "M7|Medianville · M7 Open to agents|open||07-open-to-agents|From Nov 24, ongoing: the site made readable by agents and LLMs. First pass: llms.txt, the agents/ pages, a data dictionary, licenses and metadata, and Copy for AI.
 Still to come: Parquet and a Hugging Face dataset, a local MCP server, Open in links and an eval set."
+  "M8|Medianville · M8 The realistic city|open||08-realistic-city|From Dec 3, ongoing: A5 and plan-v2, then one city across every view: the Miniature rebuilt on A5, the map sheet, Full scale, the lens and Data agreeing, and Full scale's light and trees from the era kits lab.
+Ships as viewer v6, planned."
   "NEXT|Medianville · Next: mining for projects|open||next-mining-for-projects|Not started. The project's actual goal: rank the frictions, recheck the project leads, and make the field visits.
 Its tasks are issues filed here."
 )
@@ -85,6 +87,7 @@ PRS=(
   "M5|71 78 80 81 82"
   "M6|83 85 90"
   "M7|134"
+  "M8|165 166 167 168 169 170"
 )
 
 # ─── tags and releases ───────────────────────────────────────────────────────
