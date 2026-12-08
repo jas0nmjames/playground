@@ -8,8 +8,8 @@
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
 import { makeSky, light, makeSurface, FID, Post, SKY } from './fs-look.js';
-import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y } from './fs-kits.js';
-import { buildFine, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
+import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
+import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
@@ -73,7 +73,7 @@ function build() {
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
   V.atlas = { shop: new Atlas('shop'), street: new Atlas('street') };
-  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
+  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
 function resize() {
@@ -100,7 +100,7 @@ async function buildWorld() {
   const county = V.county = MVPlan.county;
   { const b = county.bounds; HMAX = Math.min(40000, Math.round(Math.max(b.x1 - b.x0, b.z1 - b.z0) * 0.75)); V.cam.h = Math.min(V.cam.h, HMAX); } // furthest zoom-out: the county still fits
   const W = V.world = buildCounty(county);
-  V.plaza = W.plaza;
+  V.plaza = W.plaza; V.deck = W.deck;
   for (const [name, geo] of Object.entries(W.layers)) { if (name === 'deckMark') continue; const m = addLayer(name, geo, name === 'ground' ? { cull: false } : name === 'solid' ? { key: 'county-solid' } : {}); if (m && name === 'marking') V.markMesh = m; }
   V.meshes.get('ground').material = V.mats.ground;
   // rivers and parks and the like are scenery for picking
@@ -157,6 +157,7 @@ function vehOf(b) {
   let n = 0; for (const id of e.households) { const p = H.party.get(id); if (!p || !p.info || p.info.vehicles == null) return null; n += p.info.vehicles; }
   return Math.min(n, 6);
 }
+PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // driveways end at the street
 // one pass over the chunk's buildings. `base`: also the era-kit geometry (first build); the finer parts come from the same records
 // and the same seeded streams, so building them later (on a quality change, or when the household data arrives) gives the same chunk.
 function runDetail(k, tier, base) {
@@ -551,7 +552,11 @@ const FullView = {
     const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
     for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-cars' && m.visible) {
       const p = m.geometry.getAttribute('position');
-      for (let i = 5; i < p.count; i += 97) { down.origin.set(p.getX(i), 80, p.getZ(i)); if (!rayBuilding(down, 200)) return [p.getX(i), p.getY(i) + 0.4, p.getZ(i)]; }
+      for (let i = 5; i < p.count; i += 97) { // clear of roofs above it and within 6 m around it, so a tilted view ray can't meet a wall first
+        let clear = true;
+        for (const [dx, dz] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [4, 4], [-4, 4], [4, -4], [-4, -4]]) { down.origin.set(p.getX(i) + dx, 80, p.getZ(i) + dz); if (rayBuilding(down, 200)) { clear = false; break; } }
+        if (clear) return [p.getX(i), p.getY(i) + 0.4, p.getZ(i)];
+      }
     }
     return null;
   },

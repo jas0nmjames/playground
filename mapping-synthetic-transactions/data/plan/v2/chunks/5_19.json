@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[5,19],"buildings":[
+{"building_id":"D3-006086","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":1514.8,"z":5731.1,"ry":0.088,"w":11.8,"d":12.1,"h":3.6,"era_kit":"fox","model":"everett-A","recipe":1253676286,"street_id":"d3-se-31-s3-0","street":"Green East Way","number":179,"side":"R","along":959.9,"tenure_class":"house","units":[""]}
+]}

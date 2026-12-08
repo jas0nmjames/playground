@@ -1,11 +1,20 @@
 ---
 status: design record
-version: plan-v1 (data format), address-v1 (assignment)
+version: plan-v2 and plan-v1 (data format), address-v1 (assignment)
 date: 2026-12-01
 ---
 # Medianville city plan as data
 
 **Plan `plan-v1` and addresses `address-v1`, from spec `spec-v1.1`, 2026-12-01.** Wave 2 of 6. This record says what is in `data/plan/v1/`, what every field means, how ids and chunks work, how big the files are, and how to make them again. Nothing here is drawn yet: wave 3 builds the Full scale city on it, and wave 4 rebuilds the Miniature on it.
+
+**Plan `plan-v2`, from spec `spec-v2` (A5, the valley city), 2026-12-08 (wave 3v).** `data/plan/v2/` has the same files and format as plan-v1, written by the same tools, and is the plan the viewer reads (`PLAN` in `city/plan.js`, [decision 5.9](../story/decisions.md#59-plan-versions-side-by-side-and-a-building-id-map)). Plan-v1 stays in `data/plan/v1/`, untouched, with its frozen spec [spec-v1.1](medianville-city-plan-spec-v1.1.md); `tools/city_plan.mjs` now builds plan-v2, and plan-v1 regenerates from the commit before wave 3v (`b682375`). What differs in plan-v2:
+
+- **`county.json`** gains `floodplains` (Brannock Run's) and `terrain` (spec-v2's terrain formula and the north bluff, as data; nothing is lifted by it yet). `water` lists the Ash River, Cutler Run, the ten new creeks (each with `greenbelt_m`) and Weller Reservoir (a closed ring, `kind: "reservoir"`). New road kinds: `boulevard` (D3's three), `ramp` (the interchanges) and D3 `arterial`s, which are the mile roads inside an outer-suburb community. D2's and D3's `districts[].outline` are lists of polygons (D2's six tracts and the airfield; D3's four communities with the toll plaza and the sites, the holdout farms cut out as D6).
+- **One road network**: every road joins one network as the viewer's router (`city/route.js`) sees it. After the buildings stand, the generator gives each piece the router can't reach (a phase's separate streets, a site's drives, a tract grid cut by a creek, Northside cut off by the river margin, and plan-v1's ten small islands in Ashford and Dunmore) one short connector: a road record of one of its own streets, carried straight on from a dead end or run by the shortest clear line to the network. There are 75, from 21 to 268 m; none touches a building, the interstate, a ramp, the Parkway, a runway or a keep-out, and none crosses the Ash River (Northside joins the grid on its own bank through North Hawthorn Street, and that grid reaches the bridges). 53 are in D3, 9 in D2, 5 in D4, 2 each in D1 and D5, and 4 on county and section roads. They add road records only; no building, number or address changes. Check: `screenshots/wave3v/road-connectors-check.png`.
+- **Larkin Avenue's houses**: the mapped block's blocks (Larkin from Brannock Run to Ninth, i0–6 j21–23) fill with houses before the rest of D2, so the houses run the avenue's whole 2.1 km (645 houses with the 208 apartment units on the Juniper Street rows); D2's other blocks then fill nearest Downtown first. Before this, the fill reached only the western 1 km and the block's centre, where the lens opens over the city, was fields.
+- **`cell`**: in D2 it is `[i, j]` in the grid of the building's own tract (the neighbourhood says which tract); D3 buildings have no `cell` (phases replaced the 800 m pods).
+- **Ids**: building ids are renumbered. **`building-id-map-v1.csv`** (`v1_building_id,v2_building_id,why`, `why` = `household`, `organization` or `landmark`) maps each of plan-v1's 35,156 buildings that hold a household, an organization or a landmark to the plan-v2 building that holds most of the same parties (or, for a landmark, its nearest building with the same landmark id; `d2-cutler-run-floodplain` is now `d2-brannock-run-floodplain`). It is written by `tools/building_id_map.py` and read by the viewer for `#place=` links without `plan=`.
+- **Tag sidecars**: `data/runs/v2/tags-v2.1/` depends on the lens rules and `block-households.csv`, not on the plan; recomputed for plan-v2 it is byte-identical, so there is no new sidecar version.
 
 The source of truth for geography, districts, landmarks, streets and the addressing rules is [`medianville-city-plan-spec.md`](medianville-city-plan-spec.md) and its JSON. This record covers only the data the build writes.
 
@@ -112,6 +121,19 @@ Spec section 8, step by step. `key(id)` is `sha256("medianville-address-v1|" + i
 4. **Everyone else** in `key` order takes the remaining units of their class in (`building_id`, unit) order. Group-quarters residents take beds in household-id order, so the baseline day's H-2A workers keep their beds and seasonal arrivals take the later ones.
 5. **Organizations.** Fixed landmark organizations go to their landmark's building in their own district. *Assigned* landmark buildings take their candidates, then organizations of their family in `key` order, preferring their neighborhood. The rest take a place of their family, in their named neighborhood if they have one, in `key` order.
 
+### The mapped blocks in `plan-v2`
+
+The same households (`block-households.csv` is unchanged), in each block's spec-v2 place (blocks.json's `plan.extent`).
+
+| Block | Pinned | In the block | In group quarters | Overflowed | Farthest overflow |
+|---|---|---|---|---|---|
+| Pelham Street | 520 | 459 | 56 | 5 | 16 m |
+| Larkin Avenue | 420 | 419 | 0 | 1 (a pad: D2's mobile home park is in the Kettle Creek tract, across the river) | 2,995 m |
+| Fox Hollow | 420 | 206 | 0 | 214 | 474 m |
+| Mill Street | 480 | 6 | 469 | 5 | 29 m |
+| Main Street, Dunmore | 380 | 183 | 0 | 197 | 157 m |
+| Route 9 Crossroads | 360 | 347 | 2 | 11 | 379 m |
+
 ### The mapped blocks in `plan-v1`
 
 What `assignment.json` reports. Overflow is accepted where the lab's form can't hold a block's households: the Fox Hollow pod holds 181 houses for 419 pinned owners, and Dunmore's Main Street blocks hold 55 houses for 252. Mill Street's pinned households are almost all in the jail and the college dorms, which rule 4 keeps in their facilities (the dorms stand on the campus, 650–1,050 m from Mill Street).
@@ -128,12 +150,31 @@ What `assignment.json` reports. Overflow is accepted where the lab's form can't 
 ## Regenerating
 
 ```
-node tools/city_plan.mjs                 # writes data/plan/v1/ (manifest, county, chunks)
-python3 tools/assign_addresses.py        # writes the address files into data/plan/v1/
+node tools/city_plan.mjs                 # writes data/plan/v2/ (manifest, county, chunks)
+python3 tools/assign_addresses.py        # writes the address files into data/plan/v2/
+python3 tools/building_id_map.py         # writes data/plan/v2/building-id-map-v1.csv
 python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 ```
 
+The tests read plan-v2; `MEDIANVILLE_PLAN=v1` points them at plan-v1 and spec-v1.1. To regenerate plan-v1, check out `b682375` and run the first two commands there.
+
 ## Sizes
+
+`plan-v2`: 38,016 buildings in 2,903 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 11 seconds (most of it joining the road islands, which rebuilds the viewer's road graph once per connector); the address step about 9 seconds.
+
+| | Buildings | House units | Apartment units | Pads | GQ beds | Buildings, raw | Buildings, gzipped |
+|---|---|---|---|---|---|---|---|
+| D1 Downtown | 10,382 | 9,285 | 4,504 | 0 | 190 | 3.67 MB | 312 KB |
+| D2 Inner suburbs | 6,617 | 6,013 | 1,896 | 120 | 220 | 2.40 MB | 197 KB |
+| D3 Outer suburbs | 7,973 | 7,522 | 830 | 0 | 80 | 2.80 MB | 249 KB |
+| D4 Satellite city | 4,694 | 4,330 | 1,072 | 0 | 1,500 | 1.71 MB | 147 KB |
+| D5 Rural town | 3,058 | 2,712 | 528 | 160 | 60 | 1.08 MB | 89 KB |
+| D6 Open country | 5,292 | 2,163 | 236 | 48 | 71 | 1.44 MB | 119 KB |
+| **All** | **38,016** | | | | | **13.11 MB** | **1.11 MB** |
+
+Other plan-v2 files: `county.json` 1.03 MB (206 KB gzipped), `manifest.json` 388 KB, `addresses.csv` 4.26 MB, `org_sites.csv` 165 KB, `rep_buildings.csv` 2.40 MB, `search_index.json` 3.39 MB (543 KB), `building-id-map-v1.csv` 1.06 MB (187 KB).
+
+Plan-v1, as published:
 
 `plan-v1`: 38,177 buildings in 2,904 chunk files, plus `county.json` and `manifest.json`: 14.6 MB in all. Generation takes about 2.5 seconds; the address step about 11 seconds.
 

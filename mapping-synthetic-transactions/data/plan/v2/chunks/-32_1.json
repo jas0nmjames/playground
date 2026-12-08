@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-32,1],"buildings":[
+{"building_id":"D6-003965","district":"D6","neighbourhood":"Crossroads","kind":"farmhouse","use":"home","x":-9584,"z":480,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1458175999,"street_id":"D6-township-9","street":"Township Rd 9","number":7756,"side":"L","along":12480,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003966","district":"D6","neighbourhood":"Crossroads","kind":"barn","use":"outbuilding","x":-9529,"z":520,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":1123403284},
+{"building_id":"D6-003967","district":"D6","neighbourhood":"Crossroads","kind":"silo","use":"outbuilding","x":-9529.5,"z":542,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3696449050}
+]}

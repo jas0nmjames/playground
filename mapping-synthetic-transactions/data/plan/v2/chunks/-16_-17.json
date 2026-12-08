@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-16,-17],"buildings":[
+{"building_id":"D6-000955","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-4800,"z":-4897,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3846390074,"street_id":"D6-county-8","street":"County Rd 8","number":11930,"side":"L","along":19200,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000956","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-4760,"z":-4952,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2432940805},
+{"building_id":"D6-000957","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":-4738,"z":-4951.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":508723444}
+]}

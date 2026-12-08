@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-27,1],"buildings":[
+{"building_id":"D6-000334","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-8074.7,"z":561.7,"ry":-1.571,"w":9.8,"d":11.4,"h":4.3,"era_kit":"route9","model":"ihouse","recipe":882893887,"street_id":"D6-township-10","street":"Township Rd 10","number":7805,"side":"R","along":12561.7,"tenure_class":"house","units":[""]},
+{"building_id":"D6-000354","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-8019,"z":543.5,"ry":1.571,"w":10.7,"d":11.9,"h":4.4,"era_kit":"route9","model":"cape","recipe":3443873440,"street_id":"D6-township-10","street":"Township Rd 10","number":7794,"side":"L","along":12543.5,"tenure_class":"house","units":[""]}
+]}

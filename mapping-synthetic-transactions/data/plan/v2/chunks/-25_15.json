@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-25,15],"buildings":[
+{"building_id":"D6-002035","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-7320,"z":4757,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3754062834,"street_id":"D6-county-14","street":"County Rd 14","number":10364,"side":"L","along":16680,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002036","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-7280,"z":4702,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":3796600910},
+{"building_id":"D6-002037","district":"D6","neighbourhood":"Route 9","kind":"silo","use":"outbuilding","x":-7258,"z":4702.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1425898385}
+]}

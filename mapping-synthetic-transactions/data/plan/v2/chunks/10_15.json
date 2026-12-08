@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[10,15],"buildings":[
+{"building_id":"D3-007541","district":"D3","neighbourhood":"Stonebridge","kind":"garden_apartment","use":"home","x":3286.7,"z":4503.5,"ry":0,"w":44,"d":16,"h":9.6,"era_kit":"fox","model":"apartment","recipe":2049488514,"street_id":"D3-site-garden-apartments-east-c3","street":"Stonebridge Gardens Court 3","number":101,"side":"R","along":30,"tenure_class":"apartment","units":["Apt 1","Apt 2","Apt 3","Apt 4","Apt 5","Apt 6","Apt 7","Apt 8","Apt 9","Apt 10","Apt 11","Apt 12","Apt 13","Apt 14","Apt 15","Apt 16","Apt 17","Apt 18","Apt 19","Apt 20","Apt 21","Apt 22","Apt 23","Apt 24"]}
+]}

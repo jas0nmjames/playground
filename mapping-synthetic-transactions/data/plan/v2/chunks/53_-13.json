@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[53,-13],"buildings":[
+{"building_id":"D6-004079","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":16020,"z":-3720,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":720945394,"street_id":"D6-township-25","street":"Township Rd 25","number":5145,"side":"R","along":8280,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004080","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":15965,"z":-3680,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2639711459},
+{"building_id":"D6-004081","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":15965.5,"z":-3658,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3764930412}
+]}

@@ -1,22 +1,23 @@
 #!/usr/bin/env node
-// Medianville city plan generator (plan-v1, from spec-v1.1).
+// Medianville city plan generator (plan-v2, from spec-v2: A5, the valley city; plan-v1 is reproducible from git commit b682375).
 // Reads reference/medianville-city-plan-spec.json and writes manifest.json, county.json and chunks/<cx>_<cz>.json.
 // Format: reference/medianville-city-plan-data.md. Node 20+, standard library only.
 // Deterministic: the only source of variation is the lab's seeded generator (mulberry32); no clock, no system randomness.
 //
-//   node tools/city_plan.mjs [--out DIR]        (default data/plan/v1)
+//   node tools/city_plan.mjs [--out DIR]        (default data/plan/v2)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const argv = process.argv.slice(2);
-const OUTDIR = path.resolve(process.cwd(), argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : path.join(ROOT, 'data', 'plan', 'v1'));
+const OUTDIR = path.resolve(process.cwd(), argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : path.join(ROOT, 'data', 'plan', 'v2'));
 const SPEC = JSON.parse(fs.readFileSync(path.join(ROOT, 'reference', 'medianville-city-plan-spec.json'), 'utf8'));
-const PLAN_VERSION = 'plan-v1';
+const PLAN_VERSION = 'plan-v2';
 
 // ================= small utilities =================
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -159,11 +160,12 @@ class SegIndex {
   }
 }
 
-// ================= the landscape (the lab's lines 486-495, with the spec-v1.1 spur) =================
+// ================= the landscape (the lab's lines 486-495, with spec-v2's A5 geography) =================
 const GEO = Object.fromEntries(SPEC.geography.map((g) => [g.id, g]));
 const rp = (pts) => pts.map((p) => [r1(p[0]), r1(p[1])]);
 const RIVER = rp(smooth(GEO['ash-river'].pts, 50));
 const CREEK = rp(smooth(GEO['cutler-run'].pts, 25));
+const CREEKS = SPEC.geography.filter((g) => g.kind === 'creek').map((g) => ({ id: g.id, name: g.name, half: g.half_width, belt: g.greenbelt_m || 0, pts: rp(smooth(g.pts, 25)) }));
 const RAIL = rp(smooth(GEO['freight-rail'].pts, 40));
 const RAILBED = rp(smooth(GEO['old-rail-bed'].pts, 40));
 const I_MAIN_RAW = smooth(GEO['interstate'].pts, 60);
@@ -174,14 +176,18 @@ const STATE = rp(smooth(GEO['state-road'].pts, 50));
 const ROUTE9 = GEO['route-9'].pts.map((p) => [p[0], p[1]]);
 const ASH_RD = rp(smooth(GEO['ashford-road'].pts, 50));
 const PARK = GEO['ash-river-park'].polygon.map((p) => [p[0], p[1]]);
+const RESERVOIR = GEO['weller-reservoir'].polygon.map((p) => [p[0], p[1]]);
+const FLOOD = GEO['brannock-run-floodplain'].polygon.map((p) => [p[0], p[1]]);
+const BLUFF = GEO['north-bluff'].pts.map((p) => [p[0], p[1]]);
 const BOX = SPEC.districts.D6.form.box; // x -24000..20000, z -12000..13000
 const SEC = SPEC.districts.D6.form.section;
 const AF = SPEC.airfield;
 const RUNWAY = [[AF.runway.ends[0][0], AF.runway.ends[0][1] - 60], [AF.runway.ends[1][0], AF.runway.ends[1][1] + 60]];
+const BOULEVARDS = SPEC.geography.filter((g) => g.kind === 'boulevard').map((g) => ({ g, pts: rp(smooth(g.pts, 40)) }));
 
 // ================= districts: outlines =================
 const OUT = {};
-for (const id of ['D1', 'D2', 'D3', 'D4', 'D5']) OUT[id] = [SPEC.districts[id].corners.map((p) => [p[0], p[1]])];
+for (const id of ['D1', 'D4', 'D5']) OUT[id] = [SPEC.districts[id].corners.map((p) => [p[0], p[1]])];
 OUT.D6 = [rectPoly(BOX.x0, BOX.z0, BOX.x1, BOX.z1)];
 const outBox = (polys) => polys.map((p) => { let x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p, x0, x1, z0, z1 }; });
 const inPolys = (bp, x, z) => { for (const q of bp) if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && pip(x, z, q.p)) return true; return false; };
@@ -193,29 +199,78 @@ function inDist(did, x, z) {
 }
 function districtAt(x, z) { for (const d of ['D1', 'D2', 'D3', 'D4', 'D5']) if (inPolys(OUTBOX[d], x, z)) return d; return 'D6'; }
 
-// annexes: D2's airfield, D4's mill yard and campus, D5's mobile home park and elevator
+// half-plane clip (Sutherland-Hodgman): keeps a*x + b*z <= c
+function clipHalf(poly, a, b, c) {
+  const out = [], n = poly.length, f = (p) => a * p[0] + b * p[1] - c;
+  for (let i = 0; i < n; i++) {
+    const p = poly[i], q = poly[(i + 1) % n], fp = f(p), fq = f(q);
+    if (fp <= 0) out.push(p);
+    if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+  }
+  return out;
+}
+const bboxOf = (poly) => { let x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return [x0, z0, x1, z1]; };
+// a polygon minus an axis-aligned rectangle, as up to four pieces
+function minusRect(poly, [x0, z0, x1, z1]) {
+  const bb = bboxOf(poly); if (bb[2] <= x0 || bb[0] >= x1 || bb[3] <= z0 || bb[1] >= z1) return [poly];
+  const mid = clipHalf(clipHalf(poly, -1, 0, -x0), 1, 0, x1);
+  const out = [clipHalf(poly, 1, 0, x0), clipHalf(poly, -1, 0, -x1), clipHalf(mid, 0, 1, z0), clipHalf(mid, 0, -1, -z1)];
+  return out.filter((q) => q.length >= 3 && Math.abs(polyArea(q)) > 1);
+}
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
+const rpoly = (p) => p.map((q) => [r1(q[0]), r1(q[1])]);
+
+// D2: the six tracts and the airfield annex; D3: the four communities and the sites, less the holdout farms (D6 islands)
+const D2F = SPEC.districts.D2.form, D3F = SPEC.districts.D3.form;
+const PIECES = D2F.pieces;
+const AIRBOX = rectPoly(AF.box.x0, AF.box.z0, AF.box.x1, AF.box.z1);
+OUT.D2 = [...PIECES.map((p) => p.outline.map((q) => [q[0], q[1]])), AIRBOX];
+const FARMRECTS = D3F.holdout_farms.map((f) => ({ id: f.id, rect: bboxOf(f.outline), outline: f.outline.map((q) => [q[0], q[1]]) }));
+const cutFarms = (poly) => { let ps = [poly]; for (const f of FARMRECTS) ps = ps.flatMap((q) => minusRect(q, f.rect)); return ps; };
+const COMM = Object.fromEntries(D3F.communities.map((c) => [c.id, c]));
+const SITES = Object.fromEntries(D3F.sites.map((s) => [s.id, { ...s, poly: s.outline.map((q) => [q[0], q[1]]) }]));
+// the toll plaza stands on the Parkway outside every community: a small annex of Highland Meadows, as v1 had annexes
+const PLAZA_DISC = discPoly(2645, 5687, 100);
+OUT.D3 = [...D3F.communities.flatMap((c) => cutFarms(c.outline.map((q) => [q[0], q[1]]))), ...Object.values(SITES).flatMap((s) => cutFarms(s.poly)), PLAZA_DISC];
+
+// annexes: D4's mill yard and campus, D5's mobile home park and elevator
 const MILL = (() => { let best = null, bd = 1e9; for (const [x, z] of RIVER) { const d = hyp(x - 11200, z + 1500); if (d < bd) { bd = d; best = [x, z]; } } return [best[0] + 40, best[1] + 150]; })();
 const CAMPUS = [12100, -350];
 const ELEV = (() => { const p = RAILBED[RAILBED.length - 6]; return [p[0] + 40, p[1] - 40]; })();
 const PVIEW = [-15630, 3070];                 // the spec's point for the park
 const PVC = [-15495, 3067], PVR = 160;           // the park's pads, moved east of the town grid's edge street (the lab's 16 x 10 block ran over it)
-const AIRBOX = rectPoly(AF.box.x0, AF.box.z0, AF.box.x1, AF.box.z1);
 const MILLYARD = discPoly(MILL[0], MILL[1] + 40, 170);
 const CAMPUSDISC = discPoly(CAMPUS[0], CAMPUS[1], 300);
 const PVDISC = discPoly(PVC[0], PVC[1], PVR);
 const ELEVDISC = discPoly(ELEV[0], ELEV[1], 60);
-OUT.D2.push(AIRBOX); OUT.D4.push(MILLYARD, CAMPUSDISC); OUT.D5.push(PVDISC, ELEVDISC);
+OUT.D4.push(MILLYARD, CAMPUSDISC); OUT.D5.push(PVDISC, ELEVDISC);
 buildOutBoxes();
 
+// ================= hard obstacles: water, rail, highways (grid and street lines are added as they are laid) =================
+const OBST = new SegIndex(100);
+OBST.add(RIVER, 60, 'water:ash-river'); OBST.add(RAIL, 9, 'rail:freight-rail'); OBST.add(RAILBED, 7, 'rail:old-rail-bed');
+for (const c of CREEKS) OBST.add(c.pts, c.half, 'water:' + c.id);
+OBST.add(I_MAIN, 30, 'road:interstate'); OBST.add(I_SPUR, 26, 'road:interstate-spur'); OBST.add(TOLL, 18, 'road:hollow-parkway'); OBST.add(STATE, 9, 'road:state-road');
+OBST.add(ROUTE9, 8, 'road:route-9'); OBST.add(ASH_RD, 8, 'road:ashford-road'); OBST.add(RUNWAY, 55, 'runway');
+const KEEPOUT = []; // polygons that stay empty: the floodplain, the reservoir, the land inside interchanges
+KEEPOUT.push(FLOOD, RESERVOIR);
+// D3 buildings keep out of creek greenbelts, the Parkway's buffer, the reservoir and the interstate's buffer
+const D3EX = new SegIndex(100);
+for (const c of CREEKS) D3EX.add(c.pts, c.half + c.belt, 'greenbelt:' + c.id);
+D3EX.add(TOLL, 63, 'parkway'); D3EX.add(I_MAIN, 120, 'interstate');
+D3EX.add([...RESERVOIR, RESERVOIR[0]], 100, 'reservoir');
+
 // ================= grids (the lab's grid(): rows of lots facing streets) =================
+// D2's art_i / art_j are written as Python-ish expressions in the spec: or / and / == become ||, && and ===
+const pred = (v, src) => new Function(v, 'return !!(' + src.replace(/\bor\b/g, '||').replace(/\band\b/g, '&&').replace(/==/g, '===') + ');');
 const GRIDDEF = {
   D1: { artI: (i) => i % 4 === 0, artJ: (j) => j % 4 === 1 },
-  D2: { artI: (i) => i % 2 === 0, artJ: (j) => j % 4 === 0, skipBlock: (i, j, x, z) => z < 1750 },
   D4: { artI: (i) => i % 6 === 0, artJ: (j) => j % 5 === 2 },
   D5: { artI: (i) => i % 7 === 3, artJ: (j) => j === 9 || j === 3 },
 };
-function makeGrid(did) {
-  const f = SPEC.districts[did].form, o = { d: did, cx: f.cx, cz: f.cz, rot: f.rot, nx: f.nx, nz: f.nz, bx: f.bx, bz: f.bz, sw: f.sw, aw: f.aw, ...GRIDDEF[did] };
+const DOWNTOWN = [300, 480];
+function makeGrid(did, f, def, keep, pid) {
+  const o = { d: did, pid, cx: f.cx, cz: f.cz, rot: f.rot, nx: f.nx, nz: f.nz, bx: f.bx, bz: f.bz, sw: f.sw, aw: f.aw, ...def };
   const c = Math.cos(o.rot), s = Math.sin(o.rot), W = (u, v) => [o.cx + u * c - v * s, o.cz + u * s + v * c];
   const U = (i) => (i - o.nx / 2) * o.bx, V = (j) => (j - o.nz / 2) * o.bz, half = (art) => (art ? o.aw : o.sw) / 2;
   const G = { ...o, c, s, W, U, V, half, blocks: [], cell: new Map() };
@@ -224,8 +279,8 @@ function makeGrid(did) {
   G.centre = (i, j) => W((U(i) + U(i + 1)) / 2, (V(j) + V(j + 1)) / 2);
   for (let i = 0; i < o.nx; i++) for (let j = 0; j < o.nz; j++) {
     const [x, z] = G.centre(i, j);
-    if (o.skipBlock && o.skipBlock(i, j, x, z)) continue;
-    const bl = { i, j, x, z, rows: [], r: hyp((i + 0.5 - o.nx / 2) * o.bx, (j + 0.5 - o.nz / 2) * o.bz) };
+    if (keep && !keep(x, z)) continue;
+    const bl = { i, j, x, z, G, rows: [], r: did === 'D2' ? hyp(x - DOWNTOWN[0], z - DOWNTOWN[1]) : hyp((i + 0.5 - o.nx / 2) * o.bx, (j + 0.5 - o.nz / 2) * o.bz) };
     for (const side of ['n', 's']) {
       const sj = side === 'n' ? j : j + 1, art = o.artJ(sj), other = o.artJ(side === 'n' ? j + 1 : j);
       const vf = side === 'n' ? V(j) + half(art) : V(j + 1) - half(art), dv = side === 'n' ? 1 : -1;
@@ -248,7 +303,17 @@ function makeGrid(did) {
   }
   return G;
 }
-const GR = { D1: makeGrid('D1'), D2: makeGrid('D2'), D4: makeGrid('D4'), D5: makeGrid('D5') };
+const GR = { D1: makeGrid('D1', SPEC.districts.D1.form, GRIDDEF.D1), D4: makeGrid('D4', SPEC.districts.D4.form, GRIDDEF.D4), D5: makeGrid('D5', SPEC.districts.D5.form, GRIDDEF.D5) };
+// D2's six tracts: a block is kept when its centre is inside the outline and clear of water, rail, highways, the floodplain and the airfield
+const GP = {}; // piece id -> grid
+for (const pc of PIECES) {
+  const f = pc.form, outline = pc.outline.map((q) => [q[0], q[1]]);
+  GP[pc.id] = makeGrid('D2', f, { artI: pred('i', f.art_i), artJ: pred('j', f.art_j) }, (x, z) => pip(x, z, outline) && OBST.dist(x, z, 120) > 20 && !pip(x, z, FLOOD) && !pip(x, z, AIRBOX), pc.id);
+  GP[pc.id].piece = pc;
+}
+const PIECE_OF_NB = Object.fromEntries(PIECES.map((p) => [p.neighbourhood, GP[p.id]]));
+const GD2 = { d: 'D2', blocks: PIECES.flatMap((p) => GP[p.id].blocks) }; // all of D2's blocks, for the fill and the group homes
+const GRIDS = [GR.D1, ...PIECES.map((p) => GP[p.id]), GR.D4, GR.D5];
 
 // merge a set of grid cells into rectangles (row runs, then identical runs in consecutive rows)
 function cellPolys(G, cells) {
@@ -273,7 +338,7 @@ function gridNbs(did, order, rule, extra = {}) {
   const G = GR[did], cells = new Map(order.map((n) => [n, []]));
   for (let i = 0; i < G.nx; i++) for (let j = 0; j < G.nz; j++) {
     let hit = null; for (const n of order) if (rule(n, i, j)) { hit = n; break; }
-    if (hit) { cells.get(hit).push([i, j]); cellNb[did].set(i + ',' + j, hit); }
+    if (hit) { cells.get(hit).push([i, j]); cellNb[did].set(i + ',' + j, hit); const bl0 = G.cell.get(i + ',' + j); if (bl0) bl0.nb = hit; }
   }
   for (const n of order) defNb(did, n, [...cellPolys(G, cells.get(n)), ...(extra[n] || [])]);
 }
@@ -282,7 +347,8 @@ function gridNbs(did, order, rule, extra = {}) {
   gridNbs('D1', ['Northside', 'Riverfront', 'Courthouse Square', 'Old Depot', 'Foundry District', 'Downtown', 'Midtown', 'College Hill'], (n, i, j) => {
     const r = hyp((i + 0.5 - G.nx / 2) * G.bx, (j + 0.5 - G.nz / 2) * G.bz);
     switch (n) {
-      case 'Northside': return j <= 4;
+      case 'Northside': // north of the Ash River, which spec-v2 moved: every corner of the block clear of the river's bank
+        return j <= 4 && [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].every(([a, b]) => { const [x, z] = G.W(G.U(a), G.V(b)), zr = zAt(RIVER, x); return zr === null || z < zr - 62; });
       case 'Riverfront': return j === 5;
       case 'Courthouse Square': return i >= 10 && i <= 13 && j >= 9 && j <= 11;
       case 'Old Depot': return j >= 6 && j <= 7 && i <= 11;
@@ -294,23 +360,22 @@ function gridNbs(did, order, rule, extra = {}) {
     return false;
   });
 }
-gridNbs('D2', ['Millrace', 'Garfield Park', 'Eastgate', 'Kettle Creek', 'Airport Road', 'Southgate'], (n, i, j) => {
-  switch (n) {
-    case 'Millrace': return i <= 1;
-    case 'Garfield Park': return i >= 2 && i <= 8 && j >= 2 && j <= 9;
-    case 'Eastgate': return i >= 9 && i <= 12 && j >= 2 && j <= 13;
-    case 'Kettle Creek': return i >= 2 && i <= 8 && j >= 10 && j <= 17;
-    case 'Airport Road': return i >= 9 && i <= 12 && j >= 14 && j <= 25;
-    case 'Southgate': return i <= 8 && j >= 18 && j <= 25;
+// D2: each tract is one neighbourhood (the airfield annex is Airport Road's)
+for (const pc of PIECES) {
+  const G = GP[pc.id];
+  defNb('D2', pc.neighbourhood, [rpoly(pc.outline), ...(pc.id === 'airport-road' ? [AIRBOX] : [])]);
+  for (const bl of G.blocks) bl.nb = pc.neighbourhood;
+}
+{ // D3: each community split by the spec's rule with a half-plane clip; the sites and the plaza annex belong to the neighbourhood they name
+  const RULE = { sw: [['Prairie Crossing', [1, 0, -3219]], ['Fox Hollow', [-1, 0, 3219]]], se: [['Stonebridge', [0, 1, 5150]], ['Highland Meadows', [0, -1, -5150]]], n: [['Sycamore Ridge', [1, 0, 1609]], ['Willow Bend', [-1, 0, -1609]]], lake: [['Lakeshore', [0, 0, 1]]] };
+  const polys = {};
+  for (const c of D3F.communities) for (const [nm, [a, b, k]] of RULE[c.id]) {
+    let p = c.outline.map((q) => [q[0], q[1]]); if (a || b) p = clipHalf(p, a, b, k);
+    (polys[nm] = polys[nm] || []).push(...(p.length >= 3 ? cutFarms(p) : []));
   }
-  return false;
-}, { 'Airport Road': [AIRBOX] });
-{ // D3: pods align with the neighbourhoods' boundaries
-  const R = (x0, x1, z0, z1) => [rectPoly(x0, z0, x1, z1)];
-  defNb('D3', 'Sycamore Ridge', R(-5200, -2800, 4000, 6400)); defNb('D3', 'Willow Bend', R(-2800, -400, 4000, 6400));
-  defNb('D3', 'Stonebridge', R(-400, 2000, 4000, 6400)); defNb('D3', 'Lakeshore', R(2000, 5200, 4000, 6400));
-  defNb('D3', 'Prairie Crossing', R(-5200, -2800, 6400, 9600)); defNb('D3', 'Fox Hollow', R(-2800, -400, 6400, 9600));
-  defNb('D3', 'Highland Meadows', R(-400, 5200, 6400, 9600));
+  for (const s of Object.values(SITES)) (polys[s.neighbourhood] = polys[s.neighbourhood] || []).push(...cutFarms(s.poly));
+  polys['Highland Meadows'].push(PLAZA_DISC);
+  for (const nm of ['Sycamore Ridge', 'Willow Bend', 'Stonebridge', 'Lakeshore', 'Prairie Crossing', 'Fox Hollow', 'Highland Meadows']) defNb('D3', nm, polys[nm].map(rpoly));
 }
 gridNbs('D4', ['Mill Street', 'Ashford Mills', 'Ashford East', 'Hospital Hill'], (n, i, j) => {
   switch (n) {
@@ -331,15 +396,13 @@ gridNbs('D5', ['Dunmore Square', 'Dunmore'], (n, i, j) => (n === 'Dunmore Square
 }
 function nbOf(did, x, z) { for (const n of NB[did]) if (inPolys(n.boxes, x, z)) return n.name; return null; }
 
-// ================= hard obstacles: water, rail, highways, every street line =================
-const OBST = new SegIndex(100);
-OBST.add(RIVER, 60, 'water:ash-river'); OBST.add(CREEK, 9, 'water:cutler-run'); OBST.add(RAIL, 9, 'rail:freight-rail'); OBST.add(RAILBED, 7, 'rail:old-rail-bed');
-OBST.add(I_MAIN, 30, 'road:interstate'); OBST.add(I_SPUR, 26, 'road:interstate-spur'); OBST.add(TOLL, 18, 'road:hollow-parkway'); OBST.add(STATE, 9, 'road:state-road');
-OBST.add(ROUTE9, 8, 'road:route-9'); OBST.add(ASH_RD, 8, 'road:ashford-road'); OBST.add(RUNWAY, 55, 'runway');
-for (const did of ['D1', 'D2', 'D4', 'D5']) { // the whole grid, a superset of the streets that get drawn
-  const G = GR[did];
-  for (let j = 0; j <= G.nz; j++) OBST.add([G.W(G.U(0), G.V(j)), G.W(G.U(G.nx), G.V(j))].map((p) => [r1(p[0]), r1(p[1])]), G.half(G.artJ(j)), 'grid:' + did);
-  for (let i = 0; i <= G.nx; i++) OBST.add([G.W(G.U(i), G.V(0)), G.W(G.U(i), G.V(G.nz))].map((p) => [r1(p[0]), r1(p[1])]), G.half(G.artI(i)), 'grid:' + did);
+for (const G of GRIDS) { // the grid's lines round every kept block (D2's tracts are only partly built, so only their kept blocks)
+  const seen = new Set(), add = (a, b, half, tag) => { const k = tag + [a, b].join(); if (seen.has(k)) return; seen.add(k); OBST.add([a, b].map((p) => [r1(p[0]), r1(p[1])]), half, 'grid:' + G.d); };
+  for (const bl of G.blocks) {
+    const { i, j } = bl;
+    add(G.W(G.U(i), G.V(j)), G.W(G.U(i + 1), G.V(j)), G.half(G.artJ(j)), 'h' + G.pid); add(G.W(G.U(i), G.V(j + 1)), G.W(G.U(i + 1), G.V(j + 1)), G.half(G.artJ(j + 1)), 'h' + G.pid);
+    add(G.W(G.U(i), G.V(j)), G.W(G.U(i), G.V(j + 1)), G.half(G.artI(i)), 'v' + G.pid); add(G.W(G.U(i + 1), G.V(j)), G.W(G.U(i + 1), G.V(j + 1)), G.half(G.artI(i + 1)), 'v' + G.pid);
+  }
 }
 const RESERVED = [[MILL[0], MILL[1] + 40, 170], [CAMPUS[0], CAMPUS[1], 300], [ELEV[0], ELEV[1], 45], [PVC[0], PVC[1], PVR]];
 const reserved = (x, z) => RESERVED.some(([cx, cz, r]) => hyp(x - cx, z - cz) < r);
@@ -393,7 +456,14 @@ function tryAdd(o, opt = {}) {
     if (OBST.hit(poly)) return null;
     if (pip(b.x, b.z, PARK)) return null;
     for (const p of poly) if (pip(p[0], p[1], PARK)) return null;
+    for (const k of KEEPOUT) { if (pip(b.x, b.z, k)) return null; for (const p of poly) if (pip(p[0], p[1], k)) return null; }
+    if (did === 'D3' && !opt.noGreen) {
+      if (D3EX.hit(poly, 0.3)) return null;
+      if (pip(b.x, b.z, RESERVOIR)) return null;
+    }
   }
+  if (opt.within && !pip(b.x, b.z, opt.within)) return null;
+  if (opt.notIn && (opt.notIn.some((q) => pip(b.x, b.z, q)) || opt.notIn.some((q) => poly.some((p) => pip(p[0], p[1], q))))) return null;
   if (opt.soft && reserved(b.x, b.z)) return null;
   const rad = hyp(b.w, b.d) / 2, margin = opt.margin ?? 0.3;
   const i0 = Math.floor((b.x - rad) / BHC), i1 = Math.floor((b.x + rad) / BHC), j0 = Math.floor((b.z - rad) / BHC), j1 = Math.floor((b.z + rad) / BHC);
@@ -401,7 +471,7 @@ function tryAdd(o, opt = {}) {
     const l = BH.get(bhk(i, j)); if (!l) continue;
     for (const q of l) if (hyp(q.x - b.x, q.z - b.z) < q._rad + rad && satOverlap(poly, q._poly, margin)) return null;
   }
-  const nb = nbOf(did, b.x, b.z); if (!nb) return null;
+  const nb = nbOf(did, b.x, b.z); if (!nb || (opt.nb && opt.nb !== nb)) return null;
   b.neighbourhood = nb; b._poly = poly; b._rad = rad;
   b.building_id = `${did}-${pad6(++CNT[did])}`;
   b.era_kit = ERA[did]; b.recipe = Math.floor(RECIPE() * 4294967296);
@@ -455,9 +525,10 @@ function useName(name, did) {
 const EXTRA_TREES = ['Box Elder', 'Cottonwood', 'Hackberry', 'Osage', 'Buckeye', 'Sumac', 'Redbud', 'Persimmon', 'Pawpaw', 'Basswood', 'Tupelo', 'Sweetgum', 'Hornbeam',
   'Serviceberry', 'Chokecherry', 'Elderberry', 'Mesquite', 'Cypress', 'Sourwood', 'Buttonwood', 'Pecan', 'Ironbark', 'Mayhaw', 'Crabapple', 'Quince', 'Peachtree', 'Apricot',
   'Gooseberry', 'Currant', 'Juneberry', 'Plum', 'Pear'];
-function defineGridStreets(did) {
-  const G = GR[did], S = SPEC.streets[did], names = { ns: { ...S.north_south_by_i }, ew: { ...S.east_west_by_j } };
+function defineGridStreets(G) {
+  const did = G.d, S = G.piece ? G.piece.streets : SPEC.streets[did], names = { ns: { ...S.north_south_by_i }, ew: { ...S.east_west_by_j } };
   const pt = (i, j) => G.W(G.U(i), G.V(j));
+  G.iid = (i) => (G.piece ? `D2-${G.pid}-ns${pad2(i)}` : `${did}-i${pad2(i)}`); G.jid = (j) => (G.piece ? `D2-${G.pid}-ew${pad2(j)}` : `${did}-j${pad2(j)}`);
   const mk = (id, name, art, line) => { useName(name, did); return defStreet({ id, name, kind: art ? 'avenue' : 'street', district: did, width: art ? G.aw : G.sw, half: (art ? G.aw : G.sw) / 2, line, scheme: 'grid', grid: did }); };
   // D5's spec names only some lines; the rest take tree names that no other district uses
   const want = { ns: [], ew: [] };
@@ -477,29 +548,29 @@ function defineGridStreets(did) {
     if (did === 'D1') {
       mk(`D1-j${pad2(j)}E`, `East ${nm}`, art, range(12, G.nx).map((i) => pt(i, j)));
       mk(`D1-j${pad2(j)}W`, `West ${nm}`, art, range(12, 0).map((i) => pt(i, j)));
-    } else mk(`${did}-j${pad2(j)}`, nm, art, range(0, G.nx).map((i) => pt(i, j)));
+    } else mk(G.jid(j), nm, art, range(0, G.nx).map((i) => pt(i, j)));
   }
   for (const i of want.ns) {
     const art = G.artI(i), nm = names.ns[i];
     if (did === 'D1') {
       mk(`D1-i${pad2(i)}S`, nm, art, range(5, G.nz).map((j) => pt(i, j)));
       mk(`D1-i${pad2(i)}N`, `North ${nm}`, art, range(5, 0).map((j) => pt(i, j)));
-    } else mk(`${did}-i${pad2(i)}`, nm, art, range(0, G.nz).map((j) => pt(i, j)));
+    } else mk(G.iid(i), nm, art, range(0, G.nz).map((j) => pt(i, j)));
   }
   G.stOf = (row) => {
-    if (row.end) return did === 'D1' ? STREETS.get(`D1-i${pad2(row.line)}${row.j >= 5 ? 'S' : 'N'}`) : STREETS.get(`${did}-i${pad2(row.line)}`);
+    if (row.end) return did === 'D1' ? STREETS.get(`D1-i${pad2(row.line)}${row.j >= 5 ? 'S' : 'N'}`) : STREETS.get(G.iid(row.line));
     if (did === 'D1') return STREETS.get(`D1-j${pad2(row.line)}${row.i >= 12 ? 'E' : 'W'}`);
-    return STREETS.get(`${did}-j${pad2(row.line)}`);
+    return STREETS.get(G.jid(row.line));
   };
   G.edgeStreet = (t, i, j) => {
-    if (t === 'h') return did === 'D1' ? STREETS.get(`D1-j${pad2(j)}${i >= 12 ? 'E' : 'W'}`) : STREETS.get(`${did}-j${pad2(j)}`);
-    return did === 'D1' ? STREETS.get(`D1-i${pad2(i)}${j >= 5 ? 'S' : 'N'}`) : STREETS.get(`${did}-i${pad2(i)}`);
+    if (t === 'h') return did === 'D1' ? STREETS.get(`D1-j${pad2(j)}${i >= 12 ? 'E' : 'W'}`) : STREETS.get(G.jid(j));
+    return did === 'D1' ? STREETS.get(`D1-i${pad2(i)}${j >= 5 ? 'S' : 'N'}`) : STREETS.get(G.iid(i));
   };
 }
 // draw the streets round every block that holds a building (the lab's rule), as roads
-function drawGridRoads(did) {
-  const G = GR[did], used = new Set();
-  for (const b of B) if (b.district === did) { const [i, j] = G.cellOf(b.x, b.z); if (G.cell.has(i + ',' + j)) used.add(i + ',' + j); }
+function drawGridRoads(G) {
+  const did = G.d, used = new Set();
+  for (const b of B) if (b.district === did && (!G.piece || b.neighbourhood === G.piece.neighbourhood)) { const [i, j] = G.cellOf(b.x, b.z); if (G.cell.has(i + ',' + j)) used.add(i + ',' + j); }
   const edges = new Set();
   for (const k of used) { const [i, j] = k.split(',').map(Number); edges.add(`h,${i},${j}`); edges.add(`h,${i},${j + 1}`); edges.add(`v,${i},${j}`); edges.add(`v,${i + 1},${j}`); }
   const groups = new Map();
@@ -507,8 +578,8 @@ function drawGridRoads(did) {
     const [t, a, b] = e.split(','), i = +a, j = +b, st = G.edgeStreet(t, i, j); if (!st) continue;
     const p0 = G.W(G.U(i), G.V(j)), p1 = t === 'h' ? G.W(G.U(i + 1), G.V(j)) : G.W(G.U(i), G.V(j + 1));
     const art = t === 'h' ? G.artJ(j) : G.artI(i);
-    if (did === 'D2' && t === 'h' && j === 4 && i >= 10) continue; // the spur dead-ends Larkin Avenue at Ninth Street
     if (!art && RIVERIDX.dist((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 120) < 2) continue; // small streets end at the river
+    if (!art && G.piece && CREEKIDX.dist((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 60) < 2) continue; // and at a creek
     const idx = t === 'h' ? i : j; if (!groups.has(st.id)) groups.set(st.id, []);
     groups.get(st.id).push({ idx, p0, p1 });
   }
@@ -519,6 +590,7 @@ function drawGridRoads(did) {
   }
 }
 const RIVERIDX = new SegIndex(100); RIVERIDX.add(RIVER, 60, 'river');
+const CREEKIDX = new SegIndex(100); for (const c of CREEKS) CREEKIDX.add(c.pts, c.half, 'creek');
 const RAILIDX = new SegIndex(100); RAILIDX.add(RAIL, 9, 'rail');
 
 // ================= lots along rows (the lab's along / bAt) =================
@@ -554,7 +626,7 @@ function placeDims(did, fam, row, R) {
 function gridPlacePass(G, R, opt = {}) {
   const did = G.d, rowsByNb = new Map(), all = [];
   for (const bl of G.blocks) {
-    const nb = cellNb[did].get(bl.i + ',' + bl.j); if (!nb) continue;
+    const nb = bl.nb; if (!nb) continue;
     for (const row of bl.rows) { if (opt.rowOK && !opt.rowOK(row)) continue; all.push(row); if (!rowsByNb.has(nb)) rowsByNb.set(nb, []); rowsByNb.get(nb).push(row); }
   }
   const railRows = all.filter((row) => [0.1, 0.3, 0.5, 0.7, 0.9].some((f) => { const [x, z] = row.put(row.ua + f * row.len, 14); return RAILIDX.dist(x, z, 90) < 60; }));
@@ -562,7 +634,7 @@ function gridPlacePass(G, R, opt = {}) {
     let pool = nb ? rowsByNb.get(nb) : all;
     if (!pool || !pool.length) throw new Error(`no rows in ${did} ${nb}`);
     if (fam === 'industrial' && opt.industrialRows) { const p2 = opt.industrialRows(nb, all, rowsByNb); if (p2 && p2.length) pool = p2; }
-    else if (fam === 'industrial' && railRows.length && R() < 0.7) { const p2 = nb ? railRows.filter((r) => cellNb[did].get(r.i + ',' + r.j) === nb) : railRows; if (p2.length) pool = p2; }
+    else if (fam === 'industrial' && railRows.length && R() < 0.7) { const p2 = nb ? railRows.filter((r) => r.blk.nb === nb) : railRows; if (p2.length) pool = p2; }
     let artPool = (fam === 'shop' || fam === 'office') ? pool.filter((r) => r.art) : [];
     for (let a = 0; a < 400; a++) {
       let row; if (a === 150 && !nb) pool = all; // the preferred rows are full: anywhere will do
@@ -594,6 +666,7 @@ function gridPlacePass(G, R, opt = {}) {
 // ================= landmark helpers =================
 // a landmark's building: fixed organizations ('landmark' use), or an assigned place, or scenery
 function lmBuilding(id, o, opt = {}) { const d = LM.get(id).district, G = GR[d]; return addNear({ landmark_id: id, district: d, ry: G ? -G.rot : 0, ...o }, opt, opt.maxR || 90); }
+const PGRID = (nb) => PIECE_OF_NB[nb];
 function lmFixed(id, orgs, o, opt) { return must(lmBuilding(id, { use: 'landmark', org_ids: orgs, ...o }, opt), id); }
 function lmAssigned(id, fam, o, opt) {
   const a = LM.get(id).spec.assign, extra = a.candidates && a.candidates.length ? { prefer_orgs: a.candidates.slice() } : {};
@@ -721,9 +794,11 @@ function fillSuburb(G, R, o) {
     if (b) q.house -= 1; return !!b;
   });
   for (const bl of order) {
+    const only = o.housesOnly && o.housesOnly(bl); // a block that takes houses alone (its apartments were placed by hand)
     for (const row of bl.rows) {
       if (done()) return;
       if (o.rowOK && !o.rowOK(row)) continue;
+      if (only) { if (q.house > 0) houses(row); continue; }
       if (row.art) { // the avenue: apartment buildings where the places left room, then houses
         if (q.apt > 0) along(row, 2, () => rr(R, 18, 48), (u, w) => (q.apt <= 0 ? 'stop' : aptLot(row, u, w, 18, 36)));
         if (q.house > 0) houses(row);
@@ -756,56 +831,63 @@ function packWarehouses(G, R, rows, limit, extra) {
 // ================= D2 Inner suburbs =================
 const AIRPORT = {};
 function buildD2() {
-  const G = GR.D2, R = mulberry(0x3D1A + 2), did = 'D2', q = NEED.D2;
-  const o = (rw, extra) => ({ district: did, cell: [rw.i, rw.j], st: G.stOf(rw), ry: rw.ry, ...extra });
-  const rowOK = (row) => !(row.line === 4 && row.i >= 10); // Larkin Avenue ends at Ninth Street
+  const G = GD2, R = mulberry(0x3D1A + 2), did = 'D2', q = NEED.D2, gg = GP['garfield-park'];
+  const o = (rw, extra) => ({ district: did, cell: [rw.i, rw.j], st: rw.G.stOf(rw), ry: rw.ry, ...extra });
   // the airfield east of the interstate: Airport Road, the terminal, the hangars
   {
-    const u13 = G.U(13), v = (3000 - G.cz - u13 * G.s) / G.c, p0 = G.W(u13, v);
-    const st = defStreet({ id: 'D2-airport-road-east', name: 'Airport Road', kind: 'avenue', district: did, width: 14, half: 7, line: [], scheme: 'rural' });
+    const [tx, tz] = AF.terminal.at;
+    const pts = smooth([[5985, 2333], [6200, 2342], [tx - 60, tz - 1]], 50);
     useName('Airport Road', did);
-    const pts = smooth([[p0[0], p0[1]], [3200, 3012], [4400, 3002], [5400, 2990], [5958, 3000]], 50);
-    st.line = rp(pts); st.cum = [0]; for (let k = 1; k < st.line.length; k++) st.cum.push(st.cum[k - 1] + hyp(st.line[k][0] - st.line[k - 1][0], st.line[k][1] - st.line[k - 1][1]));
+    const st = defStreet({ id: 'D2-airport-road-east', name: 'Airport Road', kind: 'avenue', district: did, width: 14, half: 7, line: rp(pts), scheme: 'rural' });
     AIRPORT.road = addRoad(st, pts, {}, true); AIRPORT.st = st;
-    AIRPORT.terminal = lmFixed('d2-airfield', ['O1144'], { kind: 'terminal', model: 'terminal', x: 6000, z: 3000, ry: Math.PI / 2, w: 60, d: 24, h: 9, st }, { maxR: 60 });
+    AIRPORT.terminal = lmFixed('d2-airfield', ['O1144'], { kind: 'terminal', model: 'terminal', x: tx, z: tz, ry: Math.PI / 2, w: 60, d: 24, h: 9, st }, { maxR: 60 });
     AIRPORT.hangars = [];
-    for (let k = 0; k < 5; k++) AIRPORT.hangars.push(must(lmBuilding('d2-airfield', { use: 'outbuilding', kind: 'hangar', model: 'hangar', x: 6640, z: 3260 + k * 85, ry: -Math.PI / 2, w: 40, d: 36, h: 12 }, { maxR: 30 }), 'hangar'));
+    for (let k = 0; k < 5; k++) AIRPORT.hangars.push(must(lmBuilding('d2-airfield', { use: 'outbuilding', kind: 'hangar', model: 'hangar', x: 6640, z: 2600 + k * 85, ry: -Math.PI / 2, w: 40, d: 36, h: 12 }, { maxR: 30 }), 'hangar'));
   }
-  // Larkin Avenue's landmarks
-  lmScenery('d2-water-tower', o(rowOf(G, 4, 3, 'n'), { kind: 'water_tower', model: 'water_tower', x: -420, z: 1860, w: 9, d: 9, h: 32 }), { maxR: 120 });
-  { const rw = rowOf(G, 7, 4, 'n');
+  // Larkin Avenue's landmarks (v1's rowOf calls, shifted by i - 3 and j + 18: Larkin is line j22, Ninth is line i7)
+  lmScenery('d2-water-tower', o(rowOf(gg, 1, 21, 'n'), { kind: 'water_tower', model: 'water_tower', x: 2451, z: 1947, w: 9, d: 9, h: 32 }), { maxR: 120 });
+  { const rw = rowOf(gg, 4, 22, 'n');
     must(rowLot(rw, [0.5, 0.4, 0.6], 8, o(rw, { kind: 'bank', model: 'bank', use: 'landmark', org_ids: ['O0651'], landmark_id: 'd2-old-medianville-savings', w: 20, d: 16, h: 6 }), { soft: true }), 'old savings');
-    const r6 = rowOf(G, 6, 4, 'n');
+    const r6 = rowOf(gg, 3, 22, 'n');
     must(rowLot(r6, [0.5, 0.4, 0.6], 8, o(r6, { kind: 'shop', model: 'shop', use: 'landmark', org_ids: ['O0041'], landmark_id: 'd2-larkin-strip', w: 26, d: 18, h: 5 }), { soft: true }), 'dollar store');
-    const r9 = rowOf(G, 9, 4, 'n'), r9s = rowOf(G, 9, 3, 's');
-    for (let k = 0; k < 4; k++) { const b = must(rowLot(r9, [0.58 + k * 0.045, 0.3 + k * 0.045], 8, o(r9, { kind: 'strip_bay', model: 'strip', use: 'place', family: 'shop', landmark_id: 'd2-larkin-drug-strip', w: 12, d: 16, h: 5 }), { soft: true }), 'drug strip'); credit(did, b.neighbourhood, 'shop'); }
+    const r9 = rowOf(gg, 6, 22, 'n'), r9s = rowOf(gg, 6, 21, 's');
+    for (let k = 0; k < 4; k++) { const b = must(rowLot(r9, [0.46 + k * 0.045, 0.3 + k * 0.045, 0.2 + k * 0.03], 8, o(r9, { kind: 'strip_bay', model: 'strip', use: 'place', family: 'shop', landmark_id: 'd2-larkin-drug-strip', w: 12, d: 16, h: 5 }), { soft: true }), 'drug strip'); credit(did, b.neighbourhood, 'shop'); }
     const m = must(rowLot(r9s, [0.6, 0.45, 0.3], 10, o(r9s, { kind: 'church', model: 'church', use: 'place', family: 'church', prefer_orgs: ['O0967', 'O0969'], landmark_id: 'd2-larkin-methodist', w: 18, d: 28, h: 10 }), { soft: true }), 'methodist'); credit(did, m.neighbourhood, 'church');
-    must(rowLot(r9, [0.93, 0.9], 0, o(r9, { kind: 'bus_stop', model: 'bus_stop', use: 'landmark', org_ids: ['O1139'], landmark_id: 'd2-route-6-stop', w: 4, d: 2.4, h: 3 }), { soft: true }), 'route 6 stop');
+    must(rowLot(r9, [0.9, 0.87, 0.8], 0, o(r9, { kind: 'bus_stop', model: 'bus_stop', use: 'landmark', org_ids: ['O1139'], landmark_id: 'd2-route-6-stop', w: 4, d: 2.4, h: 3 }), { soft: true }), 'route 6 stop');
   }
   // Maple Glen: two nursing-home buildings on an avenue row in Garfield Park
-  for (const [k, fr] of [[0, [3, 8]], [1, [4, 8]]]) { const rw = rowOf(G, fr[0], fr[1], 'n');
+  for (const [k, fr] of [[0, [1, 26]], [1, [2, 26]]]) { const rw = rowOf(gg, fr[0], fr[1], 'n');
     must(rowLot(rw, [0.5, 0.35, 0.65], 14, o(rw, { kind: 'nursing_home', model: 'nursing_home', use: 'gq', tenure_class: 'gq', facility: 'Maple Glen Nursing & Rehabilitation', units: labels('Room', 90, k * 90 + 1), landmark_id: 'd2-maple-glen', org_ids: ['O0557'], w: 52, d: 24, h: 8 }), { soft: true }), 'maple glen'); }
-  // Kettle Creek Mobile Home Community: the office and 120 pads on the rows round Daisy Street and Iris Street
+  // Kettle Creek Mobile Home Community: the office and 120 pads on the plain rows of the Kettle Creek tract nearest the creek's east bank
   {
-    const name = 'Kettle Creek Mobile Home Community', rs = [rowOf(G, 5, 12, 's'), rowOf(G, 5, 13, 'n'), rowOf(G, 5, 13, 's'), rowOf(G, 5, 14, 'n')];
-    must(rowLot(rs[0], [0.5], 8, o(rs[0], { kind: 'office', model: 'office', use: 'landmark', org_ids: ['O1179'], landmark_id: 'd2-kettle-creek-mhc', w: 14, d: 10, h: 4 }), { soft: true }), 'mhc office');
+    const name = 'Kettle Creek Mobile Home Community', kc = CREEKS.find((c) => c.id === 'kettle-creek').pts, kg = GP['kettle-creek'];
+    const near = (x, z) => nearestOnLine(kc, x, z);
+    const rs = kg.blocks.flatMap((bl) => bl.rows).filter((rw) => !rw.art).map((rw) => { const [x, z] = rw.put(rw.uMid, 8), n = near(x, z); return { rw, d: n.d, east: x > n.x }; })
+      .filter((e) => e.east).sort((a, b) => a.d - b.d || a.rw.j - b.rw.j || a.rw.i - b.rw.i).map((e) => e.rw);
+    must(rowLot(rs[0], [0.5, 0.4, 0.6, 0.3, 0.7], 8, o(rs[0], { kind: 'office', model: 'office', use: 'landmark', org_ids: ['O1179'], landmark_id: 'd2-kettle-creek-mhc', w: 14, d: 10, h: 4 }), { soft: true }), 'mhc office');
     let pads = 0;
-    for (const rw of rs) along(rw, 0, () => 9, (u) => { if (pads >= 120) return 'stop'; const b = bAt(rw, u, 5 + 8.5, { kind: 'pad', model: 'mobile', use: 'home', tenure_class: 'pad', units: [''], park: name, w: 4.4, d: 17, h: 3 }); if (b) pads++; return !!b; });
+    for (const rw of rs) { if (pads >= 120) break; along(rw, 0, () => 9, (u) => { if (pads >= 120) return 'stop'; const b = bAt(rw, u, 5 + 8.5, { kind: 'pad', model: 'mobile', use: 'home', tenure_class: 'pad', units: [''], park: name, w: 4.4, d: 17, h: 3 }); if (b) pads++; return !!b; }); }
     if (pads !== 120) throw new Error('Kettle Creek pads ' + pads);
     q.house -= 120;
   }
   groupHomes(G, R, did, 'D2 group homes', 4, 10);
-  // the Medianville Works site: warehouses on the rows north of Larkin Avenue (i6-8, j2-3)
-  const siteRows = []; for (const j of [2, 3]) for (const i of [6, 7, 8]) siteRows.push(...G.cell.get(i + ',' + j).rows);
+  // the Medianville Works site: warehouses on Garfield Park's rows whose block centre is north of z 560
+  const siteRows = gg.blocks.filter((bl) => bl.z < 560).flatMap((bl) => bl.rows);
   packWarehouses(G, R, siteRows, Math.min(BANK.D2.star.industrial, 48), { landmark_id: 'd2-medianville-works-site' });
-  gridPlacePass(G, R, { rowOK });
-  // the mapped block (Larkin Avenue from Cutler Run to Ninth Street with Juniper Street, i3-9 j3-5): about 190 apartment units on the Juniper Street rows that back onto Larkin
-  { let n = 0; for (let i = 3; i <= 9 && n < 190; i++) { const rw = rowOf(G, i, 4, 's');
+  gridPlacePass(G, R, {});
+  // the mapped block (Larkin Avenue from Brannock Run to Ninth Street with Juniper Street, i0-6 j21-23): about 190 apartment units on the Juniper Street rows that back onto Larkin
+  { let n = 0; for (let i = 0; i <= 6 && n < 190; i++) { const rw = rowOf(gg, i, 22, 's');
       along(rw, 4, () => 40, (u) => { if (n >= 190) return 'stop'; const k = 12 + Math.floor(R() * 13), b = bAt(rw, u, 15, { kind: 'apartment', model: 'apartment', use: 'home', tenure_class: 'apartment', units: aptUnits(k), w: 38, d: 15, h: 9.6 }); if (b) { n += k; q.apt -= k; } return !!b; }); } }
-  // the blocks east of the spur (Eastgate and Airport Road, i10-12) fill early, so the spur really splits the district into two real halves
-  const spurSide = (x, z) => { let best = null; for (let k = 1; k < I_SPUR.length; k++) { const d = ptSeg(x, z, I_SPUR[k - 1][0], I_SPUR[k - 1][1], I_SPUR[k][0], I_SPUR[k][1]); if (!best || d < best.d) best = { d, k }; } const a = I_SPUR[best.k - 1], c = I_SPUR[best.k]; return (c[0] - a[0]) * (z - a[1]) - (c[1] - a[1]) * (x - a[0]) > 0; };
-  fillSuburb(G, R, { blockKey: (bl) => bl.r * (bl.x < 1900 && spurSide(bl.x, bl.z) ? 0.35 : 1), lotW: 16, kind: 'house', hw: [8.5, 3], hd: [9, 3], h1: 3.4, h2: 6, two: 0.5, setback: 6, rowOK, model: (R2, two) => (R2() < 0.04 ? 'infill' : pk(two ? ['two', 'cape', 'split'] : ['ranch', 'cape', 'split', 'ranch'], R2)) });
-  for (const b of B) if (b.district === did && b.use === 'place' && b.family === 'industrial' && !b.landmark_id) { const [i, j] = G.cellOf(b.x, b.z); if (i >= 6 && i <= 8 && j >= 2 && j <= 3) { b.landmark_id = 'd2-medianville-works-site'; LM.get(b.landmark_id).building_ids.push(b.building_id); } }
+  // blocks nearest Downtown's centre fill first; Garfield Park's blocks on the far side of the spur from Downtown count 0.35 as far, so the spur really splits a built tract
+  const nearestSeg = (x, z) => { let best = null; for (let k = 1; k < I_SPUR.length; k++) { const d = ptSeg(x, z, I_SPUR[k - 1][0], I_SPUR[k - 1][1], I_SPUR[k][0], I_SPUR[k][1]); if (!best || d < best.d) best = { d, k }; } return best.k; };
+  const spurCross = (k, x, z) => (I_SPUR[k][0] - I_SPUR[k - 1][0]) * (z - I_SPUR[k - 1][1]) - (I_SPUR[k][1] - I_SPUR[k - 1][1]) * (x - I_SPUR[k - 1][0]);
+  const keyOf = new Map();
+  // the mapped block (Larkin from Brannock Run to Ninth) fills first, with houses only (its apartments are the Juniper rows above), so its
+  // houses run the avenue's whole length as the lens draws it
+  const LARKIN = SPEC.areas['d2-larkin-block'].polygon;
+  for (const bl of G.blocks) { let f = 1; if (bl.G === gg) { const k = nearestSeg(bl.x, bl.z); if ((spurCross(k, bl.x, bl.z) > 0) !== (spurCross(k, DOWNTOWN[0], DOWNTOWN[1]) > 0)) f = 0.35; if (pip(bl.x, bl.z, LARKIN)) f = 0; } keyOf.set(bl, bl.r * f); }
+  fillSuburb(G, R, { blockKey: (bl) => keyOf.get(bl), housesOnly: (bl) => bl.G === gg && pip(bl.x, bl.z, LARKIN), lotW: 16, kind: 'house', hw: [8.5, 3], hd: [9, 3], h1: 3.4, h2: 6, two: 0.5, setback: 6, model: (R2, two) => (R2() < 0.04 ? 'infill' : pk(two ? ['two', 'cape', 'split'] : ['ranch', 'cape', 'split', 'ranch'], R2)) });
+  for (const b of B) if (b.district === did && b.use === 'place' && b.family === 'industrial' && !b.landmark_id && b.neighbourhood === 'Garfield Park') { const [i, j] = gg.cellOf(b.x, b.z), bl = gg.cell.get(i + ',' + j); if (bl && bl.z < 560) { b.landmark_id = 'd2-medianville-works-site'; LM.get(b.landmark_id).building_ids.push(b.building_id); } }
 }
 
 // ================= D4 Satellite city: Ashford Mills =================
@@ -905,28 +987,315 @@ function buildD5() {
   fillSuburb(G, R, { lotW: 20, kind: 'house', hw: [8.5, 3], hd: [9, 3], h1: 3.6, h2: 6, two: 0.45, setback: 8, model: (R2) => pk(['ihouse', 'gfw', 'foursquare', 'victorian', 'bungalow', 'ihouse'], R2) });
 }
 
-// ================= D3 Outer suburbs: Fox Hollow's pods =================
+// ================= boulevards and interchanges (spec-v2) =================
+const FEEDERS = []; // D3 roads a phase or a site may connect to: {pts, st}
+function defineBoulevardsAndRamps() {
+  for (const { g, pts } of BOULEVARDS) {
+    useName(g.name, 'D3');
+    const st = defStreet({ id: 'D3-' + g.id, name: g.name, kind: 'boulevard', district: 'D3', width: 2 * g.half_width, half: g.half_width, line: pts, scheme: 'rural' });
+    addRoad(st, pts, {}, true); HWY[g.id] = st;
+  }
+  const IC = GEO['interchanges'].items;
+  for (const it of IC) {
+    const [X0, Z0] = it.at, near = nearestOnLine(I_MAIN, X0, Z0), len = hyp(near.dx, near.dz) || 1;
+    let tx = near.dx / len, tz = near.dz / len; if (tz < 0) { tx = -tx; tz = -tz; }
+    const N = [tz, -tx], X = [near.x, near.z]; // N points east of the interstate
+    // the crossing road's direction, pointing east of the interstate
+    let c;
+    if (it.road === 'Hollow Parkway') c = [TOLL[1][0] - TOLL[0][0], TOLL[1][1] - TOLL[0][1]];
+    else if (it.road === 'I-361 Spur') c = [I_SPUR[1][0] - I_SPUR[0][0], I_SPUR[1][1] - I_SPUR[0][1]];
+    else if (it.road === 'Ashford Road') c = [ASH_RD[1][0] - ASH_RD[0][0], ASH_RD[1][1] - ASH_RD[0][1]];
+    else c = [1, 0];
+    const cl = hyp(c[0], c[1]); c = [c[0] / cl, c[1] / cl]; if (c[0] * N[0] + c[1] * N[1] < 0) c = [-c[0], -c[1]];
+    const sides = it.form === 'diamond' ? [1, -1] : (() => { const side = (it.road === 'Hollow Parkway' ? TOLL[1] : I_SPUR[1]); return [(side[0] - X[0]) * N[0] + (side[1] - X[1]) * N[1] > 0 ? 1 : -1]; })();
+    const at = (a, l) => [X[0] + tx * a + N[0] * l, X[1] + tz * a + N[1] * l];
+    let k = 0;
+    for (const s of sides) {
+      const end = [X[0] + c[0] * s * 180, X[1] + c[1] * s * 180], poly = [];
+      const ramps = [];
+      for (const t of [1, -1]) {
+        const pts = smooth([at(t * 400, s * 32), at(t * 230, s * 60), at(t * 90, s * 105), end], 20);
+        const st = defStreet({ id: `${it.id}-ramp-${++k}`, name: `${it.road} exit ramp`, kind: 'ramp', district: null, width: 9, half: 4.5, line: rp(pts), scheme: 'none' });
+        addRoad(st, pts, {}, true); ramps.push(rp(pts));
+      }
+      poly.push(...ramps[0], ...ramps[1].slice().reverse()); KEEPOUT.push(poly);
+    }
+  }
+  for (const r of ROADS) if (r.district === 'D3' && (r.kind === 'arterial' || r.kind === 'boulevard')) FEEDERS.push({ pts: r.pts, st: STREETS.get(r.street_id) });
+}
+
+// ================= D3 Outer suburbs: four communities of phases =================
 const TOLLPLAZA = {};
+const D3R = mulberry(0x3D1A + 3);
+const PHASEPOLYS = D3F.phases.map((p) => p.outline.map((q) => [q[0], q[1]]));
+const distPoly = (x, z, poly) => { let d = 1e18; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], e = ptSeg(x, z, a[0], a[1], b[0], b[1]); if (e < d) d = e; } return d; };
 const D3NAMES = (() => {
   const R = mulberry(0xF0C5), adj = ['Upper', 'Lower', 'Old', 'Little', 'Great', 'Sweet', 'Wild', 'Silver', 'Golden', 'Red', 'Blue', 'Quiet', 'Hidden', 'North', 'South', 'High', 'Low', 'Green'];
   const bird = ['Wren', 'Finch', 'Heron', 'Plover', 'Kestrel', 'Osprey', 'Egret', 'Thrush', 'Lark', 'Swallow', 'Robin', 'Bunting', 'Tern', 'Teal', 'Curlew', 'Sparrow', 'Warbler', 'Oriole', 'Bobolink', 'Meadowlark', 'Phoebe', 'Vireo', 'Nuthatch', 'Chickadee', 'Killdeer'];
-  const all = []; for (const a of adj) for (const b of bird) all.push(`${a} ${b}`);
+  const suf = ['Court', 'Place', 'Circle', 'Way', 'Lane'], all = [];
+  for (const a of adj) for (const b of bird) all.push(`${a} ${b}`);
   for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-  let k = 0; return { court: () => all[k++] };
+  let k = 0; return { court: () => { const n = k++; return `${all[n % all.length]} ${suf[Math.floor(n / all.length) % suf.length]}`; } };
 })();
-const POD_WORDS = ['Heights', 'Landing', 'Crossing', 'Overlook', 'Commons', 'Reserve', 'Estates', 'Orchard', 'Green', 'Point', 'Terrace', 'Village', 'Walk', 'Run', 'Glen', 'Crest', 'Cove', 'Grove', 'Meadow', 'Farms', 'Hill', 'Park', 'Ridge', 'Brook', 'Bend', 'Springs', 'Fields', 'Pointe', 'Haven', 'Square'];
-const LOOP_SUF = ['Drive', 'Lane', 'Circle', 'Trail'];
+const SITE_NAME = { 'fox-hollow-school': 'Fox Hollow School', 'stonebridge-school': 'Stonebridge School', 'uplands-school': 'Uplands School', 'lakeshore-school': 'Lakeshore School', 'stonebridge-town-center': 'Stonebridge Center', 'stonebridge-east-center': 'Stonebridge Exit',
+  'corner-prairie': 'Prairie Corner', 'corner-fox-branch': 'Branch Corner', 'corner-uplands-west': 'Uplands West Corner', 'corner-uplands-east': 'Uplands East Corner', 'corner-lakeshore': 'Lakeshore Corner',
+  'exit-cluster-south': 'Lakeshore Exit', 'exit-cluster-north': 'Willow Exit', 'garden-apartments-east': 'Stonebridge Gardens', 'garden-apartments-commons': 'Hollow Gardens' };
+const histories = new Map();
+const planName = (key) => { // the builder's rule: no same plan and elevation within two lots
+  const h = histories.get(key) || []; let m; for (let a = 0; a < 20; a++) { m = pk(['ashby', 'brookfield', 'carlisle', 'dalton', 'everett'], D3R) + '-' + pk(['A', 'B', 'C'], D3R); if (!h.slice(-2).includes(m)) break; }
+  h.push(m); histories.set(key, h); return m;
+};
+function hitsBuilding(x, z, r) {
+  const i = Math.floor(x / BHC), j = Math.floor(z / BHC);
+  for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) { const l = BH.get(bhk(a, b)); if (l) for (const q of l) if (hyp(q.x - x, q.z - z) < q._rad + r) return true; }
+  return false;
+}
+const crossesMile = (p, q) => { for (const ax of [0, 1]) { const lo = Math.min(p[ax], q[ax]), hi = Math.max(p[ax], q[ax]); for (let k = Math.floor(lo / MILE); k <= Math.ceil(hi / MILE); k++) if (lo < k * MILE - 12 && hi > k * MILE + 12) return true; } return false; };
+// a short service road from one of these points to the nearest feeder (arterial or boulevard) it can reach without crossing a mile road, a building or a creek
+function connect(startPts, name, id, maxLen = 700) {
+  const cands = [];
+  for (const p of startPts) for (const f of FEEDERS) { const n = nearestOnLine(f.pts, p[0], p[1]); cands.push({ p, q: [n.x, n.z], d: n.d }); }
+  cands.sort((a, b) => a.d - b.d);
+  for (const c of cands.slice(0, 80)) {
+    if (c.d > maxLen || c.d < 3) continue;
+    if (crossesMile(c.p, c.q)) continue;
+    let bad = false; const n = Math.max(2, Math.ceil(c.d / 6));
+    for (let k = 1; k < n && !bad; k++) { const x = lerp(c.p[0], c.q[0], k / n), z = lerp(c.p[1], c.q[1], k / n); if (hitsBuilding(x, z, 8) || CREEKIDX.dist(x, z, 60) < 3 || inDist('D6', x, z) && c.d > 150) bad = true; }
+    if (bad) continue;
+    useName(name, 'D3');
+    const st = defStreet({ id, name, kind: 'service', district: 'D3', width: 10, half: 5, line: [c.p, c.q], scheme: 'court' }); addRoad(st, st.line, {}, true); return st;
+  }
+  return null;
+}
+const thin = (pts, every) => pts.filter((p, k) => k % every === 0 || k === pts.length - 1);
+// houses along a street, both sides (or the given ones), in the style's lots
+function houseStreet(st, pts, o) {
+  let placed = 0; const q = NEED.D3;
+  const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + hyp(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+  const L = cum[cum.length - 1];
+  for (const side of o.sides || [1, -1]) {
+    let s = (o.start ?? 12) + o.lot / 2, k = 1;
+    while (s <= L - (o.end ?? 8) - o.lot / 2 + 1e-6 && q.house > 0) {
+      while (k < pts.length - 1 && cum[k] < s) k++;
+      const a = pts[k - 1], b = pts[k], l = cum[k] - cum[k - 1] || 1, t = (s - cum[k - 1]) / l, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
+      const x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t), nx = -dz * side, nz = dx * side;
+      const hw = Math.min(rr(D3R, o.hw[0], o.hw[1]), o.lot - 5), hd = rr(D3R, o.hd[0], o.hd[1]), off = st.half + o.setback + hd / 2;
+      const h = tryAdd({ district: 'D3', kind: 'house', model: planName(st.id), use: 'home', tenure_class: 'house', units: [''], x: x + nx * off, z: z + nz * off, ry: Math.atan2(nx, nz), w: hw, d: hd, h: D3R() < 0.7 ? 6.4 : 3.6, st }, { within: o.within });
+      if (h) { q.house--; placed++; }
+      s += o.lot;
+    }
+  }
+  return placed;
+}
+// a cul-de-sac from a point on a collector, along the unit direction (dx, dz): longest length up to maxLen whose bulb fits inside the phase
+function courtFrom(P, ok, x, z, dx, dz, maxLen, bulb) {
+  for (let L = maxLen; L >= 50; L -= 10) {
+    const ex = x + dx * L, ez = z + dz * L; if (!ok([ex + dx * bulb * 0.8, ez + dz * bulb * 0.8], 6) || !ok([ex, ez], bulb * 0.6)) continue;
+    let good = true; for (let s = 10; s < L && good; s += 20) if (!ok([x + dx * s, z + dz * s], 6)) good = false;
+    if (good) return [[x, z], [ex, ez]];
+  }
+  return null;
+}
+const D3FULL = new Set(); // every D3 phase street's full name
+function buildPhase(ph, idx, state) {
+  const q = NEED.D3, P = ph.outline.map((p) => [p[0], p[1]]), S = D3F.phase_styles[ph.style], R = mulberry(0xD3A000 + idx * 7919), pickR = (r) => r[0] + R() * (r[1] - r[0]);
+  const word = ph.name.startsWith(ph.neighbourhood + ' ') ? ph.name.slice(ph.neighbourhood.length + 1) : ph.name, SUF = ['Drive', 'Lane', 'Circle', 'Trail', 'Way'][idx % 5];
+  const ok = (p, m) => pip(p[0], p[1], P) && distPoly(p[0], p[1], P) >= m;
+  const specs = []; // {id, name, kind, pts, closed}
+  const nameOf = (nm) => { // one name, one street: a run that would repeat a name takes the next street word, then a number
+    let n = nm;
+    if (D3FULL.has(n)) {
+      const base = nm.replace(/ (Drive|Lane|Circle|Trail|Way)$/, '');
+      n = null; for (const s of ['Place', 'Path', 'Row', 'Terrace', 'Pass', 'Walk', 'Run', 'Loop']) if (!D3FULL.has(`${base} ${s}`)) { n = `${base} ${s}`; break; }
+      for (let k = 2; !n || D3FULL.has(n); k++) n = `${nm} ${k}`;
+    }
+    D3FULL.add(n); useName(n, 'D3'); return n;
+  };
+  let cx = 0, cz = 0; for (const p of P) { cx += p[0]; cz += p[1]; } cx /= P.length; cz /= P.length;
+  let sxx = 0, sxz = 0, szz = 0; for (const p of P) { sxx += (p[0] - cx) ** 2; sxz += (p[0] - cx) * (p[1] - cz); szz += (p[1] - cz) ** 2; }
+  let th = 0.5 * Math.atan2(2 * sxz, sxx - szz); const snap = Math.round(th / (Math.PI / 2)) * (Math.PI / 2); if (Math.abs(th - snap) < 0.4) th = snap;
+  const U = [Math.cos(th), Math.sin(th)], V = [-Math.sin(th), Math.cos(th)], W = (u, v) => [cx + u * U[0] + v * V[0], cz + u * U[1] + v * V[1]];
+  let umin = 1e18, umax = -1e18, vmin = 1e18, vmax = -1e18;
+  for (const p of P) { const u = (p[0] - cx) * U[0] + (p[1] - cz) * U[1], v = (p[0] - cx) * V[0] + (p[1] - cz) * V[1]; umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v); }
+  const mk = (id, name, kind, pts) => specs.push({ id: `${ph.id}-${id}`, name, kind, pts });
+  const lot = S.lot_m[0] + R() * (S.lot_m[1] - S.lot_m[0]) * 0.25, setback = pickR(S.setback_m), sp = S.street_spacing_m[0] + R() * (S.street_spacing_m[1] - S.street_spacing_m[0]) * 0.2;
+  const est = ph.style === 'estates';
+  const house = { lot, setback, hw: est ? [18, 26] : [11, 15], hd: est ? [15, 19] : [11, 14], within: P };
+  const amp = (S.bend_m[0] + R() * (S.bend_m[1] - S.bend_m[0])) * 0.25, lam = 600 + R() * 400, phi = R() * 6.28, bend = (u) => amp * Math.sin((u - umin) / lam * 6.283 + phi);
+  const runsOf = (f, step, m) => { // sample f(u) -> point over [umin, umax]; runs of consecutive samples inside the phase
+    const runs = []; let run = null;
+    for (let u = umin; u <= umax; u += step) { const p = f(u); if (ok(p, m)) { if (!run) runs.push(run = { u0: u, pts: [] }); run.pts.push(p); run.u1 = u; } else run = null; }
+    return runs.filter((r) => r.u1 - r.u0 >= 60);
+  };
+  if (ph.style === 'rows' || ph.style === 'loops') {
+    const nLines = Math.max(1, Math.floor((vmax - vmin) / sp)), v0 = vmin + ((vmax - vmin) - (nLines - 1) * sp) / 2, lines = [];
+    for (let k = 0; k < nLines; k++) lines.push(runsOf((u) => W(u, v0 + k * sp + bend(u)), 20, 8));
+    const DIRS = ['North', 'Middle', 'South', 'East', 'West', 'Upper', 'Lower', 'Inner', 'Outer', 'Far', 'Near', 'Mid', 'High', 'Low', 'Back', 'Front'];
+    const dirName = (k) => `${word} ${DIRS[k % DIRS.length]}${k >= DIRS.length ? ' ' + (Math.floor(k / DIRS.length) + 1) : ''}`;
+    if (ph.style === 'rows') {
+      const every = pickR(S.cross_street_every_m); let kc = 0;
+      for (let u = umin + every / 2; u < umax; u += every) { for (const r of runsOf((t) => W(u, vmin + (t - umin) / (umax - umin) * (vmax - vmin)), 20, 8)) { mk('x' + kc, nameOf(`${word} Cross ${SUF}`), 'street', thin(r.pts, 2)); kc++; } }
+      for (let k = 0; k < nLines; k++) lines[k].forEach((r, m) => mk(`s${k}-${m}`, nameOf(`${dirName(k)} ${SUF}`), 'street', thin(r.pts, 2)));
+    } else {
+      for (let k = 0; k < nLines; k += 2) {
+        const A = lines[k], Bs = lines[k + 1] || [], used = new Set();
+        A.forEach((a, m) => {
+          const bi = Bs.findIndex((b, bj) => !used.has(bj) && Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) >= 120);
+          if (bi < 0) { mk(`s${k}-${m}`, nameOf(`${dirName(k)} ${SUF}`), 'street', thin(a.pts, 2)); return; }
+          used.add(bi); const b = Bs[bi], u0 = Math.max(a.u0, b.u0), u1 = Math.min(a.u1, b.u1);
+          const ln = (kk) => { const o = []; for (let u = u0; u <= u1 + 1e-6; u += 20) o.push(W(u, v0 + kk * sp + bend(u))); return thin(o, 2); };
+          const pa = ln(k), pb = ln(k + 1).reverse(), loop = [...pa, ...pb, pa[0]];
+          const nm = nameOf(`${dirName(k)} ${SUF}`); mk(`l${k}-${m}`, nm, 'loop', loop); specs[specs.length - 1].closed = true;
+          for (const [eu, du] of [[u0, -1], [u1, 1]]) { // a court off each end
+            const mv = v0 + (k + 0.5) * sp + bend(eu), [x, z] = W(eu, mv), c = courtFrom(P, ok, x, z, U[0] * du, U[1] * du, pickR(S.court_len_m), 14);
+            if (c) mk(`c${k}-${m}-${du}`, nameOf(D3NAMES.court()), 'court', c);
+          }
+          // the leftovers of the longer run
+          for (const [r, kk] of [[a, k], [b, k + 1]]) { if (r.u0 < u0 - 80) { const o = []; for (let u = r.u0; u <= u0 - 30; u += 20) o.push(W(u, v0 + kk * sp + bend(u))); if (o.length > 3) mk(`e${kk}-${m}a`, nameOf(`${dirName(kk)} ${SUF}`), 'street', thin(o, 2)); }
+            if (r.u1 > u1 + 80) { const o = []; for (let u = u1 + 30; u <= r.u1; u += 20) o.push(W(u, v0 + kk * sp + bend(u))); if (o.length > 3) mk(`e${kk}-${m}b`, nameOf(`${dirName(kk)} ${SUF}`), 'street', thin(o, 2)); } }
+        });
+        Bs.forEach((b, bj) => { if (!used.has(bj)) mk(`s${k + 1}-${bj}`, nameOf(`${dirName(k + 1)} ${SUF}`), 'street', thin(b.pts, 2)); });
+      }
+    }
+  } else if (ph.style === 'courts' || ph.style === 'estates') {
+    const cl = S.court_len_m[0] + R() * (S.court_len_m[1] - S.court_len_m[0]) * 0.2, bulb = S.bulb_r_m, band = 2 * (cl + bulb + 4);
+    const nC = Math.max(1, Math.round((vmax - vmin) / band)), step = (vmax - vmin) / nC;
+    const cs = S.street_spacing_m[0] + R() * (S.street_spacing_m[1] - S.street_spacing_m[0]) * 0.2;
+    for (let k = 0; k < nC; k++) {
+      const v0 = vmin + (k + 0.5) * step, runs = runsOf((u) => W(u, v0 + bend(u)), 20, 8);
+      runs.forEach((r, m) => {
+        const nm = nameOf(`${ph.name} ${['Drive', 'Lane', 'Circle', 'Trail', 'Way'][(idx + k + m) % 5]}`);
+        mk(`k${k}-${m}`, nm, 'street', thin(r.pts, 2));
+        let c = 0;
+        for (let u = r.u0 + cs / 2; u <= r.u1 - cs / 2; u += cs) {
+          const vv = v0 + bend(u), [x, z] = W(u, vv);
+          for (const sd of [1, -1]) { const ct = courtFrom(P, ok, x, z, V[0] * sd, V[1] * sd, cl, bulb); if (ct) { mk(`k${k}-${m}-c${c++}`, nameOf(D3NAMES.court()), 'court', ct); specs[specs.length - 1].bulb = bulb; } }
+        }
+      });
+    }
+  }
+  // lay them down, in order, until the district's houses are housed
+  const built = [];
+  for (const sp2 of specs) {
+    const half = sp2.kind === 'court' ? 4.5 : 5; sp2.st = defStreet({ id: sp2.id, name: sp2.name, kind: sp2.kind, district: 'D3', width: half * 2, half, line: sp2.pts, scheme: 'court' });
+    addRoad(sp2.st, sp2.pts, {}, true); built.push(sp2);
+  }
+  for (const sp2 of specs) {
+    if (q.house <= 0) break; const st = sp2.st;
+    if (sp2.kind === 'street' && sp2.id.includes('-x')) continue; // cross streets carry no lots
+    const start = sp2.kind === 'court' ? 16 : 10;
+    let n = houseStreet(st, sp2.pts, { ...house, start, end: sp2.kind === 'court' ? 40 : 8 });
+    if (sp2.bulb) { const e = sp2.pts[sp2.pts.length - 1]; for (let a = 0; a < 7 && q.house > 0; a++) { const t = a / 7 * Math.PI * 2 + 0.3, hx = e[0] + Math.cos(t) * sp2.bulb, hz = e[1] + Math.sin(t) * sp2.bulb;
+      if (tryAdd({ district: 'D3', kind: 'house', model: planName(st.id), use: 'home', tenure_class: 'house', units: [''], x: hx, z: hz, ry: Math.atan2(Math.cos(t), Math.sin(t)), w: 13, d: 12, h: R() < 0.7 ? 6.4 : 3.6, st }, { within: P })) { q.house--; n++; } } }
+  }
+  if (built.length) {
+    const starts = []; for (const b of built) { starts.push(b.pts[0], b.pts[b.pts.length - 1]); for (let k = 2; k < b.pts.length - 2; k += 3) starts.push(b.pts[k]); }
+    const c = connect(starts, `${ph.name} Access`, `${ph.id}-access`);
+    if (!c) state.noAccess.push(ph.id);
+  }
+  return built.length;
+}
+// Fox Hollow, the mapped phase: Fox Hollow Drive, a loop with courts, built as the spec's blocks.json describes
+function buildFoxHollow(ph, state) {
+  const q = NEED.D3, P = ph.outline.map((p) => [p[0], p[1]]), R = mulberry(0xF0C5E), ok = (p, m) => pip(p[0], p[1], P) && distPoly(p[0], p[1], P) >= m;
+  const [cx, cz] = [-2102, 6784];
+  let rx = 270, rz = 262, loop;
+  for (let tries = 0; tries < 20; tries++) {
+    loop = []; for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI * 2, sq = 0.7, c1 = Math.sign(Math.cos(t)) * Math.pow(Math.abs(Math.cos(t)), sq), c2 = Math.sign(Math.sin(t)) * Math.pow(Math.abs(Math.sin(t)), sq); loop.push([cx + c1 * rx, cz + c2 * rz]); }
+    if (loop.every((p) => ok(p, 24))) break; rx -= 10; rz -= 10;
+  }
+  useName('Fox Hollow Drive', 'D3');
+  const loopSt = defStreet({ id: `${ph.id}-loop`, name: 'Fox Hollow Drive', kind: 'loop', district: 'D3', width: 10, half: 5, line: loop, scheme: 'court' }); addRoad(loopSt, loop, {}, true);
+  const culs = [], nC = 6, fixed = ['Bramble Way', 'Thistle Court', 'Larkspur Court'];
+  for (let c2 = 0; c2 < nC; c2++) {
+    const t = (c2 + 0.5) / nC * Math.PI * 2 + R() * 0.3, ex = Math.cos(t), ez = Math.sin(t), sx = cx + ex * rx * 0.97, sz = cz + ez * rz * 0.97, len = 120 + R() * 50, bx = cx + ex * (rx - len), bz = cz + ez * (rz - len);
+    const mx = (sx + bx) / 2 + ez * (R() - 0.5) * 50, mz = (sz + bz) / 2 - ex * (R() - 0.5) * 50, stem = smooth([[sx, sz], [mx, mz], [bx, bz]], 15);
+    const nm = fixed[c2] || D3NAMES.court(); useName(nm, 'D3');
+    const st = defStreet({ id: `${ph.id}-ct${c2}`, name: nm, kind: 'court', district: 'D3', width: 9, half: 4.5, line: stem, scheme: 'court' }); addRoad(st, stem, {}, true);
+    culs.push({ st, stem, bx, bz });
+  }
+  const house = { lot: 25, setback: 9, hw: [11, 15], hd: [11, 14], within: P };
+  for (const c of culs) for (let a = 0; a < 7 && q.house > 0; a++) { const t = a / 7 * Math.PI * 2, hx = c.bx + Math.cos(t) * 30, hz = c.bz + Math.sin(t) * 30;
+    if (tryAdd({ district: 'D3', kind: 'house', model: planName(c.st.id), use: 'home', tenure_class: 'house', units: [''], x: hx, z: hz, ry: Math.atan2(Math.cos(t), Math.sin(t)), w: 13, d: 12, h: R() < 0.7 ? 6.4 : 3.6, st: c.st }, { within: P })) q.house--; }
+  for (const c of culs) houseStreet(c.st, c.stem, { ...house, lot: 24, start: 16, end: 40 });
+  houseStreet(loopSt, loop, house);
+  lmScenery('d3-stormwater-pond', { kind: 'pond', model: 'pond', x: cx + 12, z: cz + 6, ry: 0, w: 70, d: 45, h: 0.3 }, { maxR: 120, noGreen: true });
+  lmScenery('d3-water-tower', { kind: 'water_tower', model: 'water_tower', x: cx + 90, z: cz - 40, ry: 0, w: 9, d: 9, h: 34 }, { maxR: 120, noGreen: true });
+  const c = connect([...loop.filter((p, k) => k % 4 === 0), ...culs.map((c3) => c3.stem[0])], 'Fox Hollow Access', `${ph.id}-access`);
+  if (!c) state.noAccess.push(ph.id);
+}
+// ----- sites: drives, apartments, places
+const SITEDRV = new Map();
+function siteDrives(id) {
+  if (SITEDRV.has(id)) return SITEDRV.get(id);
+  const s = SITES[id], poly = s.poly, bb = bboxOf(poly), horiz = bb[2] - bb[0] >= bb[3] - bb[1], span = horiz ? bb[3] - bb[1] : bb[2] - bb[0];
+  const pitch = s.kind === 'exit_cluster' ? 120 : 90, n = Math.max(1, Math.floor((span - 20) / pitch)), mid = horiz ? (bb[1] + bb[3]) / 2 : (bb[0] + bb[2]) / 2, out = [];
+  const nm = SITE_NAME[id] || id, ORD = ['North', 'Middle', 'South', 'East', 'West'];
+  for (let k = 0; k < n; k++) {
+    const c = mid + (k - (n - 1) / 2) * Math.min(pitch, (span - 20) / n);
+    if (Math.abs(c - Math.round(c / MILE) * MILE) < 16) continue; // lying on a mile road
+    const runs = []; let run = null;
+    for (let t = (horiz ? bb[0] : bb[1]) + 10; t <= (horiz ? bb[2] : bb[3]) - 10; t += 10) {
+      const p = horiz ? [t, c] : [c, t], okp = pip(p[0], p[1], poly) && distPoly(p[0], p[1], poly) >= 10 && Math.abs(t - Math.round(t / MILE) * MILE) >= 16;
+      if (okp) { if (!run) runs.push(run = []); run.push(p); } else run = null;
+    }
+    runs.filter((r) => r.length >= 4).forEach((pts, m) => {
+      const name = (n === 1 ? `${nm} Drive` : `${nm} ${ORD[k % 5]} Drive`) + (m ? ' ' + (m + 1) : ''); useName(name, 'D3');
+      const st = defStreet({ id: `D3-site-${id}-${k}-${m}`, name, kind: 'service', district: 'D3', width: 10, half: 5, line: thin(pts, 3), scheme: 'court' }); addRoad(st, st.line, {}, true);
+      out.push({ st, pts: st.line });
+    });
+  }
+  if (out.length) { const c = connect(out.flatMap((d) => [d.pts[0], d.pts[d.pts.length - 1]]), `${nm} Access`, `D3-site-${id}-access`, 900); if (!c) console.log('  (no access road for site ' + id + ')'); }
+  SITEDRV.set(id, out); return out;
+}
+// a building on a site's drives: scan the drives' two sides from a seeded start
+function placeOnSite(id, o, opt, R) {
+  const drives = siteDrives(id); if (!drives.length) return null;
+  const cand = [];
+  for (const d of drives) { const cum = [0]; for (let k = 1; k < d.pts.length; k++) cum.push(cum[k - 1] + hyp(d.pts[k][0] - d.pts[k - 1][0], d.pts[k][1] - d.pts[k - 1][1])); const L = cum[cum.length - 1];
+    for (const side of [1, -1]) for (let s = 8; s < L - 4; s += 7) { let k = 1; while (k < d.pts.length - 1 && cum[k] < s) k++; const a = d.pts[k - 1], b = d.pts[k], l = cum[k] - cum[k - 1] || 1, t = (s - cum[k - 1]) / l;
+      cand.push({ d, side, x: lerp(a[0], b[0], t), z: lerp(a[1], b[1], t), dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l }); } }
+  const off = Math.floor(R() * cand.length);
+  for (let m = 0; m < cand.length; m++) {
+    const c = cand[(m + off) % cand.length], nx = -c.dz * c.side, nz = c.dx * c.side, dist = c.d.st.half + 6 + o.d / 2;
+    const b = tryAdd({ district: 'D3', x: c.x + nx * dist + c.dx * o.w / 2 * 0, z: c.z + nz * dist, ry: Math.atan2(nx, nz), st: c.d.st, ...o }, opt); if (b) return b;
+  }
+  return null;
+}
+function gardenSite(id, count) {
+  const s = SITES[id], bb = bboxOf(s.poly), q = NEED.D3, nm = SITE_NAME[id];
+  // the site's box, cut at the mile roads
+  let xs = [bb[0]]; for (let k = Math.ceil(bb[0] / MILE); k * MILE < bb[2]; k++) if (k * MILE > bb[0] + 20) xs.push(k * MILE - 16, k * MILE + 16); xs.push(bb[2]);
+  const boxes = []; for (let i = 0; i < xs.length; i += 2) boxes.push([xs[i], bb[1], xs[i + 1], bb[3]]);
+  let left = count, cn = 0; const ringPts = [];
+  boxes.forEach((bx, bi) => {
+    const x0 = bx[0] + 22, x1 = bx[2] - 22, z0 = bx[1] + 22, z1 = bx[3] - 22; if (x1 - x0 < 120 || z1 - z0 < 100) return;
+    const ring = [[x0, z0], [x1, z0], [x1, z1], [x0, z1], [x0, z0]], rn = `${nm} Circle` + (bi ? ' ' + (bi + 1) : ''); useName(rn, 'D3');
+    const rst = defStreet({ id: `D3-site-${id}-ring${bi}`, name: rn, kind: 'loop', district: 'D3', width: 9, half: 4.5, line: ring, scheme: 'court' }); addRoad(rst, ring, {}, true); ringPts.push(ring[0], ring[1], ring[2], ring[3]);
+    const drives = [];
+    for (let zc = z0 + 42; zc < z1 - 20; zc += 86) {
+      const cname = `${nm} Court ${++cn}`; useName(cname, 'D3');
+      const st = defStreet({ id: `D3-site-${id}-c${cn}`, name: cname, kind: 'court', district: 'D3', width: 9, half: 4.5, line: [[x0, zc], [x1, zc]], scheme: 'court' }); addRoad(st, st.line, {}, true); drives.push(st);
+    }
+    for (const st of drives) for (const side of [1, -1]) for (let x = x0 + 30; x < x1 - 20 && left > 0; x += 50) {
+      const n = Math.min(24, q.apt), z = st.line[0][1] + side * (4.5 + 5 + 8);
+      const b = tryAdd({ district: 'D3', kind: 'garden_apartment', model: 'apartment', use: 'home', tenure_class: 'apartment', units: aptUnits(Math.max(n, 2)), x, z, ry: side > 0 ? 0 : Math.PI, w: 44, d: 16, h: 9.6, st }, {});
+      if (b) { q.apt -= b.units.length; left--; }
+    }
+  });
+  if (left > 0 && q.apt > 0) throw new Error(`garden site ${id}: ${left} buildings short`);
+  const c = connect(ringPts, `${nm} Access`, `D3-site-${id}-access`, 900); if (!c) console.log('  (no access road for site ' + id + ')');
+}
 function buildD3() {
-  const R = mulberry(0x3D1A + 3), did = 'D3', q = NEED.D3, POD = 800, box = SPEC.districts.D3.form.box, ST = SPEC.streets.D3;
-  // arterials: Roads (north-south) and Parkways (east-west) on the 800 m grid
-  for (const [x, nm] of Object.entries(ST.arterials_x)) { useName(nm, did); const st = defStreet({ id: `D3-ax${x}`, name: nm, kind: 'arterial', district: did, width: 16, half: 8, line: [[+x, box.z0], [+x, box.z1]], scheme: 'rural' }); addRoad(st, st.line, {}, true); }
-  for (const [z, nm] of Object.entries(ST.arterials_z)) { useName(nm, did); const st = defStreet({ id: `D3-az${z}`, name: nm, kind: 'arterial', district: did, width: 16, half: 8, line: [[box.x0, +z], [box.x1, +z]], scheme: 'rural' }); addRoad(st, st.line, {}, true); }
-  const artX = (x) => STREETS.get(`D3-ax${x}`), artZ = (z) => STREETS.get(`D3-az${z}`);
-  const pods = [];
-  for (let px = box.x0; px < box.x1; px += POD) for (let pz = box.z0; pz < box.z1; pz += POD) pods.push({ x0: px, z0: pz, x: px + POD / 2, z: pz + POD / 2, r2: (px + POD / 2) ** 2 + (pz + POD / 2 - 4000) ** 2 }); // exact integers
-  pods.sort((a, b) => a.r2 - b.r2 || a.x0 - b.x0 || a.z0 - b.z0); // twelve pods tie in threes: break ties by position, not by rounding
-  // the toll plaza on Hollow Parkway, turned to the road (spec-v1.1, C1)
-  {
+  const did = 'D3', q = NEED.D3, state = { noAccess: [] };
+  // phases, in fill order, until the houses are housed
+  const order = D3F.phases.slice().sort((a, b) => a.fill_order - b.fill_order); let nb = 0;
+  for (const ph of order) { if (q.house <= 0) break; if (ph.style === 'fox_hollow') buildFoxHollow(ph, state); else buildPhase(ph, D3F.phases.indexOf(ph), state); nb++; }
+  if (q.house > 0) throw new Error('D3 houses short: ' + q.house + ' after ' + nb + ' phases');
+  console.log(`  D3: ${nb} of ${order.length} phases built; ${state.noAccess.length} without an access road ${state.noAccess.join(' ')}`);
+  // the garden apartments: 24-unit buildings, the last one smaller
+  { const total = Math.ceil(q.apt / 24), east = Math.ceil(total / 2); gardenSite('garden-apartments-east', east); gardenSite('garden-apartments-commons', total - east); if (q.apt > 0) throw new Error('D3 apartments short ' + q.apt); }
+  { // the toll plaza on Hollow Parkway, turned to the road (spec-v1.1, C1)
     let kbest = 1, bd = 1e9; for (let k = 0; k < TOLL.length; k++) { const d = hyp(TOLL[k][0] - 2645, TOLL[k][1] - 5687); if (d < bd) { bd = d; kbest = k; } }
     const k0 = Math.max(0, kbest - 1), k1 = Math.min(TOLL.length - 1, kbest + 1), dx = TOLL[k1][0] - TOLL[k0][0], dz = TOLL[k1][1] - TOLL[k0][1], L = hyp(dx, dz), tx = dx / L, tz = dz / L;
     const px = TOLL[kbest][0], pz = TOLL[kbest][1], nx = -tz, nz = tx; // across the road
@@ -934,134 +1303,118 @@ function buildD3() {
     TOLLPLAZA.v = { road_id: 'hollow-parkway/0', x: r1(px), z: r1(pz), travel_dir: [r3(tx), r3(tz)], lanes: SPEC.toll_plaza.lanes, booths, canopy: { x: r1(px), z: r1(pz), ry: r3(Math.atan2(-nz, nx)), w: 40, d: 16 }, tx, tz, nx, nz };
     TOLLPLAZA.office = [px + nx * 46, pz + nz * 46, Math.atan2(nx, nz)];
   }
-  const homesDone = () => q.house <= 0 && q.apt <= 0;
-  const bankLeft = () => Object.values(BANK.D3.named).some((c) => Object.values(c).some((n) => n > 0)) || Object.values(BANK.D3.star).some((n) => n > 0);
-  const histories = new Map();
-  const planName = (key) => { // the builder's rule: no same plan and elevation within two lots
-    const h = histories.get(key) || []; let m; for (let a = 0; a < 20; a++) { m = pk(['ashby', 'brookfield', 'carlisle', 'dalton', 'everett'], R) + '-' + pk(['A', 'B', 'C'], R); if (!h.slice(-2).includes(m)) break; }
-    h.push(m); histories.set(key, h); return m;
+  { const [ox, oz, ory] = TOLLPLAZA.office; TOLLPLAZA.building = must(lmBuilding('d3-toll-plaza', { use: 'landmark', kind: 'office', model: 'office', org_ids: ['O1151'], x: ox, z: oz, ry: ory, w: 16, d: 12, h: 5, st: HWY.toll }, { maxR: 40, noGreen: true }), 'toll office'); }
+  // Fox Hollow's school and Hollow Commons, on the Parkway
+  const onParkway = (x, z) => { const n = nearestOnLine(TOLL, x, z), l = hyp(n.dx, n.dz), tx = n.dx / l, tz = n.dz / l; let nx = -tz, nz = tx; if ((x - n.x) * nx + (z - n.z) * nz < 0) { nx = -nx; nz = -nz; } return { px: n.x, pz: n.z, tx, tz, nx, nz }; };
+  { const p = onParkway(-2655, 7154); lmFixed('d3-elementary-school', ['O1092'], { kind: 'school', model: 'school', x: p.px + p.nx * 92, z: p.pz + p.nz * 92, ry: Math.atan2(p.nx, p.nz), w: 56, d: 26, h: 8, st: HWY.toll }, { maxR: 60 });
+    const c = onParkway(-2010, 7315); // south side, the bays in a row facing the Parkway across a parking lot
+    let nx = c.nx, nz = c.nz; if (nz < 0) { nx = -nx; nz = -nz; }
+    for (let k = 0; k < 7; k++) { const s = (k - 3) * 14, b = must(lmBuilding('d3-hollow-commons', { use: 'place', family: 'shop', kind: 'strip_bay', model: 'strip', x: c.px + c.tx * s + nx * 108, z: c.pz + c.tz * s + nz * 108, ry: Math.atan2(nx, nz), w: 12.6, d: 20, h: 5.5, st: HWY.toll }, { maxR: 30 }), 'hollow commons'); credit(did, b.neighbourhood, 'shop'); } }
+  { // Wexford Commons, by the Stonebridge town centre
+    const b = must(lmBuilding('d3-wexford-commons', { use: 'gq', kind: 'assisted_living', model: 'assisted_living', tenure_class: 'gq', facility: 'Wexford Commons Senior Living', units: labels('Room', 80), org_ids: ['O0560'], x: 2100, z: 4780, ry: 0, w: 50, d: 22, h: 7, st: HWY['heritage-boulevard'] }, { maxR: 80 }), 'wexford commons'); }
+  // the places: named demands first, then the unnamed ones, in the sites and then along the boulevards and mile roads beside them
+  placePlaces();
+}
+const SITE_FAMS = { town_centre: ['shop', 'office', 'church'], corner_strip: ['shop'], exit_cluster: ['shop', 'office', 'industrial'], school: ['school'] };
+const SCHOOL_LM = { 'stonebridge-school': 'd3-stonebridge-school', 'uplands-school': 'd3-uplands-school', 'lakeshore-school': 'd3-lakeshore-school' };
+function placePlaces() {
+  const did = 'D3', R = mulberry(0xD3B0B), sites = Object.values(SITES), schoolDone = new Set();
+  // the town centre's pavilion is its scenery landmark
+  { const s = SITES['stonebridge-town-center'], bb = bboxOf(s.poly); lmScenery('d3-stonebridge-town-center', { kind: 'plaza', model: 'plaza', x: bb[2] - 30, z: bb[3] - 30, ry: 0, w: 24, d: 24, h: 4 }, { maxR: 20 }); }
+  const dims = (site, fam) => {
+    switch (fam) {
+      case 'shop': if (site && site.kind === 'exit_cluster' && R() < 0.5) return { kind: 'bigbox', model: 'bigbox', w: 110, d: 75, h: 9 };
+        if (!site || site.kind === 'corner_strip') return { kind: 'strip_bay', model: 'strip', w: 12.6, d: 20, h: 5.5 };
+        return { kind: 'shop', model: 'shop', w: rr(R, 16, 30), d: rr(R, 16, 22), h: rr(R, 4.5, 7.5) };
+      case 'office': return { kind: 'office', model: 'office', w: rr(R, 18, 28), d: rr(R, 14, 18), h: rr(R, 5, 9) };
+      case 'church': return { kind: 'church', model: 'church', w: 18, d: 28, h: 10 };
+      case 'school': return { kind: 'school', model: 'school', w: rr(R, 52, 60), d: 26, h: 8 };
+      case 'industrial': return { kind: 'warehouse', model: 'warehouse', w: rr(R, 40, 58), d: rr(R, 28, 36), h: rr(R, 8, 10) };
+    }
+    throw new Error(fam);
   };
-  const houseAlong = (st, pts, side, setback, spacing) => {
-    let s = spacing / 2, placed = 0; const L = plen(pts);
-    while (s < L - spacing / 2 && q.house > 0) {
-      let acc = 0, k2 = 1; for (; k2 < pts.length; k2++) { const l = hyp(pts[k2][0] - pts[k2 - 1][0], pts[k2][1] - pts[k2 - 1][1]); if (acc + l >= s) break; acc += l; }
-      if (k2 >= pts.length) break;
-      const a = pts[k2 - 1], b = pts[k2], l = hyp(b[0] - a[0], b[1] - a[1]) || 1, t = (s - acc) / l;
-      const x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, nx = -dz * side, nz = dx * side;
-      const hw = rr(R, 11, 15), hd = rr(R, 11, 14), cx = x + nx * (setback + hd / 2), cz = z + nz * (setback + hd / 2);
-      const h = tryAdd({ district: did, kind: 'house', model: planName(st.id), use: 'home', tenure_class: 'house', units: [''], x: cx, z: cz, ry: Math.atan2(nx, nz), w: hw, d: hd, h: R() < 0.7 ? 6.4 : 3.6, st });
-      if (h) { q.house--; placed++; }
-      s += spacing;
+  const place = (nb, fam) => {
+    const elig = sites.filter((s) => (SITE_FAMS[s.kind] || []).includes(fam) && (!nb || s.neighbourhood === nb));
+    for (let i = elig.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [elig[i], elig[j]] = [elig[j], elig[i]]; }
+    for (const s of elig) {
+      const dm = dims(s, fam), o = { use: 'place', family: fam, ...dm };
+      if (fam === 'school' && SCHOOL_LM[s.id] && !schoolDone.has(s.id)) o.landmark_id = SCHOOL_LM[s.id];
+      const b = placeOnSite(s.id, o, { nb: s.neighbourhood }, R);
+      if (b) { if (o.landmark_id) schoolDone.add(s.id); credit(did, b.neighbourhood, fam); return b; }
     }
-    return placed;
+    // along a boulevard or mile road, outside every phase
+    const dm = dims(null, fam);
+    for (let a = 0; a < 4000; a++) {
+      const f = FEEDERS[Math.floor(R() * FEEDERS.length)], side = R() < 0.5 ? 1 : -1, L = plen(f.pts), s = R() * L;
+      let acc = 0, k = 1; for (; k < f.pts.length - 1; k++) { const l = hyp(f.pts[k][0] - f.pts[k - 1][0], f.pts[k][1] - f.pts[k - 1][1]); if (acc + l >= s) break; acc += l; }
+      const pa = f.pts[k - 1], pb = f.pts[k], l = hyp(pb[0] - pa[0], pb[1] - pa[1]) || 1, t = (s - acc) / l, dx = (pb[0] - pa[0]) / l, dz = (pb[1] - pa[1]) / l, nx = -dz * side, nz = dx * side;
+      const x = lerp(pa[0], pb[0], t), z = lerp(pa[1], pb[1], t); if (nb && nbOf(did, x, z) !== nb) continue;
+      const dist = f.st.half + 6 + dm.d / 2;
+      const b = tryAdd({ district: did, use: 'place', family: fam, x: x + nx * dist, z: z + nz * dist, ry: Math.atan2(nx, nz), st: f.st, ...dm }, { nb: nb || undefined, notIn: PHASEPOLYS });
+      if (b) { credit(did, b.neighbourhood, fam); return b; }
+    }
+    throw new Error(`could not place a ${fam} in D3 ${nb}`);
   };
-  let podIdx = 0, filled = 0;
-  const podNames = new Map(); // neighbourhood -> pods named so far
-  for (let pi = 0; pi < pods.length; pi++) {
-    const p = pods[pi], nb = nbOf(did, p.x, p.z), podsLeft = pods.length - pi;
-    const wantHomes = !homesDone();
-    let loopSt = null;
-    // the strip along the north arterial: this pod's share of the places
-    {
-      const named = BANK.D3.named[nb] || {}, cap = { shop: 8, office: 5, church: 1, school: 1, industrial: 3 }, want = {};
-      for (const fam of ['shop', 'office', 'church', 'school', 'industrial']) want[fam] = Math.min(cap[fam], (named[fam] || 0) + Math.ceil((BANK.D3.star[fam] || 0) / Math.max(1, podsLeft)));
-      const street = artZ(p.z0); let x = p.x0 + 40; const zc = (d) => p.z0 + 8 + 10 + d / 2;
-      const put = (fam, w, d, h, kind, model) => { // advance along the arterial until it fits
-        for (let a = 0; a < 40 && x < p.x0 + POD - 50; a++) {
-          const b = tryAdd({ district: did, kind, model, use: 'place', family: fam, x: x + w / 2, z: zc(d), ry: 0, w, d, h, st: street });
-          x += w + 3; if (b) { credit(did, b.neighbourhood, fam); return b; }
-        }
-        return null;
-      };
-      filled++;
-      if (wantHomes && filled % 3 === 1 && (BANK.D3.star.shop > 0 || (named.shop || 0) > 0)) { const b = tryAdd({ district: did, kind: 'bigbox', model: 'bigbox', use: 'place', family: 'shop', x: p.x0 + 260, z: p.z0 + 8 + 12 + 38, ry: 0, w: 110, d: 75, h: 9, st: street }); if (b) { credit(did, b.neighbourhood, 'shop'); want.shop = Math.max(0, want.shop - 1); } }
-      for (let k = 0; k < want.shop; k++) put('shop', 12.6, 20, 5.5, 'strip_bay', 'strip');
-      for (let k = 0; k < want.office; k++) put('office', rr(R, 18, 26), rr(R, 14, 18), rr(R, 5, 9), 'office', 'office');
-      for (let k = 0; k < want.school; k++) put('school', rr(R, 52, 60), 26, 8, 'school', 'school');
-      for (let k = 0; k < want.church; k++) put('church', 18, 28, 10, 'church', 'church');
-      for (let k = 0; k < want.industrial; k++) put('industrial', rr(R, 40, 58), rr(R, 28, 36), rr(R, 8, 10), 'warehouse', 'warehouse');
-    }
-    if (!wantHomes) continue;
-    podIdx++;
-    // names: the loop is '<neighbourhood> <pod word> <Drive|Lane|Circle|Trail>', the courts are named for birds
-    const nn = podNames.get(nb) || 0; podNames.set(nb, nn + 1);
-    const isFox = nb === 'Fox Hollow' && p.x === -1600 && p.z === 6800;
-    const podWord = POD_WORDS[nn % POD_WORDS.length], suf = LOOP_SUF[nn % 4];
-    const loopName = isFox ? 'Fox Hollow Drive' : `${nb} ${podWord} ${suf}`, loopId = `D3-pod${pad2(pi)}`;
-    if (q.apt > 0 && podIdx % 3 === 2) { // a garden-apartment complex round a ring road
-      const nm = `${nb} ${podWord} Gardens Circle`; useName(nm, did);
-      const ring = [[p.x - 260, p.z - 230], [p.x + 220, p.z - 230], [p.x + 220, p.z + 230], [p.x - 260, p.z + 230], [p.x - 260, p.z - 230]];
-      const st = defStreet({ id: loopId + '-gardens', name: nm, kind: 'loop', district: did, width: 9, half: 4.5, line: ring, scheme: 'court' }); addRoad(st, ring, {}, true);
-      for (let rr2 = 0; rr2 < 5 && q.apt > 0; rr2++) { // each row of buildings fronts its own access court between the ring's east and west sides
-        const zr = p.z - 180 + rr2 * 85, cnm = `${nm.replace(/ Circle$/, '')} Court ${rr2 + 1}`; useName(cnm, did);
-        const cst = defStreet({ id: `${loopId}-gardens-r${rr2}`, name: cnm, kind: 'court', district: did, width: 9, half: 4.5, line: [[p.x - 260, zr - 16], [p.x + 220, zr - 16]], scheme: 'court' }); addRoad(cst, cst.line, {}, true);
-        for (let c2 = 0; c2 < 5 && q.apt > 0; c2++) {
-          const n = Math.min(q.apt, 24), b = tryAdd({ district: did, kind: 'garden_apartment', model: 'apartment', use: 'home', tenure_class: 'apartment', units: aptUnits(Math.max(n, 2)), x: p.x - 200 + c2 * 90, z: zr, ry: 0, w: 44, d: 16, h: 9.6, st: cst });
-          if (b) q.apt -= b.units.length;
-        }
-      }
-      continue;
-    }
-    if (q.house <= 0) continue;
-    useName(loopName, did);
-    const rx = rr(R, 255, 285), rz = rr(R, 250, 280), loop = [];
-    for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI * 2, sq = 0.7, cx = Math.sign(Math.cos(t)) * Math.pow(Math.abs(Math.cos(t)), sq), cz = Math.sign(Math.sin(t)) * Math.pow(Math.abs(Math.sin(t)), sq); loop.push([p.x + cx * rx, p.z + cz * rz]); }
-    loopSt = defStreet({ id: loopId, name: loopName, kind: 'loop', district: did, width: 10, half: 5, line: loop, scheme: 'court' }); addRoad(loopSt, loop, {}, true);
-    for (const [suffix, pts] of [['south', [[p.x, p.z + rz], [p.x, p.z + POD / 2]]], ['west', [[p.x - rx, p.z], [p.x - POD / 2, p.z]]]]) {
-      const nm = `${loopName} Connector ${suffix === 'south' ? 'South' : 'West'}`; useName(nm, did);
-      const st = defStreet({ id: `${loopId}-c${suffix[0]}`, name: nm, kind: 'service', district: did, width: 10, half: 5, line: pts, scheme: 'rural' }); addRoad(st, pts, {}, true);
-    }
-    const culs = [], nC = 4 + Math.floor(R() * 3);
-    const fixedCourts = isFox ? ['Bramble Way', 'Thistle Court', 'Larkspur Court'] : [];
-    for (let c2 = 0; c2 < nC; c2++) {
-      const t = (c2 + 0.5) / nC * Math.PI * 2 + R() * 0.3, ex = Math.cos(t), ez = Math.sin(t);
-      const sx = p.x + ex * rx * 0.97, sz = p.z + ez * rz * 0.97, len = rr(R, 120, 180), bx = p.x + ex * (rx - len), bz = p.z + ez * (rz - len);
-      const mx = (sx + sx * 0 + bx) / 2 + ez * (R() - 0.5) * 50, mz = (sz + bz) / 2 - ex * (R() - 0.5) * 50;
-      const stem = smooth([[sx, sz], [mx, mz], [bx, bz]], 15);
-      const nm = fixedCourts[c2] || `${D3NAMES.court()} Court`; useName(nm, did);
-      const st = defStreet({ id: `${loopId}-ct${c2}`, name: nm, kind: 'court', district: did, width: 9, half: 4.5, line: stem, scheme: 'court' }); addRoad(st, stem, {}, true);
-      culs.push({ st, stem, bx, bz });
-    }
-    if (isFox) { // Fox Hollow's school and Hollow Commons, now that its roads are down
-      lmFixed('d3-elementary-school', ['O1092'], { kind: 'school', model: 'school', x: -1800, z: 6600, ry: 0, w: 56, d: 26, h: 8, st: loopSt }, { maxR: 100 });
-      for (let k = 0; k < 7; k++) { const b = must(lmBuilding('d3-hollow-commons', { use: 'place', family: 'shop', kind: 'strip_bay', model: 'strip', x: -1600 + (k - 3) * 13, z: 7112, ry: 0, w: 12.6, d: 20, h: 5.5, st: HWY.toll }, { maxR: 40 }), 'hollow commons'); credit(did, b.neighbourhood, 'shop'); }
-    }
-    for (const c of culs) for (let a = 0; a < 7 && q.house > 0; a++) { // a bulb of seven houses
-      const t = a / 7 * Math.PI * 2, hx = c.bx + Math.cos(t) * 30, hz = c.bz + Math.sin(t) * 30;
-      const h = tryAdd({ district: did, kind: 'house', model: planName(c.st.id), use: 'home', tenure_class: 'house', units: [''], x: hx, z: hz, ry: Math.atan2(Math.cos(t), Math.sin(t)), w: 13, d: 12, h: R() < 0.7 ? 6.4 : 3.6, st: c.st });
-      if (h) q.house--;
-    }
-    for (const c of culs) { houseAlong(c.st, c.stem, 1, 9, 24); houseAlong(c.st, c.stem, -1, 9, 24); }
-    houseAlong(loopSt, loop, 1, 9, 25); houseAlong(loopSt, loop, -1, 9, 25);
-  }
-  if (!homesDone()) throw new Error(`D3 homes short: ${JSON.stringify(q)}`);
-  if (bankLeft()) throw new Error('D3 places short: ' + JSON.stringify(BANK.D3));
-  // Wexford Commons Senior Living (Stonebridge), the toll authority's office, the pond and the water tower
-  { let ok = null;
-    for (const dp of pods.filter((p) => nbOf(did, p.x, p.z) === 'Stonebridge')) {
-      ok = lmBuilding('d3-wexford-commons', { use: 'gq', kind: 'assisted_living', model: 'assisted_living', tenure_class: 'gq', facility: 'Wexford Commons Senior Living', units: labels('Room', 80), org_ids: ['O0560'], x: dp.x0 + POD - 140, z: dp.z0 + 110, ry: 0, w: 50, d: 22, h: 7, st: artZ(dp.z0) }, { maxR: 80 });
-      if (ok) break;
-    }
-    must(ok, 'wexford commons'); }
-  { const [ox, oz, ory] = TOLLPLAZA.office; const b = must(lmBuilding('d3-toll-plaza', { use: 'landmark', kind: 'office', model: 'office', org_ids: ['O1151'], x: ox, z: oz, ry: ory, w: 16, d: 12, h: 5, st: HWY.toll }, { maxR: 40 }), 'toll office'); TOLLPLAZA.building = b; }
-  lmScenery('d3-stormwater-pond', { kind: 'pond', model: 'pond', x: -1540, z: 6800, ry: 0, w: 70, d: 45, h: 0.3 }, { maxR: 120 });
-  lmScenery('d3-water-tower', { kind: 'water_tower', model: 'water_tower', x: -1680, z: 6760, ry: 0, w: 9, d: 9, h: 34 }, { maxR: 120 });
+  for (const [sid, lid] of Object.entries(SCHOOL_LM)) { const b = placeOnSite(sid, { use: 'place', family: 'school', landmark_id: lid, ...dims(SITES[sid], 'school') }, { nb: SITES[sid].neighbourhood }, R); if (!b) throw new Error('school site ' + sid); schoolDone.add(sid); credit(did, b.neighbourhood, 'school'); }
+  for (const [nb, fams] of Object.entries(BANK.D3.named)) for (const fam of FAMS) { const n = fams[fam] || 0; for (let k = 0; k < n; k++) { if ((BANK.D3.named[nb][fam] || 0) <= 0) break; place(nb, fam); } if ((BANK.D3.named[nb][fam] || 0) > 0) throw new Error(`D3 named demand not met: ${nb} ${fam}`); }
+  for (const fam of FAMS) { const n = BANK.D3.star[fam] || 0; for (let k = 0; k < n; k++) place(null, fam); }
 }
 
 // ================= D6 Open country: the section roads, the hamlet, the farms =================
 const SECLINES = []; // {st, vertical, c}
+// where a polyline (running east-west, x monotonic) stands at x: its z, or null
+function zAt(pts, x) {
+  for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
+  return null;
+}
+const SECRUNS = new Map(); // street id -> drawn runs [[s0, s1]] along its numbering line (D6 section roads only)
+function onRoad(st, s) { const r = SECRUNS.get(st.id); return !r || r.some(([a, b]) => s >= a && s <= b); }
 function defineSectionRoads() {
-  const inTown = (x, z) => ['D1', 'D2', 'D3', 'D4', 'D5'].some((d) => inPolys(OUTBOX[d], x, z));
-  const add = (id, name, kind, line, vertical, c) => {
+  const cls = (x, z) => { for (const d of ['D1', 'D2', 'D4', 'D5']) if (inPolys(OUTBOX[d], x, z)) return 'cut'; if (pip(x, z, RESERVOIR)) return 'cut'; return inPolys(OUTBOX.D3, x, z) ? 'D3' : 'D6'; };
+  const A = SPEC.streets.D3;
+  const lay = (id, name, kind, k, vertical, c, intervals) => {
+    const line = vertical ? [[c, BOX.z0], [c, BOX.z1]] : [[BOX.x0, c], [BOX.x1, c]];
     const st = defStreet({ id, name, kind, district: null, width: 7, half: 3.5, line, scheme: 'rural' }); SECLINES.push({ st, vertical, c });
-    // drawn where the cell is rural: cut where a town is
-    const a = line[0], b = line[1], L = hyp(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 40); let run = [];
-    const flush = () => { if (run.length > 1) addRoad(st, run, {}, true); run = []; };
-    for (let k = 0; k <= n; k++) { const t = k / n, p = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; if (inTown(p[0], p[1])) flush(); else run.push(p); }
-    flush();
+    const an0 = (vertical ? A.arterials_x : A.arterials_z)[k], an = an0;
+    let st3 = null; const P = (t) => (vertical ? [c, t] : [t, c]);
+    const o0 = vertical ? BOX.z0 : BOX.x0; SECRUNS.set(id, []);
+    const flush = (run, cl) => {
+      if (run.length < 2) return;
+      if (cl === 'D3') {
+        if (!an) throw new Error(`a D3 community is crossed by mile line ${vertical ? 'x' : 'z'} ${k}, which has no arterial name`);
+        if (!st3) { useName(an, 'D3'); st3 = defStreet({ id: `D3-a${vertical ? 'x' : 'z'}${k}`, name: an, kind: 'arterial', district: 'D3', width: 16, half: 8, line, scheme: 'rural' }); }
+        addRoad(st3, run, {}, true);
+      } else { addRoad(st, run, {}, true); const t0 = run[0][vertical ? 1 : 0] - o0, t1 = run[run.length - 1][vertical ? 1 : 0] - o0; SECRUNS.get(id).push([Math.min(t0, t1), Math.max(t0, t1)]); }
+    };
+    for (const [a, b] of intervals) {
+      if (b - a < 40) continue;
+      const n = Math.ceil((b - a) / 40); let run = [], cur = null, prevT = null;
+      for (let m = 0; m <= n; m++) {
+        const t = a + (b - a) * m / n, p = P(t), cl = cls(p[0], p[1]);
+        if (cl !== cur) {
+          if (cur && cl !== 'cut' && cur !== 'cut') { // D3 <-> D6: find the boundary and let both runs reach it
+            let lo = prevT, hi = t; for (let it = 0; it < 7; it++) { const mid = (lo + hi) / 2, q = P(mid), cm = cls(q[0], q[1]); if (cm === cur) lo = mid; else hi = mid; }
+            const q = P(lo); run.push(q); flush(run, cur); run = [q];
+          } else { flush(run, cur); run = []; }
+          cur = cl;
+        }
+        if (cl !== 'cut') run.push(p);
+        prevT = t;
+      }
+      flush(run, cur);
+    }
   };
-  for (let x = Math.ceil(BOX.x0 / SEC) * SEC; x <= BOX.x1; x += SEC) { const n = Math.round(x / SEC); useName(`Township Rd ${15 + n}`, 'D6'); add(`D6-township-${15 + n}`, `Township Rd ${15 + n}`, 'section', [[x, BOX.z0], [x, BOX.z1]], true, x); }
-  for (let z = Math.ceil(BOX.z0 / SEC) * SEC; z <= BOX.z1; z += SEC) { const n = Math.round(z / SEC); add(n === 1 ? 'county-rd-12' : `D6-county-${11 + n}`, `County Rd ${11 + n}`, n === 1 ? 'county' : 'section', [[BOX.x0, z], [BOX.x1, z]], false, z); }
+  const riverZ = (x) => zAt(RIVER, x), stateZ = (x) => zAt(STATE, x), railZ = (x) => zAt(RAIL, x), bluffZ = (x) => zAt(BLUFF, Math.max(BLUFF[0][0], Math.min(BLUFF[BLUFF.length - 1][0], x)));
+  for (let x = Math.ceil(BOX.x0 / SEC) * SEC; x <= BOX.x1; x += SEC) {
+    const k = Math.round(x / SEC); useName(`Township Rd ${15 + k}`, 'D6');
+    // north-south lines never bridge the Ash River: south of it to the first of the State Road, the rail or 150 m from the river; north of it to 200 m north of the bluff line
+    // near the city only (x -6000..9500, the farm-free span of D6's fill rule): out in the country they stop just short of the river,
+    // so the Route 9 crossroads and the farms keep their roads (D6 keeps its form)
+    const zr = riverZ(x), cands = [zr + 150]; for (const z of [stateZ(x), railZ(x)]) if (z !== null && z > zr) cands.push(z + 12);
+    const near = x >= -6000 && x <= 9500;
+    lay(`D6-township-${15 + k}`, `Township Rd ${15 + k}`, 'section', k, true, x, near ? [[BOX.z0, bluffZ(x) - 200], [Math.max(...cands), BOX.z1]] : [[BOX.z0, zr - 150], [zr + 150, BOX.z1]]);
+  }
+  for (let z = Math.ceil(BOX.z0 / SEC) * SEC; z <= BOX.z1; z += SEC) { const k = Math.round(z / SEC); lay(k === 1 ? 'county-rd-12' : `D6-county-${11 + k}`, `County Rd ${11 + k}`, k === 1 ? 'county' : 'section', k, false, z, [[BOX.x0, BOX.x1]]); }
 }
 // a point along a street's numbering line
 function pointAlong(line, cum, s) {
@@ -1116,7 +1469,7 @@ function buildD6() {
       s = R() * 40;
       while (s < L) {
         const p = pointAlong(st.line, st.cum, s);
-        if (hyp(p.x - CROSS[0], p.z - CROSS[1]) < 1450 && q.house > 0) {
+        if (hyp(p.x - CROSS[0], p.z - CROSS[1]) < 1450 && q.house > 0 && onRoad(st, s)) {
           const mobile = R() < 0.25, o = mobile ? { kind: 'mobile_home', model: 'mobile', w: 4.6, d: 17, h: 3.2 } : { kind: 'rural_house', model: pk(['ranch', 'ihouse', 'cape'], R), w: rr(R, 9, 12), d: rr(R, 10, 12), h: rr(R, 4, 6.4) };
           if (roadsideAt(st, s, side, rr(R, 16, 26), { use: 'home', tenure_class: 'house', units: [''], ...o })) q.house--;
         }
@@ -1134,6 +1487,7 @@ function buildD6() {
     for (let a = 0; a < 2000; a++) {
       const st = pk(lines, R), L = st.cum[st.cum.length - 1], s = R() * L, side = R() < 0.5 ? 1 : -1, p = pointAlong(st.line, st.cum, s);
       if (nbWanted && nbOf(did, p.x, p.z) !== nbWanted) continue;
+      if (!onRoad(st, s)) continue;
       const bb = roadsideAt(st, s, side, 14, { use: 'place', family: fam, kind, model, w: w * (0.8 + R() * 0.5), d, h });
       if (bb) { credit(did, bb.neighbourhood, fam); return bb; }
     }
@@ -1164,7 +1518,7 @@ function buildD6() {
   let nFarm = 0;
   for (const c of farmCand) {
     if (q.house <= 0) break;
-    const fx0 = c.x, fz0 = c.z; if (!inDist(did, fx0, fz0)) continue;
+    const fx0 = c.x, fz0 = c.z; if (!inDist(did, fx0, fz0) || !onRoad(c.sl.st, c.s)) continue;
     const side = FR() < 0.5 ? 1 : -1, vert = c.sl.vertical, fx = fx0 + (vert ? side * 70 : 0), fz = fz0 + (vert ? 0 : side * 70);
     if (hyp(fx - 300, fz - 3000) < 8200 && !(fx < -6000 || fx > 9500)) continue; // keep the farms out past the suburbs
     const mySide = vert ? side : -side; // +1 is the road's left as numbers count: east of a north-south road, north of an east-west one
@@ -1180,7 +1534,7 @@ function buildD6() {
     for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
     for (const c of spots) { if (q.house <= 0) break;
       const a = c.sl.st.line[0], b2 = c.sl.st.line[1], t = c.s / c.sl.st.cum[1], x = lerp(a[0], b2[0], t), z = lerp(a[1], b2[1], t);
-      if (!inDist(did, x, z) || (hyp(x - 300, z - 3000) < 8200 && !(x < -6000 || x > 9500))) continue;
+      if (!inDist(did, x, z) || !onRoad(c.sl.st, c.s) || (hyp(x - 300, z - 3000) < 8200 && !(x < -6000 || x > 9500))) continue;
       if (roadsideAt(c.sl.st, c.s, R() < 0.5 ? 1 : -1, rr(R, 16, 30), { use: 'home', kind: 'rural_house', model: pk(['ranch', 'ihouse', 'cape'], R), tenure_class: 'house', units: [''], w: rr(R, 9, 12), d: rr(R, 10, 12), h: rr(R, 4, 6.4) })) q.house--; }
   }
   if (q.house > 0) throw new Error('D6 houses short ' + q.house);
@@ -1247,15 +1601,17 @@ function lmXZ(s, G) {
   const at = s.at || {};
   if (Array.isArray(at.xz)) return at.xz;
   const poly = at.polygon || (at.polygons && at.polygons[0]);
-  if (poly) return [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length];
+  const cen = (p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
+  if (poly) return cen(poly);
   if (at.line) return [(at.line[0][0] + at.line[1][0]) / 2, (at.line[0][1] + at.line[1][1]) / 2];
-  if (at.pods || at.pod) return [-1600, 6800];
-  if (at.buffer) { const k = I_SPUR.findIndex((p) => p[0] < 1300 && p[1] < 3000); return I_SPUR[Math.max(0, k)]; }
+  if (at.phase || at.phases) { const ph = D3F.phases.find((p) => p.id === (at.phase || 'd3-fox-hollow')); return cen(ph.outline); }
+  if (at.site) return cen(SITES[at.site].poly);
+  if (at.farms) return cen(FARMRECTS.find((f) => f.id === at.farms[0]).outline);
+  if (at.buffer) { const k = I_SPUR.findIndex((p) => p[0] < 3200 && p[1] < 1400); return I_SPUR[Math.max(0, k)]; }
   const m = /D(\d) block i(\d+) j(\d+)/.exec(at.grid || '');
-  if (m) { const g = GR['D' + m[1]]; return g.centre(+m[2], +m[3]); }
+  if (m && GR['D' + m[1]]) { const g = GR['D' + m[1]]; return g.centre(+m[2], +m[3]); }
   const r = /D(\d) blocks i(\d+)(?:–(\d+))? j(\d+)(?:–(\d+))?/.exec(at.grid || '');
-  if (r) { const g = GR['D' + r[1]]; return g.centre(Math.round((+r[2] + +(r[3] || r[2])) / 2), Math.round((+r[4] + +(r[5] || r[4])) / 2)); }
-  if (at.grid && /D2, Kettle Creek/.test(at.grid)) return GR.D2.centre(5, 13);
+  if (r && GR['D' + r[1]]) { const g = GR['D' + r[1]]; return g.centre(Math.round((+r[2] + +(r[3] || r[2])) / 2), Math.round((+r[4] + +(r[5] || r[4])) / 2)); }
   return null;
 }
 function landmarkRecords() {
@@ -1319,11 +1675,9 @@ function checkCapacity() {
 // ================= writing the plan =================
 const BUILDING_KEYS = ['building_id', 'district', 'neighbourhood', 'kind', 'use', 'x', 'z', 'ry', 'w', 'd', 'h', 'era_kit', 'model', 'recipe', 'street_id', 'street', 'number', 'side', 'along', 'cell',
   'tenure_class', 'units', 'park', 'facility', 'family', 'landmark_id', 'org_ids', 'prefer_orgs'];
-const D3BOX = SPEC.districts.D3.form.box;
 function cellFor(b) {
-  const G = GR[b.district];
-  if (G) { const [i, j] = G.cellOf(b.x, b.z); return i >= 0 && i < G.nx && j >= 0 && j < G.nz ? [i, j] : undefined; }
-  if (b.district === 'D3') return [Math.floor((b.x - D3BOX.x0) / 800), Math.floor((b.z - D3BOX.z0) / 800)];
+  const G = b.district === 'D2' ? PIECE_OF_NB[b.neighbourhood] : GR[b.district];
+  if (G) { const [i, j] = G.cellOf(b.x, b.z); return G.cell.has(i + ',' + j) ? [i, j] : undefined; }
   return undefined;
 }
 function buildingLine(b) { const o = {}; for (const k of BUILDING_KEYS) if (b[k] !== undefined) o[k] = k === 'org_ids' ? b[k].slice().sort() : b[k]; return JSON.stringify(o); }
@@ -1331,12 +1685,90 @@ const arr = (a) => '[\n' + a.map((x) => JSON.stringify(x)).join(',\n') + '\n]';
 function writeFile(rel, data) { const p = path.join(OUTDIR, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); return Buffer.byteLength(data); }
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
-function main() {
-  for (const v of [...Object.values(SPEC.streets.D3.arterials_x), ...Object.values(SPEC.streets.D3.arterials_z)]) useName(v, 'D3');
-  for (const d of ['D1', 'D2', 'D4', 'D5']) defineGridStreets(d);
+// ================= one road network (the viewer's router must reach every street) =================
+// A phase's separate streets, a tract grid cut by a creek or Northside's grid cut off by spec-v2's river margin leave islands the
+// viewer's router (city/route.js: crossings, ends within 1 m, ends within 45 m) can't reach. Once every building stands, each island
+// gets one short connector, a piece of one of its own streets: a dead end carried straight on, or the shortest link, to the
+// largest piece. A connector never touches a building, the interstate, a ramp or the Parkway, a runway or a keep-out (floodplain,
+// reservoir, interchange); it may cross a creek (a culvert), and the Ash River only from Downtown's grid (as plan-v1's bridges did).
+// No random draws: the buildings and everything numbered from them are unchanged.
+const LIMITED = new Set(['interstate', 'spur', 'ramp', 'toll']);
+async function connectIslands() {
+  const { Router } = createRequire(import.meta.url)(path.join(ROOT, 'city', 'route.js'));
+  const MAXLEN = 320, added = [];
+  for (let round = 0; round < 400; round++) { // one island joins per round; the bound only stops a connector the router won't take
+    const R = new Router(ROADS); await R.build(1e9, () => Promise.resolve());
+    const g = R.g, S = R._seg, nseg = S.N, segComp = new Int32Array(nseg).fill(-1);
+    for (let e = 0; e < g.E; e++) if (g.seg[e] >= 0) segComp[g.seg[e]] = g.comp[g.from[e]];
+    const size = new Map(); for (let i = 0; i < g.V; i++) size.set(g.comp[i], (size.get(g.comp[i]) || 0) + 1);
+    const main = [...size].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+    if (size.size === 1) break;
+    const segsNear = (x0, z0, x1, z1) => { const out = []; const C = 200; const seen = new Set();
+      for (let i = Math.floor(Math.min(x0, x1) / C); i <= Math.floor(Math.max(x0, x1) / C); i++) for (let j = Math.floor(Math.min(z0, z1) / C); j <= Math.floor(Math.max(z0, z1) / C); j++) { const l = R._grid.get(R._ck(i, j)); if (l) for (const s of l) if (!seen.has(s)) { seen.add(s); out.push(s); } }
+      return out; };
+    const roadOf = (s) => ROADS[S.RD[s]];
+    const ok = (p, q, fromRoad) => { // the connector p -> q: clear of buildings, limited-access roads, keep-outs; water only as allowed
+      const L = hyp(q[0] - p[0], q[1] - p[1]); if (L < 1 || L > MAXLEN) return false;
+      for (const s of segsNear(p[0] - 5, p[1] - 5, q[0] + 5, q[1] + 5)) { const r = roadOf(s); if (LIMITED.has(r.kind) && segsCross(p, q, [S.X0[s], S.Z0[s]], [S.X1[s], S.Z1[s]])) return false; }
+      const half = 6.5, x0 = Math.min(p[0], q[0]) - 40, x1 = Math.max(p[0], q[0]) + 40, z0 = Math.min(p[1], q[1]) - 40, z1 = Math.max(p[1], q[1]) + 40;
+      for (let i = Math.floor(x0 / BHC); i <= Math.floor(x1 / BHC); i++) for (let j = Math.floor(z0 / BHC); j <= Math.floor(z1 / BHC); j++) { const l = BH.get(bhk(i, j)); if (l) for (const b of l) if (b._poly && segPolyDist(p[0], p[1], q[0], q[1], b._poly) < half) return false; }
+      let river = 0, creek = 0; const n = Math.max(2, Math.ceil(L / 4));
+      for (let k = 0; k <= n; k++) {
+        const x = lerp(p[0], q[0], k / n), z = lerp(p[1], q[1], k / n);
+        for (const poly of KEEPOUT) if (pip(x, z, poly)) return false;
+        for (const s of OBST.near(x - 70, z - 70, x + 70, z + 70)) {
+          if (ptSeg(x, z, s.ax, s.az, s.bx, s.bz) >= s.half) continue;
+          if (s.tag === 'runway') return false;
+          if (s.tag === 'water:ash-river') river += L / n; else if (s.tag.startsWith('water:')) creek += L / n;
+        }
+      }
+      if (river > 0 && !(fromRoad.district === 'D1' && river <= 160)) return false;
+      return creek <= 40;
+    };
+    const target = (s) => segComp[s] === main && !LIMITED.has(roadOf(s).kind);
+    const islands = [...size.keys()].filter((c) => c !== main).sort((a, b) => size.get(b) - size.get(a) || a - b);
+    let joined = 0;
+    for (const c of islands) {
+      let best = null;
+      for (let i = 0; i < g.V; i++) {
+        if (g.comp[i] !== c) continue;
+        const x = g.nx[i], z = g.nz[i], deg = g.deg[i + 1] - g.deg[i];
+        const e0 = g.adj[g.deg[i]], s0 = g.seg[e0]; if (s0 < 0) continue; const from = roadOf(s0);
+        if (LIMITED.has(from.kind)) continue;
+        const cand = [];
+        if (deg === 1) { // carried straight on
+          const o = g.from[e0] === i ? g.to[e0] : g.from[e0], dl = hyp(x - g.nx[o], z - g.nz[o]) || 1, ux = (x - g.nx[o]) / dl, uz = (z - g.nz[o]) / dl;
+          let tb = 1e9; for (const s of segsNear(x, z, x + ux * MAXLEN, z + uz * MAXLEN)) { if (!target(s)) continue;
+            const ax = S.X0[s], az = S.Z0[s], fx = S.X1[s] - ax, fz = S.Z1[s] - az, den = ux * fz - uz * fx; if (Math.abs(den) < 1e-9) continue;
+            const t = ((ax - x) * fz - (az - z) * fx) / den, u = ((ax - x) * uz - (az - z) * ux) / den; if (t > 0.5 && t < tb && u >= 0 && u <= 1) tb = t; }
+          if (tb <= MAXLEN) cand.push({ q: [x + ux * tb, z + uz * tb], L: tb * 0.8 }); // a street carried on is preferred
+        }
+        const near = new Map(); // the nearest point on each road within reach (not only the nearest road: that one may be walled off by houses)
+        for (const s of segsNear(x - MAXLEN, z - MAXLEN, x + MAXLEN, z + MAXLEN)) { if (!target(s)) continue; const ax = S.X0[s], az = S.Z0[s], bx = S.X1[s], bz = S.Z1[s], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+          const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0, qx = ax + dx * t, qz = az + dz * t, d = hyp(x - qx, z - qz), k = S.RD[s], o = near.get(k);
+          if (d <= MAXLEN && (!o || d < o.L)) near.set(k, { q: [qx, qz], L: d }); }
+        cand.push(...near.values());
+        cand.sort((a, b) => a.L - b.L || a.q[0] - b.q[0] || a.q[1] - b.q[1]);
+        for (const k of cand) { if (best && k.L >= best.L - 1e-9) break; if (ok([x, z], k.q, from)) { best = { ...k, p: [x, z], from }; break; } }
+      }
+      if (!best) continue;
+      const st = STREETS.get(best.from.street_id);
+      const road = addRoad(st, [best.p, best.q], {}, true); added.push(road); joined++;
+      break; // one at a time: the next island may reach the network through this one
+    }
+    if (!joined) { console.log(`  road islands left unconnected: ${islands.length} (${islands.map((c) => size.get(c)).join(' ')} nodes)`); break; }
+  }
+  console.log(`  connectors: ${added.length} (${added.map((r) => r.name).join('; ')})`);
+}
+
+const FLOOD_ID = 'brannock-run-floodplain';
+async function main() {
+  for (const G of GRIDS) defineGridStreets(G);
   defineSectionRoads();
+  defineBoulevardsAndRamps();
   buildD1(); buildD2(); buildD3(); buildD4(); buildD5(); buildD6();
-  for (const d of ['D1', 'D2', 'D4', 'D5']) drawGridRoads(d);
+  for (const G of GRIDS) drawGridRoads(G);
+  await connectIslands();
   attachStreets();
   for (const b of B) { b.cell = cellFor(b); delete b._poly; delete b._rad; delete b._st; delete b._pr; }
   checkCapacity();
@@ -1356,7 +1788,11 @@ function main() {
   const county = {
     plan_version: PLAN_VERSION, spec_version: SPEC.version, scale_note: SPEC.scale.label || 'Distances not to scale',
     bounds: { x0: BOX.x0, x1: BOX.x1, z0: BOX.z0, z1: BOX.z1 },
-    water: [{ id: 'ash-river', name: 'Ash River', kind: 'river', half_width: 60, pts: RIVER }, { id: 'cutler-run', name: 'Cutler Run', kind: 'creek', half_width: 9, pts: CREEK }],
+    water: [{ id: 'ash-river', name: 'Ash River', kind: 'river', half_width: 60, pts: RIVER },
+      ...CREEKS.map((c) => ({ id: c.id, name: c.name, kind: 'creek', half_width: c.half, greenbelt_m: c.belt, pts: c.pts })),
+      { id: 'weller-reservoir', name: GEO['weller-reservoir'].name, kind: 'reservoir', half_width: 0, polygon: RESERVOIR, pts: [...RESERVOIR, RESERVOIR[0]] }],
+    floodplains: [{ id: FLOOD_ID, name: GEO[FLOOD_ID].name, polygon: FLOOD }],
+    terrain: { ...(({ id, kind, ...t }) => t)(GEO['terrain']), north_bluff_pts: BLUFF },
     parks: [{ id: 'ash-river-park', name: 'Ash River Park', polygon: PARK }],
     rail: [{ id: 'freight-rail', name: 'Freight main line', kind: 'rail', half_width: 9, pts: RAIL }, { id: 'old-rail-bed', name: 'Old rail bed (Dunmore branch)', kind: 'railbed', half_width: 7, pts: RAILBED }],
     roads: ROADS.slice().sort((a, b) => (a.road_id < b.road_id ? -1 : 1)),
@@ -1366,7 +1802,7 @@ function main() {
     neighbourhoods: NBLIST, landmarks: landmarkRecords(), fields, woodlots: woods,
     county_line: { x: SPEC.county_line.x, z0: SPEC.county_line.z[0], z1: SPEC.county_line.z[1], minimap_only: true },
   };
-  const arrays = new Set(['water', 'parks', 'rail', 'roads', 'districts', 'neighbourhoods', 'landmarks', 'fields', 'woodlots']);
+  const arrays = new Set(['water', 'floodplains', 'parks', 'rail', 'roads', 'districts', 'neighbourhoods', 'landmarks', 'fields', 'woodlots']);
   const ctext = '{\n' + Object.entries(county).map(([k, v]) => JSON.stringify(k) + ':' + (arrays.has(k) ? arr(v) : JSON.stringify(v))).join(',\n') + '\n}\n';
   files.push({ path: 'county.json', bytes: writeFile('county.json', ctext), sha256: sha(ctext) });
   files.sort((a, b) => (a.path < b.path ? -1 : 1));
@@ -1405,4 +1841,4 @@ function report(by, files) {
   }
   console.log(lines.join('\n'));
 }
-main();
+await main();

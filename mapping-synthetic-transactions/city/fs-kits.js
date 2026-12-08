@@ -74,6 +74,9 @@ export class Geo {
 
 // ---------- a building's frame: local (u across the front, v front to back), world as the data record says ----------
 // local (u, v) → world (x + u cos ry + v sin ry, z − u sin ry + v cos ry). The street is on the −v side.
+// the plan's roads, for the driveways: PLAN.gap(b) is the distance (m) from a building's front face to the nearest road's paved edge, or null
+// while the plan isn't loaded (fullscale.js sets it). Driveways and their cars then end at the street, not in it.
+export const PLAN = { gap: null };
 export function frameOf(b) { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, ry: b.ry }; }
 export const WU = (T, u, v, y) => [T.x + u * T.c + v * T.s, y, T.z - u * T.s + v * T.c];
 export const NU = (T, nu, nv) => [nu * T.c + nv * T.s, 0, -nu * T.s + nv * T.c];
@@ -447,13 +450,16 @@ export function buildBuilding(out, b, R) {
       gableRoof(g, T, gu, 1, fnd + gh, gw, d * 0.8, 1.3, roof, 3, ph, { ridge: 'u', endC: wall, endK: wk });
       const GM = { cu: gu, cv: 1, y0: fnd, w: gw, d: d * 0.8, h: gh };
       patch(g, T, GM, 'f', 0, 0, gw - 1.2, 2.2, 0.05, rgb(mix(wallC, '#ffffff', 0.45)), 0, 128);
-      flatRect(out, 2, T, gu, -d / 2 - 4.5, gw - 0.6, 9, rgb(pick(R, ['#bdb8ae', '#aaa59b', '#8a8a8c'])), 6, 100);
-      if (R() < 0.5) car(out, T, gu, -d / 2 - 6, 0, R, 'drive');
+      const gp = PLAN.gap ? PLAN.gap(b) : null, dl = gp == null ? 9 : Math.max(2.5, Math.min(gp, 16));
+      flatRect(out, 2, T, gu, -d / 2 - dl / 2, gw - 0.6, dl, rgb(pick(R, ['#bdb8ae', '#aaa59b', '#8a8a8c'])), 6, 100);
+      const dcv = gp == null ? 6 : Math.min(6, dl - 3.2); // a car's street end stays 0.8 m clear of the road
+      if (R() < 0.5 && dcv >= 2.6) car(out, T, gu, -d / 2 - dcv, 0, R, 'drive');
     }
     // yard: lawn, walk, a tree and shrubs, a lamp now and then
     const lawnC = rgb(pick(R, LAWN)), yw = w + 7 + (garage ? (b.era_kit === 'fox' ? 6.2 : 3.6) : 0), yu = garage ? garage * (b.era_kit === 'fox' ? 3.1 : 1.8) : 0;
     flatRect(out, 0, T, yu, 0.5, yw, d + 12, lawnC, 4, Math.floor(R() * 255));
-    flatRect(out, 2, T, doorU, -d / 2 - 4.5, 1.2, 8, rgb('#c2bdb2'), 6, 80);
+    { const gp = PLAN.gap ? PLAN.gap(b) : null, wl = gp == null ? 8 : Math.max(2, Math.min(gp - 0.3, 8));
+      flatRect(out, 2, T, doorU, -d / 2 - wl / 2 - 0.5, 1.2, wl, rgb('#c2bdb2'), 6, 80); }
     const yt = [];
     if (R() < 0.8) yt.push(tree(out, T, (R() < 0.5 ? -1 : 1) * w * 0.35 + yu * 0.3, -d / 2 - 5, 0.8 + R() * 0.5, R));
     if (R() < 0.5) yt.push(tree(out, T, (R() < 0.5 ? -1 : 1) * (w / 2 + 3), d / 2 + 3, 0.7 + R() * 0.7, R));

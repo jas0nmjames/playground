@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[3,11],"buildings":[
+{"building_id":"D2-000307","district":"D2","neighbourhood":"Southgate","kind":"shop","use":"place","x":1071.7,"z":3350.2,"ry":0,"w":24.7,"d":18.9,"h":4.6,"era_kit":"larkin","model":"shop","recipe":2800247247,"street_id":"D2-southgate-ew16","street":"Sunnywood Street","number":303,"side":"R","along":792.7,"cell":[2,16],"family":"shop"},
+{"building_id":"D2-000312","district":"D2","neighbourhood":"Southgate","kind":"office","use":"place","x":937.9,"z":3348.5,"ry":0,"w":19.3,"d":19.4,"h":8.4,"era_kit":"larkin","model":"office","recipe":2109705776,"street_id":"D2-southgate-ew16","street":"Sunnywood Street","number":301,"side":"R","along":658.9,"cell":[2,16],"family":"office"}
+]}

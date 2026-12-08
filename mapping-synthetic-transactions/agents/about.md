@@ -173,7 +173,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
 
-- A ring layout and a truer city plan, with Downtown at the center and the suburbs around it.
+- A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.

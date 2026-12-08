@@ -16,11 +16,11 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
   assert.ok(MV.fullCap('light') > 0 && MV.fullCap('light') < MV.fullCap('balanced'), 'a small cap on Light');
   // the router: routes follow streets (never shorter than the straight line), on the real county
   const fs = require('fs'), { Router } = require(path.join(__dirname, '..', '..', 'city', 'route.js'));
-  const county = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v1', 'county.json')));
+  const county = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v2', 'county.json')));
   const R = new Router(county.roads); await R.build(6000, () => Promise.resolve());
   console.log('router', JSON.stringify(R.stats));
   assert.ok(R.stats.nodes > 30000 && R.stats.components < 30, 'the road graph is built and nearly one piece');
-  let ok = 0; for (const [a, b, c, d] of [[461, -361, -300, -1200], [1093, 929, 655, 948], [-1617, 7865, -577, 1931]]) { const r = R.route(a, b, c, d); if (r) { ok++; assert.ok(r.len >= Math.hypot(a - c, b - d) - 1, 'a route is at least the straight line'); } }
+  let ok = 0; for (const [a, b, c, d] of [[461, -361, -300, -1200], [1093, 929, 655, 948], [-2102, 6784, 3048, 2048]]) { const r = R.route(a, b, c, d); if (r) { ok++; assert.ok(r.len >= Math.hypot(a - c, b - d) - 1, 'a route is at least the straight line'); } }
   assert.ok(ok >= 2, 'routes found');
 
   const { srv, url } = await serve(); const browser = await chromium.launch();
@@ -59,6 +59,10 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     assert.ok(new Set(st.list.map((m) => m.id)).size === st.list.length, 'one mover per record');
 
     // ---- tap a mover: its record opens ----
+    // (none may be on screen from the district centre: look at one first)
+    await page.evaluate(() => { const on = FullView._movers().some((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; });
+      if (!on) { const m = FullView._movers()[0]; FullView.flyTo({ x: m.x, z: m.z, h: 300, heading: 0, pitch: 50 }, { instant: true }); } });
+    await page.waitForTimeout(2000);
     const tgt = await page.evaluate(() => {
       const l = FullView._movers().find((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; }) || FullView._movers()[0];
       const q = FullView.project(l.x, 1, l.z); return { id: l.id, px: q[0], py: q[1] };

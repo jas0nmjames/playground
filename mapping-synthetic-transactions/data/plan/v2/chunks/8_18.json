@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[8,18],"buildings":[
+{"building_id":"D3-007560","district":"D3","neighbourhood":"Highland Meadows","kind":"office","use":"landmark","x":2632.4,"z":5642.4,"ry":-2.855,"w":16,"d":12,"h":5,"era_kit":"fox","model":"office","recipe":1363325373,"street_id":"hollow-parkway","street":"Hollow Parkway","number":5574,"side":"L","along":8970.9,"landmark_id":"d3-toll-plaza","org_ids":["O1151"]}
+]}

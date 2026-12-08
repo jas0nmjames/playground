@@ -42,7 +42,7 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
     // ---- driveway cars follow the households once the run and addresses are in ----
     await waitDay(page);
     await page.evaluate(() => MVPlan.loadAddresses()); await page.waitForTimeout(500);
-    await page.evaluate(() => FullView.flyTo({ x: -1617, z: 7865, h: 110, heading: 0.2, pitch: 36 }, { instant: true }));
+    await page.evaluate(() => FullView.flyTo({ x: -2102, z: 6784, h: 110, heading: 0.2, pitch: 36 }, { instant: true }));
     await wait(page, () => FullView._decor().ready && FullView._state().detail.length >= 3);
     await page.waitForTimeout(4000);
     const dec = await page.evaluate(() => FullView._decor()); console.log('decorative', JSON.stringify(dec));
@@ -53,7 +53,7 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
     const ph = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true });
     await ph.page.goto(url + '?intro=0'); await ph.page.waitForTimeout(2500);
     await ph.page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; App.setPlaying(false); v.setQuality('high'); });
-    for (const [x, z] of [[-127, 1950], [2846, 7228], [300, 400], [-1617, 7865], [-577, 1931], [2632, 5642]]) {
+    for (const [x, z] of [[3048, 2048], [-2102, 6784], [300, 400], [-2010, 7315], [2500, 1990], [2632, 5642]]) { // plan-v2: Larkin, Fox Hollow, Downtown, Hollow Commons, Larkin's west end, the toll plaza
       await ph.page.evaluate(([x, z]) => FullView.flyTo({ x, z, h: 120, heading: 0, pitch: 40 }, { instant: true }), [x, z]);
       await wait(ph.page, () => FullView._state().detail.length >= 2); await ph.page.waitForTimeout(3000);
     }

@@ -1,6 +1,6 @@
 // ===== Medianville · the city plan in the viewer (wave 3a) =====
 // One small classic script, loaded with the page, that every view and the map sheet share:
-//   - loaders for data/plan/v1 (wave 2): the representative-building map at page load (real-day.js needs it to place
+//   - loaders for the city plan (data/plan/v2 since wave 3v; PLAN is the one setting): the representative-building map at page load (real-day.js needs it to place
 //     households), and everything else (county.json, addresses, organization sites, building chunks) only on demand;
 //   - lookups: which district and neighbourhood a point is in, each district's and neighbourhood's centre, where a party lives;
 //   - where a record runs on the plan, and where a failure's × lands (decision 3.3 as revised in 3a);
@@ -8,11 +8,14 @@
 //   - the bridge between today's 20 × 20 Miniature (v3's board, rebuilt in wave 4) and the plan.
 // Nothing here draws. It needs no WebGL. Coordinates are plan metres: +x east, −z north.
 (function () {
-  const BASE = 'data/plan/v1/';
+  // The plan the viewer reads. Plan-v1 (spec-v1.1) stays published in data/plan/v1/, but the lens blocks' centres and extents
+  // (systems-lens/blocks.json) are plan-v2's now, so viewing plan-v1 needs those from before wave 3v too.
+  const PLAN = 'v2';
+  const BASE = 'data/plan/' + PLAN + '/';
   const CHUNK = 300;
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country' };
   const DIDS = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'];
-  const P = (window.MVPlan = { BASE, CHUNK, DNAME, DIDS, county: null, rep: null, addr: null });
+  const P = (window.MVPlan = { PLAN, BASE, CHUNK, DNAME, DIDS, county: null, rep: null, addr: null });
 
   // ---------- CSV (plan files are plain: quoted fields may hold commas, no newlines in fields) ----------
   function parseCSV(text) {
@@ -128,6 +131,19 @@
     }
     return (P.addr = { hh, org, bld });
   });
+  // A #place= link made before wave 3v names a plan-v1 building (it carries no plan=). Plan-v2's building-id-map-v1.csv
+  // maps every plan-v1 building that holds a household, an organization or a landmark to its plan-v2 building.
+  P.loadIdMap = once(async () => {
+    const rows = parseCSV(await getText('building-id-map-v1.csv'));
+    const m = new Map(); for (let k = 1; k < rows.length; k++) m.set(rows[k][0], rows[k][1]);
+    return m;
+  });
+  P.placeFromLink = async (id, plan) => {
+    if (!id) return null;
+    if ((plan || 'v1') === PLAN) return id;
+    if (PLAN === 'v1') return null;
+    return (await P.loadIdMap()).get(id) || null;
+  };
   P.buildingInfo = (id) => (P.addr ? P.addr.bld.get(id) || null : null);
 
   // ---------- building chunks (300 m; on demand, cached) ----------
@@ -242,7 +258,10 @@
     let x, z;
     if (d === 'D6') [x, z] = D.centre;
     else { const b = D.bbox; x = b.x0 + Math.max(0, Math.min(1, fx)) * (b.x1 - b.x0); z = b.z0 + Math.max(0, Math.min(1, fz)) * (b.z1 - b.z0); }
-    const n = P.neighbourhoodAt(x, z);
+    let n = P.neighbourhoodAt(x, z);
+    // plan-v2's D2 and D3 are scattered tracts and communities, so the box point often lies in another district: take the
+    // district's neighbourhood nearest it instead
+    if ((!n || n.district !== d) && D.neighbourhoods && D.neighbourhoods.length) n = D.neighbourhoods.slice().sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z) || (a.name < b.name ? -1 : 1))[0];
     return { district: d, neighbourhood: n ? n.name : '', x: n ? n.centre[0] : x, z: n ? n.centre[1] : z };
   };
   // plan point → Miniature world point [x, z]: the representative of the nearest home with an address (when addresses

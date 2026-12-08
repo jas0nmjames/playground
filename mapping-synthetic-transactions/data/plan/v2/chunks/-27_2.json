@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[-27,2],"buildings":[
+{"building_id":"D6-000355","district":"D6","neighbourhood":"Crossroads","kind":"rural_house","use":"home","x":-8021.2,"z":616.9,"ry":1.571,"w":11,"d":11.5,"h":5,"era_kit":"route9","model":"cape","recipe":3279385744,"street_id":"D6-township-10","street":"Township Rd 10","number":7840,"side":"L","along":12616.9,"tenure_class":"house","units":[""]}
+]}

@@ -59,7 +59,7 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 - **H2** · 1961 · The interstate spur goes through. The state routed an interstate spur through the red-rated blocks, where land was cheapest and residents had the least say. It cleared about 300 homes and split the district. The nearest walkable crossing is now 0.6 miles from the Route 6 stop.
   - Types: historical, political, environmental. Rests on: H1, Rated “hazardous” on the 1938 appraisal map.
-- **E1** · today · Cutler Run floodplain. A third of the blocks by the creek sit in the 100-year floodplain. Homes with a mortgage there must carry flood insurance, a bill most of the city never sees. These were the cheapest lots, and the ones red-rated buyers could get.
+- **E1** · today · Brannock Run floodplain. A third of the blocks by the creek sit in the 100-year floodplain. Homes with a mortgage there must carry flood insurance, a bill most of the city never sees. These were the cheapest lots, and the ones red-rated buyers could get.
   - Types: environmental. Rests on: H1, Rated “hazardous” on the 1938 appraisal map.
 - **E2** · today · Highway air. Homes beside the spur breathe more traffic exhaust. Childhood asthma is higher here than in the rest of the city, and an attack often means the ER rather than a scheduled visit.
   - Types: environmental. Rests on: H2, The interstate spur goes through.
@@ -75,7 +75,7 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 - **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red, citing the race of residents and the age of the housing. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
   - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending.
-- **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the district closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
+- **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.
 
 ## Patterns: the records the block's circumstances shape

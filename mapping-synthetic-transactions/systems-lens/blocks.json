@@ -1358,7 +1358,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v1",
+    "plan_version": "plan-v2",
     "area": "d1-pelham-block",
     "centre": [
      276.0,
@@ -1724,7 +1724,7 @@
       "1,900 union jobs gone"
      ],
      "title": "Medianville Works closes",
-     "body": "The stamping plant at the north end of the district closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.",
+     "body": "The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.",
      "draw": {
       "5": [
        {
@@ -1852,10 +1852,10 @@
       "H1"
      ],
      "lines": [
-      "Cutler Run floodplain:",
+      "Brannock Run floodplain:",
       "flood insurance required"
      ],
-     "title": "Cutler Run floodplain",
+     "title": "Brannock Run floodplain",
      "body": "A third of the blocks by the creek sit in the 100-year floodplain. Homes with a mortgage there must carry flood insurance, a bill most of the city never sees. These were the cheapest lots, and the ones red-rated buyers could get.",
      "draw": {
       "3": [
@@ -3146,29 +3146,29 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v1",
+    "plan_version": "plan-v2",
     "area": "d2-larkin-block",
     "centre": [
-     -128.5,
-     1986.5
+     3048.25,
+     2048.5
     ],
     "extent": [
      [
       [
-       -1174,
-       1829
+       2002,
+       1891
       ],
       [
-       925,
-       1892
+       4102,
+       1954
       ],
       [
-       917,
-       2144
+       4094,
+       2206
       ],
       [
-       -1182,
-       2081
+       1995,
+       2143
       ]
      ]
     ],
@@ -3181,7 +3181,7 @@
    "district": "D3",
    "districtName": "Outer suburbs",
    "street": "Fox Hollow Dr",
-   "summary": "Dairy farms subdivided after 1994, reached by a private toll road, and run by homeowners’ associations instead of a city.",
+   "summary": "Dairy farms subdivided after 1994, reached fastest by a private toll road, and run by homeowners’ associations instead of a city.",
    "plateSubs": [
     "the day’s records",
     "commutes, escrow, cars",
@@ -3577,7 +3577,7 @@
       "Job centers 13 miles away:",
       "two cars per household"
      ],
-     "body": "Most jobs are downtown or along the interstate, 13 miles or more by the Parkway. With two earners and no bus, a family needs two cars, and car payments and insurance are the second-largest bill after the mortgage.",
+     "body": "Most jobs are downtown or along the interstate, 13 miles or more by the Parkway or the county roads. With two earners and no bus, a family needs two cars, and car payments and insurance are the second-largest bill after the mortgage.",
      "under": [],
      "rep": [
       7.5,
@@ -4295,28 +4295,28 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v1",
+    "plan_version": "plan-v2",
     "area": "d3-fox-hollow-pod",
     "centre": [
-     -1600.0,
-     6800.0
+     -2080.0,
+     6781.25
     ],
     "extent": [
      [
       [
-       -2000,
-       6400
+       -2470,
+       6470
       ],
       [
-       -1200,
-       6400
+       -1690,
+       6470
       ],
       [
-       -1200,
-       7200
+       -1690,
+       6985
       ],
       [
-       -2000,
+       -2470,
        7200
       ]
      ]
@@ -5616,7 +5616,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v1",
+    "plan_version": "plan-v2",
     "area": "d4-mill-street-block",
     "centre": [
      11274.5,
@@ -6845,7 +6845,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v1",
+    "plan_version": "plan-v2",
     "area": "d5-main-street-block",
     "centre": [
      -17021.7,
@@ -8324,7 +8324,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v1",
+    "plan_version": "plan-v2",
     "area": "d6-crossroads-block",
     "centre": [
      -9000,

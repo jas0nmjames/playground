@@ -17,7 +17,8 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     const back = await page.evaluate(() => ({ focus: document.activeElement.id, hash: location.hash, pressed: document.getElementById('data-btn').getAttribute('aria-pressed') }));
     assert.strictEqual(back.focus, 'data-btn', 'Esc returns focus to the button'); assert.ok(!/data/.test(back.hash) && back.pressed === 'false', 'the hash and state clear');
     // a link with #data opens it
-    const p2 = await browser.newPage(); await p2.goto(url + '?intro=0#data'); await waitDay(p2);
+    // open(): three.js from the local copy, as the CDN may be unreachable (a bare newPage never reaches load here)
+    const { page: p2 } = await open(url, browser); await p2.goto(url + '?intro=0#data'); await waitDay(p2);
     await p2.waitForFunction(() => !document.getElementById('dataov').hidden);
     assert.deepStrictEqual(log.errors, [], 'no page errors');
     await p2.close(); await page.close();

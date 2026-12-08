@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[10,-38],"buildings":[
+{"building_id":"D6-000630","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":3288,"z":-11280,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":617038716,"street_id":"D6-township-17","street":"Township Rd 17","number":448,"side":"L","along":720,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003544","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":3180,"z":-11193,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2930215795,"street_id":"D6-county-4","street":"County Rd 4","number":16889,"side":"R","along":27180,"tenure_class":"house","units":[""]}
+]}

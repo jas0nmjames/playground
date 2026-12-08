@@ -1734,7 +1734,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     idx: null, loading: null, res: [], cur: -1, opener: null,
     load() {
       if (this.idx) return Promise.resolve(this.idx);
-      return this.loading || (this.loading = fetch('data/plan/v1/search_index.json').then((r) => r.json()).then((d) => (this.idx = MVSearch.build(d))).catch((e) => { this.loading = null; throw e; }));
+      return this.loading || (this.loading = fetch(MVPlan.BASE + 'search_index.json').then((r) => r.json()).then((d) => (this.idx = MVSearch.build(d))).catch((e) => { this.loading = null; throw e; }));
     },
     open(v) {
       const pop = $('#find-pop'); if (v === !pop.hidden) return;
@@ -1929,17 +1929,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     parse() {
       const q = new URLSearchParams(location.hash.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
       const cam = q.get('cam');
-      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), place: q.get('place'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
+      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
     build() {
       const top = Sheet.stack[Sheet.stack.length - 1], p = [];
       p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
       else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
-      if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b)); }
-      else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b)); // a Miniature home chosen from search
+      if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b), 'plan=' + MVPlan.PLAN); }
+      else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b), 'plan=' + MVPlan.PLAN); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
-      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); }
+      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); if (!p.some((q) => q.startsWith('plan='))) p.push('plan=' + MVPlan.PLAN); }
       else if (S.view === 'mini') p.push(`cam=${App.cam.x.toFixed(2)},${App.cam.z.toFixed(2)},${App.cam.zoom.toFixed(2)}`);
       return p.join('&');
     },
@@ -3148,7 +3148,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) { Lens.fromHash(true); Hash.ready = true; } else { Lens.refresh(); openFromHash(); }
   };
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
-  // day, paused just after its last record; #place=<building id> opens the place; t seeks and cam sets the camera. All
+  // day, paused just after its last record; #place=<building id>&plan=v2 opens the place (without plan=, a plan-v1 id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
   async function openFromHash() {
     const hp = Hash.parse();
@@ -3166,9 +3166,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (smallScreen()) openDrawer(true);
       }
     }
-    if (hp.place) { try { await MVPlan.loadAddresses(); if (MVPlan.buildingInfo(hp.place)) { setPlaying(false); await openPlace(hp.place, scene()); } } catch (e) { console.warn('place link', e); } }
-    // the camera last, so a record's pan doesn't override the link's own
-    if (hp.cam4 && hp.view === 'full') { const c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] }; if (views.full) views.full.setCam(c); else pendingCam = c; }
+    // a link without plan= predates plan-v2: its building id is plan-v1's, translated by the plan's id map
+    let placeB = null; // (a home opens as its household in the Miniature: remember its building, as search does, so the link keeps place=)
+    if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { placeB = b; setPlaying(false); await openPlace(b, scene()); const top = Sheet.stack[Sheet.stack.length - 1]; if (top && top.type === 'party' && typeof Find !== 'undefined') Find.hint = { top, b }; } } catch (e) { console.warn('place link', e); } }
+    // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera from before plan-v2 (no plan=) stood
+    // over plan-v1's land: with a place, look at its plan-v2 building instead (same height and heading)
+    if (hp.cam4 && hp.view === 'full') {
+      let c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] };
+      if (!hp.plan && placeB) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
+      if (views.full) views.full.setCam(c); else pendingCam = c;
+    }
     else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
     Hash.ready = true;
   }

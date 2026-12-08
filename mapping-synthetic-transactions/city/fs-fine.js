@@ -101,6 +101,16 @@ export function lotStalls(b, lot, county) {
   return stallsOf(b, lot).filter((o) => { if (!I) return true; const [x, , z] = WU(T, o.u, o.v, 0); return !onRoad(I, x, z, 2.5); });
 }
 export const nearRoad = (county, x, z, pad) => onRoad(roadIndex(county), x, z, pad);
+// distance from a building's front face to the nearest road's paved edge (m), looking at the three-by-three cells round the face
+export function frontGap(county, b) {
+  const I = roadIndex(county), T = frameOf(b), [x, , z] = WU(T, 0, -b.d / 2, 0); let best = 60;
+  const cx = Math.floor(x / 300), cz = Math.floor(z / 300);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of I.cell.get((cx + i) + '_' + (cz + j)) || []) {
+    const dx = s.bx - s.ax, dz = s.bz - s.az, L2 = dx * dx + dz * dz || 1, t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / L2, 0, 1);
+    const d = Math.hypot(s.ax + dx * t - x, s.az + dz * t - z) - I.roads[s.i].half_width; if (d < best) best = d;
+  }
+  return Math.max(0, best);
+}
 function fillLot(g, b, lot, i, heavy, county) {
   const T = frameOf(b), st = lotStalls(b, lot, county), p = lotFillOf(b, i), R = mulberry(h32(b.building_id + '#cars' + i)), paint = rgb('#d8d6cc');
   let cars = 0;
@@ -116,22 +126,25 @@ function fillLot(g, b, lot, i, heavy, county) {
 
 // ---------- driveway and curb cars, following the household's vehicles ----------
 const HOME_KINDS = ['house', 'rural_house', 'farmhouse', 'millhouse', 'rowhouse', 'threeflat', 'mobile_home', 'group_home'];
-function spotsOf(b, rec, R) {
-  const H = rec.house, w = b.w, d = b.d, gap = (GAP[b.era_kit] || {})[b.kind], sgn = R() < 0.5 ? -1 : 1;
-  if (H && H.garage) return [{ cu: H.gu, cv: -d / 2 - 3.2, al: 'v' }, { cu: H.gu, cv: -d / 2 - 8.4, al: 'v' }];
+function spotsOf(b, rec, R, real) {
+  const H = rec.house, w = b.w, d = b.d, gap = real != null ? real : (GAP[b.era_kit] || {})[b.kind], sgn = R() < 0.5 ? -1 : 1;
+  // a nose-to-street car's far end stays 0.8 m short of the road: its centre is at most gap - 3.1 in front of the face, and a spot
+  // that can't fit (a short setback) is dropped
+  const fit = (list) => (real == null ? list : list.filter((o) => (o.al !== 'v' || o.cv > -d / 2 - 0.1 ? true : -o.cv - d / 2 <= real - 3.1)).map((o) => o));
+  if (H && H.garage) return fit([{ cu: H.gu, cv: -d / 2 - 3.2, al: 'v' }, { cu: H.gu, cv: -d / 2 - 8.4, al: 'v' }]);
   if (b.kind === 'mobile_home') return [{ cu: w / 2 + 3, cv: 0, al: 'v' }, { cu: -(w / 2 + 3), cv: 0, al: 'v' }];
   if (gap != null) { const cv = -d / 2 - gap - 1.2, n = Math.max(1, Math.min(3, Math.floor(w / 5.6))); return [...Array(n).keys()].map((k) => ({ cu: (k - (n - 1) / 2) * 5.6 + sgn * 0.6, cv, al: 'u' })); }
-  return [{ cu: sgn * (w / 2 + 3.2), cv: -d / 2 - 3.5, al: 'v' }, { cu: -sgn * (w / 2 + 3.2), cv: -d / 2 - 3.5, al: 'v' }];
+  return fit([{ cu: sgn * (w / 2 + 3.2), cv: -d / 2 - 3.5, al: 'v' }, { cu: -sgn * (w / 2 + 3.2), cv: -d / 2 - 3.5, al: 'v' }]);
 }
 // veh: the household's vehicles for this building, or null when the data isn't here yet (then the old decorative car stays)
-function driveCars(g, b, rec, veh) {
+function driveCars(g, b, rec, veh, county) {
   if (!HOME_KINDS.includes(b.kind)) return false;
   const T = frameOf(b), R = mulberry(h32(b.building_id) ^ 0x7ca4e5);
   if (veh == null) { // decorative: where the builder's own random draw put a car
     for (const c of rec.cars) if (c.tag === 'drive') addCar(g, T, c.cu, c.cv, 'v', R() < 0.7 ? 1 : -1, carLook(b.era_kit, R, false), Math.floor(R() * 255));
     return true;
   }
-  const spots = spotsOf(b, rec, R), H = rec.house;
+  const spots = spotsOf(b, rec, R, county ? frontGap(county, b) : null), H = rec.house;
   const inGarage = H && H.garage ? Math.min(veh, H.gu && Math.abs(H.gu) > 3 && b.era_kit === 'fox' ? 2 : 1) : 0;
   const out = Math.min(spots.length, 2 + (H && H.garage ? 0 : 1), veh - inGarage + (inGarage && veh > 0 && R() < 0.35 ? 1 : 0));
   for (let k = 0; k < out; k++) { const s = spots[k]; addCar(g, T, s.cu, s.cv, s.al, s.al === 'u' ? (R() < 0.5 ? 1 : -1) : R() < 0.7 ? 1 : -1, carLook(b.era_kit, R, false), Math.floor(R() * 255)); }
@@ -214,7 +227,7 @@ export function buildFine(fine, cars, b, rec, veh, county) {
   if (rec.house) houseDetail(fine, b, rec);
   const heavy = ['warehouse', 'bigbox', 'mill', 'hangar', 'packing_shed', 'garage', 'bus_terminal'].includes(b.kind);
   rec.lots.forEach((lot, i) => fillLot(cars, b, lot, i, heavy, county));
-  if (HOME_KINDS.includes(b.kind)) decor = driveCars(cars, b, rec, veh);
+  if (HOME_KINDS.includes(b.kind)) decor = driveCars(cars, b, rec, veh, county);
   return decor;
 }
 
@@ -250,7 +263,7 @@ export function wiresOf(poles) {
 // ---------- lettered signs: shop and place names from the plan's landmarks, street-name blades from its roads ----------
 // Nothing is invented: a shop sign is the name of a landmark whose building stands here, a post sign the name of a scenery landmark
 // with no building, and a blade the name of a road. A building with no landmark gets no sign.
-const NO_BLADE = ['service', 'interstate', 'toll', 'spur'];
+const NO_BLADE = ['service', 'interstate', 'toll', 'spur', 'ramp'];
 const idx = new WeakMap();
 // a grid of the county's road segments, built once (300 m cells)
 export function roadIndex(county) {

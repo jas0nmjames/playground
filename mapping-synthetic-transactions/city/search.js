@@ -1,6 +1,6 @@
 /* MVSearch: the lookup behind "Find a place, street or address" (decision 3.23). Pure functions over
-   data/plan/v1/search_index.json (wave 2), no DOM, so tests can load it in Node. Positions are plan v1's; when the ring
-   layout arrives (3.20) the building ids go through the v1 -> v2 id map and nothing here changes. */
+   the plan's search_index.json (MVPlan.BASE: data/plan/v2 since wave 3v), no DOM, so tests can load it in Node.
+   Positions and building ids are the plan's; old plan-v1 place links go through plan-v2's id map (city/plan.js). */
 (function (root) {
   const KIND_RANK = { place: 0, landmark: 1, neighbourhood: 2, district: 3, street: 4, address: 5 };
   const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
