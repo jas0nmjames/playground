@@ -721,9 +721,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   B.tiles.forEach((s, i) => {
     const x = i % NX, y = (i / NX) | 0, cell = s.c ? cellById.get(s.c) : null;
     const t = { x, y, d: null, c: s.c, cell, kind: s.k, seed: RL(), key: x + ',' + y, f: s.f || [], name: s.n || '', reps: [], homes: [], orgs: [], org: null };
-    let rank = 0, water = false, rail = false;
-    for (const f of t.f) { const k = FK.get(f); if (!k) continue; if (ROADRANK[k]) rank = Math.max(rank, ROADRANK[k]); if (WATERK.has(k)) water = true; if (k === 'rail') rail = true; }
+    let rank = 0, rk = '', water = false, rail = false;
+    for (const f of t.f) { const k = FK.get(f); if (!k) continue; if (ROADRANK[k] && ROADRANK[k] >= rank) { rank = ROADRANK[k]; rk = k; } if (WATERK.has(k)) water = true; if (k === 'rail') rail = true; }
     t.rank = rank; t.main = s.k === 'road' && rank > 0; t.wide = rank === 3; t.bridge = s.k === 'road' && water; t.cross = s.k === 'road' && rail; t.railed = s.k === 'rail' || t.cross;
+    t.rk = rk; t.narrow = s.k === 'road' && rank === 0 && !t.bridge && !t.cross;
     tiles.push(t);
   });
   for (const t of tiles) {
@@ -1288,6 +1289,20 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (t.kind !== 'road') continue;
       cur = t; R = H.mulberry(t.x * 7919 + t.y * 104729 + 3);
       const [cx, cz] = W2(t);
+      if (t.narrow) {
+        const CW = 0.45, SW = 0.07, hw = CW / 2, arms = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => isRoad(t.x + dx, t.y + dz));
+        put('flat', cx, Y0, cz, CW, 0.002, CW, '#5d5c61', 0, 'paint');
+        for (const [dx, dz] of arms) {
+          put('flat', cx + dx * 0.25, Y0, cz + dz * 0.25, dx ? 0.5 : CW, 0.002, dx ? CW : 0.5, '#5d5c61', 0, 'paint');
+          for (const sg of [-1, 1]) {
+            const o = sg * (hw + SW / 2), a = hw + SW; // the sidewalk runs from the corner's edge out to the tile's edge
+            put('flat', cx + dx * (a + (0.5 - a) / 2) + (dz ? o : 0), Y0, cz + dz * (a + (0.5 - a) / 2) + (dx ? o : 0), dx ? 0.5 - a : SW, 0.006, dx ? SW : 0.5 - a, '#cfcac0', 0, 'paint');
+          }
+        }
+        // the corner blocks of the crossing, and the sides of the centre square with no street on them
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!isRoad(t.x + dx, t.y + dz)) put('flat', cx + dx * (hw + SW / 2), Y0, cz + dz * (hw + SW / 2), dx ? SW : CW + 2 * SW, 0.006, dx ? CW + 2 * SW : SW, '#cfcac0', 0, 'paint');
+        continue;
+      }
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (isRoad(t.x + dx, t.y + dz)) continue; put('flat', cx + dx * 0.46, Y0, cz + dz * 0.46, dx ? 0.08 : 1, 0.022, dx ? 1 : 0.08, '#cfcac0'); }
       if (t.main) {
         const ex = isRoad(t.x - 1, t.y) && isRoad(t.x + 1, t.y), ey = isRoad(t.x, t.y - 1) && isRoad(t.x, t.y + 1);
@@ -1350,10 +1365,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           if (!isRoad(t.x + dx, t.y + dz)) continue;
           const n = H.T(t.x + dx, t.y + dz); if (junction(n)) continue;
-          if (!v3cross) for (let k = -0.32; k <= 0.33; k += 0.08) put('flat', cx + dx * 0.62 + (dz ? k : 0), Y0, cz + dz * 0.62 + (dx ? k : 0), dx ? 0.12 : 0.04, 0.003, dx ? 0.04 : 0.12, '#f4f1e6', 0, 'paint');
+          if (!v3cross) for (let k = -(n.narrow ? 0.2 : 0.32); k <= (n.narrow ? 0.21 : 0.33); k += 0.08) put('flat', cx + dx * 0.62 + (dz ? k : 0), Y0, cz + dz * 0.62 + (dx ? k : 0), dx ? 0.12 : 0.04, 0.003, dx ? 0.04 : 0.12, '#f4f1e6', 0, 'paint');
           // stop bar across the lane coming in (traffic keeps right, 0.15 off the centre)
-          const bx = cx + dx * 0.74 + dz * 0.15, bz = cz + dz * 0.74 - dx * 0.15;
-          paint(bx, bz, dx ? 0.025 : 0.3, dx ? 0.3 : 0.025);
+          const off = n.narrow ? 0.1 : 0.15, bx = cx + dx * 0.74 + dz * off, bz = cz + dz * 0.74 - dx * off;
+          paint(bx, bz, dx ? 0.025 : (n.narrow ? 0.2 : 0.3), dx ? (n.narrow ? 0.2 : 0.3) : 0.025);
         }
         if (big) for (const [sx, sz, axis] of [[1, 1, 'x'], [-1, -1, 'x'], [-1, 1, 'y'], [1, -1, 'y']]) {
           const px = cx + sx * 0.46, pz = cz + sz * 0.46, hy = Y0 + 0.2;
@@ -1374,13 +1389,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const main = t.main;
       if (main) { for (const sg of [-1, 1]) along(mid, sg * 0.012, len, 0.008, '#e9c46a'); }
       else { along(mid - 0.2, 0, 0.16, 0.008, '#e9c46a'); along(mid + 0.2, 0, 0.16, 0.008, '#e9c46a'); }
-      for (const sg of [-1, 1]) along(mid, sg * 0.25, len, 0.007);
+      for (const sg of [-1, 1]) along(mid, sg * (t.narrow ? 0.19 : 0.25), len, 0.007);
       if (RD() < 0.25) { const u = (RD() - 0.5) * 0.6, v = (RD() - 0.5) * 0.3; const [x, z] = alongX ? [cx + u, cz + v] : [cx + v, cz + u]; put('cyl', x, Y0, z, 0.025, 0.002, 0.025, '#3b3b3f', 0, 'metal'); }
       // cars parked along the curbs, outside the driving lanes and inside the sidewalk walkers
       if (!jNeg && !jPos && !t.bridge && !stopTiles.has(t.key)) for (const sg of [-1, 1]) {
         const side = alongX ? H.T(t.x, t.y + sg) : H.T(t.x + sg, t.y); if (!side || side.kind === 'road') continue;
         for (const u of [-0.3, 0, 0.3]) if (RD() < 0.42) {
-          const [x, z] = alongX ? [cx + u, cz + sg * 0.31] : [cx + sg * 0.31, cz + u];
+          const [x, z] = alongX ? [cx + u, cz + sg * (t.narrow ? 0.2 : 0.31)] : [cx + sg * (t.narrow ? 0.2 : 0.31), cz + u];
           put('box', x, Y0 + 0.012, z, 0.16, 0.048, 0.082, pick2(CARC), alongX ? 0 : Math.PI / 2, 'car');
           const r = alongX ? 0 : Math.PI / 2;
           put('box', x - Math.cos(r) * 0.012, Y0 + 0.056, z + Math.sin(r) * 0.012, 0.085, 0.036, 0.072, '#cfdbe4', r, 'glass');
@@ -3682,7 +3697,7 @@ function makeGeoms() {
 
 function groundColor(t) {
   switch (t.kind) {
-    case 'road': return t.wide ? '#74737a' : '#5f5e63';
+    case 'road': if (t.narrow) return (t.x * 7 + t.y * 3) % 5 === 0 ? '#6faa4a' : '#79B552'; return t.rk === 'interstate' || t.rk === 'spur' ? '#a5a299' : t.wide ? '#74737a' : '#5f5e63';
     case 'rail': return '#857563';
     case 'field': case 'farm': return '#8b6b4a';
     case 'plaza': return '#e3d6bb';
@@ -3816,7 +3831,7 @@ function build() {
   const exactG = new Float32Array(H.tiles.length * 3), jr = H.mulberry(11);
   groundIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.04, 1), GROUND, H.tiles.length);
   groundIM.receiveShadow = true;
-  H.tiles.forEach((t, i) => { const [x, z] = W2(t); groundIM.setMatrixAt(i, tmpM.makeTranslation(x, 0.02, z)); const c = groundTone(jitter(col(groundColor(t)), jr, t.kind === 'road' ? 0.08 : 0.12), t.kind === 'road'); groundIM.setColorAt(i, c); });
+  H.tiles.forEach((t, i) => { const [x, z] = W2(t); groundIM.setMatrixAt(i, tmpM.makeTranslation(x, 0.02, z)); const c = groundTone(jitter(col(groundColor(t)), jr, t.kind === 'road' && !t.narrow ? 0.08 : 0.12), t.kind === 'road' && !t.narrow); groundIM.setColorAt(i, c); });
   scene.add(groundIM);
 
   // the city: one instanced mesh per geometry and material class
