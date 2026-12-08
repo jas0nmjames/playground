@@ -1294,7 +1294,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const railAt = (x, y) => { const n = H.T(x, y); return !!(n && n.railed); };
     for (const t of tiles) {
       cur = t; const [cx, cz] = W2(t);
-      if (t.kind === 'water') put('flat', cx, Y0, cz, 1.002, 0.006, 1.002, '#3c6f8e', 0, 'water');
+      if (t.bridge) {
+        // the road runs across the ribbon at road height, with a low parapet on each side
+        const rd = (x, y) => { const n = H.T(x, y); return !!(n && n.kind === 'road'); }, bx = rd(t.x - 1, t.y) || rd(t.x + 1, t.y);
+        put('flat', cx, Y0, cz, 1.002, 0.006, 1.002, t.wide ? '#74737a' : '#5f5e63', 0, 'conc');
+        for (const sg of [-1, 1]) put('flat', bx ? cx : cx + sg * 0.47, Y0 + 0.006, bx ? cz + sg * 0.47 : cz, bx ? 1 : 0.05, 0.03, bx ? 0.05 : 1, '#b9b2a2', 0, 'conc');
+      }
       if (t.railed) {
         const ax = railAt(t.x - 1, t.y) || railAt(t.x + 1, t.y), az = railAt(t.x, t.y - 1) || railAt(t.x, t.y + 1), alongX = ax && !(az && !ax);
         for (let k = -0.45; k < 0.5; k += 0.1) alongX ? put('flat', cx + k, Y0, cz, 0.04, 0.012, 0.3, '#6b5a48') : put('flat', cx, Y0, cz + k, 0.3, 0.012, 0.04, '#6b5a48');
@@ -1318,7 +1323,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const isRoad = (x, y) => { const n = H.T(x, y); return !!(n && n.kind === 'road'); };
     const junction = (t) => (isRoad(t.x - 1, t.y) || isRoad(t.x + 1, t.y)) && (isRoad(t.x, t.y - 1) || isRoad(t.x, t.y + 1));
     const stopTiles = new Set(H.stops.map((s) => s.key));
-        const paint = (x, z, sx, sz, c = '#f2efe6') => put('flat', x, Y0, z, sx, 0.003, sz, c, 0, 'paint');
+        const paint = (x, z, sx, sz, c = '#f2efe6') => put('flat', x, Y0 + (cur && cur.bridge ? 0.006 : 0), z, sx, 0.003, sz, c, 0, 'paint');
     for (const t of H.roads) {
       const RD = H.mulberry(t.x * 7919 + t.y * 104729 + 41); cur = t;
       const pick2 = (a) => a[Math.floor(RD() * a.length)];
@@ -1355,7 +1360,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       for (const sg of [-1, 1]) along(mid, sg * 0.25, len, 0.007);
       if (RD() < 0.25) { const u = (RD() - 0.5) * 0.6, v = (RD() - 0.5) * 0.3; const [x, z] = alongX ? [cx + u, cz + v] : [cx + v, cz + u]; put('cyl', x, Y0, z, 0.025, 0.002, 0.025, '#3b3b3f', 0, 'metal'); }
       // cars parked along the curbs, outside the driving lanes and inside the sidewalk walkers
-      if (!jNeg && !jPos && !stopTiles.has(t.key)) for (const sg of [-1, 1]) {
+      if (!jNeg && !jPos && !t.bridge && !stopTiles.has(t.key)) for (const sg of [-1, 1]) {
         const side = alongX ? H.T(t.x, t.y + sg) : H.T(t.x + sg, t.y); if (!side || side.kind === 'road') continue;
         for (const u of [-0.3, 0, 0.3]) if (RD() < 0.42) {
           const [x, z] = alongX ? [cx + u, cz + sg * 0.31] : [cx + sg * 0.31, cz + u];
@@ -3478,7 +3483,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   document.getElementById('filters').innerHTML = order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
-  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows (button, bottom right): totals are the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
+  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
   const keyBtn = document.getElementById('legend-btn'), strip = document.getElementById('legendstrip'), KEY = 'medianville-key-v1';
@@ -3662,7 +3667,6 @@ function groundColor(t) {
   switch (t.kind) {
     case 'road': return t.wide ? '#74737a' : '#5f5e63';
     case 'rail': return '#857563';
-    case 'water': return '#3f7596';
     case 'field': case 'farm': return '#8b6b4a';
     case 'plaza': return '#e3d6bb';
     case 'lot': {
@@ -3837,10 +3841,71 @@ function build() {
   SG.forEach((s, i) => { for (let k = 0; k < 3; k++) { bulbIM.setMatrixAt(i * 3 + k, tmpM.compose(tmpP.set(s.x, s.y + 0.048 - k * 0.018, s.z), tmpQ.identity(), tmpS.setScalar(0.0075))); bulbIM.setColorAt(i * 3 + k, col('#222')); } });
   if (!SG.length) bulbIM.count = 0;
   scene.add(bulbIM);
-  buildBoard(); buildLabels(); buildFlows();
+  buildBoard(); buildWater(); buildLabels(); buildFlows();
   buildSky();
   makeArcs(); makePost();
   built = true;
+}
+
+// ---------- water: each river and creek is one smoothed ribbon through its tile centres; the reservoir is one rounded pond ----------
+// The ribbon is a river 0.5 of a tile wide, a creek 0.22, with round ends and a thin darker bank line, on grass. It takes the sky like the
+// other materials (REAL.water's reflections), in a darker, greyer blue than a swimming pool.
+function chaikin(pts, n) {
+  for (let k = 0; k < n; k++) {
+    const o = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+    o.push(pts[pts.length - 1]); pts = o;
+  }
+  return pts;
+}
+function ribbonShape(pts, w) {
+  const n = pts.length, N = [], T = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    T.push([tx, tz]); N.push([-tz, tx]);
+  }
+  const out = [], CAP = 10;
+  for (let i = 0; i < n; i++) out.push([pts[i][0] + N[i][0] * w, pts[i][1] + N[i][1] * w]);
+  for (let k = 1; k < CAP; k++) { const th = (k / CAP) * Math.PI, c = Math.cos(th) * w, s = Math.sin(th) * w; out.push([pts[n - 1][0] + N[n - 1][0] * c + T[n - 1][0] * s, pts[n - 1][1] + N[n - 1][1] * c + T[n - 1][1] * s]); }
+  for (let i = n - 1; i >= 0; i--) out.push([pts[i][0] - N[i][0] * w, pts[i][1] - N[i][1] * w]);
+  for (let k = 1; k < CAP; k++) { const th = (k / CAP) * Math.PI, c = Math.cos(th) * w, s = Math.sin(th) * w; out.push([pts[0][0] - N[0][0] * c - T[0][0] * s, pts[0][1] - N[0][1] * c - T[0][1] * s]); }
+  return out;
+}
+function pondShape(x0, z0, x1, z1, r) {
+  const o = [], A = 8, cs = [[x1 - r, z1 - r, 0], [x0 + r, z1 - r, 0.5], [x0 + r, z0 + r, 1], [x1 - r, z0 + r, 1.5]];
+  for (const [cx, cz, q] of cs) for (let k = 0; k <= A; k++) { const a = (q + k / A * 0.5) * Math.PI; o.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); }
+  return o;
+}
+function buildWater() {
+  const B = window.MV_BOARD, NXb = H.NX;
+  const wmat = REAL.water.clone(); wmat.color = col('#4a6a78'); wmat.metalness = 0.05; wmat.roughness = 0.3; wmat.envMapIntensity = 0.45; wmat.side = THREE.DoubleSide; wmat.polygonOffset = true; wmat.polygonOffsetFactor = -2; wmat.polygonOffsetUnits = -2;
+  const bmat = new THREE.MeshStandardMaterial({ color: col('#2c4b5e'), roughness: 0.9, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const add = (poly, y, mat) => {
+    const sh = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, mat); m.position.y = y; m.receiveShadow = true; scene.add(m); return m;
+  };
+  for (const f of B.features) {
+    if (f.kind === 'river' || f.kind === 'creek') {
+      let pts = f.tiles.map(([x, y]) => W2({ x, y }));
+      // a river that leaves the board runs out to the tile's edge
+      if (f.kind === 'river') {
+        const e0 = f.tiles[0], e1 = f.tiles[f.tiles.length - 1];
+        if (e0[0] === 0) pts.unshift([pts[0][0] - 0.3, pts[0][1]]);
+        if (e1[0] === NXb - 1) pts.push([pts[pts.length - 1][0] + 0.3, pts[pts.length - 1][1]]);
+      }
+      pts = chaikin(pts, 2);
+      const w = f.kind === 'river' ? 0.25 : 0.11;
+      add(ribbonShape(pts, w + 0.035), Y0 + 0.0015, bmat);
+      add(ribbonShape(pts, w), Y0 + 0.003, wmat);
+    } else if (f.kind === 'reservoir') {
+      const xs = f.tiles.map(([x, y]) => W2({ x, y })[0]), zs = f.tiles.map(([x, y]) => W2({ x, y })[1]);
+      const x0 = Math.min(...xs) - 0.5, x1 = Math.max(...xs) + 0.5, z0 = Math.min(...zs) - 0.5, z1 = Math.max(...zs) + 0.5;
+      add(pondShape(x0 + 0.06, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0.55), Y0 + 0.0015, bmat);
+      add(pondShape(x0 + 0.1, z0 + 0.1, x1 - 0.1, z1 - 0.1, 0.5), Y0 + 0.003, wmat);
+    }
+  }
 }
 
 // ---------- the board: v3's pale board, with the map sheet's margin printed on its rim, and nothing past it ----------
