@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[-27,-21],"buildings":[
+{"building_id":"D6-000422","district":"D6","neighbourhood":"Route 9","kind":"church","use":"place","x":-8071,"z":-6096.9,"ry":-1.571,"w":12.7,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":3859516372,"street_id":"D6-township-10","street":"Township Rd 10","number":3669,"side":"R","along":5903.1,"family":"church"},
+{"building_id":"D6-001223","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-7975,"z":-6240,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":4145042939,"street_id":"D6-township-10","street":"Township Rd 10","number":3580,"side":"L","along":5760,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001224","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-7920,"z":-6200,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3706734443}
+]}

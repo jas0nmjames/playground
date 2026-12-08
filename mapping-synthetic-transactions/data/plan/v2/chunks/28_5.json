@@ -1,3 +1,4 @@
 {"plan_version":"plan-v2","chunk":[28,5],"buildings":[
-{"building_id":"D6-002332","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8640,"z":1539,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":4250789347,"street_id":"county-rd-12","street":"County Rd 12","number":20282,"side":"L","along":32640,"tenure_class":"house","units":[""]}
+{"building_id":"D6-002450","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8640,"z":1679,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":280343186,"street_id":"county-rd-12","street":"County Rd 12","number":20283,"side":"R","along":32640,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002451","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":8680,"z":1734,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":4247169210}
 ]}

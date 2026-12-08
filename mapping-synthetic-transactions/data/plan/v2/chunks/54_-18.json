@@ -1,4 +1,0 @@
-{"plan_version":"plan-v2","chunk":[54,-18],"buildings":[
-{"building_id":"D6-001219","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":16215,"z":-5360,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3953501128},
-{"building_id":"D6-001220","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":16214.5,"z":-5338,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":743661779}
-]}

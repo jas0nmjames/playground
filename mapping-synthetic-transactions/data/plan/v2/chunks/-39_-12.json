@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-39,-12],"buildings":[
+{"building_id":"D6-004034","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-11480,"z":-3343,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2663283443},
+{"building_id":"D6-004035","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-11458,"z":-3342.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3716861239}
+]}

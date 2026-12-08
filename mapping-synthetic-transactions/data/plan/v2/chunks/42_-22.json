@@ -1,4 +1,3 @@
 {"plan_version":"plan-v2","chunk":[42,-22],"buildings":[
-{"building_id":"D6-000385","district":"D6","neighbourhood":"Open country","kind":"barn","use":"place","x":12822.7,"z":-6406,"ry":0,"w":27.7,"d":32,"h":9,"era_kit":"route9","model":"barn","recipe":497435981,"street_id":"D6-county-7","street":"County Rd 7","number":22881,"side":"R","along":36822.7,"family":"farm"},
-{"building_id":"D6-001552","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":12840,"z":-6506,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1688789542,"street_id":"D6-county-7","street":"County Rd 7","number":22892,"side":"L","along":36840,"tenure_class":"house","units":[""]}
+{"building_id":"D6-001654","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":12840,"z":-6506,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3703947716,"street_id":"D6-county-7","street":"County Rd 7","number":22892,"side":"L","along":36840,"tenure_class":"house","units":[""]}
 ]}

@@ -1,7 +1,5 @@
 {"plan_version":"plan-v2","chunk":[26,21],"buildings":[
-{"building_id":"D6-000745","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":7975,"z":6360,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1488027451,"street_id":"D6-township-20","street":"Township Rd 20","number":11409,"side":"R","along":18360,"tenure_class":"house","units":[""]},
-{"building_id":"D6-000746","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":7920,"z":6400,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":3002433426},
-{"building_id":"D6-000747","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":7920.5,"z":6422,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2738284743},
-{"building_id":"D6-004287","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":7800,"z":6506,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":4248092687,"street_id":"D6-county-15","street":"County Rd 15","number":19761,"side":"R","along":31800,"tenure_class":"house","units":[""]},
-{"building_id":"D6-004288","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":7840,"z":6561,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2181015851}
+{"building_id":"D6-004507","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":7800,"z":6506,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2330039715,"street_id":"D6-county-15","street":"County Rd 15","number":19761,"side":"R","along":31800,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004508","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":7840,"z":6561,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3813854771},
+{"building_id":"D6-004509","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":7862,"z":6560.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":3143336052}
 ]}

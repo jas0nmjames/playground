@@ -1,3 +1,4 @@
 {"plan_version":"plan-v2","chunk":[59,3],"buildings":[
-{"building_id":"D6-000365","district":"D6","neighbourhood":"Open country","kind":"office","use":"place","x":17719,"z":1182.2,"ry":1.571,"w":14.2,"d":12,"h":5,"era_kit":"route9","model":"office","recipe":4044020187,"street_id":"D6-township-26","street":"Township Rd 26","number":8192,"side":"L","along":13182.2,"family":"office"}
+{"building_id":"D6-004364","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17769,"z":900,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1353811573,"street_id":"D6-township-26","street":"Township Rd 26","number":8016,"side":"L","along":12900,"tenure_class":"house","units":[""]},
+{"building_id":"D6-004365","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17824,"z":940,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3849072756}
 ]}

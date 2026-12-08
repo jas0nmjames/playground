@@ -1,5 +1,4 @@
 {"plan_version":"plan-v2","chunk":[-76,-14],"buildings":[
-{"building_id":"D6-003782","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22596,"z":-4140,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3587800789,"street_id":"D6-township-1","street":"Township Rd 1","number":4885,"side":"R","along":7860,"tenure_class":"house","units":[""]},
-{"building_id":"D6-003783","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-22651,"z":-4100,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":55110305},
-{"building_id":"D6-003784","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-22650.5,"z":-4078,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2232040147}
+{"building_id":"D6-003980","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22596,"z":-4140,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3892276357,"street_id":"D6-township-1","street":"Township Rd 1","number":4885,"side":"R","along":7860,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003981","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-22651,"z":-4100,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3679297525}
 ]}

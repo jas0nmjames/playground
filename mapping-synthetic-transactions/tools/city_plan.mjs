@@ -1090,12 +1090,21 @@ function courtFrom(P, ok, x, z, dx, dz, maxLen, bulb) {
   }
   return null;
 }
+const D3FULL = new Set(); // every D3 phase street's full name
 function buildPhase(ph, idx, state) {
   const q = NEED.D3, P = ph.outline.map((p) => [p[0], p[1]]), S = D3F.phase_styles[ph.style], R = mulberry(0xD3A000 + idx * 7919), pickR = (r) => r[0] + R() * (r[1] - r[0]);
   const word = ph.name.startsWith(ph.neighbourhood + ' ') ? ph.name.slice(ph.neighbourhood.length + 1) : ph.name, SUF = ['Drive', 'Lane', 'Circle', 'Trail', 'Way'][idx % 5];
   const ok = (p, m) => pip(p[0], p[1], P) && distPoly(p[0], p[1], P) >= m;
   const specs = []; // {id, name, kind, pts, closed}
-  const nameOf = (nm) => { useName(nm, 'D3'); return nm; };
+  const nameOf = (nm) => { // one name, one street: a run that would repeat a name takes the next street word, then a number
+    let n = nm;
+    if (D3FULL.has(n)) {
+      const base = nm.replace(/ (Drive|Lane|Circle|Trail|Way)$/, '');
+      n = null; for (const s of ['Place', 'Path', 'Row', 'Terrace', 'Pass', 'Walk', 'Run', 'Loop']) if (!D3FULL.has(`${base} ${s}`)) { n = `${base} ${s}`; break; }
+      for (let k = 2; !n || D3FULL.has(n); k++) n = `${nm} ${k}`;
+    }
+    D3FULL.add(n); useName(n, 'D3'); return n;
+  };
   let cx = 0, cz = 0; for (const p of P) { cx += p[0]; cz += p[1]; } cx /= P.length; cz /= P.length;
   let sxx = 0, sxz = 0, szz = 0; for (const p of P) { sxx += (p[0] - cx) ** 2; sxz += (p[0] - cx) * (p[1] - cz); szz += (p[1] - cz) ** 2; }
   let th = 0.5 * Math.atan2(2 * sxz, sxx - szz); const snap = Math.round(th / (Math.PI / 2)) * (Math.PI / 2); if (Math.abs(th - snap) < 0.4) th = snap;
@@ -1347,7 +1356,6 @@ function placePlaces() {
 
 // ================= D6 Open country: the section roads, the hamlet, the farms =================
 const SECLINES = []; // {st, vertical, c}
-const ARTRENAME = { 'Prairie Parkway': 'Prairie Crossing Parkway' }; // D5's Prairie Avenue (j3) has the base name Prairie already
 // where a polyline (running east-west, x monotonic) stands at x: its z, or null
 function zAt(pts, x) {
   for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
@@ -1361,7 +1369,7 @@ function defineSectionRoads() {
   const lay = (id, name, kind, k, vertical, c, intervals) => {
     const line = vertical ? [[c, BOX.z0], [c, BOX.z1]] : [[BOX.x0, c], [BOX.x1, c]];
     const st = defStreet({ id, name, kind, district: null, width: 7, half: 3.5, line, scheme: 'rural' }); SECLINES.push({ st, vertical, c });
-    const an0 = (vertical ? A.arterials_x : A.arterials_z)[k], an = an0 && (ARTRENAME[an0] || an0);
+    const an0 = (vertical ? A.arterials_x : A.arterials_z)[k], an = an0;
     let st3 = null; const P = (t) => (vertical ? [c, t] : [t, c]);
     const o0 = vertical ? BOX.z0 : BOX.x0; SECRUNS.set(id, []);
     const flush = (run, cl) => {
@@ -1394,8 +1402,11 @@ function defineSectionRoads() {
   for (let x = Math.ceil(BOX.x0 / SEC) * SEC; x <= BOX.x1; x += SEC) {
     const k = Math.round(x / SEC); useName(`Township Rd ${15 + k}`, 'D6');
     // north-south lines never bridge the Ash River: south of it to the first of the State Road, the rail or 150 m from the river; north of it to 200 m north of the bluff line
+    // near the city only (x -6000..9500, the farm-free span of D6's fill rule): out in the country they stop just short of the river,
+    // so the Route 9 crossroads and the farms keep their roads (D6 keeps its form)
     const zr = riverZ(x), cands = [zr + 150]; for (const z of [stateZ(x), railZ(x)]) if (z !== null && z > zr) cands.push(z + 12);
-    lay(`D6-township-${15 + k}`, `Township Rd ${15 + k}`, 'section', k, true, x, [[BOX.z0, bluffZ(x) - 200], [Math.max(...cands), BOX.z1]]);
+    const near = x >= -6000 && x <= 9500;
+    lay(`D6-township-${15 + k}`, `Township Rd ${15 + k}`, 'section', k, true, x, near ? [[BOX.z0, bluffZ(x) - 200], [Math.max(...cands), BOX.z1]] : [[BOX.z0, zr - 150], [zr + 150, BOX.z1]]);
   }
   for (let z = Math.ceil(BOX.z0 / SEC) * SEC; z <= BOX.z1; z += SEC) { const k = Math.round(z / SEC); lay(k === 1 ? 'county-rd-12' : `D6-county-${11 + k}`, `County Rd ${11 + k}`, k === 1 ? 'county' : 'section', k, false, z, [[BOX.x0, BOX.x1]]); }
 }

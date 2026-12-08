@@ -1,5 +1,0 @@
-{"plan_version":"plan-v2","chunk":[-8,-38],"buildings":[
-{"building_id":"D6-005116","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-2280,"z":-11333,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":1539804510,"street_id":"D6-county-4","street":"County Rd 4","number":13496,"side":"L","along":21720,"tenure_class":"house","units":[""]},
-{"building_id":"D6-005117","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-2240,"z":-11388,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"crib","recipe":3536448798},
-{"building_id":"D6-005118","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":-2218,"z":-11387.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1427625627}
-]}

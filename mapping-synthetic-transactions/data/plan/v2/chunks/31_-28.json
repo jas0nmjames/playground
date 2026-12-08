@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[31,-28],"buildings":[
+{"building_id":"D6-003696","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":9480,"z":-8115,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3680787931,"street_id":"D6-county-6","street":"County Rd 6","number":20804,"side":"L","along":33480,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003697","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":9520,"z":-8170,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":18404509},
+{"building_id":"D6-003698","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":9542,"z":-8169.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":53879345}
+]}

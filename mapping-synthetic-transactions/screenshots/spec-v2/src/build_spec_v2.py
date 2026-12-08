@@ -128,7 +128,7 @@ def i_x(z):
             return x1 + (x2 - x1) * (z - z1) / (z2 - z1)
 
 INTERCHANGES = [
-    ("exit-county-rd-15", "County Rd 15", 3 * 1609, "diamond"), ("exit-county-rd-16", "County Rd 16", 4 * 1609, "diamond"),
+    ("exit-county-rd-14", "County Rd 14", 3 * 1609, "diamond"), ("exit-county-rd-15", "County Rd 15", 4 * 1609, "diamond"),
     ("exit-county-rd-9", "County Rd 9", -2 * 1609, "diamond"), ("exit-hollow-parkway", "Hollow Parkway", 5300, "trumpet"),
     ("exit-i-361-spur", "I-361 Spur", 2900, "trumpet"), ("exit-ashford-road", "Ashford Road", -900, "diamond"),
 ]
@@ -148,8 +148,9 @@ NEW_GEO.append({"id": "terrain", "kind": "terrain", "source": "A5 (topo.py's Ter
 SEC = {"id": "section-roads", "kind": "section road rule", "source": "lab lines 731–734; spec-v2 from A5",
        "rule": ("The one-mile lines x = k·1609.344 and z = k·1609.344 over D6's box. As in spec-v1.1 they are cut where a 200 m cell is urban "
                 "(D1, D2, D4, D5, the airfield and Weller Reservoir), but not in D3: inside an outer-suburb community a mile line is that community's arterial "
-                "(16 m, named in section 5), and the phases stop at it. North–south lines never bridge the Ash River: south of it a line runs north only "
-                "to the first of the State Road, the rail or 150 m from the river; north of it a line runs south only to the top of the north bluff. "
+                "(16 m, named in section 5), and the phases stop at it. North–south lines never bridge the Ash River. Near the city (x −6000…9500), south of it a line runs north only "
+                "to the first of the State Road, the rail or 150 m from the river, and north of it south only to the top of the north bluff; out in the country "
+                "a line stops 150 m short of the river on each side, so the farms and the Route 9 crossroads keep their roads. "
                 "The county roads into the outer suburbs stay, toll-free (decision 3.41)")}
 
 V["geography"] = list(GEO.values()) + NEW_GEO + [SEC]
@@ -345,7 +346,7 @@ SITES = {
     "corner-uplands-west": ("corner_strip", "n", "Sycamore Ridge", rect(20, -3200, 200, -3060), "a gas-and-strip corner"),
     "corner-uplands-east": ("corner_strip", "n", "Willow Bend", rect(1630, -3200, 1800, -3080), "a gas-and-strip corner"),
     "corner-lakeshore": ("corner_strip", "lake", "Lakeshore", rect(4850, 4850, 5050, 5000), "a gas-and-strip corner"),
-    "exit-cluster-south": ("exit_cluster", "lake", "Lakeshore", rect(4500, 6300, 5050, 6600), "big boxes at the County Rd 16 exit"),
+    "exit-cluster-south": ("exit_cluster", "lake", "Lakeshore", rect(4500, 6300, 5050, 6600), "big boxes at the County Rd 15 exit"),
     "exit-cluster-north": ("exit_cluster", "n", "Willow Bend", rect(4750, -3450, 5250, -3150), "big boxes at the County Rd 9 exit"),
     "garden-apartments-east": ("apartments", "se", "Stonebridge", rect(3050, 4250, 3500, 4620), "garden apartments by the interstate"),
     "garden-apartments-commons": ("apartments", "sw", "Fox Hollow", rect(-1570, 7380, -1250, 7700), "garden apartments behind Hollow Commons"),
@@ -490,7 +491,7 @@ D3["form"] = {
 D3["outline"] = [c["outline"] for c in D3["form"]["communities"]]
 V["neighbourhoods"]["D3"] = {nb: f"the phases of districts.D3.form.phases with neighbourhood '{nb}'" for nb in
                              ["Sycamore Ridge", "Willow Bend", "Stonebridge", "Lakeshore", "Prairie Crossing", "Fox Hollow", "Highland Meadows"]}
-V["neighbourhoods"]["D3"]["rule"] = ("Fox Branch community: west of x −3219 Prairie Crossing, else Fox Hollow; Stonebridge community: north of z 5150 Stonebridge, "
+V["neighbourhoods"]["D3"]["order"] = ("Fox Branch community: west of x −3219 Prairie Crossing, else Fox Hollow; Stonebridge community: north of z 5150 Stonebridge, "
                                      "else Highland Meadows; north uplands: west of x 1609 Sycamore Ridge, else Willow Bend; Lakeshore")
 
 
@@ -633,7 +634,7 @@ ST["D3"]["rule"] = ("spec-v2: a phase's streets are '<neighbourhood> <phase word
                     "Bramble Way, Thistle Court and Larkspur Court")
 ST["D3"]["arterials_x"] = {str(k): n for k, n in zip(range(-4, 5), ["Hayfield Road", "Crossing Road", "Dairy Road", "Yoder Road", "Bramble Road",
                                                                     "Stonebridge Road", "Highland Road", "Lakeshore Road", "Far East Road"])}
-ST["D3"]["arterials_z"] = {"-3": "Upland Parkway", "-2": "Ridge Line Parkway", "3": "Stonebridge Parkway", "4": "Prairie Parkway", "5": "Meadows Parkway"}
+ST["D3"]["arterials_z"] = {"-3": "Upland Parkway", "-2": "Ridge Line Parkway", "3": "Stonebridge Parkway", "4": "Prairie Crossing Parkway", "5": "Meadows Parkway"}
 ST["D3"]["arterials_note"] = "keys are mile indices k: the line x = k·1609.344 (arterials_x) or z = k·1609.344 (arterials_z), inside a D3 community only; outside it the same line is D6's County Rd / Township Rd"
 ST["boulevards"] = {g["id"]: g["name"] for g in V["geography"] if g.get("kind") == "boulevard"}
 ST["creeks"] = {g["id"]: g["name"] for g in V["geography"] if g.get("kind") == "creek"}

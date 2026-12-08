@@ -1,5 +1,0 @@
-{"plan_version":"plan-v2","chunk":[-36,-1],"buildings":[
-{"building_id":"D6-005364","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-10680,"z":-70,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2191672933,"street_id":"D6-county-11","street":"County Rd 11","number":8278,"side":"L","along":13320,"tenure_class":"house","units":[""]},
-{"building_id":"D6-005365","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-10640,"z":-125,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":3369427910},
-{"building_id":"D6-005366","district":"D6","neighbourhood":"Route 9","kind":"silo","use":"outbuilding","x":-10618,"z":-124.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1794317607}
-]}

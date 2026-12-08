@@ -1,3 +1,4 @@
 {"plan_version":"plan-v2","chunk":[26,39],"buildings":[
-{"building_id":"D6-000372","district":"D6","neighbourhood":"Open country","kind":"church","use":"place","x":8019,"z":11989.6,"ry":-1.571,"w":13.5,"d":24,"h":9,"era_kit":"route9","model":"church","recipe":1127545105,"street_id":"D6-township-20","street":"Township Rd 20","number":14907,"side":"R","along":23989.6,"family":"church"}
+{"building_id":"D6-002133","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":7975,"z":11820,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3170178364,"street_id":"D6-township-20","street":"Township Rd 20","number":14801,"side":"R","along":23820,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002134","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":7920,"z":11860,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":508289317}
 ]}

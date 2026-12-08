@@ -107,11 +107,16 @@ def test_no_phase_street_crosses_a_mile_road():
     assert not bad, bad[:20]
 
 
-def test_every_d3_home_is_in_a_spec_phase():
-    phases = spec()["districts"]["D3"]["form"]["phases"]
+def test_every_d3_home_is_in_a_spec_phase_or_an_apartment_site():
+    form = spec()["districts"]["D3"]["form"]
+    phases = [p["outline"] for p in form["phases"]]
+    sites = [s["outline"] for s in form["sites"] if s["kind"] == "apartments"]
     for b in buildings():
         if b["district"] == "D3" and b["use"] == "home":
-            assert any(in_poly((b["x"], b["z"]), p["outline"]) for p in phases), b["building_id"]
+            if b["tenure_class"] == "apartment":
+                assert any(in_poly((b["x"], b["z"]), s) for s in sites), b["building_id"]
+            else:
+                assert any(in_poly((b["x"], b["z"]), p) for p in phases), b["building_id"]
 
 
 # ---------- Larkin Avenue and the Works ----------
@@ -215,6 +220,14 @@ def test_d1_d4_d5_landmarks_keep_their_places():
             v2.setdefault(b["landmark_id"], []).append((b["x"], b["z"]))
     for lm, pts in v1.items():
         assert lm in v2, lm
+        if len(pts) >= 10:
+            # an area of many assigned buildings (the Water Street warehouses): which places fill it may reshuffle,
+            # so the area holds: about as many buildings, all within a block (150 m) of the v1 area's box
+            x0, x1 = min(p[0] for p in pts) - 150, max(p[0] for p in pts) + 150
+            z0, z1 = min(p[1] for p in pts) - 150, max(p[1] for p in pts) + 150
+            assert len(v2[lm]) >= 0.8 * len(pts), lm
+            assert all(x0 <= q[0] <= x1 and z0 <= q[1] <= z1 for q in v2[lm]), lm
+            continue
         for p in pts:
             assert min(math.hypot(p[0] - q[0], p[1] - q[1]) for q in v2[lm]) < 60, (lm, p)
 

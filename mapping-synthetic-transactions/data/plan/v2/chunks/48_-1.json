@@ -1,4 +1,0 @@
-{"plan_version":"plan-v2","chunk":[48,-1],"buildings":[
-{"building_id":"D6-000378","district":"D6","neighbourhood":"Open country","kind":"warehouse","use":"place","x":14507,"z":-54.6,"ry":1.571,"w":30.2,"d":24,"h":8,"era_kit":"route9","model":"warehouse","recipe":49604949,"street_id":"D6-township-24","street":"Township Rd 24","number":7424,"side":"L","along":11945.4,"family":"industrial"},
-{"building_id":"D6-000505","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":14605.5,"z":-298,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2417107056}
-]}

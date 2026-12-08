@@ -1,4 +1,4 @@
 {"plan_version":"plan-v2","chunk":[-28,37],"buildings":[
-{"building_id":"D6-002579","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-8160,"z":11333,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":294340444,"street_id":"D6-county-18","street":"County Rd 18","number":9843,"side":"R","along":15840,"tenure_class":"house","units":[""]},
-{"building_id":"D6-002580","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-8120,"z":11388,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":726212392}
+{"building_id":"D6-002729","district":"D6","neighbourhood":"Route 9","kind":"farmhouse","use":"home","x":-8160,"z":11333,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3702365661,"street_id":"D6-county-18","street":"County Rd 18","number":9843,"side":"R","along":15840,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002730","district":"D6","neighbourhood":"Route 9","kind":"barn","use":"outbuilding","x":-8120,"z":11388,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":364295554}
 ]}

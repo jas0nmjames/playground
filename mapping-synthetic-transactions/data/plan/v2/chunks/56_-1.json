@@ -1,4 +1,0 @@
-{"plan_version":"plan-v2","chunk":[56,-1],"buildings":[
-{"building_id":"D6-002004","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":17040,"z":-70,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":735581806,"street_id":"D6-county-11","street":"County Rd 11","number":25502,"side":"L","along":41040,"tenure_class":"house","units":[""]},
-{"building_id":"D6-002005","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":17080,"z":-125,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3617463880}
-]}

@@ -1,3 +1,3 @@
 {"plan_version":"plan-v2","chunk":[-77,43],"buildings":[
-{"building_id":"D6-001699","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22860,"z":12942,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":862710923,"street_id":"D6-county-19","street":"County Rd 19","number":709,"side":"R","along":1140,"tenure_class":"house","units":[""]}
+{"building_id":"D6-001814","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22860,"z":12942,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1317072426,"street_id":"D6-county-19","street":"County Rd 19","number":709,"side":"R","along":1140,"tenure_class":"house","units":[""]}
 ]}

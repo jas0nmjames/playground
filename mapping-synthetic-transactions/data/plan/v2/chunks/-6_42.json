@@ -1,6 +1,3 @@
 {"plan_version":"plan-v2","chunk":[-6,42],"buildings":[
-{"building_id":"D6-000739","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-1679,"z":12660,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":4088899039,"street_id":"D6-township-14","street":"Township Rd 14","number":15323,"side":"R","along":24660,"tenure_class":"house","units":[""]},
-{"building_id":"D6-000740","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":-1734,"z":12700,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":344278812},
-{"building_id":"D6-000741","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":-1733.5,"z":12722,"ry":-1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2426154235},
-{"building_id":"D6-004034","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":-1798,"z":12747.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2663283443}
+{"building_id":"D6-000793","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":-1539,"z":12660,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2092215940,"street_id":"D6-township-14","street":"Township Rd 14","number":15324,"side":"L","along":24660,"tenure_class":"house","units":[""]}
 ]}

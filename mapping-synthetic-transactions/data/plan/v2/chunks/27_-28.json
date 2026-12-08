@@ -1,8 +1,5 @@
 {"plan_version":"plan-v2","chunk":[27,-28],"buildings":[
-{"building_id":"D6-004449","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8220,"z":-8115,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":3867534195,"street_id":"D6-county-6","street":"County Rd 6","number":20022,"side":"L","along":32220,"tenure_class":"house","units":[""]},
-{"building_id":"D6-004450","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":8260,"z":-8170,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1945376605},
-{"building_id":"D6-004451","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":8282,"z":-8169.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":39663750},
-{"building_id":"D6-005049","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8115,"z":-8340,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3732672155,"street_id":"D6-township-20","street":"Township Rd 20","number":2274,"side":"L","along":3660,"tenure_class":"house","units":[""]},
-{"building_id":"D6-005050","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":8170,"z":-8300,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3307822753},
-{"building_id":"D6-005051","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":8169.5,"z":-8278,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":187598890}
+{"building_id":"D6-005283","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":8115,"z":-8340,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2178066758,"street_id":"D6-township-20","street":"Township Rd 20","number":2274,"side":"L","along":3660,"tenure_class":"house","units":[""]},
+{"building_id":"D6-005284","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":8170,"z":-8300,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1572835226},
+{"building_id":"D6-005285","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":8169.5,"z":-8278,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":698433305}
 ]}

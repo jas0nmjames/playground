@@ -1,4 +1,4 @@
 {"plan_version":"plan-v2","chunk":[21,-31],"buildings":[
-{"building_id":"D6-002013","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":6366,"z":-9180,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3859323562,"street_id":"D6-township-19","street":"Township Rd 19","number":1753,"side":"R","along":2820,"tenure_class":"house","units":[""]},
-{"building_id":"D6-002014","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":6311,"z":-9140,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3752932225}
+{"building_id":"D6-002125","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":6366,"z":-9180,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3417585549,"street_id":"D6-township-19","street":"Township Rd 19","number":1753,"side":"R","along":2820,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002126","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":6311,"z":-9140,"ry":-1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3995330049}
 ]}

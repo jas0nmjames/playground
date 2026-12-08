@@ -1,4 +1,4 @@
 {"plan_version":"plan-v2","chunk":[-75,-23],"buildings":[
-{"building_id":"D6-001833","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22456,"z":-6660,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1213699445,"street_id":"D6-township-1","street":"Township Rd 1","number":3318,"side":"L","along":5340,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001834","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-22401,"z":-6620,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":4147447759}
+{"building_id":"D6-001946","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-22456,"z":-6660,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":798573875,"street_id":"D6-township-1","street":"Township Rd 1","number":3318,"side":"L","along":5340,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001947","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-22401,"z":-6620,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":18339283}
 ]}

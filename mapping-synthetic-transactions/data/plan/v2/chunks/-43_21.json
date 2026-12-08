@@ -1,5 +1,7 @@
 {"plan_version":"plan-v2","chunk":[-43,21],"buildings":[
-{"building_id":"D6-001579","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-12780,"z":6506,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2088219093,"street_id":"D6-county-15","street":"County Rd 15","number":6973,"side":"R","along":11220,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001580","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-12740,"z":6561,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2737272703},
-{"building_id":"D6-001581","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-12718,"z":6560.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1697396756}
+{"building_id":"D6-001687","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-12780,"z":6506,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":774533998,"street_id":"D6-county-15","street":"County Rd 15","number":6973,"side":"R","along":11220,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001688","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-12740,"z":6561,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":3973816797},
+{"building_id":"D6-001689","district":"D6","neighbourhood":"Tolliver Valley","kind":"silo","use":"outbuilding","x":-12718,"z":6560.5,"ry":0,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":1042297221},
+{"building_id":"D6-001695","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-12802,"z":6360,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":1808744642,"street_id":"D6-township-7","street":"Township Rd 7","number":11408,"side":"L","along":18360,"tenure_class":"house","units":[""]},
+{"building_id":"D6-001696","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-12747,"z":6400,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":3753084078}
 ]}

@@ -1,7 +1,5 @@
 {"plan_version":"plan-v2","chunk":[5,-28],"buildings":[
-{"building_id":"D6-001645","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":1500,"z":-8115,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":235000231,"street_id":"D6-county-6","street":"County Rd 6","number":15846,"side":"L","along":25500,"tenure_class":"house","units":[""]},
-{"building_id":"D6-001646","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":1540,"z":-8170,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":937119357},
-{"building_id":"D6-001647","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":1562,"z":-8169.5,"ry":3.142,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":2827128517},
-{"building_id":"D6-005045","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":1679,"z":-8340,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":731260279,"street_id":"D6-township-16","street":"Township Rd 16","number":2274,"side":"L","along":3660,"tenure_class":"house","units":[""]},
-{"building_id":"D6-005046","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":1734,"z":-8300,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":2173620831}
+{"building_id":"D6-005278","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":1679,"z":-8340,"ry":1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":3716548920,"street_id":"D6-township-16","street":"Township Rd 16","number":2274,"side":"L","along":3660,"tenure_class":"house","units":[""]},
+{"building_id":"D6-005279","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":1734,"z":-8300,"ry":1.571,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gable","recipe":1747760180},
+{"building_id":"D6-005280","district":"D6","neighbourhood":"Open country","kind":"silo","use":"outbuilding","x":1733.5,"z":-8278,"ry":1.571,"w":7,"d":7,"h":18,"era_kit":"route9","model":"silo","recipe":174735253}
 ]}
