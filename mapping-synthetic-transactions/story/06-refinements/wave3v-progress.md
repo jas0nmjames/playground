@@ -4,7 +4,7 @@ Prompt: [prompts/wave3v-a5-spec-plan-v2.md](prompts/wave3v-a5-spec-plan-v2.md).
 Branch: `medianville-a5-spec-plan-v2` (from origin/development at b682375).
 
 A check-in is scheduled into this session with `send_later`
-(trigger trig_01MqJEbuq1QvgYxG6DdPCDp7, 11:53 UTC Dec 8); it is moved ahead after each step.
+(see the latest send_later; moved after each step); it is moved ahead after each step.
 
 ## Steps
 | Step | State | Commit |
@@ -15,11 +15,11 @@ A check-in is scheduled into this session with `send_later`
 | 2b Draft PR | done | #170 |
 | 3 Lens rewordings (blocks.json text + all six plan fields -> plan-v2; agent pages regenerated) | done | 3a71cdc |
 | 4a Tests first (plan_common version switch, test_plan_v2.py) | done | e1af875 |
-| 4b Builder A (Sonnet, worktree): city_plan.mjs -> data/plan/v2 | running | |
+| 4b Builder A (Sonnet, worktree): city_plan.mjs -> data/plan/v2 | done | bf24bc4 |
 | 4c Builder B (Sonnet, worktree): assign_addresses v2 tiles, building_id_map.py, tag comparison | done (tags unchanged: all 19 sidecars byte-identical, so no tags-v2.2) | 5dc892e |
 | 4d Viewer pointer (city/plan.js PLAN, plan= in links, id-map translation) | done | 0ad008b |
-| 4e Merge builders, run addresses/id map on v2, tests | next | |
-| 5 Tests, checks, screenshots | todo | |
+| 4e Merge builders, fixes, addresses/id map on v2; plan/address/lens suites 62 passed | done | 97e951f |
+| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | next | |
 | 6 Docs | todo | |
 | 7 Review, ready for review | todo | |
 
@@ -39,6 +39,13 @@ A check-in is scheduled into this session with `send_later`
 - All six blocks' plan_version set to plan-v2 (only larkin and foxhollow extents move); centre = mean of the area polygon's corners, as in v1.
 - Viewer: new place links carry plan=v2; a place= link without plan= is a plan-v1 id and goes through building-id-map-v1.csv. Old cam= positions in links are not translated (D2/D3 moved).
 - Miniature board: today's 20 x 20 v3 board stays (wave 4 rebuilds it); spec-v2 cells and rep tiles are ready for it.
+- D3 phase streets: one name per street (a repeated name takes the next street word, then a number), so no address names two homes.
+- Section roads: the "never bridge the river, stop at the State Road" rule applies near the city only (x -6000..9500); out in the country lines stop 150 m short of the river, so the Route 9 crossroads keeps its roads (spec-v2 section 2 says so).
+- Spec fixes found in the build: interchange roads are County Rd 14 and 15 (not 15 and 16); Prairie Parkway -> Prairie Crossing Parkway (D5 has Prairie Avenue); D3 neighbourhood rule text moved to the "order" key.
+- Tests adjusted (not weakened on purpose): D3 apartments are checked in the apartment sites (spec sends them there, outside phases); an area landmark of many assigned buildings (Water Street warehouses) checks its area, not each building; the id-map test skips outside organizations (no building).
+- Builder A: reservoir in county.json water as a closed ring; toll plaza and site polygons added to D3's outline, holdout farms cut out; D1 Northside blocks need corners 62 m from the river (D1 has 171 fewer buildings than v1, units unchanged); 41 of 48 phases built.
+- Rehousing vs v1 (in block / overflow / max m): larkin 419/1/2995 (v1 419/1/568; the one is a pad household, and the mobile home park is now in the Kettle Creek tract across the river); foxhollow 206/214/474 (v1 181/239/1226); dunmore 183/197/157 (unchanged); crossroads 347/11/379 (v1 358/0/0); pelham and ashford unchanged.
+- Tags: all 19 sidecars recompute byte-identical, so no tags-v2.2.
 - Branch named as the prompt asks (`medianville-a5-spec-plan-v2`), not the session's default `claude/...` branch.
 
 ## Notes for a fresh start
