@@ -13,6 +13,7 @@ import { buildFine, planSigns, signGeometry, signPosts, wiresOf } from './fs-fin
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
+import { makeMovers } from './fs-movers.js';
 
 const DEG = Math.PI / 180, CH = 300, FOV = 30;
 let HMAX = 40000; const HMIN = 40, PMIN = 8, PMAX = 85, PHOME = 42;
@@ -72,6 +73,7 @@ function build() {
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
   V.atlas = { shop: new Atlas('shop'), street: new Atlas('street') };
+  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
 function resize() {
@@ -316,6 +318,7 @@ function frame(S, dtA, dt = dtA) {
   updateSun();
   updateHighlights();
   V.records.sync(S, V.cam.h);
+  V.dtLast = Math.min(dt, 0.1); V.movers.sync(S);
   render(S, L);
 }
 function render(S, L) {
@@ -465,9 +468,17 @@ const FullView = {
   onRecord() {},
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
+  // movers (decision 3.37): the nearest figure within a screen radius, hover, follow for a few seconds, and counts
+  pickMover: (px, py, touch) => (V.movers ? V.movers.pick(px, py, touch) : null),
+  setMoverHover: (id) => V.movers && V.movers.setHover(id),
+  followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
+  stopFollow: () => !!V.movers && V.movers.stopFollow(),
+  moverStats: () => (V.movers ? V.movers.stats() : null),
+  _moverDebug: () => (V.movers ? V.movers.debug() : null),
+  _movers: () => (V.movers ? V.movers.list() : []),
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
-    if (V.fly) V.fly = null;
+    if (V.fly) V.fly = null; if (V.movers) V.movers.stopFollow();
     const a = groundHit(V.W / 2, V.H / 2), b = groundHit(V.W / 2 - dx, V.H / 2 - dy); if (!a || !b) return;
     const mx = V.cam.h * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
     V.cam.x += ddx; V.cam.z += ddz;
@@ -486,12 +497,12 @@ const FullView = {
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
   size: () => [V.W, V.H], pr: () => V.pr,
   info: () => V.renderer && { ...V.renderer.info.render, pr: V.pr, detail: V.detail.size, chunks: V.chunks.size, quality: V.q, cacheBytes: V.cacheBytes || 0, cacheBudget: V.cacheBudget || cacheBudget() },
-  reset() { V.records && V.records.clear(); },
+  reset() { V.records && V.records.clear(); V.movers && V.movers.reset(); },
   // ---- Full scale only ----
   // a height that puts the camera inside this quality's detail range, aimed at the point (districts, step 2)
   detailH: () => QUAL[V.q].kit * 0.9 * Math.sin(V.pitchT * DEG),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
-  setCam(c) { V.fly = null; V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
+  setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
   flyTo(c, o = {}) {
     V.camSet = true;
     const b = { x: c.x ?? V.cam.x, z: c.z ?? V.cam.z, h: clamp(c.h ?? V.cam.h, HMIN, HMAX), heading: c.heading ?? V.cam.heading };
