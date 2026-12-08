@@ -24,6 +24,7 @@ The source of truth for geography, districts, landmarks, streets and the address
 |---|---|---|---|---|
 | 1. The plan | `tools/city_plan.mjs` (Node 20+, standard library only) | the spec JSON | `manifest.json`, `county.json`, `chunks/<cx>_<cz>.json` | the lab's seeded generator (mulberry32) only; no `Math.random`, no clock |
 | 2. Addresses | `tools/assign_addresses.py` (Python 3, standard library only) | the plan, the 19 v2 zips (`households.csv` and `organizations.csv` only), `systems-lens/block-households.csv`, `systems-lens/blocks.json` (each block's `plan.extent`) | `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, `search_index.json`, `assignment.json` | none: every order and tie-break is `sha256("medianville-address-v1|" + id)` read as hex |
+| 3. The Miniature's board (M8) | `tools/miniature_board.py` (Python 3, standard library only) | the spec JSON's `miniature.cells`, `rep_buildings.csv`, the chunks and `county.json` | `miniature.js` | none: a cheapest-path router with fixed tie-breaks |
 
 The plan is versioned separately from the runs (`plan-v1`), so a change to the plan doesn't mean a new run, and a new run doesn't move the city. Addresses are drawn **after** the simulation, from fields that are the same on every day, so a household's address is the same on every day it appears.
 
@@ -103,6 +104,18 @@ Each building, keys in this order:
 
 `tile_x`, `tile_y` place the representative building on the 24 × 18 board, inside its district's cells; `stands_for` is how many rows share its `rep_id`; `model_building_id` is the Full scale building whose era-kit model the Miniature borrows.
 
+### `miniature.js`
+
+The Miniature's board on A5 (M8, track A), as `window.MV_BOARD`, loaded by a plain script tag before the viewer builds its board. Written by `tools/miniature_board.py`; `python3 tools/miniature_board.py --check` fails when it is stale, and `sim/tests/test_miniature_board.py` checks it.
+
+- `nx`, `ny`: 24 × 18. `cells`: spec section 7's cells, each with its name (a D2 or D3 cell's neighborhoods, else the district) and a label tile. `districts`: each district's name and the label tile of its largest cell.
+- `tiles` (row-major): the cell, the kind (`lot`, `road`, `water`, `rail`, `farm`, `park`, `field`), the features on it, a road's name (a main road's own name; a local street takes the commonest street of its neighbors' model buildings), and on a lot the representatives standing there.
+- `reps`: every representative building but `M-OUT`, with its tile, district, kind, the era kit, kind and height of its model building, how many it stands for, its neighborhood, and for a landmark its name when decision 3.36's proper-name rule letters it.
+- `features`: the river, the creeks, the reservoir, the freight line and old rail bed, the interstate, the spur, the Parkway, the State Road, Route 9 and Ashford Road, as tile paths. Jason chose (Dec 8, 1B) that they run along the gaps between the cells the spec names rather than following the plan's own lines: the tool's `FEATURES` table names each feature's ends and the cells it runs between, all as cell ids, and the route is the cheapest path over the tiles. Where two cells touch, a feature takes a row or column of one of them.
+- Each town cell of 4 × 4 tiles or more gets a main street through its middle along its long axis, and local streets join every lot to one road network, crossing water or rail on a bridge.
+- `moved`: the representatives whose tile differs from `rep_buildings.csv` because a feature or main street runs through it; each moves to the emptiest nearby lot of its own cell. The viewer uses `miniature.js`'s tiles.
+- `toll`: the Parkway's toll plaza, placed along the board's Parkway at the same share of its length as in the plan. `outside`: the 79 organizations outside Medianville are not a tile (Jason, Dec 8, 2A); the viewer prints them on the collar where the State Road leaves the board.
+
 ### `search_index.json`
 
 `{"plan_version", "spec_version", "fields": ["t", "name", "district", "x", "z", "tile_x", "tile_y", "ref"], "entries": [[…], …]}`. `t` is `district`, `neighbourhood`, `street`, `landmark`, `place` or `address`; `ref` is the district id, `D2/Garfield Park`, the street id, the landmark id, the organization id or the building id. Addresses are one entry per building (no unit), and household and record ids are not here: they are looked up through `addresses.csv` and the runs.
@@ -153,6 +166,7 @@ What `assignment.json` reports. Overflow is accepted where the lab's form can't 
 node tools/city_plan.mjs                 # writes data/plan/v2/ (manifest, county, chunks)
 python3 tools/assign_addresses.py        # writes the address files into data/plan/v2/
 python3 tools/building_id_map.py         # writes data/plan/v2/building-id-map-v1.csv
+python3 tools/miniature_board.py         # writes data/plan/v2/miniature.js (the Miniature's board)
 python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 ```
 
