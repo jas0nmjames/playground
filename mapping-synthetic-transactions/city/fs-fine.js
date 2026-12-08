@@ -250,7 +250,7 @@ export function wiresOf(poles) {
 // ---------- lettered signs: shop and place names from the plan's landmarks, street-name blades from its roads ----------
 // Nothing is invented: a shop sign is the name of a landmark whose building stands here, a post sign the name of a scenery landmark
 // with no building, and a blade the name of a road. A building with no landmark gets no sign.
-const NO_BLADE = ['service', 'interstate', 'toll', 'spur'];
+const NO_BLADE = ['service', 'interstate', 'toll', 'spur', 'ramp'];
 const idx = new WeakMap();
 // a grid of the county's road segments, built once (300 m cells)
 export function roadIndex(county) {

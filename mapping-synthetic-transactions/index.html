@@ -1939,7 +1939,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b), 'plan=' + MVPlan.PLAN); }
       else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b), 'plan=' + MVPlan.PLAN); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
-      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); }
+      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); if (!p.some((q) => q.startsWith('plan='))) p.push('plan=' + MVPlan.PLAN); }
       else if (S.view === 'mini') p.push(`cam=${App.cam.x.toFixed(2)},${App.cam.z.toFixed(2)},${App.cam.zoom.toFixed(2)}`);
       return p.join('&');
     },
@@ -3167,9 +3167,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       }
     }
     // a link without plan= predates plan-v2: its building id is plan-v1's, translated by the plan's id map
-    if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { setPlaying(false); await openPlace(b, scene()); } } catch (e) { console.warn('place link', e); } }
-    // the camera last, so a record's pan doesn't override the link's own
-    if (hp.cam4 && hp.view === 'full') { const c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] }; if (views.full) views.full.setCam(c); else pendingCam = c; }
+    let placeB = null;
+    if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { placeB = b; setPlaying(false); await openPlace(b, scene()); } } catch (e) { console.warn('place link', e); } }
+    // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera from before plan-v2 (no plan=) stood
+    // over plan-v1's land: with a place, look at its plan-v2 building instead (same height and heading)
+    if (hp.cam4 && hp.view === 'full') {
+      let c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] };
+      if (!hp.plan && placeB) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
+      if (views.full) views.full.setCam(c); else pendingCam = c;
+    }
     else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
     Hash.ready = true;
   }

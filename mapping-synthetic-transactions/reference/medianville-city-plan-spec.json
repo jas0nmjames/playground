@@ -7,9 +7,9 @@
    "date": "2026-12-08",
    "changes": [
     "The city's shape follows A5, the valley city (decisions 3.20, 3.38, 3.39): Downtown, the inner suburbs and the outer suburbs are no longer stacked north to south",
-    "Geography: the Ash River's meander west of Downtown, Cutler Run upstream, seven named creeks and one unnamed, the north bluff, Weller Reservoir, terrain as build data, the spur's east half, the runway 650 m north, three boulevards, six interchanges, and a section-road rule that keeps the county roads into the outer suburbs (decision 3.41)",
+    "Geography: the Ash River's meander west of Downtown, Cutler Run upstream, Brannock Run and nine more new creeks (eight named, one unnamed), the north bluff, Weller Reservoir, terrain as build data, the spur's east half, the runway 650 m north, three boulevards, six interchanges, and a section-road rule that keeps the county roads into the outer suburbs (decision 3.41)",
     "D2 as six tracts on their own grid angles; Larkin Avenue runs 2.1 km from Brannock Run, a new creek with a floodplain at its west end, east to Ninth Street (decision 3.40)",
-    "D3 as four communities of phases with phase styles as parameters; Fox Hollow is a loop with three courts; Sycamore Ridge and Willow Bend are in the north community across the river (decision 3.42)",
+    "D3 as four communities of phases with phase styles as parameters; Fox Hollow is a loop with six courts, three of them named; Sycamore Ridge and Willow Bend are in the north community across the river (decision 3.42)",
     "Landmarks moved or added: the Works, the Kettle Creek Mobile Home Community, Wexford Commons, the reservoir, schools, a town centre, corner strips and exit clusters; Brannock Run's floodplain replaces Cutler Run's",
     "The Miniature's 24 × 18 layout redrawn to A5's relative positions; representative counts unchanged",
     "Lens rewordings, smallest that make the text true of the new land (decision 3.43): larkin/E1, larkin/H3, the foxhollow summary and foxhollow/EC1",
@@ -2101,7 +2101,7 @@
      },
      {
       "id": "d3-se-27",
-      "name": "Highland Meadows Meadow",
+      "name": "Highland Meadows Farms",
       "community": "se",
       "neighbourhood": "Highland Meadows",
       "style": "loops",
@@ -2690,7 +2690,7 @@
      },
      {
       "id": "d3-sw-44",
-      "name": "Fox Hollow Phase 8",
+      "name": "Fox Hollow Heights",
       "community": "sw",
       "neighbourhood": "Fox Hollow",
       "style": "courts",
@@ -6371,7 +6371,7 @@
      ]
     ]
    },
-   "kind": "subdivision phase: the Fox Hollow Drive loop with three courts, Bramble Way, Thistle Court and Larkspur Court",
+   "kind": "subdivision phase: the Fox Hollow Drive loop with six courts, among them Bramble Way, Thistle Court and Larkspur Court",
    "source": "blocks.json foxhollow; era kit; lab pods",
    "org": "scenery",
    "spec_v2": "moved with A5 (decision 3.39)"
@@ -7620,7 +7620,7 @@
    ]
   },
   "d3-fox-hollow-pod": {
-   "phase": "d3-fox-hollow: the Fox Hollow Drive loop and its three courts, with Hollow Commons across the Parkway",
+   "phase": "d3-fox-hollow: the Fox Hollow Drive loop and its six courts, with Hollow Commons across the Parkway",
    "polygon": [
     [
      -2470,

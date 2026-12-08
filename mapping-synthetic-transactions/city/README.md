@@ -4,7 +4,7 @@ date: 2026-12-01
 ---
 # `city/`: the two cities and the map sheet (wave 3a)
 
-The modules that draw Medianville from the city plan (`data/plan/v1/`, wave 2), and the contracts between them and the
+The modules that draw Medianville from the city plan (`data/plan/v2/` since wave 3v; `data/plan/v1/` from wave 2), and the contracts between them and the
 app shell in `../index.html`. The design source is [the view architecture](../reference/medianville-view-architecture.md);
 decision 3.16 (one map control per view) overrides it for the map controls.
 

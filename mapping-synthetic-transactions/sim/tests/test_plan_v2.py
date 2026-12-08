@@ -297,3 +297,18 @@ def test_the_roads_are_one_network_for_the_viewers_router():
                          capture_output=True, text=True, timeout=300, check=True).stdout
     stats = json.loads(out)
     assert stats["components"] == 1, stats
+
+
+def test_larkin_avenue_is_built_from_brannock_run_to_ninth():
+    """The mapped block's houses run the avenue's whole length (wave 3v found its east half left as fields, where the lens's
+    "Open over the city" lands): homes in every 300 m of the block, and a built-up centre."""
+    poly = spec()["areas"]["d2-larkin-block"]["polygon"]
+    homes = [b for b in buildings() if b["use"] == "home" and in_poly((b["x"], b["z"]), poly)]
+    xs = [p[0] for p in poly]
+    for x0 in range(int(min(xs)), int(max(xs)) - 300, 300):
+        n = sum(1 for b in homes if x0 <= b["x"] < x0 + 300)
+        assert n >= 20, f"Larkin x {x0}-{x0 + 300}: {n} homes"
+    lens = next(b for b in json.load(open(os.path.join(PLAN_DIR, "..", "..", "..", "systems-lens", "blocks.json")))["blocks"] if b["id"] == "larkin")
+    cx, cz = lens["plan"]["centre"]
+    near = sum(1 for b in buildings() if math.hypot(b["x"] - cx, b["z"] - cz) < 250)
+    assert near >= 60, f"{near} buildings within 250 m of the lens centre"

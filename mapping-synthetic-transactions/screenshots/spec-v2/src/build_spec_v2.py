@@ -425,7 +425,7 @@ for cid, (pts, anchor, f, styles, seed) in COM.items():
         built = 1991 + int(round(frac / ERA_SPLIT[cid] * 14)) if frac < ERA_SPLIT[cid] else 2006 + int(round((frac - ERA_SPLIT[cid]) / (1 - ERA_SPLIT[cid]) * 2))
         phases.append({"community": cid, "style": style, "year": min(built, 2008), "geom": g})
 
-# Fox Hollow, the mapped phase: a loop with three courts (decision: Fox Hollow Drive, Bramble Way, Thistle Court, Larkspur Court)
+# Fox Hollow, the mapped phase: a loop with six courts, three named (decision: Fox Hollow Drive, Bramble Way, Thistle Court, Larkspur Court)
 phases.append({"community": "sw", "style": "fox_hollow", "year": 1996, "geom": Polygon(FOX), "fixed": True})
 
 def nb_of(cid, x, z):
@@ -440,6 +440,7 @@ def nb_of(cid, x, z):
 WORDS = ["Heights", "Landing", "Crossing", "Overlook", "Reserve", "Estates", "Orchard", "Green", "Point", "Terrace", "Village", "Walk", "Glen", "Crest",
          "Cove", "Grove", "Meadow", "Farms", "Hill", "Park", "Ridge", "Brook", "Bend", "Springs", "Fields", "Pointe", "Haven", "Square", "Run", "Hollow"]
 count_nb = {}
+count_words = {}
 cap = 0
 d3_phases = []
 for k, ph in enumerate(sorted(phases, key=lambda p: (p["community"], p["year"], round(p["geom"].centroid.y), round(p["geom"].centroid.x)))):
@@ -451,8 +452,12 @@ for k, ph in enumerate(sorted(phases, key=lambda p: (p["community"], p["year"], 
         name, pid = "Fox Hollow", "d3-fox-hollow"
         est = 170
     else:
-        word = WORDS[(n * 7 + len(nb)) % len(WORDS)]
-        name, pid = f"{nb} {word}" if not nb.endswith(word) else f"{nb} Phase {n + 1}", f"d3-{ph['community']}-{k:02d}"
+        j = (n * 7 + len(nb)) % len(WORDS)
+        used = count_words.setdefault(nb, set())
+        while WORDS[j] in nb or WORDS[j] in used:  # never "Fox Hollow Hollow" or "Highland Meadows Meadow", never twice in a neighbourhood
+            j = (j + 1) % len(WORDS)
+        word = WORDS[j]; used.add(word)
+        name, pid = f"{nb} {word}", f"d3-{ph['community']}-{k:02d}"
         est = int(g.area / 1e6 * DENS[ph["style"]])
     cap += est
     d3_phases.append({"id": pid, "name": name, "community": ph["community"], "neighbourhood": nb, "style": ph["style"], "year": ph["year"],
@@ -534,7 +539,7 @@ LMS["d2-brannock-run-floodplain"] = {"id": "d2-brannock-run-floodplain", "name":
                                      "spec_v2": "replaces d2-cutler-run-floodplain: Larkin's floodplain is Brannock Run's in spec-v2 (decision 3.40)"}
 fox = Polygon(FOX)
 upd("d3-fox-hollow-pod", at={"phase": "d3-fox-hollow", "xz": [round(fox.centroid.x), round(fox.centroid.y)], "outline": FOX},
-    kind="subdivision phase: the Fox Hollow Drive loop with three courts, Bramble Way, Thistle Court and Larkspur Court")
+    kind="subdivision phase: the Fox Hollow Drive loop with six courts, among them Bramble Way, Thistle Court and Larkspur Court")
 com = Polygon(SITES["hollow-commons"][3])
 upd("d3-hollow-commons", at={"site": "hollow-commons", "xz": [round(com.centroid.x), round(com.centroid.y)], "street": "south side of Hollow Parkway, facing it"})
 sch = Polygon(SITES["fox-hollow-school"][3])
@@ -562,7 +567,7 @@ V["landmarks"] = list(LMS.values())
 
 V["areas"]["d2-larkin-block"] = {"grid": "Garfield Park blocks i0–6 j21–23: Larkin Avenue from Brannock Run to Ninth Street, with Juniper Street",
                                  "polygon": gp_rect(0, 6, 21, 23)}
-V["areas"]["d3-fox-hollow-pod"] = {"phase": "d3-fox-hollow: the Fox Hollow Drive loop and its three courts, with Hollow Commons across the Parkway", "polygon": FOX}
+V["areas"]["d3-fox-hollow-pod"] = {"phase": "d3-fox-hollow: the Fox Hollow Drive loop and its six courts, with Hollow Commons across the Parkway", "polygon": FOX}
 
 LA = V["lens_attachments"]
 LA["larkin/E1"]["title"] = "Brannock Run floodplain"
@@ -657,9 +662,9 @@ V["changelog"] = [
     {"version": "spec-v2", "date": "2026-12-08",
      "changes": [
          "The city's shape follows A5, the valley city (decisions 3.20, 3.38, 3.39): Downtown, the inner suburbs and the outer suburbs are no longer stacked north to south",
-         "Geography: the Ash River's meander west of Downtown, Cutler Run upstream, seven named creeks and one unnamed, the north bluff, Weller Reservoir, terrain as build data, the spur's east half, the runway 650 m north, three boulevards, six interchanges, and a section-road rule that keeps the county roads into the outer suburbs (decision 3.41)",
+         "Geography: the Ash River's meander west of Downtown, Cutler Run upstream, Brannock Run and nine more new creeks (eight named, one unnamed), the north bluff, Weller Reservoir, terrain as build data, the spur's east half, the runway 650 m north, three boulevards, six interchanges, and a section-road rule that keeps the county roads into the outer suburbs (decision 3.41)",
          "D2 as six tracts on their own grid angles; Larkin Avenue runs 2.1 km from Brannock Run, a new creek with a floodplain at its west end, east to Ninth Street (decision 3.40)",
-         "D3 as four communities of phases with phase styles as parameters; Fox Hollow is a loop with three courts; Sycamore Ridge and Willow Bend are in the north community across the river (decision 3.42)",
+         "D3 as four communities of phases with phase styles as parameters; Fox Hollow is a loop with six courts, three of them named; Sycamore Ridge and Willow Bend are in the north community across the river (decision 3.42)",
          "Landmarks moved or added: the Works, the Kettle Creek Mobile Home Community, Wexford Commons, the reservoir, schools, a town centre, corner strips and exit clusters; Brannock Run's floodplain replaces Cutler Run's",
          "The Miniature's 24 × 18 layout redrawn to A5's relative positions; representative counts unchanged",
          "Lens rewordings, smallest that make the text true of the new land (decision 3.43): larkin/E1, larkin/H3, the foxhollow summary and foxhollow/EC1",

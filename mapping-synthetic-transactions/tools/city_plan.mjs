@@ -1696,7 +1696,7 @@ const LIMITED = new Set(['interstate', 'spur', 'ramp', 'toll']);
 async function connectIslands() {
   const { Router } = createRequire(import.meta.url)(path.join(ROOT, 'city', 'route.js'));
   const MAXLEN = 320, added = [];
-  for (let round = 0; round < 6; round++) {
+  for (let round = 0; round < 400; round++) { // one island joins per round; the bound only stops a connector the router won't take
     const R = new Router(ROADS); await R.build(1e9, () => Promise.resolve());
     const g = R.g, S = R._seg, nseg = S.N, segComp = new Int32Array(nseg).fill(-1);
     for (let e = 0; e < g.E; e++) if (g.seg[e] >= 0) segComp[g.seg[e]] = g.comp[g.from[e]];
@@ -1757,7 +1757,6 @@ async function connectIslands() {
       break; // one at a time: the next island may reach the network through this one
     }
     if (!joined) { console.log(`  road islands left unconnected: ${islands.length} (${islands.map((c) => size.get(c)).join(' ')} nodes)`); break; }
-    round--; // keep going while islands join
   }
   console.log(`  connectors: ${added.length} (${added.map((r) => r.name).join('; ')})`);
 }

@@ -160,12 +160,12 @@ The tests read plan-v2; `MEDIANVILLE_PLAN=v1` points them at plan-v1 and spec-v1
 
 ## Sizes
 
-`plan-v2`: 38,016 buildings in 2,903 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 3.5 seconds; the address step about 9 seconds.
+`plan-v2`: 38,016 buildings in 2,903 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 11 seconds (most of it joining the road islands, which rebuilds the viewer's road graph once per connector); the address step about 9 seconds.
 
 | | Buildings | House units | Apartment units | Pads | GQ beds | Buildings, raw | Buildings, gzipped |
 |---|---|---|---|---|---|---|---|
 | D1 Downtown | 10,382 | 9,285 | 4,504 | 0 | 190 | 3.67 MB | 312 KB |
-| D2 Inner suburbs | 6,617 | 6,013 | 1,898 | 120 | 220 | 2.40 MB | 199 KB |
+| D2 Inner suburbs | 6,617 | 6,013 | 1,896 | 120 | 220 | 2.40 MB | 197 KB |
 | D3 Outer suburbs | 7,973 | 7,522 | 830 | 0 | 80 | 2.80 MB | 249 KB |
 | D4 Satellite city | 4,694 | 4,330 | 1,072 | 0 | 1,500 | 1.71 MB | 147 KB |
 | D5 Rural town | 3,058 | 2,712 | 528 | 160 | 60 | 1.08 MB | 89 KB |

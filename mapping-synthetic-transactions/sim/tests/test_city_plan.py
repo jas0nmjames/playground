@@ -341,7 +341,7 @@ def test_the_spur_crosses_larkin_and_splits_the_district():
         a, c = pts[k - 1], pts[k]
         sides[(c[0] - a[0]) * (b["z"] - a[1]) - (c[1] - a[1]) * (b["x"] - a[0]) > 0] += 1
     n = sum(sides.values())
-    assert min(sides.values()) / n > 0.12, dict(sides)
+    assert len(sides) == 2 and min(sides.values()) / n > 0.12, dict(sides)
 
 
 def test_the_airfield_exists_and_opens_o1144():

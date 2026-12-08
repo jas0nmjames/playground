@@ -8,7 +8,8 @@
 //   - the bridge between today's 20 × 20 Miniature (v3's board, rebuilt in wave 4) and the plan.
 // Nothing here draws. It needs no WebGL. Coordinates are plan metres: +x east, −z north.
 (function () {
-  // The plan the viewer reads. Plan-v1 (spec-v1.1) stays published in data/plan/v1/; set PLAN = 'v1' to view it.
+  // The plan the viewer reads. Plan-v1 (spec-v1.1) stays published in data/plan/v1/, but the lens blocks' centres and extents
+  // (systems-lens/blocks.json) are plan-v2's now, so viewing plan-v1 needs those from before wave 3v too.
   const PLAN = 'v2';
   const BASE = 'data/plan/' + PLAN + '/';
   const CHUNK = 300;
@@ -257,7 +258,10 @@
     let x, z;
     if (d === 'D6') [x, z] = D.centre;
     else { const b = D.bbox; x = b.x0 + Math.max(0, Math.min(1, fx)) * (b.x1 - b.x0); z = b.z0 + Math.max(0, Math.min(1, fz)) * (b.z1 - b.z0); }
-    const n = P.neighbourhoodAt(x, z);
+    let n = P.neighbourhoodAt(x, z);
+    // plan-v2's D2 and D3 are scattered tracts and communities, so the box point often lies in another district: take the
+    // district's neighbourhood nearest it instead
+    if ((!n || n.district !== d) && D.neighbourhoods && D.neighbourhoods.length) n = D.neighbourhoods.slice().sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z) || (a.name < b.name ? -1 : 1))[0];
     return { district: d, neighbourhood: n ? n.name : '', x: n ? n.centre[0] : x, z: n ? n.centre[1] : z };
   };
   // plan point → Miniature world point [x, z]: the representative of the nearest home with an address (when addresses
