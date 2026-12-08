@@ -1,10 +1,9 @@
 # Wave 3v progress (A5: spec-v2, plan-v2)
 
-Prompt: [prompts/wave3v-a5-spec-plan-v2.md](prompts/wave3v-a5-spec-plan-v2.md).
+**State: done (2026-12-08).** Prompt: [prompts/wave3v-a5-spec-plan-v2.md](prompts/wave3v-a5-spec-plan-v2.md).
 Branch: `medianville-a5-spec-plan-v2` (from origin/development at b682375).
 
-A check-in is scheduled into this session with `send_later`
-(see the latest send_later; moved after each step); it is moved ahead after each step.
+The check-in scheduled into this session (moved after each step) was cancelled when the run finished.
 
 ## Steps
 | Step | State | Commit |
@@ -19,9 +18,9 @@ A check-in is scheduled into this session with `send_later`
 | 4c Builder B (Sonnet, worktree): assign_addresses v2 tiles, building_id_map.py, tag comparison | done (tags unchanged: all 19 sidecars byte-identical, so no tags-v2.2) | 5dc892e |
 | 4d Viewer pointer (city/plan.js PLAN, plan= in links, id-map translation) | done | 0ad008b |
 | 4e Merge builders, fixes, addresses/id map on v2; plan/address/lens suites 62 passed | done | 97e951f |
-| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | in progress: fast suite 175 passed; links 0 broken; screenshots in screenshots/wave3v/; road network and Larkin fill fixed; --run-slow running | 0218d0a, bce9c8b, df1335d |
+| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | done: --run-slow 182 passed + test_viewer (all 16 viewer files) after the last fix; links 0 broken; screenshots/wave3v/; preview https://deploy-preview-170--medianville.netlify.app | 0218d0a, bce9c8b, df1335d, 7b488bf |
 | 6 Docs | done (decisions, references, README, About, agents; plan-data notes for connectors and Larkin) | a895c77, aa9346c, bce9c8b |
-| 7 Review, ready for review | review done (Opus 5.5, max effort; Fable 5.2 needed usage credits); fixes in; --run-slow rerun | |
+| 7 Review, ready for review | done: review by Opus 5.5 at max effort (Fable 5.2 needed usage credits); fixes in; PR #170 ready for review, not merged; check-in cancelled | 002131b, 7b488bf |
 
 ## Judgment calls
 - Name check: a few standard web searches, despite "no web search", because the prompt's own name-check method needs it. A5's Stone Creek is real near Fayetteville (subdivision, street) -> Shale Run; Little Kettle Creek is real (Wilkes Co.) -> Kettle Creek's tributary left unnamed. Fox Branch exists far away (Jeff Davis Co.), kept as Kettle Creek was. Generic street words (flowers, gems) not checked, as the method excludes them.
@@ -54,6 +53,7 @@ A check-in is scheduled into this session with `send_later`
 - Pre-existing, not fixed: tests/viewer/search.test.cjs and chapter-one.test.cjs time out navigating here on the base commit b682375 as well (the page never reaches "load" under software WebGL in this container).
 - Larkin's east half was fields (found in the step 5 screenshots: the lens's centre (3048, 2048), where "Open over the city" lands, had 31 buildings within 250 m): D2's fill went nearest Downtown first and stopped at x 2900. The mapped block's blocks now fill with houses first (645 houses + the same 208 apartment units; v2 before: 257 + 208), so Larkin is built to Ninth as the lens and spec draw it. D2's building count (6,617) and the rehousing (419 / 1) are unchanged; D2's ids and addresses renumber, and the id map is rewritten.
 - Final review (Fable 5.2 needed usage credits, so Opus 5.5 at max effort): no blockers; rules, reproducibility and the one road network confirmed. Fixed from it: an old Full-scale link with a place now looks at the plan-v2 building (the plan-v1 camera stood over other land) and every Full-scale camera link carries plan=; the place-link test now uses an organization whose building id really changed (O0124, D2-000241 -> D2-000013) and checks an old Full-scale link; the spec's placeholder phase names ("Fox Hollow Phase 8", "Highland Meadows Meadow", 70 addresses) are now Fox Hollow Heights and Highland Meadows Farms; a test guards Larkin's houses; the Miniature-to-Full-scale fallback aims at the district's nearest neighbourhood when its bounding box point falls in another district; spec text says six Fox Hollow courts (three named) and nine new creeks besides Brannock Run; C10/C11 point to C27 and 3.40; data-doc counts and timing; ramp signs; the connector loop's bound; a one-sided-street test hole. Left: all five plan-v1 hangars map to one plan-v2 building (landmark-only buildings never write place=).
+- Two viewer tests (search, chapter-one) opened a bare page without the local three.js route and timed out here, on the base commit too; they now open through the helper. That showed a base-commit bug: a #place= link to a home lost place= when rewritten (it opens the household in the Miniature); fixed.
 - Branch named as the prompt asks (`medianville-a5-spec-plan-v2`), not the session's default `claude/...` branch.
 
 ## Notes for a fresh start
