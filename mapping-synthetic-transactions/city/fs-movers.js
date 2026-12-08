@@ -207,7 +207,8 @@ export function makeMovers(scene, view, env) {
       } else {
         const kd = window.MVMovers.CAR_KINDS[look.kind], sc = Math.min(8, Math.max(1, (9 * mpp) / kd.l));
         if (nCar >= MAXPOP) continue;
-        put(I.car, nCar, m.x, 0.16, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc, C.set(window.MVMovers.CAR_COLORS[look.car])); put(I.carTrim, nCar, m.x, 0.16, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc); nCar++; m.h = kd.h * sc; m.scale = sc;
+        const cy = 0.16 + (env.deck ? env.deck(m.x, m.z) : 0); // on the interstate's deck, not under it
+        put(I.car, nCar, m.x, cy, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc, C.set(window.MVMovers.CAR_COLORS[look.car])); put(I.carTrim, nCar, m.x, cy, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc); nCar++; m.h = kd.h * sc; m.scale = sc; m.y = cy;
         if (moving) mv++;
       }
     }
