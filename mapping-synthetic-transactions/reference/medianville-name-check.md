@@ -61,3 +61,20 @@ Web search worked for every query.
 - Riverfront, Northside, Midtown, Southgate, Hospital Hill, College Hill, Old Depot (no Fayetteville-area neighbourhood found; Midtown, Northside, and College Hill exist as Atlanta and Macon areas, which are not near Fayetteville in a way that matters for a collision)
 
 Not searched (time and scope): the remaining business names (Halloran, Holloway, Ellery, Ashworth, Ledgerline, LubeLane, Kettleman, Buckwise, Greenleaf, Bridgeview, Castellan, Hanley's, Channel 9 Medianville), the neighbourhoods Ashford East, Dunmore Square, and Route 9, the landmarks Cedar Hollow Care Center, Gentle Harbor Hospice, and Prairie View Manor, and the streets Larkin Avenue, Spindle Street, Cutler Road, and Yoder Road. Only the collision table and the list above reflect searches actually run. These should be checked in a follow-up pass.
+
+## Wave 3v (spec-v2) names
+
+Date: 2026-12-08. The new names spec-v2 adds for A5 (creeks, the reservoir, boulevards, one arterial) were run through the method above: a standard web search each, as "<name> Georgia" and "<name> Fayetteville Georgia", judged against real places within about 60 miles of Fayetteville. Generic street words (flowers, gems, sky words) were not searched, as above. Two were renamed.
+
+| Name | Result | What was done |
+|---|---|---|
+| Stone Creek (A5's creek) | Stone Creek subdivision and Stone Creek Ct, Fayetteville, GA | **Renamed Shale Run** |
+| Little Kettle Creek (for Kettle Creek's tributary) | Little Kettle Creek, Wilkes County, GA (about 100 mi) | Not used: the tributary is unnamed |
+| Brannock Run | No match found | Kept (Larkin's new creek, 3.40) |
+| Yoder Branch | No match found | Kept |
+| Fox Branch | A Fox Branch in Jeff Davis County, GA (about 150 mi) | Kept, like Kettle Creek: outside the 60-mile range |
+| Prairie Run, Clabber Branch, Sycamore Run | No match found | Kept |
+| Weller Creek, Weller Reservoir | No match found (Waller Pond is outside the range) | Kept |
+| Founders Boulevard, Heritage Boulevard, Ridgeway Boulevard | No match within the range | Kept |
+| Hayfield Road (D3 arterial, was Sycamore Ridge Road) | Not searched: a generic road word | Kept |
+

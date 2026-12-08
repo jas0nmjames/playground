@@ -335,6 +335,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Milestone:** [M6 Refinements](06-refinements/)
 - **Decided:** The plan's Downtown, Inner suburbs and Outer suburbs, stacked north to south in spec-v1.1, make the city feel less real in Full scale. A later plan version moves to a ring layout: Downtown at the center, the Inner suburbs as a ring around it, the Outer suburbs as a partial outer ring along Hollow Parkway. Not built in wave 3a: it is its own wave (a spec revision, then plan-v2: new chunks, addresses, representative buildings, block extents and tag sidecars, and the Miniature's 24 × 18 layout in spec section 7 follows it).
 - **Considered:** Bending the existing boundaries (cheapest), or a greenbelt and floodplain between the stacked districts.
+- **Built:** as A5, the valley city, not as a ring: [3.38](#338-the-three-ring-layout-drawings-are-a-no-go) turned the ring down and [3.39](#339-a5-the-valley-city-is-the-layout-direction) chose A5. Spec-v2 and plan-v2 were built in wave 3v (2026-12-08).
 - **Who:** Jason, on a proposal (his review of the wave 3a preview, [PR #150](https://github.com/jas0nmjames/playground/pull/150)). **When:** 2026-12-02.
 
 ### 3.21 A phone guard for Full scale: a byte budget and a light default
@@ -457,11 +458,41 @@ New decisions go at the end of their section with a date. A reversed decision st
   - The postwar tracts sit around it on both banks, each on its own grid angle.
   - The outer suburbs are four contiguous communities of phases on the dairies, the north uplands and a reservoir. They are threaded by the 2006 toll Parkway and stop at the mile roads.
   - The north-to-south stack is gone.
-  - Nothing is built yet. The spec and plan stay as they are until that revision.
+  - Nothing is built yet. The spec and plan stay as they are until that revision. (Built in wave 3v as spec-v2 and plan-v2, with [3.40–3.43](#340-larkin-keeps-its-tract-east-of-downtown-and-gains-its-own-creek).)
 - **Why:** It reads as a city that grew imperfectly, era by era: grids that clash where eras meet, a floodplain left open, ramps that leave dead land, and holdout farms between the subdivisions. The suburbs follow Jason's reference images: a road hierarchy, uniform lots, Levittown's curving street families and a builder's phase map.
 - **Considered (all kept):** round 01, [A valley city](../screenshots/layout-exploration/01-a-valley-city.svg), [B two towns grew together](../screenshots/layout-exploration/01-b-two-towns.svg) and [C fingers along the old roads](../screenshots/layout-exploration/01-c-fingers.svg); then revisions of A in [round 02](../screenshots/layout-exploration/02-a2-valley-city.svg) (contour-following streets), [round 03](../screenshots/layout-exploration/03-a3-valley-city.svg) (one designed tract per farm parcel) and [round 04](../screenshots/layout-exploration/04-a4-valley-city.svg) (communities of phases). The chosen one is [round 05, A5](../screenshots/layout-exploration/05-a5-valley-city.svg) ([close-up](../screenshots/layout-exploration/05-a5-valley-city-closeup.svg)). Notes on every round are in the [exploration notes](../screenshots/layout-exploration/README.md).
 - **Costs:** The counts fit: D2 has room to spare, and D3 is about 1.3% short at sketch accuracy. But A5 changes spec sections 2–8 and puts several lens texts at risk: `larkin/E1` reads wrong, `larkin.plan` goes stale, `larkin/H3` is loose, and Fox Hollow's toll-road texts need the Parkway-only access rule. The full list is in [the A5 fit check](../reference/medianville-organic-layout-a5.md). A5 also adds new terrain, creeks, a bluff and a reservoir to the city's geography.
 - **Later:** Two points from the round-05 review are logged for later, not this week: a 1965–90 growth era filling the corridors between the inner and outer suburbs, and inner-suburb pieces whose edges and grids fit the rail, the river and the mile roads ([logged for later](../reference/medianville-organic-layout-a5.md#logged-for-later)).
+- **Who:** Jason, on a proposal. **When:** 2026-12-08.
+
+### 3.40 Larkin keeps its tract east of Downtown, and gains its own creek
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Larkin Avenue stays in A5's tract east of Downtown (Garfield Park). A new creek, **Brannock Run**, runs north past Larkin's west end into the Ash River, with an unbuilt floodplain beside it, so `larkin/E1`'s floodplain is true of the new land. Larkin runs about 2.1 km, as in spec-v1.1, from the floodplain east to Ninth Street, where the 1961 spur crosses it and dead-ends it. `larkin/E1` is reworded to name Brannock Run (3.43). The name was checked against real places near the field visits by [the name check's method](../reference/medianville-name-check.md#wave-3v-spec-v2-names); A5's Stone Creek, a real subdivision name near Fayetteville, became Shale Run.
+- **Why:** It keeps the lens's floodplain story without moving Larkin across the city, and keeps Larkin's length.
+- **Considered:** Moving Larkin to the Millrace tract beside Cutler Run; editing E1 to drop the creek.
+- **Who:** Jason, on a proposal. **When:** 2026-12-08. **Source:** [spec-v2](../reference/medianville-city-plan-spec.md), sections 2–4.
+
+### 3.41 County roads may reach the outer suburbs toll-free
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The mile roads reach the outer suburbs without a toll; inside a community they are its arterials, and the phases stop at them. The Fox Hollow texts that made the Parkway the way in are reworded as little as possible (3.43). The toll, the plaza, the plate cameras and the mailed bill stay true: the Parkway is the fast way in.
+- **Why:** A5 draws the county roads running into the south communities, and a real outer suburb is reached by more than one road.
+- **Considered:** The ring work's access rule (the south mile roads end at the farm belt and the Parkway is the only way in).
+- **Who:** Jason, on a proposal. **When:** 2026-12-08. **Source:** [spec-v2](../reference/medianville-city-plan-spec.md), section 2 (section roads) and C29.
+
+### 3.42 Sycamore Ridge and Willow Bend move to the north community
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The two neighborhoods become A5's north community on the uplands across the river: Sycamore Ridge west of x 1609, Willow Bend east of it. Their households and places stay in D3.
+- **Why:** A5 puts a community on the north uplands, and these two had no fixed place in the lens.
+- **Who:** Jason, on a proposal. **When:** 2026-12-08. **Source:** [spec-v2](../reference/medianville-city-plan-spec.md), section 3 (D3) and C30.
+
+### 3.43 The smallest lens rewordings the new land needs
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** As [3.24](#324-the-lens-text-agrees-with-the-run-and-the-plan) did for the run, the lens is reworded only where the new land makes a line untrue, and only as much as that needs. Four lines change in `systems-lens/blocks.json`:
+  - `larkin/E1`, title and first plate line: "Cutler Run floodplain" becomes "Brannock Run floodplain".
+  - `larkin/H3`: "at the north end of the district" becomes "at the north end of the neighborhood" (D2 now has a tract across the river).
+  - The `foxhollow` summary: "reached by a private toll road" becomes "reached fastest by a private toll road".
+  - `foxhollow/EC1`: "13 miles or more by the Parkway" becomes "13 miles or more by the Parkway or the county roads".
+  `foxhollow/P1` and pattern F1 say nothing about the only way in and stay. The plates (`today`, each context's `draw`) name no compass direction that became wrong, and stay. Each block's plan centre and extent now point at plan-v2.
 - **Who:** Jason, on a proposal. **When:** 2026-12-08.
 
 ## 4. The systems lens
@@ -576,6 +607,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Keeping milestone names only; numbering milestones and viewers together.
 - **Cost:** Two names for each shipped build, so the table has to be kept current. Superseded: the 2026-11-30 rule that folders and tags use milestone names only, and the matching line in the story's version table.
 - **Who:** Jason. **When:** 2026-12-02.
+
+
+### 5.9 Plan versions side by side, and a building id map
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Plan-v2 (spec-v2, A5) is written to `data/plan/v2/` beside plan-v1, which stays published and untouched in `data/plan/v1/` with its frozen spec, [spec-v1.1](../reference/medianville-city-plan-spec-v1.1.md). `tools/city_plan.mjs` now builds plan-v2; plan-v1 regenerates from the commit before wave 3v. The viewer reads one plan, named by a single setting (`PLAN` in `city/plan.js`). Building ids are not stable across plans, so `data/plan/v2/building-id-map-v1.csv` maps every plan-v1 building that holds a household, an organization or a landmark to its plan-v2 building; a `#place=` link without `plan=` is read as plan-v1's and goes through the map, and new links carry `plan=v2`. The mapped blocks keep their households (`block-households.csv` is unchanged); only their places move.
+- **Why:** Shared links and the agents' pages name buildings by id. A plan version that renumbers every building must not break them, and the published plan must stay reproducible.
+- **Considered:** Keeping plan-v1's ids for the buildings that survive (most of D2 and D3 don't); replacing plan-v1 in place.
+- **Cost:** Two plans in the repository; the id map is regenerated with each plan.
+- **Who:** Build, on Jason's wave 3v brief. **When:** 2026-12-08. **Source:** [the plan as data](../reference/medianville-city-plan-data.md).
 
 ---
 

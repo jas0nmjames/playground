@@ -1,11 +1,13 @@
 ---
-status: chosen direction (decision 3.39); not built
+status: chosen direction (decision 3.39); built as spec-v2 and plan-v2 (wave 3v)
 version: drawn against spec-v1.1 and plan-v1
 date: 2026-12-08
 ---
 # Medianville organic layout: A5, the valley city
 
 **Chosen direction.** [Decision 3.39](../story/decisions.md#339-a5-the-valley-city-is-the-layout-direction) takes A5 as the layout the spec revision works toward. It replaces the ring that [3.20](../story/decisions.md#320-a-ring-layout-for-the-city-in-a-later-plan-version) planned and [3.38](../story/decisions.md#338-the-three-ring-layout-drawings-are-a-no-go) turned down. It fixes 3.20's actual problem: Downtown, the Inner suburbs and the Outer suburbs no longer sit stacked north to south.
+
+**As built (wave 3v, 2026-12-08).** A5 is now [spec-v2](medianville-city-plan-spec.md) and plan-v2 (`data/plan/v2/`). It was built with Jason's four decisions on the proposal: Larkin keeps its tract east of Downtown and gains a new creek, Brannock Run, at its west end ([3.40](../story/decisions.md#340-larkin-keeps-its-tract-east-of-downtown-and-gains-its-own-creek)); county roads reach the outer suburbs toll-free ([3.41](../story/decisions.md#341-county-roads-may-reach-the-outer-suburbs-toll-free)); Sycamore Ridge and Willow Bend are the north community ([3.42](../story/decisions.md#342-sycamore-ridge-and-willow-bend-move-to-the-north-community)); and the smallest lens rewordings ([3.43](../story/decisions.md#343-the-smallest-lens-rewordings-the-new-land-needs)). Where the build departs from the sketch (the spur's east half, Fox Hollow about 500 m west so the mile road misses it, the communities drawn larger so the houses fit, Stone Creek renamed Shale Run), spec-v2's section 9 says why (C25–C30). The text below is the fit check as it was written before the build.
 
 This record checks that the district counts fit A5 and lists what A5 would change in the lens text and in [spec-v1.1](medianville-city-plan-spec.md). It changes no code, plan data, spec or lens text. The sketches are rough and indicative, and nothing in them is plan data.
 
