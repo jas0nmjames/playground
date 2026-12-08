@@ -3167,8 +3167,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       }
     }
     // a link without plan= predates plan-v2: its building id is plan-v1's, translated by the plan's id map
-    let placeB = null;
-    if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { placeB = b; setPlaying(false); await openPlace(b, scene()); } } catch (e) { console.warn('place link', e); } }
+    let placeB = null; // (a home opens as its household in the Miniature: remember its building, as search does, so the link keeps place=)
+    if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { placeB = b; setPlaying(false); await openPlace(b, scene()); const top = Sheet.stack[Sheet.stack.length - 1]; if (top && top.type === 'party' && typeof Find !== 'undefined') Find.hint = { top, b }; } } catch (e) { console.warn('place link', e); } }
     // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera from before plan-v2 (no plan=) stood
     // over plan-v1's land: with a place, look at its plan-v2 building instead (same height and heading)
     if (hp.cam4 && hp.view === 'full') {

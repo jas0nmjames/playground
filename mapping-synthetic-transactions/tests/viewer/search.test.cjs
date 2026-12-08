@@ -38,7 +38,8 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     const hash = await page.evaluate(() => location.hash); console.log('hash', hash);
     const place = /place=([^&]+)/.exec(hash); assert.ok(place, 'choosing an address puts place= in the link');
     assert.ok(await page.evaluate(() => App.Sheet.stack.length > 0), 'the place’s details are open');
-    const p2 = await browser.newPage(); await p2.goto(url + '?intro=0' + hash); await waitDay(p2);
+    // open(): three.js from the local copy, as the CDN may be unreachable (a bare newPage never reaches load here)
+    const { page: p2 } = await open(url, browser); await p2.goto(url + '?intro=0' + hash); await waitDay(p2);
     await p2.waitForFunction(() => App.Sheet.stack.length > 0, null, { timeout: 150000 });
     assert.ok(/place=/.test(await p2.evaluate(() => { App.writeHash(); return location.hash; })), 'the reloaded link opens the same place');
     assert.deepStrictEqual(log.errors, [], 'no page errors');
