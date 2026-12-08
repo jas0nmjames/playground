@@ -10,8 +10,8 @@ A check-in is scheduled into this session with `send_later`
 | Step | State | Commit |
 |---|---|---|
 | 0 Setup (branch, prompt, this file) | done | (this commit) |
-| 1 Inventories | in progress | |
-| 2 Spec-v2 | todo | |
+| 1 Inventories (Haiku, low; a: src/a5_geometry.json; b–d: wave3v/inventory-*.md) | done | step-1 commit |
+| 2 Spec-v2 | in progress | |
 | 3 Lens rewordings | todo | |
 | 4 Plan-v2 and everything on it | todo | |
 | 5 Tests, checks, screenshots | todo | |
