@@ -369,6 +369,10 @@ html.embed .ext { display:none; }
   const jobLab = (cat) => human(String(cat).split('.').pop());
   const domOf = (cat) => String(cat).split('.')[0];
   const BAD = new Set(['declined', 'abandoned', 'failed', 'rescheduled']);
+  // "Didn't work" counts two things: the records whose kind is Failed attempt (what the data dictionary and the run's table call failed attempts), and
+  // records of other kinds (a public service that didn't happen, a job rescheduled) whose outcome is declined, abandoned, failed or rescheduled. The viewers' Failures count the same.
+  const FAIL_WORDS = 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled';
+  const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled`;
   const vkind = (type, outcome) => BAD.has(outcome) || type === 'failed_attempt' ? 'fail'
     : type === 'non_monetary_job' ? 'unpaid' : type === 'income' || type === 'benefit_issuance' ? 'income'
     : type === 'bill_payment' || type === 'tax' || type === 'insurance_claim' ? 'bill' : type === 'public_service_encounter' ? 'service' : 'purchase';
@@ -577,7 +581,7 @@ html.embed .ext { display:none; }
     return facet(Object.assign({ id, label, arr: c.c, raw: c.d, values: c.d.map((v) => ({ label: v === '' ? null : lab(v), sub: opt.sub ? opt.sub(v) : '' })) }, opt.extra || {}));
   }
   function tagFacet(sp, id, label, lab = human) { return facet({ id, label, multi: true, arr: sp.arr, of: sp.of, values: sp.tags.map((t) => ({ label: lab(t) })) }); }
-  function arrFacet(arr, labels, id, label, extra = {}) { return facet(Object.assign({ id, label, arr, values: labels.map((l) => ({ label: l })) }, extra)); }
+  function arrFacet(arr, labels, id, label, extra = {}) { return facet(Object.assign({ id, label, arr, values: labels.map((l, i) => ({ label: l, sub: extra.subs ? extra.subs[i] : '' })) }, extra)); }
   function orderFacet(f, n) { // fixed order: by whole-day frequency unless told otherwise
     const tot = new Float64Array(f.values.length);
     for (let i = 0; i < n; i++) { const k = f.arr[i]; if (k < 0) continue; if (f.multi) for (const t of f.of[k]) tot[t]++; else tot[k]++; }
@@ -598,7 +602,7 @@ html.embed .ext { display:none; }
     // ===== records =====
     const recF = [
       catFacet(R, 'record_type', 'kind', 'Kind of record', { lab: (v) => TYPE_L[v] || human(v), extra: { open: true } }),
-      arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true }),
+      arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true, subs: [FAIL_WORDS] }),
       catFacet(R, 'outcome', 'outcome', 'Outcome', { lab: (v) => OUT_L[v] || human(v) }),
       arrFacet(R.dom, R.doms.map((x) => DOM_L[x] || human(x)), 'area', 'Area of life'),
       catFacet(R, 'job_category', 'job', 'Job', { lab: jobLab, sub: (v) => DOM_L[domOf(v)] || human(domOf(v)), extra: { filterable: true } }),
@@ -650,9 +654,9 @@ html.embed .ext { display:none; }
         return true;
       },
       tiles: (idx) => {
-        let a = 0, f = 0, fe = 0, t = 0, w = 0; const fl = R.fail;
-        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += amt[i] || 0; f += fl[i]; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
-        return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these', 'bad'],
+        let a = 0, f = 0, fa = 0, fe = 0, t = 0, w = 0; const fl = R.fail, rtc = R.cols.record_type, isFA = rtc.d.indexOf('failed_attempt');
+        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += amt[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
+        return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these: ' + failSub(f, fa), 'bad'],
           ['Fees', usdC(fe), ''], ['Time spent', hrs(t), ''], ['Waiting', hrs(w), '']];
       },
       exportable: true,
@@ -1040,8 +1044,8 @@ html.embed .ext { display:none; }
     cur = 'summary';
     const R = D.rec, HH = D.hh, n = R.n, amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v, third = R.cols.amount_paid_by_third_party.v;
     const rt = R.cols.record_type, unpaid = rt.d.indexOf('non_monetary_job');
-    let money = 0, fees = 0, unpaidMin = 0, failN = 0;
-    for (let i = 0; i < n; i++) { money += amt[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; }
+    let money = 0, fees = 0, unpaidMin = 0, failN = 0, failA = 0; const isFA = rt.d.indexOf('failed_attempt');
+    for (let i = 0; i < n; i++) { money += amt[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
     // households by tier
     const tierHH = [0, 0, 0], tierFail = [0, 0, 0], tierFee = [0, 0, 0], tierFeeType = [new Map(), new Map(), new Map()];
     for (let h = 0; h < HH.n; h++) { const t = HH.tier[h]; if (t > 2 || HH.s('household_type', h).startsWith('group_quarters')) continue; tierHH[t]++; if (HH.nfail[h]) tierFail[t]++; tierFee[t] += HH.fees[h]; }
@@ -1075,7 +1079,7 @@ html.embed .ext { display:none; }
       <div class="tiles">
         <div class="tile"><span class="lbl">Records</span><span class="val">${fmt(n)}</span><span class="sub">${fmt(R.cols.job_category.d.length)} kinds of job</span></div>
         <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span></div>
-        <div class="tile bad"><span class="lbl">Didn't work</span><span class="val">${fmt(failN)}</span><span class="sub">${pct(failN, n)} of records</span></div>
+        <div class="tile bad"><span class="lbl">Didn't work</span><span class="val">${fmt(failN)}</span><span class="sub">${pct(failN, n)} of records: ${failSub(failN, failA)}</span></div>
         <div class="tile bad"><span class="lbl">Households where something didn't work</span><span class="val">${pct(hhFail, hhAll)}</span><span class="sub">${fmt(hhFail)} of ${fmt(hhAll)}</span></div>
         <div class="tile"><span class="lbl">Fees paid</span><span class="val">${usdC(fees)}</span></div>
         <div class="tile"><span class="lbl">Unpaid work</span><span class="val">${hrs(unpaidMin)}</span></div>
