@@ -116,6 +116,11 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     // ---- legs follow the ground covered (Miniature): at 5 min/s a walker's position changes between two samples 2 s apart, and the leg phase with it; paused, neither ----
     const miSample = () => page.evaluate(() => Object.fromEntries(App.views.mini.moverStats().walkers.map((w) => [w.id, w])));
     const m0 = await miSample(); await page.waitForTimeout(2000); const m1 = await miSample();
+    // a car crosses the board much faster than a walker (25 mph against walking pace), not at about the same pace: tiles per simulated second
+    const paces = await page.evaluate(() => App.views.mini.moverStats().paces), med = (a) => a.sort((x, y) => x - y)[a.length >> 1] || 0;
+    const carV = med(paces.filter((p) => p.kind === 'car').map((p) => p.v)), walkV = med(paces.filter((p) => p.kind === 'peg').map((p) => p.v));
+    console.log('mini pace, tiles per simulated second: car', carV.toFixed(3), 'walker', walkV.toFixed(3));
+    assert.ok(walkV > 0 && carV > 5 * walkV, 'Miniature cars are several times faster than walkers: ' + carV + ' vs ' + walkV);
     const mids = Object.keys(m0).filter((id) => m1[id] && Math.hypot(m1[id].x - m0[id].x, m1[id].z - m0[id].z) > 1e-3);
     console.log('mini walkers sampled', Object.keys(m0).length, 'moved', mids.length);
     assert.ok(mids.length > 0, 'a Miniature walker changes position between samples 2 s apart at 5 min/s');
