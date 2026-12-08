@@ -509,6 +509,33 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Keeping the lens as an overlay with no tie to the board ([4.4](#44-the-lens-as-an-overlay-on-the-city) stays: the lens is still an overlay).
 - **Who:** Jason. **When:** 2026-12-08. **Source:** [the M8 brief](08-realistic-city/prompts/m8-realistic-city.md).
 
+### 3.50 The map sheet's names and labels come from plan-v2
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The map sheet's district names sit on the plan's own rings (the ring nearest the area-weighted centre of each district's rings; Open country at a point of the county box), not on plan-v1's literals; the sheet's built-in outline for the controls is a copy of plan-v2's box, county line and rings, kept equal by a test. The reservoir is filled and named, Brannock Run's floodplain is tinted, the unnamed tributary gets no label. A neighbourhood name (Courthouse Square) is set on a paper plate, claims the space of landmark markers, and moves to a free spot inside its own neighbourhood rather than over another name.
+- **Why:** The sheet still held plan-v1's district name spots and rings, and Downtown's neighbourhood name was struck through by streets and markers.
+- **Considered:** Fetching the 860 KB plan for the thumbnail (no: the page stays light); dropping the county line from the sheet (kept: it is a flat map, the "never on the land" rule is for Full scale).
+- **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
+
+### 3.51 Full scale's first frame looks at Courthouse Square from low and oblique
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Downtown tab, and Full scale's first frame when the aim is Downtown, look at the courthouse landmark of plan-v2 at a 24 degree pitch, as much of its neighbourhood as fits across the view, inside 0.9 of High quality's full-detail radius (720 m), with the sun behind or beside the camera. The heading comes from one function, `sunSafeHeading` in `city/fs-frame.js`, for track E's sun-aware heading to replace. A first frame elsewhere keeps its aim, low and oblique. Outer suburbs' tab moves off a thin spot (the north community's meadow) to where the district's buildings are thickest. The other four tabs were checked and stay.
+- **Why:** The first frame showed the west end's rowhouse courts from 900 m up, outside full detail, which read flat and repetitive.
+- **Considered:** Hard-coded camera positions (no: from the plan); framing every tab obliquely (not needed).
+- **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
+
+### 3.52 The explorer's "Didn't work" says what it counts
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** "Didn't work" (6,168 on the baseline day) stays, with its parts named where it appears: 5,009 failed attempts (the record kind, the published number) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The viewers' Failures count the same 6,168. README says so. No record or published number changes.
+- **Why:** The explorer showed 6,168 beside a Failed attempt kind of 5,009 with nothing to say why.
+- **Considered:** Making the two agree by counting only failed attempts (no: the summary's, the agent pages' and the viewers' 6,168 are the established count).
+- **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
+
+### 3.53 The lens needs no further rewording on plan-v2
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** A second pass over every line of `blocks.json` against plan-v2 (Larkin, the spur, the river, Brannock Run, the creeks, adjoining districts, Fox Hollow, the north community) finds nothing the new land makes untrue beyond [3.43](#343-the-smallest-lens-rewordings-the-new-land-needs)'s four lines. A test keeps every river or creek the lens names a water body of plan-v2. Left for Jason: Larkin's plate draws the spur at its west and the floodplain at its east, the land has them the other way (a diagram since spec-v1.1, C10 in the city plan spec).
+- **Why:** 3.43's rule: change a line only where the new land makes it untrue.
+- **Who:** Claude, track C. **When:** 2026-12-08.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
