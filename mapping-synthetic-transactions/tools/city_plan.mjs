@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -1031,7 +1032,7 @@ const D3NAMES = (() => {
   for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
   let k = 0; return { court: () => { const n = k++; return `${all[n % all.length]} ${suf[Math.floor(n / all.length) % suf.length]}`; } };
 })();
-const SITE_NAME = { 'stonebridge-school': 'Stonebridge School', 'uplands-school': 'Uplands School', 'lakeshore-school': 'Lakeshore School', 'stonebridge-town-center': 'Stonebridge Center', 'stonebridge-east-center': 'Stonebridge Exit',
+const SITE_NAME = { 'fox-hollow-school': 'Fox Hollow School', 'stonebridge-school': 'Stonebridge School', 'uplands-school': 'Uplands School', 'lakeshore-school': 'Lakeshore School', 'stonebridge-town-center': 'Stonebridge Center', 'stonebridge-east-center': 'Stonebridge Exit',
   'corner-prairie': 'Prairie Corner', 'corner-fox-branch': 'Branch Corner', 'corner-uplands-west': 'Uplands West Corner', 'corner-uplands-east': 'Uplands East Corner', 'corner-lakeshore': 'Lakeshore Corner',
   'exit-cluster-south': 'Lakeshore Exit', 'exit-cluster-north': 'Willow Exit', 'garden-apartments-east': 'Stonebridge Gardens', 'garden-apartments-commons': 'Hollow Gardens' };
 const histories = new Map();
@@ -1679,13 +1680,91 @@ const arr = (a) => '[\n' + a.map((x) => JSON.stringify(x)).join(',\n') + '\n]';
 function writeFile(rel, data) { const p = path.join(OUTDIR, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); return Buffer.byteLength(data); }
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
+// ================= one road network (the viewer's router must reach every street) =================
+// A phase's separate streets, a tract grid cut by a creek or Northside's grid cut off by spec-v2's river margin leave islands the
+// viewer's router (city/route.js: crossings, ends within 1 m, ends within 45 m) can't reach. Once every building stands, each island
+// gets one short connector, a piece of one of its own streets: a dead end carried straight on, or the shortest link, to the
+// largest piece. A connector never touches a building, the interstate, a ramp or the Parkway, a runway or a keep-out (floodplain,
+// reservoir, interchange); it may cross a creek (a culvert), and the Ash River only from Downtown's grid (as plan-v1's bridges did).
+// No random draws: the buildings and everything numbered from them are unchanged.
+const LIMITED = new Set(['interstate', 'spur', 'ramp', 'toll']);
+async function connectIslands() {
+  const { Router } = createRequire(import.meta.url)(path.join(ROOT, 'city', 'route.js'));
+  const MAXLEN = 320, added = [];
+  for (let round = 0; round < 6; round++) {
+    const R = new Router(ROADS); await R.build(1e9, () => Promise.resolve());
+    const g = R.g, S = R._seg, nseg = S.N, segComp = new Int32Array(nseg).fill(-1);
+    for (let e = 0; e < g.E; e++) if (g.seg[e] >= 0) segComp[g.seg[e]] = g.comp[g.from[e]];
+    const size = new Map(); for (let i = 0; i < g.V; i++) size.set(g.comp[i], (size.get(g.comp[i]) || 0) + 1);
+    const main = [...size].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+    if (size.size === 1) break;
+    const segsNear = (x0, z0, x1, z1) => { const out = []; const C = 200; const seen = new Set();
+      for (let i = Math.floor(Math.min(x0, x1) / C); i <= Math.floor(Math.max(x0, x1) / C); i++) for (let j = Math.floor(Math.min(z0, z1) / C); j <= Math.floor(Math.max(z0, z1) / C); j++) { const l = R._grid.get(R._ck(i, j)); if (l) for (const s of l) if (!seen.has(s)) { seen.add(s); out.push(s); } }
+      return out; };
+    const roadOf = (s) => ROADS[S.RD[s]];
+    const ok = (p, q, fromRoad) => { // the connector p -> q: clear of buildings, limited-access roads, keep-outs; water only as allowed
+      const L = hyp(q[0] - p[0], q[1] - p[1]); if (L < 1 || L > MAXLEN) return false;
+      for (const s of segsNear(p[0] - 5, p[1] - 5, q[0] + 5, q[1] + 5)) { const r = roadOf(s); if (LIMITED.has(r.kind) && segsCross(p, q, [S.X0[s], S.Z0[s]], [S.X1[s], S.Z1[s]])) return false; }
+      const half = 6.5, x0 = Math.min(p[0], q[0]) - 40, x1 = Math.max(p[0], q[0]) + 40, z0 = Math.min(p[1], q[1]) - 40, z1 = Math.max(p[1], q[1]) + 40;
+      for (let i = Math.floor(x0 / BHC); i <= Math.floor(x1 / BHC); i++) for (let j = Math.floor(z0 / BHC); j <= Math.floor(z1 / BHC); j++) { const l = BH.get(bhk(i, j)); if (l) for (const b of l) if (b._poly && segPolyDist(p[0], p[1], q[0], q[1], b._poly) < half) return false; }
+      let river = 0, creek = 0; const n = Math.max(2, Math.ceil(L / 4));
+      for (let k = 0; k <= n; k++) {
+        const x = lerp(p[0], q[0], k / n), z = lerp(p[1], q[1], k / n);
+        for (const poly of KEEPOUT) if (pip(x, z, poly)) return false;
+        for (const s of OBST.near(x - 70, z - 70, x + 70, z + 70)) {
+          if (ptSeg(x, z, s.ax, s.az, s.bx, s.bz) >= s.half) continue;
+          if (s.tag === 'runway') return false;
+          if (s.tag === 'water:ash-river') river += L / n; else if (s.tag.startsWith('water:')) creek += L / n;
+        }
+      }
+      if (river > 0 && !(fromRoad.district === 'D1' && river <= 160)) return false;
+      return creek <= 40;
+    };
+    const target = (s) => segComp[s] === main && !LIMITED.has(roadOf(s).kind);
+    const islands = [...size.keys()].filter((c) => c !== main).sort((a, b) => size.get(b) - size.get(a) || a - b);
+    let joined = 0;
+    for (const c of islands) {
+      let best = null;
+      for (let i = 0; i < g.V; i++) {
+        if (g.comp[i] !== c) continue;
+        const x = g.nx[i], z = g.nz[i], deg = g.deg[i + 1] - g.deg[i];
+        const e0 = g.adj[g.deg[i]], s0 = g.seg[e0]; if (s0 < 0) continue; const from = roadOf(s0);
+        if (LIMITED.has(from.kind)) continue;
+        const cand = [];
+        if (deg === 1) { // carried straight on
+          const o = g.from[e0] === i ? g.to[e0] : g.from[e0], dl = hyp(x - g.nx[o], z - g.nz[o]) || 1, ux = (x - g.nx[o]) / dl, uz = (z - g.nz[o]) / dl;
+          let tb = 1e9; for (const s of segsNear(x, z, x + ux * MAXLEN, z + uz * MAXLEN)) { if (!target(s)) continue;
+            const ax = S.X0[s], az = S.Z0[s], fx = S.X1[s] - ax, fz = S.Z1[s] - az, den = ux * fz - uz * fx; if (Math.abs(den) < 1e-9) continue;
+            const t = ((ax - x) * fz - (az - z) * fx) / den, u = ((ax - x) * uz - (az - z) * ux) / den; if (t > 0.5 && t < tb && u >= 0 && u <= 1) tb = t; }
+          if (tb <= MAXLEN) cand.push({ q: [x + ux * tb, z + uz * tb], L: tb * 0.8 }); // a street carried on is preferred
+        }
+        const near = new Map(); // the nearest point on each road within reach (not only the nearest road: that one may be walled off by houses)
+        for (const s of segsNear(x - MAXLEN, z - MAXLEN, x + MAXLEN, z + MAXLEN)) { if (!target(s)) continue; const ax = S.X0[s], az = S.Z0[s], bx = S.X1[s], bz = S.Z1[s], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+          const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0, qx = ax + dx * t, qz = az + dz * t, d = hyp(x - qx, z - qz), k = S.RD[s], o = near.get(k);
+          if (d <= MAXLEN && (!o || d < o.L)) near.set(k, { q: [qx, qz], L: d }); }
+        cand.push(...near.values());
+        cand.sort((a, b) => a.L - b.L || a.q[0] - b.q[0] || a.q[1] - b.q[1]);
+        for (const k of cand) { if (best && k.L >= best.L - 1e-9) break; if (ok([x, z], k.q, from)) { best = { ...k, p: [x, z], from }; break; } }
+      }
+      if (!best) continue;
+      const st = STREETS.get(best.from.street_id);
+      const road = addRoad(st, [best.p, best.q], {}, true); added.push(road); joined++;
+      break; // one at a time: the next island may reach the network through this one
+    }
+    if (!joined) { console.log(`  road islands left unconnected: ${islands.length} (${islands.map((c) => size.get(c)).join(' ')} nodes)`); break; }
+    round--; // keep going while islands join
+  }
+  console.log(`  connectors: ${added.length} (${added.map((r) => r.name).join('; ')})`);
+}
+
 const FLOOD_ID = 'brannock-run-floodplain';
-function main() {
+async function main() {
   for (const G of GRIDS) defineGridStreets(G);
   defineSectionRoads();
   defineBoulevardsAndRamps();
   buildD1(); buildD2(); buildD3(); buildD4(); buildD5(); buildD6();
   for (const G of GRIDS) drawGridRoads(G);
+  await connectIslands();
   attachStreets();
   for (const b of B) { b.cell = cellFor(b); delete b._poly; delete b._rad; delete b._st; delete b._pr; }
   checkCapacity();
@@ -1758,4 +1837,4 @@ function report(by, files) {
   }
   console.log(lines.join('\n'));
 }
-main();
+await main();

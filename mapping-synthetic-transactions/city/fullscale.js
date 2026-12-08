@@ -551,7 +551,11 @@ const FullView = {
     const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
     for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-cars' && m.visible) {
       const p = m.geometry.getAttribute('position');
-      for (let i = 5; i < p.count; i += 97) { down.origin.set(p.getX(i), 80, p.getZ(i)); if (!rayBuilding(down, 200)) return [p.getX(i), p.getY(i) + 0.4, p.getZ(i)]; }
+      for (let i = 5; i < p.count; i += 97) { // clear of roofs above it and within 6 m around it, so a tilted view ray can't meet a wall first
+        let clear = true;
+        for (const [dx, dz] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [4, 4], [-4, 4], [4, -4], [-4, -4]]) { down.origin.set(p.getX(i) + dx, 80, p.getZ(i) + dz); if (rayBuilding(down, 200)) { clear = false; break; } }
+        if (clear) return [p.getX(i), p.getY(i) + 0.4, p.getZ(i)];
+      }
     }
     return null;
   },

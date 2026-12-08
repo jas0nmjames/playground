@@ -64,7 +64,7 @@ function at(pts, s) {
 }
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-const ROAD_C = { interstate: '#56575b', spur: '#56575b', toll: '#55565a', state: '#58585c', county: '#5e5d5e', route: '#5a5a5d', arterial: '#505055', avenue: '#505055', street: '#58585c', loop: '#5c5c60', section: '#5e5e61', court: '#5f5f63', service: '#636366' };
+const ROAD_C = { interstate: '#56575b', spur: '#56575b', toll: '#55565a', state: '#58585c', county: '#5e5d5e', route: '#5a5a5d', arterial: '#505055', boulevard: '#505055', ramp: '#56575b', avenue: '#505055', street: '#58585c', loop: '#5c5c60', section: '#5e5e61', court: '#5f5f63', service: '#636366' };
 const WALKS = new Set(['street', 'avenue', 'arterial', 'loop', 'section', 'court']);
 
 // ---------- the county ----------
@@ -114,7 +114,7 @@ export function buildCounty(county) {
     ribbon(G('road'), r.pts, r.width / 2, LAYERS.road.y, c, 5, Math.floor(((r.width * 13) % 255)));
     // paint, only drawn near: a centre dash, solid edges on the wider roads
     const lg = len(r.pts), my = LAYERS.marking.y;
-    if (['avenue', 'arterial', 'state', 'county', 'route', 'toll'].includes(r.kind) || (r.kind === 'street' && r.width >= 14)) {
+    if (['avenue', 'arterial', 'boulevard', 'state', 'county', 'route', 'toll'].includes(r.kind) || (r.kind === 'street' && r.width >= 14)) {
       const dash = [[0, 0]], yel = rgb('#d6b44a');
       for (let s = 3; s < lg - 4; s += 13) { const a = at(r.pts, s), b = at(r.pts, Math.min(lg, s + 5)); strip(G('marking'), [[a[0], a[1]], [b[0], b[1]]], 0, 0.1, my, yel); }
       void dash;

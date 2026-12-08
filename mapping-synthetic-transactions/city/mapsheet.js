@@ -115,7 +115,7 @@ body.mv-page #scene { cursor:default; }
   const ROAD_CLS = {
     // kind → [draw order, min zoom (px per metre) to show, min fill px, ink casing?]
     section: [0, 0.018], county: [1, 0.018], service: [2, 0.4], court: [2, 0.4], street: [3, 0.1], loop: [3, 0.1], avenue: [4, 0.06],
-    arterial: [5, 0.03], state: [6, 0], route: [6, 0], toll: [7, 0], spur: [8, 0], interstate: [9, 0],
+    arterial: [5, 0.03], boulevard: [5, 0.03], state: [6, 0], route: [6, 0], toll: [7, 0], ramp: [8, 0.03], spur: [8, 0], interstate: [9, 0],
   };
   const ROAD_STYLE = [
     { cas: 'rgba(14,27,46,.30)', fill: null, min: 0.8, ex: 0 },        // section roads: faint grid lines
@@ -250,7 +250,7 @@ body.mv-page #scene { cursor:default; }
     const vis = ROAD_STYLE.map(() => []);
     for (let ci = 0; ci < roadIdx.length; ci++) {
       for (const o of roadIdx[ci]) {
-        const kd = o.r.kind; if (k < ROAD_CLS[kd][1]) continue;
+        const kd = o.r.kind; if (k < (ROAD_CLS[kd] || ROAD_CLS.street)[1]) continue;
         if (o.x1 < vx0 || o.x0 > vx1 || o.z1 < vz0 || o.z0 > vz1) continue;
         vis[ci].push(o);
       }

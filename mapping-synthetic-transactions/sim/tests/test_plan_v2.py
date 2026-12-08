@@ -281,3 +281,19 @@ def test_every_v1_building_with_a_record_maps_to_a_v2_building():
         by_v1[r["building_id"]].add(v2_org[r["org_id"]])
     for v1b, targets in by_v1.items():
         assert m[v1b]["v2_building_id"] in targets, (v1b, m[v1b]["v2_building_id"], sorted(targets)[:5])
+
+
+def test_the_roads_are_one_network_for_the_viewers_router():
+    """Every road joins one network as city/route.js sees it (crossings, ends within 1 m, ends within 45 m), so a car can reach every
+    street. Plan-v2's phases, site drives and cut tract grids get connectors in tools/city_plan.mjs (connectIslands)."""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    site = os.path.abspath(os.path.join(PLAN_DIR, "..", "..", ".."))
+    js = ("const {Router}=require(process.argv[1]);const c=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'));"
+          "const R=new Router(c.roads);R.build(1e9,()=>Promise.resolve()).then(()=>console.log(JSON.stringify(R.stats)));")
+    out = subprocess.run(["node", "-e", js, os.path.join(site, "city", "route.js"), os.path.join(PLAN_DIR, "county.json")],
+                         capture_output=True, text=True, timeout=300, check=True).stdout
+    stats = json.loads(out)
+    assert stats["components"] == 1, stats

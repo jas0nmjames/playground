@@ -93,8 +93,8 @@ async function settle(page, ms, want = 4) { // wait until some detail chunks are
       for (const d of Object.keys(names)) await shot('district-' + names[d] + '-1440', { d, h: 900, heading: 0 });
       const tp = await page.evaluate(() => FullView._plaza().canopy);
       await shot('toll-plaza', { x: tp.x, z: tp.z, h: 70, heading: 0.9, pitch: 30 }, { want: 1 });
-      await shot('larkin-avenue', { x: -577, z: 1931, h: 90, heading: 0.3, pitch: 34 });
-      await shot('fox-hollow', { x: -1617, z: 7865, h: 100, heading: 0.2, pitch: 36 });
+      await shot('larkin-avenue', { x: 3048, z: 2048, h: 90, heading: 0.3, pitch: 34 });
+      await shot('fox-hollow', { x: -2102, z: 6784, h: 100, heading: 0.2, pitch: 36 });
       await shot('county-40km', { x: -2000, z: 500, h: 38000, heading: 0 }, { want: 0, wait: 6000 });
       await page.setViewportSize({ width: 390, height: 844 });
       await shot('district-downtown-390', { d: 'D1', h: 900, heading: 0 });
