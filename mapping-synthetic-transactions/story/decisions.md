@@ -509,6 +509,32 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Keeping the lens as an overlay with no tie to the board ([4.4](#44-the-lens-as-an-overlay-on-the-city) stays: the lens is still an overlay).
 - **Who:** Jason. **When:** 2026-12-08. **Source:** [the M8 brief](08-realistic-city/prompts/m8-realistic-city.md).
 
+### 3.55 The Miniature is plan-v2's board
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Miniature is rebuilt on the A5 layout: 24 × 18 tiles from `data/plan/v2/miniature.js`, the six districts in their cells with their names (each district's name once at its largest cell, community names smaller), one building for each representative of `rep_buildings.csv` (one home for about 150 households, one place for about 20 organizations, landmarks on their tiles) drawn in its district's era kit at Miniature scale, with the river, creeks, rail, roads, spur and Parkway at board scale. Features run along the gaps between cells (A1 choice 1B); out of town is not a tile but a printed arrow and label on the collar at the State Road's west exit, "To other towns · 79 organizations", tappable like a place (2A); the collar's index is A–X across and 1–18 down, one label per tile (4A). `real-day.js` no longer folds D1 to D6 onto six v3 kinds: each household stands at its representative home's building, each organization at its representative's.
+- **Why:** After wave 3v the Miniature was still v3's 20 × 20 town while the rest of the site drew A5 (see [3.44](#344-one-city-across-every-view-before-smooth-car-motion)). One city, one set of tiles, one set of names.
+- **Considered:** Warping plan-v2's polylines onto the board through the cells (1A); giving out of town its own tile (2B); keeping the A–T / 1–20 collar as a sheet grid (4B).
+- **Who:** Jason, on the A1 wireframe (1B, 2A, 3A, 4A). **When:** 2026-12-08. **Source:** [the A1 wireframe](08-realistic-city/a1-wireframe.md), [the spec](../reference/medianville-city-plan-spec.md) section 7.
+
+### 3.56 What one building stands for is printed on the board
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** "One home stands for about 150 households · one place for about 20 organizations" is printed in the collar's south margin, repeated in the Key, and, below 1280 px where the Key is a button, shown as a small line on the board itself. The figures are the commonest `stands_for` among the representatives in the data, not typed in.
+- **Why:** A reader who counts the homes on the board should not take them for the city's households. The line has to be on screen without opening anything.
+- **Who:** Jason, on the A1 wireframe. **When:** 2026-12-08.
+
+### 3.57 Flow ribbons between the districts, as built
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** A Flows button in the city's bottom-right controls opens Off · Records · Money · Failures (3.18 as revised: the switch is on the city, not in the Key). Ribbons join the six districts' centroids, their widths the day-so-far totals from the records loaded so far: Records (the default once on) counts every record between a household and a place in another district, Money sums the amounts the Money moved card counts, Failures counts failed records exactly (never sampled, [3.4](#34-failures-are-never-sampled)). They show with the whole board in view and fade as you zoom in; under reduced motion the widths change once a simulated minute. They start off. Activity has no Money flows panel yet, so the popover and the Key say the totals are the day so far from the records in Activity, and the popover lists the six largest; the panel is noted for 3b. Out-of-town places and flows within one district are not drawn.
+- **Why:** The Miniature should show no number the rest of the site cannot explain.
+- **Considered:** Starting with ribbons on; a segmented control printed on the board.
+- **Who:** Jason (3A); the details are the builder's. **When:** 2026-12-08.
+
+### 3.58 Tilt-shift is on by default in the Miniature (revises 3.13)
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Miniature's tilt-shift (the focus blur's band, grade and grain) is on by default and still a setting: Focus blur opens on Subtle and can be set to Off or Full. [3.13](#313-the-tilt-shift-lens-comes-back-as-a-setting-off-by-default) said off.
+- **Why:** Jason's brief of Nov 30 (C19 in the spec): the Miniature with tilt-shift on.
+- **Who:** Jason. **When:** 2026-12-08.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
