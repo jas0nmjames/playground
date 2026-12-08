@@ -1116,22 +1116,22 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         break;
       }
       case 'apartment': case 'midrise': case 'dorm': case 'tallhome': { // apartment blocks: floors from the model building's height
-        const h = Math.max(0.2, Math.min(kind === 'midrise' ? 0.9 : 0.55, o.h || 0.3));
+        const h = Math.max(0.2, Math.min(kind === 'midrise' ? 1.0 : 0.55, o.h || 0.3));
         const wall = kind === 'dorm' ? pick(BRICK) : pick(['#d9cfb8', '#c9b9a0', '#e3d3c0', '#cfc6b4', '#b8aa98']);
         const wide = kind === 'apartment' && o.wide;
-        const b = blk(F, 0, 0.02, wide ? 0.82 : 0.66, wide ? 0.4 : 0.56, h, wall, { floors: Math.max(2, Math.round(h / 0.08)), parapet: '#8a7f70', pitch: 0.08, glass: '#465668', noAnchor: true });
+        const mw = kind === 'midrise' ? 0.34 / SCL : 0, b = blk(F, 0, 0.02, Math.max(wide ? 0.82 : 0.66, mw), Math.max(wide ? 0.4 : 0.56, mw), h, wall, { floors: Math.max(2, Math.round(h / 0.08)), parapet: '#8a7f70', pitch: 0.08, glass: '#465668', noAnchor: true });
         dwelling(F, b);
         [x, z] = P2(0, 0.34); put('flat', x, Y0, z, 0.5, 0.004, 0.1, '#b9b6ae', F.rot);
         if (R() < 0.5) { [x, z] = P2(-0.2, 0.4); parkedCar(x, z, F.rot + Math.PI / 2); }
         break;
       }
       case 'tower2': { // D1: a tall home or office, a podium and a shaft, taller toward the centre
-        const h = Math.max(0.9, Math.min(2.6, o.h || 1.4)), gc = pick(['#8ea7bd', '#a9b6c4', '#7f98a8', '#c4ccd6', '#9fb3a8']);
+        const h = Math.max(0.45, Math.min(1.6, o.h || 0.9)), gc = pick(['#8ea7bd', '#a9b6c4', '#7f98a8', '#c4ccd6', '#9fb3a8']);
         blk(F, 0, 0, 0.9, 0.9, 0.1, '#d9d2c3', { floors: 1, work: true, glass: '#3d4f63', noAnchor: true, ww: 0.05, noFoot: true });
-        const b = blk(F, 0, 0, 0.62, 0.62, h, gc, { y0: Y0 + 0.1, floors: Math.round(h / 0.075), work: !o.home, pitch: 0.068, glass: '#34475c' });
+        const sw = Math.max(0.62, 0.34 / SCL), b = blk(F, 0, 0, sw, sw, h, gc, { y0: Y0 + 0.1, floors: Math.round(h / 0.075), work: !o.home, pitch: 0.068, glass: '#34475c' });
         PLAN.foot[b.fi].podium = 0.9;
-        put('box', b.x, b.top, b.z, 0.5, 0.05, 0.5, '#c9ced6', F.rot);
-        put('box', b.x + 0.1, b.top + 0.05, b.z - 0.08, 0.14, 0.05, 0.12, '#9aa0a6', F.rot);
+        put('box', b.x, b.top, b.z, sw * 0.8, 0.05, sw * 0.8, '#c9ced6', F.rot);
+        put('box', b.x + 0.1 * sw, b.top + 0.05, b.z - 0.08 * sw, 0.14 * sw, 0.05, 0.12 * sw, '#9aa0a6', F.rot);
         if (h > 1.6) put('cyl', b.x, b.top + 0.05, b.z, 0.008, 0.3, 0.008, '#b0b5ba');
         if (o.home) dwelling(F, b);
         break;
@@ -1243,12 +1243,28 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const F = subFrame(F0, sl), kind = caseOf(r);
     R = H.mulberry(hstr(r.id)); RW = H.mulberry(hstr(r.id) + 7);
     CUR = { rep: r, i: null, anchors: [] }; SCL = sl.s;
-    drawKind(t, kind, F, { h: HU(r.h) * (kind === 'tower2' ? 1.15 : 1), home: r.kind === 'home', small: sl.s < 0.6, wide: r.bk === 'garden_apartment', seed: R() });
+    drawKind(t, kind, F, { h: kind === 'tower2' || kind === 'midrise' ? 0.19 * Math.sqrt(r.h) : HU(r.h), home: r.kind === 'home', small: sl.s < 0.6, wide: r.bk === 'garden_apartment', seed: R() });
     SCL = 1;
     if ((r.kind === 'home' || r.kind === 'gq') && CUR.i == null) { const [x, z] = F.P(0, 0); CUR.i = PLAN.dwell.length; PLAN.dwell.push({ tile: t, x, z, top: Y0 + 0.2, fi: -1, rep: r }); }
     r.case = kind; r.v3 = PKIND[kind] || 'office'; r.dwell = CUR.i;
     if (r.kind === 'place' || r.kind === 'landmark') { let a = null; for (const q of CUR.anchors) if (!a || q[1] > a[1]) a = q; const [x, z] = F.P(0, 0); r.anchor = a || [x, Y0 + 0.3, z]; }
     CUR = null;
+  }
+  // a crowded lot: towers and midrises take the big slots at the back, the other buildings fill the front band (and may be small)
+  const isBig = (r) => { const k = caseOf(r); return k === 'tower2' || k === 'midrise'; };
+  function lotSlots(list) {
+    const byH = (a, b) => b.h - a.h || (a.id < b.id ? -1 : 1), big = list.filter(isBig).sort(byH), rest = list.filter((r) => !isBig(r)).sort(byH);
+    if (!big.length || big.length > 3) return null;
+    const nb = big.length, sb = nb === 1 ? 0.62 : nb === 2 ? 0.54 : 0.5, vb = -0.5 + sb / 2, m = rest.length, out = new Map();
+    const bu = nb === 1 ? [0] : nb === 2 ? [-0.25, 0.25] : [0, -0.33, 0.33];
+    big.forEach((r, i) => out.set(r, { u: bu[i], v: vb, s: sb }));
+    if (m) {
+      const band = 1 - sb; let sr = 0.17;
+      for (const c of [0.4, 0.34, 0.3, 0.26, 0.22, 0.2, 0.19, 0.17]) { const cols = Math.floor(1 / c + 1e-6), rows = Math.floor(band / c + 1e-6); if (rows >= 1 && cols * rows >= m) { sr = c; break; } }
+      const cols = Math.floor(1 / sr + 1e-6); let k = 0;
+      for (let row = 0; k < m; row++) { const inRow = Math.min(cols, m - k); for (let c = 0; c < inRow; c++, k++) out.set(rest[k], { u: (c - (inRow - 1) / 2) * sr, v: 0.5 - (row + 0.5) * sr, s: sr }); }
+    }
+    return out;
   }
   function buildLots() {
     for (const t of tiles) {
@@ -1261,7 +1277,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       else if (t.kind === 'plaza') drawKind(t, 'plaza', F, {});
       if (t.reps.length) {
         const list = t.reps.slice().sort((a, b) => HU(a.h) - HU(b.h) || (a.id < b.id ? -1 : 1)), sl = slotsFor(list.length);
-        list.forEach((r, i) => drawRep(t, r, F, sl[i]));
+        const ls = lotSlots(list);
+        list.forEach((r, i) => drawRep(t, r, F, ls ? ls.get(r) : sl[i]));
       }
     }
   }
