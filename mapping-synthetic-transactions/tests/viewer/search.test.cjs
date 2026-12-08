@@ -1,7 +1,7 @@
 // Search and fly-to (decision 3.21): the lookup over the wave 2 index, and a hash round trip for a chosen place.
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const MVSearch = require('../../city/search.js');
-const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/plan/v1/search_index.json'), 'utf8'));
+const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/plan/v2/search_index.json'), 'utf8'));
 const idx = MVSearch.build(doc);
 assert.strictEqual(idx.length, doc.entries.length);
 // places, streets, neighbourhoods and addresses are found, by word prefix, in any case, without accents

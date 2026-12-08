@@ -1,5 +1,5 @@
 // ===== Medianville · the map sheet (wave 3a) =====
-// A printed city sheet redrawn from the city plan (data/plan/v1), in the old Map view's paper, ink and key (decision 7.5):
+// A printed city sheet redrawn from the city plan (MVPlan.BASE, data/plan/v2), in the old Map view's paper, ink and key (decision 7.5):
 //   - the full sheet: pan, pinch and zoom over the whole county, with the day's record paths and failure pins on top;
 //   - the map controls: the Miniature's 44 px outline button, Full scale's live thumbnail (phones get the button);
 //   - the no-WebGL page, where this sheet is the page.

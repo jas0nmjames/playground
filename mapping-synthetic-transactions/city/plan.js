@@ -1,6 +1,6 @@
 // ===== Medianville · the city plan in the viewer (wave 3a) =====
 // One small classic script, loaded with the page, that every view and the map sheet share:
-//   - loaders for data/plan/v1 (wave 2): the representative-building map at page load (real-day.js needs it to place
+//   - loaders for the city plan (data/plan/v2 since wave 3v; PLAN is the one setting): the representative-building map at page load (real-day.js needs it to place
 //     households), and everything else (county.json, addresses, organization sites, building chunks) only on demand;
 //   - lookups: which district and neighbourhood a point is in, each district's and neighbourhood's centre, where a party lives;
 //   - where a record runs on the plan, and where a failure's × lands (decision 3.3 as revised in 3a);
@@ -8,11 +8,13 @@
 //   - the bridge between today's 20 × 20 Miniature (v3's board, rebuilt in wave 4) and the plan.
 // Nothing here draws. It needs no WebGL. Coordinates are plan metres: +x east, −z north.
 (function () {
-  const BASE = 'data/plan/v1/';
+  // The plan the viewer reads. Plan-v1 (spec-v1.1) stays published in data/plan/v1/; set PLAN = 'v1' to view it.
+  const PLAN = 'v2';
+  const BASE = 'data/plan/' + PLAN + '/';
   const CHUNK = 300;
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country' };
   const DIDS = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'];
-  const P = (window.MVPlan = { BASE, CHUNK, DNAME, DIDS, county: null, rep: null, addr: null });
+  const P = (window.MVPlan = { PLAN, BASE, CHUNK, DNAME, DIDS, county: null, rep: null, addr: null });
 
   // ---------- CSV (plan files are plain: quoted fields may hold commas, no newlines in fields) ----------
   function parseCSV(text) {
@@ -128,6 +130,19 @@
     }
     return (P.addr = { hh, org, bld });
   });
+  // A #place= link made before wave 3v names a plan-v1 building (it carries no plan=). Plan-v2's building-id-map-v1.csv
+  // maps every plan-v1 building that holds a household, an organization or a landmark to its plan-v2 building.
+  P.loadIdMap = once(async () => {
+    const rows = parseCSV(await getText('building-id-map-v1.csv'));
+    const m = new Map(); for (let k = 1; k < rows.length; k++) m.set(rows[k][0], rows[k][1]);
+    return m;
+  });
+  P.placeFromLink = async (id, plan) => {
+    if (!id) return null;
+    if ((plan || 'v1') === PLAN) return id;
+    if (PLAN === 'v1') return null;
+    return (await P.loadIdMap()).get(id) || null;
+  };
   P.buildingInfo = (id) => (P.addr ? P.addr.bld.get(id) || null : null);
 
   // ---------- building chunks (300 m; on demand, cached) ----------

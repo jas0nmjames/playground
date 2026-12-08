@@ -1,5 +1,5 @@
 // ===== Medianville · routes on the plan's streets (movers, decision 3.37) =====
-// Shortest paths on the road graph that data/plan/v1/county.json already carries: no new data file. The graph is built once,
+// Shortest paths on the road graph that the plan's county.json (MVPlan.BASE) already carries: no new data file. The graph is built once,
 // on demand, from the county's roads in slices (so a frame never stalls): every road's polyline is split where another road
 // crosses it or ends on it (within 1 m), and the pieces become edges. A trip is then an A* search from the street nearest the
 // household's address to the street nearest the place, cached by building pair. Nothing here draws or needs WebGL.
