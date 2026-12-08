@@ -223,12 +223,11 @@
   };
   P.failureTotal = () => { let n = 0; for (const p of PIN.map.values()) n += p.recs.length; return n; };
 
-  // ---------- the bridge to today's Miniature (v3's 20 × 20 board) ----------
-  // Today's Miniature draws v3's six kinds of district, not the plan's. real-day.js folds the plan's districts onto them
-  // (D1, D2 → Millbank's rowhouses; D3, D4, D5 → Brookfield Commons' houses; D6 → the Cutler Fields farm) and, with the
-  // rep map, draws each representative group at one v3 building (see real-day.js). Wave 4 replaces all of this.
-  const V3_TO_D = { downtown: 'D1', older: 'D2', subdivision: 'D3', industrial: 'D4', commercial: 'D6', rural: 'D6' };
-  const D_TO_V3 = { D1: 'downtown', D2: 'older', D3: 'subdivision', D4: 'industrial', D5: 'subdivision', D6: 'rural' };
+  // ---------- the bridge to the Miniature (M8: plan-v2's own 24 × 18 board, data/plan/v2/miniature.js) ----------
+  // The Miniature's tiles carry the plan's district ids (D1 to D6), so a district id is its own key; the V3_ names stay for the callers
+  // that haven't been renamed. Every representative building has its own building on the board (see H.repHome and H.repOrg).
+  const V3_TO_D = { D1: 'D1', D2: 'D2', D3: 'D3', D4: 'D4', D5: 'D5', D6: 'D6' };
+  const D_TO_V3 = V3_TO_D;
   P.V3_TO_D = V3_TO_D; P.D_TO_V3 = D_TO_V3;
   const regionBox = (kind) => {
     let x0 = 99, y0 = 99, x1 = -1, y1 = -1;
@@ -244,8 +243,8 @@
   // gives the plan district, and the point's place in its v3 region gives the same relative place in the district.
   P.miniToPlan = (wx, wz) => {
     if (!P.districts || !window.H) return null;
-    const t = H.T(Math.floor(wx + 10), Math.floor(wz + 10)) || H.T(Math.max(0, Math.min(19, Math.floor(wx + 10))), Math.max(0, Math.min(19, Math.floor(wz + 10))));
-    const hosted = t ? H.households.filter((h) => h.tile === t && h.reps && h.reps.length).flatMap((h) => h.reps).concat((t.org && t.org.reps) || []) : [];
+    const t = H.T(Math.floor(wx + H.NX / 2), Math.floor(wz + H.NY / 2)) || H.T(Math.max(0, Math.min(H.NX - 1, Math.floor(wx + H.NX / 2))), Math.max(0, Math.min(H.NY - 1, Math.floor(wz + H.NY / 2))));
+    const hosted = t ? t.homes.concat(t.orgs).flatMap((h) => h.reps || []) : [];
     if (hosted.length && P.rep && P.addr) {
       // the representative's neighbourhood: the most common neighbourhood among its members
       const rep = hosted.sort()[0], votes = new Map();
@@ -253,8 +252,8 @@
       const top = [...votes].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
       if (top) { const [d, name] = top[0].split('/'), n = P.neighbourhood(d, name); if (n) return { district: d, neighbourhood: n.name, x: n.centre[0], z: n.centre[1], rep }; }
     }
-    const kind = t ? t.d : 'downtown', d = V3_TO_D[kind] || 'D1', box = regionBox(kind), D = P.districts[d];
-    const fx = box.x1 > box.x0 ? (wx + 10 - 0.5 - box.x0) / (box.x1 - box.x0) : 0.5, fz = box.y1 > box.y0 ? (wz + 10 - 0.5 - box.y0) / (box.y1 - box.y0) : 0.5;
+    const kind = t ? t.d : 'D1', d = V3_TO_D[kind] || 'D1', box = regionBox(kind), D = P.districts[d];
+    const fx = box.x1 > box.x0 ? (wx + H.NX / 2 - 0.5 - box.x0) / (box.x1 - box.x0) : 0.5, fz = box.y1 > box.y0 ? (wz + H.NY / 2 - 0.5 - box.y0) / (box.y1 - box.y0) : 0.5;
     let x, z;
     if (d === 'D6') [x, z] = D.centre;
     else { const b = D.bbox; x = b.x0 + Math.max(0, Math.min(1, fx)) * (b.x1 - b.x0); z = b.z0 + Math.max(0, Math.min(1, fz)) * (b.z1 - b.z0); }
@@ -274,9 +273,10 @@
       if (best) { const p = H.party.get(best.households[0]); if (p && p.anchor) return [p.anchor[0], p.anchor[2]]; }
     }
     const d = (P.districts && P.districtAt(x, z)) || 'D1', kind = D_TO_V3[d], box = regionBox(kind), D = P.districts && P.districts[d];
-    if (!D || d === 'D6') return [(box.x0 + box.x1) / 2 - 9.5, (box.y0 + box.y1) / 2 - 9.5];
+    const ox = (H.NX - 1) / 2, oz = (H.NY - 1) / 2;
+    if (!D || d === 'D6') return [(box.x0 + box.x1) / 2 - ox, (box.y0 + box.y1) / 2 - oz];
     const b = D.bbox, fx = (x - b.x0) / (b.x1 - b.x0 || 1), fz = (z - b.z0) / (b.z1 - b.z0 || 1);
-    return [box.x0 + Math.max(0, Math.min(1, fx)) * (box.x1 - box.x0) - 9.5, box.y0 + Math.max(0, Math.min(1, fz)) * (box.y1 - box.y0) - 9.5];
+    return [box.x0 + Math.max(0, Math.min(1, fx)) * (box.x1 - box.x0) - ox, box.y0 + Math.max(0, Math.min(1, fz)) * (box.y1 - box.y0) - oz];
   };
   // representative id → the v3 party that shows it ({ anchor: [x, y, z], tile }), for Fly here in the Miniature
   P.miniOfRep = (rep) => {
