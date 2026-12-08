@@ -509,28 +509,48 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Keeping the lens as an overlay with no tie to the board ([4.4](#44-the-lens-as-an-overlay-on-the-city) stays: the lens is still an overlay).
 - **Who:** Jason. **When:** 2026-12-08. **Source:** [the M8 brief](08-realistic-city/prompts/m8-realistic-city.md).
 
-### 3.50 The map sheet's names and labels come from plan-v2
+### 3.46 Full scale takes the era kits lab's light
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** Full scale's fill light, exposure and grade are the lab's, at the same sim time. Both pages run three.js 0.160 with the same sun (3.8 at noon, same colour), so the sun was never the difference. The differences were: the lab lights every surface from the sky as well (the sky dome drawn into a small image-based light, `scene.environment`, at 0.6), Full scale did not; the lab's hemisphere is the sky tint lifted 35% toward white over a warm ground (0.48 at noon), Full scale's was bluer and stronger but alone; the lab's exposure by day is 0.95, Full scale's was about 0.7; and the lab's grade is gentler (saturation 0.93, contrast 0.17, a 1% lift, split-tone 0.6) than Full scale's (1.12, 0.26, none, 0.7). All four are ported. The sky light and the hemisphere apply on every quality level, Light included; shadow map sizes, shadow type, bias and the sun are as they were, and night keeps Full scale's own values.
+- **Why:** In Full scale a wall in shade got only the hemisphere term and was crushed by the contrast curve, so brick, windows and storefronts went nearly black. With the sky as a light, the same wall is a readable mid-tone.
+- **Considered:** Raising the hemisphere alone (flat, and shaded sides still lose their blue). Porting the lab's shadow filter and bias (the lab's shadow box is 90 to 440 m across, Full scale's 840 m, so its bias would let acne through). Porting the lab's night values (Full scale's lamps and lit windows are tuned to its own). The Miniature does not share any of this: its `boardLight` and tone mapping in `index.html` are untouched.
+- **Who:** Jason (brief), Build. **When:** 2026-12-08. **Source:** [#173](https://github.com/jas0nmjames/playground/pull/173).
+
+### 3.47 Cameras keep the sun behind or beside them
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** A heading helper, `FullView.sunHeading(t, near)` (in `city/fs-look.js` as `sunHeading`), returns the heading that keeps the sun in the rear half of the view at sim minute `t`: the camera stands on the sun's side of what it looks at, so the sun is exactly behind it at heading π minus the sun's azimuth, and the helper allows 70 degrees either way (sun beside the camera) so it can stay near the heading the caller already has (`near`, default the camera's now). With the sun down it returns `near`. The district tabs and every other flight without an explicit heading use it, and so does Full scale's first view. A heading in the address bar is kept as given.
+- **Why:** A view into the sun shows only the shaded sides of everything. Jason's two links (heading -3.11 at 1:44 p.m.) looked straight into it.
+- **Considered:** A fixed heading per district (hard-coded, and wrong at another hour). Turning the camera as the clock runs (the view would swing under the reader).
+- **Who:** Jason (brief), Build. **When:** 2026-12-08. **Source:** [#173](https://github.com/jas0nmjames/playground/pull/173).
+
+### 3.48 Full scale's yard trees are the lab's lobed trees on Balanced and High
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** A yard tree is two meshes. Light keeps the old trunk and two faceted balls (its own mesh, the same vertices, hidden on Balanced and High). Balanced and High, inside the detail range, draw the lab's tree instead: a trunk and two to four round lobes (smooth icospheres, 80 faces), each with its own size, place and green from the lab's eight canopy greens, sized by the era of the block (3.31's growth factors). Beyond the detail range the county has no yard trees (woodlot mounds only, unchanged). No random draw was added, so no lot, street or colour moved; the number of trees is the same, and the phone guard, cache budget and Light-on-phones are unchanged. The grown-tree part of 3.31's own mesh is gone (the lobed tree is the grown tree); the owner changes in that mesh stay. `light-unchanged` now hashes the Light tree mesh with the rest and no longer the Balanced and High own mesh; its golden was recomputed from the code before this change over the meshes Light draws, so it still proves Light's vertices are the old ones.
+- **Why:** The faceted balls read as dark cones; the lab's lobes read as trees.
+- **Considered:** The lab's two-subdivision spheres (180 faces a lobe, about 2.3 times the memory for no visible gain at this distance). Keeping the old balls under the lobes (they poke through).
+- **Who:** Jason (brief), Build. **When:** 2026-12-08. **Source:** [#173](https://github.com/jas0nmjames/playground/pull/173).
+### 3.49 The map sheet's names and labels come from plan-v2
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
 - **Decided:** The map sheet's district names sit on the plan's own rings (the ring nearest the area-weighted centre of each district's rings; Open country at a point of the county box), not on plan-v1's literals; the sheet's built-in outline for the controls is a copy of plan-v2's box, county line and rings, kept equal by a test. The reservoir is filled and named, Brannock Run's floodplain is tinted, the unnamed tributary gets no label. A neighbourhood name (Courthouse Square) is set on a paper plate, claims the space of landmark markers, and moves to a free spot inside its own neighbourhood rather than over another name.
 - **Why:** The sheet still held plan-v1's district name spots and rings, and Downtown's neighbourhood name was struck through by streets and markers.
 - **Considered:** Fetching the 860 KB plan for the thumbnail (no: the page stays light); dropping the county line from the sheet (kept: it is a flat map, the "never on the land" rule is for Full scale).
 - **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
 
-### 3.51 Full scale's first frame looks at Courthouse Square from low and oblique
+### 3.50 Full scale's first frame looks at Courthouse Square from low and oblique
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
 - **Decided:** The Downtown tab, and Full scale's first frame when the aim is Downtown, look at the courthouse landmark of plan-v2 at a 24 degree pitch, as much of its neighbourhood as fits across the view, inside 0.9 of High quality's full-detail radius (720 m), with the sun behind or beside the camera. The heading comes from one function, `sunSafeHeading` in `city/fs-frame.js`, for track E's sun-aware heading to replace. A first frame elsewhere keeps its aim, low and oblique. Outer suburbs' tab moves off a thin spot (the north community's meadow) to where the district's buildings are thickest. The other four tabs were checked and stay.
 - **Why:** The first frame showed the west end's rowhouse courts from 900 m up, outside full detail, which read flat and repetitive.
 - **Considered:** Hard-coded camera positions (no: from the plan); framing every tab obliquely (not needed).
 - **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
 
-### 3.52 The explorer's "Didn't work" says what it counts
+### 3.51 The explorer's "Didn't work" says what it counts
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
 - **Decided:** "Didn't work" (6,168 on the baseline day) stays, with its parts named where it appears: 5,009 failed attempts (the record kind, the published number) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The viewers' Failures count the same 6,168. README says so. No record or published number changes.
 - **Why:** The explorer showed 6,168 beside a Failed attempt kind of 5,009 with nothing to say why.
 - **Considered:** Making the two agree by counting only failed attempts (no: the summary's, the agent pages' and the viewers' 6,168 are the established count).
 - **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
 
-### 3.53 The lens needs no further rewording on plan-v2
+### 3.52 The lens needs no further rewording on plan-v2
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
 - **Decided:** A second pass over every line of `blocks.json` against plan-v2 (Larkin, the spur, the river, Brannock Run, the creeks, adjoining districts, Fox Hollow, the north community) finds nothing the new land makes untrue beyond [3.43](#343-the-smallest-lens-rewordings-the-new-land-needs)'s four lines. A test keeps every river or creek the lens names a water body of plan-v2. Left for Jason: Larkin's plate draws the spur at its west and the floodplain at its east, the land has them the other way (a diagram since spec-v1.1, C10 in the city plan spec).
 - **Why:** 3.43's rule: change a line only where the new land makes it untrue.

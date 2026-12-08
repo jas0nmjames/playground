@@ -10,7 +10,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // (position = target + (sin h, cos h) * distance), so the sun is behind or beside the camera when (sin h, cos h) points toward the sun's
 // horizontal direction within a quarter turn: this turns SUN_OFF away from straight behind, to whichever side is nearer north-up, so
 // the sun lights the faces the camera sees and still casts shadows across them. Without a sun above the horizon (sunXZ about 0) it is north-up.
-// Track E's sun-aware camera heading can replace this function: same inputs, a heading in radians.
+// Since E and C merged (M8), Full scale's framing uses track E's sunHeading (fs-look.js, decision 3.47); this helper stays for its test.
 export function sunSafeHeading(sunXZ, fallback = 0) {
   const [sx, sz] = sunXZ || [0, 0];
   if (Math.hypot(sx, sz) < 0.05) return fallback;
