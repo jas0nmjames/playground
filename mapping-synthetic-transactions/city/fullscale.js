@@ -162,7 +162,7 @@ PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // drivew
 // and the same seeded streams, so building them later (on a quality change, or when the household data arrives) gives the same chunk.
 function runDetail(k, tier, base) {
   const c = V.chunks.get(k); if (!c) return null;
-  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), rec: null }, fur = new Geo(), poles = [];
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: new Geo(), rec: null }, fur = new Geo(), poles = [];
   const fine = tier >= 1 ? new Geo() : null, cars = tier >= 1 ? new Geo() : null; let decor = false;
   c.list.forEach((b, i) => {
     if (b.use === 'scenery' && !b.h) return;
@@ -171,7 +171,7 @@ function runDetail(k, tier, base) {
     if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor;
   });
   const r = { tier, carsDecor: decor, stale: false };
-  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack() });
+  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack(), lobe: out.lobe.empty ? null : out.lobe.pack() });
   if (tier >= 1) {
     const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); signPosts(fine, plan);
     r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : 'shop'].cell(it.text));
@@ -187,7 +187,8 @@ function upgradeData(e) {
   for (const f of ['fine', 'cars', 'wire', 'sign']) if (r[f] !== undefined) e.data[f] = r[f];
   e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
 }
-const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
+// decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High
+const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
 function addFineMeshes(k, d, meshes) {
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
   for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
@@ -220,7 +221,7 @@ export const cacheBudget = () => {
   return (small ? 48 : 120) * 1048576;
 };
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
-const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
 const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes : 0);
 function trimCache(keep) {

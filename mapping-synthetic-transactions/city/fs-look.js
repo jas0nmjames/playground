@@ -135,7 +135,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         c *= 1. - .18 * smoothstep(.55, .78, fbm(P.xz * .5 + 7.)); }
       else if (fk == 6) { vec2 f3 = fract(P.xz / 1.5); float j = min(min(f3.x, 1. - f3.x), min(f3.y, 1. - f3.y)); float jl = (1. - smoothstep(0., .02, j)) * aa(2.);
         if (top) { c *= mix(1., .74, jl); c *= 1. + (h12(floor(P.xz / 1.5)) - .5) * .1; } c *= .88 + .18 * fbm(P.xz * .3 + P.y); }
-      else if (fk == 8) { c *= .68 + .55 * vn(P.xz * .8 + P.y * 1.3); c *= mix(.6, 1.05, smoothstep(-.5, .6, N.y)); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1); }
+      else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ c *= .68 + .55 * vn(P.xz * .8 + P.y * 1.3); c *= mix(.6, 1.05, smoothstep(-.5, .6, ny)); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1); }
       else if (fk == 9) { c *= .85 + .25 * fbm(P.xz * .05); c = mix(c, uSkyHor * .5, .12); }
       else if (fk == 10) { float row = abs(fract(P.x / .76 + vPh * 3.) - .5); float fa = aa(1.3); c *= mix(1., mix(.78, 1.1, smoothstep(.1, .32, row)), fa); c *= .84 + .28 * fbm(P.xz * .03); }
       else if (fk == 11) { c *= .8 + .4 * fbm(P.xz * .6); c *= 1. + (h12(floor(P.xz * 14.)) - .5) * .2 * aa(14.); }
