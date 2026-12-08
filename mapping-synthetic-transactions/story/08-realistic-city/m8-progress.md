@@ -14,17 +14,20 @@ Resume from here: read this file, then [the brief](prompts/m8-realistic-city.md)
 | A2–A5 viewer: board on MV_BOARD, kits, collar A–X / 1–18, out of town on the collar, Flows, stands-for line, tilt-shift on; polish pass (water ribbons, towers, narrow streets, Courthouse Square, Key wording) | 6ba9b8a…da65dba | Sonnet builder in its own worktree |
 | D1, D3: README and About on A5 | f839d57 | |
 | C merged into A; A's decisions renumbered 3.55–3.58 → 3.53–3.56 | this commit | merge order #173 → #172 → #171 |
+| Review (fresh subagent): 2 important (phantom households from place reps; toll plaza on a bend), district names, docs | c8d6636 | fixed; minor items listed in #171 |
+| D2 stills (hero, Full scale, map sheet) retaken at noon on A5; GIFs captioned as the old town | c8d6636 | |
+| C5: the new Miniature on the storm day, Jul 5 and Oct 15 (290 homes, no errors); a record selected on two days | (check only) | |
+| D4: agent pages rebuilt (nothing changed); PRs #171–#173 in the milestone script | this commit | |
 
 ## In progress
 
-- Integration on `medianville-m8-miniature` (A, with C and E merged in).
+- Full viewer suite on the stacked branch; PR bodies; the finish message.
 
 ## Next
 
-1. D2 stills (hero, Full scale, map sheet) after E's light; D4 agent pages.
-2. C5 on the new Miniature (other days; selection on two days).
-3. C7 skipped unless time allows (listed for the lab).
-4. Review subagent; checks (viewer suite, check_links, pytest, `--run-slow` once); PR bodies.
+1. Revert the wave3a screenshots the suite rewrites; `pytest --run-slow` once.
+2. C7 skipped (listed for the lab).
+3. Cancel the check-in when done.
 
 ## Decision numbers
 
