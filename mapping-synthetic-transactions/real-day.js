@@ -207,7 +207,7 @@
       const id = g('household_id'), dc = g('district'), fold = FOLD[dc] || 'older', list = homes[fold] || H.households, e = REP && REP.party.get(id);
       const home = (e && homeOfRep.get(e.rep)) || list[hash(id) % list.length];
       const p = { id, type: 'household', name: 'Household ' + id, district: home.district, dist: dc, where: DNAME[dc] || dc, tile: home.tile, anchor: home.anchor, dwell: home.dwell, home,
-        rep: e ? e.rep : '', info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure') }, hi: hhList.length, block: TAGS ? TAGS.households.get(id) || '' : g('block_id') };
+        rep: e ? e.rep : '', info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure'), vehicles: +g('vehicles') || 0 }, hi: hhList.length, block: TAGS ? TAGS.households.get(id) || '' : g('block_id') };
       hhList.push(p); HHM.set(id, p); H.party.set(id, p); members.set(home, (members.get(home) || 0) + 1);
     });
     await tick();

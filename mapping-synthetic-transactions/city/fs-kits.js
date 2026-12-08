@@ -74,12 +74,12 @@ export class Geo {
 
 // ---------- a building's frame: local (u across the front, v front to back), world as the data record says ----------
 // local (u, v) → world (x + u cos ry + v sin ry, z − u sin ry + v cos ry). The street is on the −v side.
-function frameOf(b) { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, ry: b.ry }; }
-const WU = (T, u, v, y) => [T.x + u * T.c + v * T.s, y, T.z - u * T.s + v * T.c];
-const NU = (T, nu, nv) => [nu * T.c + nv * T.s, 0, -nu * T.s + nv * T.c];
+export function frameOf(b) { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, ry: b.ry }; }
+export const WU = (T, u, v, y) => [T.x + u * T.c + v * T.s, y, T.z - u * T.s + v * T.c];
+export const NU = (T, nu, nv) => [nu * T.c + nv * T.s, 0, -nu * T.s + nv * T.c];
 
 // a box in local frame: centre (cu, cv), base y0, size w (u) × d (v) × h; the top is `topC`/`topK` when given
-function box(g, T, cu, cv, y0, w, d, h, c, k, ph, o = {}) {
+export function box(g, T, cu, cv, y0, w, d, h, c, k, ph, o = {}) {
   const u0 = cu - w / 2, u1 = cu + w / 2, v0 = cv - d / 2, v1 = cv + d / 2, y1 = y0 + h;
   const A = WU(T, u0, v0, y0), B = WU(T, u1, v0, y0), C = WU(T, u1, v1, y0), D = WU(T, u0, v1, y0);
   const A2 = [A[0], y1, A[2]], B2 = [B[0], y1, B[2]], C2 = [C[0], y1, C[2]], D2 = [D[0], y1, D[2]];
@@ -90,7 +90,7 @@ function box(g, T, cu, cv, y0, w, d, h, c, k, ph, o = {}) {
   if (!o.noTop) g.quad(A2, B2, C2, D2, [0, 1, 0], o.topC || c, o.topK ?? k, ph);
 }
 // a thin patch on the face of a mass (windows, doors, signs): face f front (−v), b back, l (−u), r (+u)
-function patch(g, T, M, face, u, y, w, h, off, c, k, ph) {
+export function patch(g, T, M, face, u, y, w, h, off, c, k, ph) {
   let a, b2, n;
   if (face === 'f' || face === 'b') {
     const s = face === 'f' ? -1 : 1, v = M.cv + s * (M.d / 2 + off); n = NU(T, 0, s);
@@ -102,7 +102,8 @@ function patch(g, T, M, face, u, y, w, h, off, c, k, ph) {
   g.quad(a, b2, [b2[0], b2[1] + h, b2[2]], [a[0], a[1] + h, a[2]], n, c, k, ph);
 }
 // a window: a frame a hand wider, then the glass (kind 7, lit at night by its own random)
-function windowAt(g, T, M, face, u, y, w, h, H, R, o = {}) {
+export function windowAt(g, T, M, face, u, y, w, h, H, R, o = {}) {
+  if (g.rec) g.rec.push({ T, M, face, u, y, w, h, trim: o.trim || H.trim });
   patch(g, T, M, face, u, y - 0.07, w + 0.14, h + 0.14, 0.03, rgb(o.trim || H.trim), 0, 128);
   patch(g, T, M, face, u, y, w, h, 0.06, rgb(o.glass || H.glass || '#3d4e5c'), 7, Math.floor(R() * 255));
   if (o.shut && H.shut) for (const s of [-1, 1]) patch(g, T, M, face, u + s * (w / 2 + 0.07 + w * 0.2), y, w * 0.4, h, 0.05, rgb(H.shut), 0, 128);
@@ -119,7 +120,7 @@ function doorAt(g, T, M, face, u, H, w = 1, h = 2.1) {
 }
 
 // roofs: ridge along u ('u') or along v ('v'); `ov` eave overhang. Gable ends are drawn in the wall colour.
-function gableRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, o = {}) {
+export function gableRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, o = {}) {
   const ov = o.ov ?? 0.4, along = o.ridge || 'u', ec = o.endC || rc, ek = o.endK ?? 0;
   const W = w + ov * 2, D = d + ov * 2, u0 = cu - W / 2, u1 = cu + W / 2, v0 = cv - D / 2, v1 = cv + D / 2, y1 = y0 + rise;
   if (along === 'u') { // ridge runs along u: slopes face front (−v) and back (+v)
@@ -145,9 +146,9 @@ function gableRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, o = {}) {
 }
 function norm() { return null; }
 // the normal of a roof slope facing (nu, nv) that rises `rise` over `run`
-function nrmSlope(T, nu, nv, rise, run) { const L = Math.hypot(rise, run), s = run / L, up = rise / L; const n = NU(T, nu * s, nv * s); return [n[0], up, n[2]]; }
+export function nrmSlope(T, nu, nv, rise, run) { const L = Math.hypot(rise, run), s = run / L, up = rise / L; const n = NU(T, nu * s, nv * s); return [n[0], up, n[2]]; }
 // hip roof (pyramid when square): four slopes up to a ridge `rl` long along its longer side
-function hipRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, ov = 0.4) {
+export function hipRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, ov = 0.4) {
   const W = w + ov * 2, D = d + ov * 2, y1 = y0 + rise, u0 = cu - W / 2, u1 = cu + W / 2, v0 = cv - D / 2, v1 = cv + D / 2;
   const half = Math.min(W, D) / 2, rl = Math.max(W, D) - Math.min(W, D);
   const alongU = W >= D, r0 = alongU ? [cu - rl / 2, cv] : [cu, cv - rl / 2], r1 = alongU ? [cu + rl / 2, cv] : [cu, cv + rl / 2];
@@ -162,7 +163,7 @@ function hipRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, ov = 0.4) {
   }
 }
 // a roof sloping down toward −v (the front) or +v: low edge at y0, high edge at y0 + rise
-function shedRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, toFront = true, ov = 0.3) {
+export function shedRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, toFront = true, ov = 0.3) {
   const u0 = cu - w / 2 - ov, u1 = cu + w / 2 + ov, v0 = cv - d / 2 - ov, v1 = cv + d / 2 + ov;
   const lo = toFront ? v0 : v1, hi = toFront ? v1 : v0, s = toFront ? -1 : 1;
   const A = WU(T, u0, lo, y0), B = WU(T, u1, lo, y0), C = WU(T, u1, hi, y0 + rise), Dd = WU(T, u0, hi, y0 + rise);
@@ -170,7 +171,7 @@ function shedRoof(g, T, cu, cv, y0, w, d, rise, rc, rk, ph, toFront = true, ov =
   const n = NU(T, -1, 0), m = NU(T, 1, 0);
   g.tri(A, Dd, WU(T, u0, hi, y0), n, rc, rk, ph); g.tri(B, C, WU(T, u1, hi, y0), m, rc, rk, ph);
 }
-function cyl(g, T, cu, cv, y0, r, h, c, k, ph, n = 8, topC) {
+export function cyl(g, T, cu, cv, y0, r, h, c, k, ph, n = 8, topC) {
   const p = (i, y) => WU(T, cu + Math.cos((i / n) * TAU) * r, cv + Math.sin((i / n) * TAU) * r, y);
   for (let i = 0; i < n; i++) {
     const a = p(i, y0), b = p(i + 1, y0), a2 = p(i, y0 + h), b2 = p(i + 1, y0 + h), am = ((i + 0.5) / n) * TAU, nn = NU(T, Math.cos(am), Math.sin(am));
@@ -203,11 +204,11 @@ const KITS = {
 const LAWN = ['#6c9a45', '#73a04a', '#679343', '#7a9a4c', '#748f48', '#8a9a58'].map(season);
 const LEAF = ['#4f7a3a', '#5a823f', '#476f35', '#6a8a45', '#587a3f', '#7a8a4a'].map((c) => shade(season(c), 1.35));
 const AWN = ['#8a3a30', '#2f5a45', '#2f4a6a', '#b5893a', '#5a3a5a', '#3a3a3f', '#a8554a'];
-const CARS = ['#b9bcc0', '#2a2d30', '#8a2f2f', '#2f4a6a', '#d9d6cf', '#4a5a4a', '#6a6d70', '#9a7a3a'];
+export const CARS = ['#b9bcc0', '#2a2d30', '#8a2f2f', '#2f4a6a', '#d9d6cf', '#4a5a4a', '#6a6d70', '#9a7a3a'];
 const FIELD = { corn: '#9a9a52', soy: '#6f8f4a', wheat: '#b8a766', hay: '#9aa05a', fallow: '#8a7a56', pasture: '#78954e', stubble: '#a89a6a' };
 export { LAWN, LEAF, FIELD };
 
-const pick = (R, a) => a[Math.floor(R() * a.length)];
+export const pick = (R, a) => a[Math.floor(R() * a.length)];
 export const lotRank = (b) => (b.number ? Math.floor(b.number / 2) : Math.round((b.along || 0) / 9)) + (b.side === 'R' ? 4 : 0);
 const brickWalls = (b) => (b.era_kit === 'pelham' && ['rowhouse', 'threeflat', 'midrise', 'tower', 'office', 'shop', 'bank', 'courthouse'].includes(b.kind)) || (b.era_kit === 'ashford' && ['mill', 'warehouse', 'company_row', 'dorm', 'jail', 'college'].includes(b.kind));
 // the colours a lot gets: wall, roof and door indices, each one step per lot along the street
@@ -217,7 +218,7 @@ export function recipeOf(b) {
   return { K, kh, rank: r, brick, pal, wall: pal[(kh + step) % pal.length], roof: K.roof[(kh * 7 + r) % K.roof.length], door: K.door[(kh * 3 + r + Math.floor((b.number || 0) / 100)) % K.door.length] };
 }
 // the recipe signature: the form, then everything the lot's place steps through
-export function sigOf(b) { const q = recipeOf(b), O = ownerOf(b); return b.model + '|' + q.wall + '|' + q.roof + '|' + q.door + (O ? '|' + Object.entries(O).map(([k, v]) => k + v).join(',') : ''); }
+export function sigOf(b) { const q = recipeOf(b), O = ownerOf(b), F = fineOf(b); return b.model + '|' + q.wall + '|' + q.roof + '|' + q.door + (O ? '|' + Object.entries(O).map(([k, v]) => k + v).join(',') : '') + (F ? '|' + F.porch + F.wing : ''); }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 9973; }
 
 // ---------- owner changes at Fox Hollow (decision 3.31), ported from labs/era-kits ----------
@@ -226,7 +227,7 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 // no-repeat rule, and the builder's own rule (plan and elevation, from `model`) is untouched. It is drawn into its own mesh, shown on
 // Balanced and High only, so Light looks as it did.
 const OWN_DOOR = ['#2f5d7a', '#8c2f2f', '#3f5f4a', '#c9a23a', '#1d1f21', '#6a4a6e', '#b85c38'];
-function h32(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+export function h32(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const ownCache = new Map();
 export function ownerOf(b) {
   if (b.era_kit !== 'fox' || b.kind !== 'house') return null;
@@ -299,21 +300,37 @@ function ownerDraw(g, T, b, O, F) {
   }
 }
 
+// lots are recorded for the parking fill (decision 3.36): the rectangle in the building's own frame
+function lotRec(out, cu, cv, w, d) { if (out.rec) out.rec.lots.push({ cu, cv, w, d }); }
+// ---------- porch form and wing (decision 3.36), a pure function of the building id like `ownerOf` ----------
+// Counts in `sigOf`, so the no-repeat rule can only get stronger. null for anything but a house.
+const FINE_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse'];
+const fineCache = new Map();
+export function fineOf(b) {
+  if (!FINE_HOUSES.includes(b.kind)) return null;
+  let F = fineCache.get(b.building_id); if (F) return F;
+  const r = mulberry(h32(b.building_id) ^ 0x0f1be5), x = r(), y = r();
+  const porchy = ['bungalow', 'foursquare', 'victorian', 'gfw', 'cape', 'two', 'pyramid', 'gablefront', 'millhouse', 'house'].includes(b.model) && b.era_kit !== 'fox';
+  F = { porch: porchy ? (x < 0.45 ? 'rail' : x < 0.75 ? 'plain' : 'column') : (x < 0.3 ? 'stoop' : x < 0.55 ? 'portico' : x < 0.8 ? 'hip' : 'shed'), wing: y < 0.7 ? 'n' : y < 0.88 ? 's' : 'f' };
+  fineCache.set(b.building_id, F); return F;
+}
+
 // ---------- one building ----------
 // out: { solid: Geo, flat: [Geo × 6], hit: [] }. Flat layers: 0 lawn, 1 beds, 2 paving, 3 patio and deck base, 4 parking, 5 paint
 export const FLAT_Y = [0.085, 0.088, 0.091, 0.094, 0.097, 0.1];
-function flatRect(out, layer, T, cu, cv, w, d, c, k = 4, ph = 128) {
+export function flatRect(out, layer, T, cu, cv, w, d, c, k = 4, ph = 128) {
   const g = out.flat[layer], y = FLAT_Y[layer], u0 = cu - w / 2, u1 = cu + w / 2, v0 = cv - d / 2, v1 = cv + d / 2;
   g.quad(WU(T, u0, v0, y), WU(T, u1, v0, y), WU(T, u1, v1, y), WU(T, u0, v1, y), [0, 1, 0], c, k, ph);
 }
-function car(out, T, cu, cv, ru, R) {
-  const g = out.solid, c = rgb(pick(R, CARS)), ph = Math.floor(R() * 255);
+export function car(out, T, cu, cv, ru, R, tag = 'lot') {
+  if (out.rec) out.rec.cars.push({ cu, cv, tag });
+  const g = out.carL || out.solid, c = rgb(pick(R, CARS)), ph = Math.floor(R() * 255);
   // ru: the car's long axis is along v (parked nose to the street) for drives
   box(g, T, cu, cv, 0.25, 1.8, 4.4, 0.62, c, 12, ph, { topC: c });
   box(g, T, cu, cv - 0.15, 0.87, 1.6, 2.2, 0.5, rgb('#2c3640'), 7, ph, { topC: c });
   for (const su of [-0.86, 0.86]) for (const sv of [-1.35, 1.35]) box(g, T, cu + su, cv + sv, 0, 0.2, 0.7, 0.62, rgb('#1b1b1d'), 0, 0, { noTop: false });
 }
-function tree(out, T, cu, cv, s, R, kind) {
+export function tree(out, T, cu, cv, s, R, kind) {
   const g = out.solid, ph = Math.floor(R() * 255), lc = rgb(pick(R, LEAF));
   if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, lc, ph); return; }
   const th = 2.2 * s + 1.2;
@@ -340,7 +357,7 @@ function lamp(out, T, cu, cv) {
 // Drawn from the building's own frame, so it needs no new data. The road edge sits GAP metres in front of a kind's front face (measured
 // from the plan: it is constant per kit and kind). Fences use seven kinds, chosen per district kit; none of it touches a building's own
 // random stream, so the no-repeat rule and every house look the same with it on or off.
-const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, ashford: { millhouse: 4, apartment: 8.7 } };
+export const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, ashford: { millhouse: 4, apartment: 8.7 } };
 const FENCES = {
   pelham: [['chain', 'chain', 'picket', 'hedge'], 0.35, 'iron'], larkin: [['chain', 'privacy', 'chain', 'picket', 'hedge'], 0.55, null],
   fox: [['privacy', 'privacy', 'picket', 'hedge'], 0.4, null], ashford: [['chain', 'chain', 'picket'], 0.4, null],
@@ -361,13 +378,14 @@ function fenceRun(g, T, kind, cu, cv, L, au, R) {
   else if (kind === 'iron') { for (let i = 0, n = Math.round(L / 0.5); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, 0.03, 0.03, 0, 1.1, '#1f2224', 12); } part(cu, cv, L, 0.04, 1.0, 0.04, '#1f2224', 12); }
 }
 const FURN_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'];
-export function furniture(g, b, R) {
+export function furniture(g, b, R, poles) {
   const T = frameOf(b), kit = b.era_kit, gap = (GAP[kit] || {})[b.kind], d = b.d, w = b.w, hs = FURN_HOUSES.includes(b.kind);
   if (gap != null) { // the curb on the road edge, as wide as the lot; a utility pole now and then on the sidewalk side
     const yw = hs ? w + 7 : w, cv = -d / 2 - gap + 0.13;
     box(g, T, 0, cv, 0, yw, 0.26, 0.17, rgb('#c4bfb4'), 6, 0);
     if ((kit !== 'pelham' || hs) && R() < 0.2) {
       const pu = w / 2 + 3.5, pv = -d / 2 - (gap >= 4 ? gap - 2.6 : gap - 0.6), pc = rgb('#6e5d4a'), ph = Math.floor(R() * 255);
+      if (poles) { const [px, , pz] = WU(T, pu, pv, 0); poles.push({ x: px, z: pz, b }); }
       cyl(g, T, pu, pv, 0, 0.14, 9.5, pc, 14, ph, 6); box(g, T, pu, pv, 9.0, 2.2, 0.1, 0.1, pc, 14, ph); box(g, T, pu, pv, 8.4, 1.6, 0.1, 0.1, pc, 14, ph);
     }
   }
@@ -385,6 +403,7 @@ export function buildBuilding(out, b, R) {
   const wallC = Q.wall, roofC = Q.roof;
   const cond = R() < 0.62 ? 0 : R() < 0.7 ? 1 : 2; // kept, fair, tired
   const wear = (c) => cond === 0 ? c : mix(c, '#a8a398', cond === 1 ? 0.1 : 0.28);
+  if (out.rec) { out.rec.cond = cond; out.rec.wallC = wallC; }
   const H = { trim: K.trim, door: Q.door, glass: pick(R, ['#3d4e5c', '#45586a', '#33414d', '#5f6b78']), shut: R() < 0.35 ? pick(R, ['#2f3e55', '#2f4a3a', '#3b3b3f', '#6b2f2f']) : null };
   const wk = wallBrick ? 2 : 1, ph = Math.floor(R() * 255), wall = rgb(wear(wallC)), roof = rgb(wear(shade(roofC, 1.35)));
   const g = out.solid, w = b.w, d = b.d, h = b.h, kind = b.kind;
@@ -429,7 +448,7 @@ export function buildBuilding(out, b, R) {
       const GM = { cu: gu, cv: 1, y0: fnd, w: gw, d: d * 0.8, h: gh };
       patch(g, T, GM, 'f', 0, 0, gw - 1.2, 2.2, 0.05, rgb(mix(wallC, '#ffffff', 0.45)), 0, 128);
       flatRect(out, 2, T, gu, -d / 2 - 4.5, gw - 0.6, 9, rgb(pick(R, ['#bdb8ae', '#aaa59b', '#8a8a8c'])), 6, 100);
-      if (R() < 0.5) car(out, T, gu, -d / 2 - 6, 0, R);
+      if (R() < 0.5) car(out, T, gu, -d / 2 - 6, 0, R, 'drive');
     }
     // yard: lawn, walk, a tree and shrubs, a lamp now and then
     const lawnC = rgb(pick(R, LAWN)), yw = w + 7 + (garage ? (b.era_kit === 'fox' ? 6.2 : 3.6) : 0), yu = garage ? garage * (b.era_kit === 'fox' ? 3.1 : 1.8) : 0;
@@ -446,6 +465,7 @@ export function buildBuilding(out, b, R) {
       for (const t of yt) grow(out.own, T, t, GROWN[b.era_kit] || 1);
       const O = ownerOf(b); if (O) ownerDraw(out.own, T, b, O, { w, d, fnd, wallH, rise, y1, doorU, garage: garage || 1, roof, hipped, trim: K.trim });
     }
+    if (out.rec) out.rec.house = { w, d, fnd, wallH, rise, y1, doorU, garage, roof, wall, wk, ph, m, storeys, hipped, porchy, trim: K.trim, wallC, roofC, gu: garage ? garage * (w / 2 + (b.era_kit === 'fox' ? 3.1 : 1.8)) : 0 };
     return;
   }
 
@@ -471,7 +491,7 @@ export function buildBuilding(out, b, R) {
     for (const f of ['l', 'r']) windowRow(g, T, M, f, 0.9, Math.max(2, Math.round(d / 4)), 0.9, 1.0, H, R, { margin: 1.5 });
     doorAt(g, T, M, 'l', d * 0.25, H, 0.9, 2.0);
     flatRect(out, 0, T, 0, 0, w + 6, d + 4, rgb(pick(R, LAWN)), 4, 40);
-    if (R() < 0.5) car(out, T, w / 2 + 3, 0, 0, R);
+    if (R() < 0.5) car(out, T, w / 2 + 3, 0, 0, R, 'drive');
     return;
   }
 
@@ -551,7 +571,7 @@ export function buildBuilding(out, b, R) {
     patch(g, T, M, 'f', 0, h - 1.1, Math.min(w * 0.7, 9), 0.8, 0.12, rgb(pick(R, ['#f0ece0', '#2f4a6a', '#7a2e2e', '#2f5a45'])), 0, 128);
     // storefront apron and the parking in front (fox and larkin strips)
     flatRect(out, 2, T, 0, -d / 2 - 2.5, w, 4.5, rgb('#b9b4aa'), 6, 90);
-    if (b.era_kit === 'fox' || b.era_kit === 'larkin') { flatRect(out, 4, T, 0, -d / 2 - 14, w + 6, 18, rgb('#55565a'), 5, 60); for (let k = 0; k < Math.floor(w / 3); k++) if (R() < 0.35) car(out, T, -w / 2 + 2 + k * 3, -d / 2 - 10, 0, R); }
+    if (b.era_kit === 'fox' || b.era_kit === 'larkin') { flatRect(out, 4, T, 0, -d / 2 - 14, w + 6, 18, rgb('#55565a'), 5, 60); lotRec(out, 0, -d / 2 - 14, w + 6, 18); for (let k = 0; k < Math.floor(w / 3); k++) if (R() < 0.35) car(out, T, -w / 2 + 2 + k * 3, -d / 2 - 10, 0, R); }
   } else {
     for (let f = 0; f < floors; f++) for (const fc of ['f', 'b']) windowRow(g, T, M, fc, 0.6 + f * fh + 0.3, Math.max(2, Math.round(w / 3.4)), 1.4, 1.6, H, R, { margin });
     for (let f = 0; f < floors; f++) for (const fc of ['l', 'r']) windowRow(g, T, M, fc, 0.6 + f * fh + 0.3, Math.max(1, Math.round(d / 3.6)), 1.4, 1.6, H, R, { margin: 2 });
@@ -561,10 +581,10 @@ export function buildBuilding(out, b, R) {
   if (['school', 'church', 'nursing_home', 'assisted_living', 'clinic', 'group_home', 'courthouse', 'civic', 'college', 'dorm', 'hospital', 'shelter', 'jail', 'treatment_house', 'bunkhouse'].includes(kind)) {
     flatRect(out, 0, T, 0, 0, w + 10, d + 14, rgb(pick(R, LAWN)), 4, 30);
     flatRect(out, 2, T, 0, -d / 2 - 3, 3, 8, rgb('#c2bdb2'), 6, 80);
-    if (kind !== 'church' && w > 20) { flatRect(out, 4, T, 0, d / 2 + 11, w * 0.8, 14, rgb('#55565a'), 5, 60); for (let k = 0; k < 8; k++) if (R() < 0.4) car(out, T, -w * 0.3 + k * w * 0.08, d / 2 + 11, 0, R); }
+    if (kind !== 'church' && w > 20) { flatRect(out, 4, T, 0, d / 2 + 11, w * 0.8, 14, rgb('#55565a'), 5, 60); lotRec(out, 0, d / 2 + 11, w * 0.8, 14); for (let k = 0; k < 8; k++) if (R() < 0.4) car(out, T, -w * 0.3 + k * w * 0.08, d / 2 + 11, 0, R); }
     for (let k = 0; k < 3; k++) if (R() < 0.8) tree(out, T, (R() - 0.5) * (w + 8), -d / 2 - 4 - R() * 3, 0.8 + R() * 0.6, R);
   } else if (big || ['bigbox', 'office', 'gas_station', 'garage'].includes(kind)) {
-    flatRect(out, 4, T, 0, big ? d / 2 + 12 : 0, w + 14, d + 28, rgb('#55565a'), 5, 60);
+    flatRect(out, 4, T, 0, big ? d / 2 + 12 : 0, w + 14, d + 28, rgb('#55565a'), 5, 60); lotRec(out, 0, big ? d / 2 + 12 : 0, w + 14, d + 28);
     for (let k = 0; k < Math.min(20, Math.floor(w / 4)); k++) if (R() < 0.3) car(out, T, -w / 2 + 3 + k * 3.2, -d / 2 - 8, 0, R);
   }
   if (kind === 'gas_station') box(g, T, 0, -d / 2 - 6, 4.4, 14, 7, 0.6, rgb('#d9d6cf'), 12, ph);

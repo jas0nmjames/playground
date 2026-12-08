@@ -133,7 +133,7 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
 - The board's edge, next: a title block, a scale bar and a north arrow on the rim, and the same A to T / 1 to 20 grid on the county map sheet.
-- More detail in Full scale, not built yet: car kinds, lettered signs, street-name blades, half-full lots, mid detail (sills, muntins, porch forms, wings, condition detail), pole wires and walking legs.
+- More detail in Full scale, not built yet: walking legs.
 - Evals of how realistic the records are.
 
 ## History
