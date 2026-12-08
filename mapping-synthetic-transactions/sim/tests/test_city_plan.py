@@ -1,6 +1,6 @@
-"""Wave 2, step 1: the city plan as data (tools/city_plan.mjs -> data/plan/v1/).
+"""Wave 2, step 1: the city plan as data (tools/city_plan.mjs -> data/plan/v2/; plan-v1 with MEDIANVILLE_PLAN=v1).
 
-Format: reference/medianville-city-plan-data.md. Rules: reference/medianville-city-plan-spec.md (spec-v1.1).
+Format: reference/medianville-city-plan-data.md. Rules: reference/medianville-city-plan-spec.md (spec-v2; spec-v1.1 for plan-v1).
 """
 import collections
 import glob
@@ -15,11 +15,11 @@ import subprocess
 import pytest
 
 from conftest import REPO_DIR
-from plan_common import (BUILDING_KEYS, DISTRICTS, ERA_KIT, FAMILIES, PLAN_DIR, RECORD_USES, SegIndex, buildings, by_id, corners,
+from plan_common import (BUILDING_KEYS, DISTRICTS, ERA_KIT, FAMILIES, PLAN, PLAN_DIR, RECORD_USES, SegIndex, buildings, by_id, corners,
                          county, in_any, in_poly, manifest, polyline_len, pt_seg, seg_poly_dist, segs_cross, spec, tangent_at)
 
 GENERATOR = os.path.join(REPO_DIR, "tools", "city_plan.mjs")
-pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(PLAN_DIR, "county.json")), reason="data/plan/v1 not built")
+pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(PLAN_DIR, "county.json")), reason="data/plan/" + PLAN + " not built")
 # small street furniture may stand on a sidewalk or at the kerb; nothing else may touch a road
 ROADSIDE_KINDS = {"bus_shelter", "bus_stop", "atm", "kiosk", "sign"}
 
@@ -46,7 +46,7 @@ def first_fit_neighbourhood(pt, did):
 # ---------- files ----------
 def test_manifest_lists_every_file_with_its_hash():
     m = manifest()
-    assert m["plan_version"] == "plan-v1" and m["spec_version"] == spec()["version"] == "spec-v1.1"
+    assert m["plan_version"] == "plan-" + PLAN and m["spec_version"] == spec()["version"] == {"v1": "spec-v1.1", "v2": "spec-v2"}[PLAN]
     assert m["chunk_m"] == 300
     listed = {f["path"]: f for f in m["files"]}
     on_disk = {"county.json"} | {"chunks/" + os.path.basename(p) for p in glob.glob(os.path.join(PLAN_DIR, "chunks", "*.json"))}
@@ -64,7 +64,7 @@ def test_chunks_hold_their_buildings_in_id_order():
         cx, cz = map(int, re.fullmatch(r"(-?\d+)_(-?\d+)\.json", os.path.basename(p)).groups())
         with open(p, encoding="utf-8") as f:
             doc = json.load(f)
-        assert doc["chunk"] == [cx, cz] and doc["plan_version"] == "plan-v1"
+        assert doc["chunk"] == [cx, cz] and doc["plan_version"] == "plan-" + PLAN
         ids = [b["building_id"] for b in doc["buildings"]]
         assert ids == sorted(ids) and ids, p
         for b in doc["buildings"]:
@@ -294,6 +294,19 @@ def test_toll_plaza_spans_hollow_parkway_with_lanes_along_it():
     assert max(abs(x - tp["x"]) for x in bx) < 60 and max(abs(z - tp["z"]) for z in bz) < 60
 
 
+# Larkin at Ninth, and the part of D2 the spur splits: spec-v1.1's one grid, or spec-v2's Garfield Park tract
+NINTH = {"v1": (922, 1976), "v2": (4099, 2038)}[PLAN]
+
+
+def split_tract(pt, b=None):
+    if PLAN == "v1":
+        return pt[0] < 1900
+    if b is not None:
+        return b["neighbourhood"] == "Garfield Park"
+    gp = [n for n in county()["neighbourhoods"] if n["district"] == "D2" and n["name"] == "Garfield Park"]
+    return any(in_any(pt, n["outline"]) for n in gp)
+
+
 def test_the_spur_crosses_larkin_and_splits_the_district():
     C = county()
     spur = next(r for r in C["roads"] if r["name"] == "I-361 Spur")
@@ -303,21 +316,21 @@ def test_the_spur_crosses_larkin_and_splits_the_district():
     ninth = [r for r in C["roads"] if r["name"] == "Ninth Street"]
     assert larkin and ninth
     # it crosses Larkin Avenue's line at Ninth Street (Larkin itself stops there)
-    near = min(pt_seg((922, 1976), pts[k - 1], pts[k]) for k in range(1, len(pts)))
+    near = min(pt_seg(NINTH, pts[k - 1], pts[k]) for k in range(1, len(pts)))
     assert near < 30, near
-    assert all(p[0] <= 922 + 40 for r in larkin for p in r["pts"]), "Larkin Avenue ends at Ninth Street"
-    # inside D2 it runs well over a kilometre
+    assert all(p[0] <= NINTH[0] + 40 for r in larkin for p in r["pts"]), "Larkin Avenue ends at Ninth Street"
+    # inside the tract it runs well over a kilometre
     D2 = next(d for d in C["districts"] if d["id"] == "D2")
     inside = 0.0
     for k in range(1, len(pts)):
         m = ((pts[k - 1][0] + pts[k][0]) / 2, (pts[k - 1][1] + pts[k][1]) / 2)
-        if in_any(m, D2["outline"]) and m[0] < 1900:
+        if in_any(m, D2["outline"]) and split_tract(m):
             inside += math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])
     assert inside > 1200, inside
-    # D2's homes fall on both sides of it, each side a real share of the district
+    # the tract's homes fall on both sides of it, each side a real share
     sides = collections.Counter()
     for b in buildings():
-        if b["district"] != "D2" or b["use"] != "home" or b["x"] > 1900:
+        if b["district"] != "D2" or b["use"] != "home" or not split_tract((b["x"], b["z"]), b):
             continue
         best = None
         for k in range(1, len(pts)):
@@ -336,11 +349,12 @@ def test_the_airfield_exists_and_opens_o1144():
     af = C["airfield"]
     (x0, z0), (x1, z1) = af["runway"]["ends"]
     assert abs(math.hypot(x1 - x0, z1 - z0) - 2000) < 50
+    box = spec()["airfield"]["box"]
     for x, z in ((x0, z0), (x1, z1)):
-        assert 5500 <= x <= 7500 and 2000 <= z <= 4000
+        assert box["x0"] <= x <= box["x1"] and box["z0"] <= z <= box["z1"]
     t = by_id()[af["terminal_building_id"]]
     assert t.get("org_ids") == ["O1144"] and t["district"] == "D2" and t["neighbourhood"] == "Airport Road"
-    assert 5500 <= t["x"] <= 7500 and 2000 <= t["z"] <= 4000
+    assert box["x0"] <= t["x"] <= box["x1"] and box["z0"] <= t["z"] <= box["z1"]
     assert len(af["hangar_building_ids"]) >= 4
     road = next(r for r in C["roads"] if r["road_id"] == af["road_id"])
     assert road["name"] == "Airport Road"

@@ -665,6 +665,9 @@ V["changelog"] = [
          "Every count stays as spec-v1.1 has it",
      ]}] + (S["changelog"] if isinstance(S["changelog"], list) else [S["changelog"]])
 
+D3["corners"] = None
+D3["outline"] = [c["outline"] for c in D3["form"]["communities"]]
+
 json.dump(V, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("D3 phases", len(d3_phases), "capacity estimate", cap, "needed", D3["form"]["capacity_estimate"]["needed_houses"])
 for c in ["sw", "se", "n", "lake"]:

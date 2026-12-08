@@ -1,6 +1,7 @@
 """Shared loaders and geometry for the city plan and address tests (wave 2).
 
-The plan lives in data/plan/v1/ (tools/city_plan.mjs); the address files sit beside it (tools/assign_addresses.py).
+The plan lives in data/plan/v2/ (tools/city_plan.mjs, spec-v2); the address files sit beside it (tools/assign_addresses.py).
+Plan-v1 (spec-v1.1) stays published in data/plan/v1/; MEDIANVILLE_PLAN=v1 points these tests at it and its frozen spec.
 The data format is reference/medianville-city-plan-data.md; the rules are reference/medianville-city-plan-spec.md.
 """
 import csv
@@ -16,8 +17,11 @@ import zipfile
 
 from conftest import REPO_DIR
 
-PLAN_DIR = os.path.join(REPO_DIR, "data", "plan", "v1")
-SPEC_JSON = os.path.join(REPO_DIR, "reference", "medianville-city-plan-spec.json")
+PLAN = os.environ.get("MEDIANVILLE_PLAN", "v2")
+PLAN_DIR = os.path.join(REPO_DIR, "data", "plan", PLAN)
+PLAN_V1_DIR = os.path.join(REPO_DIR, "data", "plan", "v1")
+SPEC_JSON = os.path.join(REPO_DIR, "reference", "medianville-city-plan-spec.json" if PLAN == "v2" else "medianville-city-plan-spec-v1.1.json")
+MILE = 1609.344
 RUNS_V2 = os.path.join(REPO_DIR, "data", "runs", "v2")
 BLOCKS_JSON = os.path.join(REPO_DIR, "systems-lens", "blocks.json")
 BLOCK_HOUSEHOLDS = os.path.join(REPO_DIR, "systems-lens", "block-households.csv")

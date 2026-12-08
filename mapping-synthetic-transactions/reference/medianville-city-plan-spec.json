@@ -3671,24 +3671,7 @@
     },
     "source": "spec-v2 from A5 (screenshots/layout-exploration/src/a5_valley.py, topo4.py): the communities widened from A5's 0.6–0.7 to 0.8–0.9 of their drawn size so the houses fit; phases partitioned by screenshots/spec-v2/src/build_spec_v2.py"
    },
-   "corners": [
-    [
-     -5200,
-     4000
-    ],
-    [
-     5200,
-     4000
-    ],
-    [
-     5200,
-     9600
-    ],
-    [
-     -5200,
-     9600
-    ]
-   ],
+   "corners": null,
    "counts": {
     "households": 8352,
     "group_quarters_units": 80,
