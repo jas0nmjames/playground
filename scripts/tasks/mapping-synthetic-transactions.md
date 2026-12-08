@@ -37,7 +37,7 @@ Drafted from the project's README, the story and its docs. medianville-future-ph
   story/06-refinements/known-issues-movers.md, and what M8 saw on the Miniature's cars.
 - [ ] The board edge, level 3
   reference/medianville-board-edge.md: a title block, a scale bar and a north arrow on the rim.
-- [ ] The A–T / 1–20 grid on the map sheet
+- [ ] The A–X / 1–18 grid on the map sheet
 - [ ] Re-record the README GIFs that can't be recorded headless
 - [ ] Full scale fidelity session from track E's E4 list
   Downtown's buildings first: cornices, storefronts, awnings, signs and brick colors.

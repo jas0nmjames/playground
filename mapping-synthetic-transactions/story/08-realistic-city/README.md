@@ -42,4 +42,4 @@ So far: the work in the log. Progress on the M8 tracks is kept in [m8-progress.m
 
 ## What it set up next
 
-Not M8, the next run: car movement (turns, kerb starts and fades, spacing, the Miniature's turning), the board edge's level 3, the A–T / 1–20 grid on the map sheet, the README GIFs that can't be recorded headless, and a fidelity session from track E's list of gaps (Downtown's buildings first). After that, a lab for the systems lens's blocks drawn on the Miniature's cells ([3.45](../decisions.md#345-the-systems-lens-and-the-miniature-share-one-grid)).
+Not M8, the next run: car movement (turns, kerb starts and fades, spacing, the Miniature's turning), the board edge's level 3, the A–X / 1–18 grid on the map sheet, the README GIFs that can't be recorded headless, and a fidelity session from track E's list of gaps (Downtown's buildings first). After that, a lab for the systems lens's blocks drawn on the Miniature's cells ([3.45](../decisions.md#345-the-systems-lens-and-the-miniature-share-one-grid)).
