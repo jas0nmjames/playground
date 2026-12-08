@@ -794,9 +794,11 @@ function fillSuburb(G, R, o) {
     if (b) q.house -= 1; return !!b;
   });
   for (const bl of order) {
+    const only = o.housesOnly && o.housesOnly(bl); // a block that takes houses alone (its apartments were placed by hand)
     for (const row of bl.rows) {
       if (done()) return;
       if (o.rowOK && !o.rowOK(row)) continue;
+      if (only) { if (q.house > 0) houses(row); continue; }
       if (row.art) { // the avenue: apartment buildings where the places left room, then houses
         if (q.apt > 0) along(row, 2, () => rr(R, 18, 48), (u, w) => (q.apt <= 0 ? 'stop' : aptLot(row, u, w, 18, 36)));
         if (q.house > 0) houses(row);
@@ -880,8 +882,11 @@ function buildD2() {
   const nearestSeg = (x, z) => { let best = null; for (let k = 1; k < I_SPUR.length; k++) { const d = ptSeg(x, z, I_SPUR[k - 1][0], I_SPUR[k - 1][1], I_SPUR[k][0], I_SPUR[k][1]); if (!best || d < best.d) best = { d, k }; } return best.k; };
   const spurCross = (k, x, z) => (I_SPUR[k][0] - I_SPUR[k - 1][0]) * (z - I_SPUR[k - 1][1]) - (I_SPUR[k][1] - I_SPUR[k - 1][1]) * (x - I_SPUR[k - 1][0]);
   const keyOf = new Map();
-  for (const bl of G.blocks) { let f = 1; if (bl.G === gg) { const k = nearestSeg(bl.x, bl.z); if ((spurCross(k, bl.x, bl.z) > 0) !== (spurCross(k, DOWNTOWN[0], DOWNTOWN[1]) > 0)) f = 0.35; } keyOf.set(bl, bl.r * f); }
-  fillSuburb(G, R, { blockKey: (bl) => keyOf.get(bl), lotW: 16, kind: 'house', hw: [8.5, 3], hd: [9, 3], h1: 3.4, h2: 6, two: 0.5, setback: 6, model: (R2, two) => (R2() < 0.04 ? 'infill' : pk(two ? ['two', 'cape', 'split'] : ['ranch', 'cape', 'split', 'ranch'], R2)) });
+  // the mapped block (Larkin from Brannock Run to Ninth) fills first, with houses only (its apartments are the Juniper rows above), so its
+  // houses run the avenue's whole length as the lens draws it
+  const LARKIN = SPEC.areas['d2-larkin-block'].polygon;
+  for (const bl of G.blocks) { let f = 1; if (bl.G === gg) { const k = nearestSeg(bl.x, bl.z); if ((spurCross(k, bl.x, bl.z) > 0) !== (spurCross(k, DOWNTOWN[0], DOWNTOWN[1]) > 0)) f = 0.35; if (pip(bl.x, bl.z, LARKIN)) f = 0; } keyOf.set(bl, bl.r * f); }
+  fillSuburb(G, R, { blockKey: (bl) => keyOf.get(bl), housesOnly: (bl) => bl.G === gg && pip(bl.x, bl.z, LARKIN), lotW: 16, kind: 'house', hw: [8.5, 3], hd: [9, 3], h1: 3.4, h2: 6, two: 0.5, setback: 6, model: (R2, two) => (R2() < 0.04 ? 'infill' : pk(two ? ['two', 'cape', 'split'] : ['ranch', 'cape', 'split', 'ranch'], R2)) });
   for (const b of B) if (b.district === did && b.use === 'place' && b.family === 'industrial' && !b.landmark_id && b.neighbourhood === 'Garfield Park') { const [i, j] = gg.cellOf(b.x, b.z), bl = gg.cell.get(i + ',' + j); if (bl && bl.z < 560) { b.landmark_id = 'd2-medianville-works-site'; LM.get(b.landmark_id).building_ids.push(b.building_id); } }
 }
 

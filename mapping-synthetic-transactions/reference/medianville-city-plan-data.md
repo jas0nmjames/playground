@@ -11,6 +11,7 @@ date: 2026-12-01
 
 - **`county.json`** gains `floodplains` (Brannock Run's) and `terrain` (spec-v2's terrain formula and the north bluff, as data; nothing is lifted by it yet). `water` lists the Ash River, Cutler Run, the ten new creeks (each with `greenbelt_m`) and Weller Reservoir (a closed ring, `kind: "reservoir"`). New road kinds: `boulevard` (D3's three), `ramp` (the interchanges) and D3 `arterial`s, which are the mile roads inside an outer-suburb community. D2's and D3's `districts[].outline` are lists of polygons (D2's six tracts and the airfield; D3's four communities with the toll plaza and the sites, the holdout farms cut out as D6).
 - **One road network**: every road joins one network as the viewer's router (`city/route.js`) sees it. After the buildings stand, the generator gives each piece the router can't reach (a phase's separate streets, a site's drives, a tract grid cut by a creek, Northside cut off by the river margin, and plan-v1's ten small islands in Ashford and Dunmore) one short connector: a road record of one of its own streets, carried straight on from a dead end or run by the shortest clear line to the network. There are 75, from 21 to 268 m; none touches a building, the interstate, a ramp, the Parkway, a runway or a keep-out, and none crosses the Ash River (Northside joins the grid on its own bank through North Hawthorn Street, and that grid reaches the bridges). 53 are in D3, 9 in D2, 5 in D4, 2 each in D1 and D5, and 4 on county and section roads. They add road records only; no building, number or address changes. Check: `screenshots/wave3v/road-connectors-check.png`.
+- **Larkin Avenue's houses**: the mapped block's blocks (Larkin from Brannock Run to Ninth, i0–6 j21–23) fill with houses before the rest of D2, so the houses run the avenue's whole 2.1 km (645 houses with the 208 apartment units on the Juniper Street rows); D2's other blocks then fill nearest Downtown first. Before this, the fill reached only the western 1 km and the block's centre, where the lens opens over the city, was fields.
 - **`cell`**: in D2 it is `[i, j]` in the grid of the building's own tract (the neighbourhood says which tract); D3 buildings have no `cell` (phases replaced the 800 m pods).
 - **Ids**: building ids are renumbered. **`building-id-map-v1.csv`** (`v1_building_id,v2_building_id,why`, `why` = `household`, `organization` or `landmark`) maps each of plan-v1's 35,156 buildings that hold a household, an organization or a landmark to the plan-v2 building that holds most of the same parties (or, for a landmark, its nearest building with the same landmark id; `d2-cutler-run-floodplain` is now `d2-brannock-run-floodplain`). It is written by `tools/building_id_map.py` and read by the viewer for `#place=` links without `plan=`.
 - **Tag sidecars**: `data/runs/v2/tags-v2.1/` depends on the lens rules and `block-households.csv`, not on the plan; recomputed for plan-v2 it is byte-identical, so there is no new sidecar version.
@@ -159,7 +160,7 @@ The tests read plan-v2; `MEDIANVILLE_PLAN=v1` points them at plan-v1 and spec-v1
 
 ## Sizes
 
-`plan-v2`: 38,016 buildings in 2,904 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 3.5 seconds; the address step about 9 seconds.
+`plan-v2`: 38,016 buildings in 2,903 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 3.5 seconds; the address step about 9 seconds.
 
 | | Buildings | House units | Apartment units | Pads | GQ beds | Buildings, raw | Buildings, gzipped |
 |---|---|---|---|---|---|---|---|
@@ -171,7 +172,7 @@ The tests read plan-v2; `MEDIANVILLE_PLAN=v1` points them at plan-v1 and spec-v1
 | D6 Open country | 5,292 | 2,163 | 236 | 48 | 71 | 1.44 MB | 119 KB |
 | **All** | **38,016** | | | | | **13.11 MB** | **1.11 MB** |
 
-Other plan-v2 files: `county.json` 1.02 MB (204 KB gzipped), `manifest.json` 388 KB, `addresses.csv` 4.26 MB, `org_sites.csv` 165 KB, `rep_buildings.csv` 2.40 MB, `search_index.json` 3.39 MB (532 KB), `building-id-map-v1.csv` 1.06 MB (184 KB).
+Other plan-v2 files: `county.json` 1.03 MB (206 KB gzipped), `manifest.json` 388 KB, `addresses.csv` 4.26 MB, `org_sites.csv` 165 KB, `rep_buildings.csv` 2.40 MB, `search_index.json` 3.39 MB (543 KB), `building-id-map-v1.csv` 1.06 MB (187 KB).
 
 Plan-v1, as published:
 

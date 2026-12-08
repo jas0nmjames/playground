@@ -59,6 +59,10 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     assert.ok(new Set(st.list.map((m) => m.id)).size === st.list.length, 'one mover per record');
 
     // ---- tap a mover: its record opens ----
+    // (none may be on screen from the district centre: look at one first)
+    await page.evaluate(() => { const on = FullView._movers().some((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; });
+      if (!on) { const m = FullView._movers()[0]; FullView.flyTo({ x: m.x, z: m.z, h: 300, heading: 0, pitch: 50 }, { instant: true }); } });
+    await page.waitForTimeout(2000);
     const tgt = await page.evaluate(() => {
       const l = FullView._movers().find((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; }) || FullView._movers()[0];
       const q = FullView.project(l.x, 1, l.z); return { id: l.id, px: q[0], py: q[1] };

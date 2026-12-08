@@ -52,6 +52,7 @@ A check-in is scheduled into this session with `send_later`
 - Viewer, `_firstCar` (Full scale's car pick helper for tests and the demo) now requires that no building is under the car's neighbouring rays, since a plan-v2 driveway car next to a house was picked as the place.
 - Viewer tests that flew to plan-v1 spots (Fox Hollow at (-1617, 7865), Larkin at (-577, 1931)) now fly to plan-v2's ((-2102, 6784), (3048, 2048)); the movers test routes on plan-v2's county.
 - Pre-existing, not fixed: tests/viewer/search.test.cjs and chapter-one.test.cjs time out navigating here on the base commit b682375 as well (the page never reaches "load" under software WebGL in this container).
+- Larkin's east half was fields (found in the step 5 screenshots: the lens's centre (3048, 2048), where "Open over the city" lands, had 31 buildings within 250 m): D2's fill went nearest Downtown first and stopped at x 2900. The mapped block's blocks now fill with houses first (645 houses + the same 208 apartment units; v2 before: 257 + 208), so Larkin is built to Ninth as the lens and spec draw it. D2's building count (6,617) and the rehousing (419 / 1) are unchanged; D2's ids and addresses renumber, and the id map is rewritten.
 - Branch named as the prompt asks (`medianville-a5-spec-plan-v2`), not the session's default `claude/...` branch.
 
 ## Notes for a fresh start

@@ -28,7 +28,7 @@ O0026,D2,Garfield Park,D2-000334,"601 Clearview Avenue, Garfield Park, Medianvil
 O0027,D2,Eastgate,D2-000224,"203 Eastgate Avenue, Eastgate, Medianville",5098.9,-11.3
 O0028,D2,Millrace,D2-000291,"201 Cosmos Street, Millrace, Medianville",-3323.6,1643.6
 O0029,D2,Garfield Park,D2-000341,"302 Works Street, Garfield Park, Medianville",2695.1,282.7
-O0030,D2,Kettle Creek,D2-000357,"415 Kettle Creek Avenue, Kettle Creek, Medianville",2383.4,-1587.8
+O0030,D2,Kettle Creek,D2-000357,"413 Kettle Creek Avenue, Kettle Creek, Medianville",2383.4,-1587.8
 O0031,D3,Stonebridge,D3-007675,"103 Stonebridge Center Middle Drive 2, Stonebridge, Medianville",1673.0,4926.6
 O0032,D3,Fox Hollow,D3-007567,"2493 Hollow Parkway, Fox Hollow, Medianville",-2048.9,7285.9
 O0033,D4,Mill Street,D4-000138,"1703 County Avenue, Mill Street, Ashford Mills",11320.2,-761.2
@@ -39,7 +39,7 @@ O0037,D6,Crossroads,D6-000001,"4603 State Road, Crossroads",-8960.0,1790.0
 O0038,D1,Riverfront,D1-000391,"101 East Water Street, Riverfront, Medianville",205.6,-43.0
 O0039,D1,Old Depot,D1-000372,"403 West 3rd Street, Old Depot, Medianville",-135.1,335.5
 O0040,D1,Midtown,D1-000324,"512 West 8th Street, Midtown, Medianville",-112.9,930.0
-O0041,D2,Garfield Park,D2-000009,"403 Larkin Avenue, Garfield Park, Medianville",3047.2,2032.5
+O0041,D2,Garfield Park,D2-000009,"415 Larkin Avenue, Garfield Park, Medianville",3047.2,2032.5
 O0042,D2,Eastgate,D2-000225,"202 Topaz Street, Eastgate, Medianville",5093.7,261.1
 O0043,D2,Airport Road,D2-000194,"300 Lemonwood Street, Airport Road, Medianville",5262.3,1539.9
 O0044,D3,Highland Meadows,D3-007599,"10942 Stonebridge Road, Highland Meadows, Medianville",1633.0,5608.6
@@ -55,7 +55,7 @@ O0053,D2,Millrace,D2-000289,"300 Cosmos Street, Millrace, Medianville",-2960.0,1
 O0054,D2,Southgate,D2-000300,"202 Northwind Street, Southgate, Medianville",622.5,2277.1
 O0055,D4,Mill Street,D4-000141,"1604 Front Avenue, Mill Street, Ashford Mills",11378.9,-1209.8
 O0056,D5,Dunmore Square,D5-000216,"1007 Mayhaw Street, Dunmore Square, Dunmore",-17060.4,2538.1
-O0057,D2,Kettle Creek,D2-000263,"317 Kettle Creek Avenue, Kettle Creek, Medianville",2100.8,-1566.1
+O0057,D2,Kettle Creek,D2-000263,"319 Kettle Creek Avenue, Kettle Creek, Medianville",2100.8,-1566.1
 O0058,D3,Stonebridge,D3-007684,"105 Stonebridge Center Middle Drive, Stonebridge, Medianville",1531.0,4924.9
 O0059,D3,Fox Hollow,D3-007580,"109 Branch Corner Drive, Fox Hollow, Medianville",-1516.0,4936.0
 O0060,D4,Hospital Hill,D4-000102,"803 Ridge Avenue, Hospital Hill, Ashford Mills",10345.6,-684.1
@@ -90,7 +90,7 @@ O0088,D5,Dunmore,D5-000189,"404 Elm Street, Dunmore",-17796.1,2632.9
 O0089,D4,Ashford East,D4-000201,"2502 Front Avenue, Ashford East, Ashford Mills",12236.8,-924.1
 O0090,D5,Dunmore Square,D5-000172,"1006 Elm Street, Dunmore Square, Dunmore",-17060.8,2674.0
 O0091,D1,Midtown,D1-000327,"508 East 8th Street, Midtown, Medianville",844.5,676.9
-O0092,D2,Kettle Creek,D2-000266,"408 Plumeria Street, Kettle Creek, Medianville",2334.6,-1563.5
+O0092,D2,Kettle Creek,D2-000266,"400 Plumeria Street, Kettle Creek, Medianville",2334.6,-1563.5
 O0093,D3,Lakeshore,D3-007616,"109 Lakeshore Corner Drive, Lakeshore, Medianville",4938.0,4946.0
 O0094,D4,Mill Street,D4-000131,"1606 Ridge Avenue, Mill Street, Ashford Mills",11166.3,-478.3
 O0095,D5,Dunmore Square,D5-000210,"1303 Elm Street, Dunmore Square, Dunmore",-16746.4,2736.7
@@ -122,7 +122,7 @@ O0120,D3,Lakeshore,D3-007775,"102 Lakeshore Exit North Drive 2, Lakeshore, Media
 O0121,D3,Willow Bend,D3-007803,"109 Uplands East Corner Drive, Willow Bend, Medianville",1704.0,-3119.0
 O0122,D4,Ashford East,D4-000169,"1813 County Avenue, Ashford East, Ashford Mills",11467.4,-712.6
 O0123,D1,Northside,D1-000513,"603 East North 2nd Street, Northside, Medianville",651.1,-593.5
-O0124,D2,Garfield Park,D2-000013,"707 Larkin Avenue, Garfield Park, Medianville",3975.1,2059.3
+O0124,D2,Garfield Park,D2-000013,"721 Larkin Avenue, Garfield Park, Medianville",3975.1,2059.3
 O0125,D4,Mill Street,D4-000017,"1601 Linen Street, Mill Street, Ashford Mills",11302.8,-1021.7
 O0126,D5,Dunmore Square,D5-000209,"901 Elm Street, Dunmore Square, Dunmore",-17232.3,2717.5
 O0127,D1,Midtown,D1-000331,"1108 West 8th Street, Midtown, Medianville",-767.8,1076.4
@@ -141,7 +141,7 @@ O0139,D3,Fox Hollow,D3-007577,"102 Branch Corner Drive, Fox Hollow, Medianville"
 O0140,D1,Old Depot,D1-000371,"1107 West 2nd Street, Old Depot, Medianville",-905.8,395.1
 O0141,D1,Foundry District,D1-000302,"402 East 4th Street, Foundry District, Medianville",654.4,268.6
 O0142,D1,Old Depot,D1-000370,"400 West 2nd Street, Old Depot, Medianville",-137.0,256.0
-O0143,D2,Kettle Creek,D2-000268,"419 Kettle Creek Avenue, Kettle Creek, Medianville",2432.5,-1593.4
+O0143,D2,Kettle Creek,D2-000268,"415 Kettle Creek Avenue, Kettle Creek, Medianville",2432.5,-1593.4
 O0144,D2,Airport Road,D2-000202,"501 Dovewood Street, Airport Road, Medianville",5904.6,2295.4
 O0145,D2,Garfield Park,D2-000245,"720 Garfield Park Avenue, Garfield Park, Medianville",4031.3,994.3
 O0146,D3,Stonebridge,D3-007678,"131 Stonebridge Exit South Drive, Stonebridge, Medianville",3822.0,5134.2
@@ -165,8 +165,8 @@ O0163,D1,Foundry District,D1-000311,"1006 East 2nd Street, Foundry District, Med
 O0164,D1,Riverfront,D1-000392,"105 East Water Street, Riverfront, Medianville",256.7,-54.4
 O0165,D1,Old Depot,D1-000377,"701 West 2nd Street, Old Depot, Medianville",-448.8,292.9
 O0166,D1,Midtown,D1-000332,"1007 East 4th Street, Midtown, Medianville",1295.1,164.2
-O0167,D2,Kettle Creek,D2-000270,"430 Kettle Creek Avenue, Kettle Creek, Medianville",2507.6,-1665.3
-O0168,D2,Garfield Park,D2-000012,"705 Larkin Avenue, Garfield Park, Medianville",3962.4,2058.9
+O0167,D2,Kettle Creek,D2-000270,"402 Kettle Creek Avenue, Kettle Creek, Medianville",2507.6,-1665.3
+O0168,D2,Garfield Park,D2-000012,"719 Larkin Avenue, Garfield Park, Medianville",3962.4,2058.9
 O0169,D2,Eastgate,D2-000215,"203 Topaz Street, Eastgate, Medianville",5009.2,314.7
 O0170,D2,Airport Road,D2-000206,"300 Peachwood Street, Airport Road, Medianville",5416.1,1463.0
 O0171,D2,Millrace,D2-000292,"403 Cosmos Street, Millrace, Medianville",-2530.1,1742.0
@@ -197,7 +197,7 @@ O0195,D6,Tolliver Valley,D6-000405,"1245 Township Rd 1, Tolliver Valley, Crossro
 O0196,D6,Crossroads,D6-000002,"4598 State Road, Crossroads",-8970.0,1720.0
 O0197,D3,Stonebridge,D3-007791,"119 Stonebridge Exit South Drive, Stonebridge, Medianville",3591.0,5135.6
 O0198,D3,Willow Bend,D3-007750,"113 Uplands East Corner Drive, Willow Bend, Medianville",1746.0,-3119.0
-O0199,D2,Garfield Park,D2-000383,"411 Overpass Avenue, Garfield Park, Medianville",3021.3,1700.7
+O0199,D2,Garfield Park,D2-000383,"403 Overpass Avenue, Garfield Park, Medianville",3021.3,1700.7
 O0200,D2,Millrace,D2-000390,"602 Cosmos Street, Millrace, Medianville",-2148.2,1722.0
 O0201,D5,Dunmore,D5-000193,"403 Elm Street, Dunmore",-17821.2,2693.2
 O0202,D1,College Hill,D1-000267,"507 East College Hill Avenue, College Hill, Medianville",969.1,1138.9
@@ -210,7 +210,7 @@ O0208,D3,Prairie Crossing,D3-007658,"12517 Prairie Crossing Parkway, Prairie Cro
 O0209,D4,Ashford Mills,D4-000065,"101 Front Avenue, Ashford Mills",9948.3,-1614.6
 O0210,D5,Dunmore,D5-000186,"2201 Elm Street, Dunmore",-15672.4,2780.9
 O0211,D1,Courthouse Square,D1-000280,"202 West 4th Street, Courthouse Square, Medianville",141.5,422.2
-O0212,D2,Garfield Park,D2-000249,"401 Juniper Street, Garfield Park, Medianville",3011.7,2118.3
+O0212,D2,Garfield Park,D2-000249,"413 Juniper Street, Garfield Park, Medianville",3011.7,2118.3
 O0213,D2,Eastgate,D2-000227,"300 Eastgate Avenue, Eastgate, Medianville",5366.0,-37.5
 O0214,D3,Lakeshore,D3-007626,"100 Lakeshore Exit North Drive 2, Lakeshore, Medianville",4893.0,6341.5
 O0215,D3,Highland Meadows,D3-007591,"473 Heritage Boulevard, Highland Meadows, Medianville",744.0,5229.1
@@ -239,7 +239,7 @@ O0237,D4,Ashford Mills,D4-000068,"1104 County Avenue, Ashford Mills",10778.8,-10
 O0238,D5,Dunmore Square,D5-000214,"1003 Ash Street, Dunmore Square, Dunmore",-17117.7,2903.7
 O0239,D1,Downtown,D1-000289,"300 East 8th Street, Downtown, Medianville",603.7,730.8
 O0240,D1,Courthouse Square,D1-000281,"200 West 4th Street, Courthouse Square, Medianville",156.1,418.9
-O0241,D2,Garfield Park,D2-000010,"701 Larkin Avenue, Garfield Park, Medianville",3937.1,2058.2
+O0241,D2,Garfield Park,D2-000010,"715 Larkin Avenue, Garfield Park, Medianville",3937.1,2058.2
 O0242,D2,Eastgate,D2-000226,"501 Topaz Street, Eastgate, Medianville",5916.0,451.5
 O0243,D3,Highland Meadows,D3-007592,"1284 Heritage Boulevard, Highland Meadows, Medianville",2007.4,5202.7
 O0244,D3,Willow Bend,D3-007731,"111 Uplands East Corner Drive, Willow Bend, Medianville",1732.0,-3119.0
@@ -300,22 +300,22 @@ O0298,D1,College Hill,D1-000507,"1101 East College Hill Avenue, College Hill, Me
 O0299,D1,Downtown,D1-000432,"400 West 8th Street, Downtown, Medianville",33.2,897.3
 O0300,D1,Midtown,D1-000475,"905 West 8th Street, Midtown, Medianville",-553.7,989.6
 O0301,D2,Kettle Creek,D2-000370,"213 Rockrose Street, Kettle Creek, Medianville",1793.4,-1203.8
-O0302,D2,Garfield Park,D2-000339,"325 Larkin Avenue, Garfield Park, Medianville",2821.8,2032.5
+O0302,D2,Garfield Park,D2-000339,"327 Larkin Avenue, Garfield Park, Medianville",2821.8,2032.5
 O0303,D2,Garfield Park,D2-000387,"721 Overpass Avenue, Garfield Park, Medianville",4011.8,1732.4
-O0304,D2,Garfield Park,D2-000337,"416 Overpass Avenue, Garfield Park, Medianville",3065.1,1637.4
-O0305,D2,Southgate,D2-000307,"321 Sunnywood Street, Southgate, Medianville",1071.7,3350.2
+O0304,D2,Garfield Park,D2-000337,"400 Overpass Avenue, Garfield Park, Medianville",3065.1,1637.4
+O0305,D2,Southgate,D2-000307,"303 Sunnywood Street, Southgate, Medianville",1071.7,3350.2
 O0306,D2,Garfield Park,D2-000348,"529 Garfield Park Avenue, Garfield Park, Medianville",3484.5,1044.2
 O0307,D2,Garfield Park,D2-000332,"306 Larkin Avenue, Garfield Park, Medianville",2676.8,1961.7
 O0308,D2,Garfield Park,D2-000361,"507 Garfield Park Avenue, Garfield Park, Medianville",3294.8,1037.0
 O0309,D2,Millrace,D2-000349,"305 Cosmos Street, Millrace, Medianville",-2849.2,1702.1
-O0310,D2,Garfield Park,D2-000365,"600 Larkin Avenue, Garfield Park, Medianville",3535.5,1987.3
+O0310,D2,Garfield Park,D2-000365,"602 Larkin Avenue, Garfield Park, Medianville",3535.5,1987.3
 O0311,D2,Millrace,D2-000376,"602 Honeysuckle Street, Millrace, Medianville",-2181.0,2055.6
 O0312,D2,Southgate,D2-000345,"203 Northwind Street, Southgate, Medianville",624.1,2342.2
 O0313,D2,Airport Road,D2-000338,"206 Stonewood Street, Airport Road, Medianville",5202.9,1872.5
 O0314,D2,Airport Road,D2-000344,"503 Dovewood Street, Airport Road, Medianville",5967.4,2296.2
-O0315,D2,Garfield Park,D2-000367,"702 Larkin Avenue, Garfield Park, Medianville",3938.1,2000.2
+O0315,D2,Garfield Park,D2-000367,"714 Larkin Avenue, Garfield Park, Medianville",3938.1,2000.2
 O0316,D2,Garfield Park,D2-000342,"315 Violet Street, Garfield Park, Medianville",2772.6,766.1
-O0317,D2,Southgate,D2-000329,"310 Southgate Avenue, Southgate, Medianville",988.8,2612.5
+O0317,D2,Southgate,D2-000329,"312 Southgate Avenue, Southgate, Medianville",988.8,2612.5
 O0318,D2,Southgate,D2-000328,"222 Northwind Street, Southgate, Medianville",814.2,2278.6
 O0319,D2,Kettle Creek,D2-000377,"600 Kettle Creek Avenue, Kettle Creek, Medianville",2905.1,-1697.5
 O0320,D2,Garfield Park,D2-000375,"506 Garfield Park Avenue, Garfield Park, Medianville",3307.6,973.7
@@ -428,7 +428,7 @@ O0426,D3,Stonebridge,D3-007782,"113 Stonebridge Center Middle Drive 2, Stonebrid
 O0427,D4,Hospital Hill,D4-000015,"701 Knoll Street, Hospital Hill, Ashford Mills",10133.0,-267.0
 O0428,D1,Downtown,D1-000609,"304 East 6th Street, Downtown, Medianville",612.9,504.3
 O0429,D1,Downtown,D1-000296,"305 West 4th Street, Downtown, Medianville",-8.7,414.8
-O0430,D2,Garfield Park,D2-000253,"415 Overpass Avenue, Garfield Park, Medianville",3060.5,1700.0
+O0430,D2,Garfield Park,D2-000253,"405 Overpass Avenue, Garfield Park, Medianville",3060.5,1700.0
 O0431,D5,Dunmore,D5-000201,"2201 Prairie Avenue, Dunmore",-15612.6,2227.1
 O0432,D2,Eastgate,D2-000232,"400 Topaz Street, Eastgate, Medianville",5664.8,350.8
 O0433,D3,Willow Bend,D3-007736,"114 Willow Exit North Drive 2, Willow Bend, Medianville",5152.0,-3379.9
@@ -482,7 +482,7 @@ O0480,D2,Eastgate,D2-000397,"300 Diamond Street, Eastgate, Medianville",5277.7,6
 O0481,D2,Garfield Park,D2-000439,"524 Works Street, Garfield Park, Medianville",3472.3,309.3
 O0482,D2,Airport Road,D2-000417,"303 Dovewood Street, Airport Road, Medianville",5353.2,2275.9
 O0483,D2,Southgate,D2-000412,"215 Skyview Street, Southgate, Medianville",710.8,3010.3
-O0484,D2,Kettle Creek,D2-000398,"321 Kettle Creek Avenue, Kettle Creek, Medianville",2168.1,-1576.5
+O0484,D2,Kettle Creek,D2-000398,"325 Kettle Creek Avenue, Kettle Creek, Medianville",2168.1,-1576.5
 O0485,D2,Millrace,D2-000428,"400 Morning Glory Street, Millrace, Medianville",-2564.7,2099.3
 O0486,D3,Stonebridge,D3-007820,"109 Stonebridge Exit North Drive, Stonebridge, Medianville",3549.0,4953.9
 O0487,D3,Stonebridge,D3-007823,"113 Stonebridge Exit North Drive, Stonebridge, Medianville",3598.0,4954.0
@@ -508,7 +508,7 @@ O0506,D5,Dunmore,D5-000286,"1602 Ash Street, Dunmore",-16375.8,2879.4
 O0507,D1,College Hill,D1-000619,"612 East Prospect Street, College Hill, Medianville",1126.1,1291.3
 O0508,D1,Downtown,D1-000545,"210 West College Avenue, Downtown, Medianville",233.5,964.2
 O0509,D1,Northside,D1-000638,"502 East North 2nd Street, Northside, Medianville",559.7,-614.1
-O0510,D2,Kettle Creek,D2-000415,"528 Salvia Street, Kettle Creek, Medianville",2809.2,-1260.3
+O0510,D2,Kettle Creek,D2-000415,"502 Salvia Street, Kettle Creek, Medianville",2809.2,-1260.3
 O0511,D2,Garfield Park,D2-000394,"410 Garfield Park Avenue, Garfield Park, Medianville",3027.7,968.6
 O0512,D3,Stonebridge,D3-007859,"115 Stonebridge Exit North Drive, Stonebridge, Medianville",3619.0,4953.9
 O0513,D3,Stonebridge,D3-007842,"103 Stonebridge Exit North Drive, Stonebridge, Medianville",3388.0,4954.1
@@ -526,7 +526,7 @@ O0524,D1,Old Depot,D1-000589,"508 West 2nd Street, Old Depot, Medianville",-248.
 O0525,D1,Midtown,D1-000339,"616 East College Avenue, Midtown, Medianville",1007.0,754.3
 O0526,D2,Eastgate,D2-000233,"201 Topaz Street, Eastgate, Medianville",4981.2,307.9
 O0527,D2,Kettle Creek,D2-000272,"208 Kettle Creek Avenue, Kettle Creek, Medianville",1741.5,-1600.1
-O0528,D2,Garfield Park,D2-000252,"209 Ironworks Avenue, Garfield Park, Medianville",2475.5,675.6
+O0528,D2,Garfield Park,D2-000252,"207 Ironworks Avenue, Garfield Park, Medianville",2475.5,675.6
 O0529,D3,Highland Meadows,D3-007603,"15450 Prairie Crossing Parkway, Highland Meadows, Medianville",862.2,6414.5
 O0530,D3,Stonebridge,D3-007813,"108 Stonebridge Center Middle Drive 2, Stonebridge, Medianville",1750.0,4886.8
 O0531,D3,Highland Meadows,D3-007601,"10678 Stonebridge Road, Highland Meadows, Medianville",1631.8,5184.3
@@ -540,7 +540,7 @@ O0538,D1,Downtown,D1-000292,"302 West 8th Street, Downtown, Medianville",112.9,8
 O0539,D1,Courthouse Square,D1-000282,"201 West 5th Street, Courthouse Square, Medianville",130.3,499.5
 O0540,D1,College Hill,D1-000273,"707 East College Hill Avenue, College Hill, Medianville",1172.3,1095.5
 O0541,D2,Eastgate,D2-000228,"400 Diamond Street, Eastgate, Medianville",5504.0,666.1
-O0542,D2,Kettle Creek,D2-000273,"410 Kettle Creek Avenue, Kettle Creek, Medianville",2346.6,-1648.0
+O0542,D2,Kettle Creek,D2-000273,"400 Kettle Creek Avenue, Kettle Creek, Medianville",2346.6,-1648.0
 O0543,D3,Highland Meadows,D3-007606,"1257 Heritage Boulevard, Highland Meadows, Medianville",1943.0,5236.3
 O0544,D3,Lakeshore,D3-007636,"108 Lakeshore Exit Middle Drive 2, Lakeshore, Medianville",4963.0,6490.3
 O0545,D3,Stonebridge,D3-007695,"127 Stonebridge Exit South Drive, Stonebridge, Medianville",3745.0,5134.5
@@ -649,7 +649,7 @@ O0647,D4,Ashford East,D4-000040,"1811 Glen Avenue, Ashford East, Ashford Mills",
 O0648,D1,College Hill,D1-000262,"600 East College Hill Avenue, College Hill, Medianville",1019.7,1088.6
 O0649,D1,Downtown,D1-000286,"505 East 4th Street, Downtown, Medianville",778.3,279.8
 O0650,D2,Kettle Creek,D2-000262,"226 Rockrose Street, Kettle Creek, Medianville",1894.7,-1277.1
-O0651,D2,Garfield Park,D2-000008,"501 Larkin Avenue, Garfield Park, Medianville",3350.1,2040.5
+O0651,D2,Garfield Park,D2-000008,"517 Larkin Avenue, Garfield Park, Medianville",3350.1,2040.5
 O0652,D1,Courthouse Square,D1-000278,"204 West 4th Street, Courthouse Square, Medianville",123.7,426.2
 O0653,D2,Eastgate,D2-000223,"303 Eastgate Avenue, Eastgate, Medianville",5439.8,39.7
 O0654,D5,Dunmore,D5-000194,"303 Prairie Avenue, Dunmore",-17924.1,2137.7
@@ -845,7 +845,7 @@ O0843,D2,Kettle Creek,D2-000269,"601 Kettle Creek Avenue, Kettle Creek, Medianvi
 O0844,D2,Garfield Park,D2-000246,"222 Larkin Avenue, Garfield Park, Medianville",2497.2,1957.9
 O0845,D2,Southgate,D2-000306,"214 Cloud Street, Southgate, Medianville",710.4,2447.0
 O0846,D2,Airport Road,D2-000199,"401 Lemonwood Street, Airport Road, Medianville",5612.7,1614.8
-O0847,D2,Garfield Park,D2-000011,"703 Larkin Avenue, Garfield Park, Medianville",3949.8,2058.5
+O0847,D2,Garfield Park,D2-000011,"717 Larkin Avenue, Garfield Park, Medianville",3949.8,2058.5
 O0848,D3,Highland Meadows,D3-007596,"15476 Prairie Crossing Parkway, Highland Meadows, Medianville",904.9,6412.0
 O0849,D3,Lakeshore,D3-007617,"115 Lakeshore Corner Drive, Lakeshore, Medianville",4987.0,4946.0
 O0850,D3,Fox Hollow,D3-007562,"2537 Hollow Parkway, Fox Hollow, Medianville",-1982.3,7264.2
@@ -864,7 +864,7 @@ O0862,D1,Foundry District,D1-000308,"904 East 4th Street, Foundry District, Medi
 O0863,D1,Northside,D1-000480,"1001 East North 2nd Street, Northside, Medianville",1093.2,-692.4
 O0864,D2,Garfield Park,D2-000336,"311 Ironworks Avenue, Garfield Park, Medianville",2870.6,688.5
 O0865,D2,Garfield Park,D2-000414,"710 Midway Avenue, Garfield Park, Medianville",3921.8,1330.6
-O0866,D2,Southgate,D2-000312,"305 Sunnywood Street, Southgate, Medianville",937.9,3348.5
+O0866,D2,Southgate,D2-000312,"301 Sunnywood Street, Southgate, Medianville",937.9,3348.5
 O0867,D2,Garfield Park,D2-000242,"507 Clover Street, Garfield Park, Medianville",3319.7,279.0
 O0868,D2,Airport Road,D2-000203,"305 Dovewood Street, Airport Road, Medianville",5416.7,2281.5
 O0869,D4,Ashford East,D4-000052,"2801 Upland Avenue, Ashford East, Ashford Mills",12164.7,316.1
@@ -960,17 +960,17 @@ O0958,D2,Airport Road,D2-000212,"401 Peachwood Street, Airport Road, Medianville
 O0959,D2,Garfield Park,D2-000474,"108 Dahlia Street, Garfield Park, Medianville",2083.3,2115.3
 O0960,D2,Southgate,D2-000467,"227 Meteor Street, Southgate, Medianville",801.8,2593.1
 O0961,D2,Southgate,D2-000469,"332 Cloud Street, Southgate, Medianville",1152.7,2446.2
-O0962,D2,Kettle Creek,D2-000278,"318 Mimosa Street, Kettle Creek, Medianville",2080.8,-1880.7
+O0962,D2,Kettle Creek,D2-000278,"300 Mimosa Street, Kettle Creek, Medianville",2080.8,-1880.7
 O0963,D2,Garfield Park,D2-000468,"217 Bluebell Street, Garfield Park, Medianville",2458.2,1849.8
 O0964,D2,Airport Road,D2-000213,"200 Peachwood Street, Airport Road, Medianville",5160.4,1453.9
 O0965,D2,Southgate,D2-000316,"218 Breeze Street, Southgate, Medianville",756.9,2362.8
 O0966,D2,Millrace,D2-000461,"609 Foxglove Street, Millrace, Medianville",-2120.6,1874.0
-O0967,D2,Garfield Park,D2-000014,"704 Larkin Avenue, Garfield Park, Medianville",3978.3,2001.4
+O0967,D2,Garfield Park,D2-000014,"718 Larkin Avenue, Garfield Park, Medianville",3978.3,2001.4
 O0968,D2,Millrace,D2-000476,"607 Begonia Street, Millrace, Medianville",-2108.4,1619.6
-O0969,D2,Garfield Park,D2-000475,"431 Zinnia Street, Garfield Park, Medianville",3177.3,1536.8
+O0969,D2,Garfield Park,D2-000475,"401 Zinnia Street, Garfield Park, Medianville",3177.3,1536.8
 O0970,D2,Garfield Park,D2-000460,"521 Peony Street, Garfield Park, Medianville",3406.6,1292.8
 O0971,D2,Garfield Park,D2-000466,"106 Zinnia Street, Garfield Park, Medianville",2083.8,1442.3
-O0972,D2,Garfield Park,D2-000465,"122 Tulip Street, Garfield Park, Medianville",2235.5,1362.4
+O0972,D2,Garfield Park,D2-000465,"124 Tulip Street, Garfield Park, Medianville",2235.5,1362.4
 O0973,D3,Stonebridge,D3-007911,"119 Stonebridge Exit North Drive, Stonebridge, Medianville",3682.0,4960.0
 O0974,D3,Stonebridge,D3-007916,"118 Stonebridge Exit Middle Drive, Stonebridge, Medianville",3689.0,5000.0
 O0975,D3,Stonebridge,D3-007917,"117 Stonebridge Exit Middle Drive, Stonebridge, Medianville",3619.0,5050.0
@@ -1113,7 +1113,7 @@ O1111,D3,Stonebridge,D3-007909,"111 Stonebridge Exit Middle Drive, Stonebridge, 
 O1112,D3,Sycamore Ridge,D3-007926,"101 Uplands School North Drive, Sycamore Ridge, Medianville",-518.0,-4366.0
 O1113,D4,Ashford Mills,D4-000269,"1008 Ridge Avenue, Ashford Mills",10596.3,-669.6
 O1114,D4,Ashford East,D4-000004,"2501 Gingham Street, Ashford East, Ashford Mills",12056.5,-350.1
-O1115,D2,Kettle Creek,D2-000277,"314 Lupine Street, Kettle Creek, Medianville",2067.2,-1963.1
+O1115,D2,Kettle Creek,D2-000277,"304 Lupine Street, Kettle Creek, Medianville",2067.2,-1963.1
 O1116,D2,Garfield Park,D2-000480,"326 Larkin Avenue, Garfield Park, Medianville",2864.3,1965.9
 O1117,D1,Midtown,D1-000707,"303 East College Avenue, Midtown, Medianville",657.6,872.4
 O1118,D2,Kettle Creek,D2-000481,"212 Nasturtium Street, Kettle Creek, Medianville",1760.7,-1772.5
@@ -1132,7 +1132,7 @@ O1130,D4,Ashford Mills,D4-000003,"1400 Riverside Street, Ashford Mills",11286.6,
 O1131,D1,College Hill,D1-000615,"1011 West College Hill Avenue, College Hill, Medianville",-578.2,1443.9
 O1132,D4,Ashford Mills,D4-000237,"1408 County Avenue, Ashford Mills",11105.5,-894.3
 O1133,D1,Northside,D1-000645,"800 East North 2nd Street, Northside, Medianville",875.6,-684.7
-O1134,D2,Garfield Park,D2-000409,"312 Garfield Park Avenue, Garfield Park, Medianville",2858.2,964.1
+O1134,D2,Garfield Park,D2-000409,"310 Garfield Park Avenue, Garfield Park, Medianville",2858.2,964.1
 O1135,D3,Stonebridge,D3-007880,"127 Stonebridge Exit North Drive, Stonebridge, Medianville",3787.0,4953.0
 O1136,D4,Ashford Mills,D4-000084,"300 Front Avenue, Ashford Mills",10152.2,-1610.1
 O1137,D5,Dunmore,D5-000270,"1104 Juneberry Lane, Dunmore",-16980.9,3498.8
@@ -1161,7 +1161,7 @@ O1159,D5,Dunmore,D5-000197,"201 Prairie Avenue, Dunmore",-18017.6,2129.8
 O1160,D6,Crossroads,D6-000001,"4603 State Road, Crossroads",-8960.0,1790.0
 O1161,D1,Midtown,D1-000617,"1202 West 8th Street, Midtown, Medianville",-854.0,1097.7
 O1162,D5,Dunmore,D5-000200,"404 Prairie Avenue, Dunmore",-17778.0,2083.0
-O1163,D2,Garfield Park,D2-000403,"128 Tulip Street, Garfield Park, Medianville",2286.2,1369.1
+O1163,D2,Garfield Park,D2-000403,"130 Tulip Street, Garfield Park, Medianville",2286.2,1369.1
 O1164,D1,College Hill,D1-000575,"1202 East College Hill Avenue, College Hill, Medianville",1721.2,929.7
 O1165,D5,Dunmore,D5-000264,"806 Oak Street, Dunmore",-17286.6,2566.0
 O1166,D2,Garfield Park,D2-000420,"201 Ironworks Avenue, Garfield Park, Medianville",2363.0,669.9
@@ -1204,7 +1204,7 @@ O1202,D4,Hospital Hill,D4-000252,"401 Upland Avenue, Hospital Hill, Ashford Mill
 O1203,D4,Hospital Hill,D4-000219,"1708 Knoll Street, Hospital Hill, Ashford Mills",11112.6,-8.2
 O1204,D5,Dunmore,D5-000279,"1106 Currant Street, Dunmore",-16971.1,3409.0
 O1205,D3,Stonebridge,D3-007875,"125 Stonebridge Exit North Drive, Stonebridge, Medianville",3766.0,4954.7
-O1206,D2,Kettle Creek,D2-000437,"302 Lupine Street, Kettle Creek, Medianville",1946.5,-1953.7
+O1206,D2,Kettle Creek,D2-000437,"300 Lupine Street, Kettle Creek, Medianville",1946.5,-1953.7
 O1207,D4,Ashford Mills,D4-000289,"800 Calico Street, Ashford Mills",10469.2,-1022.1
 O1208,D2,Garfield Park,D2-000163,"207 Works Street, Garfield Park, Medianville",2533.5,340.3
 O1209,D4,Hospital Hill,D4-000295,"602 Crest Street, Hospital Hill, Ashford Mills",10141.1,-653.1
@@ -1241,7 +1241,7 @@ O1239,D2,Garfield Park,D2-000153,"210 Clover Street, Garfield Park, Medianville"
 O1240,D2,Garfield Park,D2-000145,"205 Rail Street, Garfield Park, Medianville",2469.2,167.3
 O1241,D1,Riverfront,D1-000716,"205 West 1st Street, Riverfront, Medianville",18.5,64.8
 O1242,D2,Garfield Park,D2-000156,"205 Clover Street, Garfield Park, Medianville",2475.3,251.5
-O1243,D2,Garfield Park,D2-000498,"402 Heather Street, Garfield Park, Medianville",2964.7,1724.0
+O1243,D2,Garfield Park,D2-000498,"400 Heather Street, Garfield Park, Medianville",2964.7,1724.0
 O1244,D2,Garfield Park,D2-000189,"208 Primrose Street, Garfield Park, Medianville",2568.1,536.4
 O1245,D2,Garfield Park,D2-000172,"209 Kettle Street, Garfield Park, Medianville",2556.7,422.0
 O1246,D3,Sycamore Ridge,D3-007939,"5481 Bramble Road, Sycamore Ridge, Medianville",-31.2,-3178.8
@@ -1337,7 +1337,7 @@ O1335,D2,Garfield Park,D2-000171,"207 Kettle Street, Garfield Park, Medianville"
 O1336,D2,Garfield Park,D2-000490,"325 Bluebell Street, Garfield Park, Medianville",2834.8,1857.7
 O1337,D2,Garfield Park,D2-000167,"208 Kettle Street, Garfield Park, Medianville",2612.6,369.7
 O1338,D2,Millrace,D2-000298,"302 Cosmos Street, Millrace, Medianville",-2827.6,1640.9
-O1339,D2,Garfield Park,D2-000159,"204 Works Street, Garfield Park, Medianville",2425.9,277.0
+O1339,D2,Garfield Park,D2-000159,"202 Works Street, Garfield Park, Medianville",2425.9,277.0
 O1340,D2,Garfield Park,D2-000165,"200 Kettle Street, Garfield Park, Medianville",2381.5,362.7
 O1341,D2,Garfield Park,D2-000187,"204 Primrose Street, Garfield Park, Medianville",2458.1,533.1
 O1342,D2,Garfield Park,D2-000173,"211 Kettle Street, Garfield Park, Medianville",2606.0,423.5
@@ -1450,8 +1450,8 @@ O1448,D1,College Hill,D1-000586,"311 West College Hill Avenue, College Hill, Med
 O1449,D1,Midtown,D1-000590,"708 West 4th Street, Midtown, Medianville",-416.8,549.1
 O1450,D1,Midtown,D1-000583,"808 West 4th Street, Midtown, Medianville",-537.8,576.2
 O1451,D1,Midtown,D1-000564,"416 East Garden Street, Midtown, Medianville",814.1,910.2
-O1452,D2,Kettle Creek,D2-000396,"308 Lupine Street, Kettle Creek, Medianville",2006.3,-1957.7
-O1453,D2,Kettle Creek,D2-000419,"326 Kettle Creek Avenue, Kettle Creek, Medianville",2184.2,-1636.8
+O1452,D2,Kettle Creek,D2-000396,"302 Lupine Street, Kettle Creek, Medianville",2006.3,-1957.7
+O1453,D2,Kettle Creek,D2-000419,"324 Kettle Creek Avenue, Kettle Creek, Medianville",2184.2,-1636.8
 O1454,D2,Garfield Park,D2-000445,"312 Violet Street, Garfield Park, Medianville",2905.9,714.6
 O1455,D3,Stonebridge,D3-007821,"126 Stonebridge Exit South Drive, Stonebridge, Medianville",3773.0,5095.8
 O1456,D3,Willow Bend,D3-007845,"117 Willow Exit North Drive 2, Willow Bend, Medianville",5166.0,-3340.9
@@ -1479,7 +1479,7 @@ O1477,D1,Midtown,D1-000640,"707 West 5th Street, Midtown, Medianville",-389.3,61
 O1478,D1,Midtown,D1-000594,"916 West 4th Street, Midtown, Medianville",-659.4,603.3
 O1479,D2,Southgate,D2-000401,"206 Aurora Street, Southgate, Medianville",656.3,2702.2
 O1480,D2,Kettle Creek,D2-000393,"213 Kettle Creek Avenue, Kettle Creek, Medianville",1761.4,-1543.5
-O1481,D2,Garfield Park,D2-000434,"401 Larkin Avenue, Garfield Park, Medianville",2978.0,2034.1
+O1481,D2,Garfield Park,D2-000434,"407 Larkin Avenue, Garfield Park, Medianville",2978.0,2034.1
 O1482,D3,Lakeshore,D3-007903,"110 Lakeshore Exit North Drive, Lakeshore, Medianville",4693.0,6371.6
 O1483,D3,Willow Bend,D3-007814,"112 Willow Exit Middle Drive 2, Willow Bend, Medianville",5103.0,-3260.0
 O1484,D3,Stonebridge,D3-007810,"104 Stonebridge Center Middle Drive 2, Stonebridge, Medianville",1694.0,4885.4
@@ -1551,10 +1551,10 @@ O1549,D2,Kettle Creek,D2-000422,"600 Rockrose Street, Kettle Creek, Medianville"
 O1550,D2,Eastgate,D2-000421,"205 Eastgate Avenue, Eastgate, Medianville",5153.9,-6.2
 O1551,D2,Garfield Park,D2-000426,"713 Midway Avenue, Garfield Park, Medianville",3949.5,1390.8
 O1552,D2,Airport Road,D2-000408,"200 Dovewood Street, Airport Road, Medianville",4978.0,2205.1
-O1553,D2,Garfield Park,D2-000410,"425 Overpass Avenue, Garfield Park, Medianville",3156.3,1702.4
+O1553,D2,Garfield Park,D2-000410,"407 Overpass Avenue, Garfield Park, Medianville",3156.3,1702.4
 O1554,D2,Eastgate,D2-000416,"401 Eastgate Avenue, Eastgate, Medianville",5576.9,57.6
 O1555,D2,Millrace,D2-000451,"403 Honeysuckle Street, Millrace, Medianville",-2650.9,2061.6
-O1556,D2,Kettle Creek,D2-000430,"425 Kettle Creek Avenue, Kettle Creek, Medianville",2497.0,-1600.0
+O1556,D2,Kettle Creek,D2-000430,"417 Kettle Creek Avenue, Kettle Creek, Medianville",2497.0,-1600.0
 O1557,D2,Eastgate,D2-000455,"301 Diamond Street, Eastgate, Medianville",5238.3,687.8
 O1558,D2,Garfield Park,D2-000433,"627 Garfield Park Avenue, Garfield Park, Medianville",3772.3,1048.2
 O1559,D3,Stonebridge,D3-007897,"102 Stonebridge Exit South Drive, Stonebridge, Medianville",3346.0,5096.9
@@ -1715,7 +1715,7 @@ O1713,D2,Garfield Park,D2-000248,"522 Garfield Park Avenue, Garfield Park, Media
 O1714,D3,Lakeshore,D3-007769,"106 Lakeshore Corner Drive, Lakeshore, Medianville",4910.0,4904.0
 O1715,D1,Riverfront,D1-000454,"209 East Water Street, Riverfront, Medianville",333.3,-71.6
 O1716,D5,Dunmore Square,D5-000211,"1102 Elm Street, Dunmore Square, Dunmore",-16963.1,2667.6
-O1717,D2,Kettle Creek,D2-000260,"522 Salvia Street, Kettle Creek, Medianville",2757.4,-1258.7
+O1717,D2,Kettle Creek,D2-000260,"500 Salvia Street, Kettle Creek, Medianville",2757.4,-1258.7
 O1718,D5,Dunmore,D5-000181,"2002 Prairie Avenue, Dunmore",-15856.6,2157.9
 O1719,D5,Dunmore Square,D5-000174,"1007 Elm Street, Dunmore Square, Dunmore",-17062.4,2713.0
 O1720,D5,Dunmore,D5-000249,"1402 Elm Street, Dunmore",-16601.8,2680.0
@@ -1799,7 +1799,7 @@ O1797,D3,Sycamore Ridge,D3-007710,"100 Uplands West Corner Drive, Sycamore Ridge
 O1798,D4,Ashford East,D4-000041,"2702 Front Avenue, Ashford East, Ashford Mills",12464.2,-850.1
 O1799,D2,Millrace,D2-000372,"402 Cosmos Street, Millrace, Medianville",-2672.0,1656.7
 O1800,D3,Sycamore Ridge,D3-007808,"105 Uplands West Corner Drive, Sycamore Ridge, Medianville",66.0,-3109.0
-O1801,D2,Garfield Park,D2-000243,"700 Larkin Avenue, Garfield Park, Medianville",3851.5,1998.6
+O1801,D2,Garfield Park,D2-000243,"704 Larkin Avenue, Garfield Park, Medianville",3851.5,1998.6
 O1802,D4,Hospital Hill,D4-000160,"1408 Glen Avenue, Hospital Hill, Ashford Mills",10739.5,179.8
 O1803,D3,Prairie Crossing,D3-007657,"12754 Prairie Crossing Parkway, Prairie Crossing, Medianville",-3476.0,6412.0
 O1804,D1,Old Depot,D1-000375,"205 West 3rd Street, Old Depot, Medianville",65.8,290.5
