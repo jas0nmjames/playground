@@ -205,6 +205,8 @@ const KITS = {
   route9: { siding: ['#e4e0d4', '#d9d4c8', '#c9c2b0', '#b5a58a', '#a4b0a6', '#cfc4aa', '#d4d8d6'], brick: ['#8a5040'], roof: ['#5a5a5f', '#665e56', '#4a4a4f', '#7a3a2f', '#3f4348'], trim: '#f2efe6', door: ['#7a2e2e', '#2f4a6a', '#2f5a3f'] },
 };
 const LAWN = ['#6c9a45', '#73a04a', '#679343', '#7a9a4c', '#748f48', '#8a9a58'].map(season);
+// the lab's eight canopy greens, muted for the season (the base tree's palette below is lifted 35% to read in the old flat light)
+const LAB_LEAF = ['#4f7f36', '#5a8a3c', '#476f33', '#62913f', '#3f6a32', '#6b8f3d', '#577a35', '#4a6d2c'].map((c) => rgb(season(c)));
 const LEAF = ['#4f7a3a', '#5a823f', '#476f35', '#6a8a45', '#587a3f', '#7a8a4a'].map((c) => shade(season(c), 1.35));
 const AWN = ['#8a3a30', '#2f5a45', '#2f4a6a', '#b5893a', '#5a3a5a', '#3a3a3f', '#a8554a'];
 export const CARS = ['#b9bcc0', '#2a2d30', '#8a2f2f', '#2f4a6a', '#d9d6cf', '#4a5a4a', '#6a6d70', '#9a7a3a'];
@@ -333,24 +335,48 @@ export function car(out, T, cu, cv, ru, R, tag = 'lot') {
   box(g, T, cu, cv - 0.15, 0.87, 1.6, 2.2, 0.5, rgb('#2c3640'), 7, ph, { topC: c });
   for (const su of [-0.86, 0.86]) for (const sv of [-1.35, 1.35]) box(g, T, cu + su, cv + sv, 0, 0.2, 0.7, 0.62, rgb('#1b1b1d'), 0, 0, { noTop: false });
 }
-export function tree(out, T, cu, cv, s, R, kind) {
-  const g = out.solid, ph = Math.floor(R() * 255), lc = rgb(pick(R, LEAF));
-  if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, lc, ph); return; }
+// A yard tree is two things (decision 3.46). The base tree is what Light draws: out.treeL, a trunk and two faceted balls, exactly as before.
+// On Balanced and High, inside the detail range, out.lobe holds the era kits lab's tree instead: a trunk and two to four round lobes, each its
+// own size, place and green (the lab's `tree()`), grown by the era of the block (decision 3.31's sizes). Both read only the tree's own
+// phase and place, never R(), so no lot, colour or street moves. Beyond the detail range the county has no yard trees at all (woodlot mounds only).
+export function tree(out, T, cu, cv, s, R, kind, f = 1) {
+  const g = out.treeL || out.solid, ph = Math.floor(R() * 255), lc = rgb(pick(R, LEAF));
+  if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, lc, ph); if (out.lobe) lobe(out.lobe, T, cu, cv, 0.35 * s, 0.6 * s, 0.5 * s, tint(LAB_LEAF[(ph * 3) % LAB_LEAF.length], ((ph * 37) % 100) / 100, 0, 0.8), ph); return; }
   const th = 2.2 * s + 1.2;
   cyl(g, T, cu, cv, 0, 0.12 * s + 0.05, th, rgb('#5a4636'), 14, ph, 5);
   ball(g, T, cu, cv, th - 0.6, 2.4 * s + 0.7, 2.0 * s + 0.6, lc, ph);
   ball(g, T, cu + 0.7 * s, cv + 0.4 * s, th + 0.8 * s, 1.7 * s + 0.4, 1.5 * s + 0.4, lc, ph + 3);
-  return { cu, cv, s, th, lc, ph };
+  if (out.lobe) lobedTree(out.lobe, T, cu, cv, s, f, LAB_LEAF[ph % LAB_LEAF.length], ph);
 }
-// Grown trees (decision 3.31): a yard tree is as old as its block. The base tree above is what Light draws; on Balanced and High
-// a taller trunk and a fuller crown go on top of it, by the era of the block's kit (the lab's sizes rise from the 1990s builder
-// plans through the 1950s ranches to the mill-town and farm-town yards).
+// unit icosphere, one subdivision: 42 shared vertices, 80 faces, smooth normals (the lab's `ball1`; its `ball` is two subdivisions, 180 faces)
+const ICO = (() => {
+  const t = (1 + Math.sqrt(5)) / 2, v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map((p) => { const L = Math.hypot(...p); return p.map((x) => x / L); });
+  const F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]], mid = new Map(), faces = [];
+  const m = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (!mid.has(k)) { const p = v[a].map((x, i) => x + v[b][i]), L = Math.hypot(...p); v.push(p.map((x) => x / L)); mid.set(k, v.length - 1); } return mid.get(k); };
+  for (const [a, b, c] of F) { const ab = m(a, b), bc = m(b, c), ca = m(c, a); faces.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); }
+  for (const f of faces) { const [A, B, C] = f.map((i) => v[i]), n = [(B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])]; if (n[0] * A[0] + n[1] * A[1] + n[2] * A[2] < 0) f.reverse(); }
+  return { v, f: faces };
+})();
+// a round lobe: an ellipsoid of horizontal radius r and vertical radius ry centred at height cy
+function lobe(g, T, cu, cv, cy, r, ry, c, ph) {
+  const b0 = g.n;
+  for (const [x, y, z] of ICO.v) {
+    const w = WU(T, cu + x * r, cv + z * r, cy + y * ry); let nx = x / r, ny = y / ry, nz = z / r; const L = Math.hypot(nx, ny, nz) || 1; nx /= L; ny /= L; nz /= L;
+    const n = NU(T, nx, nz); g.vert(w[0], w[1], w[2], n[0], ny, n[2], c, 8, ph);
+  }
+  for (const [a, b, c2] of ICO.f) g.idx.push(b0 + a, b0 + b, b0 + c2);
+}
+// the lab's greens vary lobe to lobe (its leaf jitter is 0.18): value, and a little toward olive or toward blue
+function tint(c, u, warm, k = 1) { const v = (0.9 + u * 0.22) * k; return [c[0] * v * (1 + warm * 0.14), c[1] * v, c[2] * v * (1 - warm * 0.12)].map((x) => Math.max(0, Math.min(255, Math.round(x)))); }
+function lobedTree(g, T, cu, cv, s, f, lc, ph) {
+  const q = mulberry((ph * 2654435761 + Math.round(cu * 131 + cv * 17) + 12345) >>> 0 || 1), S = s * f, n = 2 + Math.floor(q() * 3), warm = q() - 0.5;
+  cyl(g, T, cu, cv, 0, 0.2 * S + 0.05, 3.7 * S, rgb('#5b4332'), 14, ph, 6);
+  for (let k = 0; k < n; k++) {
+    const r = (1.7 + q()) * S, ox = (q() - 0.5) * 2 * S, oz = (q() - 0.5) * 2 * S, cy = (3.8 + q() * 1.8) * S;
+    lobe(g, T, cu + ox, cv + oz, cy, r, r * 0.88, tint(lc, q(), warm), (ph + k * 29) % 256);
+  }
+}
 const GROWN = { pelham: 1.1, fox: 1.15, larkin: 1.25, dunmore: 1.3, ashford: 1.4, route9: 1 };
-function grow(g, T, t, f) {
-  if (!t || f <= 1) return; const up = t.th * (f - 1);
-  cyl(g, T, t.cu, t.cv, t.th - 0.6, 0.12 * t.s + 0.05 + 0.04 * (f - 1), up + 0.7, rgb('#5a4636'), 14, t.ph, 5);
-  ball(g, T, t.cu, t.cv, t.th - 0.6 + up, (2.4 * t.s + 0.7) * f, (2.0 * t.s + 0.6) * f, t.lc, t.ph);
-}
 function lamp(out, T, cu, cv) {
   box(out.solid, T, cu, cv, 0, 0.1, 0.1, 4.6, rgb('#3a3d40'), 12, 0);
   box(out.solid, T, cu, cv, 4.6, 0.5, 0.3, 0.2, rgb('#ffe3b0'), 13, 0);
@@ -460,15 +486,13 @@ export function buildBuilding(out, b, R) {
     flatRect(out, 0, T, yu, 0.5, yw, d + 12, lawnC, 4, Math.floor(R() * 255));
     { const gp = PLAN.gap ? PLAN.gap(b) : null, wl = gp == null ? 8 : Math.max(2, Math.min(gp - 0.3, 8));
       flatRect(out, 2, T, doorU, -d / 2 - wl / 2 - 0.5, 1.2, wl, rgb('#c2bdb2'), 6, 80); }
-    const yt = [];
-    if (R() < 0.8) yt.push(tree(out, T, (R() < 0.5 ? -1 : 1) * w * 0.35 + yu * 0.3, -d / 2 - 5, 0.8 + R() * 0.5, R));
-    if (R() < 0.5) yt.push(tree(out, T, (R() < 0.5 ? -1 : 1) * (w / 2 + 3), d / 2 + 3, 0.7 + R() * 0.7, R));
+    if (R() < 0.8) tree(out, T, (R() < 0.5 ? -1 : 1) * w * 0.35 + yu * 0.3, -d / 2 - 5, 0.8 + R() * 0.5, R, 'shade', GROWN[b.era_kit] || 1);
+    if (R() < 0.5) tree(out, T, (R() < 0.5 ? -1 : 1) * (w / 2 + 3), d / 2 + 3, 0.7 + R() * 0.7, R, 'shade', GROWN[b.era_kit] || 1);
     for (let k = 0; k < 3 && R() < 0.7; k++) tree(out, T, doorU + (k - 1) * 1.6, -d / 2 - 0.8, 0.5, R, 'shrub');
     if (R() < 0.3) lamp(out, T, w / 2 + 2, -d / 2 - 8);
     if (R() < 0.35 && !garage) { flatRect(out, 3, T, 0, d / 2 + 2.5, Math.min(w * 0.6, 5), 4, rgb('#b9b3a8'), 6, 90); }
     if (cond === 2 && R() < 0.5) box(g, T, 0, d / 2 + 4, 0, 2.6, 3.2, 2.1, rgb('#b8a58a'), 14, ph); // a shed in the back
     if (out.own) { // Balanced and High only: grown trees (3.31), and a Fox Hollow owner's changes
-      for (const t of yt) grow(out.own, T, t, GROWN[b.era_kit] || 1);
       const O = ownerOf(b); if (O) ownerDraw(out.own, T, b, O, { w, d, fnd, wallH, rise, y1, doorU, garage: garage || 1, roof, hipped, trim: K.trim });
     }
     if (out.rec) out.rec.house = { w, d, fnd, wallH, rise, y1, doorU, garage, roof, wall, wk, ph, m, storeys, hipped, porchy, trim: K.trim, wallC, roofC, gu: garage ? garage * (w / 2 + (b.era_kit === 'fox' ? 3.1 : 1.8)) : 0 };

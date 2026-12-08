@@ -2270,7 +2270,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const view = o.view || S.view;
     if (S.view !== view) { const ok = await setView(view, { noAim: true, keepMap: true }); if (!ok) return false; }
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return false; }
-    let pt = null, h = 900, sheet = null, building = null;
+    let pt = null, h = 900, sheet = null, building = null, fr = null; // fr: a framed view for a district (heading and pitch with it)
     if (ref.landmark) {
       const lm = MVPlan.county.landmarks.find((x) => x.landmark_id === ref.landmark);
       if (!lm) return false;
@@ -2278,11 +2278,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       else { pt = { x: lm.x, z: lm.z }; h = 380; sheet = { type: 'scenery', name: lm.name, landmark: lm.landmark_id }; }
     }
     if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
-    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; }
+    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; if (view === 'full' && views.full && views.full.districtFrame) { fr = views.full.districtFrame(ref.district); if (fr) { pt = { x: fr.x, z: fr.z }; h = fr.h; } } }
     else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
     if (!pt) return false;
     if (o.noSheet) { /* only move the camera */ } else if (building) await openPlace(building, o.opener); else pushSheet(sheet, o.opener);
-    if (view === 'full' && views.full) views.full.flyTo({ x: pt.x, z: pt.z, h });
+    if (view === 'full' && views.full) views.full.flyTo(fr ? { x: pt.x, z: pt.z, h, heading: fr.heading, pitch: fr.pitch } : { x: pt.x, z: pt.z, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }); // sun behind or beside the camera (3.47)
     else if (views.mini) {
       const a = building ? miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]) : null;
       if (a) App.camTo(a[0], a[a.length > 2 ? 2 : 1], 1.6); else { const m = MVPlan.planToMini(pt.x, pt.z); App.camTo(m[0], m[1], building ? 1.6 : 1.1); }
@@ -2955,7 +2955,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       let tx = aim && aim.x, tz = aim && aim.z, h = 900;
       if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
       else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
-      if (tx != null) views.full.flyTo({ x: tx, z: tz, h }, { instant: !fullFlown });
+      // the first frame of Full scale, with nothing carried over: framed low and oblique inside the full-detail range (Downtown: Courthouse Square and its towers)
+      const first = tx != null && !fullFlown && h === 900 && views.full.firstFrame ? views.full.firstFrame(tx, tz) : null;
+      if (first) { tx = first.x; tz = first.z; }
+      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }, { instant: !fullFlown });
       fullFlown = true; spot = tx != null ? { x: tx, z: tz } : null;
     } else if (aim) {
       let wx = aim.wx, wz = aim.wz; const a = miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]);
