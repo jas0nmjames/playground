@@ -582,6 +582,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** Jason's brief of Nov 30 (C19 in the spec): the Miniature with tilt-shift on.
 - **Who:** Jason. **When:** 2026-12-08.
 
+### 3.57 Miniature labels scale with the board, clamped 6–40 px, lower ranks give way
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Miniature's floating names (districts, communities, landmarks) keep their look: Figtree 600 in ink with a paper halo. Their size now follows the board. Each frame, a label's on-screen font size is 0.62 × its world height (district 0.4, community 0.22, landmark 0.14) × the camera's focal length ÷ its depth, clamped to 6–40 CSS px. Zooming in grows the names until 40 px, then they hold; zooming out shrinks them to 6 px before their fades take them out. Lower ranks give way: by rank (district, community, landmark), and lower on screen first within a rank, a label that overlaps one already placed fades out over about 0.18 s (at once under reduced motion). Districts never hide. Canvases are drawn at 80 px or more and mipmapped, so a 40 px name is sharp at twice the pixel density. The board's edge is unchanged.
+- **Why:** With fixed world sizes, names were too big up close and crowded each other. The board edge and labels lab compared the options, and this one kept the look while fixing size and overlap.
+- **Considered:** Constant screen size; fixed world size as built in [3.53](#353-the-miniature-is-plan-v2s-board); moving Inner suburbs' label away from Downtown's (not needed: at the default camera they sit about 130 px apart at 1440 and do not touch at 390).
+- **Who:** Jason, after the board edge and labels lab. **When:** 2026-12-08.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

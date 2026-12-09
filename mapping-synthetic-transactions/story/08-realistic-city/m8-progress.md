@@ -18,6 +18,7 @@ Resume from here: read this file, then [the brief](prompts/m8-realistic-city.md)
 | D2 stills (hero, Full scale, map sheet) retaken at noon on A5; GIFs captioned as the old town | c8d6636 | |
 | C5: the new Miniature on the storm day, Jul 5 and Oct 15 (290 homes, no errors); a record selected on two days | (check only) | |
 | D4: agent pages rebuilt (nothing changed); PRs #171–#173 in the milestone script | this commit | |
+| Labels scale with the board (3.57), after Jason's 8 p.m. decision on the board edge and labels lab; edge unchanged | this commit | Inner suburbs not moved |
 
 ## In progress
 
