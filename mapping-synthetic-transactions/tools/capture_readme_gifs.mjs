@@ -401,14 +401,24 @@ const label = (id) => `label[for="${id}"]`;
 
 const SCENES = {
   '01-city': {
-    seconds: 8, tol: 9, alt: 'Medianville',
+    seconds: 13, tol: 9, alt: 'Medianville',
     async setup(page) { await ready(page); await evaluate(page, "document.getElementById('s5').click(); App.seek(712)"); await place(page, 700, 470); await sleep(1500); },
     async run(page) {
       await sleep(1300);
-      const map = await spot(page, label('v-map')); await moveTo(page, map.x, map.y, 800); await click(page);
-      await sleep(2700);
-      const mini = await spot(page, label('v-mini')); await moveTo(page, mini.x, mini.y, 500); await click(page);
-      await sleep(200); await moveTo(page, 760, 520, 900);
+      // Flows: open the pop-over, show Records, and let the ribbons draw
+      const fl = await spot(page, '#fl-btn'); await moveTo(page, fl.x, fl.y, 800); await click(page);
+      await sleep(500);
+      const rec = await spot(page, label('flm-records')); await moveTo(page, rec.x, rec.y, 600); await click(page);
+      await sleep(900);
+      await moveTo(page, fl.x, fl.y, 500); await click(page); // closes the pop-over
+      // zoom out so the whole board and its ribbons show
+      const zo = await spot(page, '#zout'); await moveTo(page, zo.x, zo.y, 500); await click(page); await sleep(500); await click(page);
+      await sleep(1700);
+      await sleep(300);
+      // the folded-map icon button opens the printed map sheet
+      const map = await spot(page, '.mapctl .mv-mapbtn'); await moveTo(page, map.x, map.y, 700); await click(page);
+      await sleep(2200);
+      await moveTo(page, 760, 520, 900);
     },
   },
   '02-household': {
@@ -501,6 +511,29 @@ const SCENES = {
       const row = await spot(page, '.rows .rr', { dx: -80 }); await moveTo(page, row.x, row.y, 900); await click(page);
       await sleep(900); await moveTo(page, row.x + 120, row.y + 220, 900);
       await sleep(2000);
+    },
+  },
+  '08-full-scale': {
+    seconds: 9, tol: 9, alt: 'Full scale',
+    async setup(page) {
+      await ready(page);
+      // High as a saved choice, so the automatic step-down toast can't change the level mid-clip
+      await evaluate(page, "document.getElementById('vsq-high').click()");
+      await evaluate(page, "document.getElementById('s5').click(); App.seek(720)");
+      await evaluate(page, "document.getElementById('v-full').click()");
+      await waitFor(page, "window.FullView && FullView.quality && FullView.quality() === 'high' && !document.querySelector('#L-full .loading') && document.getElementById('dtabs') && !document.getElementById('dtabs').hidden", 180000, 'Full scale to load');
+      await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.setCam(Object.assign({}, f, { h: f.h * 0.5 })); })()");
+      await place(page, 900, 600); await sleep(4000);
+    },
+    async run(page) {
+      await sleep(800);
+      // down to street level in Downtown, then a slow turn along the street
+      await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.flyTo({ x: f.x + 90, z: f.z, h: 45, pitch: 14, heading: f.heading }); })()");
+      await moveTo(page, 700, 500, 1500);
+      await sleep(2000);
+      await evaluate(page, "(() => { const c = FullView.getCam(); FullView.flyTo({ heading: c.heading + 0.4, h: 45, pitch: 14 }); })()");
+      await moveTo(page, 780, 420, 2200);
+      await sleep(3200);
     },
   },
   '07-lens': {
