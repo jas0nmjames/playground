@@ -27,7 +27,7 @@
 
 ## Human pages
 
-- [The viewer](https://medianville.netlify.app/): the day played back on a miniature town and a county-sized Full scale city, each opening a printed map sheet, with the systems lens over it
+- [The viewer](https://medianville.netlify.app/): the day played back on A5, the valley city, as a 24 × 18 Miniature board or a county-sized Full scale city, each opening a printed map sheet, with the systems lens over it; every walker, car and paratransit van is a real trip
 - [The data explorer](https://medianville.netlify.app/explorer/): the same day as tables to filter, search and group
 - [The systems lens](https://medianville.netlify.app/systems-lens/): one composite block in each district, as layers of circumstances
 - [About](https://medianville.netlify.app/about/)
