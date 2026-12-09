@@ -513,6 +513,29 @@ const SCENES = {
       await sleep(2000);
     },
   },
+  '08-full-scale': {
+    seconds: 9, tol: 9, alt: 'Full scale',
+    async setup(page) {
+      await ready(page);
+      // High as a saved choice, so the automatic step-down toast can't change the level mid-clip
+      await evaluate(page, "document.getElementById('vsq-high').click()");
+      await evaluate(page, "document.getElementById('s5').click(); App.seek(720)");
+      await evaluate(page, "document.getElementById('v-full').click()");
+      await waitFor(page, "window.FullView && FullView.quality && FullView.quality() === 'high' && !document.querySelector('#L-full .loading') && document.getElementById('dtabs') && !document.getElementById('dtabs').hidden", 180000, 'Full scale to load');
+      await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.setCam(Object.assign({}, f, { h: f.h * 0.5 })); })()");
+      await place(page, 900, 600); await sleep(4000);
+    },
+    async run(page) {
+      await sleep(800);
+      // down to street level in Downtown, then a slow turn along the street
+      await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.flyTo({ x: f.x + 90, z: f.z, h: 45, pitch: 14, heading: f.heading }); })()");
+      await moveTo(page, 700, 500, 1500);
+      await sleep(2000);
+      await evaluate(page, "(() => { const c = FullView.getCam(); FullView.flyTo({ heading: c.heading + 0.4, h: 45, pitch: 14 }); })()");
+      await moveTo(page, 780, 420, 2200);
+      await sleep(3200);
+    },
+  },
   '07-lens': {
     seconds: 13, tol: 7,
     url: (base) => viewer(base, '', 'household=H22924'),
