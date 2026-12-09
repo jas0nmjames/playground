@@ -154,7 +154,7 @@ The full list is on the [About page](https://medianville.netlify.app/about/).
 
 ## What's next
 
-The latest pass, M8 (viewer v6, planned), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+The latest pass, M8 (viewer v6), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
 
 Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
 - Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.

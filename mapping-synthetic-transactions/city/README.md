@@ -19,7 +19,7 @@ decision 3.16 (one map control per view) overrides it for the map controls.
 ## Coordinates
 
 - **Plan meters** (`plan.js`, `fullscale.js`, `mapsheet.js`): +x east, −z north, as `county.json` and the chunks. Ground at y = 0.
-- **Miniature world** (`index.html`'s Miniature): v3's 20 × 20 board in tile units, centered on 0 (`H.W2(tile)`).
+- **Miniature world** (`index.html`'s Miniature): plan-v2's 24 × 18 board (`MV_BOARD`, `data/plan/v2/miniature.js`) in tile units, centered on 0 (`H.W2(tile)`).
 - The bridge (`MVPlan.miniToPlan`, `MVPlan.planToMini`, `MVPlan.miniOfRep`) is the only place that converts. Wave 4 replaces it.
 
 ## `MVPlan` (`plan.js`)
