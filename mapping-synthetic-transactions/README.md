@@ -149,7 +149,7 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 
 ## History
 
-The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5) name tags and archive folders; milestones (M1 to M8) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
+The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5, v6) name tags and archive folders; milestones (M1 to M8) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
 
 | Milestone | Shipped as | Viewer | Data run | Data plan phases |
 |---|---|---|---|---|
@@ -160,11 +160,11 @@ The work is told as milestones, each with its own chapter in [the story](story/)
 | [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
 | [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
 | [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
-| [M8 The realistic city](story/08-realistic-city/) | v6, planned | v6: the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
+| [M8 The realistic city](story/08-realistic-city/) | v6 | v6, the realistic city ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
 
-No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and 2026-12-03.
+No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26, 2026-12-03 and 2026-12-09.
 
 **Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
 
@@ -173,8 +173,8 @@ No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and
 | v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The first viewer: the first day, drawn as lights on an abstract map | [Archive](archive/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
 | v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
-| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](./) |
-| v6 | — | planned | M8: the Miniature rebuilt on A5, one city across the Map, the Miniature, Full scale, the lens and Data, and Full scale's light and trees from the era kits lab | — |
+| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon; latest until v6 | [Archive](archive/v5-full-scale/) · [`viewer-v5`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) |
+| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High. **Latest.** It gets its frozen copy in the archive only when v7 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 
@@ -244,7 +244,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer (v6 once M8 is tagged; v5 before it): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `index.html` | The latest viewer (v6): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
