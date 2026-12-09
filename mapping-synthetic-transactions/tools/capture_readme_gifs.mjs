@@ -401,14 +401,24 @@ const label = (id) => `label[for="${id}"]`;
 
 const SCENES = {
   '01-city': {
-    seconds: 8, tol: 9, alt: 'Medianville',
+    seconds: 13, tol: 9, alt: 'Medianville',
     async setup(page) { await ready(page); await evaluate(page, "document.getElementById('s5').click(); App.seek(712)"); await place(page, 700, 470); await sleep(1500); },
     async run(page) {
       await sleep(1300);
-      const map = await spot(page, label('v-map')); await moveTo(page, map.x, map.y, 800); await click(page);
-      await sleep(2700);
-      const mini = await spot(page, label('v-mini')); await moveTo(page, mini.x, mini.y, 500); await click(page);
-      await sleep(200); await moveTo(page, 760, 520, 900);
+      // Flows: open the pop-over, show Records, and let the ribbons draw
+      const fl = await spot(page, '#fl-btn'); await moveTo(page, fl.x, fl.y, 800); await click(page);
+      await sleep(500);
+      const rec = await spot(page, label('flm-records')); await moveTo(page, rec.x, rec.y, 600); await click(page);
+      await sleep(900);
+      await moveTo(page, fl.x, fl.y, 500); await click(page); // closes the pop-over
+      // zoom out so the whole board and its ribbons show
+      const zo = await spot(page, '#zout'); await moveTo(page, zo.x, zo.y, 500); await click(page); await sleep(500); await click(page);
+      await sleep(1700);
+      await sleep(300);
+      // the folded-map icon button opens the printed map sheet
+      const map = await spot(page, '.mapctl .mv-mapbtn'); await moveTo(page, map.x, map.y, 700); await click(page);
+      await sleep(2200);
+      await moveTo(page, 760, 520, 900);
     },
   },
   '02-household': {
