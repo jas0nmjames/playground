@@ -8,6 +8,9 @@
  *   index.html    the filter buttons, pinned cards, project cards and the
  *                 "last updated" line (also between markers)
  *   projects.json the same list as data, for other sites to read
+ *   mapping-synthetic-transactions/README.md and about/index.html
+ *                 the feature sections, from mapping-synthetic-transactions/docs/features.md
+ *                 (see mapping-synthetic-transactions/tools/features.js)
  *
  *   node scripts/build.js          write the files
  *   node scripts/build.js --check  change nothing; exit 1 if any file is out of date
@@ -254,7 +257,8 @@ function buildJson(projects) {
 
 const projects = collectProjects();
 const noStatus = projects.filter(p => !p.status).map(p => p.dir);
-const outputs = [buildReadme(projects), buildIndex(projects), buildJson(projects)];
+const outputs = [buildReadme(projects), buildIndex(projects), buildJson(projects),
+  ...require('../mapping-synthetic-transactions/tools/features').outputs()];
 
 const stale = outputs.filter(o => !fs.existsSync(o.file) || fs.readFileSync(o.file, 'utf8') !== o.content);
 

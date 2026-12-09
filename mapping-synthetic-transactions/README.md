@@ -1,10 +1,10 @@
 ---
 published: 2026-11-17
-updated: 2026-11-24
+updated: 2026-12-09
 tags: generative
 url: https://medianville.netlify.app/
 title: Medianville
-summary: One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town, a full-scale county with every household in its own home, and a printed map sheet, with a systems lens and a data explorer.
+summary: v6, the realistic city, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
 status: active
 issue: 115
@@ -14,11 +14,17 @@ issue: 115
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/7162487b-5b7b-4cba-829f-bf319d02e97c/deploy-status)](https://app.netlify.com/projects/medianville/deploys)
 
+<!-- BEGIN features-opening -->
+` (one line, in the city section) is the sentence llms.txt uses for the viewer.
+- A stretch of lines between an `only:readme` comment line and a `/only` comment line stays out of About (the two
+  comment lines are written as an HTML comment with `only:readme` or `/only` inside).
+-->
+
 Medianville is a fictitious American city of about 100,000 people. Built with publicly available research, it simulates representative days of financial life and beyond, including government services and unpaid labor. It shows the human goal behind each transaction and maps the surrounding societal contexts.
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city, Downtown's towers in the middle with the Ash River and the rail beside them, the inner suburbs, the outer suburbs and the open country around it, failure flags on homes and places, and the Key with the line "One home stands for about 150 households · one place for about 20 organizations", beside the Activity panel.](readme-media/00-miniature-board.jpg)
+![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city seen from a little above, with the A to X and 1 to 18 grid along its edge, the six district names on chips pinned to the board by thin stems, smaller chips for communities and landmarks, Downtown's towers in the middle with the Ash River beside them, the Key with the line "One home stands for about 150 households · one place for about 20 organizations", and the Flows and Sound buttons, beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
 ## One household's day
 
@@ -41,6 +47,7 @@ Government services and unpaid labor are records too. On the baseline day, more 
 ![The Activity panel's chips switch off purchases, income, bills and failures one at a time, until only public services (violet dashed paths) and unpaid work (white dotted paths) cross the miniature town on a weekday morning.](readme-media/03-beyond-money.gif)
 
 *Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
+<!-- END features-opening -->
 
 ## Why I made this
 
@@ -56,19 +63,28 @@ This doesn't replace research with real people. It's a way to explore what publi
 
 A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 800 detailed records (500 in v1, 300 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction. Layout and interaction questions are settled first with quick wireframes in the conversation, and only the chosen direction is built at full fidelity, which keeps model use down ([decision 5.6](story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
 
-The city's map comes after the simulation, not before it. A separate step lays out the streets and buildings ([the city plan as data](reference/medianville-city-plan-data.md)), and another gives every household and organization a place in it, using only facts that are the same on every day, so an address never changes between days and no random numbers are drawn ([decisions 2.13 and 5.7](story/decisions.md#213-addresses-are-drawn-after-the-simulation-with-no-randomness)). A record's travel miles come from the simulator's table of distances between districts, so they can differ from distances on the map until trips are routed on the plan. Full scale and the map sheet draw the plan; the Miniature shows it through representative buildings until it is rebuilt on the plan.
+The city's map comes after the simulation, not before it. A separate step lays out the streets and buildings ([the city plan as data](reference/medianville-city-plan-data.md)), and another gives every household and organization a place in it, using only facts that are the same on every day, so an address never changes between days and no random numbers are drawn ([decisions 2.13 and 5.7](story/decisions.md#213-addresses-are-drawn-after-the-simulation-with-no-randomness)). A record's travel miles come from the simulator's table of distances between districts, so they can differ from distances on the map until trips are routed on the plan. Every view draws the plan: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.
 
+<!-- BEGIN features-body -->
 ## The city
 
-**Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: the same A5 valley city on a 24 × 18 board, where one home stands for about 150 households and one place for about 20 organizations, so the whole day fits on one board. The six districts sit in their cells as on the map sheet, each in its own era's buildings (rowhouses and towers Downtown, ranches in the inner suburbs, builder plans in the outer suburbs, mill cottages in Ashford Mills, farm-town houses in Dunmore, farmsteads in the open country), with the Ash River, the creeks, the rail, the interstate, the spur and the Parkway between them. A Flows button draws ribbons between the districts for the day so far, by records, money or failures. Turn, tilt and zoom it; people walk on two legs (every figure is a real trip, and tapping one opens its record), trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. In Full scale the sky follows the camera, about half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) and the builder's trees are the era kits lab's lobed trees on Balanced and High, lit like the lab by the sky as well as the sun ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high), [3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
+**One city, A5, in every view.** The Map, the Miniature, Full scale, the systems lens and Data describe the same valley city, drawn from plan-v2: the same places, the same names, the six districts in their cells with the Ash River, the creeks, the rail, the interstate, the spur and the Parkway between them.
+
+**Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: the A5 valley city on a 24 × 18 board, where one home stands for about 150 households and one place for about 20 organizations, so the whole day fits on one board. Each district is in its own era's buildings (rowhouses and towers Downtown, ranches in the inner suburbs, builder plans in the outer suburbs, mill cottages in Ashford Mills, farm-town houses in Dunmore, farmsteads in the open country), and what each building stands for is printed on the board. The out-of-town places sit on the collar at the State Road, and a grid of A to X across and 1 to 18 down runs along the edge. Tilt-shift is on by default. A Flows button draws ribbons between the districts for the day so far, by records, money or failures. Turn, tilt and zoom it; trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
+
+**Names on the Miniature.** Districts, communities and landmarks are named on chips pinned to the board by thin stems. The chips scale with the board, from 6 to 40 px, and the lower-ranked names give way where they would overlap ([3.57](story/decisions.md#357-miniature-labels-scale-with-the-board-clamped-640-px-lower-ranks-give-way), [3.58](story/decisions.md#358-miniature-labels-pinned-chips)).
+
+**People and cars are real trips.** Every walker, car and paratransit van is a record with a travel mode, routed along the plan's streets, and nothing else moves: there is no filler traffic in either city. Tap one to open its record; it shows the person's age, and strollers, canes and wheelchairs appear only where the data calls for them. In Full scale on Balanced and High the camera follows the one you tap for a few seconds, and walking legs are drawn ([3.37](story/decisions.md#337-movers-are-records-in-motion-in-both-cities)).
 
 ![Full scale at noon on High quality, lit like the era kits lab: Downtown's grid of brick rowhouses, apartment blocks and towers from above, failure flags on the places where attempts stopped, the district tabs along the top with Downtown chosen, the minimap in the corner and the Activity panel on the right.](readme-media/08-full-scale.webp)
 
-**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country, turned so the sun is behind or beside you ([3.47](story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). In Full scale on Balanced and High, walkers and cars are the day's real trips from home to the place on the plan's streets; tap one to open its record, and the camera follows it for a few seconds ([3.37](story/decisions.md#337-movers-are-records-in-motion-in-both-cities)). Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale always opens on High, and only a choice you make in View settings is remembered; if the frame rate stays low, Full scale steps down a level and says so, for that visit only ([3.59](story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
+**Full scale's light and detail.** The sky follows the camera and lights the city with the sun: sky and hemisphere light, exposure and a grade on every quality level, the same look as the era kits lab, and cameras that keep the sun behind or beside you ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.47](story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). On Balanced and High, yard trees are the lab's lobed trees ([3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high)), shops and places carry lettered signs, streets have name blades, cars come in seven kinds, parking lots are about half full, windows have sills and muntins, porches have their own forms, and wires run between the poles ([3.36](story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)). About half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) ([3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)).
+
+**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
-![The map sheet opened over the Miniature at noon: a printed sheet of plan-v2's Downtown with its neighbourhoods (Riverfront, Foundry District, Old Depot, Midtown, College Hill), the Ash River, the rail, the I-361 spur toward Garfield Park in the inner suburbs, and failure markers, with the key at the lower left and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
+![The map sheet opened over the Miniature at noon: a printed sheet of plan-v2's Downtown with its neighborhoods (Riverfront, Foundry District, Old Depot, Midtown, College Hill), the Ash River, the rail, the I-361 spur toward Garfield Park in the inner suburbs, and failure markers, with the key at the lower left and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
 
 [Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
 
@@ -124,18 +140,21 @@ How it's built: [`llms.txt`](llms.txt) is written by hand, with the provenance n
 
 Main limits:
 - Households are built by rule to match national shares, not drawn from Census microdata.
-- Wages run about 14% high on purpose, to make up for households smaller than real ones.
+- Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
-- Positions in the animated city are approximate.
-- Travel miles come from the simulator's district table, not from the city plan's map.
+- Positions in the animated city are approximate: one home stands for about 150 households.
+- Travel miles come from the simulator's district table, not from the city plan's map, so a trip's drawn route can differ from its miles.
+- Car movement is rough in places: cars turn without easing, some start at the curb or fade in, and they can bunch up.
+- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.netlify.app/about/#blind).
 
 The full list is on the [About page](https://medianville.netlify.app/about/).
+<!-- END features-body -->
 
 ## What's next
 
-The latest pass, M8 (viewer v6, planned), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+The latest pass, M8 (viewer v6), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
 
 Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
 - Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
@@ -149,7 +168,7 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 
 ## History
 
-The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5) name tags and archive folders; milestones (M1 to M8) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
+The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5, v6) name tags and archive folders; milestones (M1 to M8) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
 
 | Milestone | Shipped as | Viewer | Data run | Data plan phases |
 |---|---|---|---|---|
@@ -160,11 +179,11 @@ The work is told as milestones, each with its own chapter in [the story](story/)
 | [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
 | [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
 | [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
-| [M8 The realistic city](story/08-realistic-city/) | v6, planned | v6: the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
+| [M8 The realistic city](story/08-realistic-city/) | v6 | v6, the realistic city ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
 
-No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and 2026-12-03.
+No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26, 2026-12-03 and 2026-12-09.
 
 **Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
 
@@ -173,8 +192,8 @@ No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and
 | v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The first viewer: the first day, drawn as lights on an abstract map | [Archive](archive/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
 | v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
-| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](./) |
-| v6 | — | planned | M8: the Miniature rebuilt on A5, one city across the Map, the Miniature, Full scale, the lens and Data, and Full scale's light and trees from the era kits lab | — |
+| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon; latest until v6 | [Archive](archive/v5-full-scale/) · [`viewer-v5`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) |
+| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High. **Latest.** It gets its frozen copy in the archive only when v7 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 
@@ -244,8 +263,9 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer (v6 once M8 is tagged; v5 before it): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
-| `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. |
+| `index.html` | The latest viewer (v6): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. Its feature and limits sections are generated from `docs/features.md`. |
+| `docs/features.md` | The one source for the feature docs: the opening, the city, the data explorer, the systems lens, what's real and the main limits. `node scripts/build.js` (from the repository root) writes it into this README and `about/index.html` between their `features-` markers and into the viewer line of `llms.txt`; `node scripts/build.js --check` fails when they drift. Edit it, not the generated blocks. `tools/features.js` does the writing ([decision 6.9](story/decisions.md#69-the-feature-docs-have-one-source)). |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
 | `sound.js` | The latest viewer's sound, generated in the browser with Web Audio |
@@ -434,6 +454,8 @@ The lens on laptops was one Claude Code session (claude-opus-5-5) on November 25
 
 The chapter-one release was one Claude Code session (claude-sonnet-5-5) on December 2, 2026, from Jason's brief, to close the project's current phase after wave 3a. It added a phone guard to Full scale's detail cache, made Data an overlay beside the Systems lens, added search and fly-to in both cities, reworded the lens text that disagreed with the run, checked three lab defects in the code, wrote the banking framing, "What Medianville can't see yet" and "What's next", added cloud shadows and trees in the wind to Full scale, and switched the repository links to `main`. [Decisions 3.21 to 3.26](story/decisions.md#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default) record the choices.
 
+The v6 docs pass was one Claude Code session (claude-sonnet-5-5) on December 9, 2026, from Jason's brief, saved as [`story/08-realistic-city/prompts/docs-pass-v6.md`](story/08-realistic-city/prompts/docs-pass-v6.md), after the `viewer-v6` release. It added v6 to the version tables and the archive, froze v5 into `archive/v5-full-scale/`, wrote `docs/features.md` as the one source for the feature docs and generated it into this README, the About page and `llms.txt` with a drift check in `scripts/build.js`, recorded decisions 5.10 and 6.9, fixed stale references, updated the playground README's entry, and retook the README's Miniature still. It used no subagents. It could not retake the GIFs: the container renders the city at under two frames a second.
+
 | Created | Tool | Model | Estimated energy consumption[^claude] | Estimated carbon emissions | Estimated water usage |
 |---|---|---|---|---|---|
 | November 16, 2026 | Claude app | claude-fable-5-2 | not measurable from here | — | — |
@@ -458,6 +480,7 @@ The chapter-one release was one Claude Code session (claude-sonnet-5-5) on Decem
 | November 25, 2026 | Claude Code (public sharing pass: intro, README and GIFs) | claude-opus-5-5 | 2.700 kWh | 1.042 kg CO₂ | 1.350 L |
 | November 25, 2026 | Claude Code (the systems lens on laptops) | claude-opus-5-5 | 1.260 kWh | 0.486 kg CO₂ | 0.630 L |
 | December 2, 2026 | Claude Code, cloud (chapter-one release) | claude-sonnet-5-5 | not measured | — | — |
+| December 9, 2026 | Claude Code, cloud (v6 docs pass) | claude-sonnet-5-5 | not measured | — | — |
 | **Total (countable)** | | | **34.380 kWh** | **13.271 kg CO₂** | **17.190 L** |
 
 [^claude]: assuming 18 Wh per model API request; carbon at 0.386 kg CO₂ per kWh and water at 0.5 L per kWh, as across this playground; does not include estimate for foundation model training. The Claude Code rows are the three passes above: 39 and 6 requests measured in the session transcript, and 56 for the third, of which 41 were measured before this README was written and 15 are an estimate for the README, the commit, the pull request and the reply. The first pass was estimated at 32 requests when it shipped and measured at 39 afterwards. That's 101 requests in all; at the time of measuring, the session had used ≈ 24M tokens, about 97% of them cache reads. The phase 5 row is 300 requests: 285 measured in the session's transcript and its two reader agents' transcripts (deduplicated by message id; about 106M tokens, nearly all cache reads), and 15 estimated for the last commit, the pull request and the reply. The phase 6 row is 181 requests: 151 measured in the session's transcript and its three web-reading agents' transcripts (deduplicated by message id; about 42M tokens, 98% of them cache reads), and 30 estimated for the README, the commits, the pull request and the reply. The polish pass row is 120 requests: 104 measured in the session's transcript (deduplicated by message id; about 18M tokens, 98% of them cache reads), and 16 estimated for the README, the last commit and the reply. The sources and docs review is an estimate of about 45 requests, counted from the session's tool calls. The M7 first pass row is 165 requests: 157 measured in the session's transcript (deduplicated by message id; about 54M tokens, 98% of them cache reads), and 8 estimated for the last commit, the pull request's update and the reply. The public sharing pass row is 150 requests: 128 measured in the session's transcript (deduplicated by message id; about 34M tokens, 99% of them cache reads), and 22 estimated for the last edits, the commit, the pull request and the reply. The lens on laptops row is 70 requests: 55 measured in the session's transcript (deduplicated by message id; about 8.5M tokens, 97% of them cache reads), and 15 estimated for the README, the commits, the pull request and the reply.

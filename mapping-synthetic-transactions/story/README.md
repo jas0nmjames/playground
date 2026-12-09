@@ -6,7 +6,7 @@ Each milestone has a folder with its documents, screenshots and a README: when, 
 
 ## Versions
 
-Two axes ([decision 5.8](decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5) name tags and archive folders; milestones (M1 to M8) are the plan and the story. The table maps one to the other. Data runs keep their own version numbers.
+Two axes ([decision 5.8](decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5, v6) name tags and archive folders; milestones (M1 to M8) are the plan and the story. The table maps one to the other. Data runs keep their own version numbers.
 
 | Milestone | Shipped as | Viewer | Data run | Data plan phases |
 |---|---|---|---|---|
@@ -17,11 +17,11 @@ Two axes ([decision 5.8](decisions.md#58-two-axes-viewer-versions-and-milestones
 | M5 More time | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
 | M6 Refinements | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
 | M7 Open to agents | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents | — |
-| M8 The realistic city | v6, planned | v6: the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
+| M8 The realistic city | v6 | v6, the realistic city ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2. The [data update plan](03-grounding-in-evidence/medianville-data-update-plan.md#8-phases)'s own phase 6 (households from ACS microdata, a year at 10%) is still to come.
 
-No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and 2026-12-03; before the `viewer-v4` tag the latest viewer was untagged.
+No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26, 2026-12-03 and 2026-12-09; before the `viewer-v4` tag the latest viewer was untagged.
 
 **Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
 
@@ -30,8 +30,8 @@ No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and
 | v1 | [`2379e72`](https://github.com/jas0nmjames/playground/commit/2379e72) ([#54](https://github.com/jas0nmjames/playground/pull/54)) | 2026-11-17 | The night map: the first day, drawn as lights on an abstract map | [Archive](../archive/m1-night-map/) · [`medianville-m1-one-day`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m1-one-day) |
 | v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](../archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](../archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
-| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon. The latest viewer; archived when v6 replaces it | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) · [the viewer](../) |
-| v6 | — | planned | M8: the Miniature rebuilt on A5, one city across the Map, the Miniature, Full scale, the lens and Data, and Full scale's light and trees from the era kits lab | — |
+| v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon; latest until v6 | [Archive](../archive/v5-full-scale/) · [`viewer-v5`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) |
+| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High. **Latest.** It gets its frozen copy in the archive only when v7 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) · [the viewer](../) |
 
 ## The milestones
 
@@ -43,7 +43,7 @@ No viewer v2 shipped; the numbering skips it. v4 and v5 are dated 2026-11-26 and
 - [M5 More time](05-more-time/), Nov 20–21: v2's simulator changes, the typed-day year, the March 2027 month, close reading and publishing, and the lens's district tier.
 - [M6 Refinements](06-refinements/), Nov 21 onward: polish, rendering fixes, the day control, Sound on the city, the explorer header, this story, and the public sharing pass (a shorter intro and the README's GIFs). Its README keeps a running log.
 - [M7 Open to agents](07-open-to-agents/), Nov 24 onward: the site made readable by agents and LLMs. The first pass: `llms.txt`, Markdown pages for every run and district, a data dictionary, licenses for the data, and Copy for AI on a record.
-- [M8 The realistic city](08-realistic-city/), Dec 3 onward: A5 and plan-v2 (moved from M6's log), then one city across every view on A5, the Miniature rebuilt on its 24 × 18 cells, and Full scale's light and trees matched to the era kits lab. It ships as viewer v6, planned.
+- [M8 The realistic city](08-realistic-city/), Dec 3 onward: A5 and plan-v2 (moved from M6's log), then one city across every view on A5, the Miniature rebuilt on its 24 × 18 cells, and Full scale's light and trees matched to the era kits lab. It shipped as viewer v6 on Dec 9 ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)).
 
 ## Next
 
