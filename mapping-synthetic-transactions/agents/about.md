@@ -171,13 +171,16 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 ## What’s next
 
+The latest pass, M8, made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5’s cells, and Full scale’s light and trees now follow the era kits lab. Car movement is the known issue: cars don’t turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+
 Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
 
+- Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
-- The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–T / 1–20 grid on the county map sheet.
+- The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–X / 1–18 grid on the county map sheet.
 - Evals of how realistic the records are.
 - Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 

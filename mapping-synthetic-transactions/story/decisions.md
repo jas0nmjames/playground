@@ -504,7 +504,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.45 The systems lens and the Miniature share one grid
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
-- **Decided:** As a direction: the systems lens and the Miniature share one grid, the board's 24 × 18 tiles with their A–T / 1–20 collar. In M8 only a locator ties them (where a block sits on the board, as a grid reference), and only if there is time. Drawing the lens's blocks on the Miniature's cells is a lab after M8.
+- **Decided:** As a direction: the systems lens and the Miniature share one grid, the board's 24 × 18 tiles with their collar (A–X / 1–18 as built, [3.53](#353-the-miniature-is-plan-v2s-board)). In M8 only a locator ties them (where a block sits on the board, as a grid reference), and only if there is time. Drawing the lens's blocks on the Miniature's cells is a lab after M8.
 - **Why:** The lens describes places on the land; one grid lets a reader find a block on the board and the board's area in the lens without a second map.
 - **Considered:** Keeping the lens as an overlay with no tie to the board ([4.4](#44-the-lens-as-an-overlay-on-the-city) stays: the lens is still an overlay).
 - **Who:** Jason. **When:** 2026-12-08. **Source:** [the M8 brief](08-realistic-city/prompts/m8-realistic-city.md).
@@ -538,7 +538,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.50 Full scale's first frame looks at Courthouse Square from low and oblique
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
-- **Decided:** The Downtown tab, and Full scale's first frame when the aim is Downtown, look at the courthouse landmark of plan-v2 at a 24 degree pitch, as much of its neighbourhood as fits across the view, inside 0.9 of High quality's full-detail radius (720 m), with the sun behind or beside the camera. The heading comes from one function, `sunSafeHeading` in `city/fs-frame.js`, for track E's sun-aware heading to replace. A first frame elsewhere keeps its aim, low and oblique. Outer suburbs' tab moves off a thin spot (the north community's meadow) to where the district's buildings are thickest. The other four tabs were checked and stay.
+- **Decided:** The Downtown tab, and Full scale's first frame when the aim is Downtown, look at the courthouse landmark of plan-v2 at a 24 degree pitch, as much of its neighbourhood as fits across the view, inside 0.9 of High quality's full-detail radius (720 m), with the sun behind or beside the camera. The heading comes from track E's `sunHeading` in `city/fs-look.js` ([3.47](#347-cameras-keep-the-sun-behind-or-beside-them)), the one function every flight without its own heading uses. A first frame elsewhere keeps its aim, low and oblique. Outer suburbs' tab moves off a thin spot (the north community's meadow) to where the district's buildings are thickest. The other four tabs were checked and stay.
 - **Why:** The first frame showed the west end's rowhouse courts from 900 m up, outside full detail, which read flat and repetitive.
 - **Considered:** Hard-coded camera positions (no: from the plan); framing every tab obliquely (not needed).
 - **Who:** Claude, track C, on Jason's brief. **When:** 2026-12-08.
@@ -555,6 +555,39 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** A second pass over every line of `blocks.json` against plan-v2 (Larkin, the spur, the river, Brannock Run, the creeks, adjoining districts, Fox Hollow, the north community) finds nothing the new land makes untrue beyond [3.43](#343-the-smallest-lens-rewordings-the-new-land-needs)'s four lines. A test keeps every river or creek the lens names a water body of plan-v2. Left for Jason: Larkin's plate draws the spur at its west and the floodplain at its east, the land has them the other way (a diagram since spec-v1.1, C10 in the city plan spec).
 - **Why:** 3.43's rule: change a line only where the new land makes it untrue.
 - **Who:** Claude, track C. **When:** 2026-12-08.
+
+### 3.53 The Miniature is plan-v2's board
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Miniature is rebuilt on the A5 layout: 24 × 18 tiles from `data/plan/v2/miniature.js`, the six districts in their cells with their names (each district's name once at its largest cell, community names smaller), one building for each representative of `rep_buildings.csv` (one home for about 150 households, one place for about 20 organizations, landmarks on their tiles) drawn in its district's era kit at Miniature scale, with the river, creeks, rail, roads, spur and Parkway at board scale. Features run along the gaps between cells (A1 choice 1B); out of town is not a tile but a printed arrow and label on the collar at the State Road's west exit, "To other towns · 79 organizations", tappable like a place (2A); the collar's index is A–X across and 1–18 down, one label per tile (4A). `real-day.js` no longer folds D1 to D6 onto six v3 kinds: each household stands at its representative home's building, each organization at its representative's.
+- **Why:** After wave 3v the Miniature was still v3's 20 × 20 town while the rest of the site drew A5 (see [3.44](#344-one-city-across-every-view-before-smooth-car-motion)). One city, one set of tiles, one set of names.
+- **Considered:** Warping plan-v2's polylines onto the board through the cells (1A); giving out of town its own tile (2B); keeping the A–T / 1–20 collar as a sheet grid (4B).
+- **Who:** Jason, on the A1 wireframe (1B, 2A, 3A, 4A). **When:** 2026-12-08. **Source:** [the A1 wireframe](08-realistic-city/a1-wireframe.md), [the spec](../reference/medianville-city-plan-spec.md) section 7.
+
+### 3.54 What one building stands for is printed on the board
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** "One home stands for about 150 households · one place for about 20 organizations" is printed in the collar's south margin, repeated in the Key, and, below 1280 px where the Key is a button, shown as a small line on the board itself. The figures are the commonest `stands_for` among the representatives in the data, not typed in.
+- **Why:** A reader who counts the homes on the board should not take them for the city's households. The line has to be on screen without opening anything.
+- **Who:** Jason, on the A1 wireframe. **When:** 2026-12-08.
+
+### 3.55 Flow ribbons between the districts, as built
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** A Flows button in the city's bottom-right controls opens Off · Records · Money · Failures (3.18 as revised: the switch is on the city, not in the Key). Ribbons join the six districts' centroids, their widths the day-so-far totals from the records loaded so far: Records (the default once on) counts every record between a household and a place in another district, Money sums the amounts the Money moved card counts, Failures counts failed records exactly (never sampled, [3.4](#34-failures-are-never-sampled)). They show with the whole board in view and fade as you zoom in; under reduced motion the widths change once a simulated minute. They start off. Activity has no Money flows panel yet, so the popover and the Key say the totals are the day so far from the records in Activity, and the popover lists the six largest; the panel is noted for 3b. Out-of-town places and flows within one district are not drawn.
+- **Why:** The Miniature should show no number the rest of the site cannot explain.
+- **Considered:** Starting with ribbons on; a segmented control printed on the board.
+- **Who:** Jason (3A), Build. **When:** 2026-12-08.
+
+### 3.56 Tilt-shift is on by default in the Miniature (revises 3.13)
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Miniature's tilt-shift (the focus blur's band, grade and grain) is on by default and still a setting: Focus blur opens on Subtle and can be set to Off or Full. [3.13](#313-the-tilt-shift-lens-comes-back-as-a-setting-off-by-default) said off.
+- **Why:** Jason's brief of Nov 30 (C19 in the spec): the Miniature with tilt-shift on.
+- **Who:** Jason. **When:** 2026-12-08.
+
+### 3.57 Miniature labels scale with the board, clamped 6–40 px, lower ranks give way
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Miniature's floating names (districts, communities, landmarks) keep their look: Figtree 600 in ink with a paper halo. Their size now follows the board. Each frame, a label's on-screen font size is 0.62 × its world height (district 0.4, community 0.22, landmark 0.14) × the camera's focal length ÷ its depth, clamped to 6–40 CSS px. Zooming in grows the names until 40 px, then they hold; zooming out shrinks them to 6 px before their fades take them out. Lower ranks give way: by rank (district, community, landmark), and lower on screen first within a rank, a label that overlaps one already placed fades out over about 0.18 s (at once under reduced motion). Districts never hide. Canvases are drawn at 80 px or more and mipmapped, so a 40 px name is sharp at twice the pixel density. The board's edge is unchanged.
+- **Why:** With fixed world sizes, names were too big up close and crowded each other. The board edge and labels lab compared the options, and this one kept the look while fixing size and overlap.
+- **Considered:** Constant screen size; fixed world size as built in [3.53](#353-the-miniature-is-plan-v2s-board); moving Inner suburbs' label away from Downtown's (not needed: at the default camera they sit about 130 px apart at 1440 and do not touch at 390).
+- **Who:** Jason, after the board edge and labels lab. **When:** 2026-12-08.
 
 ## 4. The systems lens
 

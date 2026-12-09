@@ -542,6 +542,8 @@ const FullView = {
   flyTo(c, o = {}) {
     V.camSet = true;
     const b = { x: c.x ?? V.cam.x, z: c.z ?? V.cam.z, h: clamp(c.h ?? V.cam.h, HMIN, HMAX), heading: c.heading ?? V.cam.heading };
+    // turn the short way: the target heading is taken to the turn nearest the current one, so a flight never spins round
+    { const d = b.heading - V.cam.heading; b.heading = V.cam.heading + (d - 2 * Math.PI * Math.round(d / (2 * Math.PI))); }
     if (c.pitch != null) V.pitchT = clamp(c.pitch, PMIN, PMAX);
     const rm = window.App && App.S && App.S.rm;
     if (o.instant || rm) {

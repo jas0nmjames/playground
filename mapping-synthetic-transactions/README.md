@@ -18,13 +18,15 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The Miniature at 11:52 a.m. on the baseline day: the whole 20 × 20 board, downtown towers in the middle, failure flags on homes and stores, and the board's pale edge printed like the map sheet's margin, with a black neatline, tile ticks and the index letters and numbers, standing on its own against a blue-grey haze, beside the Activity panel.](readme-media/00-miniature-board.jpg)
+![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city, Downtown's towers in the middle with the Ash River and the rail beside them, the inner suburbs, the outer suburbs and the open country around it, failure flags on homes and places, and the Key with the line "One home stands for about 150 households · one place for about 20 organizations", beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
 ## One household's day
 
 This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Car insurance ($268.45) drafts at 1:46 a.m. At 11:23 a.m. the debit card is declined for $36.84 of gas, so they pay cash. At 6:05 p.m. they give up on the week's groceries ($56.81): there isn't enough on hand or on any card.
 
 ![Household H22924's declined $36.84 gas purchase at 11:23 a.m., open in the record sheet. The timeline is dragged into the evening, and the household's day then lists the abandoned groceries at 6:05 p.m., the cash fill-up, the declined card and the car insurance at 1:46 a.m.](readme-media/02-household.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 [Try it →](https://medianville.netlify.app/?intro=0&run=v2-2027-03-03#household=H22924)
 
@@ -37,6 +39,8 @@ Government services and unpaid labor are records too. On the baseline day, more 
 - A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.netlify.app/explorer/?run=v2-2027-03-03#record-R0188947)
 
 ![The Activity panel's chips switch off purchases, income, bills and failures one at a time, until only public services (violet dashed paths) and unpaid work (white dotted paths) cross the miniature town on a weekday morning.](readme-media/03-beyond-money.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 ## Why I made this
 
@@ -56,15 +60,15 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ## The city
 
-**Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: a small town where one home stands for about 150 households, so the whole day fits on one board. Turn, tilt and zoom it; people walk on two legs (every figure is a real trip, and tapping one opens its record), trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. In Full scale the sky follows the camera, about half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) and the builder's trees are the era kits lab's lobed trees on Balanced and High, lit like the lab by the sky as well as the sun ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high), [3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
+**Two cities: Miniature and Full scale.** The switch (or M) moves between two cities over the same day. The **Miniature** opens first: the same A5 valley city on a 24 × 18 board, where one home stands for about 150 households and one place for about 20 organizations, so the whole day fits on one board. The six districts sit in their cells as on the map sheet, each in its own era's buildings (rowhouses and towers Downtown, ranches in the inner suburbs, builder plans in the outer suburbs, mill cottages in Ashford Mills, farm-town houses in Dunmore, farmsteads in the open country), with the Ash River, the creeks, the rail, the interstate, the spur and the Parkway between them. A Flows button draws ribbons between the districts for the day so far, by records, money or failures. Turn, tilt and zoom it; people walk on two legs (every figure is a real trip, and tapping one opens its record), trees sway in the wind, and clouds cast slow shadows by day. **Full scale** puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. In Full scale the sky follows the camera, about half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) and the builder's trees are the era kits lab's lobed trees on Balanced and High, lit like the lab by the sky as well as the sun ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high), [3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
 
-![Full scale at 5:03 a.m.: the district tabs along the top with Inner suburbs chosen, the county's houses lit in the dark, the minimap in the corner, and the details of Marlow's Market in the panel on the right: records by kind, a histogram by hour and where its visitors came from.](readme-media/08-full-scale.webp)
+![Full scale at noon on High quality, lit like the era kits lab: Downtown's grid of brick rowhouses, apartment blocks and towers from above, failure flags on the places where attempts stopped, the district tabs along the top with Downtown chosen, the minimap in the corner and the Activity panel on the right.](readme-media/08-full-scale.webp)
 
 **Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country, turned so the sun is behind or beside you ([3.47](story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). In Full scale on Balanced and High, walkers and cars are the day's real trips from home to the place on the plan's streets; tap one to open its record, and the camera follows it for a few seconds ([3.37](story/decisions.md#337-movers-are-records-in-motion-in-both-cities)). Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High; on a phone Full scale starts on High) and tilt-shift; if the frame rate stays low, Full scale steps down a level and says so.
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
-![The map sheet opened over the Miniature at 5:03 a.m.: a printed sheet of the county with the six districts, the Ash River, the interstate and failure markers, a key at the lower left, and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
+![The map sheet opened over the Miniature at noon: a printed sheet of plan-v2's Downtown with its neighbourhoods (Riverfront, Foundry District, Old Depot, Midtown, College Hill), the Ash River, the rail, the I-361 spur toward Garfield Park in the inner suburbs, and failure markers, with the key at the lower left and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
 
 [Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
 
@@ -72,11 +76,15 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ![Playback in Live at 7:41 a.m., when the city is taking children to school; the pointer switches to 5 and then 20 minutes a second, and drags the timeline into the evening.](readme-media/04-speed.gif)
 
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
+
 [Try it →](https://medianville.netlify.app/?intro=0)
 
 **Change the day.** The baseline Wednesday plus 18 other typed days of 2027, including a winter storm, a heat wave, tax refunds and Social Security Wednesdays.
 
 ![The day menu opens under the day control and lists v2's 19 days and v1's March 3. Choosing Tuesday, January 19, the winter storm, reloads the city on that day, with power outages among the latest records.](readme-media/05-days.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 [Try it: winter storm →](https://medianville.netlify.app/?intro=0&run=v2-2027-01-19)
 
@@ -97,6 +105,8 @@ Records, households, people, organizations and a summary, with filters, search, 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](readme-media/07-lens.gif)
+
+*Recorded on the town before M8; the Miniature is now the 24 × 18 board above.*
 
 [Try it →](https://medianville.netlify.app/#lens=larkin/district)
 
@@ -125,13 +135,16 @@ The full list is on the [About page](https://medianville.netlify.app/about/).
 
 ## What's next
 
+The latest pass, M8 (viewer v6, planned), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+
 Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
+- Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
 
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground ([logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
-- The board's edge, next: a title block, a scale bar and a north arrow on the rim, and the same A to T / 1 to 20 grid on the county map sheet.
+- The board's edge, next: a title block, a scale bar and a north arrow on the rim, and the same A to X / 1 to 18 grid on the county map sheet.
 - Evals of how realistic the records are.
 
 ## History
@@ -231,7 +244,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer (v5): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `index.html` | The latest viewer (v6 once M8 is tagged; v5 before it): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
@@ -310,19 +323,24 @@ The research came in four rounds, and the [About page](https://jas0nmjames.githu
 
 The figures in this section are for v1's March 3, the day v3 first loaded; v2's days differ a little (the explorer and each run's `summary.md` have their counts).
 
-v3 was built as a Claude artifact around its own placeholder day: 4,130 records among 225 homes and 100 named buildings. `real-day.js` (once `v3/real-day.js`; the copy as first shipped is in [`archive/m2-miniature-and-map/`](archive/m2-miniature-and-map/)) swaps in the real run once it has downloaded. Records keep their real ids, names, amounts, districts, job statements and narratives. Only where they are drawn is approximate, because v3 draws one small town rather than the run's six districts.
+v3 was built as a Claude artifact around its own placeholder day: 4,130 records among 225 homes and 100 named buildings. `real-day.js` (once `v3/real-day.js`; the copy as first shipped is in [`archive/m2-miniature-and-map/`](archive/m2-miniature-and-map/)) swaps in the real run once it has downloaded. Records keep their real ids, names, amounts, districts, job statements and narratives. Only where they are drawn is approximate: since M8 the Miniature draws the run's six districts on A5's cells ([decision 3.53](story/decisions.md#353-the-miniature-is-plan-v2s-board)), at one building for each representative group rather than each address.
 
-**Homes.** Since wave 3a, each household is drawn at the v3 home that shows its representative building (`data/plan/v2/rep_buildings.csv`, [decision 3.15](story/decisions.md#315-representative-buildings-for-the-miniature-from-the-same-addresses)): neighbors in street order share a representative, about 150 households each, and every household in a representative group is drawn at the same v3 home, in the area its district folds into. Until wave 4 rebuilds the board, D1 and D2's 150 representatives get one rowhouse each, D3, D4 and D5's 121 share Brookfield Commons' 44 houses, and D6's 19 share the farm ([3.17](story/decisions.md#317-two-cities-over-one-dataset)). Before wave 3a, a hash of each household's id picked the home:
+**Homes.** Since M8, each household is drawn at its own representative home on the A5 board (`data/plan/v2/rep_buildings.csv`, [decision 3.15](story/decisions.md#315-representative-buildings-for-the-miniature-from-the-same-addresses)): neighbors in street order share a representative, about 150 households each, and the representative stands in its district's cell, built in that district's era kit. The board itself is `data/plan/v2/miniature.js`, written by `tools/miniature_board.py` from the spec's cells, the representatives and plan-v2 (its [format](reference/medianville-city-plan-data.md#miniaturejs)).
 
-| Run's districts | Drawn at | Households |
+| District | Representative homes | Households |
 |---|---|---|
-| D1 Downtown, D2 Inner suburbs | Millbank's rowhouses (180 homes) | 22,222 |
-| D3 Outer suburbs, D4 Satellite city, D5 Rural town | Brookfield Commons' houses (44 homes) | 18,781 |
-| D6 Open country | The farm in Cutler Fields (1 home) | 2,447 |
+| D1 Downtown | 92 | 13,789 |
+| D2 Inner suburbs | 53 | 8,023 |
+| D3 Outer suburbs | 56 | 8,352 |
+| D4 Satellite city (Ashford Mills) | 36 | 5,397 |
+| D5 Rural town (Dunmore) | 23 | 3,392 |
+| D6 Open country | 16 | 2,447 |
+
+Group quarters have a building each (14). From wave 3a to M8, the representatives were folded onto v3's 20 × 20 town (D1 and D2 on Millbank's rowhouses, D3 to D5 on Brookfield Commons' houses, D6 on the farm in Cutler Fields); before wave 3a, a hash of each household's id picked a v3 home.
 
 People are drawn at their household's home. Record sheets still name the real district, such as "Household H14044 · Inner suburbs".
 
-**Places.** Since wave 3a, organizations are drawn by representative place: each group of about 20 neighboring organizations of one family is drawn at a v3 building of the kind most of them are (a group-quarters facility's own organization at its residents' home). Before, each of the 1,672 organizations was drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
+**Places.** Organizations are drawn by representative place: each group of about 20 neighboring organizations of one family is one building in its district's cell (a group-quarters facility's own organization at its residents' building), and each landmark with an organization has its own building. Since M8 the 79 organizations outside Medianville are not on the land: an arrow on the board's west edge, where the State Road leaves, stands for them. From wave 3a to M8 the representative places were drawn at a v3 building of the kind most of them are. Before wave 3a, each of the 1,672 organizations was drawn at a v3 building of the closest kind, judged by its sector and name: diners (224), sheds for industry, construction, wholesale and transport (222), big-box stores, pharmacies and auto shops (178), office towers for finance, professional services and information (174), offices (166), the clinic (163), the church (121), corner shops, salons and barbers (108), the school, which also stands for child care and preschools (77), gas stations (40), city hall (39), the bank (32), grocery stores (31), the farm stand (11), the utility (6) and the transit center (2). The 78 parties outside Medianville, such as federal agencies, card networks and online services, sit at the east end of Route 9, "out of town".
 
 **Kinds.** v3 had five record kinds. Public services were 39,000 of the day's records, so they get a sixth kind of their own rather than being drawn as purchases:
 
@@ -353,15 +371,15 @@ The miniature's look came out of a realism lab built against tilt-shift photogra
 - **Night lights.** Windows glow in the same occupancy pattern as before, lamps throw pools of light, cars have headlights and tail lights, signals cycle, and bright light blooms.
 - **Street detail.** Lane lines, a double yellow line on the main roads, crosswalks and stop bars, signals and stop signs, cars parked along the curbs, hydrants, manholes, street trees downtown, lamps on the local streets, and units and water tanks on flat roofs.
 - **Materials.** Paint, glass and water reflect the sky; walls, roofs, pavement and grass carry grain; no two parts are exactly the same color.
-- **The board's edge.** Nothing is drawn past the board: no table and no land. The Miniature ends in v3's pale edge, printed like the map sheet's margin (a black neatline, tile ticks and the index letters A to T and numbers 1 to 20), standing on its own in the sky's haze ([decision 3.33](story/decisions.md#333-the-miniature-ends-in-v3s-board-edge-printed-as-the-map-sheets-margin)).
+- **The board's edge.** Nothing is drawn past the board: no table and no land. The Miniature ends in v3's pale edge, printed like the map sheet's margin (a black neatline, tile ticks and, since M8, the index letters A to X and numbers 1 to 18, one to a tile of the 24 × 18 board), standing on its own in the sky's haze ([decision 3.33](story/decisions.md#333-the-miniature-ends-in-v3s-board-edge-printed-as-the-map-sheets-margin)). Its south margin carries the line "One home stands for about 150 households · one place for about 20 organizations".
 - **Windows on every side,** so the board can turn.
 
-The town itself is unchanged. Every addition draws from its own random stream, so each building, footprint, home, anchor and front-facing window is the same as before, in the same order; the plain center dashes on the main roads gave way to the double yellow line. The Map and the run see the same city.
+Until M8 the town itself was v3's, unchanged by the look. Since M8 the board is A5's, drawn from the plan's data, so the Miniature, Full scale and the map sheet show one city.
 
 ### Known limits
 
 - Both cities need WebGL and load three.js 0.160.0 from jsDelivr. If either is missing, the full map sheet becomes the page after 12 seconds ("3D views off"), with the records still drawn and every place's details a tap away.
-- Positions are approximate, as described above, and a building's sheet lists the real places it stands for. v3's building names are its own inventions; the map sheet's street names and labels come from the city plan.
+- Positions are approximate, as described above, and a building's sheet lists the real places it stands for. The Miniature's district, community and landmark names, like the map sheet's, come from the city plan; a landmark is named only when its name is a proper name ([3.36](story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)).
 - In this container's software rendering, the miniature ran at about one frame a second, as the unmodified artifact did. Frame rates on real hardware weren't measured. The new look draws the scene twice plus its shadows, about six million triangles a frame with the land past the board, and renders at no more than 1.5 times the screen's pixel density to pay for it.
 
 ## License
