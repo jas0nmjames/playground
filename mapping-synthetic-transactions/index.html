@@ -3038,8 +3038,19 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }, 12000);
 
   // ---------- view settings (Full scale): quality and tilt-shift, remembered per view ----------
+  // Full scale opens on High (decision 3.59). Only what the visitor sets in View settings is saved: the automatic step-down (below 24 fps for 5 s)
+  // lasts for that visit, and a saved quality is always a choice. v1 could not tell a choice from a step-down (and a tilt change saved the level
+  // in force at the time), so v2 carries over the tilt and drops v1's quality: everyone starts on High once.
   const VS = {
-    KEY: 'medianville-view-settings-v1',
+    KEY: 'medianville-view-settings-v2', KEY1: 'medianville-view-settings-v1',
+    migrate() {
+      try {
+        if (localStorage.getItem(this.KEY) !== null) return;
+        const old = JSON.parse(localStorage.getItem(this.KEY1) || 'null'); if (!old || typeof old !== 'object') return;
+        const full = {}; if (old.full && typeof old.full.tilt === 'boolean') full.tilt = old.full.tilt;
+        localStorage.setItem(this.KEY, JSON.stringify({ full })); // v1 stays as it was, for a rollback
+      } catch (e) { /* nothing to carry over */ }
+    },
     read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
     get PHONE() { return window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; },
     // a touch device under 900 px starts on High (decision 3.35). If the last Full scale session never cleared its flag, the page was
@@ -3048,7 +3059,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     crashed: (() => { try { return localStorage.getItem('medianville-full-loading') === '1'; } catch (e) { return false; } })(),
     cur() {
       const saved = this.read().full || {};
-      return { quality: saved.quality || (this.PHONE ? (this.crashed ? 'light' : 'high') : 'balanced'), tilt: saved.tilt === true };
+      return { quality: saved.quality || (this.PHONE && this.crashed ? 'light' : 'high'), tilt: saved.tilt === true };
     },
     // set when Full scale starts to load, cleared after it has drawn for a while or on a normal exit (pagehide); a killed page never gets to
     arm() {
@@ -3059,7 +3070,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     set(patch, noSave) {
       const c = Object.assign({}, this.shown || this.cur(), patch);
-      if (!noSave) { try { const all = this.read(); all.full = c; localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
+      // saved: what was just set, over what was saved before, never the level in force (an automatic drop could be riding in `shown`)
+      if (!noSave) { try { const all = this.read(); all.full = Object.assign({}, all.full, patch); localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
       this.shown = c; this.paint(c);
       const F = views.full; if (F) { patch.quality && F.setQuality && F.setQuality(c.quality); patch.tilt !== undefined && F.setTiltShift && F.setTiltShift(c.tilt); }
       if (patch.quality && views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); // the Miniature's board collar: 1024² on Light
@@ -3070,6 +3082,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const t = $('#vs-tilt'); t.setAttribute('aria-checked', String(c.tilt)); t.textContent = c.tilt ? 'On' : 'Off';
     },
   };
+
+  VS.migrate();
 
   // ---------- keyboard and controls ----------
   const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -4000,23 +4014,56 @@ function buildBoard() {
 // names come only from a representative's name (decision 3.36). All of it comes from MV_BOARD.
 let labelGroup = null, outsidePick = null;
 const labelList = [];
+// Pinned chips (decision 3.58). District and community names are chips (navy with white text, white with ink text) standing on a thin stem
+// from a dot on the ground at their label tile; a landmark name is a smaller paper chip with no stem. The size and give-way rules are 3.57's.
+const CHIP = {
+  district: { bg: '#0E1B2E', fg: '#FFFFFF', wt: 600, py: 0.28, px: 0.75, rad: 0, stem: '#0E1B2E', lift: 1.3 },
+  community: { bg: '#FFFFFF', fg: '#0E1B2E', wt: 600, py: 0.28, px: 0.75, rad: 0, stem: '#5B6676', lift: 0.75 },
+  landmark: { bg: SHEET.paper, fg: '#2A3547', wt: 500, py: 0.22, px: 0.55, rad: 0.5 }, // radius in em: about 7 px at a close landmark's size
+};
+const CHIP_LINE = 1.2, CHIP_RULE = '#DDE2EA', PIN = { stemW: 1.5, boxW: 4, dotR: 3.2, dotStroke: 1.5, dotBox: 9, tex: {} };
+function pinTexture(kind, color) { // the stem's 16 x 16 bar, or the dot (a white disc with a stroke in the stem's colour); shared by every chip of a kind
+  const key = kind + color; if (PIN.tex[key]) return PIN.tex[key];
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  if (kind === 'stem') { cv.width = cv.height = 16; g.fillStyle = color; const w = (16 * PIN.stemW) / PIN.boxW; g.fillRect(8 - w / 2, 0, w, 16); }
+  else { const n = 96, k = n / PIN.dotBox; cv.width = cv.height = n; g.beginPath(); g.arc(n / 2, n / 2, PIN.dotR * k, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill(); g.lineWidth = PIN.dotStroke * k; g.strokeStyle = color; g.stroke(); }
+  const t = (PIN.tex[key] = new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
+function pinSprite(kind, color, order) { // screen-sized by updateLabels each frame, so its width stays 1.5 px (the dot's radius 3.2 px) however far away
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTexture(kind, color), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sp.layers.set(1); sp.renderOrder = order; sp.raycast = () => {}; return sp; // never a hit target: the chip is
+}
+function chipPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function labelSprite(text, o) {
-  // drawn at 80 px or more, so a label at the 40 px ceiling stays sharp at twice the pixel density; mipmapped so small labels don't shimmer
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = Math.max(80, o.px);
-  g.font = `600 ${fs}px ${SHEET.font}`; const w = Math.ceil(g.measureText(text).width) + 28; cv.width = w; cv.height = fs + 24;
-  g.font = `600 ${fs}px ${SHEET.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = fs * 0.24;
-  g.strokeStyle = 'rgba(251,249,244,0.94)'; g.strokeText(text, w / 2, cv.height / 2); g.fillStyle = SHEET.ink; g.fillText(text, w / 2, cv.height / 2);
+  // drawn at an 80 px or larger font, so a chip at the 40 px ceiling stays sharp at twice the pixel density; mipmapped so small chips don't shimmer
+  const C = CHIP[o.kind], cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = Math.max(80, o.px), font = `${C.wt} ${fs}px ${SHEET.font}`;
+  g.font = font; const cw = g.measureText(text).width + 2 * C.px * fs, ch = fs * CHIP_LINE + 2 * C.py * fs;
+  const mx = 0.45 * fs, mt = 0.35 * fs, mb = 0.6 * fs; // room round the chip for its soft shadow
+  cv.width = Math.ceil(cw + 2 * mx); cv.height = Math.ceil(ch + mt + mb);
+  const r = C.rad ? Math.min(C.rad * fs, ch / 2) : ch / 2, bw = 0.04 * fs;
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(14,27,46,0.30)'; g.shadowBlur = 0.3 * fs; g.shadowOffsetY = 0.1 * fs;
+  chipPath(g, mx, mt, cw, ch, r); g.fillStyle = C.bg; g.fill();
+  g.shadowColor = 'transparent'; g.lineWidth = bw; g.strokeStyle = CHIP_RULE; chipPath(g, mx + bw / 2, mt + bw / 2, cw - bw, ch - bw, Math.max(0, r - bw / 2)); g.stroke();
+  g.fillStyle = C.fg; g.fillText(text, mx + cw / 2, mt + ch / 2 + 0.04 * fs);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
-  sp.scale.set((o.h * cv.width) / cv.height, o.h, 1); sp.center.set(0.5, 0); sp.layers.set(1); sp.renderOrder = 60;
-  o.text = text; o.fs = fs; o.aspect = cv.width / cv.height; o.vis = 1; o.rank = o.kind === 'district' ? 0 : o.kind === 'community' ? 1 : 2;
+  sp.scale.set((o.h * cv.width) / cv.height, o.h, 1); sp.center.set(0.5, mb / cv.height); sp.layers.set(1); sp.renderOrder = 60; // the sprite's anchor is the chip's bottom centre
+  o.text = text; o.fs = fs; o.aspect = cv.width / cv.height; o.k = cv.height / fs; o.cwk = cw / fs; o.chk = ch / fs; o.vis = 1; o.rank = o.kind === 'district' ? 0 : o.kind === 'community' ? 1 : 2;
   sp.userData = o; return sp;
 }
 function buildLabels() {
-  if (labelGroup) { scene.remove(labelGroup); for (const s of labelList) { s.material.map.dispose(); s.material.dispose(); } labelList.length = 0; }
+  if (labelGroup) { scene.remove(labelGroup); for (const s of labelList) { s.material.map.dispose(); s.material.dispose(); if (s.userData.stem) { s.userData.stem.material.dispose(); s.userData.dot.material.dispose(); } } labelList.length = 0; }
   labelGroup = new THREE.Group(); scene.add(labelGroup);
   const B_ = H.BOARD, topAt = (x0, y0, x1, y1) => { let m = 0.1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = H.T(x, y); for (const a of (t && H.plan.anch.get(t)) || []) m = Math.max(m, a[1]); } return m; };
-  const add = (text, tx, ty, o) => { const [x, z] = W2({ x: tx, y: ty }); const s = labelSprite(text, o); s.position.set(x, o.y, z + (o.dz || 0)); labelGroup.add(s); labelList.push(s); };
+  // o.y is the label's old height; a district chip stands 1.3 above the ground and a community chip 0.75, plus whatever the old label stood above 0.3
+  const add = (text, tx, ty, o) => {
+    const [x, z] = W2({ x: tx, y: ty }), C = CHIP[o.kind]; o.tile = [tx, ty]; o.gx = x; o.gz = z + (o.dz || 0); o.gy = Y0; o.y = Y0 + C.lift + Math.max(0, o.y - 0.3);
+    const s = labelSprite(text, o); s.position.set(o.gx, o.y, o.gz); labelGroup.add(s); labelList.push(s);
+    // its stem and the dot it stands on: separate sprites, drawn just under the chips, never counted for overlap or picked
+    o.stem = pinSprite('stem', C.stem, 58); o.dot = pinSprite('dot', C.stem, 59); labelGroup.add(o.stem, o.dot);
+  };
   const dl = new Set(Object.values(B_.districts).map((d) => d.label.join(',')));
   for (const d in B_.districts) { const D = B_.districts[d], c = B_.cells.find((q) => q.district === d && q.label.join(',') === D.label.join(',')) || B_.cells.find((q) => q.district === d); add(D.name, D.label[0], D.label[1], { px: 56, h: 0.4, y: (c ? topAt(c.x, c.y, c.x + c.w - 1, c.y + c.h - 1) : 0.2) + 0.25, dz: -0.2, kind: 'district', fade: [9, 15] }); }
   for (const c of B_.cells) {
@@ -4075,8 +4122,9 @@ function updateFlows(S) {
 }
 // Labels scale with the board (decision 3.57): each label's on-screen font size follows its world height h, clamped to 6-40 CSS px, so it
 // grows as you zoom in until 40 px and then holds; lower ranks (community, then landmark) give way where they overlap a label already placed,
-// districts never. All in a few loops over about 30 labels, with no allocation per frame.
-const LBL = { v: new THREE.Vector3(), dir: new THREE.Vector3(), rects: new Float32Array(4 * 64), order: [], last: 0, EM_MIN: 6, EM_MAX: 40 };
+// districts never. The overlap rectangle is the chip's (its stem and dot count for nothing). All in a few loops over about 30 labels, with no
+// allocation per frame. A chip's stem and dot (3.58) are re-sized here too, so they stay 1.5 px wide and 3.2 px in radius at any distance.
+const LBL = { v: new THREE.Vector3(), a: new THREE.Vector3(), dir: new THREE.Vector3(), rects: new Float32Array(4 * 64), order: [], last: 0, EM_MIN: 6, EM_MAX: 40 };
 function updateLabels(S) {
   const t0 = performance.now(), d = dist(), now = t0, dt = LBL.last ? Math.min(0.1, (now - LBL.last) / 1000) : 0; LBL.last = now;
   const rm = !!(S && S.rm), el = renderer.domElement, Wc = el.clientWidth || 1, Hc = el.clientHeight || 1;
@@ -4088,13 +4136,13 @@ function updateLabels(S) {
     u.a = u.kind === 'landmark' ? 1 - sm(14, 20, d) : sm(u.fade[0], u.fade[1], d);
     const depth = LBL.v.copy(s.position).sub(camera.position).dot(LBL.dir);
     u.on = u.a > 0.02 && depth > 0.01;
-    if (!u.on) { s.visible = false; continue; }
+    if (!u.on) { s.visible = false; if (u.stem) u.stem.visible = u.dot.visible = false; continue; }
     const em = Math.min(LBL.EM_MAX, Math.max(LBL.EM_MIN, (0.62 * u.h * focal) / depth));
-    const hw = ((em * depth) / focal) * (u.fs + 24) / u.fs; s.scale.set(hw * u.aspect, hw, 1);
-    // screen rectangle (sprite centre is bottom-middle), padded 3 px left and right and 2 px top and bottom
+    const hw = ((em * depth) / focal) * u.k; s.scale.set(hw * u.aspect, hw, 1); // the sprite is the chip and its shadow margin; em is the text's size
+    // screen rectangle of the chip itself (the sprite's anchor is its bottom middle), padded 3 px left and right and 2 px top and bottom
     LBL.v.copy(s.position).project(camera);
-    const sx = (LBL.v.x * 0.5 + 0.5) * Wc, sy = (-LBL.v.y * 0.5 + 0.5) * Hc, hpx = em * (u.fs + 24) / u.fs, wpx = hpx * u.aspect;
-    u.x0 = sx - wpx / 2 - 3; u.x1 = sx + wpx / 2 + 3; u.y0 = sy - hpx - 2; u.y1 = sy + 2; u.em = em;
+    const sx = (LBL.v.x * 0.5 + 0.5) * Wc, sy = (-LBL.v.y * 0.5 + 0.5) * Hc, hpx = em * u.chk, wpx = em * u.cwk;
+    u.x0 = sx - wpx / 2 - 3; u.x1 = sx + wpx / 2 + 3; u.y0 = sy - hpx - 2; u.y1 = sy + 2; u.em = em; u.sx = sx; u.sy = sy; u.depth = depth;
     order.push(s);
   }
   order.sort((p, q) => p.userData.rank - q.userData.rank || q.userData.y1 - p.userData.y1);
@@ -4106,8 +4154,22 @@ function updateLabels(S) {
     u.vis = rm || !dt || !(u.vis >= 0) ? want : want > u.vis ? Math.min(1, u.vis + dt / 0.18) : want < u.vis ? Math.max(0, u.vis - dt / 0.18) : want;
     if (!clash && n < 64) { const k = n * 4; R[k] = u.x0; R[k + 1] = u.y0; R[k + 2] = u.x1; R[k + 3] = u.y1; n++; }
     s.material.opacity = u.a * u.vis; s.visible = s.material.opacity > 0.02;
+    if (u.stem) pinStem(u, s, Wc, Hc, focal);
   }
   LBL.ms = performance.now() - t0; LBL.n = (LBL.n || 0) + 1;
+}
+// The stem runs on screen from the dot on the ground to the chip's bottom centre. Both ends are projected, then one sprite is turned to the line
+// and sized in px: it stands at the world point whose projection is the midpoint (t = zA / (zA + zB) along the line), so it lands exactly.
+function pinStem(u, s, Wc, Hc, focal) {
+  const st = u.stem, dot = u.dot, show = s.visible; st.visible = dot.visible = show; if (!show) return;
+  const zA = LBL.v.set(u.gx, u.gy, u.gz).sub(camera.position).dot(LBL.dir), zB = u.depth;
+  if (zA <= 0.01) { st.visible = dot.visible = false; return; }
+  LBL.v.set(u.gx, u.gy, u.gz).project(camera);
+  const ax = (LBL.v.x * 0.5 + 0.5) * Wc, ay = (-LBL.v.y * 0.5 + 0.5) * Hc, dx = u.sx - ax, dy = u.sy - ay; u.ax = ax; u.ay = ay;
+  const t = zA / (zA + zB), zP = (2 * zA * zB) / (zA + zB), k = zP / focal;
+  st.position.set(u.gx + (s.position.x - u.gx) * t, u.gy + (s.position.y - u.gy) * t, u.gz + (s.position.z - u.gz) * t);
+  st.scale.set(PIN.boxW * k, Math.hypot(dx, dy) * k, 1); st.material.rotation = Math.atan2(-dx, -dy); st.material.opacity = s.material.opacity;
+  dot.position.set(u.gx, u.gy, u.gz); dot.scale.setScalar(PIN.dotBox * (zA / focal)); dot.material.opacity = s.material.opacity;
 }
 function sizeCollar(n) {
   collarSize = n; collar.cv.width = n; collar.cv.height = Math.round((n * UNR_Z) / UNR_X);
@@ -4939,7 +5001,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     gc = true;
   }
   if (gc) winLit.instanceColor.needsUpdate = true;
-  syncFlights(S); syncPins(S); syncRing(S); syncMoverRings(S); updateLabels(S); updateFlows(S);
+  syncFlights(S); syncPins(S); syncRing(S); syncMoverRings(S); updateFlows(S);
   render(S, dtReal);
 }
 function render(S, dt) {
@@ -4948,6 +5010,7 @@ function render(S, dt) {
   const w = renderer.domElement.width, h = renderer.domElement.height;
   sizeTargets(w, h);
   updateCamera(dt);
+  updateLabels(S); // after the camera, so the chips and their stems are placed for the frame about to be drawn
   const dk = LIGHT.dk;
   // 1. depth of the city (layer 0), for contact shadows, haze and the records pass
   camera.layers.set(0); scene.overrideMaterial = depthOnly;
@@ -5049,7 +5112,8 @@ window.MiniView = {
   ring(a) { ringAt = a ? [a[0], a.length > 2 ? a[2] : a[1]] : null; },
   reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
-  labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2] }; }) }),
+  labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
+  labelBytes: () => { let b = 0; for (const l of labelList) { const i = l.material.map.image; b += i.width * i.height * 4 * (4 / 3); } return { n: labelList.length, bytes: b }; }, // the chips' textures, mipmaps included, for the tests and the notes
   info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio(), collar: collar ? collar.cv.width : 0 },
   size: () => [W, Hh],
 };
