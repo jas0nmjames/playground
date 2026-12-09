@@ -21,7 +21,7 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 **[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
 
-![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city, Downtown's towers in the middle with the Ash River and the rail beside them, the inner suburbs, the outer suburbs and the open country around it, failure flags on homes and places, and the Key with the line "One home stands for about 150 households · one place for about 20 organizations", beside the Activity panel.](../readme-media/00-miniature-board.jpg)
+![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city seen from a little above, with the A to X and 1 to 18 grid along its edge, the six district names on chips pinned to the board by thin stems, smaller chips for communities and landmarks, Downtown's towers in the middle with the Ash River beside them, the Key with the line "One home stands for about 150 households · one place for about 20 organizations", and the Flows and Sound buttons, beside the Activity panel.](../readme-media/00-miniature-board.jpg)
 
 ## One household's day {#household readme=opening}
 

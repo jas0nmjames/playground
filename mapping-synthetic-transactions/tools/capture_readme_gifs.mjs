@@ -62,7 +62,7 @@ function serve() {
 async function launchChrome() {
   const profile = mkdtempSync(path.join(tmpdir(), 'medianville-gifs-'));
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--use-angle=metal', `--window-size=${VW},${VH}`, 'about:blank'],
+    '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', ...(process.env.CHROME_FLAGS ? process.env.CHROME_FLAGS.split(' ') : ['--use-angle=metal']), `--window-size=${VW},${VH}`, 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((resolve, reject) => {
     let buf = '';
