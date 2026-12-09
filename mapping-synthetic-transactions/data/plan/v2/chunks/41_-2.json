@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[41,-2],"buildings":[
+{"building_id":"D4-000164","district":"D4","neighbourhood":"Ashford East","kind":"shop","use":"place","x":12424.3,"z":-460.7,"ry":2.822,"w":29.8,"d":17.5,"h":5.2,"era_kit":"ashford","model":"shop","recipe":277348837,"street_id":"D4-j07","street":"County Avenue","number":2800,"side":"L","along":2764.4,"cell":[27,6],"family":"shop"}
+]}

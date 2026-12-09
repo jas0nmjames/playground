@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[39,1],"buildings":[
+{"building_id":"D4-000060","district":"D4","neighbourhood":"Ashford East","kind":"school","use":"place","x":11863.9,"z":551.1,"ry":2.822,"w":50.8,"d":24,"h":8,"era_kit":"ashford","model":"school","recipe":4123219645,"street_id":"D4-j22","street":"Glen Avenue","number":2600,"side":"L","along":2550.7,"cell":[25,21],"family":"school"},
+{"building_id":"D4-000198","district":"D4","neighbourhood":"Ashford East","kind":"shop","use":"place","x":11773.4,"z":524.6,"ry":2.822,"w":19.2,"d":17.4,"h":5.9,"era_kit":"ashford","model":"shop","recipe":4025513187,"street_id":"D4-j22","street":"Glen Avenue","number":2500,"side":"L","along":2456.4,"cell":[24,21],"family":"shop"}
+]}

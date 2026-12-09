@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[18,6],"buildings":[
+{"building_id":"D2-000196","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5560.3,"z":1884.2,"ry":3.112,"w":20.5,"d":18.1,"h":4.7,"era_kit":"larkin","model":"shop","recipe":469725782,"street_id":"D2-airport-road-ew08","street":"Stonewood Street","number":400,"side":"L","along":931,"cell":[3,7],"family":"shop"},
+{"building_id":"D2-000211","district":"D2","neighbourhood":"Airport Road","kind":"office","use":"place","x":5606.7,"z":2057.9,"ry":3.112,"w":22.4,"d":19.7,"h":8.5,"era_kit":"larkin","model":"office","recipe":2162444994,"street_id":"D2-airport-road-ew10","street":"Wrenwood Street","number":400,"side":"L","along":982.5,"cell":[3,9],"family":"office"},
+{"building_id":"D2-000325","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5626.5,"z":1950.8,"ry":-0.03,"w":27.5,"d":19.2,"h":5.8,"era_kit":"larkin","model":"shop","recipe":689381237,"street_id":"D2-airport-road-ew08","street":"Stonewood Street","number":401,"side":"R","along":999.1,"cell":[3,8],"family":"shop"}
+]}

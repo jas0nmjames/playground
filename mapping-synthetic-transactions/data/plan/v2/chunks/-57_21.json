@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-57,21],"buildings":[
+{"building_id":"D6-005189","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-16980,"z":6366,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":833238601,"street_id":"D6-county-15","street":"County Rd 15","number":4362,"side":"L","along":7020,"tenure_class":"house","units":[""]},
+{"building_id":"D6-005190","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-16940,"z":6311,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":2769036766}
+]}

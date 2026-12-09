@@ -1,0 +1,150 @@
+{
+ "address_version": "address-v1",
+ "plan_version": "plan-v2",
+ "spec_version": "spec-v2",
+ "dates": [
+  "2027-01-19",
+  "2027-03-02",
+  "2027-03-03",
+  "2027-03-16",
+  "2027-07-05",
+  "2027-07-22",
+  "2027-09-01",
+  "2027-10-05",
+  "2027-10-08",
+  "2027-10-09",
+  "2027-10-10",
+  "2027-10-11",
+  "2027-10-13",
+  "2027-10-14",
+  "2027-10-15",
+  "2027-10-20",
+  "2027-10-26",
+  "2027-10-27",
+  "2027-11-03"
+ ],
+ "universe": {
+  "households": 43521,
+  "organizations": 1820
+ },
+ "by_district": {
+  "D1": {
+   "apartment": 4504,
+   "house": 9285,
+   "pad": 0,
+   "gq": 190,
+   "vacant": {
+    "apartment": 0,
+    "house": 0,
+    "pad": 0,
+    "gq": 0
+   }
+  },
+  "D2": {
+   "apartment": 1890,
+   "house": 6013,
+   "pad": 120,
+   "gq": 220,
+   "vacant": {
+    "apartment": 6,
+    "house": 0,
+    "pad": 0,
+    "gq": 0
+   }
+  },
+  "D3": {
+   "apartment": 830,
+   "house": 7522,
+   "pad": 0,
+   "gq": 80,
+   "vacant": {
+    "apartment": 0,
+    "house": 0,
+    "pad": 0,
+    "gq": 0
+   }
+  },
+  "D4": {
+   "apartment": 1067,
+   "house": 4330,
+   "pad": 0,
+   "gq": 1500,
+   "vacant": {
+    "apartment": 5,
+    "house": 0,
+    "pad": 0,
+    "gq": 0
+   }
+  },
+  "D5": {
+   "apartment": 520,
+   "house": 2712,
+   "pad": 160,
+   "gq": 60,
+   "vacant": {
+    "apartment": 8,
+    "house": 0,
+    "pad": 0,
+    "gq": 0
+   }
+  },
+  "D6": {
+   "apartment": 236,
+   "house": 2163,
+   "pad": 48,
+   "gq": 71,
+   "vacant": {
+    "apartment": 0,
+    "house": 0,
+    "pad": 0,
+    "gq": 0
+   }
+  }
+ },
+ "blocks": {
+  "pelham": {
+   "pinned": 520,
+   "in_group_quarters": 56,
+   "in_block": 459,
+   "overflow": 5,
+   "overflow_max_m": 16.3
+  },
+  "larkin": {
+   "pinned": 420,
+   "in_group_quarters": 0,
+   "in_block": 419,
+   "overflow": 1,
+   "overflow_max_m": 2995.4
+  },
+  "foxhollow": {
+   "pinned": 420,
+   "in_group_quarters": 0,
+   "in_block": 206,
+   "overflow": 214,
+   "overflow_max_m": 473.8
+  },
+  "ashford": {
+   "pinned": 480,
+   "in_group_quarters": 469,
+   "in_block": 6,
+   "overflow": 5,
+   "overflow_max_m": 29.4
+  },
+  "dunmore": {
+   "pinned": 380,
+   "in_group_quarters": 0,
+   "in_block": 183,
+   "overflow": 197,
+   "overflow_max_m": 156.5
+  },
+  "crossroads": {
+   "pinned": 360,
+   "in_group_quarters": 2,
+   "in_block": 347,
+   "overflow": 11,
+   "overflow_max_m": 378.7
+  }
+ },
+ "place_fallbacks": 0,
+ "neighbourhood_misses": []
+}

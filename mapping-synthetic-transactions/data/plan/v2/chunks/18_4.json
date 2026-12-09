@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[18,4],"buildings":[
+{"building_id":"D2-000206","district":"D2","neighbourhood":"Airport Road","kind":"shop","use":"place","x":5416.1,"z":1463,"ry":3.112,"w":24.4,"d":17.4,"h":6.5,"era_kit":"larkin","model":"shop","recipe":3507453869,"street_id":"D2-airport-road-ew03","street":"Peachwood Street","number":300,"side":"L","along":774.2,"cell":[2,2],"family":"shop"}
+]}

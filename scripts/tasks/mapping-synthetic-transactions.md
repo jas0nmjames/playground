@@ -15,6 +15,36 @@ Drafted from the project's README, the story and its docs. medianville-future-ph
 - [ ] Measure the miniature's frame rate on real hardware
 - [ ] Switch the About and archive pages' repo links from development to main once it's promoted
 
+## Medianville · M8 The realistic city
+- [ ] Rebuild the Miniature on A5's 24 × 18 cells
+  Track A: the six districts in spec-v2's cells, representative homes and places from rep_buildings.csv, each district's era kit at Miniature scale, the river, rail, roads and creeks at board scale, flow ribbons and the "stands for" key.
+- [ ] Check the map sheet and minimap against plan-v2
+  Track C1: road kinds, Brannock Run and the creeks, the reservoir, the north community, the county line, Downtown's labels.
+- [ ] Frame Full scale's first frame on Courthouse Square
+  Track C2: lower and oblique, inside High's full-detail range, with the sun behind or beside the camera.
+- [ ] Make the Data overlay's count labels say what they count
+  Track C3: "Didn't work 6,168" against the published 5,009 failed.
+- [ ] Match Full scale's light and trees to the era kits lab
+  Track E: fill light, sun and shadows, camera headings from the sun, the lab's lobed canopy trees.
+- [ ] Docs pass: the site described as it is on A5
+  Track D: README, About, agent pages, llms.txt, README media.
+- [ ] Add the board edge and labels lab (claude.ai lab, Dec 8; source in the claude.ai project as claude/medianville-edge-and-labels-lab.html) to mapping-synthetic-transactions/labs/board-edge-and-labels/index.html, alongside the other labs, and list it in labs/README.md.
+- [ ] Jason's iPhone check of the M8 previews
+- [ ] Promote M8 to main and tag viewer-v6
+- [ ] Archive viewer v5
+
+## Medianville · Next run (after M8)
+- [ ] Car movement: turns, kerb starts and fades, spacing, the Miniature's turning
+  story/06-refinements/known-issues-movers.md, and what M8 saw on the Miniature's cars.
+- [ ] The board edge, level 3
+  reference/medianville-board-edge.md: a title block, a scale bar and a north arrow on the rim.
+- [ ] The A–X / 1–18 grid on the map sheet
+- [ ] Re-record the README GIFs that can't be recorded headless
+- [ ] Full scale fidelity session from track E's E4 list
+  Downtown's buildings first: cornices, storefronts, awnings, signs and brick colors.
+- [ ] A lab for the systems lens's blocks drawn on the Miniature's cells
+  Decision 3.45; after the next run.
+
 ## Medianville · Next: mining for projects
 - [ ] Rank the frictions across the typed-day year and the March month
   Each run's summary.md ranks the ten costliest frictions for one day; rank them across v2's weighted year and the month, where chains across days change the cost.

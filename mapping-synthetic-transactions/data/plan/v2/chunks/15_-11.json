@@ -1,0 +1,3 @@
+{"plan_version":"plan-v2","chunk":[15,-11],"buildings":[
+{"building_id":"D3-007889","district":"D3","neighbourhood":"Willow Bend","kind":"office","use":"place","x":4768,"z":-3258.6,"ry":3.142,"w":21.2,"d":15.3,"h":7,"era_kit":"fox","model":"office","recipe":3804009079,"street_id":"D3-site-exit-cluster-north-1-0","street":"Willow Exit Middle Drive","number":100,"side":"L","along":8,"family":"office"}
+]}

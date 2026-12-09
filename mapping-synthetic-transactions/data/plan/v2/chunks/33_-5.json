@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[33,-5],"buildings":[
+{"building_id":"D4-000080","district":"D4","neighbourhood":"Ashford Mills","kind":"office","use":"place","x":10035.2,"z":-1248.6,"ry":2.822,"w":20.8,"d":14.2,"h":5.6,"era_kit":"ashford","model":"office","recipe":1104931168,"street_id":"D4-j07","street":"County Avenue","number":300,"side":"L","along":248.7,"cell":[2,6],"family":"office"},
+{"building_id":"D4-000158","district":"D4","neighbourhood":"Ashford Mills","kind":"shop","use":"place","x":10108.5,"z":-1229.1,"ry":2.822,"w":19.2,"d":19.3,"h":4.5,"era_kit":"ashford","model":"shop","recipe":3638690124,"street_id":"D4-j07","street":"County Avenue","number":400,"side":"L","along":324.4,"cell":[3,6],"family":"shop"}
+]}

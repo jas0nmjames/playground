@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-67,-6],"buildings":[
+{"building_id":"D6-002761","district":"D6","neighbourhood":"Tolliver Valley","kind":"farmhouse","use":"home","x":-19920,"z":-1679,"ry":3.142,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ihouse","recipe":2846796241,"street_id":"D6-county-10","street":"County Rd 10","number":2536,"side":"L","along":4080,"tenure_class":"house","units":[""]},
+{"building_id":"D6-002762","district":"D6","neighbourhood":"Tolliver Valley","kind":"barn","use":"outbuilding","x":-19880,"z":-1734,"ry":3.142,"w":22,"d":32,"h":9,"era_kit":"route9","model":"shed","recipe":2536217863}
+]}

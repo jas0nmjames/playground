@@ -19,6 +19,8 @@ The exploration prototypes made in the Claude app on Nov 26 (H4 realism, the D2 
 
 ## Running log
 
+The work after viewer v5 reached `main` on 2026-12-03 ([#165](https://github.com/jas0nmjames/playground/pull/165) to [#170](https://github.com/jas0nmjames/playground/pull/170): fidelity 2, movers, the ring no-go, A5 and wave 3v) moved to [M8 The realistic city's log](../08-realistic-city/README.md#running-log) when M8 began on 2026-12-08.
+
 | Date | Where | What |
 |---|---|---|
 | 2026-11-21 | [#83](https://github.com/jas0nmjames/playground/pull/83) | The viewer falls back to the Map when WebGL can't start |
@@ -54,4 +56,4 @@ The Nov 23 commits went straight to `development`, so they can't be filed under 
 
 ## What it set up next
 
-A city that's ready to be mined: [Next](../next-mining-for-projects/).
+A city that's ready to be mined: [Next](../next-mining-for-projects/). The layout work after v5 (A5, plan-v2) and the rebuild of every view on it continue in [M8 The realistic city](../08-realistic-city/).

@@ -64,7 +64,7 @@ function at(pts, s) {
 }
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-const ROAD_C = { interstate: '#56575b', spur: '#56575b', toll: '#55565a', state: '#58585c', county: '#5e5d5e', route: '#5a5a5d', arterial: '#505055', avenue: '#505055', street: '#58585c', loop: '#5c5c60', section: '#5e5e61', court: '#5f5f63', service: '#636366' };
+const ROAD_C = { interstate: '#9b988f', spur: '#9b988f', toll: '#55565a', state: '#58585c', county: '#5e5d5e', route: '#5a5a5d', arterial: '#505055', boulevard: '#505055', ramp: '#56575b', avenue: '#505055', street: '#58585c', loop: '#5c5c60', section: '#5e5e61', court: '#5f5f63', service: '#636366' };
 const WALKS = new Set(['street', 'avenue', 'arterial', 'loop', 'section', 'court']);
 
 // ---------- the county ----------
@@ -114,7 +114,7 @@ export function buildCounty(county) {
     ribbon(G('road'), r.pts, r.width / 2, LAYERS.road.y, c, 5, Math.floor(((r.width * 13) % 255)));
     // paint, only drawn near: a centre dash, solid edges on the wider roads
     const lg = len(r.pts), my = LAYERS.marking.y;
-    if (['avenue', 'arterial', 'state', 'county', 'route', 'toll'].includes(r.kind) || (r.kind === 'street' && r.width >= 14)) {
+    if (['avenue', 'arterial', 'boulevard', 'state', 'county', 'route', 'toll'].includes(r.kind) || (r.kind === 'street' && r.width >= 14)) {
       const dash = [[0, 0]], yel = rgb('#d6b44a');
       for (let s = 3; s < lg - 4; s += 13) { const a = at(r.pts, s), b = at(r.pts, Math.min(lg, s + 5)); strip(G('marking'), [[a[0], a[1]], [b[0], b[1]]], 0, 0.1, my, yel); }
       void dash;
@@ -129,19 +129,40 @@ export function buildCounty(county) {
   for (const s of [30, rl - 30]) for (let k = -4; k <= 4; k++) { const a = at([e0, e1], s - 12), b = at([e0, e1], s + 12); strip(G('marking'), [[a[0], a[1]], [b[0], b[1]]], k * 4.4, 0.8, LAYERS.marking.y, rgb('#e6e3da')); }
 
   const plaza = tollPlaza(county, G('plaza'), G('solid'), G('marking'));
-  return { layers: L, plaza };
+  return { layers: L, plaza, deck: deckHeight(county) };
 }
 
+// the deck's height at a plan point (0 off every deck): what a car on the interstate or the spur stands on. The same rule as viaduct() below.
+const deckH = (r, lg, s) => r.viaduct * sm(0, 220, s) * sm(0, 220, lg - s);
+function deckHeight(county) {
+  const C = 80, grid = new Map(), segs = [];
+  for (const r of county.roads) {
+    if (!r.viaduct) continue;
+    const lg = len(r.pts), P = []; for (let s = 0; s <= lg + 0.01; s += 24) { const a = at(r.pts, Math.min(s, lg)); P.push([a[0], a[1], deckH(r, lg, Math.min(s, lg))]); }
+    for (let i = 0; i + 1 < P.length; i++) {
+      const sg = { a: P[i], b: P[i + 1], hw: r.width / 2 + 1 }; segs.push(sg);
+      for (let x = Math.floor((Math.min(P[i][0], P[i + 1][0]) - sg.hw) / C); x <= Math.floor((Math.max(P[i][0], P[i + 1][0]) + sg.hw) / C); x++) for (let z = Math.floor((Math.min(P[i][1], P[i + 1][1]) - sg.hw) / C); z <= Math.floor((Math.max(P[i][1], P[i + 1][1]) + sg.hw) / C); z++) { const k = x + '_' + z; (grid.get(k) || grid.set(k, []).get(k)).push(sg); }
+    }
+  }
+  return (x, z) => {
+    let best = null;
+    for (const sg of grid.get(Math.floor(x / C) + '_' + Math.floor(z / C)) || []) {
+      const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], L2 = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - sg.a[0]) * dx + (z - sg.a[1]) * dz) / L2));
+      const d = Math.hypot(sg.a[0] + dx * t - x, sg.a[1] + dz * t - z); if (d <= sg.hw && (!best || d < best.d)) best = { d, h: sg.a[2] + (sg.b[2] - sg.a[2]) * t };
+    }
+    return best ? best.h + 0.15 : 0;
+  };
+}
 // the interstate and the spur ride a deck at `viaduct` height, coming down to the ground over the first and last 220 m
 function viaduct(deck, mark, r, c) {
   const pts = r.pts, lg = len(pts), step = 24, top = r.viaduct, hw = r.width / 2, th = 1.3, conc = rgb('#a8a49a');
-  const hOf = (s) => top * sm(0, 220, s) * sm(0, 220, lg - s);
+  const hOf = (s) => deckH(r, lg, s);
   const P = []; for (let s = 0; s <= lg + 0.01; s += step) { const a = at(pts, Math.min(s, lg)); P.push({ s: Math.min(s, lg), x: a[0], z: a[1], tx: a[2], tz: a[3], h: hOf(Math.min(s, lg)) }); }
   const lat = (p, o) => [p.x - p.tz * o, p.z + p.tx * o];
   for (let i = 0; i < P.length - 1; i++) {
     const p = P[i], q = P[i + 1]; const A = lat(p, -hw), B = lat(p, hw), C = lat(q, hw), D = lat(q, -hw);
     const t0 = p.h + 0.15, t1 = q.h + 0.15;
-    deck.quad([A[0], t0, A[1]], [B[0], t0, B[1]], [C[0], t1, C[1]], [D[0], t1, D[1]], [0, 1, 0], c, 5, 100);
+    deck.quad([A[0], t0, A[1]], [B[0], t0, B[1]], [C[0], t1, C[1]], [D[0], t1, D[1]], [0, 1, 0], c, 6, 100); // concrete
     deck.quad([A[0], t0 - th, A[1]], [D[0], t1 - th, D[1]], [D[0], t1, D[1]], [A[0], t0, A[1]], [-p.tz, 0, p.tx], conc, 6, 120);
     deck.quad([B[0], t0 - th, B[1]], [C[0], t1 - th, C[1]], [C[0], t1, C[1]], [B[0], t0, B[1]], [p.tz, 0, -p.tx], conc, 6, 120);
     deck.quad([A[0], t0 - th, A[1]], [B[0], t0 - th, B[1]], [C[0], t1 - th, C[1]], [D[0], t1 - th, D[1]], [0, -1, 0], shade('#8d877d', 0.9) && rgb('#8d877d'), 6, 120);

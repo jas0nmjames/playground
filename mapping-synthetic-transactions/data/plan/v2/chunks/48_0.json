@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[48,0],"buildings":[
+{"building_id":"D6-002618","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":14411,"z":60,"ry":-1.571,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":152470499,"street_id":"D6-township-24","street":"Township Rd 24","number":7495,"side":"R","along":12060,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003189","district":"D6","neighbourhood":"Open country","kind":"farmhouse","use":"home","x":14520,"z":70,"ry":0,"w":10,"d":12,"h":6.4,"era_kit":"route9","model":"ranch","recipe":2296947745,"street_id":"D6-county-11","street":"County Rd 11","number":23935,"side":"R","along":38520,"tenure_class":"house","units":[""]},
+{"building_id":"D6-003190","district":"D6","neighbourhood":"Open country","kind":"barn","use":"outbuilding","x":14560,"z":125,"ry":0,"w":22,"d":32,"h":9,"era_kit":"route9","model":"gambrel","recipe":72082524}
+]}

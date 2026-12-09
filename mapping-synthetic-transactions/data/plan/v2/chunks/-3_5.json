@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[-3,5],"buildings":[
+{"building_id":"D1-000264","district":"D1","neighbourhood":"College Hill","kind":"shop","use":"place","x":-727.1,"z":1518.2,"ry":0.22,"w":20.1,"d":18,"h":11.4,"era_kit":"pelham","model":"shop","recipe":996953998,"street_id":"D1-j17W","street":"West College Hill Avenue","number":1200,"side":"L","along":1228.9,"cell":[0,17],"family":"shop"},
+{"building_id":"D1-000579","district":"D1","neighbourhood":"College Hill","kind":"office","use":"place","x":-672.2,"z":1507.9,"ry":0.22,"w":27.4,"d":22,"h":18.9,"era_kit":"pelham","model":"office","recipe":609100933,"street_id":"D1-j17W","street":"West College Hill Avenue","number":1102,"side":"L","along":1173.1,"cell":[1,17],"family":"office"}
+]}

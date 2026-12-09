@@ -1,11 +1,20 @@
 ---
 status: design record
-version: plan-v1 (data format), address-v1 (assignment)
+version: plan-v2 and plan-v1 (data format), address-v1 (assignment)
 date: 2026-12-01
 ---
 # Medianville city plan as data
 
 **Plan `plan-v1` and addresses `address-v1`, from spec `spec-v1.1`, 2026-12-01.** Wave 2 of 6. This record says what is in `data/plan/v1/`, what every field means, how ids and chunks work, how big the files are, and how to make them again. Nothing here is drawn yet: wave 3 builds the Full scale city on it, and wave 4 rebuilds the Miniature on it.
+
+**Plan `plan-v2`, from spec `spec-v2` (A5, the valley city), 2026-12-08 (wave 3v).** `data/plan/v2/` has the same files and format as plan-v1, written by the same tools, and is the plan the viewer reads (`PLAN` in `city/plan.js`, [decision 5.9](../story/decisions.md#59-plan-versions-side-by-side-and-a-building-id-map)). Plan-v1 stays in `data/plan/v1/`, untouched, with its frozen spec [spec-v1.1](medianville-city-plan-spec-v1.1.md); `tools/city_plan.mjs` now builds plan-v2, and plan-v1 regenerates from the commit before wave 3v (`b682375`). What differs in plan-v2:
+
+- **`county.json`** gains `floodplains` (Brannock Run's) and `terrain` (spec-v2's terrain formula and the north bluff, as data; nothing is lifted by it yet). `water` lists the Ash River, Cutler Run, the ten new creeks (each with `greenbelt_m`) and Weller Reservoir (a closed ring, `kind: "reservoir"`). New road kinds: `boulevard` (D3's three), `ramp` (the interchanges) and D3 `arterial`s, which are the mile roads inside an outer-suburb community. D2's and D3's `districts[].outline` are lists of polygons (D2's six tracts and the airfield; D3's four communities with the toll plaza and the sites, the holdout farms cut out as D6).
+- **One road network**: every road joins one network as the viewer's router (`city/route.js`) sees it. After the buildings stand, the generator gives each piece the router can't reach (a phase's separate streets, a site's drives, a tract grid cut by a creek, Northside cut off by the river margin, and plan-v1's ten small islands in Ashford and Dunmore) one short connector: a road record of one of its own streets, carried straight on from a dead end or run by the shortest clear line to the network. There are 75, from 21 to 268 m; none touches a building, the interstate, a ramp, the Parkway, a runway or a keep-out, and none crosses the Ash River (Northside joins the grid on its own bank through North Hawthorn Street, and that grid reaches the bridges). 53 are in D3, 9 in D2, 5 in D4, 2 each in D1 and D5, and 4 on county and section roads. They add road records only; no building, number or address changes. Check: `screenshots/wave3v/road-connectors-check.png`.
+- **Larkin Avenue's houses**: the mapped block's blocks (Larkin from Brannock Run to Ninth, i0–6 j21–23) fill with houses before the rest of D2, so the houses run the avenue's whole 2.1 km (645 houses with the 208 apartment units on the Juniper Street rows); D2's other blocks then fill nearest Downtown first. Before this, the fill reached only the western 1 km and the block's centre, where the lens opens over the city, was fields.
+- **`cell`**: in D2 it is `[i, j]` in the grid of the building's own tract (the neighbourhood says which tract); D3 buildings have no `cell` (phases replaced the 800 m pods).
+- **Ids**: building ids are renumbered. **`building-id-map-v1.csv`** (`v1_building_id,v2_building_id,why`, `why` = `household`, `organization` or `landmark`) maps each of plan-v1's 35,156 buildings that hold a household, an organization or a landmark to the plan-v2 building that holds most of the same parties (or, for a landmark, its nearest building with the same landmark id; `d2-cutler-run-floodplain` is now `d2-brannock-run-floodplain`). It is written by `tools/building_id_map.py` and read by the viewer for `#place=` links without `plan=`.
+- **Tag sidecars**: `data/runs/v2/tags-v2.1/` depends on the lens rules and `block-households.csv`, not on the plan; recomputed for plan-v2 it is byte-identical, so there is no new sidecar version.
 
 The source of truth for geography, districts, landmarks, streets and the addressing rules is [`medianville-city-plan-spec.md`](medianville-city-plan-spec.md) and its JSON. This record covers only the data the build writes.
 
@@ -15,6 +24,7 @@ The source of truth for geography, districts, landmarks, streets and the address
 |---|---|---|---|---|
 | 1. The plan | `tools/city_plan.mjs` (Node 20+, standard library only) | the spec JSON | `manifest.json`, `county.json`, `chunks/<cx>_<cz>.json` | the lab's seeded generator (mulberry32) only; no `Math.random`, no clock |
 | 2. Addresses | `tools/assign_addresses.py` (Python 3, standard library only) | the plan, the 19 v2 zips (`households.csv` and `organizations.csv` only), `systems-lens/block-households.csv`, `systems-lens/blocks.json` (each block's `plan.extent`) | `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, `search_index.json`, `assignment.json` | none: every order and tie-break is `sha256("medianville-address-v1|" + id)` read as hex |
+| 3. The Miniature's board (M8) | `tools/miniature_board.py` (Python 3, standard library only) | the spec JSON's `miniature.cells`, `rep_buildings.csv`, the chunks and `county.json` | `miniature.js` | none: a cheapest-path router with fixed tie-breaks |
 
 The plan is versioned separately from the runs (`plan-v1`), so a change to the plan doesn't mean a new run, and a new run doesn't move the city. Addresses are drawn **after** the simulation, from fields that are the same on every day, so a household's address is the same on every day it appears.
 
@@ -94,6 +104,18 @@ Each building, keys in this order:
 
 `tile_x`, `tile_y` place the representative building on the 24 × 18 board, inside its district's cells; `stands_for` is how many rows share its `rep_id`; `model_building_id` is the Full scale building whose era-kit model the Miniature borrows.
 
+### `miniature.js`
+
+The Miniature's board on A5 (M8, track A), as `window.MV_BOARD`, loaded by a plain script tag before the viewer builds its board. Written by `tools/miniature_board.py`; `python3 tools/miniature_board.py --check` fails when it is stale, and `sim/tests/test_miniature_board.py` checks it.
+
+- `nx`, `ny`: 24 × 18. `cells`: spec section 7's cells, each with its name (a D2 or D3 cell's neighborhoods, else the district) and a label tile. `districts`: each district's name and the label tile of its largest cell.
+- `tiles` (row-major): the cell, the kind (`lot`, `road`, `water`, `rail`, `farm`, `park`, `field`), the features on it, a road's name (a main road's own name; a local street takes the commonest street of its neighbors' model buildings), and on a lot the representatives standing there.
+- `reps`: every representative building but `M-OUT`, with its tile, district, kind, the era kit, kind and height of its model building, how many it stands for, its neighborhood, and for a landmark its name when decision 3.36's proper-name rule letters it.
+- `features`: the river, the creeks, the reservoir, the freight line and old rail bed, the interstate, the spur, the Parkway, the State Road, Route 9 and Ashford Road, as tile paths. Jason chose (Dec 8, 1B) that they run along the gaps between the cells the spec names rather than following the plan's own lines: the tool's `FEATURES` table names each feature's ends and the cells it runs between, all as cell ids, and the route is the cheapest path over the tiles. Where two cells touch, a feature takes a row or column of one of them.
+- Each town cell of 4 × 4 tiles or more gets a main street through its middle along its long axis, and local streets join the lots to one road network, crossing water or rail on a bridge; every lot is within two tiles of a road (18 lots are not next to one).
+- `moved`: the representatives whose tile differs from `rep_buildings.csv` because a feature or main street runs through it; each moves to the emptiest nearby lot of its own cell. The viewer uses `miniature.js`'s tiles.
+- `toll`: the Parkway's toll plaza, placed along the board's Parkway at the same share of its length as in the plan. `outside`: the 79 organizations outside Medianville are not a tile (Jason, Dec 8, 2A); the viewer prints them on the collar where the State Road leaves the board.
+
 ### `search_index.json`
 
 `{"plan_version", "spec_version", "fields": ["t", "name", "district", "x", "z", "tile_x", "tile_y", "ref"], "entries": [[…], …]}`. `t` is `district`, `neighbourhood`, `street`, `landmark`, `place` or `address`; `ref` is the district id, `D2/Garfield Park`, the street id, the landmark id, the organization id or the building id. Addresses are one entry per building (no unit), and household and record ids are not here: they are looked up through `addresses.csv` and the runs.
@@ -112,6 +134,19 @@ Spec section 8, step by step. `key(id)` is `sha256("medianville-address-v1|" + i
 4. **Everyone else** in `key` order takes the remaining units of their class in (`building_id`, unit) order. Group-quarters residents take beds in household-id order, so the baseline day's H-2A workers keep their beds and seasonal arrivals take the later ones.
 5. **Organizations.** Fixed landmark organizations go to their landmark's building in their own district. *Assigned* landmark buildings take their candidates, then organizations of their family in `key` order, preferring their neighborhood. The rest take a place of their family, in their named neighborhood if they have one, in `key` order.
 
+### The mapped blocks in `plan-v2`
+
+The same households (`block-households.csv` is unchanged), in each block's spec-v2 place (blocks.json's `plan.extent`).
+
+| Block | Pinned | In the block | In group quarters | Overflowed | Farthest overflow |
+|---|---|---|---|---|---|
+| Pelham Street | 520 | 459 | 56 | 5 | 16 m |
+| Larkin Avenue | 420 | 419 | 0 | 1 (a pad: D2's mobile home park is in the Kettle Creek tract, across the river) | 2,995 m |
+| Fox Hollow | 420 | 206 | 0 | 214 | 474 m |
+| Mill Street | 480 | 6 | 469 | 5 | 29 m |
+| Main Street, Dunmore | 380 | 183 | 0 | 197 | 157 m |
+| Route 9 Crossroads | 360 | 347 | 2 | 11 | 379 m |
+
 ### The mapped blocks in `plan-v1`
 
 What `assignment.json` reports. Overflow is accepted where the lab's form can't hold a block's households: the Fox Hollow pod holds 181 houses for 419 pinned owners, and Dunmore's Main Street blocks hold 55 houses for 252. Mill Street's pinned households are almost all in the jail and the college dorms, which rule 4 keeps in their facilities (the dorms stand on the campus, 650–1,050 m from Mill Street).
@@ -128,12 +163,32 @@ What `assignment.json` reports. Overflow is accepted where the lab's form can't 
 ## Regenerating
 
 ```
-node tools/city_plan.mjs                 # writes data/plan/v1/ (manifest, county, chunks)
-python3 tools/assign_addresses.py        # writes the address files into data/plan/v1/
+node tools/city_plan.mjs                 # writes data/plan/v2/ (manifest, county, chunks)
+python3 tools/assign_addresses.py        # writes the address files into data/plan/v2/
+python3 tools/building_id_map.py         # writes data/plan/v2/building-id-map-v1.csv
+python3 tools/miniature_board.py         # writes data/plan/v2/miniature.js (the Miniature's board)
 python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 ```
 
+The tests read plan-v2; `MEDIANVILLE_PLAN=v1` points them at plan-v1 and spec-v1.1. To regenerate plan-v1, check out `b682375` and run the first two commands there.
+
 ## Sizes
+
+`plan-v2`: 38,016 buildings in 2,903 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 11 seconds (most of it joining the road islands, which rebuilds the viewer's road graph once per connector); the address step about 9 seconds.
+
+| | Buildings | House units | Apartment units | Pads | GQ beds | Buildings, raw | Buildings, gzipped |
+|---|---|---|---|---|---|---|---|
+| D1 Downtown | 10,382 | 9,285 | 4,504 | 0 | 190 | 3.67 MB | 312 KB |
+| D2 Inner suburbs | 6,617 | 6,013 | 1,896 | 120 | 220 | 2.40 MB | 197 KB |
+| D3 Outer suburbs | 7,973 | 7,522 | 830 | 0 | 80 | 2.80 MB | 249 KB |
+| D4 Satellite city | 4,694 | 4,330 | 1,072 | 0 | 1,500 | 1.71 MB | 147 KB |
+| D5 Rural town | 3,058 | 2,712 | 528 | 160 | 60 | 1.08 MB | 89 KB |
+| D6 Open country | 5,292 | 2,163 | 236 | 48 | 71 | 1.44 MB | 119 KB |
+| **All** | **38,016** | | | | | **13.11 MB** | **1.11 MB** |
+
+Other plan-v2 files: `county.json` 1.03 MB (206 KB gzipped), `manifest.json` 388 KB, `addresses.csv` 4.26 MB, `org_sites.csv` 165 KB, `rep_buildings.csv` 2.40 MB, `search_index.json` 3.39 MB (543 KB), `building-id-map-v1.csv` 1.06 MB (187 KB).
+
+Plan-v1, as published:
 
 `plan-v1`: 38,177 buildings in 2,904 chunk files, plus `county.json` and `manifest.json`: 14.6 MB in all. Generation takes about 2.5 seconds; the address step about 11 seconds.
 

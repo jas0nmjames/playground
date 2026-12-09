@@ -2,7 +2,7 @@
 // Loads one day's run and puts it on v3's city. Which day comes from data/runs/manifest.json through runs.js: the
 // manifest's default, or ?run=<id>. Without a manifest it loads data/medianville_2027-03-03.zip (v1's 201,753 records
 // under the city's new name). v3 draws one small town, so the run's six districts and its organizations are
-// folded onto its homes and buildings (see FOLD and kindOf below). Records keep their
+// folded onto its homes and buildings (see the build below). Records keep their
 // real ids, names, amounts, districts and text; only their position on the map is
 // approximate. Until the zip has loaded, v3's own placeholder day plays.
 (function () {
@@ -74,11 +74,11 @@
   }
   const tick = () => new Promise((r) => setTimeout(r));
 
-  // ---------- where the real city lands on v3's town ----------
-  // Homes: v3 has rowhouses (Millbank), newer houses (Brookfield Commons) and one farm (Cutler Fields).
-  const FOLD = { D1: 'older', D2: 'older', D3: 'subdivision', D4: 'subdivision', D5: 'subdivision', D6: 'rural' };
+  // ---------- where the real city lands on the Miniature's board ----------
+  // M8: the board is plan-v2's own 24 × 18 layout, so every household stands at the Miniature building of its representative
+  // home (rep_buildings.csv), and every organization at its representative's place, landmark or group-quarters building.
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country', outside: 'Outside Medianville' };
-  // Organizations: each one is drawn at a v3 building of the closest kind.
+  // Organizations: kindOf names the closest kind of building, used only when an organization has no representative building.
   function kindOf(o) {
     const n = o.name, s = o.sector, t = o.org_type;
     if (o.district === 'outside') return 'outside';
@@ -144,17 +144,20 @@
     wait_minutes: { get() { return Math.round(this._row().wait_minutes || 0); } },
     narrative: { get() { return (this._row().narrative || '').replace(/^\[detailed\]\s*/, ''); } },
     _handWritten: { get() { return D.hand[this._i] === 1; } },
+    // a record in motion (decision 3.37): 0 none, 1 walker, 2 car, 3 paratransit van; who it is, from the run's persons table
+    _mk: { get() { return D.mk[this._i]; } },
+    _who: { get() { const i = this._i; return { age: D.age[i], dis: D.dis[i], baby: D.baby[i] === 1, seed: D.seed[i] }; } },
   });
 
   // ---------- build ----------
   async function build(b, prog, REP) {
     const plan = H.plan, tiles = H.tiles;
-    // v3 buildings by kind, and v3 homes by district
+    // the Miniature buildings by kind, and its homes by district
     const byKind = {}; for (const o of H.orgs) if (o.tile && o.kind !== 'transit') (byKind[o.kind] = byKind[o.kind] || []).push(o);
     byKind.bushub = byKind.bushub || [H.transit];
     const homes = {}; for (const hh of H.households) (homes[hh.district] = homes[hh.district] || []).push(hh);
-    const edge = H.T(19, 13), EDGE = [10.25, 0.32, 3.5];
-    const outsideParty = (id, name) => ({ id, type: 'org', name, sector: 'Outside Medianville', district: 'commercial', where: 'Outside Medianville', tile: edge, anchor: EDGE, outside: true });
+    const edge = H.exitTile, EDGE = H.outsideAnchor; // out of town is the arrow on the collar at the State Road's west exit
+    const outsideParty = (id, name) => ({ id, type: 'org', name, sector: 'Outside Medianville', district: edge.d, where: 'Outside Medianville', tile: edge, anchor: EDGE, outside: true });
     const unknown = outsideParty('X-UNKNOWN', 'Someone outside Medianville');
     const stands = new Map(); // v3 building → real places it stands for
 
@@ -164,19 +167,10 @@
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
       orgRows.push({ org_id: g('org_id'), name: g('name'), org_type: g('org_type'), sector: g('sector'), district: g('district') });
     });
-    // Wave 3a: with the plan's representative buildings (rep_buildings.csv, decision 3.15), every household and organization
-    // is drawn at the v3 building that shows its representative, so a household tapped in Full scale is ringed at the same
-    // building here, and a v3 home stands for whole representative groups of neighbours. v3's board is smaller than the
-    // spec's 24 × 18 (wave 4 rebuilds it), so a v3 building can show more than one representative. Without the map, the
-    // old fold by hashed id stands in.
-    const homeOfRep = new Map();
-    if (REP) {
-      const byFold = {};
-      for (const [, e] of REP.party) if ((e.kind === 'home' || e.kind === 'gq') && !homeOfRep.has(e.rep)) { homeOfRep.set(e.rep, null); (byFold[FOLD[e.district] || 'older'] = byFold[FOLD[e.district] || 'older'] || []).push(e.rep); }
-      for (const f in byFold) { const list = homes[f] || H.households, reps = byFold[f].sort(); reps.forEach((r, i) => homeOfRep.set(r, list[i % list.length])); }
-      for (const hh of H.households) hh.reps = [];
-      for (const [r, home] of homeOfRep) if (home) home.reps.push(r);
-    }
+    // Every home and group-quarters representative has its own building on the board (H.repHome); a household stands at its
+    // representative's. Without the map, a hashed home in the household's district stands in.
+    const homeOfRep = H.repHome;
+    for (const hh of H.households) hh.reps = hh.rep ? [hh.rep] : [];
     const kindOfRep = new Map();
     if (REP) {
       const votes = new Map();
@@ -192,7 +186,7 @@
         const home = homeOfRep.get(e.rep); // a group-quarters facility's own organization is drawn at its residents' building
         p = { id: o.org_id, type: 'org', name: o.name, sector: o.sector, district: home.district, where: DNAME[o.district] || o.district, tile: home.tile, anchor: home.anchor, rep: e.rep };
       } else {
-        const k = (e && kindOfRep.get(e.rep)) || kind, list = byKind[k] || byKind.office, v3 = list[hash(e ? e.rep : o.org_id) % list.length];
+        const k = (e && kindOfRep.get(e.rep)) || kind, list = byKind[k] || byKind.office, v3 = (e && H.repOrg.get(e.rep)) || list[hash(e ? e.rep : o.org_id) % list.length];
         p = { id: o.org_id, type: 'org', name: o.name, sector: o.sector, district: v3.district, where: DNAME[o.district] || o.district, tile: v3.tile, anchor: null, v3, rep: e ? e.rep : '' };
         (stands.get(v3) || stands.set(v3, []).get(v3)).push(p);
         if (e) (v3.reps || (v3.reps = [])).includes(e.rep) || v3.reps.push(e.rep);
@@ -200,19 +194,24 @@
       ORG.set(o.org_id, p); H.party.set(o.org_id, p);
     }
     await tick();
-    // households, each placed at a v3 home in its folded district
+    // households, each placed at the Miniature home of its representative
     const HHM = new Map(), hhList = [], members = new Map();
     if (b.households) eachRow(b.households, (R, Hd) => {
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
-      const id = g('household_id'), dc = g('district'), fold = FOLD[dc] || 'older', list = homes[fold] || H.households, e = REP && REP.party.get(id);
+      const id = g('household_id'), dc = g('district'), list = homes[dc] || H.households, e = REP && REP.party.get(id);
       const home = (e && homeOfRep.get(e.rep)) || list[hash(id) % list.length];
       const p = { id, type: 'household', name: 'Household ' + id, district: home.district, dist: dc, where: DNAME[dc] || dc, tile: home.tile, anchor: home.anchor, dwell: home.dwell, home,
-        rep: e ? e.rep : '', info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure') }, hi: hhList.length, block: TAGS ? TAGS.households.get(id) || '' : g('block_id') };
+        rep: e ? e.rep : '', info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure'), vehicles: +g('vehicles') || 0 }, hi: hhList.length, block: TAGS ? TAGS.households.get(id) || '' : g('block_id') };
       hhList.push(p); HHM.set(id, p); H.party.set(id, p); members.set(home, (members.get(home) || 0) + 1);
     });
     await tick();
     const PER = new Map();
-    if (b.persons) eachRow(b.persons, (R, Hd) => { const h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(R.str(Hd.person_id), h); });
+    // who a mover is: age and the disability field, by person id (decision 3.37); skin tone and clothes are not in the run
+    const PI = new Map(), DIS = ['none', 'ambulatory', 'multiple', 'self_care', 'independent_living', 'cognitive', 'hearing', 'vision'];
+    if (b.persons) eachRow(b.persons, (R, Hd) => {
+      const pid = R.str(Hd.person_id), h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(pid, h);
+      if (Hd.age != null) { const di = Hd.disability != null ? DIS.indexOf(R.str(Hd.disability)) : 0; PI.set(pid, (Math.max(0, Math.min(120, Math.round(R.num(Hd.age)))) << 4) | (di < 0 ? 0 : di)); }
+    });
     b.persons = null;
     await tick();
 
@@ -221,8 +220,9 @@
     const R = new Reader(bytes), N = bytes.length, Hd = header(R), c = (k) => (Hd[k] == null ? -1 : Hd[k]);
     if (c('timestamp_local') < 0 || c('record_type') < 0) throw new Error('records.csv is missing its columns');
     const cT = c('timestamp_local'), cTy = c('record_type'), cCat = c('job_category'), cHH = c('household_id'), cFr = c('from_party_id'), cTo = c('to_party_id'), cG = c('amount_gross'), cU = c('amount_paid_by_user'), c3 = c('amount_paid_by_third_party'), cMin = c('time_minutes'), cOut = c('outcome'), cNar = c('narrative'), cId = c('record_id');
-    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), hand: new Uint8Array(cap), cats: [], hhList, ids: null };
-    const cBlk = c('block_id'), cPat = c('block_pattern');
+    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
+    const cBlk = c('block_id'), cPat = c('block_pattern'), cAct = c('actor_person_id'), cBen = c('beneficiary_person_id');
+    const MK = { walk: 1, car: 2, carpool: 2, ride_from_family_or_friend: 2, paratransit: 3 }; // movers: walkers, cars, paratransit vans (buses, bikes and ambulances are not drawn)
     // per-minute counts the sound uses for traffic, buses, people walking and people out in person
     const cTm = c('travel_mode'), cCh = c('channel'), SD = { car: new Float32Array(1440), bus: new Float32Array(1440), walk: new Float32Array(1440), inp: new Float32Array(1440) };
     const CAR = new Set(['car', 'ride_from_family_or_friend', 'carpool']), BUS = new Set(['transit', 'school_bus', 'paratransit']), WALK = new Set(['walk', 'bike']);
@@ -252,6 +252,15 @@
       if (cId >= 0) { if (!i) firstId = R.str(cId); lastId = R.str(cId); }
       const hhP = cHH < 0 ? null : HHM.get(R.str(cHH)) || null;
       D.hid[i] = hhP ? hhP.hi : -1;
+      if (cTm >= 0) {
+        const mk = MK[R.str(cTm)] || 0;
+        if (mk) {
+          D.mk[i] = mk; const aid = cAct < 0 ? '' : R.str(cAct), bid = cBen < 0 ? '' : R.str(cBen), a = PI.get(aid), bn = PI.get(bid);
+          if (a !== undefined) { D.age[i] = a >> 4; D.dis[i] = a & 15; }
+          D.baby[i] = mk === 1 && a !== undefined && bn !== undefined && (a >> 4) >= 14 && (bn >> 4) < 3 ? 1 : 0;
+          let h = 2166136261; const key = aid || (hhP ? hhP.id : '') || String(i); for (let q = 0; q < key.length; q++) h = Math.imul(h ^ key.charCodeAt(q), 16777619); D.seed[i] = h >>> 0;
+        }
+      }
       const r = new Rec(i);
       { // the sidecar's block, pattern and circumstances win for the records it lists
         const tg = TAGS && cId >= 0 ? TAGS.records.get(R.str(cId)) : null;
@@ -304,8 +313,9 @@
     for (const hh of H.households) { hh.members = members.get(hh) || 0; hh.name = `${H.DISTRICTS[hh.district]}, home ${hh.dwell + 1}`; }
     for (const [v3, list] of stands) v3.stands = list;
     const mx = Math.max(...hourly) || 1;
+    const movers = { walk: recs.filter((r) => D.mk[r._i] === 1), car: recs.filter((r) => D.mk[r._i] >= 2) }; // in time order
     return {
-      records: recs, date: (/^\d{4}-\d{2}-\d{2}/.exec(firstTs) || [''])[0], cum: { money: cm, fails: cf, unpaid: cu }, minuteIdx: minute, soundDensity: SD,
+      movers, records: recs, date: (/^\d{4}-\d{2}-\d{2}/.exec(firstTs) || [''])[0], cum: { money: cm, fails: cf, unpaid: cu }, minuteIdx: minute, soundDensity: SD,
       recById: { get: (id) => { const ii = byId ? byId.get(id) : /^R\d+$/.test(id) ? parseInt(id.slice(1), 10) - 1 : -1; return ii >= 0 && ii < n ? recs[pos[ii]] : undefined; } },
       purchaseRate: (t) => { const h = (t / 60) % 24, a = Math.floor(h), f = h - a; return (4 * (hourly[a] * (1 - f) + hourly[(a + 1) % 24] * f)) / mx; },
     };
@@ -356,7 +366,7 @@
       const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45 }), await repping);
       patchWords();
       H.realLoaded = true;
-      Object.assign(H, { records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
+      Object.assign(H, { movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
       H.RATE.purchase = day.purchaseRate;
       App.useDay();
       status({ state: 'real', n: day.records.length, date: day.date });

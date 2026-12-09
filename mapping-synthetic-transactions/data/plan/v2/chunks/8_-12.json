@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[8,-12],"buildings":[
+{"building_id":"D3-005235","district":"D3","neighbourhood":"Willow Bend","kind":"house","use":"home","x":2412.2,"z":-3592.2,"ry":1.152,"w":14.2,"d":12.1,"h":6.4,"era_kit":"fox","model":"carlisle-C","recipe":2854808111,"street_id":"d3-n-16-l0-0","street":"Hill North Trail","number":148,"side":"L","along":615.1,"tenure_class":"house","units":[""]},
+{"building_id":"D3-005236","district":"D3","neighbourhood":"Willow Bend","kind":"house","use":"home","x":2403.3,"z":-3572.9,"ry":1.152,"w":14.9,"d":11.5,"h":6.4,"era_kit":"fox","model":"dalton-C","recipe":785990641,"street_id":"d3-n-16-l0-0","street":"Hill North Trail","number":150,"side":"L","along":636.4,"tenure_class":"house","units":[""]}
+]}

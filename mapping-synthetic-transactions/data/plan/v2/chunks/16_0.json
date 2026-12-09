@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[16,0],"buildings":[
+{"building_id":"D2-000218","district":"D2","neighbourhood":"Eastgate","kind":"shop","use":"place","x":5010.5,"z":251.3,"ry":2.992,"w":25.6,"d":16.3,"h":7.4,"era_kit":"larkin","model":"shop","recipe":2320148151,"street_id":"D2-eastgate-ew08","street":"Topaz Street","number":200,"side":"L","along":389.3,"cell":[1,7],"family":"shop"},
+{"building_id":"D2-000225","district":"D2","neighbourhood":"Eastgate","kind":"shop","use":"place","x":5093.7,"z":261.1,"ry":2.992,"w":28.4,"d":21.9,"h":6.1,"era_kit":"larkin","model":"shop","recipe":1124828041,"street_id":"D2-eastgate-ew08","street":"Topaz Street","number":202,"side":"L","along":473,"cell":[1,7],"family":"shop"}
+]}

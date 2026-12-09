@@ -1,0 +1,4 @@
+{"plan_version":"plan-v2","chunk":[40,0],"buildings":[
+{"building_id":"D4-000056","district":"D4","neighbourhood":"Ashford East","kind":"office","use":"place","x":12052.4,"z":36.4,"ry":-0.32,"w":19.5,"d":17.3,"h":5.2,"era_kit":"ashford","model":"office","recipe":2989029887,"street_id":"D4-j14","street":"Crest Street","number":2601,"side":"R","along":2567.7,"cell":[25,14],"family":"office"},
+{"building_id":"D4-000243","district":"D4","neighbourhood":"Ashford East","kind":"office","use":"place","x":12051.7,"z":217.9,"ry":2.822,"w":19.2,"d":18.8,"h":5.1,"era_kit":"ashford","model":"office","recipe":179020425,"street_id":"D4-j17","street":"Upland Avenue","number":2700,"side":"L","along":2624.1,"cell":[26,16],"family":"office"}
+]}

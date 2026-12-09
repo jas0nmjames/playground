@@ -7,10 +7,14 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, light, makeSurface, FID, Post, SKY } from './fs-look.js';
-import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y } from './fs-kits.js';
+import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { OBLIQUE, frameDistance, denseSpot } from './fs-frame.js';
+import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
+import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
+import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
+import { makeMovers } from './fs-movers.js';
 
 const DEG = Math.PI / 180, CH = 300, FOV = 30;
 let HMAX = 40000; const HMIN = 40, PMIN = 8, PMAX = 85, PHOME = 42;
@@ -19,6 +23,7 @@ const QUAL = {
   balanced: { pr: 1.5, shadow: 2048, post: true, ao: false, samples: 2, detail: 700, kit: 600 },
   high: { pr: 2, shadow: 4096, post: true, ao: true, samples: 4, detail: 900, kit: 800 },
 };
+const simMinute = () => (window.App && App.S && Number.isFinite(App.S.t) ? App.S.t : 720); // the sim clock, for a default heading
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -63,12 +68,14 @@ function build() {
   sun.castShadow = true; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.3; scene.add(hemi, sun, sun.target);
   scene.fog = new THREE.FogExp2(0xb8c8d8, 1e-5);
   const sky = makeSky(scene);
-  Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0) });
+  Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
   V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid') };
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
+  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street') };
+  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
 function resize() {
@@ -95,7 +102,7 @@ async function buildWorld() {
   const county = V.county = MVPlan.county;
   { const b = county.bounds; HMAX = Math.min(40000, Math.round(Math.max(b.x1 - b.x0, b.z1 - b.z0) * 0.75)); V.cam.h = Math.min(V.cam.h, HMAX); } // furthest zoom-out: the county still fits
   const W = V.world = buildCounty(county);
-  V.plaza = W.plaza;
+  V.plaza = W.plaza; V.deck = W.deck;
   for (const [name, geo] of Object.entries(W.layers)) { if (name === 'deckMark') continue; const m = addLayer(name, geo, name === 'ground' ? { cull: false } : name === 'solid' ? { key: 'county-solid' } : {}); if (m && name === 'marking') V.markMesh = m; }
   V.meshes.get('ground').material = V.mats.ground;
   // rivers and parks and the like are scenery for picking
@@ -141,11 +148,56 @@ function rebuildSuper(sk) {
 }
 
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
-function buildDetail(k) {
+// quality tiers of the detail meshes (decision 3.36): 0 Light, 1 Balanced (mid detail, parked cars, signs), 2 High (also wires)
+const TIER = { light: 0, balanced: 1, high: 2 };
+// the vehicles of the households at a building, from the addresses (plan) joined to the run's household table (real-day.js): a lazy
+// lookup by building id, no new file. null when either is not loaded yet or the building has no household there: the car is then decorative.
+const vehReady = () => !!(window.H && H.realLoaded && H.party && H.party.size && MVPlan.addr);
+function vehOf(b) {
+  if (!vehReady()) return null;
+  const e = MVPlan.addr.bld.get(b.building_id); if (!e || !e.households.length) return null;
+  let n = 0; for (const id of e.households) { const p = H.party.get(id); if (!p || !p.info || p.info.vehicles == null) return null; n += p.info.vehicles; }
+  return Math.min(n, 6);
+}
+PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // driveways end at the street
+// one pass over the chunk's buildings. `base`: also the era-kit geometry (first build); the finer parts come from the same records
+// and the same seeded streams, so building them later (on a quality change, or when the household data arrives) gives the same chunk.
+function runDetail(k, tier, base) {
   const c = V.chunks.get(k); if (!c) return null;
-  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo() }, fur = new Geo();
-  c.list.forEach((b, i) => { if (b.use === 'scenery' && !b.h) return; buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1)); });
-  return { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack() };
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: new Geo(), rec: null }, fur = new Geo(), poles = [];
+  const fine = tier >= 1 ? new Geo() : null, cars = tier >= 1 ? new Geo() : null; let decor = false;
+  c.list.forEach((b, i) => {
+    if (b.use === 'scenery' && !b.h) return;
+    out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
+    buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), tier >= 2 ? poles : null);
+    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor;
+  });
+  const r = { tier, carsDecor: decor, stale: false };
+  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack(), lobe: out.lobe.empty ? null : out.lobe.pack() });
+  if (tier >= 1) {
+    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); signPosts(fine, plan);
+    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : 'shop'].cell(it.text));
+    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack();
+  }
+  if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
+  return r;
+}
+const buildDetail = (k) => runDetail(k, TIER[V.q], true);
+// bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
+function upgradeData(e) {
+  const r = runDetail(e.k, TIER[V.q], false); if (!r) return;
+  for (const f of ['fine', 'cars', 'wire', 'sign']) if (r[f] !== undefined) e.data[f] = r[f];
+  e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
+}
+// decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High
+const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
+function addFineMeshes(k, d, meshes) {
+  const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
+  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
+  for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, V.atlas[sg.atlas].page(sg.page).mat); m.renderOrder = 11; m.userData.layer = 'detail-sign'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m);
+  }
 }
 function showDetail(k, d) {
   const meshes = [];
@@ -158,6 +210,8 @@ function showDetail(k, d) {
   // owner changes at Fox Hollow and grown trees (decision 3.31): one more mesh per chunk, on Balanced and High
   if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(m); meshes.push(m); }
   d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
+  // decision 3.36: the old box cars (Light only), then on Balanced and High mid detail, car kinds, signs; wires on High
+  addFineMeshes(k, d, meshes);
   return meshes;
 }
 function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); const c = V.chunks.get(k); if (c) dirtySuper(c.cx, c.cz); }
@@ -168,12 +222,15 @@ export const cacheBudget = () => {
   let small = false; try { small = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { /* no matchMedia */ }
   return (small ? 48 : 120) * 1048576;
 };
-const packBytes = (p) => (p ? p.pos.byteLength + p.nrm.byteLength + p.col.byteLength + p.pk.byteLength + p.idx.byteLength : 0);
-const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+// the lettering atlases are textures shared by every chunk: counted once, against the same budget
+const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes : 0);
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
-  let total = V.cache.reduce((n, e) => n + e.bytes, 0);
+  for (const e of V.cache) if (e.bytes == null) e.bytes = detailBytes(e.data);
+  let total = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
   for (let i = 0; i < V.cache.length && total > budget; ) { const e = V.cache[i]; if (e === keep || V.detail.has(e.k)) { i++; continue; } V.cache.splice(i, 1); total -= e.bytes; }
   V.cacheBytes = total;
 }
@@ -181,6 +238,13 @@ function detailTick() {
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
   const Rin = q.kit, Rout = Rin * 1.4;
   if (!near) { for (const k of [...V.detail.keys()]) hideDetail(k); return; }
+  if (!V.vehSeen && vehReady()) { V.vehSeen = true; for (const e of V.cache) if (e.data && e.data.carsDecor) e.data.stale = true; } // the household data is in: driveway cars follow it
+  const tier = TIER[V.q];
+  for (const [k, e] of V.detail) { // one shown chunk a frame is brought up to the quality (or refreshed)
+    const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale)) continue;
+    upgradeData(e.entry); for (const m of e.meshes.filter((m) => m.userData.tier)) { V.scene.remove(m); m.geometry.dispose(); } e.meshes = e.meshes.filter((m) => !m.userData.tier);
+    addFineMeshes(k, e.entry.data, e.meshes); trimCache(e.entry); break;
+  }
   let want = null, wd = 1e18;
   for (const [k, c] of V.chunks) {
     const d = Math.hypot((c.cx + 0.5) * CH - cam.x, (c.cz + 0.5) * CH - cam.z);
@@ -190,9 +254,10 @@ function detailTick() {
   if (!want) return;
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
+  if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
   V.cache.push(d); trimCache(d);
   const c = V.chunks.get(want);
-  V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [] }); dirtySuper(c.cx, c.cz);
+  V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [], entry: d }); dirtySuper(c.cx, c.cz);
 }
 
 // ---------- camera ----------
@@ -227,7 +292,7 @@ function applyQuality() {
   const q = QUAL[V.q]; resize();
   V.renderer.shadowMap.enabled = q.shadow > 0;
   if (q.shadow) { V.sun.castShadow = true; if (V.sun.shadow.mapSize.x !== q.shadow) { V.sun.shadow.mapSize.set(q.shadow, q.shadow); if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } } } else V.sun.castShadow = false;
-  for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high'; else if (m.userData && m.userData.layer === 'detail-own') m.visible = V.q !== 'light';
+  for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high'; else if (m.userData && m.userData.layer === 'detail-own') m.visible = V.q !== 'light'; else if (m.userData && m.userData.tier) m.visible = TIER[V.q] >= m.userData.tier[0] && TIER[V.q] <= m.userData.tier[1];
   V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
 }
 function updateSun() {
@@ -247,8 +312,10 @@ function frame(S, dtA, dt = dtA) {
   V.cam.h = clamp(V.cam.h, HMIN, HMAX); V.pitchT = clamp(V.pitchT, PMIN, PMAX); V.pitch = clamp(V.pitch, PMIN, PMAX);
   placeCamera();
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
+  V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
     FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
+  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
@@ -256,6 +323,7 @@ function frame(S, dtA, dt = dtA) {
   updateSun();
   updateHighlights();
   V.records.sync(S, V.cam.h);
+  V.dtLast = Math.min(dt, 0.1); V.movers.sync(S);
   render(S, L);
 }
 function render(S, L) {
@@ -380,12 +448,20 @@ function updateHighlights() {
   } else V.ringMesh.visible = false;
 }
 
+// ---------- framing (M8 C2) ----------
+const FOCUS = { D1: 'd1-courthouse' }; // a district's own landmark in the plan: where its tab looks
+function framedView(x, z, nb) {
+  const cap = 0.9 * QUAL.high.kit, ext = nb ? Math.max(nb.bbox.x1 - nb.bbox.x0, nb.bbox.z1 - nb.bbox.z0) : 0;
+  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap;
+  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading: sunHeading(window.App && App.S ? App.S.t : 720, 0) }; // the sun behind or beside the camera (3.47)
+}
+
 // ---------- the interface ----------
 const FullView = {
   name: 'full', ready: true,
   mount(container) {
     build(); V.el = container; container.appendChild(V.canvas); V._ro.observe(container); applyQuality();
-    if (!V.loaded && MVPlan.county) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; }
+    if (!V.loaded && MVPlan.county) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); }
   },
   load() {
     if (V.loadP) return V.loadP;
@@ -393,7 +469,7 @@ const FullView = {
     V.loadP = (async () => {
       const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
       MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
-      if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.camSet = true; }
+      if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); V.camSet = true; }
       await buildWorld();
       const list = await listChunks(); V.listed = list; V.pending = list.slice(); sortPending();
       V.loaded = true; V.fps.quiet = 2; resize();
@@ -405,9 +481,17 @@ const FullView = {
   onRecord() {},
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
+  // movers (decision 3.37): the nearest figure within a screen radius, hover, follow for a few seconds, and counts
+  pickMover: (px, py, touch) => (V.movers ? V.movers.pick(px, py, touch) : null),
+  setMoverHover: (id) => V.movers && V.movers.setHover(id),
+  followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
+  stopFollow: () => !!V.movers && V.movers.stopFollow(),
+  moverStats: () => (V.movers ? V.movers.stats() : null),
+  _moverDebug: () => (V.movers ? V.movers.debug() : null),
+  _movers: () => (V.movers ? V.movers.list() : []),
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
-    if (V.fly) V.fly = null;
+    if (V.fly) V.fly = null; if (V.movers) V.movers.stopFollow();
     const a = groundHit(V.W / 2, V.H / 2), b = groundHit(V.W / 2 - dx, V.H / 2 - dy); if (!a || !b) return;
     const mx = V.cam.h * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
     V.cam.x += ddx; V.cam.z += ddz;
@@ -426,15 +510,40 @@ const FullView = {
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
   size: () => [V.W, V.H], pr: () => V.pr,
   info: () => V.renderer && { ...V.renderer.info.render, pr: V.pr, detail: V.detail.size, chunks: V.chunks.size, quality: V.q, cacheBytes: V.cacheBytes || 0, cacheBudget: V.cacheBudget || cacheBudget() },
-  reset() { V.records && V.records.clear(); },
+  reset() { V.records && V.records.clear(); V.movers && V.movers.reset(); },
   // ---- Full scale only ----
   // a height that puts the camera inside this quality's detail range, aimed at the point (districts, step 2)
   detailH: () => QUAL[V.q].kit * 0.9 * Math.sin(V.pitchT * DEG),
+  // M8 C2: where the camera goes for a district tab, and for Full scale's first frame (city/fs-frame.js holds the pure parts).
+  // A district with a focus landmark (Downtown: the courthouse, whose square the towers stand round) is framed low and oblique, as much of the
+  // landmark's neighbourhood as fits, inside High quality's full-detail radius, the sun behind or beside the camera. The others look from the
+  // default pitch at the district's centre (or, if no buildings stand round it, at where they are thickest). All of it comes from plan-v2.
+  districtFrame(id) {
+    const D = MVPlan.districts && MVPlan.districts[id]; if (!D) return null;
+    const focus = FOCUS[id] && MVPlan.county.landmarks.find((l) => l.landmark_id === FOCUS[id]);
+    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z));
+    let pt = { x: D.centre[0], z: D.centre[1] };
+    if (MVPlan.addr) { // a centre in a thin spot (Outer suburbs: the north community's meadow) moves to where the district's buildings are thickest
+      const bl = []; for (const b of MVPlan.addr.bld.values()) if (b.d === id) bl.push(b);
+      const s = bl.length > 40 ? denseSpot(bl, D.centre) : null; if (s && s.at < 0.7 * s.n) pt = { x: s.x, z: s.z };
+    }
+    return { x: pt.x, z: pt.z, h: FullView.detailH() };
+  },
+  // the first frame on entering Full scale with nothing to carry over: Downtown's frame if the aim is Downtown, else the aim, low and oblique
+  firstFrame(x, z) {
+    if (!MVPlan.districts) return null;
+    if (MVPlan.districtAt(x, z) === 'D1') { const f = FullView.districtFrame('D1'); if (f) return f; }
+    return framedView(x, z, null);
+  },
+  // the heading that keeps the sun behind or beside the camera at sim minute t, nearest to `near` (default: where the camera faces now); see fs-look.js sunHeading
+  sunHeading: (t = simMinute(), near = V.headingT) => sunHeading(t, near),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
-  setCam(c) { V.fly = null; V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
+  setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
   flyTo(c, o = {}) {
     V.camSet = true;
     const b = { x: c.x ?? V.cam.x, z: c.z ?? V.cam.z, h: clamp(c.h ?? V.cam.h, HMIN, HMAX), heading: c.heading ?? V.cam.heading };
+    // turn the short way: the target heading is taken to the turn nearest the current one, so a flight never spins round
+    { const d = b.heading - V.cam.heading; b.heading = V.cam.heading + (d - 2 * Math.PI * Math.round(d / (2 * Math.PI))); }
     if (c.pitch != null) V.pitchT = clamp(c.pitch, PMIN, PMAX);
     const rm = window.App && App.S && App.S.rm;
     if (o.instant || rm) {
@@ -472,7 +581,25 @@ const FullView = {
     return out;
   },
   _plaza() { return V.plaza; },
+  _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
+    const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
+  },
+  _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
+  _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test
+    const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+    for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-cars' && m.visible) {
+      const p = m.geometry.getAttribute('position');
+      for (let i = 5; i < p.count; i += 97) { // clear of roofs above it and within 6 m around it, so a tilted view ray can't meet a wall first
+        let clear = true;
+        for (const [dx, dz] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [4, 4], [-4, 4], [4, -4], [-4, -4]]) { down.origin.set(p.getX(i) + dx, 80, p.getZ(i) + dz); if (rayBuilding(down, 200)) { clear = false; break; } }
+        if (clear) return [p.getX(i), p.getY(i) + 0.4, p.getZ(i)];
+      }
+    }
+    return null;
+  },
+  _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
   _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
+  _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },
   _chunk: (k) => V.chunks.get(k),
 };

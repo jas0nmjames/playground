@@ -1,0 +1,5 @@
+{"plan_version":"plan-v2","chunk":[22,9],"buildings":[
+{"building_id":"D2-000004","district":"D2","neighbourhood":"Airport Road","kind":"hangar","use":"outbuilding","x":6640,"z":2770,"ry":-1.571,"w":40,"d":36,"h":12,"era_kit":"larkin","model":"hangar","recipe":3189438496,"landmark_id":"d2-airfield"},
+{"building_id":"D2-000005","district":"D2","neighbourhood":"Airport Road","kind":"hangar","use":"outbuilding","x":6640,"z":2855,"ry":-1.571,"w":40,"d":36,"h":12,"era_kit":"larkin","model":"hangar","recipe":87681383,"landmark_id":"d2-airfield"},
+{"building_id":"D2-000006","district":"D2","neighbourhood":"Airport Road","kind":"hangar","use":"outbuilding","x":6640,"z":2940,"ry":-1.571,"w":40,"d":36,"h":12,"era_kit":"larkin","model":"hangar","recipe":3252103726,"landmark_id":"d2-airfield"}
+]}

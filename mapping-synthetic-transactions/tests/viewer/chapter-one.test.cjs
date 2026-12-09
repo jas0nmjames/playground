@@ -17,22 +17,23 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     const back = await page.evaluate(() => ({ focus: document.activeElement.id, hash: location.hash, pressed: document.getElementById('data-btn').getAttribute('aria-pressed') }));
     assert.strictEqual(back.focus, 'data-btn', 'Esc returns focus to the button'); assert.ok(!/data/.test(back.hash) && back.pressed === 'false', 'the hash and state clear');
     // a link with #data opens it
-    const p2 = await browser.newPage(); await p2.goto(url + '?intro=0#data'); await waitDay(p2);
+    // open(): three.js from the local copy, as the CDN may be unreachable (a bare newPage never reaches load here)
+    const { page: p2 } = await open(url, browser); await p2.goto(url + '?intro=0#data'); await waitDay(p2);
     await p2.waitForFunction(() => !document.getElementById('dataov').hidden);
     assert.deepStrictEqual(log.errors, [], 'no page errors');
     await p2.close(); await page.close();
-    // ---- phone guard: a touch device under 900 px defaults Full scale to High; a remembered choice wins; a session killed mid-load starts on Light ----
+    // ---- phone guard (3.21): a touch device under 900 px opens Full scale on High (every device does, 3.59); a remembered choice wins; a session killed mid-load starts on Light ----
     const ph = await open(url, browser, { width: 390, height: 780, isMobile: true, hasTouch: true });
     await ph.page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(ph.page);
     const q = await ph.page.evaluate(() => { const c = document.querySelector('input[name="vsq"]:checked'); return c && c.value; });
     assert.strictEqual(q, 'high', 'phone default is High');
     // a killed session leaves its flag behind: the next load starts on Light, and remembers it
-    await ph.page.evaluate(() => { localStorage.removeItem('medianville-view-settings-v1'); localStorage.setItem('medianville-full-loading', '1'); });
+    await ph.page.evaluate(() => { localStorage.removeItem('medianville-view-settings-v2'); localStorage.setItem('medianville-full-loading', '1'); });
     await ph.page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(ph.page);
     await ph.page.evaluate(() => App.setView('full')); await ph.page.waitForFunction(() => App.views.full && App.views.full.quality && App.views.full.quality() === 'light', null, { timeout: 120000 });
-    assert.strictEqual(await ph.page.evaluate(() => JSON.parse(localStorage.getItem('medianville-view-settings-v1')).full.quality), 'light', 'the guard saves Light');
+    assert.strictEqual(await ph.page.evaluate(() => JSON.parse(localStorage.getItem('medianville-view-settings-v2')).full.quality), 'light', 'the guard saves Light');
     // a remembered choice wins over the guard
-    await ph.page.evaluate(() => { localStorage.setItem('medianville-view-settings-v1', JSON.stringify({ full: { quality: 'balanced' } })); localStorage.setItem('medianville-full-loading', '1'); });
+    await ph.page.evaluate(() => { localStorage.setItem('medianville-view-settings-v2', JSON.stringify({ full: { quality: 'balanced' } })); localStorage.setItem('medianville-full-loading', '1'); });
     await ph.page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(ph.page);
     assert.strictEqual(await ph.page.evaluate(() => document.querySelector('input[name="vsq"]:checked').value), 'balanced', 'the remembered setting still wins');
   } finally { await browser.close(); srv.close(); }

@@ -280,7 +280,11 @@ function h(tag, attrs, parent){
   if(parent) parent.appendChild(e);
   return e;
 }
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// Colour tokens are read from the page's own :root rule, not from computed style: the viewer loads this page
+// into an iframe while its panel is still hidden, and Firefox returns "" for custom properties in a display:none
+// subtree, which left every swatch, plate tint and legend dot blank. The CSS stays the single source.
+const ROOT_VARS = (() => { const m = {}; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === ':root') for (const p of r.style) if (p.startsWith('--')) m[p] = r.style.getPropertyValue(p).trim(); } return m; })();
+const css = n => ROOT_VARS[n] || getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function label(g, x, y, text, opt){
   opt = opt || {};
