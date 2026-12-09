@@ -729,6 +729,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ---
 
+### 5.10 v6 is the latest in the archive, and gets its frozen copy only when v7 ships
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The archive's page and README list v6 first, marked Latest, and link it to the live viewer at the root, not to a copy. A build is frozen into `archive/` only when the next build replaces it, as [5.2](#52-latest-viewer-at-the-root-archives-frozen) decided; so v5, which v6 replaced on 2026-12-09, is frozen now as `archive/v5-full-scale/` (taken from the `viewer-v5` tag, with only its relative paths changed, its own README, a card, and `v5/` redirecting to it), and v6 waits for v7. The version tables in the project README, the story and the archive name v6 (commit `79726fb`, [#176](https://github.com/jas0nmjames/playground/pull/176)) for M8, with what [3.36 to 3.59](#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires) built.
+- **Why:** A frozen copy of the latest viewer would be a second copy of the live one, and the next release would change it under the archive's feet.
+- **Considered:** Freezing v6 at once (two identical copies until v7); leaving v5 unarchived (the release notes promised it, and `archive/` is where "earlier versions" are looked up).
+- **Cost:** v5's frozen copy reads the live `data/`, so it draws plan-v1, which stays published ([5.9](#59-plan-versions-side-by-side-and-a-building-id-map)); until v7 ships, the archive's newest card links to something that keeps changing.
+- **Who:** Jason. **When:** 2026-12-09.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
@@ -778,6 +786,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The site is being shared publicly, and a promise on it reads as part of the project.
 - **Cost:** A reader of the site doesn't learn what might come next.
 - **Who:** Jason. **When:** 2026-11-25.
+
+### 6.9 The feature docs have one source
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** `docs/features.md` is the one source for the opening, the feature sections (the city, playback, the day, records and households, the data explorer, the systems lens, for agents), "What's real and what isn't" and the main limits. `scripts/build.js` (through `tools/features.js`) writes them into the README and the About page between their `features-` markers, with GIFs in the README and static images only in About, and into the viewer line of `llms.txt`; `build_agent_pages.py` then carries About into `agents/about.md` and `llms-full.txt`. `node scripts/build.js --check` fails when a generated block differs from the source. About keeps its own method, sources, credits and "what it can't see" sections. Describes work done to date only ([6.8](#68-the-site-describes-only-work-done-to-date)); what v6 added to the text is [3.36 to 3.59](#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires).
+- **Why:** The README, the About page and the agent files each held their own copy of the same facts, and each had to be edited by hand when the city changed, as it did for v6.
+- **Considered:** A script that only checks that the three agree (it can't say which one is right); keeping the README as the source and parsing it (its images, Try it links and repo detail are the README's, not About's).
+- **Cost:** The generated blocks can't be edited in place; the About page's table of contents is still written by hand, so a new section needs an entry there.
+- **Who:** Jason. **When:** 2026-12-09.
 
 ## 7. Polish pass (2026-11-22)
 

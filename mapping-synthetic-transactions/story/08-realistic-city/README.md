@@ -1,8 +1,8 @@
-# M8 The realistic city (working title, ongoing)
+# M8 The realistic city
 
 ## When
 
-From 2026-12-03, the day viewer v5 reached `main` ([#163](https://github.com/jas0nmjames/playground/pull/163)). The work since then on `development` ([#165](https://github.com/jas0nmjames/playground/pull/165) to [#170](https://github.com/jas0nmjames/playground/pull/170)) moved here from [M6's running log](../06-refinements/README.md#running-log) on 2026-12-08, when the milestone began. Shipped as: v6, planned. [GitHub milestone](https://github.com/jas0nmjames/playground/issues?q=milestone%3A%22Medianville+%C2%B7+M8+The+realistic+city%22), once Jason runs `tools/github_milestones.sh`. No release yet.
+From 2026-12-03, the day viewer v5 reached `main` ([#163](https://github.com/jas0nmjames/playground/pull/163)). The work since then on `development` ([#165](https://github.com/jas0nmjames/playground/pull/165) to [#170](https://github.com/jas0nmjames/playground/pull/170)) moved here from [M6's running log](../06-refinements/README.md#running-log) on 2026-12-08, when the milestone began. **Shipped as v6 on 2026-12-09**, commit [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb), the promotion of `development` to `main` in [#176](https://github.com/jas0nmjames/playground/pull/176): the [`viewer-v6` release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6). v6 is the latest viewer, so it has no frozen copy in [the archive](../../archive/) until v7 ships ([5.10](../decisions.md#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships)). [GitHub milestone](https://github.com/jas0nmjames/playground/issues?q=milestone%3A%22Medianville+%C2%B7+M8+The+realistic+city%22), once Jason runs `tools/github_milestones.sh`.
 
 ## What I wanted
 
@@ -11,6 +11,7 @@ TODO(Jason)
 ## What I asked for
 
 - [The M8 brief](prompts/m8-realistic-city.md) (Dec 8, revised 1:50 p.m. ET), copied word for word: the Map, the Miniature, Full scale, the systems lens, Data, every day in the day menu and the docs describe the same A5 city; Full scale's light and trees match the era kits lab; and the milestone is ready to ship as viewer v6. Five tracks: the milestone itself (0), the Miniature rebuilt on A5 (A), one city across the other views (C), the docs (D), and Full scale's light and trees (E).
+- [The v6 docs pass](prompts/docs-pass-v6.md) (Dec 9), copied word for word: the version tables and the archive (v6 as latest, v5 frozen), the feature docs from one source ([6.9](../decisions.md#69-the-feature-docs-have-one-source)), the site's stale references, the playground README's entry and the media.
 - Before that: the briefs for wave 3v ([prompt](../06-refinements/prompts/wave3v-a5-spec-plan-v2.md)) and the work listed in the log below.
 - Car movement (turns, cars that start at the kerb or fade in, spacing, the Miniature's turning) is a known issue, [noted after wave 3v](../06-refinements/known-issues-movers.md), and is left for the next run on purpose.
 
@@ -38,6 +39,7 @@ So far: the work in the log. Progress on the M8 tracks is kept in [m8-progress.m
 
 ## What I decided, and roads not taken
 
+- After the release, Dec 9: [5.10 v6 is the latest in the archive](../decisions.md#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships) (not taken: freezing v6 at once) and [6.9 The feature docs have one source](../decisions.md#69-the-feature-docs-have-one-source) (not taken: a check that only compares the three copies).
 - Full scale and movers: [3.36 Full scale fidelity, second pass](../decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires) and [3.37 Movers are records in motion, in both cities](../decisions.md#337-movers-are-records-in-motion-in-both-cities).
 - The city's layout: [3.38 The three ring layout drawings are a no-go](../decisions.md#338-the-three-ring-layout-drawings-are-a-no-go), [3.39 A5, the valley city](../decisions.md#339-a5-the-valley-city-is-the-layout-direction), then [3.40](../decisions.md#340-larkin-keeps-its-tract-east-of-downtown-and-gains-its-own-creek), [3.41](../decisions.md#341-county-roads-may-reach-the-outer-suburbs-toll-free), [3.42](../decisions.md#342-sycamore-ridge-and-willow-bend-move-to-the-north-community) and [3.43](../decisions.md#343-the-smallest-lens-rewordings-the-new-land-needs), with [5.9 Plan versions side by side](../decisions.md#59-plan-versions-side-by-side-and-a-building-id-map), for spec-v2 and plan-v2.
 - The Dec 8 noon change: [3.44 One city across every view before smooth car motion](../decisions.md#344-one-city-across-every-view-before-smooth-car-motion) (not taken: fixing the cars' turning first), and [3.45 The systems lens and the Miniature share one grid](../decisions.md#345-the-systems-lens-and-the-miniature-share-one-grid), as the direction (not taken now: drawing lens blocks on the Miniature's cells, which is a lab after M8).
