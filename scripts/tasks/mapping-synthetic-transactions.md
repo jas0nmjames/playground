@@ -28,6 +28,7 @@ Drafted from the project's README, the story and its docs. medianville-future-ph
   Track E: fill light, sun and shadows, camera headings from the sun, the lab's lobed canopy trees.
 - [ ] Docs pass: the site described as it is on A5
   Track D: README, About, agent pages, llms.txt, README media.
+- [ ] Add the board edge and labels lab (claude.ai lab, Dec 8; source in the claude.ai project as claude/medianville-edge-and-labels-lab.html) to mapping-synthetic-transactions/labs/board-edge-and-labels/index.html, alongside the other labs, and list it in labs/README.md.
 - [ ] Jason's iPhone check of the M8 previews
 - [ ] Promote M8 to main and tag viewer-v6
 - [ ] Archive viewer v5
