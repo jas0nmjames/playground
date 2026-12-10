@@ -38,11 +38,11 @@ from html.parser import HTMLParser
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 
-SITE = "https://medianville.netlify.app/"
+SITE = "https://medianville.jasonjames.works/"
 GH = "https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/"
 GH_TREE = "https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/"
 RAW = "https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/"
-HEADER = "> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.\n"
+HEADER = "> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.\n"
 LIMIT = 32000  # characters, about 8,000 tokens
 
 MONTH_RECORD = "story/05-more-time/medianville-2027-03-month-run-record.md"
@@ -213,7 +213,7 @@ def about_md():
         lines.append(b)
     # the page links to the repo on development until Jason promotes it; these pages are served from main
     body = re.sub(r"(github\.com/jas0nmjames/playground/(?:blob|tree))/development/", r"\1/main/", "\n".join(lines))
-    intro = ("The About page of https://medianville.netlify.app/about/ as plain Markdown, written from about/index.html "
+    intro = ("The About page of https://medianville.jasonjames.works/about/ as plain Markdown, written from about/index.html "
              "by tools/build_agent_pages.py. Links into the repository point at its main branch.\n\n")
     return page(intro + body)
 
@@ -750,7 +750,7 @@ def dataset_jsonld(m):
         "isAccessibleForFree": True,
         "temporalCoverage": "2027",
         "keywords": ["synthetic data", "simulation", "household finance", "jobs to be done", "public services", "United States"],
-        "citation": "James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.netlify.app/",
+        "citation": "James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.jasonjames.works/",
         "isBasedOn": based,
         "distribution": dist,
     }

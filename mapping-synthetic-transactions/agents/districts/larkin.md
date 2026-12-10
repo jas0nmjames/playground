@@ -1,8 +1,8 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
 # D2 Inner suburbs: Larkin Avenue
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `larkin`, on Larkin Ave. Red-rated in 1938, split by the interstate spur in 1961, and left with check cashers when the branches closed.
 

@@ -22,7 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, GITHUB_PAGES_BASE, collectProjects, byPublishedAsc, byPublishedDesc } = require('./projects');
+const { ROOT, SITE_BASE, collectProjects, byPublishedAsc, byPublishedDesc } = require('./projects');
 
 const CHECK = process.argv.includes('--check');
 
@@ -107,15 +107,15 @@ function assetPath(dir, file) {
   return [dir, ...file.split('/')].map(encodeURIComponent).join('/');
 }
 
-/** Pages URLs become relative so the page also works from a local server. */
+/** Root-site URLs become relative so the page also works from a local server. */
 function siteHref(p) {
   if (!p.siteUrl) return null;
-  if (p.siteUrl.startsWith(GITHUB_PAGES_BASE)) return p.siteUrl.slice(GITHUB_PAGES_BASE.length);
+  if (p.siteUrl.startsWith(SITE_BASE)) return p.siteUrl.slice(SITE_BASE.length);
   return p.siteUrl;
 }
 
 function externalHost(p) {
-  if (!p.siteUrl || p.siteUrl.startsWith(GITHUB_PAGES_BASE)) return null;
+  if (!p.siteUrl || p.siteUrl.startsWith(SITE_BASE)) return null;
   return new URL(p.siteUrl).host;
 }
 
@@ -235,7 +235,7 @@ function buildIndex(projects) {
 
 function buildJson(projects) {
   const file = path.join(ROOT, 'projects.json');
-  const abs = (dir, f) => (f ? GITHUB_PAGES_BASE + assetPath(dir, f) : null);
+  const abs = (dir, f) => (f ? SITE_BASE + assetPath(dir, f) : null);
   const data = [...projects].sort(byPublishedDesc).map(p => ({
     dir: p.dir,
     title: p.title,

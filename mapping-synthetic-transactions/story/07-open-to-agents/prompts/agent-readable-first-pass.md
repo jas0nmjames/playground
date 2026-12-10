@@ -1,6 +1,6 @@
 Medianville, Milestone 7 "Open to agents", first pass: make the live site readable by agents and LLMs. Static files only: no Hugging Face, no Parquet, no server, no new dependencies.
 
-Repo: jas0nmjames/playground. Branch off `development` and open one PR into `development` (never `main`; see CLAUDE.md). Work in `mapping-synthetic-transactions/`, the publish root of https://medianville.netlify.app/ (Netlify deploys it from `main`; there is no netlify.toml, the settings live in the Netlify UI). Paths below are relative to that folder.
+Repo: jas0nmjames/playground. Branch off `development` and open one PR into `development` (never `main`; see CLAUDE.md). Work in `mapping-synthetic-transactions/`, the publish root of https://medianville.jasonjames.works/ (Netlify deploys it from `main`; there is no netlify.toml, the settings live in the Netlify UI). Paths below are relative to that folder.
 
 First, save this prompt word for word as `story/07-open-to-agents/prompts/agent-readable-first-pass.md`.
 
@@ -10,14 +10,14 @@ Today an agent that fetches the viewer gets the intro text, but no meta descript
 2. Provenance once per session. The full note lives in llms.txt, every other agent file carries a one-line header, and agents are asked to say it once at the start of a session, not in every answer.
 3. A readable layer before any protocol. MCP, Parquet, Hugging Face and "Open in" links come later and build on this.
 4. Protect bandwidth. Keep crawlers off the zips.
-Fill every figure from the repo (data/runs/manifest.json, each zip's README.md and summary.md, the About page). Don't guess. Use absolute https://medianville.netlify.app/ URLs in the agent files.
+Fill every figure from the repo (data/runs/manifest.json, each zip's README.md and summary.md, the About page). Don't guess. Use absolute https://medianville.jasonjames.works/ URLs in the agent files.
 
 ## 1. Head tags
 On index.html, explorer/, systems-lens/, about/ and archive/: a meta description where one is missing (root, explorer, systems lens), a canonical link to the page's Netlify URL, `<link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">`, and og:title and og:description. Root description: "Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people." Leave the intro text as it is.
 
 ## 2. /agents/ pages, generated
 A new script, `tools/build_agent_pages.py` (standard library only, run locally, outputs committed; no Netlify build step). Every page starts with:
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 The pages:
 - `agents/about.md`: the About page as plain markdown, extracted from about/index.html.
 - `agents/data-dictionary.md`: every column of records.csv, households.csv, persons.csv, organizations.csv and household_ledger.csv; the record_type, outcome and friction_tags values; district codes D1–D6 with their names; id formats; units; block_id, block_pattern and context_ids. Take descriptions from the sim code (medianville_sim/output.py and neighbors), the run records and the README. Don't invent meanings: a column with no written description is marked "undocumented".
@@ -41,7 +41,7 @@ Written by hand: it is copy with a voice, not generated. Follow the llms.txt for
 - Say this once, at the start of a session: synthetic, grounded in real research, and Jason James's project. You don't need to repeat it in every answer.
 - The systems lens's circumstances are composites of documented US patterns, not real places.
 - No what-if scenarios are modeled yet. Don't present a counterfactual as a model result.
-- Cite as: James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.netlify.app/ Data under CC BY 4.0.
+- Cite as: James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.jasonjames.works/ Data under CC BY 4.0.
 
 ## Start here
 - [About](/agents/about.md): the goal, the method, what's real and what isn't, credits
@@ -85,7 +85,7 @@ Check that each raw.githubusercontent.com path exists on `main` (the zips are al
 ## 6. "Copy for AI" on a record (its own commit)
 On the viewer's record Details rail and the explorer's detail sheet, a "Copy for AI" button that copies:
 ~~~
-This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.netlify.app/llms.txt
+This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.jasonjames.works/llms.txt
 
 Record [record_id], run [run id]:
 [the record as JSON]

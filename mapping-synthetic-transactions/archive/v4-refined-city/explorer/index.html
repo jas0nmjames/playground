@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Medianville Data Explorer</title>
 <meta name="description" content="The Medianville data explorer: one simulated day of a synthetic American city as tables of records, households, people and organizations to filter, search and group. Synthetic data built from real research; no real people.">
-<link rel="canonical" href="https://medianville.netlify.app/explorer/">
+<link rel="canonical" href="https://medianville.jasonjames.works/explorer/">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
 <meta property="og:title" content="Medianville Data Explorer">
 <meta property="og:description" content="The Medianville data explorer: one simulated day of a synthetic American city as tables of records, households, people and organizations to filter, search and group. Synthetic data built from real research; no real people.">
@@ -272,7 +272,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
     <a href="#organizations" data-v="organizations">Organizations</a>
     <a href="#summary" data-v="summary">Summary</a>
   </nav>
-  <a class="ext" id="anim-link" href="https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/">Open the animation ↗</a>
+  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">Open the animation ↗</a>
   <a class="ext" href="../../../about/">About</a>
   <a class="ext" href="../../../llms.txt">For agents</a>
   <div id="progress" aria-hidden="true"><i></i></div>
@@ -327,7 +327,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
   const hourLabel = (h) => (h === 0 || h === 24 ? '12 a.m.' : h === 12 ? 'Noon' : (h % 12) + (h < 12 ? ' a.m.' : ' p.m.'));
 
   // ---------- where things are ----------
-  const PAGES = 'https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/';
+  const PAGES = 'https://medianville.jasonjames.works/';
   const inRepo = /\/explorer\/(index\.html)?$/.test(location.pathname);
   $('#anim-link').href = inRepo ? '../' : PAGES;
   // the systems lens's mapped blocks, for each record's "What shaped this" link (names, and each district's block)
@@ -989,7 +989,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
   // ---------- Copy for AI: a record as JSON with the context an assistant needs, to paste into a chat (clipboard only) ----------
   // The same text as the viewer's button: every column of records.csv in its order, the nine numeric ones as numbers.
   function aiText(id, run, row) {
-    return 'This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.netlify.app/llms.txt\n\n'
+    return 'This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.jasonjames.works/llms.txt\n\n'
       + `Record ${id}, run ${run}:\n${JSON.stringify(row, null, 2)}\n\n`
       + 'Starter questions: What led to this? Who else hit this friction on this day? What circumstances shaped it?';
   }

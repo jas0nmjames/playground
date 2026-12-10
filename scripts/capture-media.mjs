@@ -14,7 +14,7 @@
  * <project>/preview.webm or preview.mp4 (800×500, about 6 seconds, no sound).
  * Then run `node scripts/build.js` to put them on the page.
  *
- * Projects on GitHub Pages are captured from a local server of this folder,
+ * Projects on the root site (play.jasonjames.works) are captured from a local server of this folder,
  * so you see uncommitted work; projects hosted elsewhere (url: in frontmatter)
  * from their live site. Per-project settings are in CAPTURE below.
  */
@@ -27,7 +27,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { ROOT, GITHUB_PAGES_BASE, collectProjects } = require('./projects.js');
+const { ROOT, SITE_BASE, collectProjects } = require('./projects.js');
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const WIDTH = 1280;
@@ -265,7 +265,7 @@ for (const p of targets) {
   const opts = CAPTURE[p.dir] || {};
   let url;
   if (opts.path) url = `${base}${p.dir}/${opts.path}`;
-  else if (p.siteUrl && p.siteUrl.startsWith(GITHUB_PAGES_BASE)) url = base + p.siteUrl.slice(GITHUB_PAGES_BASE.length);
+  else if (p.siteUrl && p.siteUrl.startsWith(SITE_BASE)) url = base + p.siteUrl.slice(SITE_BASE.length);
   else url = p.siteUrl;
   if (!url) { console.log(`– ${p.dir}: no site to capture`); continue; }
 

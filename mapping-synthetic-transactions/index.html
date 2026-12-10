@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Medianville: a simulated city’s transactions</title>
 <meta name="description" content="Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people.">
-<link rel="canonical" href="https://medianville.netlify.app/">
+<link rel="canonical" href="https://medianville.jasonjames.works/">
+<meta property="og:url" content="https://medianville.jasonjames.works/">
+<meta property="og:image" content="https://medianville.jasonjames.works/thumbnail.webp">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
 <meta property="og:title" content="Medianville: a simulated city’s transactions">
 <meta property="og:description" content="Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people.">
@@ -2553,7 +2555,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const standing = m.mini ? `<h3>Places it stands for</h3><ul class="stands">${m.stands.slice(0, 12).map((q) => `<li>${esc(q.name)}</li>`).join('')}${m.stands.length > 12 ? `<li>and ${num(m.stands.length - 12)} more</li>` : ''}</ul>` : '';
     const homesList = !m.mini && !m.orgs.length ? `<h3>Who lives here</h3><ul class="hh-list">${m.hhs.slice(0, 12).map((id) => `<li><button type="button" data-hhday="${esc(id)}"><span>${esc(id)}</span><small>Open their day</small></button></li>`).join('')}</ul>` : '';
     const orgRows = !m.mini && m.orgs.length > 1 ? `<h3>Organizations here</h3><ul class="stands">${m.orgs.slice(0, 10).map((q) => `<li>${esc(q.name)}</li>`).join('')}</ul>` : '';
-    aiNow = JSON.stringify({ note: 'A place in Medianville, a simulated American city (synthetic data). Context: https://medianville.netlify.app/llms.txt', place: m.name, kind: m.kind, address: m.mini ? undefined : m.address, neighbourhood: nbName, district: MVPlan.DNAME[m.d], stands_for: m.mini ? m.stands.length : undefined, organization_ids: m.orgIds.slice(0, 20), records_so_far: st.n, failures: st.fails, by_kind: st.kinds, failure_reasons: Object.fromEntries(st.reasons), time: H.fmt(S.t), composite_history: lm && Hist.att ? (Hist.att.get(lm) || []).map((a) => a.title) : undefined }, null, 2);
+    aiNow = JSON.stringify({ note: 'A place in Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', place: m.name, kind: m.kind, address: m.mini ? undefined : m.address, neighbourhood: nbName, district: MVPlan.DNAME[m.d], stands_for: m.mini ? m.stands.length : undefined, organization_ids: m.orgIds.slice(0, 20), records_so_far: st.n, failures: st.fails, by_kind: st.kinds, failure_reasons: Object.fromEntries(st.reasons), time: H.fmt(S.t), composite_history: lm && Hist.att ? (Hist.att.get(lm) || []).map((a) => a.title) : undefined }, null, 2);
     const orgId = m.orgIds[0];
     const explorer = orgId ? explorerGo('org', orgId, `${esc(orgId)}: this place’s record, as a table`) : m.hhs && m.hhs[0] ? explorerGo('household', m.hhs[0], `${esc(m.hhs[0])}: a household who lives here`) : explorerRoot('Households, places and records, as tables');
     return `<p class="eyebrow"><span>Place</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(m.name)}</h2><p class="dim">${sub}</p>
@@ -2582,7 +2584,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const nbs = !nb && D ? `<h3>Neighborhoods</h3><ul class="hh-list">${D.neighbourhoods.map((n) => `<li><button type="button" data-nb="${esc(d)}/${esc(n.name)}"><span>${esc(n.name)}</span><small>Details ›</small></button></li>`).join('')}</ul>` : '';
     const jobs = topN(st.jobs, 5), mx = jobs.length ? jobs[0][1] : 1;
     const centre = nb ? (MVPlan.neighbourhood(d, v.name) || {}).centre : D && D.centre;
-    aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.netlify.app/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
+    aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
     return `<p class="eyebrow"><span>${nb ? 'Neighborhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
       ${reasonsHTML(st)}
@@ -3240,7 +3242,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function aiText(id, run, row) {
     const o = {};
     for (const k of Object.keys(row)) o[k] = AI_NUM.has(k) ? (Number.isFinite(+row[k]) ? +row[k] : null) : String(row[k] ?? '');
-    return 'This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.netlify.app/llms.txt\n\n'
+    return 'This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.jasonjames.works/llms.txt\n\n'
       + `Record ${id}, run ${run}:\n${JSON.stringify(o, null, 2)}\n\n`
       + 'Starter questions: What led to this? Who else hit this friction on this day? What circumstances shaped it?';
   }

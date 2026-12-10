@@ -9,6 +9,6 @@ v2, Medianville's data as the site runs it today, grounded in M3's evidence (69 
 
 **The month** is its own release, [`medianville-v2-month-2027-03`](https://github.com/jas0nmjames/playground/releases/tag/medianville-v2-month-2027-03) (about 460 MB), and isn't uploaded again here.
 
-**Read more:** [the story of M5](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/05-more-time) and of [M3](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/03-grounding-in-evidence) · [the latest viewer](https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/), which still runs v2.
+**Read more:** [the story of M5](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/05-more-time) and of [M3](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/03-grounding-in-evidence) · [the latest viewer](https://medianville.jasonjames.works/), which still runs v2.
 
 **Asset:** `mapping-synthetic-transactions-m5-more-time.zip`, the project folder at this tag (`git archive`; about 320 MB, most of it the 19 published days; GitHub's own source zips hold the whole playground).
