@@ -1,5 +1,7 @@
 # playground
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/65be95d2-fa52-4072-9f46-f5198b657f9e/deploy-status)](https://app.netlify.com/projects/jasonsplayground/deploys)
+
 Welcome to my playground.
 
 > [!NOTE]
