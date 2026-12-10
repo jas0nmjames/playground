@@ -37,7 +37,7 @@ const GW = Math.round(VW * SCALE), GH = Math.round(VH * SCALE);
 const FPS = 10;
 const RUN = 'v2-2027-03-03';
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => performance.now();
 
 // ─── a static server for this folder ──────────────────────────────────────────────────────────────────────────────
@@ -45,7 +45,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.zip': 'application/zip', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
   '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
-function serve() {
+export function serve() {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     let file = path.join(PROJECT, decodeURIComponent(url.pathname));
@@ -59,10 +59,10 @@ function serve() {
 }
 
 // ─── Chrome over the DevTools protocol (as in scripts/capture-media.mjs) ──────────────────────────────────────────
-async function launchChrome() {
+export async function launchChrome({ headless = true, width = VW, height = VH, flags = [] } = {}) {
   const profile = mkdtempSync(path.join(tmpdir(), 'medianville-gifs-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', ...(process.env.CHROME_FLAGS ? process.env.CHROME_FLAGS.split(' ') : ['--use-angle=metal']), `--window-size=${VW},${VH}`, 'about:blank'],
+  const chrome = spawn(CHROME, [...(headless ? ['--headless=new'] : []), ...flags, '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
+    '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', ...(process.env.CHROME_FLAGS ? process.env.CHROME_FLAGS.split(' ') : ['--use-angle=metal']), `--window-size=${width},${height}`, 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((resolve, reject) => {
     let buf = '';
@@ -115,7 +115,7 @@ const SHIM = (clock) => `(() => {
   };
 })();`;
 
-async function openPage(cdp, url, { clock = null } = {}) {
+export async function openPage(cdp, url, { clock = null, width = VW, height = VH, dsf = 1, scheme = 'light', init = '' } = {}) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const s = (method, params) => cdp.send(method, params, sessionId);
@@ -126,30 +126,30 @@ async function openPage(cdp, url, { clock = null } = {}) {
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
   });
   await s('Page.enable'); await s('Runtime.enable');
-  await s('Emulation.setDeviceMetricsOverride', { width: VW, height: VH, deviceScaleFactor: 1, mobile: false });
-  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
-  await s('Page.addScriptToEvaluateOnNewDocument', { source: SHIM(clock) });
-  const page = { s, sessionId, targetId, errors, x: VW * 0.55, y: VH * 0.55 };
+  await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dsf, mobile: false });
+  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: SHIM(clock) + init });
+  const page = { s, sessionId, targetId, errors, x: width * 0.55, y: height * 0.55 };
   await navigate(cdp, page, url);
   return page;
 }
-async function navigate(cdp, page, url) {
+export async function navigate(cdp, page, url) {
   const loaded = new Promise((resolve) => { const off = cdp.on((m) => { if (m.sessionId === page.sessionId && m.method === 'Page.loadEventFired') { off(); resolve(); } }); });
   await page.s('Page.navigate', { url });
   await Promise.race([loaded, sleep(30000)]);
 }
-async function evaluate(page, expression) {
+export async function evaluate(page, expression) {
   const { result, exceptionDetails } = await page.s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (exceptionDetails) throw new Error(`in the page: ${exceptionDetails.exception?.description || exceptionDetails.text}`);
   return result.value;
 }
-async function waitFor(page, expression, ms = 60000, what = expression) {
+export async function waitFor(page, expression, ms = 60000, what = expression) {
   const t0 = now();
   while (now() - t0 < ms) { try { if (await evaluate(page, `!!(${expression})`)) return; } catch (e) { /* the page is still loading */ } await sleep(150); }
   throw new Error(`timed out waiting for ${what}`);
 }
 // the centre of the first element matching a selector (scrolled into view first when asked)
-async function spot(page, sel, { scroll = false, dx = 0, dy = 0, pick = '' } = {}) {
+export async function spot(page, sel, { scroll = false, dx = 0, dy = 0, pick = '' } = {}) {
   const r = await evaluate(page, `(() => { const all = [...document.querySelectorAll(${JSON.stringify(sel)})]${pick};
     const el = Array.isArray(all) ? all.find((e) => e.offsetParent !== null || e.getClientRects().length) : all; if (!el) return null;
     ${scroll ? "el.scrollIntoView({ block: 'center', behavior: 'instant' });" : ''}
@@ -160,8 +160,8 @@ async function spot(page, sel, { scroll = false, dx = 0, dy = 0, pick = '' } = {
 
 // ─── the pointer ──────────────────────────────────────────────────────────────────────────────────────────────────
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-async function place(page, x, y) { page.x = x; page.y = y; await evaluate(page, `window.__cap && __cap.move(${x}, ${y})`); }
-async function moveTo(page, x, y, ms = 600, { button = 'none' } = {}) {
+export async function place(page, x, y) { page.x = x; page.y = y; await evaluate(page, `window.__cap && __cap.move(${x}, ${y})`); }
+export async function moveTo(page, x, y, ms = 600, { button = 'none' } = {}) {
   const x0 = page.x, y0 = page.y, t0 = now();
   for (;;) {
     const t = Math.min(1, (now() - t0) / ms), k = ease(t), px = x0 + (x - x0) * k, py = y0 + (y - y0) * k;
@@ -171,7 +171,7 @@ async function moveTo(page, x, y, ms = 600, { button = 'none' } = {}) {
     await sleep(16);
   }
 }
-async function click(page, x = page.x, y = page.y) {
+export async function click(page, x = page.x, y = page.y) {
   if (x !== page.x || y !== page.y) await moveTo(page, x, y);
   await evaluate(page, `window.__cap && __cap.ring(${x}, ${y})`);
   await page.s('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
@@ -179,8 +179,8 @@ async function click(page, x = page.x, y = page.y) {
   await page.s('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
 }
 // the ring alone, where a real click would open a native control the camera can't see
-async function tap(page) { await evaluate(page, `window.__cap && __cap.ring(${page.x}, ${page.y})`); }
-async function drag(page, x, y, ms) {
+export async function tap(page) { await evaluate(page, `window.__cap && __cap.ring(${page.x}, ${page.y})`); }
+export async function drag(page, x, y, ms) {
   await evaluate(page, `window.__cap && __cap.ring(${page.x}, ${page.y})`);
   await page.s('Input.dispatchMouseEvent', { type: 'mousePressed', x: page.x, y: page.y, button: 'left', buttons: 1, clickCount: 1 });
   await moveTo(page, x, y, ms, { button: 'left' });
@@ -559,9 +559,11 @@ const SCENES = {
 };
 
 // ─── main ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Only when run as a script: tools/capture_social_video.mjs imports the driver above.
+async function main() {
 const args = process.argv.slice(2);
 const fi = args.indexOf('--frames'), framesDir = fi >= 0 ? path.resolve(args[fi + 1]) : null;
-const wanted = args.filter((a, i) => !a.startsWith('--') && i !== fi + 1);
+const wanted = args.filter((a, i) => !a.startsWith('--') && (fi < 0 || i !== fi + 1)); // fi + 1 is --frames' folder
 const names = Object.keys(SCENES).filter((n) => !wanted.length || wanted.some((w) => n.startsWith(w)));
 if (!names.length) { console.log(`No scene matches ${wanted.join(' ')}. Scenes: ${Object.keys(SCENES).join(', ')}`); process.exit(1); }
 mkdirSync(OUT, { recursive: true });
@@ -601,3 +603,5 @@ for (const name of names) {
 cdp.close();
 server.close();
 process.exit(failures ? 1 : 0);
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

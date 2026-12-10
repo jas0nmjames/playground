@@ -12,6 +12,7 @@ TODO(Jason)
 
 - [The M8 brief](prompts/m8-realistic-city.md) (Dec 8, revised 1:50 p.m. ET), copied word for word: the Map, the Miniature, Full scale, the systems lens, Data, every day in the day menu and the docs describe the same A5 city; Full scale's light and trees match the era kits lab; and the milestone is ready to ship as viewer v6. Five tracks: the milestone itself (0), the Miniature rebuilt on A5 (A), one city across the other views (C), the docs (D), and Full scale's light and trees (E).
 - [The v6 docs pass](prompts/docs-pass-v6.md) (Dec 9), copied word for word: the version tables and the archive (v6 as latest, v5 frozen), the feature docs from one source ([6.9](../decisions.md#69-the-feature-docs-have-one-source)), the site's stale references, the playground README's entry and the media.
+- [The social video](prompts/social-video.md) (Dec 10), copied word for word: one silent, square video of the viewer's features for LinkedIn, with its thumbnail, captions and alt text, rendered by [`tools/capture_social_video.mjs`](../../tools/capture_social_video.mjs) from [the storyboard](../../social/storyboard.md). The rendered files stay local.
 - Before that: the briefs for wave 3v ([prompt](../06-refinements/prompts/wave3v-a5-spec-plan-v2.md)) and the work listed in the log below.
 - Car movement (turns, cars that start at the kerb or fade in, spacing, the Miniature's turning) is a known issue, [noted after wave 3v](../06-refinements/known-issues-movers.md), and is left for the next run on purpose.
 
