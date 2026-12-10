@@ -218,8 +218,8 @@ function shots(F) {
         await drag(p, 520, 300, 1100); await sleep(700);
       } },
 
-    { id: '09a-full-scale', beat: 9, seconds: 6.6, url: '?intro=0#view=full&t=990',
-      captions: [['Or switch to Full scale', 0.2, 2.8], ['Every household in its own home', 2.8, 6.5]],
+    { id: '09a-full-scale', beat: 9, seconds: 3.5, url: '?intro=0#view=full&t=990',
+      captions: [['Full scale: every household in its own home', 0.2, 3.4]],
       async setup(p) {
         await fullReady(p);
         // High as a saved choice, so the automatic step-down can't change the level mid-shot
@@ -232,7 +232,16 @@ function shots(F) {
         await evaluate(p, 'FullView.setCam({ h: 55, pitch: 15 })'); await sleep(6000);
         await evaluate(p, `FullView.setCam(${JSON.stringify(start)})`); await sleep(4000);
       },
-      async run(p) { await sleep(400); await tween(p, { h: 55, pitch: 15 }, 3600); const c = await evaluate(p, 'FullView.getCam()'); await tween(p, { heading: c.heading + 0.35 }, 3000); } },
+      async run(p) { await sleep(200); await tween(p, { h: 55, pitch: 15 }, 3200); } },
+    { id: '09a2-street', beat: 9, seconds: 3.1, url: '?intro=0#view=full&t=780',
+      captions: [['Storefronts, street lamps, parked cars', 0.1, 3.0]],
+      async setup(p) {
+        await fullReady(p); await evaluate(p, "document.getElementById('vsq-high').click()");
+        // the shops beside the household's gas station, from across the road
+        await evaluate(p, "(() => { const s = MVPlan.partySite('O0174'); FullView.setCam({ x: s.x - 40, z: s.z - 22, h: 40, pitch: 22, heading: 0 }); })()");
+        await hideCursor(p); await sleep(9000);
+      },
+      async run(p) { const c = await evaluate(p, 'FullView.getCam()'); await tween(p, { x: c.x + 18, heading: 0.35, pitch: 19 }, 3000); } },
 
     // (a street result, not a place: choosing a place from search fails in the viewer, see the pull request)
     { id: '09b-find', beat: 10, dsf: 1.2, seconds: 7.8, url: '?intro=0#view=full&t=900',

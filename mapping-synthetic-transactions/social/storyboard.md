@@ -32,12 +32,12 @@ Every shot but the end card has one layout: the caption in a dark band at the to
 | 6 | `06-beyond-money` | 0:35 | 6.0 s | The Activity chips switch off all but public services and unpaid work | Public services and unpaid work too · More than one record in four |
 | 7 | `07-playback` | 0:41 | 6.0 s | 5 then 20 minutes a second; drag the timeline into the night | 202,402 records in one day · Speed it up, or scrub to night |
 | 8 | `08-map` | 0:46 | 5.4 s | The map button opens the printed sheet; zoom and pan | Same city, as a printed map |
-| 9 | `09a-full-scale` | 0:52 | 6.6 s | Full scale on High: down from above the Satellite city to its streets | Or switch to Full scale · Every household in its own home |
+| 9 | `09a-full-scale`, `09a2-street` | 0:52 | 6.4 s | Full scale on High: down from above the Satellite city to its homes, then a shop street in the outer suburbs | Full scale: every household in its own home · Storefronts, street lamps, parked cars |
 | 10 | `09b-find` | 0:58 | 7.8 s | Search a street, fly there, tap the Penny Pine Dollar where the household gave up | Search a street, tap a building · Its day, failures and why |
 | 11 | `10-day` | 1:05 | 5.7 s | The day menu; the winter storm day loads | Swap in another day of 2027 · Winter storm, heat wave, paydays |
 | 12 | `11-explorer` | 1:11 | 8.0 s | The data explorer: tick Didn't work, the CSV button, Group by | Every record, explorable · Filter, group, download as CSV |
-| 13 | `12a-agents`, `12b-copy` | 1:19 | 6.5 s | llms.txt, then Copy for AI on a record | Readable by people and AI agents |
-| 14 | `13a-night-map`, `13b-chosen` | 1:25 | 6.6 s | The first viewer (the night map), then the Miniature | Claude's first view. · The one I chose. |
+| 13 | `12a-agents`, `12b-copy` | 1:18 | 6.5 s | llms.txt, then Copy for AI on a record | Readable by people and AI agents |
+| 14 | `13a-night-map`, `13b-chosen` | 1:24 | 6.6 s | The first viewer (the night map), then the Miniature | Claude's first view. · The one I chose. |
 | 15 | `14-end` | 1:31 | 3.5 s | Static, dark | medianville.jasonjames.works · Designed by Jason James · built with Claude |
 
 Shots crossfade over 0.25 s and captions fade over 0.3 s. There are no other effects. Exact times for a render are in `social/out/timeline.json` and `captions.srt`.
