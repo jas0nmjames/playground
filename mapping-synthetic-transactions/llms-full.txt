@@ -1,4 +1,4 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
 # Medianville: everything in one file
 
@@ -16,44 +16,44 @@ llms.txt, the About page, the data dictionary, the runs, the districts and the b
 - Say this once, at the start of a session: synthetic, grounded in real research, and Jason James's project. You don't need to repeat it in every answer.
 - The systems lens's circumstances are composites of documented US patterns, not real places.
 - No what-if scenarios are modeled. Don't present a counterfactual as a model result.
-- Cite as: James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.netlify.app/ Data under CC BY 4.0.
+- Cite as: James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.jasonjames.works/ Data under CC BY 4.0.
 
 ## Start here
 
-- [About](https://medianville.netlify.app/agents/about.md): the goal, the method, what's real and what isn't, credits
-- [Data dictionary](https://medianville.netlify.app/agents/data-dictionary.md): every column of every table, its values, and where its meaning is written down
-- [Runs](https://medianville.netlify.app/agents/runs.md): v1, the 19 days of 2027 in v2 (the baseline day and the 18 typed days that stand for the year) and the March month
-- [The baseline day, March 3, 2027](https://medianville.netlify.app/agents/runs/v2-2027-03-03.md): the day the site opens on, with its summary tables
-- [Districts and circumstances](https://medianville.netlify.app/agents/districts.md): the six districts, their mapped blocks, circumstances and loops (composites)
+- [About](https://medianville.jasonjames.works/agents/about.md): the goal, the method, what's real and what isn't, credits
+- [Data dictionary](https://medianville.jasonjames.works/agents/data-dictionary.md): every column of every table, its values, and where its meaning is written down
+- [Runs](https://medianville.jasonjames.works/agents/runs.md): v1, the 19 days of 2027 in v2 (the baseline day and the 18 typed days that stand for the year) and the March month
+- [The baseline day, March 3, 2027](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md): the day the site opens on, with its summary tables
+- [Districts and circumstances](https://medianville.jasonjames.works/agents/districts.md): the six districts, their mapped blocks, circumstances and loops (composites)
 
 ## Bulk data: download from GitHub and run your own analysis
 
 - One day's files: https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_<date>.zip (12–19 MB each; uncompressed CSVs inside, records.csv about 78 MB for March 3). The dates are in the runs page and the manifest.
-- [Run manifest](https://medianville.netlify.app/data/runs/manifest.json), with sizes and SHA-256
-- [The March month](https://github.com/jas0nmjames/playground/releases/download/medianville-v2-month-2027-03/medianville_2027-03_month.zip), about 460 MB: 31 days carried day to day ([what's in it](https://medianville.netlify.app/agents/month.md))
-- [systems-lens/blocks.json](https://medianville.netlify.app/systems-lens/blocks.json): the mapped blocks, circumstances and loops as data
+- [Run manifest](https://medianville.jasonjames.works/data/runs/manifest.json), with sizes and SHA-256
+- [The March month](https://github.com/jas0nmjames/playground/releases/download/medianville-v2-month-2027-03/medianville_2027-03_month.zip), about 460 MB: 31 days carried day to day ([what's in it](https://medianville.jasonjames.works/agents/month.md))
+- [systems-lens/blocks.json](https://medianville.jasonjames.works/systems-lens/blocks.json): the mapped blocks, circumstances and loops as data
 
 ## Human pages
 
-- [The viewer](https://medianville.netlify.app/): the day played back on A5, the valley city, as a 24 × 18 Miniature board or a county-sized Full scale city, each opening a printed map sheet, with the systems lens over it; every walker, car and paratransit van is a real trip
-- [The data explorer](https://medianville.netlify.app/explorer/): the same day as tables to filter, search and group
-- [The systems lens](https://medianville.netlify.app/systems-lens/): one composite block in each district, as layers of circumstances
-- [About](https://medianville.netlify.app/about/)
-- [The archive](https://medianville.netlify.app/archive/): earlier viewers, frozen as they shipped
+- [The viewer](https://medianville.jasonjames.works/): the day played back on A5, the valley city, as a 24 × 18 Miniature board or a county-sized Full scale city, each opening a printed map sheet, with the systems lens over it; every walker, car and paratransit van is a real trip
+- [The data explorer](https://medianville.jasonjames.works/explorer/): the same day as tables to filter, search and group
+- [The systems lens](https://medianville.jasonjames.works/systems-lens/): one composite block in each district, as layers of circumstances
+- [About](https://medianville.jasonjames.works/about/)
+- [The archive](https://medianville.jasonjames.works/archive/): earlier viewers, frozen as they shipped
 
 ## Optional
 
-- [Everything above in one file](https://medianville.netlify.app/llms-full.txt)
+- [Everything above in one file](https://medianville.jasonjames.works/llms-full.txt)
 - [The decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md)
 - [The story, milestone by milestone](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story)
 - [Evidence files](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence): third-party material, not under this project's license
-- [v1, the first baseline day](https://medianville.netlify.app/agents/runs/v1-2027-03-03.md): archived; the archived viewers play it under the city's first name, Halvern
+- [v1, the first baseline day](https://medianville.jasonjames.works/agents/runs/v1-2027-03-03.md): archived; the archived viewers play it under the city's first name, Halvern
 
 ---
 
-<!-- https://medianville.netlify.app/agents/about.md -->
+<!-- https://medianville.jasonjames.works/agents/about.md -->
 
-The About page of https://medianville.netlify.app/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
+The About page of https://medianville.jasonjames.works/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
 
 # One day in Medianville
 
@@ -83,31 +83,31 @@ Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. decl
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it’s open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
-[Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
+[Try it: Miniature →](https://medianville.jasonjames.works/?intro=0) · [Try it: Full scale →](https://medianville.jasonjames.works/?intro=0#view=full) · [Try it: the map →](https://medianville.jasonjames.works/?intro=0#view=map)
 
 **Playback speed.** Live, or 1, 5 or 20 minutes a second.
 
-[Try it →](https://medianville.netlify.app/?intro=0)
+[Try it →](https://medianville.jasonjames.works/?intro=0)
 
 **Change the day.** The baseline Wednesday plus 18 other typed days of 2027, including a winter storm, a heat wave, tax refunds and Social Security Wednesdays.
 
-[Try it: winter storm →](https://medianville.netlify.app/?intro=0&run=v2-2027-01-19)
+[Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household’s whole day.
 
-[Try it →](https://medianville.netlify.app/?intro=0&run=v2-2027-03-03#record=R0093156)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)
 
 ## Data explorer
 
 Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn’t work* counts what the run’s summary calls a failure, 6,168 on the baseline day: the 5,009 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 6,168.
 
-[Try it →](https://medianville.netlify.app/explorer/)
+[Try it →](https://medianville.jasonjames.works/explorer/)
 
 ## Systems lens
 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
-[Try it →](https://medianville.netlify.app/#lens=larkin/district)
+[Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
 ## Where it came from
 
@@ -296,7 +296,7 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 
 ## Links
 
-- [For agents and LLMs](https://medianville.netlify.app/llms.txt) · what to read first, the data dictionary, every day’s summary and the downloads, as plain text
+- [For agents and LLMs](https://medianville.jasonjames.works/llms.txt) · what to read first, the data dictionary, every day’s summary and the downloads, as plain text
 - [The repository](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions) · code, data and documents
 - [README](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md) · the views, how they work, and what Claude did
 - [Decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md)
@@ -306,13 +306,13 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 - [Evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) and [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) · the real accounts and the downloaded datasets
 - [Close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) · two readers on 200 records before v2 was frozen, and what was fixed
 - [How the first day was built](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md)
-- Earlier versions are kept in the [archive](https://medianville.netlify.app/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
+- Earlier versions are kept in the [archive](https://medianville.jasonjames.works/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
 
-Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.netlify.app/) · [Data](https://medianville.netlify.app/explorer/) · [For agents](https://medianville.netlify.app/llms.txt)
+Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [For agents](https://medianville.jasonjames.works/llms.txt)
 
 ---
 
-<!-- https://medianville.netlify.app/agents/data-dictionary.md -->
+<!-- https://medianville.jasonjames.works/agents/data-dictionary.md -->
 
 # Data dictionary
 
@@ -320,17 +320,17 @@ Every column of the tables in a Medianville run, what each value means, and wher
 
 ## The files in a run
 
-A run is one zip (download links in https://medianville.netlify.app/agents/runs.md). Inside a v2 zip, under `medianville_<date>/`:
+A run is one zip (download links in https://medianville.jasonjames.works/agents/runs.md). Inside a v2 zip, under `medianville_<date>/`:
 
 - `records.csv`: every record of the day, one job someone was trying to get done, in time order.
 - `households.csv`, `persons.csv`, `organizations.csv`: who is in the city.
 - `household_ledger.csv`: each household's opening and closing balances; the money reconciles.
 - `public_services_context.csv`, `assumptions.csv`, `summary.md`: what public services cost, every estimate and its source, and the day in figures.
-- `blocks.json`: the systems lens's mapped blocks (https://medianville.netlify.app/agents/districts.md).
+- `blocks.json`: the systems lens's mapped blocks (https://medianville.jasonjames.works/agents/districts.md).
 - `simulate.py`, `medianville_sim/`: the simulator. `SHA256SUMS`: the SHA-256 of every file.
 - The baseline day only: `detailed_overrides.csv` and `detailed_sample.csv`, the hand-written text and the hand-written records on their own.
 
-The v1 zip keeps its tables under `medianville/out/` and its 500 hand-written records in `detailed_sample_500.csv`. The carried month adds `links.csv` to each day (https://medianville.netlify.app/agents/month.md).
+The v1 zip keeps its tables under `medianville/out/` and its 500 hand-written records in `detailed_sample_500.csv`. The carried month adds `links.csv` to each day (https://medianville.jasonjames.works/agents/month.md).
 
 ## Units and formats
 
@@ -589,10 +589,10 @@ Every published run, v1 included, has exactly these columns in each table.
 
 - **prompt**: the generator prompt the first run was made from, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-transaction-generator-prompt.md ("Output files")
 - **v1 README**: the README.md inside the v1 zip, https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/medianville_2027-03-03.zip ("Reading records.csv")
-- **day README**: the README.md inside each v2 zip ("Files"); see https://medianville.netlify.app/agents/runs/v2-2027-03-03.md
-- **summary**: the run's summary.md; the baseline day's is in https://medianville.netlify.app/agents/runs/v2-2027-03-03.md
+- **day README**: the README.md inside each v2 zip ("Files"); see https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md
+- **summary**: the run's summary.md; the baseline day's is in https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md
 - **README**: the project README, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md
-- **explorer**: the label the data explorer gives the column, https://medianville.netlify.app/explorer/
+- **explorer**: the label the data explorer gives the column, https://medianville.jasonjames.works/explorer/
 - **output.py**: the code that writes the tables, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/output.py
 - **engine.py**: the code that writes each record, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/engine.py
 - **blocks.py**: the code that tags records with the systems lens's blocks, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/blocks.py
@@ -600,52 +600,52 @@ Every published run, v1 included, has exactly these columns in each table.
 - **config.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/config.py
 - **text.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/text.py
 - **sample_records.py**: the tool that prints records as cards for reading, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/tools/sample_records.py
-- **month record**: https://medianville.netlify.app/agents/month.md
+- **month record**: https://medianville.jasonjames.works/agents/month.md
 
 ---
 
-<!-- https://medianville.netlify.app/agents/runs.md -->
+<!-- https://medianville.jasonjames.works/agents/runs.md -->
 
 # Runs
 
-Every published run of Medianville: v1, the first baseline day, and v2, the baseline day and the 18 typed days that stand for 2027 (their weights add up to the 365 days of the year). Each is one simulated day of the whole city; nothing carries from one day to the next except in the March month (https://medianville.netlify.app/agents/month.md), a separate download.
+Every published run of Medianville: v1, the first baseline day, and v2, the baseline day and the 18 typed days that stand for 2027 (their weights add up to the 365 days of the year). Each is one simulated day of the whole city; nothing carries from one day to the next except in the March month (https://medianville.jasonjames.works/agents/month.md), a separate download.
 
-The site opens `v2-2027-03-03` by default; `?run=<id>` opens another, as in https://medianville.netlify.app/?run=v2-2027-07-22. Downloads are from GitHub, not this site; the manifest (https://medianville.netlify.app/data/runs/manifest.json) has each file's size and SHA-256.
+The site opens `v2-2027-03-03` by default; `?run=<id>` opens another, as in https://medianville.jasonjames.works/?run=v2-2027-07-22. Downloads are from GitHub, not this site; the manifest (https://medianville.jasonjames.works/data/runs/manifest.json) has each file's size and SHA-256.
 
 | Run | Date | Kind of day | Weather | Weight (days of 2027) | Records | Hand-written records | Size | Summary | Download |
 |---|---|---|---|---|---|---|---|---|---|
-| `v1-2027-03-03` | 2027-03-03 | baseline | ordinary | not weighted | 201,753 | 500 | 16.2 MB | [summary](https://medianville.netlify.app/agents/runs/v1-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/medianville_2027-03-03.zip) |
-| `v2-2027-03-03` | 2027-03-03 | the baseline day | ordinary | not weighted | 202,402 | 300 | 16.3 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-03.zip) |
-| `v2-2027-07-05` | 2027-07-05 | major holiday | ordinary | 7.00 | 119,115 | 0 | 11.9 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-07-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-05.zip) |
-| `v2-2027-10-11` | 2027-10-11 | minor holiday | ordinary | 5.00 | 155,296 | 0 | 13.3 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-11.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-11.zip) |
-| `v2-2027-10-09` | 2027-10-09 | Saturday | ordinary | 52.00 | 126,424 | 0 | 12.1 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-09.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-09.zip) |
-| `v2-2027-10-10` | 2027-10-10 | Sunday | ordinary | 52.00 | 139,027 | 0 | 12.8 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-10.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-10.zip) |
-| `v2-2027-03-02` | 2027-03-02 | EITC refund wave | ordinary | 6.00 | 177,973 | 0 | 14.6 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-03-02.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-02.zip) |
-| `v2-2027-09-01` | 2027-09-01 | SSI day | ordinary | 11.00 | 240,834 | 0 | 18.0 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-09-01.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-09-01.zip) |
-| `v2-2027-11-03` | 2027-11-03 | Social Security on the 3rd | ordinary | 9.00 | 199,890 | 0 | 16.0 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-11-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-11-03.zip) |
-| `v2-2027-10-13` | 2027-10-13 | Social Security Wednesday | ordinary | 12.00 | 200,446 | 0 | 15.7 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-13.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-13.zip) |
-| `v2-2027-10-20` | 2027-10-20 | Social Security Wednesday | ordinary | 12.00 | 206,185 | 0 | 16.0 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-20.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-20.zip) |
-| `v2-2027-10-27` | 2027-10-27 | Social Security Wednesday | ordinary | 12.00 | 199,261 | 0 | 15.6 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-27.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-27.zip) |
-| `v2-2027-10-08` | 2027-10-08 | Friday payday | ordinary | 20.00 | 248,940 | 0 | 17.7 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-08.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-08.zip) |
-| `v2-2027-10-15` | 2027-10-15 | Friday payday | ordinary | 20.00 | 271,920 | 0 | 18.6 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-15.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-15.zip) |
-| `v2-2027-03-16` | 2027-03-16 | tax-season weekday | ordinary | 34.00 | 182,037 | 0 | 14.7 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-03-16.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-16.zip) |
-| `v2-2027-10-05` | 2027-10-05 | early-month weekday | ordinary | 31.79 | 184,121 | 0 | 15.0 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-05.zip) |
-| `v2-2027-10-14` | 2027-10-14 | mid-month weekday | ordinary | 32.79 | 188,685 | 0 | 15.1 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-14.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-14.zip) |
-| `v2-2027-10-26` | 2027-10-26 | late-month weekday | ordinary | 38.79 | 171,600 | 0 | 14.1 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-10-26.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-26.zip) |
-| `v2-2027-01-19` | 2027-01-19 | storm day | storm | 1.36 | 137,751 | 0 | 12.5 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-01-19.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-01-19.zip) |
-| `v2-2027-07-22` | 2027-07-22 | heat day | heat | 8.27 | 144,756 | 0 | 13.2 MB | [summary](https://medianville.netlify.app/agents/runs/v2-2027-07-22.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-22.zip) |
+| `v1-2027-03-03` | 2027-03-03 | baseline | ordinary | not weighted | 201,753 | 500 | 16.2 MB | [summary](https://medianville.jasonjames.works/agents/runs/v1-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/medianville_2027-03-03.zip) |
+| `v2-2027-03-03` | 2027-03-03 | the baseline day | ordinary | not weighted | 202,402 | 300 | 16.3 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-03.zip) |
+| `v2-2027-07-05` | 2027-07-05 | major holiday | ordinary | 7.00 | 119,115 | 0 | 11.9 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-07-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-05.zip) |
+| `v2-2027-10-11` | 2027-10-11 | minor holiday | ordinary | 5.00 | 155,296 | 0 | 13.3 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-11.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-11.zip) |
+| `v2-2027-10-09` | 2027-10-09 | Saturday | ordinary | 52.00 | 126,424 | 0 | 12.1 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-09.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-09.zip) |
+| `v2-2027-10-10` | 2027-10-10 | Sunday | ordinary | 52.00 | 139,027 | 0 | 12.8 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-10.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-10.zip) |
+| `v2-2027-03-02` | 2027-03-02 | EITC refund wave | ordinary | 6.00 | 177,973 | 0 | 14.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-02.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-02.zip) |
+| `v2-2027-09-01` | 2027-09-01 | SSI day | ordinary | 11.00 | 240,834 | 0 | 18.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-09-01.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-09-01.zip) |
+| `v2-2027-11-03` | 2027-11-03 | Social Security on the 3rd | ordinary | 9.00 | 199,890 | 0 | 16.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-11-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-11-03.zip) |
+| `v2-2027-10-13` | 2027-10-13 | Social Security Wednesday | ordinary | 12.00 | 200,446 | 0 | 15.7 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-13.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-13.zip) |
+| `v2-2027-10-20` | 2027-10-20 | Social Security Wednesday | ordinary | 12.00 | 206,185 | 0 | 16.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-20.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-20.zip) |
+| `v2-2027-10-27` | 2027-10-27 | Social Security Wednesday | ordinary | 12.00 | 199,261 | 0 | 15.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-27.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-27.zip) |
+| `v2-2027-10-08` | 2027-10-08 | Friday payday | ordinary | 20.00 | 248,940 | 0 | 17.7 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-08.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-08.zip) |
+| `v2-2027-10-15` | 2027-10-15 | Friday payday | ordinary | 20.00 | 271,920 | 0 | 18.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-15.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-15.zip) |
+| `v2-2027-03-16` | 2027-03-16 | tax-season weekday | ordinary | 34.00 | 182,037 | 0 | 14.7 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-16.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-16.zip) |
+| `v2-2027-10-05` | 2027-10-05 | early-month weekday | ordinary | 31.79 | 184,121 | 0 | 15.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-05.zip) |
+| `v2-2027-10-14` | 2027-10-14 | mid-month weekday | ordinary | 32.79 | 188,685 | 0 | 15.1 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-14.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-14.zip) |
+| `v2-2027-10-26` | 2027-10-26 | late-month weekday | ordinary | 38.79 | 171,600 | 0 | 14.1 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-26.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-26.zip) |
+| `v2-2027-01-19` | 2027-01-19 | storm day | storm | 1.36 | 137,751 | 0 | 12.5 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-01-19.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-01-19.zip) |
+| `v2-2027-07-22` | 2027-07-22 | heat day | heat | 8.27 | 144,756 | 0 | 13.2 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-07-22.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-22.zip) |
 
-Simulator: dd0e6b6 (hand-written text: 55aa238). Each zip holds the day's tables, its `summary.md`, the systems lens's `blocks.json` and the simulator that made it; the data dictionary is https://medianville.netlify.app/agents/data-dictionary.md.
+Simulator: dd0e6b6 (hand-written text: 55aa238). Each zip holds the day's tables, its `summary.md`, the systems lens's `blocks.json` and the simulator that made it; the data dictionary is https://medianville.jasonjames.works/agents/data-dictionary.md.
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts.md -->
+<!-- https://medianville.jasonjames.works/agents/districts.md -->
 
 # Districts and circumstances
 
 **Composite.** Every block, circumstance and loop here is a composite of documented US patterns on an invented block, not a real place. The district tier's figures are national or from documented cases and say so, and nothing local is named. The file's own note: "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else."
 
-Rendered from https://medianville.netlify.app/systems-lens/blocks.json (version 1), the file the systems lens (https://medianville.netlify.app/systems-lens/) draws and the simulator tags records from. Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. Evidence ids (E…) are findings in the evidence folder on GitHub (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/evidence.csv), third-party material that is not under this project's license. No what-if scenarios are modeled: a loop is a hypothesis, not a model result.
+Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (version 1), the file the systems lens (https://medianville.jasonjames.works/systems-lens/) draws and the simulator tags records from. Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. Evidence ids (E…) are findings in the evidence folder on GitHub (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/evidence.csv), third-party material that is not under this project's license. No what-if scenarios are modeled: a loop is a hypothesis, not a model result.
 
 | District | Name | Mapped block | Circumstances | Patterns | Loops |
 |---|---|---|---|---|---|
@@ -658,20 +658,20 @@ Rendered from https://medianville.netlify.app/systems-lens/blocks.json (version 
 
 One page per district, to keep each under about 8,000 tokens:
 
-- D1 Downtown and core neighborhoods, Pelham Street: https://medianville.netlify.app/agents/districts/pelham.md
-- D2 Inner suburbs, Larkin Avenue: https://medianville.netlify.app/agents/districts/larkin.md
-- D3 Outer suburbs, Fox Hollow: https://medianville.netlify.app/agents/districts/foxhollow.md
-- D4 Satellite city, Mill Street, Ashford Mills: https://medianville.netlify.app/agents/districts/ashford.md
-- D5 Rural town, Main Street, Dunmore: https://medianville.netlify.app/agents/districts/dunmore.md
-- D6 Open country, Route 9 Crossroads: https://medianville.netlify.app/agents/districts/crossroads.md
+- D1 Downtown and core neighborhoods, Pelham Street: https://medianville.jasonjames.works/agents/districts/pelham.md
+- D2 Inner suburbs, Larkin Avenue: https://medianville.jasonjames.works/agents/districts/larkin.md
+- D3 Outer suburbs, Fox Hollow: https://medianville.jasonjames.works/agents/districts/foxhollow.md
+- D4 Satellite city, Mill Street, Ashford Mills: https://medianville.jasonjames.works/agents/districts/ashford.md
+- D5 Rural town, Main Street, Dunmore: https://medianville.jasonjames.works/agents/districts/dunmore.md
+- D6 Open country, Route 9 Crossroads: https://medianville.jasonjames.works/agents/districts/crossroads.md
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts/pelham.md -->
+<!-- https://medianville.jasonjames.works/agents/districts/pelham.md -->
 
 # D1 Downtown and core neighborhoods: Pelham Street
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `pelham`, on Pelham St. Rowhouses cleared for a civic center in 1962, rooming hotels torn down in the 1980s, and rents climbing as the towers fill.
 
@@ -776,11 +776,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts/larkin.md -->
+<!-- https://medianville.jasonjames.works/agents/districts/larkin.md -->
 
 # D2 Inner suburbs: Larkin Avenue
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `larkin`, on Larkin Ave. Red-rated in 1938, split by the interstate spur in 1961, and left with check cashers when the branches closed.
 
@@ -909,11 +909,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts/foxhollow.md -->
+<!-- https://medianville.jasonjames.works/agents/districts/foxhollow.md -->
 
 # D3 Outer suburbs: Fox Hollow
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached fastest by a private toll road, and run by homeowners’ associations instead of a city.
 
@@ -1016,11 +1016,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts/ashford.md -->
+<!-- https://medianville.jasonjames.works/agents/districts/ashford.md -->
 
 # D4 Satellite city: Mill Street, Ashford Mills
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `ashford`, on Mill St. A textile town whose mill closed in 1998; the county jail went into the mill yard and the college became the biggest employer.
 
@@ -1123,11 +1123,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts/dunmore.md -->
+<!-- https://medianville.jasonjames.works/agents/districts/dunmore.md -->
 
 # D5 Rural town: Main Street, Dunmore
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `dunmore`, on Main St. A grain-and-rail town that lost its railroad, its hometown bank and its independent grocery; the mobile home park was sold to an investor in 2019.
 
@@ -1229,11 +1229,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ---
 
-<!-- https://medianville.netlify.app/agents/districts/crossroads.md -->
+<!-- https://medianville.jasonjames.works/agents/districts/crossroads.md -->
 
 # D6 Open country: Route 9 Crossroads
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `crossroads`, on County Rd 12. Farm country consolidated in the 1980s, eleven miles from town, with no bus, no pharmacy and broadband that stops at Route 9.
 

@@ -1,6 +1,6 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
-The About page of https://medianville.netlify.app/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
+The About page of https://medianville.jasonjames.works/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
 
 # One day in Medianville
 
@@ -30,31 +30,31 @@ Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. decl
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it’s open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
-[Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
+[Try it: Miniature →](https://medianville.jasonjames.works/?intro=0) · [Try it: Full scale →](https://medianville.jasonjames.works/?intro=0#view=full) · [Try it: the map →](https://medianville.jasonjames.works/?intro=0#view=map)
 
 **Playback speed.** Live, or 1, 5 or 20 minutes a second.
 
-[Try it →](https://medianville.netlify.app/?intro=0)
+[Try it →](https://medianville.jasonjames.works/?intro=0)
 
 **Change the day.** The baseline Wednesday plus 18 other typed days of 2027, including a winter storm, a heat wave, tax refunds and Social Security Wednesdays.
 
-[Try it: winter storm →](https://medianville.netlify.app/?intro=0&run=v2-2027-01-19)
+[Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household’s whole day.
 
-[Try it →](https://medianville.netlify.app/?intro=0&run=v2-2027-03-03#record=R0093156)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)
 
 ## Data explorer
 
 Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn’t work* counts what the run’s summary calls a failure, 6,168 on the baseline day: the 5,009 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 6,168.
 
-[Try it →](https://medianville.netlify.app/explorer/)
+[Try it →](https://medianville.jasonjames.works/explorer/)
 
 ## Systems lens
 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
-[Try it →](https://medianville.netlify.app/#lens=larkin/district)
+[Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
 ## Where it came from
 
@@ -243,7 +243,7 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 
 ## Links
 
-- [For agents and LLMs](https://medianville.netlify.app/llms.txt) · what to read first, the data dictionary, every day’s summary and the downloads, as plain text
+- [For agents and LLMs](https://medianville.jasonjames.works/llms.txt) · what to read first, the data dictionary, every day’s summary and the downloads, as plain text
 - [The repository](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions) · code, data and documents
 - [README](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md) · the views, how they work, and what Claude did
 - [Decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md)
@@ -253,6 +253,6 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 - [Evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) and [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) · the real accounts and the downloaded datasets
 - [Close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) · two readers on 200 records before v2 was frozen, and what was fixed
 - [How the first day was built](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md)
-- Earlier versions are kept in the [archive](https://medianville.netlify.app/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
+- Earlier versions are kept in the [archive](https://medianville.jasonjames.works/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
 
-Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.netlify.app/) · [Data](https://medianville.netlify.app/explorer/) · [For agents](https://medianville.netlify.app/llms.txt)
+Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [For agents](https://medianville.jasonjames.works/llms.txt)
