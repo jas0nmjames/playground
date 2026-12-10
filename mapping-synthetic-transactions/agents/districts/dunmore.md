@@ -1,8 +1,8 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
 # D5 Rural town: Main Street, Dunmore
 
-**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.netlify.app/agents/districts.md, which explains the layers and the ids.
+**Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
 Block id `dunmore`, on Main St. A grain-and-rail town that lost its railroad, its hometown bank and its independent grocery; the mobile home park was sold to an investor in 2019.
 

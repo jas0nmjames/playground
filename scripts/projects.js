@@ -8,7 +8,7 @@
  *   published: YYYY-MM-DD   sort key for the directory (newest first on the page)
  *   updated:   YYYY-MM-DD
  *   tags:      generative, interactive        comma-separated
- *   url:       https://…    live site somewhere other than GitHub Pages
+ *   url:       https://…    live site somewhere other than play.jasonjames.works/<folder>/
  *   nosite:    true         no live site at all
  *   title:     Display name  overrides the README's # heading
  *   summary:   One or two sentences for the directory cards and README tables
@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const GITHUB_PAGES_BASE = 'https://jas0nmjames.github.io/playground/';
+const SITE_BASE = 'https://play.jasonjames.works/';
 const GITHUB_TREE_BASE = 'https://github.com/jas0nmjames/playground/tree/main/';
 
 const THUMBNAIL_NAMES = ['thumbnail.webp', 'thumbnail.jpg', 'thumbnail.jpeg', 'thumbnail.png', 'thumbnail.avif', 'thumbnail.gif'];
@@ -113,7 +113,7 @@ function collectProjects() {
     const body = stripFrontmatter(raw);
     const tags = fm.tags ? fm.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
     const nosite = fm.nosite === 'true';
-    const siteUrl = nosite ? null : (fm.url ? fm.url.trim() : `${GITHUB_PAGES_BASE}${dir}/`);
+    const siteUrl = nosite ? null : (fm.url ? fm.url.trim() : `${SITE_BASE}${dir}/`);
 
     let pinned = null;
     if (fm.pinned && fm.pinned !== 'false') {
@@ -177,7 +177,7 @@ function byPublishedDesc(a, b) {
 module.exports = {
   ROOT,
   STATUSES,
-  GITHUB_PAGES_BASE,
+  SITE_BASE,
   collectProjects,
   byPublishedAsc,
   byPublishedDesc,

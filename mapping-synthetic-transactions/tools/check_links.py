@@ -13,9 +13,9 @@ delivered), and llms.txt and llms-full.txt as Markdown, and checks:
   start from this folder, which Netlify publishes; a Markdown file's start from the
   repo root, as GitHub reads them;
 - links to this repo on GitHub (github.com/jas0nmjames/playground/blob|tree/<branch>/… and
-  raw.githubusercontent.com/jas0nmjames/playground/<branch>/…), to GitHub Pages
-  (jas0nmjames.github.io/playground/…) and to the Netlify site (medianville.netlify.app/…,
-  served from this folder): the path exists here.
+  raw.githubusercontent.com/jas0nmjames/playground/<branch>/…), to the root site
+  (play.jasonjames.works/…, which serves the repo root) and to Medianville's own
+  site (medianville.jasonjames.works/…, served from this folder): the path exists here.
 
 Other web links are not fetched. Exits 1 and lists the broken links if any.
 """
@@ -30,9 +30,9 @@ REPO = os.path.dirname(PROJECT)
 SKIP_DIRS = {"data", ".git", "node_modules", "__pycache__"}
 
 GH = re.compile(r"^https://github\.com/jas0nmjames/playground/(?:blob|tree|raw)/[^/]+/(.*)$")
-PAGES = re.compile(r"^https://jas0nmjames\.github\.io/playground/(.*)$")
+PAGES = re.compile(r"^https://play\.jasonjames\.works/(.*)$")  # serves the repo root
 RAW = re.compile(r"^https://raw\.githubusercontent\.com/jas0nmjames/playground/[^/]+/(.*)$")
-NETLIFY = re.compile(r"^https://medianville\.netlify\.app/(.*)$")  # publishes this folder
+NETLIFY = re.compile(r"^https://medianville\.jasonjames\.works/(.*)$")  # publishes this folder
 MARKDOWN_TXT = {"llms.txt", "llms-full.txt"}
 MD_LINK = re.compile(r"!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 MD_REF = re.compile(r"^\s*\[(?!\^)[^\]]+\]:\s*(\S+)", re.M)

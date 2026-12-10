@@ -1,7 +1,7 @@
 ---
 published: 2026-07-20
 updated: 2026-12-03
-url: https://dutdut.netlify.app/
+url: https://dutdut.jasonjames.works/
 summary: Write, hear and learn from drumline cadences: paint hits onto a grid, read them as notation, play them on a synthesized drumline and export MIDI, audio or a score.
 pinned: 2
 status: done
@@ -14,7 +14,7 @@ issue: 111
 
 dut dut is a web app for writing, hearing and learning from drumline cadences, no notation skills needed. You paint hits onto a grid, one row per drum (a cymbal, a snare, six tenors, five basses), and the app draws the same pattern as percussion staff notation, plays it on a synthesized drumline and explains what you wrote.
 
-**[Open dut dut](https://dutdut.netlify.app/)** · Runs in your browser, nothing to install
+**[Open dut dut](https://dutdut.jasonjames.works/)** · Runs in your browser, nothing to install
 
 ![dut dut's Editor on the Intro section while it plays: the Blocks grid on the left with hits painted for each drum, the Score in the middle with a blue playhead crossing the staff, and the Insights panel on the right listing cards such as "Flams thicken the attack" and "Backbeat accents".](assets/screenshots/02-editor-playing-with-insights.png)
 
@@ -24,7 +24,7 @@ A project opens with three sections, Intro (2 measures), Verse (4) and Break (4)
 
 ![The Editor on an empty Intro section: every row of the Blocks grid is blank, the Score shows four empty staves in 4/4, and the Insights panel shows two cards, "The canvas: 4/4 time" and "A blank slate".](assets/screenshots/01-editor-blank-section.png)
 
-[Try it →](https://dutdut.netlify.app/)
+[Try it →](https://dutdut.jasonjames.works/)
 
 ## Hear it and read it
 
@@ -44,7 +44,7 @@ The Section tab covers the section you're editing; the Cadence tab lists every s
 
 ![Insights on the Cadence tab with the "Diddles double up" card highlighted in gold. Every diddle is shaded gold in the snare and bass rows of the grid and on the snare and bass staves of the Score.](assets/screenshots/04-cadence-insights-diddle.png)
 
-[Try it →](https://dutdut.netlify.app/)
+[Try it →](https://dutdut.jasonjames.works/)
 
 ## Explain this pattern elsewhere
 
@@ -163,7 +163,7 @@ To ship it:
 npm run build   # outputs a self-contained dist/ with relative paths
 ```
 
-`dist/` deploys anywhere static files are served. `netlify.toml` is included (same setup as `terminal-velocity`), and `base: './'` in [vite.config.js](vite.config.js) means the build also works from a subfolder or GitHub Pages without changes. The README's images and example exports are in `assets/` and aren't loaded by the app.
+It's live at https://dutdut.jasonjames.works: the Netlify project `dutdut` builds from `main` with base directory `dut-dut/`, runs `npm run build` and publishes `dist/`, as [netlify.toml](netlify.toml) says. `base: './'` in [vite.config.js](vite.config.js) keeps asset paths relative, so `dist/` also works from `/` on any static host, a subfolder or `file://`. The README's images and example exports are in `assets/` and aren't loaded by the app.
 
 ## What's in this folder
 

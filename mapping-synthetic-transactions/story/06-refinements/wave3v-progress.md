@@ -18,7 +18,7 @@ The check-in scheduled into this session (moved after each step) was cancelled w
 | 4c Builder B (Sonnet, worktree): assign_addresses v2 tiles, building_id_map.py, tag comparison | done (tags unchanged: all 19 sidecars byte-identical, so no tags-v2.2) | 5dc892e |
 | 4d Viewer pointer (city/plan.js PLAN, plan= in links, id-map translation) | done | 0ad008b |
 | 4e Merge builders, fixes, addresses/id map on v2; plan/address/lens suites 62 passed | done | 97e951f |
-| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | done: --run-slow 182 passed + test_viewer (all 16 viewer files) after the last fix; links 0 broken; screenshots/wave3v/; preview https://deploy-preview-170--medianville.netlify.app | 0218d0a, bce9c8b, df1335d, 7b488bf |
+| 5 Full suites (--run-slow), viewer tests, links, screenshots, deploy preview | done: --run-slow 182 passed + test_viewer (all 16 viewer files) after the last fix; links 0 broken; screenshots/wave3v/; preview https://deploy-preview-170--medianville.jasonjames.works | 0218d0a, bce9c8b, df1335d, 7b488bf |
 | 6 Docs | done (decisions, references, README, About, agents; plan-data notes for connectors and Larkin) | a895c77, aa9346c, bce9c8b |
 | 7 Review, ready for review | done: review by Opus 5.5 at max effort (Fable 5.2 needed usage credits); fixes in; PR #170 ready for review, not merged; check-in cancelled | 002131b, 7b488bf |
 

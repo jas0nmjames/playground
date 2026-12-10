@@ -4,6 +4,6 @@ The city refined until it could be read: the systems lens, built standalone ([#6
 
 - **Dropped:** The Works, which drew a household as plumbing; the tilted-plane lens blur. **Waiting:** a "what if" button, until circumstances drive the simulator.
 
-**Read more:** [the story of M4](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/04-the-refined-city). The viewer at this tag is the one the [latest viewer](https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/) grew from; it's not kept online separately.
+**Read more:** [the story of M4](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/04-the-refined-city). The viewer at this tag is the one the [latest viewer](https://medianville.jasonjames.works/) grew from; it's not kept online separately.
 
 **Asset:** `mapping-synthetic-transactions-m4-the-refined-city.zip`, the project folder at this tag (`git archive`; GitHub's own source zips hold the whole playground).

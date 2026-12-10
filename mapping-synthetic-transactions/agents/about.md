@@ -1,6 +1,6 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
-The About page of https://medianville.netlify.app/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
+The About page of https://medianville.jasonjames.works/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
 
 # One day in Medianville
 
@@ -14,7 +14,7 @@ Each one is a *job to be done*: something a person was trying to get done. A rec
 
 Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. declines a card at 5 p.m.) and the systems underneath that decide who they work for. The goal is to find small, practical fixes for daily life at the margins.
 
-There are two ways in. [The city](https://medianville.netlify.app/) plays the day back on a miniature town or a county-sized Full scale city, each opening a printed map sheet, with a systems lens that opens over it. The [data explorer](https://medianville.netlify.app/explorer/) lays out the same records as tables to filter, search and group.
+There are two ways in. [The city](https://medianville.jasonjames.works/) plays the day back on a miniature town or a county-sized Full scale city, each opening a printed map sheet, with a systems lens that opens over it. The [data explorer](https://medianville.jasonjames.works/explorer/) lays out the same records as tables to filter, search and group.
 
 ## Where it came from
 
@@ -195,7 +195,7 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 
 ## Links
 
-- [For agents and LLMs](https://medianville.netlify.app/llms.txt) · what to read first, the data dictionary, every day’s summary and the downloads, as plain text
+- [For agents and LLMs](https://medianville.jasonjames.works/llms.txt) · what to read first, the data dictionary, every day’s summary and the downloads, as plain text
 - [The repository](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions) · code, data and documents
 - [README](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md) · the views, how they work, and what Claude did
 - [Decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md)
@@ -205,6 +205,6 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 - [Evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) and [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) · the real accounts and the downloaded datasets
 - [Close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) · two readers on 200 records before v2 was frozen, and what was fixed
 - [How the first day was built](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md)
-- Earlier versions are kept in the [archive](https://medianville.netlify.app/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
+- Earlier versions are kept in the [archive](https://medianville.jasonjames.works/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
 
-Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.netlify.app/) · [Data](https://medianville.netlify.app/explorer/) · [For agents](https://medianville.netlify.app/llms.txt)
+Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [For agents](https://medianville.jasonjames.works/llms.txt)

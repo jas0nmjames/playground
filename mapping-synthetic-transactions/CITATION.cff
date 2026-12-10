@@ -9,7 +9,7 @@ authors:
     given-names: Jason
     website: "https://jasonjames.works"
 date-released: 2026-11-17
-url: "https://medianville.netlify.app/"
+url: "https://medianville.jasonjames.works/"
 repository-code: "https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions"
 license: CC-BY-4.0
 keywords:
@@ -26,5 +26,5 @@ preferred-citation:
       given-names: Jason
   year: 2026
   medium: "synthetic dataset"
-  url: "https://medianville.netlify.app/"
+  url: "https://medianville.jasonjames.works/"
   notes: "Data under CC BY 4.0."

@@ -52,7 +52,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { ROOT, GITHUB_PAGES_BASE, STATUSES, collectProjects, byPublishedAsc } = require('./projects.js');
+const { ROOT, SITE_BASE, STATUSES, collectProjects, byPublishedAsc } = require('./projects.js');
 
 const OWNER = 'jas0nmjames';
 const REPO = `${OWNER}/playground`;
