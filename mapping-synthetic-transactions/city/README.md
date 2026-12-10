@@ -19,7 +19,7 @@ decision 3.16 (one map control per view) overrides it for the map controls.
 ## Coordinates
 
 - **Plan meters** (`plan.js`, `fullscale.js`, `mapsheet.js`): +x east, −z north, as `county.json` and the chunks. Ground at y = 0.
-- **Miniature world** (`index.html`'s Miniature): v3's 20 × 20 board in tile units, centered on 0 (`H.W2(tile)`).
+- **Miniature world** (`index.html`'s Miniature): plan-v2's 24 × 18 board (`MV_BOARD`, `data/plan/v2/miniature.js`) in tile units, centered on 0 (`H.W2(tile)`).
 - The bridge (`MVPlan.miniToPlan`, `MVPlan.planToMini`, `MVPlan.miniOfRep`) is the only place that converts. Wave 4 replaces it.
 
 ## `MVPlan` (`plan.js`)
@@ -131,5 +131,5 @@ Vertical order of the ground (fs-world.js `LAYERS`): ground plane (writes depth)
 - The shell calls `MapSheet.init({scene, page: false})` once, `MapSheet.mountControl(view, #mapctl)` on every switch, `MapSheet.updateControl({district, footprint?})` four times a second while the sheet is shut, `MapSheet.open({opener, mode, centre, footprint})` to reopen the sheet over the other city on a switch, `MapSheet.close()`, `MapSheet.isOpen()` (polled each frame into `App.S.mapOpen`), `MapSheet.frame(S)` while open, and `MapSheet.enterPage()` when there is no WebGL (falling back to `open({mode: 'page'})`). The shell calls `MVPlan.syncPins(S)` once a frame in Full scale or while the sheet is open.
 - Details sheets (`App.Sheet.stack` entries): `record`, `hhday`, `party`, `pin` (Miniature flags), `place` (`{b}` a plan building, or `{mini}` a v3 building with `b` its first place), `group` (a Miniature home or building's households or places, paged, tinted in Full scale), `district`, `nb`, `scenery`. Place history reads `reference/medianville-city-plan-spec.json` (`lens_attachments`) on first use.
 - URL hash: `view` is written as `map` while the sheet is open over the Miniature. `place` is a plan building id in both cities (the Miniature writes its first place's building).
-- Full scale view settings are remembered in `localStorage['medianville-view-settings-v1']` (`full: {quality, tilt}`); the first switch defaults to Light on a phone and Balanced elsewhere, tilt-shift off. No prefetch of `county.json` is done (a plain first load requests nothing for Full scale).
+- Full scale view settings are remembered in `localStorage['medianville-view-settings-v2']` (`full: {quality?, tilt?}`): only what the visitor sets in View settings is saved, so a `quality` there is always a choice. With none, Full scale opens on High on every device (3.59); the automatic step-down below 24 fps lasts for that visit. `v1` is read once, by `VS.migrate()` in `index.html`, for its tilt (its quality is dropped). A phone whose last Full scale load never cleared `medianville-full-loading` starts on Light, and that is saved (3.35). Tilt-shift is off by default. No prefetch of `county.json` is done (a plain first load requests nothing for Full scale).
 - Compass needle: the shell rotates `#compass-needle` from `FullView.angle().heading` (radians) in Full scale.

@@ -69,7 +69,12 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 .debug { position:absolute; left:12px; top:12px; z-index:7; background:rgba(14,27,46,.88); color:#fff; font:12px ui-monospace, Menlo, monospace; padding:6px 9px; border-radius:6px; }
 .legend-strip { position:absolute; left:12px; bottom:12px; z-index:4; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:6px 10px; display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; font-weight:600; max-width:calc(100% - 150px); }
 .legend-strip span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.legend-strip #lg-stands, .legend-strip #lg-flows { flex-basis:100%; white-space:normal; font-weight:500; color:var(--ink2, #5B6676); }
 .legend-strip span[hidden] { display:none; }
+/* the Miniature's scale line (A5): on the board's collar and here, so it is on screen at every width, not only in the Key */
+.stands-line { display:none; position:absolute; left:12px; bottom:54px; z-index:3; max-width:calc(100% - 170px); font-size:12px; font-weight:600; line-height:1.3; color:var(--ink); background:rgba(251,249,244,.88); border-radius:8px; padding:3px 9px; pointer-events:none; }
+.stands-line[hidden] { display:none !important; }
+@media (max-width:1279px) { .stands-line { display:block; bottom:56px; font-size:11.5px; } }
 .legend-strip svg { flex:none; }
 /* rail */
 aside.rail { background:var(--surface); border-left:1px solid var(--line); position:relative; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
@@ -175,9 +180,15 @@ footer.bar { display:flex; align-items:center; gap:12px 18px; padding:10px max(2
 .lensbtn:hover { background:var(--page); }
 /* Sound sits on the city, bottom-right (the key holds bottom-left); its panel opens upward, limited to the city's height */
 .brctrls { position:absolute; right:12px; bottom:12px; z-index:5; display:flex; gap:8px; align-items:flex-end; }
-.sndwrap, .vswrap { position:relative; }
+.sndwrap, .vswrap, .flowwrap { position:relative; }
+.flowwrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
+.flowwrap[hidden] { display:none; }
+.fllist { margin:8px 0 0; padding:0; list-style:none; font-size:12.5px; display:grid; gap:3px; }
+.fllist li { display:flex; justify-content:space-between; gap:10px; }
+.fllist li span:last-child { font-variant-numeric:tabular-nums; font-weight:600; }
+.flnote { margin:8px 0 0 !important; }
 .sndwrap .sndbtn, .vswrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
-@media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl { display:none; } .sndwrap .sndbtn, .vswrap .sndbtn { width:44px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
+@media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl, .flowwrap .sndlbl { display:none; } .flowwrap .sndbtn, .sndwrap .sndbtn, .vswrap .sndbtn { width:44px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
 .sndbtn { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .sndbtn:hover { background:var(--page); }
 .sndbtn.on { border-color:var(--blue); color:var(--blue); }
@@ -303,7 +314,7 @@ a.go { text-decoration:none; }
   .legend-btn { display:inline-flex; position:absolute; left:12px; bottom:12px; z-index:4; border-color:var(--line); box-shadow:var(--shadow); }
   .legend-btn[aria-expanded="true"] { background:var(--page); border-color:var(--ink); }
   .legend-strip.open { display:grid; grid-template-columns:repeat(2, max-content); gap:8px 16px; bottom:60px; padding:10px 12px; font-size:13px; max-width:calc(100% - 24px); }
-  .legend-strip.open #lg-flag { grid-column:1 / -1; }
+  .legend-strip.open #lg-flag, .legend-strip.open #lg-stands, .legend-strip.open #lg-flows { grid-column:1 / -1; white-space:normal; }
 }
 /* compact layout below 1280 px: a slim bar (title, Activity, a menu), the view switch and lens over the city.
    The app shell moves the elements; these rules only style them where they land. */
@@ -540,9 +551,26 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <div class="scene-key">
       <button type="button" class="lensbtn legend-btn" id="legend-btn" aria-expanded="false" aria-controls="legendstrip"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h9M2 9h9M2 13.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.5" cy="4.5" r="1.9" fill="#A65300"/><path d="M14.5 7.1l1.9 1.9-1.9 1.9-1.9-1.9z" fill="#145A33"/><path d="M13.1 12.1l2.8 2.8M15.9 12.1l-2.8 2.8" stroke="#BC2F52" stroke-width="1.7" stroke-linecap="round"/></svg>Key</button>
       <div class="legend-strip" role="group" aria-label="Key" id="legendstrip"></div>
+      <p class="stands-line" id="stands-line" hidden></p>
     </div>
     <!-- Sound sits on the city it plays: bottom-right, its panel opening upward -->
     <div class="brctrls" id="brctrls">
+    <div class="flowwrap" id="flowwrap">
+      <button type="button" class="sndbtn" id="fl-btn" aria-expanded="false" aria-controls="fl-pop" title="Flows between the districts" aria-label="Flows: ribbons between the districts"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5c4 0 5 8 9 8h5M2 9c4 0 5-4 9-4h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sndlbl">Flows</span></button>
+      <div class="sndpop vspop" id="fl-pop" hidden role="dialog" aria-label="Flows">
+        <h2>Flows between districts</h2>
+        <p>Ribbons between the six districts, from the day so far. Zoom out to see the whole board.</p>
+        <div class="vsrow"><span class="lbl" id="flm-l">Show</span>
+          <fieldset class="seg" aria-labelledby="flm-l">
+            <input type="radio" name="flm" id="flm-off" value="off" checked><label for="flm-off">Off</label>
+            <input type="radio" name="flm" id="flm-records" value="records"><label for="flm-records">Records</label>
+            <input type="radio" name="flm" id="flm-money" value="money"><label for="flm-money">Money</label>
+            <input type="radio" name="flm" id="flm-fail" value="fail"><label for="flm-fail">Failures</label>
+          </fieldset></div>
+        <p class="flnote" id="fl-note">Totals are the day so far, from the records in Activity. Money is what the Money moved card counts; failures are counted exactly, never sampled.</p>
+        <ol class="fllist" id="fl-list"></ol>
+      </div>
+    </div>
     <div class="vswrap" id="vswrap" hidden>
       <button type="button" class="sndbtn" id="vs-btn" aria-expanded="false" aria-controls="vs-pop" title="View settings" aria-label="View settings: quality and tilt-shift"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h7M13 5h2M3 13h2M8 13h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sndlbl">View settings</span></button>
       <div class="sndpop vspop" id="vs-pop" hidden role="dialog" aria-label="View settings">
@@ -658,6 +686,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
 </div>
+<script src="data/plan/v2/miniature.js"></script>
 <script>// ===== Medianville in Motion v3 · shared city plan, parties, placeholder day, record language =====
 // Everything here is deterministic, so the Miniature and the Map draw the same city.
 (function () {
@@ -673,48 +702,40 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
   const pad = (n, w) => String(n).padStart(w, '0');
 
-  // ---------- districts and grid ----------
-  H.DISTRICTS = { downtown: 'Courthouse Square', older: 'Millbank', subdivision: 'Brookfield Commons', commercial: 'Route 9', industrial: 'Railside', rural: 'Cutler Fields' };
-  const N = (H.N = 20);
-  const isMain = (x, y) => x === 6 || x === 13 || y === 6 || y === 13;
-  function isLocal(x, y) {
-    if (y === 3 && x <= 12) return true;
-    if (x === 3 && y <= 12) return true;
-    if (x === 16 && y <= 12) return true;
-    if (x === 10 && y >= 7 && y <= 12) return true;
-    if (y === 16 && x >= 14 && x <= 18) return true;
-    if (y === 17 && x >= 7 && x <= 12) return true;
-    return false;
-  }
-  function districtOf(x, y) {
-    const bx = x < 6 ? 0 : x < 13 ? 1 : 2, by = y < 6 ? 0 : y < 13 ? 1 : 2;
-    return [['older', 'older', 'subdivision'], ['commercial', 'downtown', 'subdivision'], ['rural', 'commercial', 'industrial']][by][bx];
-  }
+  // ---------- the board: plan-v2's Miniature layout, 24 × 18 (data/plan/v2/miniature.js; M8 A2) ----------
+  // Everything below comes from window.MV_BOARD (tiles, features, cells, representatives); no position or name is set by hand.
+  // A tile's district is its cell's (D1 to D6); tiles in no cell take the nearest cell's.
+  const B = (H.BOARD = window.MV_BOARD);
+  if (!B || !B.tiles) throw new Error('data/plan/v2/miniature.js did not load');
+  H.DISTRICTS = {}; for (const d in B.districts) H.DISTRICTS[d] = B.districts[d].name;
+  const NX = (H.NX = B.nx), NY = (H.NY = B.ny);
+  H.N = NX;
   const RL = H.mulberry(20270303);
   const tiles = (H.tiles = []);
-  H.T = (x, y) => (x >= 0 && y >= 0 && x < N && y < N ? tiles[y * N + x] : null);
-  const fixed = { '4,1': 'church', '9,4': 'school', '8,8': 'bank', '11,8': 'cityhall', '8,11': 'plaza', '8,12': 'plaza', '12,11': 'bushub', '11,12': 'clinic', '14,14': 'utility', '2,16': 'farmhouse', '4,16': 'silo', '3,18': 'barn', '5,14': 'farmstand', '7,14': 'grocery', '5,8': 'grocery', '7,15': 'gas', '11,14': 'diner', '0,7': 'gas' };
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const d = districtOf(x, y), t = { x, y, d, kind: 'grass', seed: RL(), key: x + ',' + y };
-    if (isMain(x, y)) (t.kind = 'road'), (t.main = true);
-    else if (isLocal(x, y)) t.kind = 'road';
-    else if (d === 'industrial' && x === 19) t.kind = 'rail';
-    else if (fixed[x + ',' + y]) t.kind = fixed[x + ',' + y];
+  H.T = (x, y) => (x >= 0 && y >= 0 && x < NX && y < NY ? tiles[y * NX + x] : null);
+  H.cells = B.cells;
+  const cellById = new Map(B.cells.map((c) => [c.id, c]));
+  const FK = new Map(B.features.map((f) => [f.id, f.kind]));
+  const ROADRANK = { interstate: 3, toll: 3, spur: 3, state: 2, route: 2, county: 2 };
+  const WATERK = new Set(['river', 'creek', 'reservoir']);
+  const cellDist = (c, x, y) => Math.hypot(Math.max(c.x - x, 0, x - (c.x + c.w - 1)), Math.max(c.y - y, 0, y - (c.y + c.h - 1)));
+  const hstr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  B.tiles.forEach((s, i) => {
+    const x = i % NX, y = (i / NX) | 0, cell = s.c ? cellById.get(s.c) : null;
+    const t = { x, y, d: null, c: s.c, cell, kind: s.k, seed: RL(), key: x + ',' + y, f: s.f || [], name: s.n || '', reps: [], homes: [], orgs: [], org: null };
+    let rank = 0, rk = '', water = false, rail = false;
+    for (const f of t.f) { const k = FK.get(f); if (!k) continue; if (ROADRANK[k] && ROADRANK[k] >= rank) { rank = ROADRANK[k]; rk = k; } if (WATERK.has(k)) water = true; if (k === 'rail') rail = true; }
+    t.rank = rank; t.main = s.k === 'road' && rank > 0; t.wide = rank === 3; t.bridge = s.k === 'road' && water; t.cross = s.k === 'road' && rail; t.railed = s.k === 'rail' || t.cross;
+    t.rk = rk; t.narrow = s.k === 'road' && rank === 0 && !t.bridge && !t.cross;
     tiles.push(t);
-  }
-  const nearRoad = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = H.T(x + dx, y + dy); return n && n.kind === 'road'; });
+  });
   for (const t of tiles) {
-    if (t.kind !== 'grass') continue;
-    const r = t.seed, nr = nearRoad(t.x, t.y);
-    switch (t.d) {
-      case 'older': t.kind = nr && r < 0.12 ? 'cornershop' : r < 0.08 ? 'tree' : 'rowhouse'; break;
-      case 'subdivision': t.kind = (t.x + t.y) % 2 === 0 ? 'house' : r < 0.35 ? 'tree' : 'lawn'; break;
-      case 'downtown': t.kind = r < 0.55 ? 'tower' : 'office'; break;
-      case 'commercial': t.kind = nr ? (r < 0.6 ? 'bigbox' : r < 0.8 ? 'diner' : 'parking') : 'parking'; break;
-      case 'industrial': t.kind = r < 0.25 ? 'tank' : 'shed'; break;
-      case 'rural': t.kind = r < 0.1 ? 'tree' : 'field'; break;
-    }
+    if (t.cell) { t.d = t.cell.district; continue; }
+    let best = null, bd = 1e9; for (const c of B.cells) { const d = cellDist(c, t.x, t.y); if (d < bd) (bd = d), (best = c); }
+    t.d = best ? best.district : 'D6';
   }
+  H.reps = B.reps;
+  B.tiles.forEach((s, i) => { for (const j of s.b || []) { const r = B.reps[j]; r.tile = tiles[i]; tiles[i].reps.push(r); } });
   H.roads = tiles.filter((t) => t.kind === 'road');
   for (const t of tiles) {
     if (t.kind === 'road') { t.door = t; continue; }
@@ -733,8 +754,28 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return out.reverse();
   };
   H.randomRoad = () => H.roads[Math.floor(Math.random() * H.roads.length)];
-  H.stops = [[6, 4], [13, 8], [6, 10], [9, 13], [16, 13], [3, 6]].map(([x, y]) => H.T(x, y));
-  H.STREETS = { 'h6': 'Court Street', 'h13': 'Route 9', 'v6': 'Mill Road', 'v13': 'Brook Avenue', 'h3': 'Spring Street', 'v3': 'Weaver Street', 'v16': 'Commons Loop', 'v10': 'Bank Street', 'h16': 'Yard Road', 'h17': 'Service Road' };
+  // bus stops from the data: the road tile nearest each bus terminal, and one nearest the label of each town cell. A stop needs
+  // a plain stretch of street (not a junction, bridge, crossing or highway) with open ground beside it for the shelter.
+  const roadOk = (t) => {
+    if (t.kind !== 'road' || t.bridge || t.cross || t.wide) return false;
+    const r = (dx, dy) => { const n = H.T(t.x + dx, t.y + dy); return !!(n && n.kind === 'road'); };
+    const hz = r(-1, 0) || r(1, 0), vt = r(0, -1) || r(0, 1);
+    return hz !== vt && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = H.T(t.x + dx, t.y + dy); return n && n.kind !== 'road' && n.kind !== 'water'; });
+  };
+  const stopNearest = (x, y) => { let best = null, bd = 1e9; for (const r of H.roads) { if (!roadOk(r)) continue; const d = Math.hypot(r.x - x, r.y - y); if (d < bd) (bd = d), (best = r); } return best; };
+  H.stops = [];
+  for (const r of B.reps) if (r.bk === 'bus_terminal') { const s = stopNearest(r.x, r.y); if (s && !H.stops.includes(s)) H.stops.push(s); }
+  for (const c of B.cells) if (c.role === 'town') { const s = stopNearest(c.label[0], c.label[1]); if (s && !H.stops.includes(s)) H.stops.push(s); }
+  if (!H.stops.length) H.stops.push(stopNearest(NX / 2, NY / 2));
+  H.STREETS = {}; for (const t of tiles) if (t.name) H.STREETS[t.key] = t.name;
+  // the State Road's west exit: the board's edge tile on the outside row, where out-of-town trips begin and end
+  { const o = B.outside || {}; let e = null; for (let x = 0; x < NX && !e; x++) { const t = H.T(x, o.row == null ? 9 : o.row); if (t && t.kind === 'road') e = t; } H.exitTile = e || H.roads[0]; }
+  // what one home and one place stand for (the commonest figure among the representatives)
+  { const mode = (a, d) => { const m = new Map(); for (const v of a) m.set(v, (m.get(v) || 0) + 1); let b = d, bc = 0; for (const [v, c] of m) if (c > bc) (bc = c), (b = v); return b; };
+    H.STANDS = { home: mode(B.reps.filter((r) => r.kind === 'home').map((r) => r.stands), 150), place: mode(B.reps.filter((r) => r.kind === 'place').map((r) => r.stands), 20) }; }
+  // the default camera looks at Downtown: its label tile, from the board's centre-left as v3's did
+  H.homeCam = () => { const d = (B.districts.D1 || {}).label || [NX / 2, NY / 2]; return { x: d[0] - (NX - 1) / 2 - 1.2, z: d[1] - (NY - 1) / 2 + 1.0 }; };
+  H.STANDS_LINE = `One home stands for about ${H.STANDS.home} households · one place for about ${H.STANDS.place} organizations`;
 
   // ---------- clock and light ----------
   H.fmt = function (m) {
@@ -752,12 +793,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   H.winLit = (w, m) => w.seed < (w.work ? H.workLit(m) : H.litFrac(m));
 
   // ---------- the plan: one list of parts, footprints and anchors ----------
-  const W2 = (H.W2 = (t) => [t.x - 9.5, t.y - 9.5]);
+  const W2 = (H.W2 = (t) => [t.x - (NX - 1) / 2, t.y - (NY - 1) / 2]);
+  H.outsideAnchor = [-NX / 2 - 1.0, 0.15, W2(H.exitTile)[1]]; // the out-of-town arrow on the collar, at the State Road's west exit
   const Y0 = (H.Y0 = 0.04);
   const PLAN = (H.plan = { parts: [], foot: [], circ: [], lamps: [], wins: [], anch: new Map(), dwell: [], syms: [], roofs: [], signals: [] });
   // R is the city's own random stream, consumed in a fixed order: anything added for the Miniature's look
   // (back-face windows, street detail, rooftop units) draws from its own streams, so the city, the Map and the run stay the same.
-  let R = Math.random, RW = Math.random, cur = null, curD = 0;
+  let R = Math.random, RW = Math.random, cur = null, curD = 0, CUR = null, SCL = 1;
   const pick = (a) => a[Math.floor(R() * a.length)];
   // material class for the Miniature: from the caller, else from the part's colour, else wall
   const MCLS = {};
@@ -768,17 +810,23 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     conc: ['#cfcac0', '#b9b6ae', '#d9d0bd', '#b8b0a0', '#cfc8b8', '#e8e1d0', '#d9d4c6', '#a8a49a'], wood: ['#6b5a48', '#7a5a46', '#8a7a6a'],
   })) for (const c of cs) MCLS[c] = m;
   function put(k, x, y, z, sx, sy, sz, c, r = 0, m) {
+    if (SCL !== 1) { sx *= SCL; sz *= SCL; }
     if (!m) m = MCLS[c] || (k === 'flat' && sy <= 0.006 ? 'paint' : 'wall');
     PLAN.parts.push({ k, x, y, z, sx, sy, sz, c, r, tile: cur, m, d: curD });
   }
   function frameOf(t) {
     const [cx, cz] = W2(t);
-    let f = [0, 1];
+    let f = null;
     for (const [dx, dz] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { const n = H.T(t.x + dx, t.y + dz); if (n && n.kind === 'road') { f = [dx, dz]; break; } }
+    // a lot within two tiles of its street faces it
+    if (!f && t.door && t.door !== t) { const dx = t.door.x - t.x, dz = t.door.y - t.y; f = Math.abs(dx) >= Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz)]; }
+    if (!f) f = [0, 1];
     return { t, cx, cz, f, rot: Math.atan2(f[0], f[1]), P: (u, v) => [cx + f[1] * u + f[0] * v, cz - f[0] * u + f[1] * v] };
   }
+  // a building's own small frame on a lot: centred (u, v) from the lot's centre, at scale s
+  const subFrame = (F, sl) => ({ t: F.t, cx: F.cx, cz: F.cz, f: F.f, rot: F.rot, s: sl.s, P: (u, v) => F.P(sl.u + u * sl.s, sl.v + v * sl.s) });
   H.frameOf = frameOf;
-  function anchor(t, x, y, z) { (PLAN.anch.get(t) || PLAN.anch.set(t, []).get(t)).push([x, y, z]); }
+  function anchor(t, x, y, z) { (PLAN.anch.get(t) || PLAN.anch.set(t, []).get(t)).push([x, y, z]); if (CUR) CUR.anchors.push([x, y, z]); }
   function windows(x, z, wx, wz, y0, h, floors, tile, fi, o = {}) {
     const fh = h / floors, ws = o.ww || 0.03, wh = Math.min(fh * 0.48, 0.05);
     // faces 0 and 1 are the two the original fixed camera saw (they use R, unchanged). Faces 2 and 3 let the Miniature turn:
@@ -796,10 +844,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   const DWELL = ['rowhouse', 'house', 'lawn', 'farmhouse'];
   function blk(F, u, v, su, sv, h, color, o = {}) {
-    const [x, z] = F.P(u, v), [wx, wz] = F.f[0] ? [sv, su] : [su, sv], y0 = o.y0 ?? Y0;
+    const [x, z] = F.P(u, v), [wx, wz] = F.f[0] ? [sv * SCL, su * SCL] : [su * SCL, sv * SCL], y0 = o.y0 ?? Y0;
     put(o.key || 'box', x, y0, z, su, h, sv, color, F.rot, o.m);
     let fi = -1;
-    if (!o.noFoot) { fi = PLAN.foot.length; PLAN.foot.push({ x, z, wx, wz, tile: F.t, cls: o.cls || (DWELL.includes(F.t.kind) ? 'house' : 'big'), dw: o.dw ?? -1 }); }
+    if (!o.noFoot) { fi = PLAN.foot.length; PLAN.foot.push({ x, z, wx, wz, tile: F.t, cls: o.cls || (CUR && (CUR.rep.kind === 'home' || CUR.rep.kind === 'gq') ? 'house' : 'big'), dw: o.dw ?? -1 }); }
     if (o.floors) windows(x, z, wx, wz, y0, h, o.floors, F.t, fi, o);
     let top = y0 + h;
     if (o.parapet) { put('box', x, top - 0.004, z, su + 0.012, 0.02, sv + 0.012, o.parapet, F.rot); top += 0.016; }
@@ -808,11 +856,18 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (o.ridgeV) put('gable', x, top, z, sv * 1.1, rh, su * 1.1, o.roofC, F.rot + Math.PI / 2, 'roof');
       else put('gable', x, top, z, su * 1.08, rh, sv * 1.14, o.roofC, F.rot, 'roof');
       top += rh * 0.65;
-    } else if (h >= 0.1 && !o.key && wx > 0.25 && wz > 0.25) PLAN.roofs.push({ x, z, wx, wz, top, tile: F.t });
+    } else if (h >= 0.1 && !o.key && wx > 0.15 && wz > 0.15) PLAN.roofs.push({ x, z, wx, wz, top, tile: F.t });
     if (!o.noAnchor) anchor(F.t, x, top, z);
     return { x, z, wx, wz, top, fi };
   }
-  function dwelling(F, b) { const i = PLAN.dwell.length; PLAN.dwell.push({ tile: F.t, x: b.x, z: b.z, top: b.top, fi: b.fi }); if (b.fi >= 0) PLAN.foot[b.fi].dw = i; return i; }
+  // one dwelling per representative home: a second block of the same building (a garage, an annex) joins the first
+  function dwelling(F, b) {
+    // only a home or group-quarters representative is a dwelling: a place drawn in a bunkhouse or apartment kind makes no household (3.37)
+    if (CUR && CUR.rep && CUR.rep.kind !== 'home' && CUR.rep.kind !== 'gq') return -1;
+    if (CUR && CUR.i != null) { if (b.fi >= 0) PLAN.foot[b.fi].dw = CUR.i; return CUR.i; }
+    const i = PLAN.dwell.length; PLAN.dwell.push({ tile: F.t, x: b.x, z: b.z, top: b.top, fi: b.fi, rep: CUR ? CUR.rep : null }); if (b.fi >= 0) PLAN.foot[b.fi].dw = i;
+    if (CUR) CUR.i = i; return i;
+  }
   function tree(x, z, s = 1, kind) {
     const conifer = kind === 'conifer' || (kind == null && R() < 0.28);
     put('cyl', x, Y0, z, 0.011 * s, 0.07 * s, 0.011 * s, '#6b4a32', 0, 'bark');
@@ -834,10 +889,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const BRICK = ['#c9573b', '#b84e33', '#d46848', '#a9503b', '#c66a4a'];
   const PASTEL = ['#F6D9A8', '#cfe3ef', '#f2c9c2', '#d6e8c4', '#fbe7b0', '#e9e4d8', '#d8d2ee'];
 
-  function buildTile(t) {
-    const F = frameOf(t), P2 = F.P;
+  function drawKind(t, kind, F, o) {
+    const P2 = F.P;
     let x, z;
-    switch (t.kind) {
+    switch (kind) {
       case 'rowhouse':
         for (let i = 0; i < 4; i++) {
           const u = -0.33 + i * 0.22, h = 0.17 + R() * 0.07;
@@ -875,8 +930,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         break;
       }
       case 'house': case 'lawn': {
-        if (t.kind === 'lawn' && R() < 0.22) {
-          t.park = true;
+        if (false) {
           for (let k = 0; k < 4; k++) { [x, z] = P2(-0.35 + R() * 0.7, -0.35 + R() * 0.7); tree(x, z, 0.9 + R() * 0.5); }
           [x, z] = P2(0, 0); put('box', x, Y0, z, 0.08, 0.06, 0.08, pick(['#e63946', '#e9c46a']), F.rot);
           break;
@@ -930,7 +984,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'tree': for (let k = 0; k < 5; k++) { [x, z] = P2(-0.38 + R() * 0.76, -0.38 + R() * 0.76); tree(x, z, 0.9 + R() * 0.6); } break;
       case 'tower': {
         blk(F, 0, 0, 0.86, 0.86, 0.12, '#d9d2c3', { floors: 1, work: true, glass: '#3d4f63', noAnchor: true, ww: 0.05, noFoot: true });
-        const h = 1.0 + t.seed * 1.4, gc = pick(['#8ea7bd', '#a9b6c4', '#7f98a8', '#c4ccd6', '#9fb3a8']);
+        const h = 1.0 + (o.seed || 0.5) * 1.4, gc = pick(['#8ea7bd', '#a9b6c4', '#7f98a8', '#c4ccd6', '#9fb3a8']);
         const b = blk(F, 0, 0, 0.6, 0.6, h, gc, { y0: Y0 + 0.12, floors: Math.round(h / 0.075), work: true, pitch: 0.068, glass: '#34475c' });
         PLAN.foot[b.fi].podium = 0.86;
         put('box', b.x, b.top, b.z, 0.5, 0.05, 0.5, '#c9ced6', F.rot);
@@ -939,17 +993,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         break;
       }
       case 'office': {
-        const h = 0.5 + t.seed * 0.3;
+        const h = o.h != null ? Math.max(0.3, Math.min(1.3, o.h)) : 0.5 + (o.seed || 0.5) * 0.3;
         const b = blk(F, 0, 0, 0.76, 0.66, h, pick(['#e6dcc8', '#d9cfb8', '#cfc6b4', '#e3d3c0']), { floors: Math.round(h / 0.085), work: true, pitch: 0.08, glass: '#465668' });
         put('box', b.x, b.top - 0.025, b.z, 0.8, 0.03, 0.7, '#bfb5a2', F.rot);
         put('box', b.x - 0.12, b.top, b.z + 0.05, 0.14, 0.06, 0.12, '#9aa0a6', F.rot); put('box', b.x + 0.14, b.top, b.z - 0.1, 0.1, 0.04, 0.1, '#a7adb2', F.rot);
         break;
       }
       case 'bank': case 'cityhall': {
-        const ch = t.kind === 'cityhall';
+        const ch = kind === 'cityhall';
         [x, z] = P2(0, 0.29); put('flat', x, Y0, z, 0.7, 0.02, 0.16, '#d9d0bd', F.rot);
         const b = blk(F, 0, -0.06, ch ? 0.84 : 0.72, 0.5, ch ? 0.32 : 0.28, ch ? '#f1eadb' : '#efe6d4', { floors: ch ? 3 : 2, work: true, parapet: '#e2d8c3', glass: '#4a5868', noAnchor: ch });
-        sym(t, t.kind, b.x, b.z);
+        sym(t, kind, b.x, b.z);
         for (let k = 0; k < 6; k++) { const [a, c] = P2(-0.25 + k * 0.1, 0.28); put('cyl', a, Y0 + 0.02, c, 0.017, 0.22, 0.017, '#fbf6ea'); }
         [x, z] = P2(0, 0.28); put('box', x, Y0 + 0.24, z, 0.62, 0.03, 0.14, '#e8dfcc', F.rot); put('gable', x, Y0 + 0.27, z, 0.64, 0.08, 0.15, '#e8dfcc', F.rot);
         if (ch) {
@@ -983,8 +1037,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         for (const [u, v] of [[0, 0.3], [0, -0.3]]) { const [a, c] = P2(u, v); put('box', a, Y0, c, 0.12, 0.02, 0.03, '#7a5a46', F.rot); }
         break;
       }
+      case 'plaza2': { // Courthouse Square: pavers, trees, benches and a fountain; the courthouse stands at the centre (drawn by its own slot)
+        for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { [x, z] = P2(i * 0.2, j * 0.2); put('flat', x, Y0, z, 0.185, 0.004, 0.185, (i + j) % 2 ? '#d6c9aa' : '#e8dcc2', F.rot, 'paint'); }
+        [x, z] = P2(0, 0.27); put('cyl', x, Y0, z, 0.1, 0.03, 0.1, '#cfc8b8'); put('cyl', x, Y0 + 0.001, z, 0.085, 0.031, 0.085, '#6f9bb3', 0, 'water'); put('cyl', x, Y0, z, 0.014, 0.08, 0.014, '#e8e1d0');
+        PLAN.circ.push({ x, z, r: 0.11, tile: t, water: true });
+        for (const [u, v] of [[-0.23, 0.3], [0.23, 0.3], [-0.46, -0.46], [0.46, -0.46]]) { const [a, c] = P2(u, v); tree(a, c, 0.9); }
+        for (const [u, v] of [[-0.16, 0.14], [0.16, 0.14], [-0.3, 0.3], [0.3, 0.3]]) { const [a, c] = P2(u, v); put('box', a, Y0 + 0.004, c, 0.1, 0.018, 0.03, '#7a5a46', F.rot); }
+        break;
+      }
       case 'bigbox': case 'grocery': {
-        const g = t.kind === 'grocery';
+        const g = kind === 'grocery';
         blk(F, 0, -0.2, 0.88, 0.5, g ? 0.18 : 0.16, g ? '#f1ece0' : '#e3ded3', { parapet: g ? '#d8d2c2' : '#c9c4b8' });
         [x, z] = P2(0, 0.055); put('flat', x, Y0 + 0.1, z, 0.4, 0.04, 0.01, g ? '#2f8a4a' : pick(['#c0392b', '#2f6e9c', '#e08a2b']), F.rot);
         [x, z] = P2(0, 0.08); put('box', x, Y0 + 0.055, z, 0.22, 0.012, 0.07, '#d9d4c6', F.rot);
@@ -1040,6 +1102,209 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         for (const u of [-0.32, -0.22, -0.12]) { const [a, c] = P2(u, -0.3); put('box', a, Y0, c, 0.06, 0.07, 0.06, '#4c6a52', F.rot); }
         break;
       }
+      // ----- M8: the era kits at Miniature scale (plan-v2's building kinds) -----
+      case 'ranch': { // D2, Larkin: one storey, long and low, a garage at one end
+        const wall = pick(PASTEL), roofC = pick(['#4a4f5a', '#5b4a44', '#3d4655', '#6a5a4c']);
+        const b = blk(F, -0.1, 0.04, 0.5, 0.26, 0.095, wall, { floors: 1, roof: 'gable', rh: 0.055, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        blk(F, 0.27, 0.04, 0.26, 0.26, 0.085, wall, { roof: 'gable', rh: 0.045, roofC, noAnchor: true, dw: CUR.i });
+        [x, z] = P2(0.27, 0.27); put('flat', x, Y0, z, 0.2, 0.004, 0.26, '#b9b6ae', F.rot);
+        if (R() < 0.6) parkedCar(x, z + 0, F.rot + Math.PI / 2);
+        [x, z] = P2(-0.3, 0.36); tree(x, z, 0.8); if (R() < 0.5) { [x, z] = P2(0.3, -0.3); tree(x, z, 1); }
+        break;
+      }
+      case 'cottage': { // D4, Ashford: a mill cottage, small, close to the street, gable to the road
+        const wall = pick(['#b9a58a', '#a8b0a4', '#c4b49a', '#9aa6b0', '#c9b29a']), roofC = pick(['#4a3b3b', '#5a5048', '#3f3a3a']);
+        const b = blk(F, 0, 0.1, 0.36, 0.42, 0.1, wall, { floors: 1, roof: 'gable', ridgeV: true, rh: 0.09, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(0.12, -0.02); put('box', x, b.top - 0.05, z, 0.04, 0.09, 0.04, '#7a3a2a', F.rot);
+        [x, z] = P2(0, 0.36); put('box', x, Y0, z, 0.14, 0.02, 0.08, '#b8b0a0', F.rot);
+        [x, z] = P2(-0.3, -0.3); tree(x, z, 0.9);
+        break;
+      }
+      case 'threeflat': { // D1, Pelham: three storeys, flat roof, porches stacked on the front
+        const b = blk(F, 0, 0.05, 0.62, 0.5, 0.3, pick(BRICK), { floors: 3, parapet: '#8f3b28', pitch: 0.08, glass: '#4a5260', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(0, 0.31); put('box', x, Y0 + 0.02, z, 0.5, 0.012, 0.06, '#d9d0bd', F.rot); put('box', x, Y0 + 0.14, z, 0.5, 0.012, 0.06, '#d9d0bd', F.rot);
+        break;
+      }
+      case 'apartment': case 'midrise': case 'dorm': case 'tallhome': { // apartment blocks: floors from the model building's height
+        const h = Math.max(0.2, Math.min(kind === 'midrise' ? 1.0 : 0.55, o.h || 0.3));
+        const wall = kind === 'dorm' ? pick(BRICK) : pick(['#d9cfb8', '#c9b9a0', '#e3d3c0', '#cfc6b4', '#b8aa98']);
+        const wide = kind === 'apartment' && o.wide;
+        const mw = kind === 'midrise' ? 0.34 / SCL : 0, b = blk(F, 0, 0.02, Math.max(wide ? 0.82 : 0.66, mw), Math.max(wide ? 0.4 : 0.56, mw), h, wall, { floors: Math.max(2, Math.round(h / 0.08)), parapet: '#8a7f70', pitch: 0.08, glass: '#465668', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(0, 0.34); put('flat', x, Y0, z, 0.5, 0.004, 0.1, '#b9b6ae', F.rot);
+        if (R() < 0.5) { [x, z] = P2(-0.2, 0.4); parkedCar(x, z, F.rot + Math.PI / 2); }
+        break;
+      }
+      case 'tower2': { // D1: a tall home or office, a podium and a shaft, taller toward the centre
+        const h = Math.max(0.45, Math.min(1.6, o.h || 0.9)), gc = pick(['#8ea7bd', '#a9b6c4', '#7f98a8', '#c4ccd6', '#9fb3a8']);
+        blk(F, 0, 0, 0.9, 0.9, 0.1, '#d9d2c3', { floors: 1, work: true, glass: '#3d4f63', noAnchor: true, ww: 0.05, noFoot: true });
+        const sw = Math.max(0.62, 0.34 / SCL), b = blk(F, 0, 0, sw, sw, h, gc, { y0: Y0 + 0.1, floors: Math.round(h / 0.075), work: !o.home, pitch: 0.068, glass: '#34475c' });
+        PLAN.foot[b.fi].podium = 0.9;
+        put('box', b.x, b.top, b.z, sw * 0.8, 0.05, sw * 0.8, '#c9ced6', F.rot);
+        put('box', b.x + 0.1 * sw, b.top + 0.05, b.z - 0.08 * sw, 0.14 * sw, 0.05, 0.12 * sw, '#9aa0a6', F.rot);
+        if (h > 1.6) put('cyl', b.x, b.top + 0.05, b.z, 0.008, 0.3, 0.008, '#b0b5ba');
+        if (o.home) dwelling(F, b);
+        break;
+      }
+      case 'mobile': { // a mobile home on a pad
+        const b = blk(F, 0, 0.06, 0.62, 0.26, 0.075, pick(['#e8e1d0', '#cfd6dc', '#d9cfae']), { floors: 1, roof: 'gable', rh: 0.025, roofC: '#9aa0a6', pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(0, 0.3); put('flat', x, Y0, z, 0.5, 0.004, 0.14, '#b9b6ae', F.rot);
+        [x, z] = P2(-0.34, -0.3); tree(x, z, 0.8);
+        break;
+      }
+      case 'farmstead': { // D6, Route 9: the house, a barn and a silo, with a crop strip behind
+        const b = blk(F, -0.24, 0.24, 0.3, 0.22, 0.17, '#f6f1e6', { floors: 2, roof: 'gable', rh: 0.1, roofC: '#7d3a32', glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(-0.24, 0.38); put('box', x, Y0 + 0.07, z, 0.3, 0.012, 0.06, '#7d3a32', F.rot);
+        if (!o.small) {
+          blk(F, 0.2, 0.0, 0.3, 0.4, 0.17, '#b23a2c', { roof: 'gable', ridgeV: true, rh: 0.14, roofC: '#4a4a4a', noAnchor: true });
+          [x, z] = P2(0.4, -0.22); put('cyl', x, Y0, z, 0.07, 0.5, 0.07, '#c9ced3'); put('dome', x, Y0 + 0.5, z, 0.07, 0.07, 0.07, '#dfe3e6'); PLAN.circ.push({ x, z, r: 0.07, tile: t, fill: true });
+          [x, z] = P2(0, -0.36); put('flat', x, Y0, z, 0.9, 0.02, 0.18, pick(['#6aa84a', '#d1b154', '#7fb342']), F.rot);
+        }
+        for (let k = 0; k < 2; k++) { [x, z] = P2(-0.4 + R() * 0.3, -0.2 - R() * 0.2); tree(x, z, 1 + R() * 0.3); }
+        break;
+      }
+      case 'hospital': {
+        const b = blk(F, 0, -0.04, 0.84, 0.56, 0.55, '#f7f7f4', { floors: 6, work: true, pitch: 0.08, glass: '#5a6e80' });
+        blk(F, -0.3, 0.3, 0.3, 0.26, 0.22, '#eceae4', { floors: 2, work: true, noAnchor: true, glass: '#5a6e80' });
+        sym(t, 'clinic', b.x, b.z);
+        [x, z] = P2(0.12, 0.256); put('flat', x, Y0 + 0.42, z, 0.1, 0.028, 0.008, '#d63a3a', F.rot); put('flat', x, Y0 + 0.376, z, 0.028, 0.1, 0.008, '#d63a3a', F.rot);
+        [x, z] = P2(0.3, 0.4); parkedCar(x, z, F.rot, '#ffffff');
+        break;
+      }
+      case 'garage': { // a parking structure
+        blk(F, 0, 0, 0.84, 0.64, 0.34, '#bdb8ae', { floors: 4, parapet: '#a8a49a', ww: 0.07, pitch: 0.1, glass: '#6a6e72', noAnchor: false });
+        break;
+      }
+      case 'jail': {
+        blk(F, 0, -0.06, 0.78, 0.5, 0.14, '#b7bcc0', { floors: 1, parapet: '#9aa0a6', glass: '#3a4450', pitch: 0.12 });
+        for (const [u, v, su, sv] of [[0, 0.46, 0.96, 0.008], [-0.48, 0, 0.008, 0.96], [0.48, 0, 0.008, 0.96], [0, -0.46, 0.96, 0.008]]) { const [a, c] = P2(u, v); put('flat', a, Y0, c, su, 0.05, sv, '#8a8f95', F.rot); }
+        break;
+      }
+      case 'care': { // nursing home, assisted living: two low wings
+        const b = blk(F, -0.1, 0.0, 0.66, 0.3, 0.15, '#e9e2d2', { floors: 2, roof: 'gable', rh: 0.06, roofC: '#7a6a5a', glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        blk(F, 0.28, 0.2, 0.28, 0.5, 0.14, '#e9e2d2', { floors: 2, roof: 'gable', rh: 0.06, roofC: '#7a6a5a', noAnchor: true, dw: CUR.i });
+        [x, z] = P2(-0.3, 0.38); parkedCar(x, z, F.rot + Math.PI / 2);
+        break;
+      }
+      case 'bunk': { // a bunkhouse: long, low and plain
+        const b = blk(F, 0, 0.05, 0.72, 0.26, 0.07, '#a9aeb3', { roof: 'gable', rh: 0.03, roofC: '#7d848a', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(0, 0.3); put('flat', x, Y0, z, 0.5, 0.004, 0.12, '#b9b6ae', F.rot);
+        break;
+      }
+      case 'lot-trees': for (let k = 0; k < 3; k++) { [x, z] = P2(-0.34 + R() * 0.68, -0.34 + R() * 0.68); tree(x, z, 0.9 + R() * 0.5); } break;
+      case 'park': {
+        for (let k = 0; k < 5; k++) { [x, z] = P2(-0.38 + R() * 0.76, -0.38 + R() * 0.76); tree(x, z, 0.9 + R() * 0.6); }
+        if (R() < 0.5) { [x, z] = P2(0, 0); put('box', x, Y0, z, 0.08, 0.06, 0.08, pick(['#e63946', '#e9c46a']), F.rot); }
+        break;
+      }
+    }
+  }
+  // ---------- one Miniature building per representative, on small lots facing the street (M8 A2) ----------
+  const HU = (m) => m * 0.03; // a model building's height in metres to Miniature units
+  function caseOf(r) {
+    const bk = r.bk;
+    if (r.kind === 'home' || r.kind === 'gq') {
+      switch (bk) {
+        case 'rowhouse': return 'rowhouse';
+        case 'threeflat': return 'threeflat';
+        case 'apartment': case 'garden_apartment': case 'shelter': return 'apartment';
+        case 'midrise': return 'midrise';
+        case 'tower': return 'tower2';
+        case 'mobile_home': case 'pad': return 'mobile';
+        case 'millhouse': return 'cottage';
+        case 'farmhouse': case 'rural_house': return 'farmstead';
+        case 'nursing_home': case 'assisted_living': return 'care';
+        case 'dorm': return 'dorm';
+        case 'jail': return 'jail';
+        case 'bunkhouse': return 'bunk';
+        case 'group_home': case 'treatment_house': return 'house';
+        default: return { larkin: 'ranch', fox: 'house', dunmore: 'farmhouse', ashford: 'cottage', route9: 'farmstead', pelham: 'house' }[r.kit] || 'house';
+      }
+    }
+    switch (bk) {
+      case 'shop': return 'cornershop';
+      case 'strip_bay': return 'bigbox';
+      case 'office': case 'terminal': return r.h >= 14 ? 'tower2' : 'office';
+      case 'warehouse': case 'quarry': return 'shed';
+      case 'church': case 'school': case 'bank': case 'clinic': case 'farmstand': case 'barn': return bk;
+      case 'hospital': return 'hospital';
+      case 'civic': case 'courthouse': return 'cityhall';
+      case 'bus_terminal': return 'bushub';
+      case 'garage': return 'garage';
+      case 'elevator': return 'silo';
+      case 'bunkhouse': return 'bunk';
+      case 'shelter': return 'apartment';
+      default: return 'office';
+    }
+  }
+  // the old six-kind names the placeholder day and the sector table know the buildings by
+  const PKIND = { cornershop: 'cornershop', bigbox: 'bigbox', tower2: 'tower', office: 'office', shed: 'shed', church: 'church', school: 'school', bank: 'bank', clinic: 'clinic', farmstand: 'farmstand', barn: 'farmstand', hospital: 'clinic', cityhall: 'cityhall', bushub: 'bushub', garage: 'shed', silo: 'silo' };
+  function slotsFor(n) {
+    if (n === 1) return [{ u: 0, v: 0, s: 1 }];
+    const cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), s = 1 / Math.max(cols, rows), out = [];
+    for (let r = 0; r < rows; r++) { const inRow = r === rows - 1 ? n - r * cols : cols; for (let c = 0; c < inRow; c++) out.push({ u: (c - (inRow - 1) / 2) * s, v: ((rows - 1) / 2 - r) * s, s }); }
+    return out;
+  }
+  function drawRep(t, r, F0, sl) {
+    const F = subFrame(F0, sl), kind = caseOf(r);
+    R = H.mulberry(hstr(r.id)); RW = H.mulberry(hstr(r.id) + 7);
+    CUR = { rep: r, i: null, anchors: [] }; SCL = sl.s;
+    drawKind(t, kind, F, { h: kind === 'tower2' || kind === 'midrise' ? 0.19 * Math.sqrt(r.h) : HU(r.h), home: r.kind === 'home', small: sl.s < 0.6, wide: r.bk === 'garden_apartment', seed: R() });
+    SCL = 1;
+    if ((r.kind === 'home' || r.kind === 'gq') && CUR.i == null) { const [x, z] = F.P(0, 0); CUR.i = PLAN.dwell.length; PLAN.dwell.push({ tile: t, x, z, top: Y0 + 0.2, fi: -1, rep: r }); }
+    r.case = kind; r.v3 = PKIND[kind] || 'office'; r.dwell = CUR.i;
+    if (r.kind === 'place' || r.kind === 'landmark') { let a = null; for (const q of CUR.anchors) if (!a || q[1] > a[1]) a = q; const [x, z] = F.P(0, 0); r.anchor = a || [x, Y0 + 0.3, z]; }
+    CUR = null;
+  }
+  // a crowded lot: towers and midrises take the big slots at the back, the other buildings fill the front band (and may be small)
+  const isBig = (r) => { const k = caseOf(r); return k === 'tower2' || k === 'midrise'; };
+  function lotSlots(list) {
+    const byH = (a, b) => b.h - a.h || (a.id < b.id ? -1 : 1), big = list.filter(isBig).sort(byH), rest = list.filter((r) => !isBig(r)).sort(byH);
+    if (!big.length || big.length > 3) return null;
+    const nb = big.length, sb = nb === 1 ? 0.62 : nb === 2 ? 0.54 : 0.5, vb = -0.5 + sb / 2, m = rest.length, out = new Map();
+    const bu = nb === 1 ? [0] : nb === 2 ? [-0.25, 0.25] : [0, -0.33, 0.33];
+    big.forEach((r, i) => out.set(r, { u: bu[i], v: vb, s: sb }));
+    if (m) {
+      const band = 1 - sb; let sr = 0.17;
+      for (const c of [0.4, 0.34, 0.3, 0.26, 0.22, 0.2, 0.19, 0.17]) { const cols = Math.floor(1 / c + 1e-6), rows = Math.floor(band / c + 1e-6); if (rows >= 1 && cols * rows >= m) { sr = c; break; } }
+      const cols = Math.floor(1 / sr + 1e-6); let k = 0;
+      for (let row = 0; k < m; row++) { const inRow = Math.min(cols, m - k); for (let c = 0; c < inRow; c++, k++) out.set(rest[k], { u: (c - (inRow - 1) / 2) * sr, v: 0.5 - (row + 0.5) * sr, s: sr }); }
+    }
+    return out;
+  }
+  // Courthouse Square: the courthouse at the centre of its tile, the tile's other buildings small round the edge
+  function courtSlots(t, list) {
+    const court = list.find((r) => r.bk === 'courthouse' && r.d === 'D1');
+    if (!court) return null;
+    drawKind(t, 'plaza2', frameOf(t), {});
+    const out = new Map([[court, { u: 0, v: -0.17, s: 0.6 }]]);
+    const ring = [];
+    for (const v of [-0.36, -0.11, 0.14]) ring.push({ u: -0.41, v, s: 0.18 }, { u: 0.41, v, s: 0.18 });
+    for (const u of [-0.34, 0.34, -0.2, 0.2]) ring.push({ u, v: 0.41, s: 0.16 });
+    list.filter((r) => r !== court).sort((a, b) => b.h - a.h).forEach((r, i) => out.set(r, ring[Math.min(i, ring.length - 1)]));
+    return out;
+  }
+  function buildLots() {
+    for (const t of tiles) {
+      if (t.kind === 'road' || t.kind === 'water' || t.kind === 'rail') continue;
+      cur = t; R = H.mulberry(t.x * 7919 + t.y * 104729 + 17); RW = H.mulberry(t.x * 7919 + t.y * 104729 + 29);
+      const F = frameOf(t);
+      if (t.kind === 'field') drawKind(t, 'field', F, {});
+      else if (t.kind === 'farm') { if (R() < 0.12) drawKind(t, 'lot-trees', F, {}); else drawKind(t, 'field', F, {}); }
+      else if (t.kind === 'park') drawKind(t, 'park', F, {});
+      else if (t.kind === 'plaza') drawKind(t, 'plaza', F, {});
+      if (t.reps.length) {
+        const list = t.reps.slice().sort((a, b) => HU(a.h) - HU(b.h) || (a.id < b.id ? -1 : 1)), sl = slotsFor(list.length);
+        const ls = courtSlots(t, list) || lotSlots(list);
+        list.forEach((r, i) => drawRep(t, r, F, ls ? ls.get(r) : sl[i]));
+      }
     }
   }
   function buildStreets() {
@@ -1048,10 +1313,24 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (t.kind !== 'road') continue;
       cur = t; R = H.mulberry(t.x * 7919 + t.y * 104729 + 3);
       const [cx, cz] = W2(t);
+      if (t.narrow) {
+        const CW = 0.45, SW = 0.07, hw = CW / 2, arms = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => isRoad(t.x + dx, t.y + dz));
+        put('flat', cx, Y0, cz, CW, 0.002, CW, '#5d5c61', 0, 'paint');
+        for (const [dx, dz] of arms) {
+          put('flat', cx + dx * 0.25, Y0, cz + dz * 0.25, dx ? 0.5 : CW, 0.002, dx ? CW : 0.5, '#5d5c61', 0, 'paint');
+          for (const sg of [-1, 1]) {
+            const o = sg * (hw + SW / 2), a = hw + SW; // the sidewalk runs from the corner's edge out to the tile's edge
+            put('flat', cx + dx * (a + (0.5 - a) / 2) + (dz ? o : 0), Y0, cz + dz * (a + (0.5 - a) / 2) + (dx ? o : 0), dx ? 0.5 - a : SW, 0.006, dx ? SW : 0.5 - a, '#cfcac0', 0, 'paint');
+          }
+        }
+        // the corner blocks of the crossing, and the sides of the centre square with no street on them
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!isRoad(t.x + dx, t.y + dz)) put('flat', cx + dx * (hw + SW / 2), Y0, cz + dz * (hw + SW / 2), dx ? SW : CW + 2 * SW, 0.006, dx ? CW + 2 * SW : SW, '#cfcac0', 0, 'paint');
+        continue;
+      }
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (isRoad(t.x + dx, t.y + dz)) continue; put('flat', cx + dx * 0.46, Y0, cz + dz * 0.46, dx ? 0.08 : 1, 0.022, dx ? 1 : 0.08, '#cfcac0'); }
       if (t.main) {
         const ex = isRoad(t.x - 1, t.y) && isRoad(t.x + 1, t.y), ey = isRoad(t.x, t.y - 1) && isRoad(t.x, t.y + 1);
-        const inter = (t.x === 6 || t.x === 13) && (t.y === 6 || t.y === 13);
+        const inter = (isRoad(t.x - 1, t.y) || isRoad(t.x + 1, t.y)) && (isRoad(t.x, t.y - 1) || isRoad(t.x, t.y + 1));
         if (inter) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (isRoad(t.x + dx, t.y + dz)) for (let k = -0.32; k <= 0.33; k += 0.08) put('flat', cx + dx * 0.62 + (dz ? k : 0), Y0, cz + dz * 0.62 + (dx ? k : 0), dx ? 0.12 : 0.04, 0.003, dx ? 0.04 : 0.12, '#f4f1e6');
         if ((t.x + t.y) % 2 === 0 && !inter) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!isRoad(t.x + dx, t.y + dz)) { lamp(cx + dx * 0.45, cz + dz * 0.45); break; }
       }
@@ -1067,10 +1346,31 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         break;
       }
     }
-    for (const t of tiles) if (t.kind === 'rail') {
+    // water, rail (and level crossings), and the toll plaza
+    const railAt = (x, y) => { const n = H.T(x, y); return !!(n && n.railed); };
+    for (const t of tiles) {
       cur = t; const [cx, cz] = W2(t);
-      for (let k = -0.45; k < 0.5; k += 0.1) put('flat', cx, Y0, cz + k, 0.3, 0.012, 0.04, '#6b5a48');
-      for (const dx of [-0.08, 0.08]) put('flat', cx + dx, Y0 + 0.012, cz, 0.014, 0.014, 1, '#5d6066');
+      if (t.bridge) {
+        // the road runs across the ribbon at road height, with a low parapet on each side
+        const rd = (x, y) => { const n = H.T(x, y); return !!(n && n.kind === 'road'); }, bx = rd(t.x - 1, t.y) || rd(t.x + 1, t.y);
+        put('flat', cx, Y0, cz, 1.002, 0.006, 1.002, t.wide ? '#74737a' : '#5f5e63', 0, 'conc');
+        for (const sg of [-1, 1]) put('flat', bx ? cx : cx + sg * 0.47, Y0 + 0.006, bx ? cz + sg * 0.47 : cz, bx ? 1 : 0.05, 0.03, bx ? 0.05 : 1, '#b9b2a2', 0, 'conc');
+      }
+      if (t.railed) {
+        const ax = railAt(t.x - 1, t.y) || railAt(t.x + 1, t.y), az = railAt(t.x, t.y - 1) || railAt(t.x, t.y + 1), alongX = ax && !(az && !ax);
+        for (let k = -0.45; k < 0.5; k += 0.1) alongX ? put('flat', cx + k, Y0, cz, 0.04, 0.012, 0.3, '#6b5a48') : put('flat', cx, Y0, cz + k, 0.3, 0.012, 0.04, '#6b5a48');
+        for (const d of [-0.08, 0.08]) alongX ? put('flat', cx, Y0 + 0.012, cz + d, 1, 0.014, 0.014, '#5d6066') : put('flat', cx + d, Y0 + 0.012, cz, 0.014, 0.014, 1, '#5d6066');
+      }
+    }
+    // Hollow Parkway's toll plaza: booths in a line across the roadway, under one canopy
+    if (B.toll && B.toll.tile) {
+      const t = H.T(B.toll.tile[0], B.toll.tile[1]);
+      if (t) {
+        cur = t; const [cx, cz] = W2(t), ax = B.toll.along === 'x', at = (u, v) => (ax ? [cx + u, cz + v] : [cx + v, cz + u]);
+        const [mx, mz] = at(0, 0); put('box', mx, Y0 + 0.2, mz, ax ? 0.34 : 1, 0.02, ax ? 1 : 0.34, '#d9d4c6', 0, 'paint'); anchor(t, mx, Y0 + 0.24, mz);
+        for (const v of [-0.34, 0, 0.34]) { const [x, z] = at(0, v); put('box', x, Y0, z, ax ? 0.1 : 0.1, 0.12, 0.1, '#e9e4d6', 0, 'paint'); }
+        for (const v of [-0.47, -0.17, 0.17, 0.47]) { const [x, z] = at(0.12, v); put('cyl', x, Y0, z, 0.008, 0.2, 0.008, '#6d737a', 0, 'metal'); }
+      }
     }
   }
   // ---------- street detail for the Miniature: paint, signals, parked cars, rooftop units. Its own streams; parts carry d: 1 ----------
@@ -1078,23 +1378,21 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     curD = 1;
     const isRoad = (x, y) => { const n = H.T(x, y); return !!(n && n.kind === 'road'); };
     const junction = (t) => (isRoad(t.x - 1, t.y) || isRoad(t.x + 1, t.y)) && (isRoad(t.x, t.y - 1) || isRoad(t.x, t.y + 1));
-    const mainRow = (y) => y === 6 || y === 13, mainCol = (x) => x === 6 || x === 13;
     const stopTiles = new Set(H.stops.map((s) => s.key));
-    const DOWNTOWN = ['tower', 'office', 'bank', 'cityhall', 'clinic', 'plaza'];
-    const paint = (x, z, sx, sz, c = '#f2efe6') => put('flat', x, Y0, z, sx, 0.003, sz, c, 0, 'paint');
+        const paint = (x, z, sx, sz, c = '#f2efe6') => put('flat', x, Y0 + (cur && cur.bridge ? 0.006 : 0), z, sx, 0.003, sz, c, 0, 'paint');
     for (const t of H.roads) {
       const RD = H.mulberry(t.x * 7919 + t.y * 104729 + 41); cur = t;
       const pick2 = (a) => a[Math.floor(RD() * a.length)];
       const [cx, cz] = W2(t);
       if (junction(t)) {
-        const big = mainRow(t.y) || mainCol(t.x), v3cross = mainRow(t.y) && mainCol(t.x);
+        const big = t.main, v3cross = false;
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           if (!isRoad(t.x + dx, t.y + dz)) continue;
           const n = H.T(t.x + dx, t.y + dz); if (junction(n)) continue;
-          if (!v3cross) for (let k = -0.32; k <= 0.33; k += 0.08) put('flat', cx + dx * 0.62 + (dz ? k : 0), Y0, cz + dz * 0.62 + (dx ? k : 0), dx ? 0.12 : 0.04, 0.003, dx ? 0.04 : 0.12, '#f4f1e6', 0, 'paint');
+          if (!v3cross) for (let k = -(n.narrow ? 0.2 : 0.32); k <= (n.narrow ? 0.21 : 0.33); k += 0.08) put('flat', cx + dx * 0.62 + (dz ? k : 0), Y0, cz + dz * 0.62 + (dx ? k : 0), dx ? 0.12 : 0.04, 0.003, dx ? 0.04 : 0.12, '#f4f1e6', 0, 'paint');
           // stop bar across the lane coming in (traffic keeps right, 0.15 off the centre)
-          const bx = cx + dx * 0.74 + dz * 0.15, bz = cz + dz * 0.74 - dx * 0.15;
-          paint(bx, bz, dx ? 0.025 : 0.3, dx ? 0.3 : 0.025);
+          const off = n.narrow ? 0.1 : 0.15, bx = cx + dx * 0.74 + dz * off, bz = cz + dz * 0.74 - dx * off;
+          paint(bx, bz, dx ? 0.025 : (n.narrow ? 0.2 : 0.3), dx ? (n.narrow ? 0.2 : 0.3) : 0.025);
         }
         if (big) for (const [sx, sz, axis] of [[1, 1, 'x'], [-1, -1, 'x'], [-1, 1, 'y'], [1, -1, 'y']]) {
           const px = cx + sx * 0.46, pz = cz + sz * 0.46, hy = Y0 + 0.2;
@@ -1112,16 +1410,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const jNeg = nb(-1) && nb(-1).kind === 'road' && junction(nb(-1)), jPos = nb(1) && nb(1).kind === 'road' && junction(nb(1));
       const a = jNeg ? -0.5 + 0.3 : -0.5, b = jPos ? 0.5 - 0.3 : 0.5, mid = (a + b) / 2, len = b - a;
       const along = (u, v, su, sv, c) => (alongX ? paint(cx + u, cz + v, su, sv, c) : paint(cx + v, cz + u, sv, su, c));
-      const main = alongX ? mainRow(t.y) : mainCol(t.x);
+      const main = t.main;
       if (main) { for (const sg of [-1, 1]) along(mid, sg * 0.012, len, 0.008, '#e9c46a'); }
       else { along(mid - 0.2, 0, 0.16, 0.008, '#e9c46a'); along(mid + 0.2, 0, 0.16, 0.008, '#e9c46a'); }
-      for (const sg of [-1, 1]) along(mid, sg * 0.25, len, 0.007);
+      for (const sg of [-1, 1]) along(mid, sg * (t.narrow ? 0.19 : 0.25), len, 0.007);
       if (RD() < 0.25) { const u = (RD() - 0.5) * 0.6, v = (RD() - 0.5) * 0.3; const [x, z] = alongX ? [cx + u, cz + v] : [cx + v, cz + u]; put('cyl', x, Y0, z, 0.025, 0.002, 0.025, '#3b3b3f', 0, 'metal'); }
       // cars parked along the curbs, outside the driving lanes and inside the sidewalk walkers
-      if (!jNeg && !jPos && !stopTiles.has(t.key)) for (const sg of [-1, 1]) {
+      if (!jNeg && !jPos && !t.bridge && !stopTiles.has(t.key)) for (const sg of [-1, 1]) {
         const side = alongX ? H.T(t.x, t.y + sg) : H.T(t.x + sg, t.y); if (!side || side.kind === 'road') continue;
         for (const u of [-0.3, 0, 0.3]) if (RD() < 0.42) {
-          const [x, z] = alongX ? [cx + u, cz + sg * 0.31] : [cx + sg * 0.31, cz + u];
+          const [x, z] = alongX ? [cx + u, cz + sg * (t.narrow ? 0.2 : 0.31)] : [cx + sg * (t.narrow ? 0.2 : 0.31), cz + u];
           put('box', x, Y0 + 0.012, z, 0.16, 0.048, 0.082, pick2(CARC), alongX ? 0 : Math.PI / 2, 'car');
           const r = alongX ? 0 : Math.PI / 2;
           put('box', x - Math.cos(r) * 0.012, Y0 + 0.056, z + Math.sin(r) * 0.012, 0.085, 0.036, 0.072, '#cfdbe4', r, 'glass');
@@ -1132,7 +1430,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         const side = alongX ? H.T(t.x, t.y + sg) : H.T(t.x + sg, t.y); if (!side || side.kind === 'road') continue;
         const at = (u) => (alongX ? [cx + u, cz + sg * 0.46] : [cx + sg * 0.46, cz + u]);
         if (RD() < 0.12) { const [x, z] = at((RD() - 0.5) * 0.6); put('cyl', x, Y0 + 0.022, z, 0.008, 0.022, 0.008, RD() < 0.7 ? '#c0392b' : '#4a5a6a', 0, 'paint'); }
-        if (main && DOWNTOWN.includes(side.kind)) for (const u of [-0.3, 0.3]) {
+        if (main && side.d === 'D1' && side.kind === 'lot') for (const u of [-0.3, 0.3]) {
           const [x, z] = at(u); put('flat', x, Y0 + 0.022, z, 0.06, 0.003, 0.06, '#6b5440', 0, 'conc');
           put('cyl', x, Y0, z, 0.008, 0.05, 0.008, '#6b4a32', 0, 'bark'); put('ball', x, Y0 + 0.095, z, 0.055, 0.06, 0.055, pick2(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a']), 0, 'leaf');
         }
@@ -1151,57 +1449,56 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     curD = 0;
   }
-  for (const t of tiles) { cur = t; R = H.mulberry(t.x * 7919 + t.y * 104729 + 17); RW = H.mulberry(t.x * 7919 + t.y * 104729 + 29); buildTile(t); }
+  buildLots();
   buildStreets();
   buildDetail();
   R = Math.random; RW = Math.random;
 
   // ---------- parties ----------
-  H.households = []; H.orgs = []; H.party = new Map();
+  H.households = []; H.orgs = []; H.party = new Map(); H.repHome = new Map(); H.repOrg = new Map();
   PLAN.dwell.forEach((d, i) => {
     const id = 'HH-' + pad(i + 1, 4);
-    const p = { id, type: 'household', name: 'Household ' + pad(i + 1, 4), district: d.tile.d, tile: d.tile, anchor: [d.x, d.top, d.z], dwell: i };
-    d.hh = p; H.households.push(p); H.party.set(id, p);
+    const p = { id, type: 'household', name: 'Household ' + pad(i + 1, 4), district: d.tile.d, tile: d.tile, anchor: [d.x, d.top, d.z], dwell: i, rep: d.rep.id, reps: [d.rep.id], bk: d.rep.bk };
+    d.hh = p; H.households.push(p); H.party.set(id, p); H.repHome.set(d.rep.id, p); d.tile.homes.push(p);
   });
   const NAMES = {
-    cornershop: ['Millbank Corner Market', 'Weaver Street Grocery', 'Spring Street Mart', 'Lucky Seven Market', 'Hilltop Corner Store', 'Two Sisters Deli', 'Brickrow Bodega', 'Sunrise Mini Mart'],
+    cornershop: ['Millrace Corner Market', 'Weaver Street Grocery', 'Spring Street Mart', 'Lucky Seven Market', 'Hilltop Corner Store', 'Two Sisters Deli', 'Brickrow Bodega', 'Sunrise Mini Mart'],
     grocery: ['Medianville Fresh Market', 'Route 9 Grocery Outlet'],
-    bigbox: ['Bargain Depot', 'Route 9 Home & Garden', 'Thrift Hall', 'Prairie Pharmacy & Goods', 'Cutler Supply Co.', 'Midway Furniture', 'Allday Dollar Store', 'Valley Farm & Fleet', 'Medianville Tire & Auto', 'Kidstuff Outlet', 'Plainsview Appliance', 'Second Chance Thrift', 'Route 9 Pet Supply', 'Medianville Hardware', 'Sunflower Craft & Fabric', 'Mid-America Mattress', 'Corner Cellular Repair', 'Prairie Sporting Goods', 'County Line Liquor', 'Medianville Rent-to-Own', 'Big Sky Paint', 'Cutler Feed Store', 'Sunrise Furniture Outlet', 'Medianville Office Supply', 'Prairie Thrift & Toys'],
+    bigbox: ['Bargain Depot', 'Route 9 Home & Garden', 'Thrift Hall', 'Prairie Pharmacy & Goods', 'Kettle Supply Co.', 'Midway Furniture', 'Allday Dollar Store', 'Valley Farm & Fleet', 'Medianville Tire & Auto', 'Kidstuff Outlet', 'Plainsview Appliance', 'Second Chance Thrift', 'Route 9 Pet Supply', 'Medianville Hardware', 'Sunflower Craft & Fabric', 'Mid-America Mattress', 'Corner Cellular Repair', 'Prairie Sporting Goods', 'County Line Liquor', 'Medianville Rent-to-Own', 'Big Sky Paint', 'Kettle Feed Store', 'Sunrise Furniture Outlet', 'Medianville Office Supply', 'Prairie Thrift & Toys'],
     diner: ['Courthouse Diner', 'Blue Plate Diner', 'Route 9 Grill', 'Station Coffee', 'Mill Street Café', 'Lucky Wok', 'Prairie Taqueria'],
-    gas: ['Route 9 Gas & Go', 'Millbank Fuel'],
-    farmstand: ['Cutler Farm Stand'],
+    gas: ['Route 9 Gas & Go', 'Millrace Fuel'],
+    farmstand: ['Kettle Farm Stand'],
     tower: ['Medianville Mutual Insurance', 'Prairie Health Billing', 'First Medianville Title', 'Courthouse Legal Center', 'Mid-America Call Center', 'Medianville Regional Bank Operations', 'Granary Tower Offices', 'Plainsview Logistics HQ', 'Medianville Daily Ledger', 'Northfield Software', 'County Courthouse Annex', 'Heartland Payroll Services', 'Prairie Wireless', 'Medianville Hospital Admin', 'Union Hall Tower', 'Medianville Health Partners', 'Riverbend Insurance Agency', 'Courthouse Square Apartments Office'],
     office: ['Medianville Tax & Accounting', 'County Workforce Office', 'Courthouse Square Dental', 'Medianville Public Library', 'County Records Office', 'Main Street Realty', 'Medianville Chamber of Commerce', 'Legal Aid of Medianville', 'Medianville Community College Annex', 'Square Physical Therapy', 'Medianville Credit Union'],
-    shed: ['Railside Distribution', 'Medianville Box & Freight', 'Prairie Cold Storage', 'Midland Parts Supply', 'Railside Metal Works', 'Medianville Bottling', 'Plainsview Packaging', 'County Road Department', 'Railside Lumber', 'Medianville Printing', 'Mid-America Recycling', 'Medianville Bakery Plant', 'Plainsview Movers', 'Railside Auto Salvage', 'Medianville Ice Co.', 'Cutler Seed Warehouse', 'County Salt Barn', 'Midland Cabinets', 'Railside Tool & Die'],
-    tank: ['Railside Fuel Terminal', 'Medianville Feed & Grain Tanks', 'Prairie Propane', 'Mid-America Asphalt', 'Medianville Water Treatment', 'Prairie Ethanol', 'Railside Chemical Supply'],
-    utility: ['Medianville Power & Water'], bank: ['Medianville Savings Bank'], cityhall: ['Medianville City Hall'], clinic: ['Courthouse Square Clinic'], school: ['Millbank Elementary School'], church: ['Millbank Community Church'], bushub: ['Medianville Transit Center'], silo: ['Cutler Grain Co-op'],
+    shed: ['Ashford Distribution', 'Medianville Box & Freight', 'Prairie Cold Storage', 'Midland Parts Supply', 'Ashford Metal Works', 'Medianville Bottling', 'Plainsview Packaging', 'County Road Department', 'Ashford Lumber', 'Medianville Printing', 'Mid-America Recycling', 'Medianville Bakery Plant', 'Plainsview Movers', 'Ashford Auto Salvage', 'Medianville Ice Co.', 'Kettle Seed Warehouse', 'County Salt Barn', 'Midland Cabinets', 'Ashford Tool & Die'],
+    tank: ['Ashford Fuel Terminal', 'Medianville Feed & Grain Tanks', 'Prairie Propane', 'Mid-America Asphalt', 'Medianville Water Treatment', 'Prairie Ethanol', 'Ashford Chemical Supply'],
+    utility: ['Medianville Power & Water'], bank: ['Medianville Savings Bank'], cityhall: ['Medianville City Hall'], clinic: ['Courthouse Square Clinic'], school: ['Millrace Elementary School'], church: ['Millrace Community Church'], bushub: ['Medianville Transit Center'], silo: ['Kettle Grain Co-op'],
   };
   const SECTOR = { cornershop: 'Retail', grocery: 'Grocery', bigbox: 'Retail', diner: 'Food service', gas: 'Fuel', farmstand: 'Farm', tower: 'Offices', office: 'Offices', shed: 'Warehouse and industry', tank: 'Fuel storage', utility: 'Utility', bank: 'Bank', cityhall: 'Local government', clinic: 'Health care', school: 'Public school', church: 'Congregation', bushub: 'Public transit', silo: 'Agriculture' };
   H.SECTOR = SECTOR;
   const used = {};
   let oi = 1;
-  for (const t of tiles) {
-    if (!NAMES[t.kind]) continue;
-    const list = NAMES[t.kind], k = used[t.kind] = (used[t.kind] || 0) + 1;
-    const name = k <= list.length ? list[k - 1] : `${list[(k - 1) % list.length]} ${Math.ceil(k / list.length)}`;
-    const a = PLAN.anch.get(t), [cx, cz] = W2(t);
-    const p = { id: 'ORG-' + pad(oi++, 4), type: 'org', name, kind: t.kind, sector: SECTOR[t.kind], district: t.d, tile: t, anchor: a && a.length ? a[0] : [cx, 0.3, cz] };
-    t.org = p; H.orgs.push(p); H.party.set(p.id, p);
+  for (const r of B.reps) {
+    if (r.kind !== 'place' && r.kind !== 'landmark') continue;
+    const t = r.tile, kind = NAMES[r.v3] ? r.v3 : 'office';
+    const k = used[kind] = (used[kind] || 0) + 1, list = NAMES[kind];
+    const name = r.name || (k <= list.length ? list[k - 1] : `${list[(k - 1) % list.length]} ${Math.ceil(k / list.length)}`);
+    const p = { id: 'ORG-' + pad(oi++, 4), type: 'org', name, kind, sector: SECTOR[kind], district: t.d, tile: t, anchor: r.anchor, rep: r.id, reps: [r.id], bk: r.bk };
+    t.orgs.push(p); if (!t.org) t.org = p; H.orgs.push(p); H.party.set(p.id, p); H.repOrg.set(r.id, p);
   }
-  const transit = { id: 'ORG-T001', type: 'org', name: 'Medianville Transit', kind: 'transit', sector: 'Public transit', district: 'downtown', tile: H.T(12, 11), anchor: null };
+  { const bt = B.reps.find((r) => r.bk === 'bus_terminal');
+    var transitTile = bt ? bt.tile : H.stops[0]; }
+  const transit = { id: 'ORG-T001', type: 'org', name: 'Medianville Transit', kind: 'transit', sector: 'Public transit', district: transitTile.d, tile: transitTile, anchor: null };
   H.orgs.push(transit); H.party.set(transit.id, transit); H.transit = transit;
   H.partyAtTile = (t) => t.org || null;
-  H.hhAtTile = (t) => H.households.filter((h) => h.tile === t);
+  H.hhAtTile = (t) => t.homes;
   H.anchorOf = (p, id = 0, place) => {
     if (place && place.anchor) return place.anchor;
     if (p.anchor) return p.anchor;
     const a = PLAN.anch.get(p.tile); if (a && a.length) return a[id % a.length];
     const [x, z] = W2(p.tile); return [x, 0.3, z];
   };
-  H.STOP_NAME = (s) => {
-    const hz = H.T(s.x - 1, s.y) && H.T(s.x - 1, s.y).kind === 'road' && H.T(s.x + 1, s.y) && H.T(s.x + 1, s.y).kind === 'road';
-    return (hz ? H.STREETS['h' + s.y] : H.STREETS['v' + s.x]) || 'Mill Road';
-  };
+  H.STOP_NAME = (s) => s.name || ([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => H.T(s.x + dx, s.y + dy)).find((n) => n && n.name) || {}).name || 'Main Street';
 
   // ---------- record language: one colour, line and head per type ----------
   H.REC = {
@@ -1254,7 +1551,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const money = (lo, hi) => Math.round((lo + r() * (hi - lo)) * 100) / 100;
     const shops = H.orgs.filter((o) => ['cornershop', 'grocery', 'bigbox', 'diner', 'gas', 'farmstand'].includes(o.kind));
     const employers = H.orgs.filter((o) => ['tower', 'office', 'shed', 'bigbox', 'grocery', 'clinic', 'cityhall', 'school', 'utility', 'diner', 'tank'].includes(o.kind));
-    const bank = H.orgs.find((o) => o.kind === 'bank'), util = H.orgs.find((o) => o.kind === 'utility'), school = H.orgs.find((o) => o.kind === 'school'), clinic = H.orgs.find((o) => o.kind === 'clinic');
+    const anyOrg = H.orgs.find((o) => o.kind === 'cityhall') || H.orgs[0], bank = H.orgs.find((o) => o.kind === 'bank') || anyOrg, util = H.orgs.find((o) => o.kind === 'utility') || anyOrg, school = H.orgs.find((o) => o.kind === 'school') || anyOrg, clinic = H.orgs.find((o) => o.kind === 'clinic') || anyOrg;
     const HH = H.households;
     const near = (hh, list) => { const same = list.filter((o) => o.district === hh.district); return same.length && r() < 0.45 ? pk(same) : pk(list); };
     const CAT = { cornershop: 'snacks_and_essentials', grocery: 'groceries', bigbox: 'household_goods', diner: 'meal_out', gas: 'fuel', farmstand: 'fresh_produce' };
@@ -1410,7 +1707,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
     filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
-  const App = (window.App = { S, cam: { x: -1.2, z: 1.0, zoom: 1.1 }, camFull: { x: 0, z: 0, h: 900, heading: 0 }, ZMIN: 30 / 70, ZMAX: 30 / 8, timers: [] });
+  const App = (window.App = { S, cam: Object.assign({ zoom: 1.0 }, H.homeCam()), camFull: { x: 0, z: 0, h: 900, heading: 0 }, ZMIN: 30 / 70, ZMAX: 30 / 8, timers: [] });
   App.later = (dt, fn) => App.timers.push({ at: S.animNow + dt, fn });
   // how much of a path's end mark is left, 1 just landed to 0 gone, by simulated time since the record
   App.linger = (F) => (S.rm || F.steady ? 0 : Math.max(0, Math.min(1, 1 - (S.t - F.rec._t) / MARK_MIN)));
@@ -1447,7 +1744,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (r._stop) { const p = t.stopPos || H.W2(t); return [p[0] + 0.12, p[1] + 0.1]; }
     const F = H.frameOf(t), [x, z] = F.P(0.32, 0.5); return [x, z];
   }
-  function placeTitle(t, r) { return t.org ? t.org.name : t === H.T(19, 13) ? 'Route 9, out of town' : r._to.type === 'org' ? r._to.name : `${H.DISTRICTS[t.d]} homes`; }
+  function placeTitle(t, r) { return t.org ? t.org.name : t === H.exitTile ? 'Out of town, State Road west exit' : r._to.type === 'org' ? r._to.name : `${H.DISTRICTS[t.d]} homes`; }
   function addPin(r, live) {
     if (!r._place) return;
     const key = r._place.key;
@@ -1977,7 +2274,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const view = o.view || S.view;
     if (S.view !== view) { const ok = await setView(view, { noAim: true, keepMap: true }); if (!ok) return false; }
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return false; }
-    let pt = null, h = 900, sheet = null, building = null;
+    let pt = null, h = 900, sheet = null, building = null, fr = null; // fr: a framed view for a district (heading and pitch with it)
     if (ref.landmark) {
       const lm = MVPlan.county.landmarks.find((x) => x.landmark_id === ref.landmark);
       if (!lm) return false;
@@ -1985,11 +2282,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       else { pt = { x: lm.x, z: lm.z }; h = 380; sheet = { type: 'scenery', name: lm.name, landmark: lm.landmark_id }; }
     }
     if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
-    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; }
+    else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; if (view === 'full' && views.full && views.full.districtFrame) { fr = views.full.districtFrame(ref.district); if (fr) { pt = { x: fr.x, z: fr.z }; h = fr.h; } } }
     else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
     if (!pt) return false;
     if (o.noSheet) { /* only move the camera */ } else if (building) await openPlace(building, o.opener); else pushSheet(sheet, o.opener);
-    if (view === 'full' && views.full) views.full.flyTo({ x: pt.x, z: pt.z, h });
+    if (view === 'full' && views.full) views.full.flyTo(fr ? { x: pt.x, z: pt.z, h, heading: fr.heading, pitch: fr.pitch } : { x: pt.x, z: pt.z, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }); // sun behind or beside the camera (3.47)
     else if (views.mini) {
       const a = building ? miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]) : null;
       if (a) App.camTo(a[0], a[a.length > 2 ? 2 : 1], 1.6); else { const m = MVPlan.planToMini(pt.x, pt.z); App.camTo(m[0], m[1], building ? 1.6 : 1.1); }
@@ -2436,6 +2733,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
       const place = active().pickPlace(px, py, S);
       if (place && place.type === 'pin') { if (!place.pin.tile) { openPlace(place.pin.key, sc); return; } S.selPin = place.pin.key; pushSheet({ type: 'pin', key: place.pin.key }, sc); return; }
+      if (place && place.type === 'outside') { openPlace('OUT', sc); return; }
       if (place && place.type === 'party') { const q = place.party; pushSheet(q.type === 'org' && q.stands && H.realLoaded ? { type: 'place', mini: q.id } : { type: 'party', id: q.id }, sc); return; }
       if (place && place.type === 'place') { openPlace(place.building, sc); return; }
       if (place && place.type === 'scenery') { App.openScenery(place.name, place.landmark_id, sc); return; }
@@ -2522,7 +2820,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const nowMs = () => performance.now();
   const areaAt = (x, z) => { if (!MVPlan.districts) return ''; const d = MVPlan.districtAt(x, z), n = MVPlan.neighbourhoodAt(x, z); return `${MVPlan.DNAME[d]}${n && n.name ? ', ' + n.name : ''}`; };
-  const miniDistrict = () => { const t = H.T(clamp(Math.floor(App.cam.x + 10), 0, 19), clamp(Math.floor(App.cam.z + 10), 0, 19)); return (t && MVPlan.V3_TO_D[t.d]) || 'D1'; };
+  const miniDistrict = () => { const t = H.T(clamp(Math.floor(App.cam.x + H.NX / 2), 0, H.NX - 1), clamp(Math.floor(App.cam.z + H.NY / 2), 0, H.NY - 1)); return (t && MVPlan.V3_TO_D[t.d]) || 'D1'; };
   const camDistrict = () => { if (S.view === 'full' && views.full && MVPlan.districts) { const [x, z] = views.full.target(); return MVPlan.districtAt(x, z); } return miniDistrict(); };
   // the plan point the Miniature's camera is over
   const miniPlanPoint = () => (MVPlan.districts ? MVPlan.miniToPlan(App.cam.x, App.cam.z) : null);
@@ -2627,8 +2925,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#L-mini').classList.toggle('on', v === 'mini'); $('#L-full').classList.toggle('on', v === 'full');
     $('#blurset').hidden = v !== 'mini';
     $('#vswrap').hidden = v !== 'full';
+    $('#flowwrap').hidden = v !== 'mini';
     $('#turnset').hidden = false;
     const lf = document.getElementById('lg-flag'); if (lf) lf.hidden = v !== 'mini';
+    const sl = document.getElementById('stands-line'); if (sl) sl.hidden = v !== 'mini';
+    const sk = document.getElementById('lg-stands'); if (sk) sk.hidden = v !== 'mini';
+    const sf = document.getElementById('lg-flows'); if (sf) sf.hidden = v !== 'mini';
     fading = true; clearTimeout(fadeTimer); fadeTimer = setTimeout(() => (fading = false), S.rm ? 200 : 340);
     S.hoverId = null; hideChip(); closeChooser();
     chromeFor(v);
@@ -2657,7 +2959,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       let tx = aim && aim.x, tz = aim && aim.z, h = 900;
       if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
       else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
-      if (tx != null) views.full.flyTo({ x: tx, z: tz, h }, { instant: !fullFlown });
+      // the first frame of Full scale, with nothing carried over: framed low and oblique inside the full-detail range (Downtown: Courthouse Square and its towers)
+      const first = tx != null && !fullFlown && h === 900 && views.full.firstFrame ? views.full.firstFrame(tx, tz) : null;
+      if (first) { tx = first.x; tz = first.z; }
+      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }, { instant: !fullFlown });
       fullFlown = true; spot = tx != null ? { x: tx, z: tz } : null;
     } else if (aim) {
       let wx = aim.wx, wz = aim.wz; const a = miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]);
@@ -2708,7 +3013,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   App.onNoWebGL = () => {
     noGL = true;
     const sw = $('#viewseg'); if (sw && !sw.dataset.off) { sw.dataset.off = '1'; sw.innerHTML = '<span class="vsw-off" role="status">3D views off</span>'; sw.classList.remove('vsw'); sw.removeAttribute('role'); }
-    $('#vswrap').hidden = true; $('#dtabs').hidden = true; $('#dchipwrap').hidden = true; $('#mapctl').hidden = true;
+    $('#vswrap').hidden = true; $('#flowwrap').hidden = true; $('#dtabs').hidden = true; $('#dchipwrap').hidden = true; $('#mapctl').hidden = true;
     if (window.MapSheet) { try { MapSheet.enterPage ? MapSheet.enterPage() : MapSheet.open({ mode: 'page', opener: null }); } catch (e) { console.warn('map sheet page', e); } }
   };
   let shellReady = false, mapInit = false;
@@ -2735,8 +3040,19 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }, 12000);
 
   // ---------- view settings (Full scale): quality and tilt-shift, remembered per view ----------
+  // Full scale opens on High (decision 3.59). Only what the visitor sets in View settings is saved: the automatic step-down (below 24 fps for 5 s)
+  // lasts for that visit, and a saved quality is always a choice. v1 could not tell a choice from a step-down (and a tilt change saved the level
+  // in force at the time), so v2 carries over the tilt and drops v1's quality: everyone starts on High once.
   const VS = {
-    KEY: 'medianville-view-settings-v1',
+    KEY: 'medianville-view-settings-v2', KEY1: 'medianville-view-settings-v1',
+    migrate() {
+      try {
+        if (localStorage.getItem(this.KEY) !== null) return;
+        const old = JSON.parse(localStorage.getItem(this.KEY1) || 'null'); if (!old || typeof old !== 'object') return;
+        const full = {}; if (old.full && typeof old.full.tilt === 'boolean') full.tilt = old.full.tilt;
+        localStorage.setItem(this.KEY, JSON.stringify({ full })); // v1 stays as it was, for a rollback
+      } catch (e) { /* nothing to carry over */ }
+    },
     read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
     get PHONE() { return window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; },
     // a touch device under 900 px starts on High (decision 3.35). If the last Full scale session never cleared its flag, the page was
@@ -2745,7 +3061,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     crashed: (() => { try { return localStorage.getItem('medianville-full-loading') === '1'; } catch (e) { return false; } })(),
     cur() {
       const saved = this.read().full || {};
-      return { quality: saved.quality || (this.PHONE ? (this.crashed ? 'light' : 'high') : 'balanced'), tilt: saved.tilt === true };
+      return { quality: saved.quality || (this.PHONE && this.crashed ? 'light' : 'high'), tilt: saved.tilt === true };
     },
     // set when Full scale starts to load, cleared after it has drawn for a while or on a normal exit (pagehide); a killed page never gets to
     arm() {
@@ -2756,7 +3072,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     set(patch, noSave) {
       const c = Object.assign({}, this.shown || this.cur(), patch);
-      if (!noSave) { try { const all = this.read(); all.full = c; localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
+      // saved: what was just set, over what was saved before, never the level in force (an automatic drop could be riding in `shown`)
+      if (!noSave) { try { const all = this.read(); all.full = Object.assign({}, all.full, patch); localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
       this.shown = c; this.paint(c);
       const F = views.full; if (F) { patch.quality && F.setQuality && F.setQuality(c.quality); patch.tilt !== undefined && F.setTiltShift && F.setTiltShift(c.tilt); }
       if (patch.quality && views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); // the Miniature's board collar: 1024² on Light
@@ -2767,6 +3084,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const t = $('#vs-tilt'); t.setAttribute('aria-checked', String(c.tilt)); t.textContent = c.tilt ? 'On' : 'Off';
     },
   };
+
+  VS.migrate();
 
   // ---------- keyboard and controls ----------
   const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -3017,6 +3336,46 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return sumText = `${MVPlan.DNAME[d]}: ${num(Idx.upto(Idx.dist[d]))} records so far, ${num(Idx.upto(Idx.distF[d]))} failures.`;
   }
 
+  // ---------- Flows (A4): ribbons between the six districts, summed over the day so far ----------
+  // Records (the default measure once on), Money (what the Money moved card counts) and Failures (an exact count). The totals are
+  // read from the same records as Activity; Activity has no Money flows panel yet (noted for 3b), so the popover and the Key say so.
+  const FL = (H.flows = { mode: 'off', ids: Object.keys(H.BOARD.districts).sort(), cur: 0, src: null, rec: null, money: null, fail: null, ver: 0 });
+  FL.n = FL.ids.length; FL.ix = Object.fromEntries(FL.ids.map((d, i) => [d, i]));
+  FL.reset = () => { const n = FL.n * FL.n; FL.rec = new Float64Array(n); FL.money = new Float64Array(n); FL.fail = new Float64Array(n); FL.cur = 0; FL.src = H.records; FL.ver++; };
+  FL.update = (idx) => {
+    const R = H.records; if (!R) return;
+    if (!FL.rec || FL.src !== R || idx < FL.cur) FL.reset();
+    if (idx === FL.cur) return;
+    const n = FL.n;
+    for (let i = FL.cur; i < idx && i < R.length; i++) {
+      const r = R[i], hh = r._hh, f = r._from, to = r._to; if (!hh || !f || !to) continue;
+      const org = to.type === 'org' && !to.outside ? to : f.type === 'org' && !f.outside ? f : null; if (!org) continue;
+      const a = FL.ix[hh.district], b = FL.ix[org.district]; if (a == null || b == null || a === b) continue;
+      const k = Math.min(a, b) * n + Math.max(a, b), vk = r._vk;
+      FL.rec[k]++; if (vk === 'fail') FL.fail[k]++; else if (vk !== 'unpaid') FL.money[k] += r.amount_gross || 0;
+    }
+    FL.cur = idx; FL.ver++;
+  };
+  FL.arr = () => (FL.mode === 'money' ? FL.money : FL.mode === 'fail' ? FL.fail : FL.rec);
+  function initFlows() {
+    const btn = $('#fl-btn'), pop = $('#fl-pop'), wrap = $('#flowwrap'), list = $('#fl-list');
+    const fmt = (v) => (FL.mode === 'money' ? '$' + Math.round(v).toLocaleString('en-US') : Math.round(v).toLocaleString('en-US'));
+    const paint = () => {
+      if (pop.hidden) return;
+      FL.update(S.idx);
+      const a = FL.arr(), n = FL.n, rows = [];
+      if (a && FL.mode !== 'off') for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (a[i * n + j] > 0) rows.push([a[i * n + j], i, j]);
+      rows.sort((x, y) => y[0] - x[0]);
+      list.innerHTML = rows.slice(0, 6).map(([v, i, j]) => `<li><span>${H.DISTRICTS[FL.ids[i]]} and ${H.DISTRICTS[FL.ids[j]]}</span><span>${fmt(v)}</span></li>`).join('') || (FL.mode === 'off' ? '' : '<li><span>Nothing yet at this time of day</span></li>');
+    };
+    FL.paint = paint;
+    const open = (on) => { pop.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) { pop.style.maxHeight = Math.max(160, scene().clientHeight - 72) + 'px'; paint(); } };
+    btn.addEventListener('click', () => open(pop.hidden));
+    document.addEventListener('click', (e) => { if (!pop.hidden && !wrap.contains(e.target)) open(false); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } e.stopPropagation(); });
+    $$('input[name="flm"]').forEach((i) => i.addEventListener('change', () => { FL.mode = i.value; FL.ver++; paint(); say(i.value === 'off' ? 'Flows off.' : `Flows on: ${i.labels[0].textContent}, the day so far.`); }));
+  }
+
   // ---------- View settings: Quality and Tilt-shift ----------
   function initViewSettings() {
     const btn = $('#vs-btn'), pop = $('#vs-pop'), wrap = $('#vswrap');
@@ -3040,7 +3399,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (window.MapSheet && MapSheet.updateControl && !S.mapOpen) MapSheet.updateControl({ district: d, footprint: views.full.footprint() });
       if (views.full.angle) { const n = $('#compass-needle'), a = views.full.angle(); if (n && a) n.style.transform = `rotate(${(((a.heading * 180) / Math.PI) || 0).toFixed(1)}deg)`; }
     } else if (S.view === 'mini' && tickN % 2 === 0) {
-      d = miniDistrict();
+      d = miniDistrict(); if (H.flows && H.flows.paint) H.flows.paint();
       if (window.MapSheet && MapSheet.updateControl && !S.mapOpen) MapSheet.updateControl({ district: d });
     }
     if (d && d !== lastDistrict && S.view === 'full') setDistrictUI(d);
@@ -3104,7 +3463,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
     setPlaying(S.playing);
     seek(S.t);
-    initDistricts(); initViewSettings(); chromeFor('mini'); ensureMapSheet();
+    initDistricts(); initViewSettings(); initFlows(); chromeFor('mini'); ensureMapSheet();
     const hp = Hash.parse();
     if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); }
     if (window.MiniView) App.onMiniReady();
@@ -3197,7 +3556,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   document.getElementById('filters').innerHTML = order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
-  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span>`;
+  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
+  { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
   const keyBtn = document.getElementById('legend-btn'), strip = document.getElementById('legendstrip'), KEY = 'medianville-key-v1';
   const setKey = (on, save) => {
@@ -3378,11 +3738,19 @@ function makeGeoms() {
 
 function groundColor(t) {
   switch (t.kind) {
-    case 'road': return '#5f5e63'; case 'rail': return '#857563';
-    case 'parking': case 'bigbox': case 'grocery': case 'diner': case 'gas': return '#7d7c80';
-    case 'plaza': return '#e3d6bb'; case 'field': return '#8b6b4a';
-    case 'tower': case 'office': case 'cityhall': case 'bank': case 'clinic': case 'bushub': return '#cfc7b6';
-    case 'shed': case 'tank': case 'utility': return '#a39d90';
+    case 'road': if (t.narrow) return (t.x * 7 + t.y * 3) % 5 === 0 ? '#6faa4a' : '#79B552'; return t.rk === 'interstate' || t.rk === 'spur' ? '#a5a299' : t.wide ? '#74737a' : '#5f5e63';
+    case 'rail': return '#857563';
+    case 'field': case 'farm': return '#8b6b4a';
+    case 'plaza': return '#e3d6bb';
+    case 'lot': {
+      const places = t.reps.some((r) => r.kind !== 'home' && r.kind !== 'gq' && !['church', 'school', 'farmstand', 'barn', 'elevator'].includes(r.bk));
+      if (t.reps.some((r) => r.bk === 'courthouse' && r.d === 'D1')) return '#e3d6bb';
+      if (t.d === 'D1') return '#cfc7b6';
+      if (places) return '#7d7c80';
+      if (t.d === 'D6') return '#8a9a5a';
+      if (t.d === 'D4') return (t.x * 7 + t.y * 3) % 5 === 0 ? '#8fa564' : '#9aae6c';
+      return (t.x * 7 + t.y * 3) % 5 === 0 ? '#6faa4a' : '#79B552';
+    }
     default: return (t.x * 7 + t.y * 3) % 5 === 0 ? '#6faa4a' : '#79B552';
   }
 }
@@ -3497,7 +3865,7 @@ function build() {
   hemi = new THREE.HemisphereLight(0xdfe8ff, 0x5a4a3a, 0.5); scene.add(hemi);
   sun = new THREE.DirectionalLight(0xffffff, 3);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  Object.assign(sun.shadow.camera, { left: -12.5, right: 12.5, top: 12.5, bottom: -12.5, near: 1, far: 80 });
+  Object.assign(sun.shadow.camera, { left: -15.5, right: 15.5, top: 15.5, bottom: -15.5, near: 1, far: 80 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
   scene.add(sun, sun.target); sun.layers.enableAll(); hemi.layers.enableAll();
 
@@ -3505,7 +3873,7 @@ function build() {
   const exactG = new Float32Array(H.tiles.length * 3), jr = H.mulberry(11);
   groundIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.04, 1), GROUND, H.tiles.length);
   groundIM.receiveShadow = true;
-  H.tiles.forEach((t, i) => { const [x, z] = W2(t); groundIM.setMatrixAt(i, tmpM.makeTranslation(x, 0.02, z)); const c = groundTone(jitter(col(groundColor(t)), jr, t.kind === 'road' ? 0.08 : 0.12), t.kind === 'road'); groundIM.setColorAt(i, c); });
+  H.tiles.forEach((t, i) => { const [x, z] = W2(t); groundIM.setMatrixAt(i, tmpM.makeTranslation(x, 0.02, z)); const c = groundTone(jitter(col(groundColor(t)), jr, t.kind === 'road' && !t.narrow ? 0.08 : 0.12), t.kind === 'road' && !t.narrow); groundIM.setColorAt(i, c); });
   scene.add(groundIM);
 
   // the city: one instanced mesh per geometry and material class
@@ -3547,10 +3915,71 @@ function build() {
   SG.forEach((s, i) => { for (let k = 0; k < 3; k++) { bulbIM.setMatrixAt(i * 3 + k, tmpM.compose(tmpP.set(s.x, s.y + 0.048 - k * 0.018, s.z), tmpQ.identity(), tmpS.setScalar(0.0075))); bulbIM.setColorAt(i * 3 + k, col('#222')); } });
   if (!SG.length) bulbIM.count = 0;
   scene.add(bulbIM);
-  buildBoard();
+  buildBoard(); buildWater(); buildLabels(); buildFlows();
   buildSky();
   makeArcs(); makePost();
   built = true;
+}
+
+// ---------- water: each river and creek is one smoothed ribbon through its tile centres; the reservoir is one rounded pond ----------
+// The ribbon is a river 0.5 of a tile wide, a creek 0.22, with round ends and a thin darker bank line, on grass. It takes the sky like the
+// other materials (REAL.water's reflections), in a darker, greyer blue than a swimming pool.
+function chaikin(pts, n) {
+  for (let k = 0; k < n; k++) {
+    const o = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+    o.push(pts[pts.length - 1]); pts = o;
+  }
+  return pts;
+}
+function ribbonShape(pts, w) {
+  const n = pts.length, N = [], T = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    T.push([tx, tz]); N.push([-tz, tx]);
+  }
+  const out = [], CAP = 10;
+  for (let i = 0; i < n; i++) out.push([pts[i][0] + N[i][0] * w, pts[i][1] + N[i][1] * w]);
+  for (let k = 1; k < CAP; k++) { const th = (k / CAP) * Math.PI, c = Math.cos(th) * w, s = Math.sin(th) * w; out.push([pts[n - 1][0] + N[n - 1][0] * c + T[n - 1][0] * s, pts[n - 1][1] + N[n - 1][1] * c + T[n - 1][1] * s]); }
+  for (let i = n - 1; i >= 0; i--) out.push([pts[i][0] - N[i][0] * w, pts[i][1] - N[i][1] * w]);
+  for (let k = 1; k < CAP; k++) { const th = (k / CAP) * Math.PI, c = Math.cos(th) * w, s = Math.sin(th) * w; out.push([pts[0][0] - N[0][0] * c - T[0][0] * s, pts[0][1] - N[0][1] * c - T[0][1] * s]); }
+  return out;
+}
+function pondShape(x0, z0, x1, z1, r) {
+  const o = [], A = 8, cs = [[x1 - r, z1 - r, 0], [x0 + r, z1 - r, 0.5], [x0 + r, z0 + r, 1], [x1 - r, z0 + r, 1.5]];
+  for (const [cx, cz, q] of cs) for (let k = 0; k <= A; k++) { const a = (q + k / A * 0.5) * Math.PI; o.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); }
+  return o;
+}
+function buildWater() {
+  const B = window.MV_BOARD, NXb = H.NX;
+  const wmat = REAL.water.clone(); wmat.color = col('#4a6a78'); wmat.metalness = 0.05; wmat.roughness = 0.3; wmat.envMapIntensity = 0.45; wmat.side = THREE.DoubleSide; wmat.polygonOffset = true; wmat.polygonOffsetFactor = -2; wmat.polygonOffsetUnits = -2;
+  const bmat = new THREE.MeshStandardMaterial({ color: col('#2c4b5e'), roughness: 0.9, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const add = (poly, y, mat) => {
+    const sh = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, mat); m.position.y = y; m.receiveShadow = true; scene.add(m); return m;
+  };
+  for (const f of B.features) {
+    if (f.kind === 'river' || f.kind === 'creek') {
+      let pts = f.tiles.map(([x, y]) => W2({ x, y }));
+      // a river that leaves the board runs out to the tile's edge
+      if (f.kind === 'river') {
+        const e0 = f.tiles[0], e1 = f.tiles[f.tiles.length - 1];
+        if (e0[0] === 0) pts.unshift([pts[0][0] - 0.3, pts[0][1]]);
+        if (e1[0] === NXb - 1) pts.push([pts[pts.length - 1][0] + 0.3, pts[pts.length - 1][1]]);
+      }
+      pts = chaikin(pts, 2);
+      const w = f.kind === 'river' ? 0.25 : 0.11;
+      add(ribbonShape(pts, w + 0.035), Y0 + 0.0015, bmat);
+      add(ribbonShape(pts, w), Y0 + 0.003, wmat);
+    } else if (f.kind === 'reservoir') {
+      const xs = f.tiles.map(([x, y]) => W2({ x, y })[0]), zs = f.tiles.map(([x, y]) => W2({ x, y })[1]);
+      const x0 = Math.min(...xs) - 0.5, x1 = Math.max(...xs) + 0.5, z0 = Math.min(...zs) - 0.5, z1 = Math.max(...zs) + 0.5;
+      add(pondShape(x0 + 0.06, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0.55), Y0 + 0.0015, bmat);
+      add(pondShape(x0 + 0.1, z0 + 0.1, x1 - 0.1, z1 - 0.1, 0.5), Y0 + 0.003, wmat);
+    }
+  }
 }
 
 // ---------- the board: v3's pale board, with the map sheet's margin printed on its rim, and nothing past it ----------
@@ -3559,7 +3988,11 @@ function build() {
 // (city/mapsheet.js); the other faces are plain paper. Nothing is placed past the board's edge, not even v3's table (Jason, Dec 3):
 // the board stands on its own in the sky's haze, which shows below the horizon.
 const SHEET = { paper: '#FBF9F4', ink: '#0E1B2E', ink2: '#5B6676', wash: '#5D7393', font: 'Figtree, "Hanken Grotesk", system-ui, sans-serif' };
-const BOARD = { w: 21, h: 0.2, r: 0.08, city: 10 }, BOARD_FLAT = BOARD.w / 2 - BOARD.r; // the top's flat runs to ±10.42
+// M8: the board is 24 × 18 tiles (plan-v2's Miniature layout) with a margin round it: 0.6 north and east, 1.7 west (the out-of-town
+// arrow and label) and 1.5 south (the index and the key line). The board's centre is not the tiles' centre.
+const NXT = H.NX, NYT = H.NY, MG = { n: 0.6, e: 0.6, w: 1.7, s: 1.5 };
+const BOARD = { w: NXT + MG.w + MG.e, d: NYT + MG.n + MG.s, h: 0.2, r: 0.08, cx: (MG.e - MG.w) / 2, cz: (MG.s - MG.n) / 2 };
+const BFX = BOARD.w / 2 - BOARD.r, BFZ = BOARD.d / 2 - BOARD.r; // the top's flat runs to ±BFX, ±BFZ about the board's centre
 let collar = null, boardTop, boardSide, collarSize = 2048;
 const WARM_LIFT = new THREE.Color('#F4D9C0'), WASH_TINT = new THREE.Color(), EMI = new THREE.Color(), WASH_SRGB = col(SHEET.wash).convertLinearToSRGB();
 function buildBoard() {
@@ -3569,17 +4002,179 @@ function buildBoard() {
   sizeCollar(collarSize);
   // BoxGeometry's groups run +x, −x, +y, −y, +z, −z, equal in size. Three draws instead of six: the ±x sides, the top (the
   // collar), then the bottom and the ±z sides (the bottom's group holds the lower rounded edge, which shows from the side).
-  const bg = new RoundedBoxGeometry(BOARD.w, BOARD.h, BOARD.w, 3, BOARD.r), f = bg.groups[0].count;
+  const bg = new RoundedBoxGeometry(BOARD.w, BOARD.h, BOARD.d, 3, BOARD.r), f = bg.groups[0].count;
   bg.clearGroups(); bg.addGroup(0, 2 * f, 0); bg.addGroup(2 * f, f, 1); bg.addGroup(3 * f, 3 * f, 0);
   const board = new THREE.Mesh(bg, [boardSide, boardTop]);
-  board.position.y = -BOARD.h / 2; board.receiveShadow = true; board.castShadow = true; scene.add(board);
+  board.position.set(BOARD.cx, -BOARD.h / 2, BOARD.cz); board.receiveShadow = true; board.castShadow = true; scene.add(board);
   if (document.fonts) {
     document.fonts.ready.then(() => drawCollar());
     document.fonts.load(`500 40px Figtree`).then((f) => { if (f && f.length && !collar.font) { collar.font = true; drawCollar(); } }, () => {});
   }
 }
+// ---------- names on the board: district names large, community names smaller, landmark names when you are close ----------
+// Each district's name is printed once, at its label tile; each cell's own name (a community, in D2 and D3) smaller on its cell. Landmark
+// names come only from a representative's name (decision 3.36). All of it comes from MV_BOARD.
+let labelGroup = null, outsidePick = null;
+const labelList = [];
+// Pinned chips (decision 3.58). District and community names are chips (navy with white text, white with ink text) standing on a thin stem
+// from a dot on the ground at their label tile; a landmark name is a smaller paper chip with no stem. The size and give-way rules are 3.57's.
+const CHIP = {
+  district: { bg: '#0E1B2E', fg: '#FFFFFF', wt: 600, py: 0.28, px: 0.75, rad: 0, stem: '#0E1B2E', lift: 1.3 },
+  community: { bg: '#FFFFFF', fg: '#0E1B2E', wt: 600, py: 0.28, px: 0.75, rad: 0, stem: '#5B6676', lift: 0.75 },
+  landmark: { bg: SHEET.paper, fg: '#2A3547', wt: 500, py: 0.22, px: 0.55, rad: 0.5 }, // radius in em: about 7 px at a close landmark's size
+};
+const CHIP_LINE = 1.2, CHIP_RULE = '#DDE2EA', PIN = { stemW: 1.5, boxW: 4, dotR: 3.2, dotStroke: 1.5, dotBox: 9, tex: {} };
+function pinTexture(kind, color) { // the stem's 16 x 16 bar, or the dot (a white disc with a stroke in the stem's colour); shared by every chip of a kind
+  const key = kind + color; if (PIN.tex[key]) return PIN.tex[key];
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  if (kind === 'stem') { cv.width = cv.height = 16; g.fillStyle = color; const w = (16 * PIN.stemW) / PIN.boxW; g.fillRect(8 - w / 2, 0, w, 16); }
+  else { const n = 96, k = n / PIN.dotBox; cv.width = cv.height = n; g.beginPath(); g.arc(n / 2, n / 2, PIN.dotR * k, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill(); g.lineWidth = PIN.dotStroke * k; g.strokeStyle = color; g.stroke(); }
+  const t = (PIN.tex[key] = new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
+function pinSprite(kind, color, order) { // screen-sized by updateLabels each frame, so its width stays 1.5 px (the dot's radius 3.2 px) however far away
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTexture(kind, color), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sp.layers.set(1); sp.renderOrder = order; sp.raycast = () => {}; return sp; // never a hit target: the chip is
+}
+function chipPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function labelSprite(text, o) {
+  // drawn at an 80 px or larger font, so a chip at the 40 px ceiling stays sharp at twice the pixel density; mipmapped so small chips don't shimmer
+  const C = CHIP[o.kind], cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = Math.max(80, o.px), font = `${C.wt} ${fs}px ${SHEET.font}`;
+  g.font = font; const cw = g.measureText(text).width + 2 * C.px * fs, ch = fs * CHIP_LINE + 2 * C.py * fs;
+  const mx = 0.45 * fs, mt = 0.35 * fs, mb = 0.6 * fs; // room round the chip for its soft shadow
+  cv.width = Math.ceil(cw + 2 * mx); cv.height = Math.ceil(ch + mt + mb);
+  const r = C.rad ? Math.min(C.rad * fs, ch / 2) : ch / 2, bw = 0.04 * fs;
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(14,27,46,0.30)'; g.shadowBlur = 0.3 * fs; g.shadowOffsetY = 0.1 * fs;
+  chipPath(g, mx, mt, cw, ch, r); g.fillStyle = C.bg; g.fill();
+  g.shadowColor = 'transparent'; g.lineWidth = bw; g.strokeStyle = CHIP_RULE; chipPath(g, mx + bw / 2, mt + bw / 2, cw - bw, ch - bw, Math.max(0, r - bw / 2)); g.stroke();
+  g.fillStyle = C.fg; g.fillText(text, mx + cw / 2, mt + ch / 2 + 0.04 * fs);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sp.scale.set((o.h * cv.width) / cv.height, o.h, 1); sp.center.set(0.5, mb / cv.height); sp.layers.set(1); sp.renderOrder = 60; // the sprite's anchor is the chip's bottom centre
+  o.text = text; o.fs = fs; o.aspect = cv.width / cv.height; o.k = cv.height / fs; o.cwk = cw / fs; o.chk = ch / fs; o.vis = 1; o.rank = o.kind === 'district' ? 0 : o.kind === 'community' ? 1 : 2;
+  sp.userData = o; return sp;
+}
+function buildLabels() {
+  if (labelGroup) { scene.remove(labelGroup); for (const s of labelList) { s.material.map.dispose(); s.material.dispose(); if (s.userData.stem) { s.userData.stem.material.dispose(); s.userData.dot.material.dispose(); } } labelList.length = 0; }
+  labelGroup = new THREE.Group(); scene.add(labelGroup);
+  const B_ = H.BOARD, topAt = (x0, y0, x1, y1) => { let m = 0.1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = H.T(x, y); for (const a of (t && H.plan.anch.get(t)) || []) m = Math.max(m, a[1]); } return m; };
+  // o.y is the label's old height; a district chip stands 1.3 above the ground and a community chip 0.75, plus whatever the old label stood above 0.3
+  const add = (text, tx, ty, o) => {
+    const [x, z] = W2({ x: tx, y: ty }), C = CHIP[o.kind]; o.tile = [tx, ty]; o.gx = x; o.gz = z + (o.dz || 0); o.gy = Y0; o.y = Y0 + C.lift + Math.max(0, o.y - 0.3);
+    const s = labelSprite(text, o); s.position.set(o.gx, o.y, o.gz); labelGroup.add(s); labelList.push(s);
+    // its stem and the dot it stands on: separate sprites, drawn just under the chips, never counted for overlap or picked
+    o.stem = pinSprite('stem', C.stem, 58); o.dot = pinSprite('dot', C.stem, 59); labelGroup.add(o.stem, o.dot);
+  };
+  const dl = new Set(Object.values(B_.districts).map((d) => d.label.join(',')));
+  for (const d in B_.districts) { const D = B_.districts[d], c = B_.cells.find((q) => q.district === d && q.label.join(',') === D.label.join(',')) || B_.cells.find((q) => q.district === d); add(D.name, D.label[0], D.label[1], { px: 56, h: 0.4, y: (c ? topAt(c.x, c.y, c.x + c.w - 1, c.y + c.h - 1) : 0.2) + 0.25, dz: -0.2, kind: 'district', fade: [9, 15] }); }
+  for (const c of B_.cells) {
+    if (!c.name || c.name === (B_.districts[c.district] || {}).name) continue;
+    add(c.name, c.label[0], c.label[1], { px: 44, h: 0.22, y: topAt(c.x, c.y, c.x + c.w - 1, c.y + c.h - 1) + 0.18, dz: dl.has(c.label.join(',')) ? 0.35 : 0, kind: 'community', fade: [7, 12] });
+  }
+  for (const r of B_.reps) if (r.name && r.anchor) { const s = labelSprite(r.name, { px: 40, h: 0.14, y: r.anchor[1] + 0.1, kind: 'landmark', fade: [-1, -1] }); s.position.set(r.anchor[0], r.anchor[1] + 0.1, r.anchor[2]); labelGroup.add(s); labelList.push(s); }
+  // the out-of-town label on the collar is pickable: one flat, invisible target over it
+  const o = B_.outside;
+  if (outsidePick) { scene.remove(outsidePick); outsidePick.geometry.dispose(); outsidePick.material.dispose(); outsidePick = null; }
+  if (o) { const g = new THREE.PlaneGeometry(1.4, 7); g.rotateX(-Math.PI / 2); outsidePick = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })); const [, z] = W2({ x: 0, y: o.row }); outsidePick.position.set(-NXT / 2 - 1.0, 0.004, z); scene.add(outsidePick); }
+  if (document.fonts && !buildLabels.again) { buildLabels.again = true; document.fonts.ready.then(buildLabels); }
+}
+// ---------- flow ribbons between the districts (A4, decision 3.18 as revised) ----------
+// One ribbon per pair of districts, between their centroids (the cells' own, from MV_BOARD), its width from the day-so-far total of the chosen
+// measure (App's Flows: records, money, failures). They show with the whole board in view (zoomed out) and fade as you zoom in. Under reduced motion the
+// widths change once a simulated minute, with no easing.
+let flowGroup = null, flowMinute = -1, flowVer = -1;
+const FLOW_COL = { records: '#f6ecd0', money: '#3EE08F', fail: H.REC.fail.mini };
+function buildFlows() {
+  flowGroup = new THREE.Group(); flowGroup.visible = false; scene.add(flowGroup);
+  const F = H.flows, cent = F.ids.map((d) => { let sx = 0, sz = 0, w = 0; for (const c of H.BOARD.cells) if (c.district === d) { const a = c.w * c.h; sx += (c.x + (c.w - 1) / 2) * a; sz += (c.y + (c.h - 1) / 2) * a; w += a; } return w ? W2({ x: sx / w, y: sz / w }) : [0, 0]; });
+  F.pairs = [];
+  const N = 24;
+  for (let a = 0; a < F.n; a++) for (let b = a + 1; b < F.n; b++) {
+    const geo = new THREE.BufferGeometry(), pos = new Float32Array((N + 1) * 2 * 3), idx = [];
+    for (let i = 0; i < N; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    m.frustumCulled = false; m.layers.set(1); m.renderOrder = 50; flowGroup.add(m);
+    F.pairs.push({ a, b, p0: cent[a], p1: cent[b], w: 0, m, pos, N });
+  }
+}
+function updateFlows(S) {
+  const F = H.flows; if (!flowGroup || !F.pairs) return;
+  const on = F.mode !== 'off' && !!H.records, vis = on ? sm(30, 44, dist()) : 0;
+  flowGroup.visible = vis > 0.02; if (!flowGroup.visible) return;
+  const minute = Math.floor(S.t);
+  if (S.rm && minute === flowMinute && F.ver === flowVer) { for (const p of F.pairs) p.m.material.opacity = 0.6 * vis; return; }
+  F.update(S.idx);
+  const arr = F.arr(), n = F.n; let max = 0; for (const p of F.pairs) max = Math.max(max, arr[p.a * n + p.b]);
+  const col_ = FLOW_COL[F.mode] || '#ffffff', k = S.rm ? 1 : 0.18;
+  for (const p of F.pairs) {
+    const v = arr[p.a * n + p.b], target = v > 0 && max > 0 ? 0.06 + 0.5 * Math.sqrt(v / max) : 0;
+    p.w += (target - p.w) * k; if (Math.abs(target - p.w) < 0.002) p.w = target;
+    p.m.visible = p.w > 0.004; if (!p.m.visible) continue;
+    p.m.material.color.set(col_); p.m.material.opacity = 0.6 * vis;
+    const dx = p.p1[0] - p.p0[0], dz = p.p1[1] - p.p0[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, P = p.pos;
+    for (let i = 0; i <= p.N; i++) {
+      const t = i / p.N, x = p.p0[0] + dx * t, z = p.p0[1] + dz * t, y = 0.7 + 1.1 * 4 * t * (1 - t), w = (p.w / 2) * (0.35 + 0.65 * Math.sin(Math.PI * t) ** 0.5);
+      P[i * 6] = x + nx * w; P[i * 6 + 1] = y; P[i * 6 + 2] = z + nz * w; P[i * 6 + 3] = x - nx * w; P[i * 6 + 4] = y; P[i * 6 + 5] = z - nz * w;
+    }
+    p.m.geometry.attributes.position.needsUpdate = true;
+  }
+  flowMinute = minute; flowVer = F.ver;
+}
+// Labels scale with the board (decision 3.57): each label's on-screen font size follows its world height h, clamped to 6-40 CSS px, so it
+// grows as you zoom in until 40 px and then holds; lower ranks (community, then landmark) give way where they overlap a label already placed,
+// districts never. The overlap rectangle is the chip's (its stem and dot count for nothing). All in a few loops over about 30 labels, with no
+// allocation per frame. A chip's stem and dot (3.58) are re-sized here too, so they stay 1.5 px wide and 3.2 px in radius at any distance.
+const LBL = { v: new THREE.Vector3(), a: new THREE.Vector3(), dir: new THREE.Vector3(), rects: new Float32Array(4 * 64), order: [], last: 0, EM_MIN: 6, EM_MAX: 40 };
+function updateLabels(S) {
+  const t0 = performance.now(), d = dist(), now = t0, dt = LBL.last ? Math.min(0.1, (now - LBL.last) / 1000) : 0; LBL.last = now;
+  const rm = !!(S && S.rm), el = renderer.domElement, Wc = el.clientWidth || 1, Hc = el.clientHeight || 1;
+  const focal = (Hc / 2) / Math.tan((camera.fov * Math.PI) / 360);
+  camera.getWorldDirection(LBL.dir);
+  const order = LBL.order; order.length = 0;
+  for (const s of labelList) {
+    const u = s.userData;
+    u.a = u.kind === 'landmark' ? 1 - sm(14, 20, d) : sm(u.fade[0], u.fade[1], d);
+    const depth = LBL.v.copy(s.position).sub(camera.position).dot(LBL.dir);
+    u.on = u.a > 0.02 && depth > 0.01;
+    if (!u.on) { s.visible = false; if (u.stem) u.stem.visible = u.dot.visible = false; continue; }
+    const em = Math.min(LBL.EM_MAX, Math.max(LBL.EM_MIN, (0.62 * u.h * focal) / depth));
+    const hw = ((em * depth) / focal) * u.k; s.scale.set(hw * u.aspect, hw, 1); // the sprite is the chip and its shadow margin; em is the text's size
+    // screen rectangle of the chip itself (the sprite's anchor is its bottom middle), padded 3 px left and right and 2 px top and bottom
+    LBL.v.copy(s.position).project(camera);
+    const sx = (LBL.v.x * 0.5 + 0.5) * Wc, sy = (-LBL.v.y * 0.5 + 0.5) * Hc, hpx = em * u.chk, wpx = em * u.cwk;
+    u.x0 = sx - wpx / 2 - 3; u.x1 = sx + wpx / 2 + 3; u.y0 = sy - hpx - 2; u.y1 = sy + 2; u.em = em; u.sx = sx; u.sy = sy; u.depth = depth;
+    order.push(s);
+  }
+  order.sort((p, q) => p.userData.rank - q.userData.rank || q.userData.y1 - p.userData.y1);
+  const R = LBL.rects; let n = 0;
+  for (const s of order) {
+    const u = s.userData; let clash = false;
+    if (u.rank > 0) for (let i = 0; i < n; i++) { const k = i * 4; if (u.x0 < R[k + 2] && u.x1 > R[k] && u.y0 < R[k + 3] && u.y1 > R[k + 1]) { clash = true; break; } }
+    const want = clash ? 0 : 1;
+    u.vis = rm || !dt || !(u.vis >= 0) ? want : want > u.vis ? Math.min(1, u.vis + dt / 0.18) : want < u.vis ? Math.max(0, u.vis - dt / 0.18) : want;
+    if (!clash && n < 64) { const k = n * 4; R[k] = u.x0; R[k + 1] = u.y0; R[k + 2] = u.x1; R[k + 3] = u.y1; n++; }
+    s.material.opacity = u.a * u.vis; s.visible = s.material.opacity > 0.02;
+    if (u.stem) pinStem(u, s, Wc, Hc, focal);
+  }
+  LBL.ms = performance.now() - t0; LBL.n = (LBL.n || 0) + 1;
+}
+// The stem runs on screen from the dot on the ground to the chip's bottom centre. Both ends are projected, then one sprite is turned to the line
+// and sized in px: it stands at the world point whose projection is the midpoint (t = zA / (zA + zB) along the line), so it lands exactly.
+function pinStem(u, s, Wc, Hc, focal) {
+  const st = u.stem, dot = u.dot, show = s.visible; st.visible = dot.visible = show; if (!show) return;
+  const zA = LBL.v.set(u.gx, u.gy, u.gz).sub(camera.position).dot(LBL.dir), zB = u.depth;
+  if (zA <= 0.01) { st.visible = dot.visible = false; return; }
+  LBL.v.set(u.gx, u.gy, u.gz).project(camera);
+  const ax = (LBL.v.x * 0.5 + 0.5) * Wc, ay = (-LBL.v.y * 0.5 + 0.5) * Hc, dx = u.sx - ax, dy = u.sy - ay; u.ax = ax; u.ay = ay;
+  const t = zA / (zA + zB), zP = (2 * zA * zB) / (zA + zB), k = zP / focal;
+  st.position.set(u.gx + (s.position.x - u.gx) * t, u.gy + (s.position.y - u.gy) * t, u.gz + (s.position.z - u.gz) * t);
+  st.scale.set(PIN.boxW * k, Math.hypot(dx, dy) * k, 1); st.material.rotation = Math.atan2(-dx, -dy); st.material.opacity = s.material.opacity;
+  dot.position.set(u.gx, u.gy, u.gz); dot.scale.setScalar(PIN.dotBox * (zA / focal)); dot.material.opacity = s.material.opacity;
+}
 function sizeCollar(n) {
-  collarSize = n; collar.cv.width = collar.cv.height = n;
+  collarSize = n; collar.cv.width = n; collar.cv.height = Math.round((n * UNR_Z) / UNR_X);
   if (collar.tex) collar.tex.dispose();
   const t = (collar.tex = new THREE.CanvasTexture(collar.cv));
   t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -3587,49 +4182,54 @@ function sizeCollar(n) {
   boardTop.map = boardTop.emissiveMap = t; boardTop.needsUpdate = true;
   drawCollar();
 }
-// RoundedBoxGeometry gives the top's flat (±10.42 tiles) the UVs a … 1 − a, and the rounded rim the last a on each side.
-// Canvas x runs west to east and canvas y north to south (flipY puts the canvas top at v = 1, the board's north edge).
-const ARC_UV = (0.5 * (Math.PI * BOARD.r / 2)) / (Math.PI * BOARD.r / 2 + 2 * BOARD_FLAT);
+// RoundedBoxGeometry gives the top's flat (±BFX, ±BFZ tiles about the board's centre) the UVs a … 1 − a on each axis, and the rounded rim the last a.
+// The canvas has the face's unrolled proportions, so a tile is the same number of pixels each way.
+const ARC = Math.PI * BOARD.r / 2, UNR_X = ARC + 2 * BFX, UNR_Z = ARC + 2 * BFZ, AX = (0.5 * ARC) / UNR_X, AZ = (0.5 * ARC) / UNR_Z;
 function drawCollar() {
   if (!collar) return;
-  const S = collarSize, g = collar.cv.getContext('2d');
-  const P = (v) => S * (ARC_UV + ((v + BOARD_FLAT) / (2 * BOARD_FLAT)) * (1 - 2 * ARC_UV)); // board x or z (tiles) to canvas px
-  const k = (S * (1 - 2 * ARC_UV)) / (2 * BOARD_FLAT); // px per tile
-  // paper with a faint grain, ±5 in 0–255 from a fixed seed, so every render matches
-  // (made once per size and kept: the redraws after the fonts load only re-ink it)
-  if (!collar.paper || collar.paper.width !== S) {
-    g.fillStyle = SHEET.paper; g.fillRect(0, 0, S, S);
-    const img = g.getImageData(0, 0, S, S), d = img.data, r = H.mulberry(20261202);
+  const CW = collar.cv.width, CH = collar.cv.height, g = collar.cv.getContext('2d');
+  const PX = (x) => CW * (AX + ((x - BOARD.cx + BFX) / (2 * BFX)) * (1 - 2 * AX)); // board x (tiles, tile centres about 0) to canvas px
+  const PZ = (z) => CH * (AZ + ((z - BOARD.cz + BFZ) / (2 * BFZ)) * (1 - 2 * AZ));
+  const k = (CW * (1 - 2 * AX)) / (2 * BFX); // px per tile
+  if (!collar.paper || collar.paper.width !== CW) {
+    g.fillStyle = SHEET.paper; g.fillRect(0, 0, CW, CH);
+    const img = g.getImageData(0, 0, CW, CH), d = img.data, r = H.mulberry(20261202);
     for (let i = 0; i < d.length; i += 4) { const n = Math.round((r() - 0.5) * 10); d[i] += n; d[i + 1] += n; d[i + 2] += n; }
     collar.paper = img;
   }
   g.putImageData(collar.paper, 0, 0);
-  const C = BOARD.city, NI = C + 0.03, TICK = 0.12, MID = (C + BOARD.w / 2) / 2; // neatline 0.03 out; labels centred in the margin
+  const X0 = -NXT / 2, X1 = NXT / 2, Z0 = -NYT / 2, Z1 = NYT / 2, NI = 0.03, TICK = 0.12, o0 = NI + 0.025, o1 = o0 + TICK;
   g.strokeStyle = g.fillStyle = SHEET.ink; g.lineCap = 'butt';
-  // neatline just outside the tiles, and a hairline 0.08 inside the board's outer edge
-  g.lineWidth = 0.05 * k; g.strokeRect(P(-NI), P(-NI), P(NI) - P(-NI), P(NI) - P(-NI));
-  const HL = BOARD.w / 2 - 0.08; g.lineWidth = Math.max(1, 0.014 * k); g.strokeRect(P(-HL), P(-HL), P(HL) - P(-HL), P(HL) - P(-HL));
+  g.lineWidth = 0.05 * k; g.strokeRect(PX(X0 - NI), PZ(Z0 - NI), PX(X1 + NI) - PX(X0 - NI), PZ(Z1 + NI) - PZ(Z0 - NI));
+  const hx0 = BOARD.cx - BOARD.w / 2 + 0.08, hx1 = BOARD.cx + BOARD.w / 2 - 0.08, hz0 = BOARD.cz - BOARD.d / 2 + 0.08, hz1 = BOARD.cz + BOARD.d / 2 - 0.08;
+  g.lineWidth = Math.max(1, 0.014 * k); g.strokeRect(PX(hx0), PZ(hz0), PX(hx1) - PX(hx0), PZ(hz1) - PZ(hz0));
   // ticks at every tile boundary, running outward from the neatline
   g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
-  const o0 = NI + 0.025, o1 = o0 + TICK;
-  for (let t = -C; t <= C; t++) {
-    const a = P(t);
-    g.moveTo(a, P(-o0)); g.lineTo(a, P(-o1)); g.moveTo(a, P(o0)); g.lineTo(a, P(o1));
-    g.moveTo(P(-o0), a); g.lineTo(P(-o1), a); g.moveTo(P(o0), a); g.lineTo(P(o1), a);
-  }
+  for (let i = 0; i <= NXT; i++) { const a = PX(X0 + i); g.moveTo(a, PZ(Z0 - o0)); g.lineTo(a, PZ(Z0 - o1)); g.moveTo(a, PZ(Z1 + o0)); g.lineTo(a, PZ(Z1 + o1)); }
+  for (let j = 0; j <= NYT; j++) { const a = PZ(Z0 + j); g.moveTo(PX(X0 - o0), a); g.lineTo(PX(X0 - o1), a); g.moveTo(PX(X1 + o0), a); g.lineTo(PX(X1 + o1), a); }
   g.stroke();
-  // the index, as v3's Map: A–T along the top and bottom (west to east), 1–20 down the left and right (north to south)
+  // the index (decision: A–X across, 1–18 down, one label per tile, centred on the tile): letters west to east, numbers north to south
   g.fillStyle = SHEET.ink2; g.font = `500 ${0.3 * k}px ${SHEET.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const mw = 0.32 * k;
-  for (let i = 0; i < 2 * C; i++) {
-    const c = P(-C + i + 0.5), L = String.fromCharCode(65 + i), N = String(i + 1);
-    g.fillText(L, c, P(-MID), mw); g.fillText(L, c, P(MID), mw);
-    g.fillText(N, P(-MID), c, mw); g.fillText(N, P(MID), c, mw);
-  }
+  const mw = 0.32 * k, LN = 0.38;
+  for (let i = 0; i < NXT; i++) { const L = i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + Math.floor(i / 26) - 1) + String.fromCharCode(65 + (i % 26)), c = PX(X0 + i + 0.5); g.fillText(L, c, PZ(Z0 - LN), mw); g.fillText(L, c, PZ(Z1 + LN), mw); }
+  for (let j = 0; j < NYT; j++) { const N = String(j + 1), c = PZ(Z0 + j + 0.5); g.fillText(N, PX(X0 - LN), c, mw); g.fillText(N, PX(X1 + LN), c, mw); }
   // small crosses at the corners
   g.strokeStyle = SHEET.ink; g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = P(sx * MID), y = P(sz * MID), a = 0.08 * k; g.moveTo(x - a, y); g.lineTo(x + a, y); g.moveTo(x, y - a); g.lineTo(x, y + a); }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = PX(sx < 0 ? X0 - LN : X1 + LN), y = PZ(sz < 0 ? Z0 - LN : Z1 + LN), a = 0.08 * k; g.moveTo(x - a, y); g.lineTo(x + a, y); g.moveTo(x, y - a); g.lineTo(x, y + a); }
   g.stroke();
+  // the key line, in the south margin
+  g.fillStyle = SHEET.ink; g.font = `500 ${0.27 * k}px ${SHEET.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(H.STANDS_LINE, PX(0), PZ(Z1 + 1.08), (NXT - 1) * k);
+  // out of town (choice 2A): a printed arrow and label on the collar at the State Road's west exit
+  const o = H.BOARD.outside;
+  if (o) {
+    const zr = Z0 + o.row + 0.5, xa = X0 - 0.66, xb = X0 - 1.02;
+    g.strokeStyle = g.fillStyle = SHEET.ink; g.lineWidth = Math.max(1.5, 0.04 * k); g.beginPath();
+    g.moveTo(PX(xa), PZ(zr)); g.lineTo(PX(xb + 0.05), PZ(zr)); g.stroke();
+    g.beginPath(); g.moveTo(PX(xb - 0.1), PZ(zr)); g.lineTo(PX(xb + 0.1), PZ(zr - 0.13)); g.lineTo(PX(xb + 0.1), PZ(zr + 0.13)); g.closePath(); g.fill();
+    g.save(); g.translate(PX(X0 - 1.38), PZ(zr)); g.rotate(-Math.PI / 2);
+    g.fillStyle = SHEET.ink; g.font = `600 ${0.26 * k}px ${SHEET.font}`; g.fillText(`${o.label} · ${o.orgs} organizations`, 0, 0, 6.5 * k); g.restore();
+  }
   collar.tex.needsUpdate = true;
 }
 // the rim through the day: lit like the city, plus the map sheet's own night wash so it stays legible after dark
@@ -4116,13 +4716,31 @@ function syncTrips(S) {
     a.obj.position.set(x, Y0 + (a.kind === 'peg' && !a.arrived ? Math.abs(Math.sin(Math.PI * a.walkW / STRIDE_W)) * 0.003 : 0), z); // a small bob, one per step, in time with the legs
   }
 }
+// the train runs along the longest rail feature of the board, from its first tile to its last
+let TRAIN_PTS = null;
+function trainPts() {
+  if (TRAIN_PTS !== null) return TRAIN_PTS || null;
+  const rails = H.BOARD.features.filter((f) => f.kind === 'rail').sort((a, b) => b.tiles.length - a.tiles.length);
+  if (!rails.length || rails[0].tiles.length < 2) { TRAIN_PTS = false; return null; }
+  const p = rails[0].tiles.map(([x, y]) => W2({ x, y }));
+  const ext = (a, b) => { const dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz) || 1; return [a[0] + (dx / l) * 1.6, a[1] + (dz / l) * 1.6]; };
+  p.unshift(ext(p[0], p[1])); p.push(ext(p[p.length - 1], p[p.length - 2]));
+  p.cum = [0]; for (let i = 1; i < p.length; i++) p.cum.push(p.cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  return (TRAIN_PTS = p);
+}
+function along(p, s) {
+  let i = 1; while (i < p.length - 1 && p.cum[i] < s) i++;
+  const a = p[i - 1], b = p[i], l = p.cum[i] - p.cum[i - 1] || 1, f = Math.max(0, Math.min(1, (s - p.cum[i - 1]) / l));
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[0] - a[0], b[1] - a[1])];
+}
 // the train is transit service, not a record: it runs now and then in the daytime
 function transit(dt, t) {
   if (App.S.rm) return;
   if (!agents.some((a) => a.kind === 'train') && Math.random() < dt * 0.08 && H.dark(t) < 0.9) {
     const g = new THREE.Group();
     for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(G.box, mat(k ? '#3E6FB0' : '#c0392b')); c.scale.set(0.16, 0.12, 0.42); c.position.set(0, 0.024, -k * 0.46); c.castShadow = true; g.add(c); }
-    g.position.set(9.5, Y0, 2.6); scene.add(g); agents.push({ kind: 'train', obj: g, v: 1.4 });
+    const pts = trainPts(); if (!pts) return;
+    g.position.set(pts[0][0], Y0, pts[0][1]); scene.add(g); agents.push({ kind: 'train', obj: g, v: 1.4, s: 0, pts, len: pts.cum[pts.length - 1] + 1.5 });
   }
 }
 
@@ -4151,7 +4769,7 @@ function pinMesh(p) {
   const pole = new THREE.Mesh(K.pole, K.poleM); pole.scale.y = FLAG.pole;
   const knob = new THREE.Mesh(K.knob, K.knobM); knob.position.y = FLAG.pole + 0.009;
   const cv = document.createElement('canvas'); cv.width = 192; cv.height = 128;
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
   const cloth = new THREE.Mesh(K.cloth, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false }));
   cloth.scale.set(FLAG.w, FLAG.h, 1);
   lift.add(pole, knob, cloth);
@@ -4357,7 +4975,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
   syncTrips(S);
   for (const a of agents) {
     if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
-    if (a.kind === 'train') { a.obj.position.z += a.v * dtAnim; if (a.obj.position.z > 12) kill(a); continue; }
+    if (a.kind === 'train') { a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
     if (a.wait > 0) { a.wait -= dtAnim; if (a.wait <= 0 && a.after) a.after(a); continue; }
     if (a.arrived) continue;
     a.u += a.speed * dtAnim;
@@ -4385,7 +5003,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     gc = true;
   }
   if (gc) winLit.instanceColor.needsUpdate = true;
-  syncFlights(S); syncPins(S); syncRing(S); syncMoverRings(S);
+  syncFlights(S); syncPins(S); syncRing(S); syncMoverRings(S); updateFlows(S);
   render(S, dtReal);
 }
 function render(S, dt) {
@@ -4394,6 +5012,7 @@ function render(S, dt) {
   const w = renderer.domElement.width, h = renderer.domElement.height;
   sizeTargets(w, h);
   updateCamera(dt);
+  updateLabels(S); // after the camera, so the chips and their stems are placed for the frame about to be drawn
   const dk = LIGHT.dk;
   // 1. depth of the city (layer 0), for contact shadows, haze and the records pass
   camera.layers.set(0); scene.overrideMaterial = depthOnly;
@@ -4453,13 +5072,14 @@ const ray = new THREE.Raycaster();
 function pickPlace(px, py, S) {
   const fp = flagAt(px, py, S); if (fp) return { type: 'pin', pin: fp };
   ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
-  const hits = ray.intersectObjects([...kitMeshes, groundIM], false);
+  const hits = ray.intersectObjects(outsidePick ? [...kitMeshes, groundIM, outsidePick] : [...kitMeshes, groundIM], false);
   for (const hit of hits) {
+    if (hit.object === outsidePick) return { type: 'outside' };
     const tile = hit.object === groundIM ? H.tiles[hit.instanceId] : hit.object.userData.tiles[hit.instanceId];
     if (!tile) continue;
-    const hhs = H.hhAtTile(tile);
-    if (hhs.length) { let best = hhs[0], bd = 1e9; for (const hh of hhs) { const d = Math.hypot(hh.anchor[0] - hit.point.x, hh.anchor[2] - hit.point.z); if (d < bd) (bd = d), (best = hh); } return { type: 'party', party: best }; }
-    if (tile.org) return { type: 'party', party: tile.org };
+    // a lot can hold several buildings (homes and places): the one whose centre is nearest the point
+    const here = H.hhAtTile(tile).concat(tile.orgs.filter((o) => o.anchor));
+    if (here.length) { let best = here[0], bd = 1e9; for (const p of here) { const d = Math.hypot(p.anchor[0] - hit.point.x, p.anchor[2] - hit.point.z); if (d < bd) (bd = d), (best = p); } return { type: 'party', party: best }; }
     if (tile.kind === 'road') return null;
   }
   return null;
@@ -4493,6 +5113,9 @@ window.MiniView = {
   // ring(anchor | null): a flat ring on the ground at a building; anchor is a v3 party's anchor [x, y, z] (or [x, z])
   ring(a) { ringAt = a ? [a[0], a.length > 2 ? a[2] : a[1]] : null; },
   reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
+  // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
+  labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
+  labelBytes: () => { let b = 0; for (const l of labelList) { const i = l.material.map.image; b += i.width * i.height * 4 * (4 / 3); } return { n: labelList.length, bytes: b }; }, // the chips' textures, mipmaps included, for the tests and the notes
   info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio(), collar: collar ? collar.cv.width : 0 },
   size: () => [W, Hh],
 };

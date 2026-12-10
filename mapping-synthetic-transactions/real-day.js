@@ -2,7 +2,7 @@
 // Loads one day's run and puts it on v3's city. Which day comes from data/runs/manifest.json through runs.js: the
 // manifest's default, or ?run=<id>. Without a manifest it loads data/medianville_2027-03-03.zip (v1's 201,753 records
 // under the city's new name). v3 draws one small town, so the run's six districts and its organizations are
-// folded onto its homes and buildings (see FOLD and kindOf below). Records keep their
+// folded onto its homes and buildings (see the build below). Records keep their
 // real ids, names, amounts, districts and text; only their position on the map is
 // approximate. Until the zip has loaded, v3's own placeholder day plays.
 (function () {
@@ -74,11 +74,11 @@
   }
   const tick = () => new Promise((r) => setTimeout(r));
 
-  // ---------- where the real city lands on v3's town ----------
-  // Homes: v3 has rowhouses (Millbank), newer houses (Brookfield Commons) and one farm (Cutler Fields).
-  const FOLD = { D1: 'older', D2: 'older', D3: 'subdivision', D4: 'subdivision', D5: 'subdivision', D6: 'rural' };
+  // ---------- where the real city lands on the Miniature's board ----------
+  // M8: the board is plan-v2's own 24 × 18 layout, so every household stands at the Miniature building of its representative
+  // home (rep_buildings.csv), and every organization at its representative's place, landmark or group-quarters building.
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country', outside: 'Outside Medianville' };
-  // Organizations: each one is drawn at a v3 building of the closest kind.
+  // Organizations: kindOf names the closest kind of building, used only when an organization has no representative building.
   function kindOf(o) {
     const n = o.name, s = o.sector, t = o.org_type;
     if (o.district === 'outside') return 'outside';
@@ -152,12 +152,12 @@
   // ---------- build ----------
   async function build(b, prog, REP) {
     const plan = H.plan, tiles = H.tiles;
-    // v3 buildings by kind, and v3 homes by district
+    // the Miniature buildings by kind, and its homes by district
     const byKind = {}; for (const o of H.orgs) if (o.tile && o.kind !== 'transit') (byKind[o.kind] = byKind[o.kind] || []).push(o);
     byKind.bushub = byKind.bushub || [H.transit];
     const homes = {}; for (const hh of H.households) (homes[hh.district] = homes[hh.district] || []).push(hh);
-    const edge = H.T(19, 13), EDGE = [10.25, 0.32, 3.5];
-    const outsideParty = (id, name) => ({ id, type: 'org', name, sector: 'Outside Medianville', district: 'commercial', where: 'Outside Medianville', tile: edge, anchor: EDGE, outside: true });
+    const edge = H.exitTile, EDGE = H.outsideAnchor; // out of town is the arrow on the collar at the State Road's west exit
+    const outsideParty = (id, name) => ({ id, type: 'org', name, sector: 'Outside Medianville', district: edge.d, where: 'Outside Medianville', tile: edge, anchor: EDGE, outside: true });
     const unknown = outsideParty('X-UNKNOWN', 'Someone outside Medianville');
     const stands = new Map(); // v3 building → real places it stands for
 
@@ -167,19 +167,10 @@
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
       orgRows.push({ org_id: g('org_id'), name: g('name'), org_type: g('org_type'), sector: g('sector'), district: g('district') });
     });
-    // Wave 3a: with the plan's representative buildings (rep_buildings.csv, decision 3.15), every household and organization
-    // is drawn at the v3 building that shows its representative, so a household tapped in Full scale is ringed at the same
-    // building here, and a v3 home stands for whole representative groups of neighbours. v3's board is smaller than the
-    // spec's 24 × 18 (wave 4 rebuilds it), so a v3 building can show more than one representative. Without the map, the
-    // old fold by hashed id stands in.
-    const homeOfRep = new Map();
-    if (REP) {
-      const byFold = {};
-      for (const [, e] of REP.party) if ((e.kind === 'home' || e.kind === 'gq') && !homeOfRep.has(e.rep)) { homeOfRep.set(e.rep, null); (byFold[FOLD[e.district] || 'older'] = byFold[FOLD[e.district] || 'older'] || []).push(e.rep); }
-      for (const f in byFold) { const list = homes[f] || H.households, reps = byFold[f].sort(); reps.forEach((r, i) => homeOfRep.set(r, list[i % list.length])); }
-      for (const hh of H.households) hh.reps = [];
-      for (const [r, home] of homeOfRep) if (home) home.reps.push(r);
-    }
+    // Every home and group-quarters representative has its own building on the board (H.repHome); a household stands at its
+    // representative's. Without the map, a hashed home in the household's district stands in.
+    const homeOfRep = H.repHome;
+    for (const hh of H.households) hh.reps = hh.rep ? [hh.rep] : [];
     const kindOfRep = new Map();
     if (REP) {
       const votes = new Map();
@@ -195,7 +186,7 @@
         const home = homeOfRep.get(e.rep); // a group-quarters facility's own organization is drawn at its residents' building
         p = { id: o.org_id, type: 'org', name: o.name, sector: o.sector, district: home.district, where: DNAME[o.district] || o.district, tile: home.tile, anchor: home.anchor, rep: e.rep };
       } else {
-        const k = (e && kindOfRep.get(e.rep)) || kind, list = byKind[k] || byKind.office, v3 = list[hash(e ? e.rep : o.org_id) % list.length];
+        const k = (e && kindOfRep.get(e.rep)) || kind, list = byKind[k] || byKind.office, v3 = (e && H.repOrg.get(e.rep)) || list[hash(e ? e.rep : o.org_id) % list.length];
         p = { id: o.org_id, type: 'org', name: o.name, sector: o.sector, district: v3.district, where: DNAME[o.district] || o.district, tile: v3.tile, anchor: null, v3, rep: e ? e.rep : '' };
         (stands.get(v3) || stands.set(v3, []).get(v3)).push(p);
         if (e) (v3.reps || (v3.reps = [])).includes(e.rep) || v3.reps.push(e.rep);
@@ -203,11 +194,11 @@
       ORG.set(o.org_id, p); H.party.set(o.org_id, p);
     }
     await tick();
-    // households, each placed at a v3 home in its folded district
+    // households, each placed at the Miniature home of its representative
     const HHM = new Map(), hhList = [], members = new Map();
     if (b.households) eachRow(b.households, (R, Hd) => {
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
-      const id = g('household_id'), dc = g('district'), fold = FOLD[dc] || 'older', list = homes[fold] || H.households, e = REP && REP.party.get(id);
+      const id = g('household_id'), dc = g('district'), list = homes[dc] || H.households, e = REP && REP.party.get(id);
       const home = (e && homeOfRep.get(e.rep)) || list[hash(id) % list.length];
       const p = { id, type: 'household', name: 'Household ' + id, district: home.district, dist: dc, where: DNAME[dc] || dc, tile: home.tile, anchor: home.anchor, dwell: home.dwell, home,
         rep: e ? e.rep : '', info: { type: g('household_type'), size: +g('size') || 0, income: +g('annual_income') || 0, alice: g('alice_status'), bank: g('banked_status'), tenure: g('housing_tenure'), vehicles: +g('vehicles') || 0 }, hi: hhList.length, block: TAGS ? TAGS.households.get(id) || '' : g('block_id') };

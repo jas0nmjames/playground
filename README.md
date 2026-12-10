@@ -3,35 +3,35 @@
 Welcome to my playground.
 
 > [!NOTE]
-> This repository is a collection of experimental projects and demos. Browse them with screenshots and previews at [play.jasonjames.works](https://play.jasonjames.works/).
+> This repository is a collection of experimental projects and demos. Browse them with screenshots and previews at [jas0nmjames.github.io/playground](https://jas0nmjames.github.io/playground/).
 
 ## Directory
 
 <!-- BEGIN DIRECTORY -->
 | Project | Site | Description | Tags | Status | Published | Updated |
 |---|---|---|---|---|---|---|
-| [typography](./typography/) | [↗](https://play.jasonjames.works/typography/bungee.html) | A playground to explore &amp; experiment in the world of typography. |  | done | Nov 2022 | Sep 2025 |
-| [captions](./captions/) | [↗](https://play.jasonjames.works/captions/) | Experimenting with HTML5's baked in captions. |  | done | Jan 2023 | Sep 2025 |
-| [playground-chatbots](./chatbots/) | [↗](https://play.jasonjames.works/chatbots/) | Experiments with chatbots and live chat: traditional dialog bots, NLP and NLU, large language models, live chat widgets and conversation design. |  | archived | Mar 2023 | Sep 2025 |
-| [Exit Modals Demo](./exit-modals/) | [↗](https://play.jasonjames.works/exit-modals/) | Three iterations on exit-intent modals and new-tab interstitials. |  | done | Apr 2023 | Sep 2025 |
-| [HTML Media Best Practices](./html-media-best-practices/) | [↗](https://play.jasonjames.works/html-media-best-practices/) | Demos of accessible, performant images and video on the web: responsive and lazy-loaded images, self-hosted video, and YouTube and Vimeo embeds. |  | done | Jul 2023 | Nov 2026 |
-| [Currency Input](./currency-input/) | [↗](https://play.jasonjames.works/currency-input/) | A text field that formats digits as US dollars while you type. |  | done | Sep 2024 | Sep 2025 |
-| [Tiny](./tiny/) | [↗](https://play.jasonjames.works/tiny/) | A tiny scroll-snapping site sized for an Apple Watch screen. | `generative` | paused | Jun 2025 | Sep 2025 |
-| [Forms](./forms/) | [↗](https://play.jasonjames.works/forms/) | KYC banking form experiments with JSON logic, multi-country support and wizard patterns. |  | done | Jul 2025 | Sep 2025 |
+| [typography](./typography/) | [↗](https://jas0nmjames.github.io/playground/typography/bungee.html) | A playground to explore &amp; experiment in the world of typography. |  | done | Nov 2022 | Sep 2025 |
+| [captions](./captions/) | [↗](https://jas0nmjames.github.io/playground/captions/) | Experimenting with HTML5's baked in captions. |  | done | Jan 2023 | Sep 2025 |
+| [playground-chatbots](./chatbots/) | [↗](https://jas0nmjames.github.io/playground/chatbots/) | Experiments with chatbots and live chat: traditional dialog bots, NLP and NLU, large language models, live chat widgets and conversation design. |  | archived | Mar 2023 | Sep 2025 |
+| [Exit Modals Demo](./exit-modals/) | [↗](https://jas0nmjames.github.io/playground/exit-modals/) | Three iterations on exit-intent modals and new-tab interstitials. |  | done | Apr 2023 | Sep 2025 |
+| [HTML Media Best Practices](./html-media-best-practices/) | [↗](https://jas0nmjames.github.io/playground/html-media-best-practices/) | Demos of accessible, performant images and video on the web: responsive and lazy-loaded images, self-hosted video, and YouTube and Vimeo embeds. |  | done | Jul 2023 | Nov 2026 |
+| [Currency Input](./currency-input/) | [↗](https://jas0nmjames.github.io/playground/currency-input/) | A text field that formats digits as US dollars while you type. |  | done | Sep 2024 | Sep 2025 |
+| [Tiny](./tiny/) | [↗](https://jas0nmjames.github.io/playground/tiny/) | A tiny scroll-snapping site sized for an Apple Watch screen. | `generative` | paused | Jun 2025 | Sep 2025 |
+| [Forms](./forms/) | [↗](https://jas0nmjames.github.io/playground/forms/) | KYC banking form experiments with JSON logic, multi-country support and wizard patterns. |  | done | Jul 2025 | Sep 2025 |
 | [ephemeral guidance](./ephemeral-guidance/) | — | Notes on the 'unknown unknowns' of interfaces generated on the fly, through the lens of digital banking. |  | paused | Aug 2025 | Sep 2025 |
-| [Arrival](./arrival/) | [↗](https://play.jasonjames.works/arrival/) | An image generator and decoder for Heptapod B, the logogram language in the film Arrival (2016). | `generative` | done | Aug 2025 | Sep 2025 |
+| [Arrival](./arrival/) | [↗](https://jas0nmjames.github.io/playground/arrival/) | An image generator and decoder for Heptapod B, the logogram language in the film Arrival (2016). | `generative` | done | Aug 2025 | Sep 2025 |
 | [Microwave](./microwave/) | — | Concept: upload a photo of a plate of food and get a microwave time that leaves it hot, but not too hot. | `generative` | paused | Sep 2025 | Sep 2025 |
-| [Shapes](./shapes/) | [↗](https://play.jasonjames.works/shapes/) | Labeled shapes from a small list of items drop and bounce around the page, with Matter.js physics. | `generative` | done | Sep 2025 | Sep 2025 |
+| [Shapes](./shapes/) | [↗](https://jas0nmjames.github.io/playground/shapes/) | Labeled shapes from a small list of items drop and bounce around the page, with Matter.js physics. | `generative` | done | Sep 2025 | Sep 2025 |
 | [Velocity — Textured v1.1.0](./terminal-velocity/) | — | A three.js game over procedural terrain, with triplanar textures, scattered rocks and enemies. It needs a build step, so there's no live site yet. | `generative` | paused | Sep 2025 | Mar 2026 |
 | [Rock and Bop](./rock-and-bop/) | — | A music maker for adults and kids. Design only, for now. | `generative` | archived | Mar 2026 | Mar 2026 |
 | [Scravax Drift Derby (Georgia)](./project-scravax/) | [↗](https://project-scravax.netlify.app/) | A browser drift-racing game: six laps against bots, or against a second player. Made with Claude in about an hour. | `generative` | done | Mar 2026 | Mar 2026 |
-| [Technology & Society: A Primer for Designers](./tech-and-society-course/) | [↗](https://play.jasonjames.works/tech-and-society-course/tech-society-primer.html) | A single-page HTML primer exploring how technology shapes human experience — written for designers who want a rigorous intellectual foundation before they build. | `generative` | paused | Apr 2026 | Apr 2026 |
-| [Small as Voyager](./small-as-voyager/) | [↗](https://play.jasonjames.works/small-as-voyager/) | A one-page portfolio small enough to fit in Voyager's memory: about 5.5 KB of hand-written HTML and CSS, with no scripts, web fonts or images, ending in a line drawing of the spacecraft. |  | paused | Apr 2026 | Nov 2026 |
-| [dut dut](./dut-dut/) | [↗](https://dutdut.jasonjames.works/) | Write, hear and learn from drumline cadences: paint hits onto a grid, read them as notation, play them on a synthesized drumline and export MIDI, audio or a score. |  | done | Jul 2026 | Dec 2026 |
-| [Strikefleet Omega — Recreated](./strikefleet-omega-recreated/) | [↗](https://play.jasonjames.works/strikefleet-omega-recreated/) | A browser fan tribute to Strikefleet Omega (~2012), the draw-a-flight-path carrier-defense game. Vanilla JavaScript and canvas, no build step. |  | active | Jul 2026 | Jul 2026 |
-| [Marimba navigator](./marimba/) | [↗](https://play.jasonjames.works/marimba/) | A playable three-octave marimba that lights up a card for each scale degree as you play. | `generative` | done | Sep 2026 | Sep 2026 |
-| [Liquid hourglass](./liquid-hourglass/) | [↗](https://play.jasonjames.works/liquid-hourglass/) | A double liquid-motion hourglass driven by a particle fluid simulation rather than scripted animation. Tap it to turn it over. | `generative` | done | Nov 2026 | Nov 2026 |
-| [Medianville](./mapping-synthetic-transactions/) | [↗](https://medianville.jasonjames.works/) | One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town, a full-scale county with every household in its own home, and a printed map sheet, with a systems lens and a data explorer. | `generative` | active | Nov 2026 | Nov 2026 |
+| [Technology & Society: A Primer for Designers](./tech-and-society-course/) | [↗](https://jas0nmjames.github.io/playground/tech-and-society-course/tech-society-primer.html) | A single-page HTML primer exploring how technology shapes human experience — written for designers who want a rigorous intellectual foundation before they build. | `generative` | paused | Apr 2026 | Apr 2026 |
+| [Small as Voyager](./small-as-voyager/) | [↗](https://jas0nmjames.github.io/playground/small-as-voyager/) | A one-page portfolio small enough to fit in Voyager's memory: about 5.5 KB of hand-written HTML and CSS, with no scripts, web fonts or images, ending in a line drawing of the spacecraft. |  | paused | Apr 2026 | Nov 2026 |
+| [dut dut](./dut-dut/) | [↗](https://dutdut.netlify.app/) | Write, hear and learn from drumline cadences: paint hits onto a grid, read them as notation, play them on a synthesized drumline and export MIDI, audio or a score. |  | done | Jul 2026 | Dec 2026 |
+| [Strikefleet Omega — Recreated](./strikefleet-omega-recreated/) | [↗](https://jas0nmjames.github.io/playground/strikefleet-omega-recreated/) | A browser fan tribute to Strikefleet Omega (~2012), the draw-a-flight-path carrier-defense game. Vanilla JavaScript and canvas, no build step. |  | active | Jul 2026 | Jul 2026 |
+| [Marimba navigator](./marimba/) | [↗](https://jas0nmjames.github.io/playground/marimba/) | A playable three-octave marimba that lights up a card for each scale degree as you play. | `generative` | done | Sep 2026 | Sep 2026 |
+| [Liquid hourglass](./liquid-hourglass/) | [↗](https://jas0nmjames.github.io/playground/liquid-hourglass/) | A double liquid-motion hourglass driven by a particle fluid simulation rather than scripted animation. Tap it to turn it over. | `generative` | done | Nov 2026 | Nov 2026 |
+| [Medianville](./mapping-synthetic-transactions/) | [↗](https://medianville.netlify.app/) | v6, the realistic city, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer. | `generative` | active | Nov 2026 | Dec 2026 |
 <!-- END DIRECTORY -->
 
 ## Generative Experiments
@@ -41,17 +41,17 @@ Building things I couldn't before, [at great expense](https://www.youtube.com/wa
 <!-- BEGIN GENERATIVE -->
 | Project | Site | Description | Tags | Status | Published | Updated |
 |---|---|---|---|---|---|---|
-| [Tiny](./tiny/) | [↗](https://play.jasonjames.works/tiny/) | A tiny scroll-snapping site sized for an Apple Watch screen. | `generative` | paused | Jun 2025 | Sep 2025 |
-| [Arrival](./arrival/) | [↗](https://play.jasonjames.works/arrival/) | An image generator and decoder for Heptapod B, the logogram language in the film Arrival (2016). | `generative` | done | Aug 2025 | Sep 2025 |
+| [Tiny](./tiny/) | [↗](https://jas0nmjames.github.io/playground/tiny/) | A tiny scroll-snapping site sized for an Apple Watch screen. | `generative` | paused | Jun 2025 | Sep 2025 |
+| [Arrival](./arrival/) | [↗](https://jas0nmjames.github.io/playground/arrival/) | An image generator and decoder for Heptapod B, the logogram language in the film Arrival (2016). | `generative` | done | Aug 2025 | Sep 2025 |
 | [Microwave](./microwave/) | — | Concept: upload a photo of a plate of food and get a microwave time that leaves it hot, but not too hot. | `generative` | paused | Sep 2025 | Sep 2025 |
-| [Shapes](./shapes/) | [↗](https://play.jasonjames.works/shapes/) | Labeled shapes from a small list of items drop and bounce around the page, with Matter.js physics. | `generative` | done | Sep 2025 | Sep 2025 |
+| [Shapes](./shapes/) | [↗](https://jas0nmjames.github.io/playground/shapes/) | Labeled shapes from a small list of items drop and bounce around the page, with Matter.js physics. | `generative` | done | Sep 2025 | Sep 2025 |
 | [Velocity — Textured v1.1.0](./terminal-velocity/) | — | A three.js game over procedural terrain, with triplanar textures, scattered rocks and enemies. It needs a build step, so there's no live site yet. | `generative` | paused | Sep 2025 | Mar 2026 |
 | [Rock and Bop](./rock-and-bop/) | — | A music maker for adults and kids. Design only, for now. | `generative` | archived | Mar 2026 | Mar 2026 |
 | [Scravax Drift Derby (Georgia)](./project-scravax/) | [↗](https://project-scravax.netlify.app/) | A browser drift-racing game: six laps against bots, or against a second player. Made with Claude in about an hour. | `generative` | done | Mar 2026 | Mar 2026 |
-| [Technology & Society: A Primer for Designers](./tech-and-society-course/) | [↗](https://play.jasonjames.works/tech-and-society-course/tech-society-primer.html) | A single-page HTML primer exploring how technology shapes human experience — written for designers who want a rigorous intellectual foundation before they build. | `generative` | paused | Apr 2026 | Apr 2026 |
-| [Marimba navigator](./marimba/) | [↗](https://play.jasonjames.works/marimba/) | A playable three-octave marimba that lights up a card for each scale degree as you play. | `generative` | done | Sep 2026 | Sep 2026 |
-| [Liquid hourglass](./liquid-hourglass/) | [↗](https://play.jasonjames.works/liquid-hourglass/) | A double liquid-motion hourglass driven by a particle fluid simulation rather than scripted animation. Tap it to turn it over. | `generative` | done | Nov 2026 | Nov 2026 |
-| [Medianville](./mapping-synthetic-transactions/) | [↗](https://medianville.jasonjames.works/) | One simulated day in Medianville, an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) on a 3D miniature town, a full-scale county with every household in its own home, and a printed map sheet, with a systems lens and a data explorer. | `generative` | active | Nov 2026 | Nov 2026 |
+| [Technology & Society: A Primer for Designers](./tech-and-society-course/) | [↗](https://jas0nmjames.github.io/playground/tech-and-society-course/tech-society-primer.html) | A single-page HTML primer exploring how technology shapes human experience — written for designers who want a rigorous intellectual foundation before they build. | `generative` | paused | Apr 2026 | Apr 2026 |
+| [Marimba navigator](./marimba/) | [↗](https://jas0nmjames.github.io/playground/marimba/) | A playable three-octave marimba that lights up a card for each scale degree as you play. | `generative` | done | Sep 2026 | Sep 2026 |
+| [Liquid hourglass](./liquid-hourglass/) | [↗](https://jas0nmjames.github.io/playground/liquid-hourglass/) | A double liquid-motion hourglass driven by a particle fluid simulation rather than scripted animation. Tap it to turn it over. | `generative` | done | Nov 2026 | Nov 2026 |
+| [Medianville](./mapping-synthetic-transactions/) | [↗](https://medianville.netlify.app/) | v6, the realistic city, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer. | `generative` | active | Nov 2026 | Dec 2026 |
 <!-- END GENERATIVE -->
 
 ## Maintaining the Directory
@@ -59,7 +59,7 @@ Building things I couldn't before, [at great expense](https://www.youtube.com/wa
 Three things are generated from each project folder's `README.md` frontmatter by `scripts/build.js`:
 
 - the Directory and Generative Experiments tables above (oldest first)
-- the [directory website](https://play.jasonjames.works/), `index.html` (newest first, pinned projects on top)
+- the [directory website](https://jas0nmjames.github.io/playground/), `index.html` (newest first, pinned projects on top)
 - `projects.json`, the same list as data, for other sites to read
 
 Don't edit them by hand between the `<!-- BEGIN ... -->` and `<!-- END ... -->` markers, in this README or in `index.html`. Everything outside the markers is hand-written. The page's styles and script are in `assets/`, and follow [jasonjames.works](https://jasonjames.works/).
@@ -75,7 +75,7 @@ published: YYYY-MM-DD
 updated: YYYY-MM-DD
 status: active             # active, paused, done or archived; required
 tags: generative           # optional: comma-separated, each one becomes a filter on the page
-url: https://example.com   # optional: only if it's deployed somewhere other than play.jasonjames.works/<folder>/
+url: https://example.com   # optional: only if it's deployed somewhere other than GitHub Pages
 nosite: true               # optional: no live site (design-only, or needs a build step Pages can't run)
 title: Display name        # optional: otherwise the README's # heading
 summary: One or two sentences for the page and the tables.  # optional: otherwise the first paragraph
@@ -83,22 +83,10 @@ pinned: 1                  # optional: pin to the top of the page; lower numbers
 thumbnail: shots/home.webp # optional: otherwise thumbnail.webp/.jpg/.png in the folder
 thumbnail_alt: What it shows  # optional: otherwise the thumbnail is treated as decorative
 preview: shots/loop.mp4    # optional: otherwise preview.mp4/.webm in the folder
-### Deployment
-
-Netlify builds three projects from `main` of this repository (GitHub Pages is off):
-
-| Netlify project | Base directory | Build | Publish | Domain |
-| --- | --- | --- | --- | --- |
-| `jasonsplayground` | repo root | none | repo root | https://play.jasonjames.works |
-| `medianville` | `mapping-synthetic-transactions/` | none | `mapping-synthetic-transactions/` | https://medianville.jasonjames.works |
-| `dutdut` | `dut-dut/` | `npm run build` ([netlify.toml](dut-dut/netlify.toml)) | `dut-dut/dist` | https://dutdut.jasonjames.works |
-
-Every other project is served by the root site at `https://play.jasonjames.works/<folder>/`. Medianville and dut dut serve from `/` on their own subdomains, so their pages use relative paths. The root [`_redirects`](_redirects) sends old `/mapping-synthetic-transactions/*` and `/dut-dut/*` links on the root site to those subdomains with a 301. It only affects the root site, because the other two projects publish from their own folders.
-
 ---
 ```
 
-By default the **Site** link points to `https://play.jasonjames.works/<folder>/`. Set `url` only if the project is deployed elsewhere (e.g. Netlify) or the entry page isn't `index.html`. Set `nosite: true` to show — instead. Vite projects (`npm run build`) won't run from the root site as committed, so give them their own Netlify project and `url`, or `nosite`.
+By default the **Site** link points to `https://jas0nmjames.github.io/playground/<folder>/`. Set `url` only if the project is deployed elsewhere (e.g. Netlify) or the entry page isn't `index.html`. Set `nosite: true` to show — instead. Vite projects (`npm run build`) won't run from GitHub Pages as committed, so give them a Netlify `url` or `nosite`.
 
 3. Take its screenshot (and, for something that moves, a 5-second preview video). This uses the Google Chrome on your Mac, with no npm packages:
 
@@ -120,7 +108,7 @@ node scripts/build.js
 
 ### How it updates itself
 
-The GitHub Actions workflow (`.github/workflows/update-directory.yml`) runs on every push to `development` and commits the regenerated files there if anything changed, so they reach `main` with the next pull request. `main` only accepts pull requests, so the workflow can't push to it; on `main` and on pull requests into `main` it runs `node scripts/build.js --check` instead, which fails if anything is out of date. Netlify publishes `main`, so the website updates when that pull request merges.
+The GitHub Actions workflow (`.github/workflows/update-directory.yml`) runs on every push to `development` and commits the regenerated files there if anything changed, so they reach `main` with the next pull request. `main` only accepts pull requests, so the workflow can't push to it; on `main` and on pull requests into `main` it runs `node scripts/build.js --check` instead, which fails if anything is out of date. GitHub Pages publishes `main`, so the website updates when that pull request merges.
 
 ### Pinning
 
@@ -178,7 +166,7 @@ Directory automation built with [Claude](https://claude.ai) (claude-sonnet-4-6) 
 
 November 17, 2026 maintenance session: merged the Dependabot vite 7.3.7 bumps and deleted merged branches; fixed broken Site links (dut-dut → Netlify, Technology & Society → its primer page, terminal-velocity → no site, since it needs a build step); restored the HTML Media Best Practices hub page and frontmatter; added frontmatter to Strikefleet Omega; taught `build-readme.js` to read hard-wrapped description paragraphs; added the usage rollup below.
 
-November 23, 2026 directory website session: built the [directory website](https://play.jasonjames.works/) (`index.html`, `assets/`) in the style of jasonjames.works, with pinned projects, tag filters, light, black-and-white and dark modes, and screenshots and hover previews; replaced `build-readme.js` with `scripts/build.js` (README tables, `index.html`, `projects.json`, and a `--check` mode) and `scripts/projects.js`; added `scripts/capture-media.mjs`, which takes the screenshots and preview videos with the local Chrome; added `title`, `summary`, `pinned`, `thumbnail`, `thumbnail_alt` and `preview` frontmatter, with summaries for 18 projects; replaced `update-readme.yml`, which failed whenever it had a change to push to the protected `main`, with `update-directory.yml`. Its rows count model API requests (about 100 Opus and 2 Haiku), at 18 Wh each.
+November 23, 2026 directory website session: built the [directory website](https://jas0nmjames.github.io/playground/) (`index.html`, `assets/`) in the style of jasonjames.works, with pinned projects, tag filters, light, black-and-white and dark modes, and screenshots and hover previews; replaced `build-readme.js` with `scripts/build.js` (README tables, `index.html`, `projects.json`, and a `--check` mode) and `scripts/projects.js`; added `scripts/capture-media.mjs`, which takes the screenshots and preview videos with the local Chrome; added `title`, `summary`, `pinned`, `thumbnail`, `thumbnail_alt` and `preview` frontmatter, with summaries for 18 projects; replaced `update-readme.yml`, which failed whenever it had a change to push to the protected `main`, with `update-directory.yml`. Its rows count model API requests (about 100 Opus and 2 Haiku), at 18 Wh each.
 
 ### Usage estimates across the playground
 

@@ -19,6 +19,8 @@ The exploration prototypes made in the Claude app on Nov 26 (H4 realism, the D2 
 
 ## Running log
 
+The work after viewer v5 reached `main` on 2026-12-03 ([#165](https://github.com/jas0nmjames/playground/pull/165) to [#170](https://github.com/jas0nmjames/playground/pull/170): fidelity 2, movers, the ring no-go, A5 and wave 3v) moved to [M8 The realistic city's log](../08-realistic-city/README.md#running-log) when M8 began on 2026-12-08.
+
 | Date | Where | What |
 |---|---|---|
 | 2026-11-21 | [#83](https://github.com/jas0nmjames/playground/pull/83) | The viewer falls back to the Map when WebGL can't start |
@@ -38,16 +40,12 @@ The exploration prototypes made in the Claude app on Nov 26 (H4 realism, the D2 
 | 2026-12-02 | This pull request | Wave 3a, the Full scale city: the switch holds the Miniature and Full scale, and Full scale (loaded only on the first switch) draws the whole county from the plan, every household in its own home, with era-kit detail near the camera, look 4, quality levels, district tabs and place, district and neighborhood details. Each view has one map control opening the same full map sheet, redrawn from the plan with every record at its real address (decision 3.16); the 20 × 20 Map is gone and `view=map` opens the sheet over the Miniature. Public service is dash-dot with a triangle head, and a failure's × lands where the attempt stopped. Decisions [3.17 to 3.19](../decisions.md#317-two-cities-over-one-dataset); the design source is the [view architecture](../../reference/medianville-view-architecture.md) |
 | 2026-12-02 | [#153](https://github.com/jas0nmjames/playground/pull/153) | Full scale: the sky follows the camera, the district tabs frame each district inside the detail range, Fox Hollow's owner changes and grown builder trees ([3.31](../decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](../decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)) |
 | 2026-12-03 | [#154](https://github.com/jas0nmjames/playground/pull/154) | The Miniature's board edge: v3's pale edge printed as the map sheet's margin, no table, no land past the board ([3.33](../decisions.md#333-the-miniature-ends-in-v3s-board-edge-printed-as-the-map-sheets-margin)) |
-| 2026-12-07 | This pull request | Full scale fidelity, second pass: lettered shop and place signs and street-name blades from the plan's own names, the lab's seven car kinds (driveway cars follow each household's vehicles), half-full parking lots, window sills and muntins, porch forms and wings, and wires between poles ([3.36](../decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)) |
-| 2026-12-07 | This pull request | Movers made from real trips ([3.37](../decisions.md#337-movers-are-records-in-motion-in-both-cities)): walkers, cars and paratransit vans only for records with a travel mode, routed along the plan's streets, tappable (the record opens, the camera follows for a few seconds), with ages, an even tone palette, and strollers, canes and wheelchairs only where the data calls for them; no filler traffic in either city; walking legs in Full scale; capped per quality level and on a phone |
-| 2026-12-08 | [#170](https://github.com/jas0nmjames/playground/pull/170) | Wave 3v, A5 the valley city ([3.39](../decisions.md#339-a5-the-valley-city-is-the-layout-direction)): spec-v2 and plan-v2, with Jason's four decisions on the proposal ([3.40–3.43](../decisions.md#340-larkin-keeps-its-tract-east-of-downtown-and-gains-its-own-creek)): Brannock Run at Larkin's west end, county roads into the outer suburbs, the north community, the smallest lens rewordings; plan-v1 kept beside it with a building id map for old links ([5.9](../decisions.md#59-plan-versions-side-by-side-and-a-building-id-map)); [the prompt](prompts/wave3v-a5-spec-plan-v2.md) |
 
 The Nov 23 commits went straight to `development`, so they can't be filed under a GitHub milestone; they're listed in its description. [`fae067f`](https://github.com/jas0nmjames/playground/commit/fae067f), pushed among them, is the playground's directory website, not Medianville. From here on, Medianville work goes through a pull request so it can be filed.
 
 ## What I decided, and roads not taken
 
 - [3.9 End marks that linger, and failure flags that come down](../decisions.md#39-end-marks-that-linger-and-small-failure-flags-that-come-down), [3.10 Failure is crimson everywhere](../decisions.md#310-failure-is-crimson-everywhere), [3.11 The Activity feed holds still](../decisions.md#311-the-activity-feed-holds-still-while-you-use-it).
-- The city's layout: [3.38 The three ring layout drawings are a no-go](../decisions.md#338-the-three-ring-layout-drawings-are-a-no-go), [3.39 A5, the valley city](../decisions.md#339-a5-the-valley-city-is-the-layout-direction), then [3.40](../decisions.md#340-larkin-keeps-its-tract-east-of-downtown-and-gains-its-own-creek) to [3.43](../decisions.md#343-the-smallest-lens-rewordings-the-new-land-needs) and [5.9](../decisions.md#59-plan-versions-side-by-side-and-a-building-id-map) for spec-v2 and plan-v2.
 - [4.7 Layer colors in two lightness tiers](../decisions.md#47-layer-colors-in-two-lightness-tiers), still waiting for Jason's review.
 - The polish pass, [7.1 to 7.11](../decisions.md#7-polish-pass-2026-11-22).
 - The public sharing pass: [6.6 A shorter intro](../decisions.md#66-a-shorter-intro-with-a-one-line-credit), [6.7 Features explained in the README, with GIFs](../decisions.md#67-features-explained-in-the-readme-with-gifs) and [6.8 The site describes only work done to date](../decisions.md#68-the-site-describes-only-work-done-to-date). Not taken: a welcome wizard inside the viewer.
@@ -58,4 +56,4 @@ The Nov 23 commits went straight to `development`, so they can't be filed under 
 
 ## What it set up next
 
-A city that's ready to be mined: [Next](../next-mining-for-projects/).
+A city that's ready to be mined: [Next](../next-mining-for-projects/). The layout work after v5 (A5, plan-v2) and the rebuild of every view on it continue in [M8 The realistic city](../08-realistic-city/).

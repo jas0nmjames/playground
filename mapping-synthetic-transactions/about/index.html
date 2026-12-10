@@ -49,6 +49,8 @@ li::marker { color:var(--ink2); }
 .toc ol { columns:2; column-gap:28px; margin:0; }
 .toc li { margin:0 0 6px; font-size:15px; break-inside:avoid; }
 .note { font-size:14.5px; color:var(--ink2); }
+.feat-img { margin:14px 0; }
+.feat-img img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--line); }
 p.group { margin:14px 0 4px; }
 dl.who { margin:0 0 14px; }
 dl.who dt { font-weight:700; margin-top:14px; }
@@ -741,11 +743,11 @@ footer a { color:var(--ink2); }
     <h2 id="toc-h">On this page</h2>
     <ol>
       <li><a href="#what">What this is</a></li>
+      <li><a href="#city">The city</a>, <a href="#explorer">the data explorer</a> and <a href="#lens">the systems lens</a></li>
       <li><a href="#origin">Where it came from</a></li>
       <li><a href="#method">How it was made</a></li>
       <li><a href="#sources">Data sources</a></li>
-      <li><a href="#real">What’s real and what isn’t</a></li>
-      <li><a href="#limits">Limits</a></li>
+      <li><a href="#real">What’s real and what isn’t, and the limits</a></li>
       <li><a href="#blind">What Medianville can’t see yet</a></li>
       <li><a href="#next">What’s next</a></li>
       <li><a href="#credits">Who made it</a></li>
@@ -757,7 +759,31 @@ footer a { color:var(--ink2); }
   <p>Medianville is a simulated American city of about 100,000 people, built to match the country as a whole. The site opens on one day there, Wednesday, March 3, 2027: about 200,000 transactions. Paychecks, bus fares, autopays, declined cards, hours of unpaid caregiving. A menu in the header opens 18 other days that together stand for the year (Saturdays and Sundays, paydays, holidays, a storm, a heat wave), and the first version of the day.</p>
   <p>Each one is a <em>job to be done</em>: something a person was trying to get done. A record can be a purchase or a bill, but it can also be a form, a wait, a wasted trip or an hour spent caring for a parent. Each says what the job was, who paid, who else paid, what it cost in time and effort, and whether it worked.</p>
   <p>Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. declines a card at 5 p.m.) and the systems underneath that decide who they work for. The goal is to find small, practical fixes for daily life at the margins.</p>
-  <p>There are two ways in. <a href="../">The city</a> plays the day back on a miniature town or a county-sized Full scale city, each opening a printed map sheet, with a systems lens that opens over it. The <a href="../explorer/">data explorer</a> lays out the same records as tables to filter, search and group.</p>
+  <!-- BEGIN features-about -->
+<h2 id="city">The city</h2>
+<p><strong>One city, A5, in every view.</strong> The Map, the Miniature, Full scale, the systems lens and Data describe the same valley city, drawn from plan-v2: the same places, the same names, the six districts in their cells with the Ash River, the creeks, the rail, the interstate, the spur and the Parkway between them.</p>
+<p><strong>Two cities: Miniature and Full scale.</strong> The switch (or M) moves between two cities over the same day. The <strong>Miniature</strong> opens first: the A5 valley city on a 24 × 18 board, where one home stands for about 150 households and one place for about 20 organizations, so the whole day fits on one board. Each district is in its own era’s buildings (rowhouses and towers Downtown, ranches in the inner suburbs, builder plans in the outer suburbs, mill cottages in Ashford Mills, farm-town houses in Dunmore, farmsteads in the open country), and what each building stands for is printed on the board. The out-of-town places sit on the collar at the State Road, and a grid of A to X across and 1 to 18 down runs along the edge. Tilt-shift is on by default. A Flows button draws ribbons between the districts for the day so far, by records, money or failures. Turn, tilt and zoom it; trees sway in the wind, and clouds cast slow shadows by day. <strong>Full scale</strong> puts every household in its own home and every organization at its own address, across the whole county: the six districts, the Ash River, the interstate, the farms. It downloads only when you first switch to it. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.</p>
+<p><strong>Names on the Miniature.</strong> Districts, communities and landmarks are named on chips pinned to the board by thin stems. The chips scale with the board, from 6 to 40 px, and the lower-ranked names give way where they would overlap (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#357-miniature-labels-scale-with-the-board-clamped-640-px-lower-ranks-give-way">3.57</a>, <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#358-miniature-labels-pinned-chips">3.58</a>).</p>
+<p><strong>People and cars are real trips.</strong> Every walker, car and paratransit van is a record with a travel mode, routed along the plan’s streets, and nothing else moves: there is no filler traffic in either city. Tap one to open its record; it shows the person’s age, and strollers, canes and wheelchairs appear only where the data calls for them. In Full scale on Balanced and High the camera follows the one you tap for a few seconds, and walking legs are drawn (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#337-movers-are-records-in-motion-in-both-cities">3.37</a>).</p>
+<p class="feat-img"><img src="../readme-media/08-full-scale.webp" alt="Full scale at noon on High quality, lit like the era kits lab: Downtown's grid of brick rowhouses, apartment blocks and towers from above, failure flags on the places where attempts stopped, the district tabs along the top with Downtown chosen, the minimap in the corner and the Activity panel on the right." loading="lazy" decoding="async"></p>
+<p><strong>Full scale’s light and detail.</strong> The sky follows the camera and lights the city with the sun: sky and hemisphere light, exposure and a grade on every quality level, the same look as the era kits lab, and cameras that keep the sun behind or beside you (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#346-full-scale-takes-the-era-kits-labs-light">3.46</a>, <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them">3.47</a>). On Balanced and High, yard trees are the lab’s lobed trees (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high">3.48</a>), shops and places carry lettered signs, streets have name blades, cars come in seven kinds, parking lots are about half full, windows have sills and muntins, porches have their own forms, and wires run between the poles (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires">3.36</a>). About half of Fox Hollow’s houses show owner changes (porches, sheds, fences, solar panels, new door colors) (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out">3.31</a>, <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high">3.32</a>).</p>
+<p><strong>Moving around Full scale.</strong> Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today’s records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered">3.59</a>).</p>
+<p><strong>The map.</strong> Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it’s open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.</p>
+<p class="feat-img"><img src="../readme-media/09-map-sheet.webp" alt="The map sheet opened over the Miniature at noon: a printed sheet of plan-v2's Downtown with its neighborhoods (Riverfront, Foundry District, Old Depot, Midtown, College Hill), the Ash River, the rail, the I-361 spur toward Garfield Park in the inner suburbs, and failure markers, with the key at the lower left and a Close button at the top right. The Activity panel and the timeline stay on screen." loading="lazy" decoding="async"></p>
+<p><a href="https://medianville.netlify.app/?intro=0">Try it: Miniature →</a> · <a href="https://medianville.netlify.app/?intro=0#view=full">Try it: Full scale →</a> · <a href="https://medianville.netlify.app/?intro=0#view=map">Try it: the map →</a></p>
+<p><strong>Playback speed.</strong> Live, or 1, 5 or 20 minutes a second.</p>
+<p><a href="https://medianville.netlify.app/?intro=0">Try it →</a></p>
+<p><strong>Change the day.</strong> The baseline Wednesday plus 18 other typed days of 2027, including a winter storm, a heat wave, tax refunds and Social Security Wednesdays.</p>
+<p><a href="https://medianville.netlify.app/?intro=0&amp;run=v2-2027-01-19">Try it: winter storm →</a></p>
+<p><strong>Records and households.</strong> Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household’s whole day.</p>
+<p><a href="https://medianville.netlify.app/?intro=0&amp;run=v2-2027-03-03#record=R0093156">Try it →</a></p>
+<h2 id="explorer">Data explorer</h2>
+<p>Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. <em>Didn’t work</em> counts what the run’s summary calls a failure, 6,168 on the baseline day: the 5,009 failed attempts (the Kind of record filter’s <em>Failed attempt</em>) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 6,168.</p>
+<p><a href="https://medianville.netlify.app/explorer/">Try it →</a></p>
+<h2 id="lens">Systems lens</h2>
+<p>The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.</p>
+<p><a href="https://medianville.netlify.app/#lens=larkin/district">Try it →</a></p>
+<!-- END features-about -->
 
   <h2 id="origin">Where it came from</h2>
   <p>It began with a question Jason asked: which American city or town best matches the country’s mix of wealth, race, class, industry and gender? The published rankings each pick a different winner, and the places that score well tend to leave out rural and small-town life, where many of the hardest daily jobs are.</p>
@@ -777,7 +803,7 @@ footer a { color:var(--ink2); }
     <li>Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.</li>
     <li>The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.</li>
     <li>v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was frozen, two readers read 200 of its records, and 300 more of the baseline day were written by hand.</li>
-    <li>The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. The views don’t draw this map yet.</li>
+    <li>The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. Every view draws it: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.</li>
   </ul>
   <p><strong>Sketch before rendering.</strong> Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.</p>
   <p>The city on this site opens on v2’s Wednesday. The day menu holds the 18 other days and the first version of the Wednesday, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.</p>
@@ -861,26 +887,33 @@ footer a { color:var(--ink2); }
   <p>Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s <a href="https://dsl.richmond.edu/panorama/redlining/">Mapping Inequality</a> and <a href="https://dsl.richmond.edu/panorama/renewal/">Renewing Inequality</a>; the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md">design record</a> lists the figures that were checked and reworded.</p>
   <p class="note">Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.</p>
 
-  <h2 id="real">What’s real and what isn’t</h2>
-  <ul>
-    <li><strong>Real:</strong> national rates and program rules, and the names of federal programs and agencies, such as the IRS, Medicare, SNAP and the Postal Service. The jobs make no sense without them.</li>
-    <li><strong>Invented:</strong> every person, household, business, local agency, church and street.</li>
-    <li>The blocks in the systems lens are composites of documented US patterns, such as redlining, branch closures and cut bus routes. They’re labeled as composites on screen. Each district also has circumstances that hold across the whole district, written from national figures and documented cases, with nothing local named.</li>
-    <li>No real quote or real person ever appears in a record. Real evidence enters only as numbers.</li>
-  </ul>
+  <!-- BEGIN features-real -->
+<h2 id="real">What’s real and what isn’t</h2>
+<ul>
+  <li><strong>Real:</strong> national rates and program rules, and federal program names such as the IRS, Medicare and SNAP.</li>
+  <li><strong>Invented:</strong> every person, household, business, local agency, church and street.</li>
+  <li><strong>Composite:</strong> the systems lens blocks.</li>
+</ul>
+<p>Main limits:</p>
+<ul>
+  <li>Households are built by rule to match national shares, not drawn from Census microdata.</li>
+  <li>Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.</li>
+  <li>Each typed day is simulated on its own; only the March month carries bills and loans forward.</li>
+  <li>Positions in the animated city are approximate: one home stands for about 150 households.</li>
+  <li>Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.</li>
+  <li>Car movement is rough in places: cars turn without easing, some start at the curb or fade in, and they can bunch up.</li>
+  <li>On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.</li>
+</ul>
+<!-- END features-real -->
 
-  <h2 id="limits">Limits</h2>
+  <h3 id="close-reading">From the close reading</h3>
   <p>v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> lists them:</p>
   <ul>
     <li>Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.</li>
     <li>Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.</li>
-    <li>Wages run about 14% high on purpose, to make up for households that are smaller than real ones. Compare households, not occupations.</li>
     <li>A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.</li>
     <li>Overdraft fees fall on fewer accounts than in life.</li>
-    <li>Each typed day is simulated on its own. Only the March month carries unpaid bills and loans from one day to the next.</li>
     <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
-    <li>In the animated city, positions are approximate: the run’s six districts are drawn on a smaller model town.</li>
-    <li>A record’s travel miles come from the simulator’s table of distances between districts, so they can differ from distances on the city’s map until trips are routed on it.</li>
   </ul>
 
   <h2 id="blind">What Medianville can’t see yet</h2>
@@ -897,13 +930,15 @@ footer a { color:var(--ink2); }
   </ul>
 
   <h2 id="next">What’s next</h2>
+  <p>The latest pass, M8, made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5’s cells, and Full scale’s light and trees now follow the era kits lab. Car movement is the known issue: cars don’t turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.</p>
   <p>Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:</p>
   <ul>
+    <li>Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.</li>
     <li>A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.</li>
     <li>The systems lens showing what helped places, not only what held them back.</li>
     <li>A triple bottom line overlay: people, planet, profit.</li>
     <li>Unpaid help between households, in the next simulator run.</li>
-    <li>The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–T / 1–20 grid on the county map sheet.</li>
+    <li>The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–X / 1–18 grid on the county map sheet.</li>
     <li>Evals of how realistic the records are.</li>
     <li>Clean-up: a sweep of all older text for British spellings, so it is American English throughout.</li>
   </ul>
