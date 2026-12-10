@@ -2,7 +2,7 @@
 published: 2026-11-17
 updated: 2026-12-09
 tags: generative
-url: https://medianville.netlify.app/
+url: https://medianville.jasonjames.works/
 title: Medianville
 summary: v6, the realistic city, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
@@ -22,7 +22,7 @@ issue: 115
 
 Medianville is a fictitious American city of about 100,000 people. Built with publicly available research, it simulates representative days of financial life and beyond, including government services and unpaid labor. It shows the human goal behind each transaction and maps the surrounding societal contexts.
 
-**[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
+**[Open the city](https://medianville.jasonjames.works/)** · Simulated city, no real people
 
 ![The Miniature at noon on the baseline day: the whole 24 × 18 board of the A5 valley city seen from a little above, with the A to X and 1 to 18 grid along its edge, the six district names on chips pinned to the board by thin stems, smaller chips for communities and landmarks, Downtown's towers in the middle with the Ash River beside them, the Key with the line "One home stands for about 150 households · one place for about 20 organizations", and the Flows and Sound buttons, beside the Activity panel.](readme-media/00-miniature-board.jpg)
 
@@ -32,15 +32,15 @@ This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Ca
 
 ![Household H22924's declined $36.84 gas purchase at 11:23 a.m., open in the record sheet. The timeline is dragged into the evening, and the household's day then lists the abandoned groceries at 6:05 p.m., the cash fill-up, the declined card and the car insurance at 1:46 a.m.](readme-media/02-household.gif)
 
-[Try it →](https://medianville.netlify.app/?intro=0&run=v2-2027-03-03#household=H22924)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#household=H22924)
 
 ## More than money
 
 Government services and unpaid labor are records too. On the baseline day, more than one record in four is a public service (40,071) or an unpaid job (13,234).
 
-- A 56-year-old spends four hours caring for his wife when the home care aide misses the visit. [Try it →](https://medianville.netlify.app/explorer/?run=v2-2027-03-03#record-R0077959)
-- County EMS helps a 77-year-old up after a fall; the county levy covers the $448 cost. [Try it →](https://medianville.netlify.app/explorer/?run=v2-2027-03-03#record-R0201900)
-- A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.netlify.app/explorer/?run=v2-2027-03-03#record-R0188947)
+- A 56-year-old spends four hours caring for his wife when the home care aide misses the visit. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0077959)
+- County EMS helps a 77-year-old up after a fall; the county levy covers the $448 cost. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0201900)
+- A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0188947)
 
 ![The Activity panel's chips switch off purchases, income, bills and failures one at a time, until only public services (violet dashed paths) and unpaid work (white dotted paths) cross the miniature town on a weekday morning.](readme-media/03-beyond-money.gif)
 <!-- END features-opening -->
@@ -86,23 +86,23 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ![The map sheet opened over the Miniature at noon: a printed sheet of plan-v2's Downtown with its neighborhoods (Riverfront, Foundry District, Old Depot, Midtown, College Hill), the Ash River, the rail, the I-361 spur toward Garfield Park in the inner suburbs, and failure markers, with the key at the lower left and a Close button at the top right. The Activity panel and the timeline stay on screen.](readme-media/09-map-sheet.webp)
 
-[Try it: Miniature →](https://medianville.netlify.app/?intro=0) · [Try it: Full scale →](https://medianville.netlify.app/?intro=0#view=full) · [Try it: the map →](https://medianville.netlify.app/?intro=0#view=map)
+[Try it: Miniature →](https://medianville.jasonjames.works/?intro=0) · [Try it: Full scale →](https://medianville.jasonjames.works/?intro=0#view=full) · [Try it: the map →](https://medianville.jasonjames.works/?intro=0#view=map)
 
 **Playback speed.** Live, or 1, 5 or 20 minutes a second.
 
 ![Playback in Live at 7:41 a.m., when the city is taking children to school; the pointer switches to 5 and then 20 minutes a second, and drags the timeline into the evening.](readme-media/04-speed.gif)
 
-[Try it →](https://medianville.netlify.app/?intro=0)
+[Try it →](https://medianville.jasonjames.works/?intro=0)
 
 **Change the day.** The baseline Wednesday plus 18 other typed days of 2027, including a winter storm, a heat wave, tax refunds and Social Security Wednesdays.
 
 ![The day menu opens under the day control and lists v2's 19 days and v1's March 3. Choosing Tuesday, January 19, the winter storm, reloads the city on that day, with power outages among the latest records.](readme-media/05-days.gif)
 
-[Try it: winter storm →](https://medianville.netlify.app/?intro=0&run=v2-2027-01-19)
+[Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day.
 
-[Try it →](https://medianville.netlify.app/?intro=0&run=v2-2027-03-03#record=R0093156)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)
 
 ## Data explorer
 
@@ -110,7 +110,7 @@ Records, households, people, organizations and a summary, with filters, search, 
 
 ![The data explorer on the baseline day. Ticking Didn't work narrows 202,402 records to 6,168, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
 
-[Try it →](https://medianville.netlify.app/explorer/)
+[Try it →](https://medianville.jasonjames.works/explorer/)
 
 ## Systems lens
 
@@ -118,11 +118,11 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](readme-media/07-lens.gif)
 
-[Try it →](https://medianville.netlify.app/#lens=larkin/district)
+[Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
 ## For agents and LLMs
 
-Start at [llms.txt](https://medianville.netlify.app/llms.txt). Plain-markdown pages cover the method, data dictionary, runs and districts, and "Copy for AI" copies a record with context. Data is CC BY 4.0; cite it as synthetic.
+Start at [llms.txt](https://medianville.jasonjames.works/llms.txt). Plain-markdown pages cover the method, data dictionary, runs and districts, and "Copy for AI" copies a record with context. Data is CC BY 4.0; cite it as synthetic.
 
 How it's built: [`llms.txt`](llms.txt) is written by hand, with the provenance note to say once at the start of a session. [`agents/`](agents/) holds the Markdown pages (the About page, a data dictionary for every table, every run with its README and summary, the districts and the March month), and [`llms-full.txt`](llms-full.txt) is all of it in one file; every page starts with a line pointing back to `llms.txt`. `tools/build_agent_pages.py` (standard library only) writes `agents/`, `llms-full.txt` and the About page's schema.org Dataset from the About page, the run zips, the manifest, `systems-lens/blocks.json` and the month run record; run it after changing any of them and commit what it writes, since `sim/tests/test_agent_pages.py` fails when a page is stale. Agents bring their own compute: the day zips are linked on GitHub (`raw.githubusercontent.com`), not on this site, [`robots.txt`](robots.txt) keeps crawlers off the zips, and [`_headers`](_headers) serves the agent files as Markdown. Every page links `llms.txt` as **For agents** and in its head as `rel="alternate"`, and the viewer's intro ends with a line for agents.
 
@@ -141,9 +141,9 @@ Main limits:
 - Car movement is rough in places: cars turn without easing, some start at the curb or fade in, and they can bunch up.
 - On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
-What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.netlify.app/about/#blind).
+What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
 
-The full list is on the [About page](https://medianville.netlify.app/about/).
+The full list is on the [About page](https://medianville.jasonjames.works/about/).
 <!-- END features-body -->
 
 ## What's next
@@ -288,7 +288,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `evidence/` | The real-accounts research that came before the downloads: the human-evidence report (the first day scored against 69 real sources), its 69 sources, 76 findings and 25 quotes, and the prompt that produced them. The findings' `E` ids are the `evidence_ids` in `systems-lens/blocks.json`. |
 | `sources/` | The download manifest and log, the tools that build `sources/derived/` from the raw downloads, and the derived tables the simulator reads. Raw files stay out of git. |
 | `story/` | How the project was made, one folder per milestone: the documents behind it, the decision log and the screenshots, listed below |
-| `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, Pages and the Netlify site |
+| `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, play.jasonjames.works and medianville.jasonjames.works |
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
 | `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, two stills of Full scale and the map sheet (`08-full-scale.webp`, `09-map-sheet.webp`, copied from `screenshots/wave3a/` until they can be retaken as GIFs), and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
@@ -314,7 +314,7 @@ Everything in the data is synthetic. People, businesses and local agencies are i
 
 ### Data sources
 
-The research came in four rounds, and the [About page](https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/about/#sources) lists every source:
+The research came in four rounds, and the [About page](https://medianville.jasonjames.works/about/#sources) lists every source:
 
 1. **Calibration anchors** for the first run: the American Community Survey, Current Employment Statistics, the Diary of Consumer Payment Choice, SHED, United For ALICE, the Consumer Expenditure Survey and 2027 program figures ([run record](story/01-one-day/medianville-2027-03-03-run-record.md)).
 2. **Real accounts** beside the first day: 69 sources, 76 findings and 25 quotes in [`evidence/`](evidence/), summed up in the [evidence report](evidence/report.md), which named what v2 had to add.
@@ -400,7 +400,7 @@ Until M8 the town itself was v3's, unchanged by the look. Since M8 the board is 
 
 The code (the simulator in `sim/`, `tools/`, and the pages' HTML, JavaScript and CSS) is under the Mozilla Public License 2.0, the repository's [license](../LICENSE). The generated data, `systems-lens/blocks.json`, the hand-written records, the agent pages, the documents and the images are under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) ([`LICENSE-DATA`](LICENSE-DATA)). [`evidence/`](evidence/) is third-party material (quotes, sources and citations) and is under neither; the public datasets in `sources/` keep their publishers' terms. `fflate.js` is MIT.
 
-Cite it as: James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.netlify.app/ Data under CC BY 4.0. [`CITATION.cff`](CITATION.cff) has the same. Please say that the data is synthetic; the license can't require it, so the project asks.
+Cite it as: James, J. (2026). Medianville: a simulated American city's transactions [synthetic dataset]. https://medianville.jasonjames.works/ Data under CC BY 4.0. [`CITATION.cff`](CITATION.cff) has the same. Please say that the data is synthetic; the license can't require it, so the project asks.
 
 ## Claude
 

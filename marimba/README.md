@@ -94,7 +94,7 @@ If Claude Code can't reach the project (usually because step 2 hasn't been done)
 
 ### 4. Implement, preview, and list it
 
-Claude Code reads the `.dc.html` file in full plus what it imports, then rebuilds the design for the target — here plain HTML/CSS/JS, so GitHub Pages can serve it without a build step. Where each part of the design ended up:
+Claude Code reads the `.dc.html` file in full plus what it imports, then rebuilds the design for the target — here plain HTML/CSS/JS, so the root Netlify site can serve it without a build step. Where each part of the design ended up:
 
 | In the `.dc.html` design | In this folder |
 |---|---|

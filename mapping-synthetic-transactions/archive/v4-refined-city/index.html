@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Medianville: a simulated city’s transactions</title>
 <meta name="description" content="Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people.">
-<link rel="canonical" href="https://medianville.netlify.app/archive/v4-refined-city/">
+<link rel="canonical" href="https://medianville.jasonjames.works/archive/v4-refined-city/">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
 <meta property="og:title" content="Medianville: a simulated city’s transactions">
 <meta property="og:description" content="Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people.">
@@ -2464,7 +2464,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function aiText(id, run, row) {
     const o = {};
     for (const k of Object.keys(row)) o[k] = AI_NUM.has(k) ? (Number.isFinite(+row[k]) ? +row[k] : null) : String(row[k] ?? '');
-    return 'This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.netlify.app/llms.txt\n\n'
+    return 'This is a record from Medianville, a simulated American city (synthetic data, a project by Jason James). Context for agents: https://medianville.jasonjames.works/llms.txt\n\n'
       + `Record ${id}, run ${run}:\n${JSON.stringify(o, null, 2)}\n\n`
       + 'Starter questions: What led to this? Who else hit this friction on this day? What circumstances shaped it?';
   }

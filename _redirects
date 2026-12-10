@@ -1,0 +1,11 @@
+# Root site (Netlify project jasonsplayground, publishes the repo root).
+# Medianville and dut dut moved to their own subdomains. The medianville and dutdut
+# Netlify projects publish from their own folders, so this file doesn't affect them.
+# "!" forces the redirect: these folders still exist in the root deploy, and Netlify
+# would otherwise serve the file instead of redirecting.
+
+# dut dut's thumbnail isn't in its Vite build, so the directory keeps loading it here.
+/dut-dut/thumbnail.webp            /dut-dut/thumbnail.webp                       200
+
+/mapping-synthetic-transactions/*  https://medianville.jasonjames.works/:splat  301!
+/dut-dut/*                         https://dutdut.jasonjames.works/:splat       301!

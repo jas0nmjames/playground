@@ -8,7 +8,7 @@ https://creativecommons.org/licenses/by/4.0/
 The full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
 This file covers the mapping-synthetic-transactions/ folder of the jas0nmjames/playground
-repository, published at https://medianville.netlify.app/.
+repository, published at https://medianville.jasonjames.works/.
 
 
 What CC BY 4.0 covers
@@ -48,8 +48,8 @@ How to attribute
 ----------------
 
 Cite as: James, J. (2026). Medianville: a simulated American city's transactions
-[synthetic dataset]. https://medianville.netlify.app/ Data under CC BY 4.0.
+[synthetic dataset]. https://medianville.jasonjames.works/ Data under CC BY 4.0.
 
 Please also say that the data is synthetic: every person, household, business and street is
 invented, and no record describes a real person or place. The license cannot require that;
-the project asks it (https://medianville.netlify.app/llms.txt).
+the project asks it (https://medianville.jasonjames.works/llms.txt).

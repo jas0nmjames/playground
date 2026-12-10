@@ -47,7 +47,7 @@ available research, it simulates representative days of financial life and beyon
 including government services and unpaid labor. It shows the human goal behind each
 transaction and maps the surrounding societal contexts.
 
-**[Open the city](https://medianville.netlify.app/)** · Simulated city, no real people
+**[Open the city](https://medianville.jasonjames.works/)** · Simulated city, no real people
 
 [GIF 01-city]
 
@@ -113,7 +113,7 @@ composites of documented US patterns, and the loops are hypotheses, not findings
 [GIF 07-lens] [Try it]
 
 ## For agents and LLMs
-Start at [llms.txt](https://medianville.netlify.app/llms.txt). Plain-markdown pages cover
+Start at [llms.txt](https://medianville.jasonjames.works/llms.txt). Plain-markdown pages cover
 the method, data dictionary, runs and districts, and "Copy for AI" copies a record with
 context. Data is CC BY 4.0; cite it as synthetic.
 
@@ -128,10 +128,10 @@ Main limits:
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
 - Positions in the animated city are approximate.
 
-The full list is on the [About page](https://medianville.netlify.app/about/).
+The full list is on the [About page](https://medianville.jasonjames.works/about/).
 ~~~
 
-Links (base https://medianville.netlify.app/):
+Links (base https://medianville.jasonjames.works/):
 - Household: ?intro=0&run=v2-2027-03-03#household=H22924
 - Caregiving, EMS, IRS: explorer/?run=v2-2027-03-03#record-R0077959, then R0201900, R0188947
 - Miniature: ?intro=0 · Map: ?intro=0#view=map · Speed: ?intro=0

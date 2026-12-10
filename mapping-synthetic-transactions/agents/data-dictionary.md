@@ -1,4 +1,4 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
 # Data dictionary
 
@@ -6,17 +6,17 @@ Every column of the tables in a Medianville run, what each value means, and wher
 
 ## The files in a run
 
-A run is one zip (download links in https://medianville.netlify.app/agents/runs.md). Inside a v2 zip, under `medianville_<date>/`:
+A run is one zip (download links in https://medianville.jasonjames.works/agents/runs.md). Inside a v2 zip, under `medianville_<date>/`:
 
 - `records.csv`: every record of the day, one job someone was trying to get done, in time order.
 - `households.csv`, `persons.csv`, `organizations.csv`: who is in the city.
 - `household_ledger.csv`: each household's opening and closing balances; the money reconciles.
 - `public_services_context.csv`, `assumptions.csv`, `summary.md`: what public services cost, every estimate and its source, and the day in figures.
-- `blocks.json`: the systems lens's mapped blocks (https://medianville.netlify.app/agents/districts.md).
+- `blocks.json`: the systems lens's mapped blocks (https://medianville.jasonjames.works/agents/districts.md).
 - `simulate.py`, `medianville_sim/`: the simulator. `SHA256SUMS`: the SHA-256 of every file.
 - The baseline day only: `detailed_overrides.csv` and `detailed_sample.csv`, the hand-written text and the hand-written records on their own.
 
-The v1 zip keeps its tables under `medianville/out/` and its 500 hand-written records in `detailed_sample_500.csv`. The carried month adds `links.csv` to each day (https://medianville.netlify.app/agents/month.md).
+The v1 zip keeps its tables under `medianville/out/` and its 500 hand-written records in `detailed_sample_500.csv`. The carried month adds `links.csv` to each day (https://medianville.jasonjames.works/agents/month.md).
 
 ## Units and formats
 
@@ -275,10 +275,10 @@ Every published run, v1 included, has exactly these columns in each table.
 
 - **prompt**: the generator prompt the first run was made from, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-transaction-generator-prompt.md ("Output files")
 - **v1 README**: the README.md inside the v1 zip, https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/medianville_2027-03-03.zip ("Reading records.csv")
-- **day README**: the README.md inside each v2 zip ("Files"); see https://medianville.netlify.app/agents/runs/v2-2027-03-03.md
-- **summary**: the run's summary.md; the baseline day's is in https://medianville.netlify.app/agents/runs/v2-2027-03-03.md
+- **day README**: the README.md inside each v2 zip ("Files"); see https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md
+- **summary**: the run's summary.md; the baseline day's is in https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md
 - **README**: the project README, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md
-- **explorer**: the label the data explorer gives the column, https://medianville.netlify.app/explorer/
+- **explorer**: the label the data explorer gives the column, https://medianville.jasonjames.works/explorer/
 - **output.py**: the code that writes the tables, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/output.py
 - **engine.py**: the code that writes each record, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/engine.py
 - **blocks.py**: the code that tags records with the systems lens's blocks, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/blocks.py
@@ -286,4 +286,4 @@ Every published run, v1 included, has exactly these columns in each table.
 - **config.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/config.py
 - **text.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/text.py
 - **sample_records.py**: the tool that prints records as cards for reading, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/tools/sample_records.py
-- **month record**: https://medianville.netlify.app/agents/month.md
+- **month record**: https://medianville.jasonjames.works/agents/month.md

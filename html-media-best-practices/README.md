@@ -8,7 +8,7 @@ issue: 98
 
 # HTML Media Best Practices
 
-Demos of accessible, performant images and video on the web: responsive and lazy-loaded images, self-hosted video with and without posters and WebM, and YouTube and Vimeo embeds. [Browse the demos](https://jas0nmjames.github.io/playground/html-media-best-practices/).
+Demos of accessible, performant images and video on the web: responsive and lazy-loaded images, self-hosted video with and without posters and WebM, and YouTube and Vimeo embeds. [Browse the demos](https://play.jasonjames.works/html-media-best-practices/).
 
 ## Index
 

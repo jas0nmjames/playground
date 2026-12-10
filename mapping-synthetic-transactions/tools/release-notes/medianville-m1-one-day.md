@@ -6,6 +6,6 @@ Medianville's first milestone, when the city was still called Halvern: one simul
 - **The viewer:** built as a Claude artifact and brought into the repo by Claude Code, which made it load the run on its own.
 - **Decided:** simulate, don't write; settle the day in time order against each household's money; real federal names, invented local ones; freeze the simulator before hand-writing; keep real and synthetic apart.
 
-**Read more:** [the story of M1](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/01-one-day) · [the archived viewer](https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/archive/m1-night-map/), still live.
+**Read more:** [the story of M1](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/01-one-day) · [the archived viewer](https://medianville.jasonjames.works/archive/m1-night-map/), still live.
 
 **Assets:** `mapping-synthetic-transactions-m1-one-day.zip`, the project folder at this tag (`git archive`; GitHub's own source zips hold the whole playground), and `halvern_2027-03-03.zip`, the day itself.

@@ -4,6 +4,6 @@ Three visual directions were prototyped in the Claude app (Tiles, Tabletop and S
 
 - **Decided:** two views of one city; one record language (a colour, a line and a head for each kind of record); failures never sampled; a finance-app interface.
 
-**Read more:** [the story of M2](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/02-miniature-and-map) · [the archived viewer](https://jas0nmjames.github.io/playground/mapping-synthetic-transactions/archive/m2-miniature-and-map/), still live. The archived copy was taken from `0881c42`, which differs from this tag only in a one-line footer link to the systems lens.
+**Read more:** [the story of M2](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/02-miniature-and-map) · [the archived viewer](https://medianville.jasonjames.works/archive/m2-miniature-and-map/), still live. The archived copy was taken from `0881c42`, which differs from this tag only in a one-line footer link to the systems lens.
 
 **Asset:** `mapping-synthetic-transactions-m2-miniature-and-map.zip`, the project folder at this tag (`git archive`; GitHub's own source zips hold the whole playground).

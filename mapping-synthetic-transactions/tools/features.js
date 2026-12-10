@@ -134,7 +134,7 @@ function outputs() {
   const llmsFile = path.join(ROOT, 'llms.txt');
   const llms = sections.map(s => s.body.match(/^<!-- llms: (.*) -->$/m)).find(Boolean);
   if (!llms) throw new Error('features.md: the city section needs an "llms:" comment line');
-  const viewer = '- [The viewer](https://medianville.netlify.app/): ';
+  const viewer = '- [The viewer](https://medianville.jasonjames.works/): ';
   const text = fs.readFileSync(llmsFile, 'utf8');
   if (!text.includes(viewer)) throw new Error('llms.txt: the "The viewer" line is missing');
   const llmsOut = text.replace(new RegExp('^' + viewer.replace(/[()[\]/.]/g, '\\$&') + '.*$', 'm'), () => viewer + llms[1]);

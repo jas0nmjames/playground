@@ -1,6 +1,6 @@
-> Synthetic data from Medianville, a project by Jason James. Read https://medianville.netlify.app/llms.txt first.
+> Synthetic data from Medianville, a project by Jason James. Read https://medianville.jasonjames.works/llms.txt first.
 
-The March 2027 month: 31 days of the city carried day to day, a GitHub Release download of about 460 MB that this site never loads. Below is its run record as it is in the repository (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-2027-03-month-run-record.md), with its links made absolute. Columns are explained in https://medianville.netlify.app/agents/data-dictionary.md; `links.csv` is described under "What is in it".
+The March 2027 month: 31 days of the city carried day to day, a GitHub Release download of about 460 MB that this site never loads. Below is its run record as it is in the repository (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-2027-03-month-run-record.md), with its links made absolute. Columns are explained in https://medianville.jasonjames.works/agents/data-dictionary.md; `links.csv` is described under "What is in it".
 
 ---
 
