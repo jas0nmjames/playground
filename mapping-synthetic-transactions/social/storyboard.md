@@ -10,13 +10,17 @@ From `mapping-synthetic-transactions/`, with Node 22 or later, Google Chrome and
 node tools/capture_social_video.mjs
 ```
 
-It writes to `social/out/`, which git ignores: `medianville-features-1080.mp4`, `thumbnail.jpg`, `captions.srt`, `alt-text.txt`, `contact-sheet.jpg`, `timeline.json` and one clip per shot in `clips/`. A headed Chrome opens for each shot; leave it alone. A full render takes about six minutes.
+It writes to `social/out/`, which git ignores: `medianville-features-1080.mp4`, `medianville-features-no-text.mp4` (below), `thumbnail.jpg`, `captions.srt`, `alt-text.txt`, `contact-sheet.jpg`, `timeline.json` and one clip per shot in `clips/`. A headed Chrome opens for each shot; leave it alone. A full render takes about six minutes.
 
 - Recapture some shots only: `node tools/capture_social_video.mjs 05 09b`
 - Change captions or pacing without recapturing: `node tools/capture_social_video.mjs --compose` (each clip has a second of handle at each end)
 - Only check the figures the captions state against the data: `node tools/capture_social_video.mjs --check`
 
 When the next version ships: run it, look at the contact sheet and play the video. The script stops if the data no longer supports a figure; a moved button or a renamed id shows up as a failed shot.
+
+## The cut without words
+
+`medianville-features-no-text.mp4` is the same footage with the caption band cropped off (1080 × 810, about 85 s). It ends after beat 13: the archive comparison and the end card make little sense without words. The app's own labels stay. `captions.srt`, `alt-text.txt` and the thumbnail describe the captioned video, not this one.
 
 ## Shots
 

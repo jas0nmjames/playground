@@ -551,6 +551,12 @@ async function compose(list) {
   const cols = 4, layout = mids.map((_, i) => `${(i % cols) * 544}_${Math.floor(i / cols) * 544}`).join('|');
   run('ffmpeg', ['-y', '-v', 'error', ...mids.flatMap((m) => ['-i', m]), '-filter_complex', `xstack=inputs=${mids.length}:layout=${layout}:fill=white`, '-frames:v', '1', '-q:v', '3', path.join(OUT, 'contact-sheet.jpg')]);
 
+  // the cut without words: the page only (no caption band), ending before the archive comparison, which needs its captions
+  const plain = path.join(OUT, 'medianville-features-no-text.mp4');
+  const plainEnd = starts[list.findIndex((sh) => sh.id === '13a-night-map')];
+  run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-t', plainEnd.toFixed(2), '-vf', `crop=${SIZE}:${STAGE_H}:0:${STAGE_TOP}`,
+    ...X264, '-crf', '18', '-preset', 'medium', '-c:a', 'copy', '-movflags', '+faststart', plain]);
+
   writeFileSync(path.join(OUT, 'alt-text.txt'), ALT + '\n');
   writeFileSync(path.join(OUT, 'timeline.json'), JSON.stringify(list.map((sh, i) => ({ id: sh.id, beat: sh.beat, start: +starts[i].toFixed(2), seconds: sh.seconds, captions: sh.captions.map(([text, a, b]) => ({ text, from: +(starts[i] + a).toFixed(2), to: +(starts[i] + b).toFixed(2) })) })), null, 1));
   const probe = run('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,channels:format=duration,size', '-of', 'default=noprint_wrappers=1', mp4]);
