@@ -12,7 +12,7 @@
 //   4  a mulch strip along the foundation with 3 to 7 shrubs, a young street tree on some lots
 //   5  mailbox at the drive mouth; chunk(): street lights on the collector streets, glowing at night
 import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, gableRoof, hipRoof, shedRoof, ownerOf, fineOf, recipeOf, LEAF } from './fs-kits.js';
-import { frontGap, nearRoad, PORCH } from './fs-fine.js';
+import { frontGap, nearRoad } from './fs-fine.js';
 
 const SIDING = ['#d9cfbd', '#c8bfae', '#b8b09c', '#a9b09a', '#9aa6ad', '#e9e6de', '#cdbb9c', '#8f9a8c', '#c4c1b8', '#b3a48e', '#d4cdbd', '#a7a294'];
 const STONE = ['#b8a890', '#a89880', '#c9b99f', '#9c8f7e'], BRICK = ['#9a5a44', '#8a4e3c', '#a06850', '#b07a5a'];
@@ -208,7 +208,10 @@ function lights(fine, list, cx, cz, county) {
   }
 }
 
+// the generic porch forms (fs-fine.js) stand aside for the plans whose lab entry this kit draws itself (fs-era.js sets PORCH.skip from this)
+const OWN_ENTRY = /^(ashby|brookfield|everett)-[ABC]$/;
 export default {
+  porchSkip: (b) => b.kind === 'house' && OWN_ENTRY.test(b.model || ''),
   building(fine, cars, b, rec, county) { if (b.era_kit === 'fox' && b.kind === 'house' && rec.house && fine) house(fine, b, rec, county); },
   chunk(fine, cars, list, cx, cz, county) {
     if (!fine || !county || !list.some((b) => b.era_kit === 'fox' && b.kind === 'house')) return;
@@ -217,6 +220,3 @@ export default {
     lights(fine, list, cx, cz, county);
   },
 };
-// the generic porch forms (fs-fine.js) stand aside for the plans whose lab entry this kit draws itself
-const OWN_ENTRY = /^(ashby|brookfield|everett)-[ABC]$/;
-PORCH.skip = (b) => b.era_kit === 'fox' && b.kind === 'house' && OWN_ENTRY.test(b.model || '');
