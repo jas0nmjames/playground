@@ -38,3 +38,5 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Satellite city reported (02d44bb): porches, owner colours, fences, clotheslines, details, porch lights; shared roof wear and tarps (`city/fs-roof.js`). Lab checked (no errors). Decision 3.63; full viewer suite running before its PR.
 - Inner suburbs build started: worktree `/home/user/wt-larkin`, branch `claude/fidelity-3-inner-suburbs`, from Satellite city. Brief `briefs/larkin.md`.
 - Satellite city PR opened; viewer suite 26 of 26.
+- Rural town reported and trimmed to +0.49 MB on its densest chunk; decision 3.64; viewer suite 27 of 27; screenshots added. PR #194 opened (stacked on #193).
+- First `pytest sim/tests --run-slow` run died at about 75% when the worker restarted (one F seen at 37%); re-run started with `-rf` to name it.
