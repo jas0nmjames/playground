@@ -1,0 +1,119 @@
+# Medianville project plan
+
+**Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work.
+
+Status as of Dec 15, 2026. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
+
+## Why (Jason)
+Built for himself first: to stay motivated in an uncertain period for design ("do what makes you come alive"). For design leaders, it shows building with AI and applying new capabilities beyond polished UI to shaping data itself. Sitting on a city's worth of synthetic transactions shows fluency in finance: transactions are the material product design works on. The humanities lens (history, dignity in how people and places are drawn, unpaid labour and public services counted) is what sets it apart.
+
+## Priorities this week (Jason, Dec 14)
+1. UI fidelity. 2. Data updates. 3. Impacts.
+Mining for projects (group D) is people's work and is out of Claude's plan.
+
+## Status (Dec 15)
+
+| Step | Status | Notes |
+|---|---|---|
+| 0. Sweep | Done | [#189](https://github.com/jas0nmjames/playground/pull/189) |
+| 1.1 Fidelity 3, by district | Done | [#190](https://github.com/jas0nmjames/playground/pull/190)-[#195](https://github.com/jas0nmjames/playground/pull/195), merged and checked. iPhone preview: https://deploy-preview-195--medianville.netlify.app |
+| 1.1a Street lighting at dusk | In progress | PR [#198](https://github.com/jas0nmjames/playground/pull/198) open. Branch medianville-street-light: pools of light on roads and sidewalks in all six districts; Light quality unchanged |
+| 1.1b Street-level camera | In progress | Branch medianville-street-camera (pushed, no PR yet): about 2 m eye height in Full scale, with collision |
+| 1.1c Downtown walkers | Paused, needs Jason | See "Decision waiting" |
+| 1.1d Era detail on Light | Parked | Waits for iPhone frame-rate results |
+| 1.2 Era kits critique leftovers | Done | Fox Hollow's condition mix: [#192](https://github.com/jas0nmjames/playground/pull/192) (decision [3.62](../story/decisions.md#362-outer-suburbs-gets-the-fox-hollow-kits-fronts-garage-doors-and-entries-one-condition-mix), one shared mix, not Fox Hollow's own weights). Ashford's tarps: [#193](https://github.com/jas0nmjames/playground/pull/193) (decision [3.63](../story/decisions.md#363-satellite-city-gets-the-ashford-kits-porches-and-owner-colours-roof-wear-and-tarps-are-shared-by-every-district), bleached grey-blue, rare, never adjacent) |
+| 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
+| 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
+| 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
+| 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
+| 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
+| 3.1 Labeler note | Done | [#188](https://github.com/jas0nmjames/playground/pull/188) |
+| 3.2 Impacts I1 and I5 | Not started | |
+
+### What landed (Dec 15)
+- Research pass E ([#196](https://github.com/jas0nmjames/playground/pull/196)): sources S70-S143 and findings E090-E164 (143 sources, 151 findings), [evidence/research-pass-e.md](../evidence/research-pass-e.md). New values: relation_to_sim "counterpart" and the lens tag "community" (not yet in [sim/tests/test_checks.py](../sim/tests/test_checks.py)). Larkin H1 gets the FHA context (E139, E141) as decision [4.9](../story/decisions.md#49-larkins-1938-map-keeps-its-grading-and-gains-the-fha-as-context-dec-14-2026). archive/ and directions.html left alone.
+- Help jobs design, U3 ([#197](https://github.com/jas0nmjames/playground/pull/197)): [reference/medianville-help-jobs-design.md](medianville-help-jobs-design.md).
+  - Wednesday rates (weekdays, holidays out), over the run's 79,911 people aged 15+: help to other households 0.142 h per person, 7.15% helping (about 11,350 h a day); volunteering 0.108 h, 5.34% volunteering (about 8,650 h, replacing pass E's 9,400).
+  - Four jobs: caregiving_visit, help_other_household, neighbor_help, volunteering. 79% of eldercare crosses households; kin split 75/25 for children and 60/40 for adults; replacement value as a context field; a separate random stream.
+  - ATUS weighting fix: TU20FWGT is -1 for 2021-25, so the scripts use TUFNWGTP. T07 and T15 rebuilt; published runs still pass.
+
+### Next
+- U5: build the help jobs in the simulator, then the re-run. In the same pass: set CARE_AT_HOME_CARING_SHARE from .44 to .39 and refit SHOP_HOURS and GAS_HOURS. Add "counterpart" and "community" to [sim/tests/test_checks.py](../sim/tests/test_checks.py). Run H1's scorecard before and after.
+- Then U6 (hand-written sample) and U7 (fresh review).
+- Merge street lighting and the street-level camera once checked on the iPhone.
+
+### Decision waiting: sparse Downtown walkers
+- Cause: decision [3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities) made every mover a record, and the simulator records only errand trips. About 36 walkers in Downtown at noon, against 100 on one lab block.
+- Options:
+  - (a) A background crowd that can be turned off, using the era kits lab's looping movement and Full scale's figures. Partly reverses [3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities). Jason's current lean.
+  - (b) Add the missing trips (walks home, park-and-walk).
+  - (c) People linger at their destinations for the record's time_minutes.
+- Suggested: (c) now, (b) with U5's re-run, (a) only if Downtown still feels empty. Jason decides.
+
+### Not scheduled
+- Phone check of Balanced and High (about +0.5 MB per chunk per district).
+- M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)).
+- Map sheet A-X / 1-18 grid.
+- Miniature board edge, level 3 (title block, scale bar, north arrow).
+- README GIFs.
+- Systems lens blocks on the Miniature's cells (lab first, wireframes before full renders, [5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
+- Lens layer colours ([#121](https://github.com/jas0nmjames/playground/issues/121)), lens "what helped" display, colour-blind check of bill and service colours, explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
+
+### Optional pass E follow-ups (after the help jobs)
+- Right-of-center sources (AEI, Manhattan Institute, Mercatus).
+- Checking secondhand figures at their source.
+- Thin spots: help by household type, mutual aid prevalence.
+
+## The plan in full (Dec 14)
+
+### 0. Sweep (Haiku, low)
+Confirm the M8 checks (Data's 5,009 failed; Downtown's tab on Courthouse Square; flow ribbon totals); confirm viewer-v6; check the Firefox lens-swatch fix; add [labs/board-edge-and-labels/](../labs/board-edge-and-labels/); clean up the task file.
+
+### 1. UI fidelity
+The bar: every neighbourhood in Full scale is as rich as the era kits lab, or richer.
+1. Full scale fidelity 3, by district, Downtown first. Opus (high) scopes each district against its era kit with side-by-sides from the same camera and time; Sonnet (medium) builds one district per PR, instanced per chunk, no new data files; each PR checked at noon and night, desktop and 390 px, within the phone guard.
+2. Era kits critique leftovers (Sonnet, medium): Fox Hollow's condition mix; Ashford's tarps. Worn, not derelict.
+3. Car movement (M9, ships as viewer v7): C1 a repro harness with no WebGL; C2 corner rounding; C3 pop-ins (ease at the camera radius and quality cap; start and end at the kerb); C4 spacing, reproduce first; C5 Miniature turning, reproduce first; C6 verify and docs. Sonnet medium builds; Opus for C4's design and C5's diagnosis. Details: [story/06-refinements/known-issues-movers.md](../story/06-refinements/known-issues-movers.md).
+4. The rest of the bucket, in order: lens layer colours ([#121](https://github.com/jas0nmjames/playground/issues/121), Jason); lens "what helped" display; lens on the Miniature's grid (lab, then build); map sheet grid and title block; colour-blind check; explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)); GIFs and archive media (Jason, on the Mac); iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123), Jason).
+
+### 2. Data updates
+Framing for all data work: balance "find what's breaking" with "appreciate what's working". Sources aren't chosen for political balance as such; each friction gets its counterpart where the evidence shows one (what absorbed it, what prevents it, what works).
+1. Help between households (U1-U7): U1 audit; U2 research (pass E); U3 job design; U5 simulator re-run (Sonnet medium; Opus review); U6 hand-written sample and U7 fresh review (Opus high). Principles: two parties, no money; hours first, replacement value secondary and labelled as an estimate; reciprocity, not charity framing; no stereotyping by group or place.
+2. Research pass E (done).
+3. Then data quality, in order: H1 evals and bias audit (Opus high; Haiku counts), before and after the re-run; v2.1 retag with success patterns (Sonnet medium); data dictionary (Haiku); name check (Haiku); equity audit (group I) and data gaps (group F) (Opus high to plan); v3 (group G), later.
+
+### 3. Impacts
+1. Labeler note (done).
+2. Then I1 (audit) and I5 (credits) (Haiku, low), and the rest of the impacts plan as time allows.
+
+## Later, beyond this week
+- 3b remainder: Activity as the hub (search; Latest, Places, Money flows), lens blocks in Full scale, the missed bus's × at its stop, keyboard access to the map sheet's pins, coarse massing and prefetch.
+- Lens "what helped" content (enabling contexts), triple bottom line overlay (F1-F10, framing first), crime, fraud and trust (V1-V7), research landscape (R1-R6; R1 and R6 before the case study).
+- Next simulator phase: crime and fraud (V5-V6) with any further help-job changes.
+- A 1965-90 growth era and inner suburbs that fit their ground (logged with A5).
+- H1 evals, H3 feedback form, H2 design, across days in Data.
+- Mining for projects (people's work): rank the frictions, recheck the project leads, field visits.
+
+## Before promoting to main as viewer v7
+- [ ] Car movement fixed in both cities; movers tests updated.
+- [ ] iPhone 14 performance ([#123](https://github.com/jas0nmjames/playground/issues/123)).
+- [ ] README GIFs all on A5.
+- [ ] A first-visitor and humanities review, and its cheap fixes.
+- [ ] Milestone script (dry run first). Jason promotes (CLAUDE.md).
+
+## Rules that hold
+- No change to published zips, records or hand-written text without a new run ([2.5](../story/decisions.md#25-freeze-the-simulator-before-hand-writing), [5.5](../story/decisions.md#55-the-typed-day-zips-go-in-the-repo-once)); the U5 re-run is a new run.
+- No real names, places or people ([2.4](../story/decisions.md#24-real-federal-names-invented-local-ones), [2.7](../story/decisions.md#27-keep-real-and-synthetic-apart)). History lives in the systems lens, never labelled on the land.
+- Movers are records in motion ([3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities)) unless Jason decides otherwise on the walkers.
+- Failures are never sampled ([3.4](../story/decisions.md#34-failures-are-never-sampled)).
+- Wireframes before full renders for layout questions ([5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
+- Derive city detail from plan data; Light quality stays light on phones; keep the phone guard.
+- Build checks by eye: ground below roads and cars (Larkin); no flicker on coplanar surfaces (Fox Hollow); toll plaza booths across the roadway.
+
+## Model roles
+- Opus, high: specs, design, scoping, integration, independent review. Max effort only for a final review or a bug that survives two attempts.
+- Sonnet, medium: most building, tests, docs.
+- Haiku, low: inventories, counts, link checks.
+- Subagents for inventories, independent modules in worktrees and independent review; not for look-and-adjust work.
+- Long runs are resumable (a progress file and a self-scheduled check-in).
+- Every run record carries a "Model / effort / fan-out" line.
