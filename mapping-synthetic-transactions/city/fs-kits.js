@@ -495,7 +495,7 @@ export function buildBuilding(out, b, R) {
     if (out.own) { // Balanced and High only: grown trees (3.31), and a Fox Hollow owner's changes
       const O = ownerOf(b); if (O) ownerDraw(out.own, T, b, O, { w, d, fnd, wallH, rise, y1, doorU, garage: garage || 1, roof, hipped, trim: K.trim });
     }
-    if (out.rec) out.rec.house = { w, d, fnd, wallH, rise, y1, doorU, garage, roof, wall, wk, ph, m, storeys, hipped, porchy, trim: K.trim, wallC, roofC, gu: garage ? garage * (w / 2 + (b.era_kit === 'fox' ? 3.1 : 1.8)) : 0 };
+    if (out.rec) out.rec.house = { w, d, fnd, wallH, rise, y1, doorU, garage, roof, wall, wk, ph, m, storeys, hipped, porchy, trim: K.trim, shut: H.shut, wallC, roofC, gu: garage ? garage * (w / 2 + (b.era_kit === 'fox' ? 3.1 : 1.8)) : 0 };
     return;
   }
 

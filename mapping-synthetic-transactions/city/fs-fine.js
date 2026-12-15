@@ -5,6 +5,8 @@
 // Light draws none of it. Parked cars are only geometry: they are never picked and never stand for a household or a record.
 import { Geo, box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, cyl, gableRoof, shedRoof, hipRoof, fineOf, windowAt, GAP } from './fs-kits.js';
 
+// an era kit that draws its own entry for a plan sets skip(b): the generic porch forms below then stand aside for that house
+export const PORCH = { skip: null };
 const pickOf = (R, a) => a[Math.floor(R() * a.length)];
 const wpick = (R, o) => { const e = Object.entries(o), t = e.reduce((a, [, v]) => a + v, 0); let x = R() * t; for (const [k, v] of e) if ((x -= v) < 0) return k; return e[0][0]; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -181,7 +183,7 @@ function houseDetail(g, b, rec) {
   const T = frameOf(b), R = mulberry(h32(b.building_id) ^ 0x3c0ffe), { w, d, fnd, wallH, doorU, garage, roof, wall, wk, ph, hipped, porchy, trim } = H;
   const pc = rgb('#a29d93'), tc = rgb(trim), cond = rec.cond | 0, rise = 0.9;
   // --- porch forms ---
-  if (!porchy) {
+  if (PORCH.skip && PORCH.skip(b)) { /* the era kit draws this entry */ } else if (!porchy) {
     const f = F.porch;
     if (f === 'portico' || f === 'hip' || f === 'shed') {
       const pw = f === 'shed' ? 4.2 : 3.0;
