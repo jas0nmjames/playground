@@ -12,7 +12,7 @@
 //   5  woven-wire back fences, clotheslines, propane tanks, a pickup by the garage (in `cars`)
 //   6  mailboxes on posts at the curb; chunk(): street lamps at street corners, glowing at night
 // Every part is tested against the other buildings' footprints, the carriageways and this chunk's edge, so none lands in a neighbour's lot.
-import { box, WU, NU, frameOf, rgb, mix, mulberry, h32, gableRoof, hipRoof, shedRoof, lobedTree, LAB_LEAF } from './fs-kits.js';
+import { box, WU, NU, frameOf, rgb, mix, mulberry, h32, gableRoof, hipRoof, shedRoof, LAB_LEAF } from './fs-kits.js';
 import { frontGap, nearRoad, addCar, carLook, FARMC } from './fs-fine.js';
 
 const MODELS = new Set(['ihouse', 'victorian', 'foursquare', 'gfw', 'bungalow']);
@@ -26,7 +26,21 @@ export const COUNT = {};
 const N = (k) => { COUNT[k] = (COUNT[k] || 0) + 1; };
 
 // ---------- small shapes ----------
-const post = (g, T, u, v, y0, h, s, c, k, ph) => box(g, T, u, v, y0, s, s, h, c, k, ph, { noTop: true });
+// a post: a front face and one side face (8 vertices; a full box is 16)
+const post = (g, T, u, v, y0, h, s, c, k, ph) => { const hs = s / 2; g.quad(WU(T, u - hs, v - hs, y0), WU(T, u + hs, v - hs, y0), WU(T, u + hs, v - hs, y0 + h), WU(T, u - hs, v - hs, y0 + h), NU(T, 0, -1), c, k, ph); g.quad(WU(T, u + hs, v - hs, y0), WU(T, u + hs, v + hs, y0), WU(T, u + hs, v + hs, y0 + h), WU(T, u + hs, v - hs, y0 + h), NU(T, 1, 0), c, k, ph); };
+// a deck: its top and its front edge
+const deck = (g, T, cu, cv, w, d, y0, y1, c, k, ph) => { g.quad(WU(T, cu - w / 2, cv - d / 2, y1), WU(T, cu + w / 2, cv - d / 2, y1), WU(T, cu + w / 2, cv + d / 2, y1), WU(T, cu - w / 2, cv + d / 2, y1), [0, 1, 0], c, k, ph); g.quad(WU(T, cu - w / 2, cv - d / 2, y0), WU(T, cu + w / 2, cv - d / 2, y0), WU(T, cu + w / 2, cv - d / 2, y1), WU(T, cu - w / 2, cv - d / 2, y1), NU(T, 0, -1), c, k, ph); };
+// a cheap shade tree (the Downtown street tree's way): a square trunk and two 8-vertex lobes
+function cheapTree(g, T, cu, cv, s, lc, ph) {
+  post(g, T, cu, cv, 0, 2.6 * s + 0.4, 0.2 * s + 0.1, rgb('#5b4332'), 14, ph);
+  const lobe = (ox, oz, cy, r, ry, c) => {
+    const b0 = g.n, top = WU(T, cu + ox, cv + oz, cy + ry), bot = WU(T, cu + ox, cv + oz, cy - ry * 0.7);
+    g.vert(top[0], top[1], top[2], 0, 1, 0, c, 8, ph); g.vert(bot[0], bot[1], bot[2], 0, -1, 0, c, 8, ph);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, w = WU(T, cu + ox + Math.cos(a) * r, cv + oz + Math.sin(a) * r, cy), n = NU(T, Math.cos(a), Math.sin(a)); g.vert(w[0], w[1], w[2], n[0], 0.35, n[2], c, 8, ph); }
+    for (let i = 0; i < 6; i++) { const a = b0 + 2 + i, c2 = b0 + 2 + ((i + 1) % 6); g.idx.push(b0, a, c2, b0 + 1, c2, a); }
+  };
+  lobe(0, 0, 2.9 * s + 0.6, 1.9 * s + 0.4, 1.7 * s + 0.4, lc); lobe(0.6 * s, 0.4 * s, 3.9 * s + 0.6, 1.3 * s + 0.3, 1.2 * s + 0.3, lc.map((v) => v * 1.06));
+}
 // a vertical quad strip along a line from (u0, v0) to (u1, v1), seen from both sides (thin wires, balusters)
 function strip(g, T, u0, v0, u1, v1, y0, y1, c, k, ph) {
   const a = WU(T, u0, v0, y0), b = WU(T, u1, v1, y0), a2 = [a[0], y1, a[2]], b2 = [b[0], y1, b[2]], dx = u1 - u0, dv = v1 - v0, L = Math.hypot(dx, dv) || 1, n = NU(T, -dv / L, dx / L);
@@ -34,10 +48,8 @@ function strip(g, T, u0, v0, u1, v1, y0, y1, c, k, ph) {
 }
 // a rail between a and c along u (at v = at) or along v (at u = at): a slatted band facing outward, and the top rail's flat strip
 function rail(g, T, a, c, at, along, col, k, ph) {
-  const o = along === 'u' ? (p, y) => WU(T, p, at, y) : (p, y) => WU(T, at, p, y), t = 0.07, nrm = along === 'u' ? NU(T, 0, -1) : NU(T, Math.sign(at) || 1, 0);
-  g.quad(o(a, 0.66), o(c, 0.66), o(c, 1.0), o(a, 1.0), nrm, col, k, ph);
-  const q = (p, d2) => (along === 'u' ? WU(T, p, at + d2, 1.02) : WU(T, at + d2, p, 1.02));
-  g.quad(q(a, -t), q(c, -t), q(c, t), q(a, t), [0, 1, 0], col, 0, ph);
+  const o = along === 'u' ? (p, y) => WU(T, p, at, y) : (p, y) => WU(T, at, p, y), nrm = along === 'u' ? NU(T, 0, -1) : NU(T, Math.sign(at) || 1, 0);
+  g.quad(o(a, 0.66), o(c, 0.66), o(c, 1.04), o(a, 1.04), nrm, col, k, ph);
 }
 // a cone on a few sides (a conifer, a tower's roof): tri3 takes the normal from the winding
 function cone(g, T, cu, cv, y0, r, h, c, k, ph, n = 5) {
@@ -99,7 +111,7 @@ function draw(fine, cars, b, Y, ctx) {
     else if (model === 'bungalow') { pw = Math.min(w - 0.4, 9.6); pu = 0; }
     porchU = pu; porchW = pw;
     const cv = -d / 2 - pd / 2, fv = -d / 2 - pd + 0.2, p = ph();
-    box(fine, T, pu, cv, 0.2, pw, pd, 0.42, pc, 6, p, { topC: pc }); // its top (0.62) clears the builder's own deck (0.5) and stoop (0.6)
+    deck(fine, T, pu, cv, pw, pd, 0.2, 0.62, pc, 6, p); // its top (0.62) clears the builder's own deck (0.5) and stoop (0.6)
     const piers = model === 'bungalow' || model === 'foursquare', n = Math.max(2, Math.round(pw / 3.3) + 1);
     for (let k = 0; k < n; k++) {
       const u = pu - pw / 2 + 0.25 + (k * (pw - 0.5)) / (n - 1);
@@ -115,7 +127,7 @@ function draw(fine, cars, b, Y, ctx) {
     if (wrap && D.sg !== 0) {
       const L = Math.min(d * 0.6, 7), ou = sw * (w / 2 + 1.1), vc = -d / 2 + L / 2, ok = at(ou, vc, 2.2, L, 0.5);
       if (ok) {
-        box(fine, T, ou, vc, 0.2, 2.2, L, 0.42, pc, 6, p, { topC: pc });
+        deck(fine, T, ou, vc, 2.2, L, 0.2, 0.62, pc, 6, p);
         for (let k = 0, m = Math.max(2, Math.round(L / 2.4)); k <= m; k++) { const v = -d / 2 + 0.3 + (k * (L - 0.6)) / m; post(fine, T, sw * (w / 2 + 2.0), v, 0.62, yR + 0.04 - 0.62, 0.2, tc, 0, p); }
         rail(fine, T, -d / 2 + 0.4, -d / 2 + L - 0.2, sw * (w / 2 + 2.0), 'v', tc, 14, p);
         shedRoof(fine, sideFrame(T, ou, 0, sw), sw * vc, 0, yR, L, 2.1, 0.4, rc, 3, p, true, 0.1); N('wrap');
@@ -210,7 +222,7 @@ function draw(fine, cars, b, Y, ctx) {
   // lilacs by the porch's ends (two lobes of leaf, one of bloom on top)
   if (D.lil) for (const s of [-1, 1]) {
     const u = porchU + s * (porchW / 2 + 0.9), v = -d / 2 - 0.9;
-    if (Math.abs(u) < w / 2 + 3 && at(u, v, 1.6, 1.6, 0.5) && !(gx && Math.abs(u - gx.du) < 2.2)) { blob(fine, T, u, v, 0.85, 0.75, 0.8, rgb(fade(pk(R, ['#4f7f36', '#476f33', '#577a35']))), D.p1); blob(fine, T, u + 0.1, v, 1.55, 0.5, 0.35, rgb(fade(pk(R, ['#9b7fb5', '#b08fc0', '#8f6fa8']), 0.5)), D.p2); N('lilac'); }
+    if (Math.abs(u) < w / 2 + 3 && at(u, v, 1.6, 1.6, 0.5) && !(gx && Math.abs(u - gx.du) < 2.2)) { blob(fine, T, u, v, 0.9, 0.75, 0.85, rgb(fade(pk(R, ['#4f7f36', '#476f33', '#577a35']))), D.p1); N('lilac'); }
   }
   // vegetable garden
   if (D.veg) {
@@ -249,7 +261,7 @@ function draw(fine, cars, b, Y, ctx) {
     const cvv = vb + 1.6, n = 5, dark = [rgb('#2f5a35'), rgb('#3a6a3c'), rgb('#27503a')];
     for (let k = 0; k < n; k++) {
       const u = -8 + k * 4, s = 1.3 + ((D.p3 + k * 37) % 5) * 0.12;
-      if (at(u, cvv, 2.4, 2.4, 0.6)) { cone(fine, T, u, cvv, 0, 1.1 * s, 4.4 * s, dark[(D.p3 + k) % 3], 8, (D.p3 + k * 41) % 256, 5); N('conifer'); }
+      if (at(u, cvv, 2.4, 2.4, 0.6)) { cone(fine, T, u, cvv, 0, 1.1 * s, 4.4 * s, dark[(D.p3 + k) % 3], 8, (D.p3 + k * 41) % 256, 4); N('conifer'); }
     }
   }
   // big shade trees, in corners of the lot the builder's own planting leaves alone
@@ -257,7 +269,7 @@ function draw(fine, cars, b, Y, ctx) {
     if (!on) continue;
     const su = [-1, 1, -1, 1][slot], sv = [1, 1, 2, 2][slot], u = su * (w / 2 + 5.5), v = sv === 1 ? back + 6 : -d / 2 + 2 + (slot === 2 ? 0 : 0);
     if (sv === 2) { /* beside the house, level with its front: kept clear of the builder's own front tree (which stands 5 m out) and the drive */ }
-    if (at(u, v, 5, 5, 1.0) && !(gx && Math.abs(u - gx.du) < 3.8)) { const p = (D.p2 + slot * 53) % 256; lobedTree(fine, T, u, v, 0.9 + (p % 5) * 0.1, 1, LAB_LEAF[p % LAB_LEAF.length], p); claim(T, u, v, 6, 6); N('tree'); }
+    if (at(u, v, 5, 5, 1.0) && !(gx && Math.abs(u - gx.du) < 3.8)) { const p = (D.p2 + slot * 53) % 256; cheapTree(fine, T, u, v, 1.15 + (p % 5) * 0.1, LAB_LEAF[p % LAB_LEAF.length], p); claim(T, u, v, 6, 6); N('tree'); }
   }
 
   // ---- 6. the mailbox on its post, at the curb ----
