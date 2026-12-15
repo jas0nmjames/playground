@@ -74,6 +74,8 @@ Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken (f
 - [ ] U6 hand-written sample, then U7 fresh review
 - [ ] H1 evals and the rest of data quality
   Before and after the U5 re-run; then the v2.1 retag, data dictionary, name check, equity audit and data gaps.
+- [ ] Equity audit (group I) and data gaps (group F)
+  Planned in reference/medianville-equity-audit-and-data-gaps-plan.md; waits on Jason's decisions G1, E1-E3, F1, F2. The audit's v2 half and the "close now" gaps don't wait for U5.
 - [ ] Pass E follow-ups (optional, after the help jobs)
   Right-of-center sources (AEI, Manhattan Institute, Mercatus); checking secondhand figures at their source; thin spots: help by household type, mutual aid prevalence.
 

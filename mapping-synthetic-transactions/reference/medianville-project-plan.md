@@ -26,7 +26,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
-| 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
+| 2.3 The rest of data quality | Equity audit and data gaps planned | Plan: [medianville-equity-audit-and-data-gaps-plan.md](medianville-equity-audit-and-data-gaps-plan.md); decisions G1, E1-E3, F1, F2 wait on Jason. Audit's before half and the "close now" gaps can run on v2 while U5 is built. H1 evals before and after the U5 re-run |
 | 3.1 Labeler note | Done | [#188](https://github.com/jas0nmjames/playground/pull/188) |
 | 3.2 Impacts I1 and I5 | Not started | |
 
