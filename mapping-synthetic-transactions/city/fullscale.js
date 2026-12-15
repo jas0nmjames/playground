@@ -8,7 +8,7 @@
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
 import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
-import { OBLIQUE, frameDistance, denseSpot } from './fs-frame.js';
+import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
@@ -450,10 +450,28 @@ function updateHighlights() {
 
 // ---------- framing (M8 C2) ----------
 const FOCUS = { D1: 'd1-courthouse' }; // a district's own landmark in the plan: where its tab looks
-function framedView(x, z, nb) {
+// the plan's buildings round a focus landmark (its chunk and two either way), so its framed view can look past the towers (decision 3.60)
+function focusBuildings(lm) {
+  const f = V.focus || (V.focus = new Map());
+  if (!f.has(lm.landmark_id)) {
+    const e = { list: null }, cx = Math.floor(lm.x / CH), cz = Math.floor(lm.z / CH);
+    e.p = (V.listP || (V.listP = listChunks())).then((all) => Promise.all(all.filter(([a, b]) => Math.abs(a - cx) <= 2 && Math.abs(b - cz) <= 2).map(([a, b]) => MVPlan.chunk(a, b))))
+      .then((ls) => { e.list = ls.flat(); }).catch(() => { e.list = []; });
+    f.set(lm.landmark_id, e);
+  }
+  return f.get(lm.landmark_id);
+}
+function framedView(x, z, nb, lm) {
   const cap = 0.9 * QUAL.high.kit, ext = nb ? Math.max(nb.bbox.x1 - nb.bbox.x0, nb.bbox.z1 - nb.bbox.z0) : 0;
-  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap;
-  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading: sunHeading(window.App && App.S ? App.S.t : 720, 0) }; // the sun behind or beside the camera (3.47)
+  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap, t = window.App && App.S ? App.S.t : 720;
+  let heading = sunHeading(t, 0); // the sun behind or beside the camera (3.47)
+  const blds = lm && focusBuildings(lm).list;
+  if (blds && blds.length) { // and, of the headings that keep it so, the one the plan's towers hide the landmark from least (3.60)
+    const own = blds.find((b) => (lm.building_ids || []).includes(b.building_id)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const allowed = (h) => Math.abs(wrap(sunHeading(t, h) - h)) < 1e-6;
+    heading = clearHeading({ x, z }, heading, dist, OBLIQUE, blds, allowed, { skip: own && own.building_id, aimY: own ? own.h / 2 : 7, halfW: own ? Math.min(own.w, own.d) / 2 : 12 }).heading;
+  }
+  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading };
 }
 
 // ---------- the interface ----------
@@ -468,10 +486,11 @@ const FullView = {
     build();
     V.loadP = (async () => {
       const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
+      for (const id of Object.keys(FOCUS)) { const lm = county.landmarks.find((l) => l.landmark_id === FOCUS[id]); if (lm) await focusBuildings(lm).p; } // the first frame looks past the towers
       MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
       if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); V.camSet = true; }
       await buildWorld();
-      const list = await listChunks(); V.listed = list; V.pending = list.slice(); sortPending();
+      const list = await (V.listP || (V.listP = listChunks())); V.listed = list; V.pending = list.slice(); sortPending();
       V.loaded = true; V.fps.quiet = 2; resize();
       return county;
     })();
@@ -521,7 +540,7 @@ const FullView = {
   districtFrame(id) {
     const D = MVPlan.districts && MVPlan.districts[id]; if (!D) return null;
     const focus = FOCUS[id] && MVPlan.county.landmarks.find((l) => l.landmark_id === FOCUS[id]);
-    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z));
+    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z), focus);
     let pt = { x: D.centre[0], z: D.centre[1] };
     if (MVPlan.addr) { // a centre in a thin spot (Outer suburbs: the north community's meadow) moves to where the district's buildings are thickest
       const bl = []; for (const b of MVPlan.addr.bld.values()) if (b.d === id) bl.push(b);

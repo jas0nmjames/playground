@@ -1,0 +1,20 @@
+---
+status: in progress
+---
+# Fidelity 3: progress
+
+The overnight run that brings each Full scale district up to its era kit in `labs/era-kits/`. Resume from the first unchecked step.
+
+Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `claude/fidelity-3-<district>`, branched from the Downtown branch (stacked: merge Downtown first). PRs go into `development`, never `main`, never merged by Claude.
+
+## Steps
+
+- [x] 0. Check that the Downtown tab frames Courthouse Square: **it did not.** It aimed at the courthouse, but at every hour the sun rule picked heading 0 (camera due south), and the 64 m tower D1-000751, 79 m south of the courthouse, stood on the sight line and hid it (1440 and 390). Fixed in the Downtown PR: `clearHeading` in `city/fs-frame.js` turns to the sun-allowed heading the plan's buildings hide least (noon: −25°, blockage 33.6 m → 0); `frame.test.cjs` asserts it at 8, 12 and 16 h.
+- [ ] 1. Scope: matched screenshots (lab and Full scale, noon and dusk, low and mid) and `fidelity-3-scope.md`
+- [ ] 2a. Downtown build, checks, PR
+- [ ] 2b+. Other districts in the scope's order
+- [ ] Morning report
+
+## Log
+
+- Step 0 done: before shots `screenshots/fidelity-3/downtown-tab-before-noon-{1440,390}.png`. Capture tool `tools/capture_fidelity.cjs` (scope | check | tab).
