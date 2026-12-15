@@ -3,7 +3,7 @@
 // and the same minute in both. Software WebGL here: the frame times it prints are the software renderer's only.
 //
 //   node tools/capture_fidelity.cjs <out dir> <plan>      plan: scope | check | tab | a JSON file of shots
-//   env: ONLY=D1,D3 (districts), WIDTHS=1440,390, TARGETS=lab,full
+//   env: ONLY=D1,D3 (districts), WIDTHS=1440,390, TARGETS=lab,full, AT=x,z (aim at this plan point instead, e.g. a farmstead)
 //
 // A shot: { d: 'D1'…'D6', target: 'lab' | 'full', t: sim minute, view: 'low' | 'mid' | 'tab', w, h }
 // low: 12° pitch, the lab at 240 m (Full scale's lowest: 40 m up); mid: 38° pitch, the lab at 200 m.
@@ -67,7 +67,8 @@ async function fullPage(browser, url, w, h) {
 const aimFn = (spec) => {
   const C = MVPlan.county, bl = [...MVPlan.addr.bld.values()];
   let pts;
-  if (spec.landmark) { const l = C.landmarks.find((x) => x.landmark_id === spec.landmark); pts = [[l.x, l.z]]; }
+  if (spec.at) pts = [spec.at];
+  else if (spec.landmark) { const l = C.landmarks.find((x) => x.landmark_id === spec.landmark); pts = [[l.x, l.z]]; }
   else if (spec.road) pts = bl.filter((b) => (b.address || '').includes(spec.road)).map((b) => [b.x, b.z]);
   else pts = bl.filter((b) => b.nb === spec.nb).map((b) => [b.x, b.z]);
   let best = pts[0], bn = -1;
@@ -103,7 +104,7 @@ async function fullShot(page, s, dir) {
     if (tab && await tab.isVisible()) await page.click('#dtabs button:first-child'); else await page.evaluate(() => { const f = FullView.districtFrame('D1'); FullView.flyTo({ ...f, pitch: f.pitch }, { instant: true }); });
     await page.waitForTimeout(5000);
   } else {
-    const a = await page.evaluate(aimFn, AIM[s.d]);
+    const a = await page.evaluate(aimFn, process.env.AT ? { at: process.env.AT.split(',').map(Number) } : AIM[s.d]);
     if (s.view === 'low') a.heading = await page.evaluate((h) => { const c = [h + 0.61, h - 0.61], dev = (x) => Math.abs(Math.atan2(Math.sin(FullView.sunHeading(720, x) - x), Math.cos(FullView.sunHeading(720, x) - x))); return FullView.sunHeading(720, c.sort((p, q) => dev(p) - dev(q))[0]); }, a.heading); // along the facades, as the lab's street eye looks
     const v = VIEWS[s.view], dist = v.lab * FOVK, h = dist * Math.sin(v.pitch * Math.PI / 180);
     await page.evaluate(([a, h, p, t]) => { App.seek(t); FullView.setCam({ x: a.x, z: a.z, h, heading: a.heading, pitch: p }); }, [a, h, v.pitch, s.t]);
