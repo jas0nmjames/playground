@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Medianville lab: board edge and labels</title>
+<meta name="claude:search" content="A three.js lab for the Medianville Miniature: a small tabletop city board on its real 24 by 18 tile layout. Switch between four board edges and six styles of floating place labels, by day and night, desktop and phone. Compares paper chips, map lettering, pins and lettering printed on the land.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working bench lab; the board is the subject, the chrome is the viewer's own
+   IDEA: keep the Miniature's edge even and thin, and find a label that reads on the city by day and night
+   COLOUR and TYPE: the viewer's tokens (page, surface, ink, line, shadow) and the map sheet's paper and ink; Figtree throughout
+   LAYOUT: title, stage, controls in wrapping rows, a note that changes with the choice */
+:root{--page:#F3F5F8;--surface:#FFFFFF;--ink:#0E1B2E;--ink2:#5B6676;--line:#DDE2EA;--ctrl:#7D8797;--blue:#1F5AF0;--paper:#FBF9F4;
+  --shadow:0 1px 2px rgba(14,27,46,.06),0 6px 20px rgba(14,27,46,.08);--ui:Figtree,"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+header{padding:18px max(3vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+h1{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;color:var(--ink2)}
+#frame{padding:0 max(3vw,16px)}
+#stage{position:relative;height:min(66vh,660px);min-height:400px;margin:0 auto;border-radius:12px;overflow:hidden;background:#d9d4cc;touch-action:none;box-shadow:var(--shadow);transition:width .25s ease}
+#stage.phone{width:390px;height:min(76vh,700px)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:3}
+.zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--ctrl);background:#fff;color:var(--ink);font:600 20px var(--ui);cursor:pointer}
+.clock{position:absolute;left:12px;top:12px;z-index:3;background:var(--surface);border-radius:10px;box-shadow:var(--shadow);padding:5px 11px;font-weight:700;font-size:14px}
+.legend{position:absolute;left:12px;bottom:12px;z-index:3;max-width:calc(100% - 24px);background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:6px 10px;font-size:12.5px;font-weight:500;color:var(--ink2)}
+.controls{padding:14px max(3vw,16px) 4px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.row>span{width:6.5em;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.seg{display:flex;flex-wrap:wrap;gap:2px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px}
+.seg button{min-height:36px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--ink2);font:600 14px var(--ui);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:10px max(3vw,16px) 30px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0 0 4px}
+.card h3{font-size:17px;margin:0 0 6px}
+.card p{margin:6px 0;color:#2b3648}
+.card ul{margin:6px 0;padding-left:18px;color:#2b3648}
+@media(max-width:640px){.row>span{width:100%}#stage.phone{width:100%}}
+
+/* ---------- label styles (one class per option, set on #labels) ---------- */
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--ui);color:var(--ink);will-change:transform,opacity;transition:opacity .18s linear}
+.lb.hide{opacity:0!important}
+.lb .t{display:block}
+/* 1. PR 171: ink with a thick paper halo, sentence case */
+.s-halo .lb .t{font-weight:600;-webkit-text-stroke:.26em rgba(251,249,244,.94);paint-order:stroke fill}
+/* 2. the map sheet's lettering: caps, open tracking, a thin halo and a soft lift */
+.s-map .lb .t{font-weight:600;text-transform:uppercase;letter-spacing:.16em;-webkit-text-stroke:.14em rgba(251,249,244,.96);paint-order:stroke fill;text-shadow:0 1px 3px rgba(14,27,46,.35)}
+.s-map .lb.district .t{letter-spacing:.26em;font-weight:700}
+.s-map .lb.landmark .t{letter-spacing:.06em;text-transform:none;font-weight:600;color:#2A3547}
+/* 3. paper chips: the viewer's own chip */
+.s-chip .lb .t,.s-ink .lb .t,.s-pin .lb .t{background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);padding:.28em .75em;font-weight:600;line-height:1.2}
+.s-chip .lb.landmark .t,.s-ink .lb.landmark .t,.s-pin .lb.landmark .t{border-radius:7px;padding:.22em .55em;font-weight:500;color:#2A3547}
+/* 4. ink chips for districts, paper chips for communities */
+.s-ink .lb.district .t,.s-ink .lb.outside .t{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 5. pinned: paper chips on a stem to the ground */
+.s-pin .lb.district .t{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 6. on the land: the 3D lettering does the district and community names; landmarks are small map lettering */
+.s-land .lb .t{font-weight:600;-webkit-text-stroke:.14em rgba(251,249,244,.96);paint-order:stroke fill;color:#2A3547}
+.lb.outside .t{display:flex;align-items:center;gap:.4em}
+.lb.outside .t small{font-weight:500;color:var(--ink2);font-size:.86em}
+.s-ink .lb.outside .t small{color:#c9d2df}
+</style>
+</head>
+<body>
+<header>
+  <h1>Board edge and labels lab</h1>
+  <span class="chip">Real 24 × 18 layout from plan-v2 · stand-in buildings</span>
+  <span class="chip">For PR 171 · Dec 8, 2026</span>
+</header>
+<div id="frame">
+  <div id="stage" aria-label="Miniature board. Drag to turn and tilt, pinch or scroll to zoom.">
+    <svg id="svg" aria-hidden="true"></svg>
+    <div id="labels" class="s-chip" aria-hidden="true"></div>
+    <div class="clock" id="clock">12:19 p.m.</div>
+    <div class="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div>
+    <div class="legend" id="legend">One home stands for about 150 households · one place for about 20 organizations</div>
+  </div>
+</div>
+<div class="controls" id="controls"></div>
+<div class="notes">
+  <div class="card" id="n-edge"></div>
+  <div class="card" id="n-label"></div>
+  <div class="card"><h2>In every option</h2>
+    <p>The legend line at the bottom left is already in the viewer at every width, so the board doesn't need to print it again. Everything below the controls describes the option you've picked.</p>
+    <p>Labels here are page text over the 3D scene, so they stay sharp. "Size" switches between the viewer's sprites, which shrink as you zoom out, and labels fixed on screen. Overlapping labels give way to the one ranked higher: district, then out of town, then community, then landmark.</p>
+    <p>District names never give way, so where two collide you see it. Downtown and Inner suburbs are printed four tiles apart, and every style wider than PR 171's collides there at the default zoom. Any choice needs a nudge for Inner suburbs.</p>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const T = THREE;
+const B = {"k":"ffffrrrlflllllllrrffffffffffrtlflrllllllfrfffffffflrrttttrrrrrrrfrfffffffflfrtwwwrwwwwrwwrwwwwwwrrrwrwwltrttttrrtrrrrtttllrlrllrrrrlrllrlrllllrlllrlrlprrlllrllrlrrlllrlllrlrlprrlllrllrllrrllrlllrlrllrrrllrllrllrlllrlrlrlrplrwlllrllrllrlllrlrrrlrrlrwrllrllrrrrrrrrflrflrrrrrrrlrrwwrllrlfrffrrrrrggrwrllrggrllrlfrlffflfrpprplllrllrrlwwfrffffffrllrllllrllrlpwwflffffffrllrlpllrllrlprprrrfffffrplrrlllrlrrrrrrrlrfflrrrplrllrrrrrrggggrll","r":"....RSS.........SI..........R....S.......I.........SR....S.......I..........R....S....S..I......SSS.R....S....SS.ISSS.......R..SSSS....S.I....R.....R..SS......S.II...R.....R..SS......S..IR..R.....R..SSS.....S..I...R.R...R..S.......I..I...R.RR..RR.S.S.....IIIISSSS..R..RRRRRRS.SS..I.....S..RRRRR..S.S..S..I.....S......R..........IS....S......R..........I............R..........I....SSS.....R...S.....RISSSSS.S...SSR.....RRRRRI....S..","d":"666666666633333366666666666666666633333366666666666666666633333366666666666666666633333366666666666666666611111226224444555566666611111222224444555566662211111222224444555566662211111222224444555566662211111222224444555566662211111222224444555566662211111222224666666666662212211233333666666666633322223333333666666666333333333333333666666666333333333333333666666666333333333333333666666666333333333333333666666666333333333333336666","feat":[{"k":"river","n":"Ash River","t":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3],[12,3],[13,3],[14,3],[15,3],[16,3],[17,3],[18,3],[19,3],[20,3],[21,3],[22,3],[23,3]]},{"k":"rail","n":"Freight main line","t":[[23,4],[22,4],[21,4],[20,4],[19,4],[18,4],[17,4],[16,4],[15,4],[14,4],[13,4],[12,4],[11,4],[10,4],[10,5]]},{"k":"rail","n":"Freight main line","t":[[10,5],[9,5],[8,5],[8,4],[8,3],[8,2],[7,2],[6,2],[5,2],[5,1],[5,0]]},{"k":"rail","n":"Old rail bed (Dunmore branch)","t":[[5,2],[5,3],[5,4],[4,4]]},{"k":"creek","n":"Cutler Run","t":[[9,12],[9,11],[9,10],[8,10],[8,9],[8,8],[8,7],[8,6],[8,5],[9,5],[9,4],[9,3]]},{"k":"creek","n":"Brannock Run","t":[[13,11],[14,11],[15,11],[15,10],[15,9],[15,8],[15,7],[15,6],[15,5],[15,4],[15,3]]},{"k":"reservoir","n":"Weller Reservoir","t":[[19,13],[20,13],[19,14],[20,14]]}],"dist":{"D1":["Downtown",12,7],"D2":["Inner suburbs",16,7],"D3":["Outer suburbs",13,15],"D4":["Satellite city",21,6],"D5":["Rural town",1,7],"D6":["Open country",6,7]},"comm":[["Sycamore Ridge and Willow Bend",12,1,"D3"],["Dunmore",1,7,"D5"],["Route 9 Crossroads",6,7,"D6"],["Millrace",8,7,"D2"],["Kettle Creek",15,4,"D2"],["Garfield Park",16,7,"D2"],["Eastgate and Airport Road",18,6,"D2"],["Ashford Mills",21,6,"D4"],["Southgate",11,11,"D2"],["Prairie Crossing and Fox Hollow",10,15,"D3"],["Stonebridge and Highland Meadows",13,15,"D3"],["Lakeshore",18,14,"D3"]],"lm":[["Penny Pine Dollar – Crossroads",6,8],["Medianville Regional Medical Center",20,7],["Civic Center",10,6],["Town of Dunmore",1,7],["Medianville County Courthouse",21,5],["Tolliver County Courthouse",1,8],["Medianville Municipal Court",10,8],["Medianville Regional Airport",19,9],["Redstone Quarry",3,13],["Kettle Creek Mobile Home Community",16,5],["Ashford Arms Apartments",23,5],["Route 9 Mobile Home Park",5,7],["Dunmore Farmers Cooperative Elevator",1,6]],"out":{"rep":"M-OUT","edge":"west","row":9,"label":"To other towns","orgs":79}};
+const NX = 24, NY = 18, X0 = -NX / 2, X1 = NX / 2, Z0 = -NY / 2, Z1 = NY / 2;
+const W2 = (x, y) => [x - NX / 2 + 0.5, y - NY / 2 + 0.5];
+const SHEET = { paper: '#FBF9F4', ink: '#0E1B2E', ink2: '#5B6676', wash: '#5D7393', font: 'Figtree, "Hanken Grotesk", system-ui, sans-serif', road: '#F6E3B4' };
+const stage = document.getElementById('stage'), labelsEl = document.getElementById('labels'), svg = document.getElementById('svg');
+
+// ---------- options ----------
+const EDGES = {
+  pr171: { name: 'PR 171', m: { n: 0.6, e: 0.6, w: 1.7, s: 1.5 }, ot: 'wide', key: true,
+    h: 'PR 171 as built',
+    p: ['Margins of 0.6 north and east, 1.7 west and 1.5 south. The west margin carries the out-of-town arrow and label; the south carries the index and the key line.',
+        'The board stops being square-edged: the city sits off-centre on a wide slab of paper, and the key line repeats what the legend already says.'] },
+  note: { name: 'Even · margin note', m: { n: 0.6, e: 0.6, w: 0.6, s: 0.6 }, ot: 'note', key: false,
+    h: 'Even margins, with a road note in the margin',
+    p: ['Back to v3\'s even 0.6 margin. The State Road is printed through the margin to the board\'s edge, and the destination is printed beside it in small caps, the way a USGS quad marks a road leaving the sheet ("TO OTHER TOWNS" on one side, "79 ORGANIZATIONS" on the other).',
+        'The west numbers give way for the rows the note covers; the east side still has them. Nothing on the board grows. The note stays pickable as a flat target, as today.'] },
+  float: { name: 'Even · label at the exit', m: { n: 0.6, e: 0.6, w: 0.6, s: 0.6 }, ot: 'float', key: false,
+    h: 'Even margins, with a floating label at the exit',
+    p: ['Even 0.6 margin. The State Road is printed through the margin with an arrowhead at the board\'s edge, and "To other towns · 79 organizations" floats there in the same style as the district names.',
+        'Out of town becomes one of the city\'s labels, so it shares their legibility rules and their click target. Only the "10" on the west side gives way to the road.'] },
+  tab: { name: 'Even · tab at the exit', m: { n: 0.6, e: 0.6, w: 0.6, s: 0.6 }, ot: 'tab', key: false,
+    h: 'Even margins, with a paper tab where the road leaves',
+    p: ['Even 0.6 margin everywhere except one small paper tab, 2.2 × 1.2 tiles, that sticks out where the State Road leaves. The road runs onto the tab, which carries the arrow and two short lines.',
+        'Like a model railway\'s connector to the next board: the edge stays even, and the one place the city connects outward is a physical thing you can see from far away and click.'] }
+};
+const LABELS = {
+  halo: { name: 'PR 171 halo', h: 'PR 171: ink with a thick paper halo', p: ['Sentence case at 600 weight with a heavy paper stroke. Over a busy, saturated city the stroke reads as a white sticker outline, and at night it glows.'] },
+  map: { name: 'Map lettering', h: 'The map sheet\'s own lettering', p: ['Caps with open tracking and a thin paper halo, as the county map sheet prints district and neighbourhood names, plus a soft lift so they separate from roofs. This is the closest tie to the Map: the same words look the same in both views.', 'Tracking makes long community names wide; Stonebridge and Highland Meadows is the test.'] },
+  chip: { name: 'Paper chips', h: 'Paper chips', p: ['The viewer\'s own chip: white pill, hairline border, soft shadow. They read as interface, not as part of the model, which is honest (they are annotations) and works at any hour.', 'They hide more of the city than text does, so they need the overlap rule more than the other styles.'] },
+  ink: { name: 'Ink + paper chips', h: 'Ink chips for districts, paper for communities', p: ['Districts in the navy of the viewer\'s selected controls and the lens\'s "Across Inner suburbs" tag; communities and landmarks in paper chips. Two tiers you can tell apart at a glance, which the single style can\'t do.', 'Ties the Miniature to the lens\'s district tags.'] },
+  pin: { name: 'Pinned', h: 'Pinned to the ground', p: ['Chips on a thin ink stem down to a dot on the label\'s tile, like map pins in a model. The stem says exactly which part of the board a name belongs to, which floating text doesn\'t, especially at low angles.', 'Stems add lines over the city; districts get taller stems than communities so the tiers separate in depth too.'] },
+  land: { name: 'On the land', h: 'Printed on the land', p: ['District and community names lie flat on the board in tracked caps, turned to face you, like names printed across a relief map. Landmarks stay as small floating text.', 'Most "of the model" of the six, but they flatten to nothing at low angles, and they need to draw over buildings (as here) or be hidden by them.'] }
+};
+const TIMES = {
+  Noon: { label: '12:19 p.m.', az: 160, el: 58, sun: '#fff6ea', si: 2.5, hs: '#e9f0ff', hg: '#6b6152', hi: 0.75, bg: '#dcd8d1', win: 0, dark: 0, gold: 0 },
+  Dusk: { label: '6:41 p.m.', az: 262, el: 7, sun: '#ff9858', si: 1.7, hs: '#c9b0d8', hg: '#3a2a22', hi: 0.45, bg: '#8a7684', win: 0.35, dark: 0.55, gold: 1 },
+  Night: { label: '10:30 p.m.', az: 220, el: 38, sun: '#9fb4ff', si: 0.35, hs: '#3b4a6b', hg: '#140f0d', hi: 0.22, bg: '#1d2230', win: 0.9, dark: 1, gold: 0 }
+};
+const VIEWS = {
+  'Default': { tx: 0, tz: 0.8, az: -28, tilt: 40, dist: 42 },
+  'Low angle': { tx: 0, tz: 1, az: -28, tilt: 14, dist: 36 },
+  'West edge': { tx: -11, tz: 0.5, az: -62, tilt: 32, dist: 13 },
+  'Downtown close': { tx: 1, tz: -1.5, az: -20, tilt: 42, dist: 11 },
+  'Turned': { tx: 0, tz: 0, az: 152, tilt: 40, dist: 42 }
+};
+const state = { edge: 'float', label: 'chip', time: 'Noon', size: 'Fixed on screen', frame: 'Desktop', overlap: 'Give way' };
+const qs = new URLSearchParams(location.hash.slice(1));
+for (const k of Object.keys(state)) if (qs.get(k)) state[k] = qs.get(k);
+
+// ---------- renderer ----------
+const renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 0.1, 400);
+scene.fog = new T.Fog(0xdcd8d1, 60, 140);
+const hemi = new T.HemisphereLight(0xffffff, 0x6b6152, 0.7); scene.add(hemi);
+const sun = new T.DirectionalLight(0xffffff, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+let dirty = true; const req = () => { dirty = true; };
+
+// ---------- stand-in city on the real tile plan ----------
+let seed = 20261208; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pick = (a) => a[(rnd() * a.length) | 0];
+const G = { ground: [], bld: [], roof: [], tree: [] };
+const put = (g, x, y, z, sx, sy, sz, c, ry = 0) => G[g].push({ x, y, z, sx, sy, sz, c, ry });
+const TH = 0.04; // tile thickness: tiles 0 to 0.04, the board's top at 0
+const cellTop = new Map(); // label tile → tallest thing near it
+const bumpTop = (tx, ty, h) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (tx + dx) + ',' + (ty + dy); cellTop.set(k, Math.max(cellTop.get(k) || 0.1, h)); } };
+const LAWN = ['#6aa24c', '#71a851', '#649b47'], CROP = [['#c9b25a', '#b8a24e'], ['#7fae4f', '#6e9d44'], ['#d2be6c', '#9fbf5e']];
+const house = (x, z, w, d, h, wall, roof) => { put('bld', x, TH + h / 2, z, w, h, d, wall); put('roof', x, TH + h + 0.08, z, w * 1.12, 0.16, d * 1.12, roof); return h + 0.16; };
+for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+  const i = y * NX + x, k = B.k[i], r = B.r[i], d = B.d[i], [cx, cz] = W2(x, y);
+  const nb = (dx, dy) => { const xx = x + dx, yy = y + dy; return xx >= 0 && xx < NX && yy >= 0 && yy < NY ? B.k[yy * NX + xx] : ''; };
+  if (k === 'r') {
+    put('ground', cx, TH / 2, cz, 1, TH, 1, r === 'I' ? '#45464d' : r === 'R' ? '#55565d' : '#606168');
+    if (r === 'I') { const h = nb(-1, 0) === 'r' || nb(1, 0) === 'r'; put('ground', cx, TH + 0.003, cz, h ? 1 : 0.04, 0.006, h ? 0.04 : 1, '#e7d48a'); }
+    continue;
+  }
+  if (k === 'w') { put('ground', cx, TH / 2 - 0.012, cz, 1, TH - 0.024, 1, '#5d8fb8'); continue; }
+  if (k === 't') { put('ground', cx, TH / 2, cz, 1, TH, 1, '#8a7a66'); const h = nb(-1, 0) === 't' || nb(1, 0) === 't';
+    for (const o of [-0.1, 0.1]) put('ground', cx + (h ? 0 : o), TH + 0.008, cz + (h ? o : 0), h ? 1 : 0.025, 0.016, h ? 0.025 : 1, '#4a4440'); continue; }
+  if (k === 'f') { const c = pick(CROP), hz = rnd() < 0.5; for (let s = 0; s < 4; s++) { const o = -0.375 + s * 0.25; put('ground', cx + (hz ? 0 : o), TH / 2, cz + (hz ? o : 0), hz ? 1 : 0.25, TH, hz ? 0.25 : 1, c[s % 2]); } continue; }
+  if (k === 'g') { put('ground', cx, TH / 2, cz, 1, TH, 1, '#93b86a'); continue; }
+  if (k === 'p') { put('ground', cx, TH / 2, cz, 1, TH, 1, '#5e9a48'); for (let n = 0; n < 4; n++) { const s = 0.09 + rnd() * 0.06; put('tree', cx + (rnd() - 0.5) * 0.75, TH + 0.1 + s, cz + (rnd() - 0.5) * 0.75, s, s * 1.25, s, pick(['#3f7a37', '#4c8a3c', '#356b30'])); } continue; }
+  // lots, by district
+  put('ground', cx, TH / 2, cz, 1, TH, 1, d === '1' ? '#bdb7ab' : pick(LAWN));
+  let top = 0.2;
+  if (d === '1') {
+    if (rnd() < 0.55) { const h = 0.7 + rnd() * rnd() * 2.2; put('bld', cx, TH + h / 2, cz, 0.62, h, 0.62, pick(['#a9adb5', '#c4bdb0', '#8d96a3', '#b7aa98'])); top = h; }
+    else { for (let n = 0; n < 2; n++) { const h = 0.35 + rnd() * 0.3; put('bld', cx + (n ? 0.22 : -0.22), TH + h / 2, cz, 0.4, h, 0.8, pick(['#9a4632', '#8a3b2c', '#c2b49b'])); top = Math.max(top, h); } }
+  } else if (d === '2' || d === '5' || d === '4') {
+    const n = d === '2' ? 4 : 3;
+    for (let m = 0; m < n; m++) { const a = (m / n) * Math.PI * 2 + 0.6, o = 0.24; top = Math.max(top, house(cx + Math.cos(a) * o, cz + Math.sin(a) * o, 0.26, 0.24, 0.18 + rnd() * 0.06, pick(d === '4' ? ['#8a3b2c', '#9a4632', '#a0583d'] : ['#d8ccb4', '#c7b79a', '#a0583d', '#e1d6c2']), pick(['#4b3a33', '#3c3a3d', '#5a5048']))); }
+    if (d === '4' && rnd() < 0.3) { put('bld', cx, TH + 0.25, cz, 0.85, 0.5, 0.4, '#7d3a2b'); top = 0.6; }
+  } else if (d === '3') {
+    for (let m = 0; m < 2; m++) top = Math.max(top, house(cx + (m ? 0.2 : -0.2), cz + (m ? 0.18 : -0.18), 0.34, 0.28, 0.2 + rnd() * 0.05, pick(['#ece6da', '#d9d2c3', '#c9c6be', '#bfae8f']), pick(['#5f646c', '#4b4f56'])));
+    put('tree', cx + 0.3, TH + 0.2, cz - 0.3, 0.1, 0.13, 0.1, '#4c8a3c');
+  } else {
+    top = house(cx - 0.15, cz - 0.1, 0.3, 0.26, 0.2, '#ece6da', '#4b3a33');
+    put('bld', cx + 0.22, TH + 0.16, cz + 0.18, 0.3, 0.32, 0.36, '#9b2f2f'); put('bld', cx + 0.38, TH + 0.3, cz - 0.25, 0.12, 0.6, 0.12, '#c9c6be'); top = 0.65;
+  }
+  bumpTop(x, y, top);
+  if (d !== '1' && rnd() < 0.6) { const s = 0.08 + rnd() * 0.05; put('tree', cx + (rnd() - 0.5) * 0.8, TH + 0.1 + s, cz + (rnd() - 0.5) * 0.8, s, s * 1.25, s, pick(['#3f7a37', '#4c8a3c', '#356b30'])); }
+}
+const mats = {
+  ground: new T.MeshStandardMaterial({ roughness: 0.95 }),
+  bld: new T.MeshStandardMaterial({ roughness: 0.85, emissive: new T.Color('#ffc979'), emissiveIntensity: 0 }),
+  roof: new T.MeshStandardMaterial({ roughness: 0.9 }),
+  tree: new T.MeshStandardMaterial({ roughness: 0.9, flatShading: true })
+};
+const geos = { ground: new T.BoxGeometry(1, 1, 1), bld: new T.BoxGeometry(1, 1, 1), roof: new T.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4), tree: new T.IcosahedronGeometry(1, 0) };
+{ const m4 = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(), up = new T.Vector3(0, 1, 0);
+  for (const g in G) { const a = G[g], im = new T.InstancedMesh(geos[g], mats[g], a.length);
+    a.forEach((b, n) => { q.setFromAxisAngle(up, b.ry); m4.compose(new T.Vector3(b.x, b.y, b.z), q, new T.Vector3(b.sx, b.sy, b.sz)); im.setMatrixAt(n, m4); im.setColorAt(n, c.set(b.c)); });
+    im.castShadow = g !== 'ground'; im.receiveShadow = true; scene.add(im); } }
+
+// ---------- the board and its collar (ported from the viewer, margins per option) ----------
+const exitRow = B.out.row, ZR = Z0 + exitRow + 0.5;
+let board = null, boardTop = null, boardSide = null, collarCv = document.createElement('canvas'), collarTex = null, tab = null, tabTop = null, tabCv = document.createElement('canvas'), tabTex = null, BD = null;
+const paperGrain = new Map();
+function grain(g, W, H) {
+  const k = W + 'x' + H; let img = paperGrain.get(k);
+  if (!img) { g.fillStyle = SHEET.paper; g.fillRect(0, 0, W, H); img = g.getImageData(0, 0, W, H); const d = img.data; let s = 20261202; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < d.length; i += 4) { const n = Math.round((r() - 0.5) * 10); d[i] += n; d[i + 1] += n; d[i + 2] += n; } paperGrain.set(k, img); }
+  g.putImageData(img, 0, 0);
+}
+function buildBoard() {
+  const E = EDGES[state.edge], MG = E.m, R = 0.08;
+  if (board) { scene.remove(board); board.geometry.dispose(); }
+  if (tab) { scene.remove(tab); tab.geometry.dispose(); tab = null; }
+  BD = { m: MG, w: NX + MG.w + MG.e, d: NY + MG.n + MG.s, h: 0.2, r: R, cx: (MG.e - MG.w) / 2, cz: (MG.s - MG.n) / 2 };
+  BD.bfx = BD.w / 2 - R; BD.bfz = BD.d / 2 - R;
+  const ARC = Math.PI * R / 2; BD.ux = ARC + 2 * BD.bfx; BD.uz = ARC + 2 * BD.bfz; BD.ax = (0.5 * ARC) / BD.ux; BD.az = (0.5 * ARC) / BD.uz;
+  if (!boardTop) { boardTop = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 }); boardSide = new T.MeshStandardMaterial({ color: SHEET.paper, roughness: 0.92 }); }
+  const S = 2048; collarCv.width = S; collarCv.height = Math.round(S * BD.uz / BD.ux);
+  if (collarTex) collarTex.dispose();
+  collarTex = new T.CanvasTexture(collarCv); collarTex.colorSpace = T.SRGBColorSpace; collarTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  boardTop.map = boardTop.emissiveMap = collarTex; boardTop.needsUpdate = true;
+  const bg = new RoundedBoxGeometry(BD.w, BD.h, BD.d, 3, R), f = bg.groups[0].count;
+  bg.clearGroups(); bg.addGroup(0, 2 * f, 0); bg.addGroup(2 * f, f, 1); bg.addGroup(3 * f, 3 * f, 0);
+  board = new T.Mesh(bg, [boardSide, boardTop]); board.position.set(BD.cx, -BD.h / 2, BD.cz); board.receiveShadow = board.castShadow = true; scene.add(board);
+  if (E.ot === 'tab') {
+    const tw = 2.2, td = 1.2, tg = new RoundedBoxGeometry(tw + 0.1, BD.h, td, 3, R), tf = tg.groups[0].count;
+    tg.clearGroups(); tg.addGroup(0, 2 * tf, 0); tg.addGroup(2 * tf, tf, 1); tg.addGroup(3 * tf, 3 * tf, 0);
+    if (!tabTop) tabTop = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 });
+    tabCv.width = 1024; tabCv.height = Math.round(1024 * td / (tw + 0.1));
+    if (tabTex) tabTex.dispose(); tabTex = new T.CanvasTexture(tabCv); tabTex.colorSpace = T.SRGBColorSpace; tabTex.anisotropy = collarTex.anisotropy;
+    tabTop.map = tabTop.emissiveMap = tabTex; tabTop.needsUpdate = true;
+    tab = new T.Mesh(tg, [boardSide, tabTop]); tab.position.set(BD.cx - BD.w / 2 - tw / 2 + 0.05, -BD.h / 2 - 0.0015, ZR); tab.castShadow = tab.receiveShadow = true; scene.add(tab);
+    BD.tab = { tw, td };
+  }
+  drawCollar(); lightBoard();
+}
+function drawCollar() {
+  const E = EDGES[state.edge], CW = collarCv.width, CH = collarCv.height, g = collarCv.getContext('2d');
+  const PX = (x) => CW * (BD.ax + ((x - BD.cx + BD.bfx) / (2 * BD.bfx)) * (1 - 2 * BD.ax));
+  const PZ = (z) => CH * (BD.az + ((z - BD.cz + BD.bfz) / (2 * BD.bfz)) * (1 - 2 * BD.az));
+  const k = (CW * (1 - 2 * BD.ax)) / (2 * BD.bfx);
+  grain(g, CW, CH);
+  const NI = 0.03, TICK = 0.12, o0 = NI + 0.025, o1 = o0 + TICK, LN = 0.38;
+  const bx0 = BD.cx - BD.w / 2, bx1 = BD.cx + BD.w / 2, bz0 = BD.cz - BD.d / 2, bz1 = BD.cz + BD.d / 2;
+  // the road leaving the board, printed in the map sheet's state-road style, under the ink
+  const stub = E.ot !== 'wide';
+  if (stub) {
+    g.lineCap = 'butt'; g.strokeStyle = SHEET.ink; g.lineWidth = 0.2 * k; g.beginPath(); g.moveTo(PX(X0), PZ(ZR)); g.lineTo(PX(bx0 - 0.02), PZ(ZR)); g.stroke();
+    g.strokeStyle = SHEET.road; g.lineWidth = 0.12 * k; g.beginPath(); g.moveTo(PX(X0), PZ(ZR)); g.lineTo(PX(bx0 - 0.02), PZ(ZR)); g.stroke();
+  }
+  g.strokeStyle = g.fillStyle = SHEET.ink;
+  g.lineWidth = 0.05 * k; g.strokeRect(PX(X0 - NI), PZ(Z0 - NI), PX(X1 + NI) - PX(X0 - NI), PZ(Z1 + NI) - PZ(Z0 - NI));
+  g.lineWidth = Math.max(1, 0.014 * k); g.strokeRect(PX(bx0 + 0.08), PZ(bz0 + 0.08), PX(bx1 - 0.08) - PX(bx0 + 0.08), PZ(bz1 - 0.08) - PZ(bz0 + 0.08));
+  if (stub) { // re-lay the road over the neatline and hairline, so it reads as running off the sheet
+    g.fillStyle = SHEET.road; g.fillRect(PX(X0 - NI - 0.04), PZ(ZR - 0.06), PX(X0) - PX(X0 - NI - 0.04), 0.12 * k); g.fillRect(PX(bx0), PZ(ZR - 0.06), PX(bx0 + 0.12) - PX(bx0), 0.12 * k);
+    g.fillStyle = SHEET.ink;
+  }
+  g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
+  for (let i = 0; i <= NX; i++) { const a = PX(X0 + i); g.moveTo(a, PZ(Z0 - o0)); g.lineTo(a, PZ(Z0 - o1)); g.moveTo(a, PZ(Z1 + o0)); g.lineTo(a, PZ(Z1 + o1)); }
+  for (let j = 0; j <= NY; j++) { const a = PZ(Z0 + j); if (!(stub && Math.abs(Z0 + j - ZR) < 0.2)) { g.moveTo(PX(X0 - o0), a); g.lineTo(PX(X0 - o1), a); } g.moveTo(PX(X1 + o0), a); g.lineTo(PX(X1 + o1), a); }
+  g.stroke();
+  // what the west numbers give way to
+  const noteHalf = E.ot === 'note' ? 2.9 : stub ? 0.4 : -1;
+  g.fillStyle = SHEET.ink2; g.font = `500 ${0.3 * k}px ${SHEET.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const mw = 0.32 * k;
+  for (let i = 0; i < NX; i++) { const L = String.fromCharCode(65 + i), c = PX(X0 + i + 0.5); g.fillText(L, c, PZ(Z0 - LN), mw); g.fillText(L, c, PZ(Z1 + LN), mw); }
+  for (let j = 0; j < NY; j++) { const N = String(j + 1), z = Z0 + j + 0.5, c = PZ(z); if (Math.abs(z - ZR) > noteHalf) g.fillText(N, PX(X0 - LN), c, mw); g.fillText(N, PX(X1 + LN), c, mw); }
+  g.strokeStyle = SHEET.ink; g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = PX(sx < 0 ? X0 - LN : X1 + LN), y = PZ(sz < 0 ? Z0 - LN : Z1 + LN), a = 0.08 * k; g.moveTo(x - a, y); g.lineTo(x + a, y); g.moveTo(x, y - a); g.lineTo(x, y + a); }
+  g.stroke();
+  if (E.key) { g.fillStyle = SHEET.ink; g.font = `500 ${0.27 * k}px ${SHEET.font}`; g.fillText('One home stands for about 150 households · one place for about 20 organizations', PX(0), PZ(Z1 + 1.08), (NX - 1) * k); }
+  const o = B.out;
+  if (E.ot === 'wide') { // PR 171's printed arrow and label in the 1.7 west margin
+    const xa = X0 - 0.66, xb = X0 - 1.02;
+    g.strokeStyle = g.fillStyle = SHEET.ink; g.lineWidth = Math.max(1.5, 0.04 * k); g.beginPath(); g.moveTo(PX(xa), PZ(ZR)); g.lineTo(PX(xb + 0.05), PZ(ZR)); g.stroke();
+    g.beginPath(); g.moveTo(PX(xb - 0.1), PZ(ZR)); g.lineTo(PX(xb + 0.1), PZ(ZR - 0.13)); g.lineTo(PX(xb + 0.1), PZ(ZR + 0.13)); g.closePath(); g.fill();
+    g.save(); g.translate(PX(X0 - 1.38), PZ(ZR)); g.rotate(-Math.PI / 2); g.font = `600 ${0.26 * k}px ${SHEET.font}`; g.fillText(`${o.label} · ${o.orgs} organizations`, 0, 0, 6.5 * k); g.restore();
+  } else if (E.ot === 'note') { // USGS-style margin note, split by the road
+    g.fillStyle = SHEET.ink; g.font = `600 ${0.17 * k}px ${SHEET.font}`; if ('letterSpacing' in g) g.letterSpacing = `${0.035 * k}px`;
+    g.save(); g.translate(PX(X0 - LN + 0.02), PZ(ZR)); g.rotate(-Math.PI / 2);
+    g.textAlign = 'left'; g.fillText(o.label.toUpperCase(), 0.26 * k, 0); g.textAlign = 'right'; g.fillText(`${o.orgs} ORGANIZATIONS`, -0.26 * k, 0); g.restore();
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+  } else if (E.ot === 'float') { // arrowhead at the edge
+    g.fillStyle = SHEET.ink; const xb = bx0 + 0.1; g.beginPath(); g.moveTo(PX(xb - 0.1), PZ(ZR)); g.lineTo(PX(xb + 0.12), PZ(ZR - 0.15)); g.lineTo(PX(xb + 0.12), PZ(ZR + 0.15)); g.closePath(); g.fill();
+  }
+  collarTex.needsUpdate = true;
+  if (E.ot === 'tab') drawTab();
+  req();
+}
+function drawTab() {
+  const g = tabCv.getContext('2d'), W = tabCv.width, H = tabCv.height, tw = BD.tab.tw + 0.1, k = W / tw;
+  grain(g, W, H);
+  const X = (x) => x * k, Z = (z) => H / 2 + z * k; // x: 0 at the tab's outer (west) end, z: 0 at the road
+  g.lineCap = 'butt';
+  g.strokeStyle = SHEET.ink; g.lineWidth = 0.2 * k; g.beginPath(); g.moveTo(X(0.55), Z(0)); g.lineTo(X(tw), Z(0)); g.stroke();
+  g.strokeStyle = SHEET.road; g.lineWidth = 0.12 * k; g.beginPath(); g.moveTo(X(0.55), Z(0)); g.lineTo(X(tw), Z(0)); g.stroke();
+  g.fillStyle = SHEET.ink; g.beginPath(); g.moveTo(X(0.2), Z(0)); g.lineTo(X(0.56), Z(-0.17)); g.lineTo(X(0.56), Z(0.17)); g.closePath(); g.fill();
+  g.strokeStyle = SHEET.ink; g.lineWidth = Math.max(1, 0.014 * k); g.strokeRect(X(0.08), Z(-0.52), X(tw - 0.2) - X(0.08), Z(0.52) - Z(-0.52));
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = SHEET.ink; g.font = `600 ${0.19 * k}px ${SHEET.font}`;
+  g.fillText(B.out.label, X(0.66), Z(-0.17), X(tw - 0.95));
+  g.fillStyle = SHEET.ink2; g.font = `500 ${0.17 * k}px ${SHEET.font}`; g.textBaseline = 'top'; g.fillText(`${B.out.orgs} organizations`, X(0.66), Z(0.17), X(tw - 0.95));
+  tabTex.needsUpdate = true;
+}
+const WASH = new T.Color(SHEET.wash), EMI = new T.Color(), WARM = new T.Color('#F4D9C0');
+function lightBoard() {
+  const t = TIMES[state.time], night = Math.min(1, Math.max(0, (t.dark - 0.25) / 0.5)), w = night * 0.3;
+  const tint = new T.Color(1, 1, 1).lerp(WASH, w), iN = 0.4 * night, iW = 0.12 * t.gold, sum = iN + iW;
+  EMI.copy(tint).multiplyScalar(iN).add(WARM.clone().multiplyScalar(iW)); if (sum > 1e-4) EMI.multiplyScalar(1 / sum);
+  for (const m of [boardTop, tabTop]) if (m) { m.emissive.copy(EMI); m.emissiveIntensity = sum; }
+  boardSide.emissive.copy(EMI).multiply(boardSide.color); boardSide.emissiveIntensity = sum * 0.6;
+}
+
+// ---------- labels ----------
+const L = []; // {kind, text, sub, wx, wy, wz, gy, el, pr, h}
+function addLabel(kind, text, tx, ty, o = {}) {
+  const [x, z] = W2(tx, ty), top = cellTop.get(tx + ',' + ty) || 0.2;
+  L.push({ kind, text, sub: o.sub || '', wx: o.wx ?? x, wz: z + (o.dz || 0), wy: o.wy ?? (top + (kind === 'district' ? 0.25 : kind === 'community' ? 0.18 : 0.1)), gy: o.gy ?? TH, pr: { district: 0, outside: 1, community: 2, landmark: 3 }[kind], h: { district: 0.4, outside: 0.26, community: 0.22, landmark: 0.14 }[kind] });
+}
+const dLabel = new Set(Object.values(B.dist).map((d) => d[1] + ',' + d[2]));
+for (const id in B.dist) { const [n, x, y] = B.dist[id]; addLabel('district', n, x, y, { dz: -0.2 }); }
+for (const [n, x, y] of B.comm) addLabel('community', n, x, y, { dz: dLabel.has(x + ',' + y) ? 0.35 : 0 });
+for (const [n, x, y] of B.lm) addLabel('landmark', n, x, y);
+const OUT = { kind: 'outside', text: B.out.label, sub: `${B.out.orgs} organizations`, wx: 0, wy: 0.25, wz: ZR, gy: 0.002, pr: 1, h: 0.26 };
+L.push(OUT);
+for (const l of L) {
+  l.el = document.createElement('div'); l.el.className = 'lb ' + l.kind;
+  l.el.innerHTML = `<span class="t">${l.text}${l.sub ? ` <small>· ${l.sub}</small>` : ''}</span>`;
+  labelsEl.appendChild(l.el);
+}
+// on-the-land lettering: flat planes turned to face the camera's heading
+const landGroup = new T.Group(); scene.add(landGroup);
+for (const l of L) if (l.kind === 'district' || l.kind === 'community') {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), px = l.kind === 'district' ? 96 : 64, track = l.kind === 'district' ? 0.3 : 0.16;
+  const t = l.text.toUpperCase(); g.font = `700 ${px}px ${SHEET.font}`; if ('letterSpacing' in g) g.letterSpacing = `${px * track}px`;
+  const w = Math.ceil(g.measureText(t).width) + px; cv.width = w; cv.height = Math.ceil(px * 1.6);
+  g.font = `700 ${px}px ${SHEET.font}`; if ('letterSpacing' in g) g.letterSpacing = `${px * track}px`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(14,27,46,.9)'; g.shadowBlur = px * 0.22; g.fillText(t, w / 2 + px * track / 2, cv.height / 2); g.fillStyle = '#ffffff'; g.fillText(t, w / 2 + px * track / 2, cv.height / 2);
+  g.shadowBlur = 0; g.fillText(t, w / 2 + px * track / 2, cv.height / 2);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+  const hh = l.kind === 'district' ? 1.0 : 0.46, m = new T.Mesh(new T.PlaneGeometry(hh * cv.width / cv.height, hh), new T.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  m.renderOrder = 60; const piv = new T.Group(); piv.position.set(l.wx, 0.06, l.wz); m.rotation.x = -Math.PI / 2; piv.add(m); landGroup.add(piv); l.land = piv; l.landMesh = m;
+}
+
+// ---------- controls ----------
+const ROWS = [
+  ['edge', 'Edge', Object.keys(EDGES), (k) => EDGES[k].name],
+  ['label', 'Labels', Object.keys(LABELS), (k) => LABELS[k].name],
+  ['time', 'Time', Object.keys(TIMES)],
+  ['view', 'View', Object.keys(VIEWS)],
+  ['size', 'Size', ['Fixed on screen', 'Scale with the board']],
+  ['overlap', 'Overlaps', ['Give way', 'Show all']],
+  ['frame', 'Frame', ['Desktop', 'Phone']]
+];
+const ctl = document.getElementById('controls');
+ctl.innerHTML = ROWS.map(([k, lab, opts, nm]) => `<div class="row"><span id="l-${k}">${lab}</span><div class="seg" role="group" aria-labelledby="l-${k}">${opts.map((o) => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${state[k] === o || (k === 'view' && o === 'Default')}">${nm ? nm(o) : o}</button>`).join('')}</div></div>`).join('');
+ctl.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k, v = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  if (k === 'view') { fly(VIEWS[v]); return; }
+  state[k] = v; apply(k);
+});
+function notes() {
+  const E = EDGES[state.edge], Lb = LABELS[state.label];
+  document.getElementById('n-edge').innerHTML = `<h2>Edge</h2><h3>${E.h}</h3>${E.p.map((p) => `<p>${p}</p>`).join('')}`;
+  document.getElementById('n-label').innerHTML = `<h2>Labels</h2><h3>${Lb.h}</h3>${Lb.p.map((p) => `<p>${p}</p>`).join('')}`;
+}
+function apply(k) {
+  if (!k || k === 'edge') buildBoard();
+  const t = TIMES[state.time], a = T.MathUtils.degToRad(t.az), el = T.MathUtils.degToRad(t.el);
+  sun.position.set(Math.sin(a) * Math.cos(el) * 45, Math.sin(el) * 45, -Math.cos(a) * Math.cos(el) * 45);
+  sun.color.set(t.sun); sun.intensity = t.si; hemi.color.set(t.hs); hemi.groundColor.set(t.hg); hemi.intensity = t.hi;
+  scene.background = new T.Color(t.bg); scene.fog.color.set(t.bg); stage.style.background = t.bg;
+  mats.bld.emissiveIntensity = t.win * 0.3; lightBoard();
+  document.getElementById('clock').textContent = t.label;
+  labelsEl.className = 's-' + state.label;
+  stage.classList.toggle('phone', state.frame === 'Phone');
+  landGroup.visible = state.label === 'land';
+  for (const l of L) l.w = 0; // re-measure
+  notes(); req();
+  try { history.replaceState(null, '', '#' + new URLSearchParams(state).toString()); } catch (e) {}
+}
+
+// ---------- camera ----------
+const cam = { ...VIEWS.Default }; let goal = null;
+function fly(v) { goal = { ...v }; if (Math.abs(goal.az - cam.az) > 180) goal.az += goal.az > cam.az ? -360 : 360; req(); }
+function placeCamera() {
+  const a = T.MathUtils.degToRad(cam.az), t = T.MathUtils.degToRad(cam.tilt), D = cam.dist * Math.max(1, 0.8 * 1.2 / camera.aspect); // narrow frames step back so the board fits
+  camera.position.set(cam.tx + Math.sin(a) * Math.cos(t) * D, Math.sin(t) * D, cam.tz + Math.cos(a) * Math.cos(t) * D);
+  camera.lookAt(cam.tx, 0, cam.tz);
+}
+const ptrs = new Map(); let pinch0 = 0, mid0 = null;
+stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); goal = null; pinch0 = 0; mid0 = null; });
+stage.addEventListener('pointermove', (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) { cam.az -= dx * 0.3; cam.tilt = T.MathUtils.clamp(cam.tilt + dy * 0.25, 8, 82); }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (pinch0) cam.dist = T.MathUtils.clamp(cam.dist * pinch0 / d, 4, 80); if (mid0) pan(m.x - mid0.x, m.y - mid0.y); pinch0 = d; mid0 = m; }
+  req();
+});
+const upP = (e) => { ptrs.delete(e.pointerId); pinch0 = 0; mid0 = null; };
+stage.addEventListener('pointerup', upP); stage.addEventListener('pointercancel', upP);
+function pan(dx, dy) { const a = T.MathUtils.degToRad(cam.az), s = cam.dist * 0.0016; cam.tx = T.MathUtils.clamp(cam.tx - (Math.cos(a) * dx + Math.sin(a) * dy) * s, -15, 15); cam.tz = T.MathUtils.clamp(cam.tz - (-Math.sin(a) * dx + Math.cos(a) * dy) * s, -12, 12); }
+stage.addEventListener('wheel', (e) => { e.preventDefault(); goal = null; cam.dist = T.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * 0.001), 4, 80); req(); }, { passive: false });
+document.getElementById('zin').onclick = () => { goal = null; cam.dist = Math.max(4, cam.dist * 0.8); req(); };
+document.getElementById('zout').onclick = () => { goal = null; cam.dist = Math.min(80, cam.dist * 1.25); req(); };
+
+// ---------- placing labels each frame ----------
+const v3 = new T.Vector3(), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const BASE_PX = { district: 17, outside: 13, community: 13, landmark: 12 };
+function project(x, y, z, W, H) { v3.set(x, y, z).project(camera); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H, v3.z]; }
+function placeLabels() {
+  const W = stage.clientWidth, H = stage.clientHeight, phone = state.frame === 'Phone', d = cam.dist, sty = state.label;
+  const E = EDGES[state.edge], focal = H / 2 / Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+  OUT.on = E.ot === 'float';
+  if (OUT.on) { OUT.wx = BD.cx - BD.w / 2 + 0.15; OUT.wy = sty === 'pin' ? 0.9 : 0.12; }
+  let stems = '';
+  const shown = [];
+  for (const l of L) {
+    let a = l.kind === 'landmark' ? 1 - sm(13, 18, d) : l.kind === 'community' ? sm(9, 14, d) : l.kind === 'outside' ? (OUT.on ? 1 : 0) : sm(10, 16, d);
+    if (sty === 'land' && (l.kind === 'district' || l.kind === 'community')) { l.land.children[0].material.opacity = a; l.land.rotation.y = T.MathUtils.degToRad(cam.az); a = 0; }
+    const pinH = sty === 'pin' ? (l.kind === 'district' ? 1.3 : l.kind === 'community' ? 0.75 : l.kind === 'outside' ? 0.9 : 0.4) : 0;
+    const wy = sty === 'pin' ? (l.kind === 'outside' ? 0.9 : (l.kind === 'landmark' ? l.wy : l.gy + pinH + Math.max(0, l.wy - 0.3))) : l.wy;
+    const [sx, sy, sz] = project(l.wx, wy, l.wz, W, H);
+    if (sz > 1 || a < 0.02) { l.el.style.opacity = 0; l.vis = false; continue; }
+    let px = BASE_PX[l.kind] * (phone ? 0.86 : 1);
+    if (state.size === 'Scale with the board') { v3.set(l.wx, wy, l.wz).applyMatrix4(camera.matrixWorldInverse); px = (l.h * focal) / -v3.z * (sty === 'halo' ? 0.62 : 0.55); px = Math.max(6, Math.min(40, px)); }
+    if (l.px !== px) { l.el.style.fontSize = px.toFixed(1) + 'px'; l.px = px; l.w = 0; }
+    if (!l.w) { l.w = l.el.offsetWidth; l.hh = l.el.offsetHeight; }
+    l.sx = sx; l.sy = sy; l.a = a; l.vis = true;
+    if (sty === 'pin' && l.kind !== 'landmark') { const [gx, gy] = project(l.wx, l.kind === 'outside' ? 0.01 : l.gy, l.wz, W, H); l.g = [gx, gy]; } else l.g = null;
+    shown.push(l);
+  }
+  shown.sort((p, q) => p.pr - q.pr || q.sy - p.sy);
+  const boxes = [];
+  for (const l of shown) {
+    const x0 = l.sx - l.w / 2, y0 = l.sy - l.hh - (sty === 'pin' ? 0 : 2), b = [x0 - 3, y0 - 2, x0 + l.w + 3, y0 + l.hh + 2];
+    let hit = false;
+    if (state.overlap === 'Give way' && l.kind !== 'district') for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) { hit = true; break; }
+    l.el.classList.toggle('hide', hit);
+    l.el.style.opacity = l.a; l.el.style.transform = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px)`;
+    if (!hit) { boxes.push(b); if (l.g) { const c = l.kind === 'district' || l.kind === 'outside' ? '#0E1B2E' : '#5B6676';
+      stems += `<g opacity="${l.a.toFixed(2)}"><line x1="${l.g[0].toFixed(1)}" y1="${l.g[1].toFixed(1)}" x2="${l.sx.toFixed(1)}" y2="${(l.sy - 1).toFixed(1)}" stroke="${c}" stroke-width="1.5"/><circle cx="${l.g[0].toFixed(1)}" cy="${l.g[1].toFixed(1)}" r="3.2" fill="#fff" stroke="${c}" stroke-width="1.5"/></g>`; } }
+  }
+  svg.innerHTML = stems;
+}
+
+// ---------- loop ----------
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); req(); }
+new ResizeObserver(resize).observe(stage);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame() {
+  requestAnimationFrame(frame);
+  if (goal) { let done = true; for (const k in goal) { const d = goal[k] - cam[k]; if (Math.abs(d) > 0.01) { cam[k] += reduce ? d : d * 0.12; done = false; } else cam[k] = goal[k]; } if (done) goal = null; dirty = true; }
+  if (!dirty) return; dirty = false;
+  placeCamera(); camera.updateMatrixWorld(); renderer.render(scene, camera); placeLabels();
+}
+apply(); resize(); frame();
+if (document.fonts) document.fonts.load('600 40px Figtree').then(() => { drawCollar(); for (const l of L) l.w = 0; req(); }, () => {});
+window.__lab = { state, apply, fly, VIEWS, ready: true };
+</script>
+</body>
+</html>
