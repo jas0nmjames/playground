@@ -851,8 +851,8 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red, citing the race of residents and the age of the housing. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
-  - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending.
+- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red in 1938, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
+  - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending. Evidence: E139, E141. Source: HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47).
 - **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.
 

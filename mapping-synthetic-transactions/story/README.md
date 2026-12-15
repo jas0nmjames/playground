@@ -47,6 +47,8 @@ No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26
 
 ## Next
 
+The current plan, with its status table, is [the Medianville project plan](../reference/medianville-project-plan.md).
+
 [Mining for projects](next-mining-for-projects/) hasn't started. It's the project's actual goal: rank the frictions across the year and the month, recheck the project leads the evidence report named against v2, and make the field visits, so that what the synthetic city suggests can be checked in real places.
 
 ## Where the documents were
