@@ -75,7 +75,7 @@ function build() {
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
-  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street') };
+  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street'), num: new Atlas('num') };
   V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
@@ -178,7 +178,7 @@ function runDetail(k, tier, base) {
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack(), lobe: out.lobe.empty ? null : out.lobe.pack() });
   if (tier >= 1) {
     const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
-    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : 'shop'].cell(it.text));
+    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
     r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack();
   }
   if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
@@ -227,7 +227,7 @@ export const cacheBudget = () => {
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
 const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
-const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes : 0);
+const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -316,8 +316,8 @@ function frame(S, dtA, dt = dtA) {
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
   V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
-    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
-  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); }
+    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; }
+  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
@@ -619,6 +619,7 @@ const FullView = {
     return null;
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
+  _focus: () => Promise.all([...(V.focus || new Map()).values()].map((e) => e.p)), // tests: the focus landmarks' buildings have loaded
   _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
   _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },

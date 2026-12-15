@@ -73,7 +73,7 @@ export function makeEnv(renderer, scene, sky) {
 
 // the shared state the surface shader reads
 export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 },
-  uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
+  uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 }, uFid: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
 
 // t: simulated minute of day. Moves the sun, sky, hemisphere light and fog; returns the numbers the post chain uses.
 export function light(t, L) {
@@ -121,7 +121,7 @@ uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 
       }
       ${ribbon ? 'transformed += aLat * max(1.0, uMinHalf / max(length(aLat), 1e-3));' : ''}
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud;
+  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud; uniform float uFid;
 varying vec3 vWP; varying float vK; varying float vPh;
 ${NOISE}
 float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothstep(.2, .65, w); }
@@ -164,7 +164,9 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       if (fk == 7 || fk == 16) {
         float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.);
         totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
-        if (vPh < uLit) totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(vPh * 37.)) * uNight * (fk == 16 ? 1.3 : 1.7);
+        if (uFid > .5) { /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
+          if (vPh < uLit * .577 * smoothstep(.25, 1., uNight)) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(vPh * 37.)) * uNight * (fk == 16 ? .8 : 1.0);
+        } else if (vPh < uLit) totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(vPh * 37.)) * uNight * (fk == 16 ? 1.3 : 1.7);
       }
       if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5.;
       if (fk == 9) totalEmissiveRadiance += uSkyHor * .12 * (1. - uNight);`);

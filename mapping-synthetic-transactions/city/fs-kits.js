@@ -636,5 +636,5 @@ export function massing(g, b) {
   else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
 
-// the lab's lobed tree and its parts, for the era kits' own modules (fs-era-<kit>.js)
-export { lobe, lobedTree, tint, LAB_LEAF };
+// for the era kits' own modules (city/fs-era-<kit>.js): the lab's lobed tree, its parts and greens, and the brick-wall test
+export { lobe, lobedTree, tint, LAB_LEAF, brickWalls };
