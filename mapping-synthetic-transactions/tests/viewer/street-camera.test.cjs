@@ -105,6 +105,24 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     const pb = await (await ph.page.$('#rise')).boundingBox(); assert.ok(pb.height >= 44 && pb.x + pb.width <= 390 && pb.x >= 0, 'the control fits at 390 px ' + JSON.stringify(pb));
     assert.ok(!(await ph.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'no horizontal scroll at 390 px');
     const h2 = await pinch(120, 20); assert.ok(h2 > h * 1.5, 'pinching out rises: ' + h + ' to ' + h2);
+    // two fingers at street level turn and tilt about the eye: the eye stays put (an orbit about the far look-at point swung it along the street)
+    const gesture = (a0, a1, b0, b1) => ph.page.evaluate(async ([a0, a1, b0, b1]) => {
+      const sc = document.getElementById('scene'), r = sc.getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + r.height * 0.55;
+      const ev = (type, id, p, primary) => sc.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: primary, clientX: X + p[0], clientY: Y + p[1], bubbles: true, button: 0 }));
+      const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], tick = () => new Promise((res) => setTimeout(res, 40));
+      ev('pointerdown', 51, a0, true); ev('pointerdown', 52, b0, false); await tick();
+      for (let k = 1; k <= 10; k++) { ev('pointermove', 51, lerp(a0, a1, k / 10), true); ev('pointermove', 52, lerp(b0, b1, k / 10), false); await tick(); }
+      ev('pointerup', 52, b1, false); ev('pointerup', 51, a1, true); await new Promise((res) => setTimeout(res, 600));
+    }, [a0, a1, b0, b1]);
+    const eyeMove = async (fn) => { const e0 = await ph.page.evaluate(() => FullView.eye()); await fn(); const e1 = await ph.page.evaluate(() => FullView.eye()); return Math.hypot(e1[0] - e0[0], e1[2] - e0[2]); };
+    await ph.page.evaluate(() => FullView.setCam({ x: 598, z: 1202, h: 3, heading: 0, pitch: 3 })); await ph.page.waitForTimeout(800);
+    const twist = await eyeMove(() => gesture([-60, 0], [-42, -42], [60, 0], [42, 42])); // fingers turn 45 degrees, same spread
+    assert.ok(twist < 1, 'a two-finger turn at street level keeps the eye in place: moved ' + twist.toFixed(2) + ' m');
+    const p0 = await ph.page.evaluate(() => FullView.angle().pitch);
+    const lift = await eyeMove(() => gesture([-60, 0], [-60, 80], [60, 0], [60, 80])); // both fingers down 80 px: tilt
+    const p1 = await ph.page.evaluate(() => FullView.angle().pitch);
+    assert.ok(Math.abs(p1 - p0) > 5, 'a two-finger drag tilts: ' + p0 + ' to ' + p1);
+    assert.ok(lift < 1, 'and keeps the eye in place: moved ' + lift.toFixed(2) + ' m');
     assert.deepStrictEqual(ph.log.errors.filter((e) => !/WebGL/.test(e)), [], 'no page errors on the phone');
 
     // ---- reduced motion: a cut, not a flight ----

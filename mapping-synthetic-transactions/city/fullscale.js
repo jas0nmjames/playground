@@ -311,8 +311,14 @@ function groundHit(px, py) {
   const o = RC.ray.origin, d = RC.ray.direction; if (d.y > -1e-4) return null;
   const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
 }
+// below HLOW the camera turns and tilts about the eye, not about the far point it looks at: an orbit there swung the eye tens of metres along the street
+// at every small turn or tilt of a two-finger gesture (Jason, on the PR 200 preview, Dec 15)
+const backOf = () => V.cam.h / Math.tan(Math.max(V.pitch, 4) * DEG);
+function eyeXZ() { const c = V.cam, b = backOf(); return [c.x + Math.sin(c.heading) * b, c.z + Math.cos(c.heading) * b]; }
+function pinEye(e) { const c = V.cam, b = backOf(); c.x = e[0] - Math.sin(c.heading) * b; c.z = e[1] - Math.cos(c.heading) * b; }
+function aboutEye(fn) { const e = V.cam.h < HLOW ? eyeXZ() : null; fn(); if (e) pinEye(e); }
 function flyUpdate(dt) {
-  const f = V.fly; if (!f) { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); return; }
+  const f = V.fly; if (!f) { aboutEye(() => { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); }); return; }
   f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
   c.x = f.a.x + (f.b.x - f.a.x) * u; c.z = f.a.z + (f.b.z - f.a.z) * u;
   // the height arcs up in the middle of a long flight, so the move reads as a flight
@@ -552,18 +558,21 @@ const FullView = {
     const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
-    V.fly = null; const before = groundHit(px, py);
+    V.fly = null; const before = groundHit(px, py), e0 = V.cam.h < HLOW ? eyeXZ() : null;
     const h0 = V.cam.h; V.cam.h = clamp(h0 / f, HMIN, HMAX);
-    if (Math.min(h0, V.cam.h) < HLOW && V.cam.h !== h0) { // descending pulls the pitch toward the horizon, rising lets it climb back
-      const sp = streetPitch(V.cam.h); if (V.cam.h < h0) V.pitchT = Math.min(V.pitchT, sp); else V.pitchT = Math.max(V.pitchT, sp);
-      V.pitchT = clamp(V.pitchT, pitchMin(V.cam.h), PMAX);
+    if (e0) pinEye(e0); // low down the eye goes straight down or up where it stands; a step along the street is a one-finger drag
+    if (Math.min(h0, V.cam.h) < HLOW && V.cam.h !== h0) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
+      // any tilt the visitor added on top, so the small zoom jitter of a two-finger tilt no longer snaps the tilt back down
+      V.pitchT = clamp(V.pitchT + streetPitch(V.cam.h) - streetPitch(h0), pitchMin(V.cam.h), PMAX);
     }
     placeCamera();
     const after = groundHit(px, py);
-    if (before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+    // above 40 m the ground point under the fingers stays under them; low down that point is near the horizon, where a few pixels of finger
+    // drift are tens of metres, so the eye keeps its place instead
+    if (before && after && Math.min(h0, V.cam.h) >= HLOW) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  turn(rad, direct) { V.headingT += rad; if (direct) V.cam.heading = V.headingT; },
-  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, pitchMin(V.cam.h), PMAX); if (direct) V.pitch = V.pitchT; },
+  turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
+  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, pitchMin(V.cam.h), PMAX); if (direct) aboutEye(() => { V.pitch = V.pitchT; }); },
   northUp() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); },
   resetAngle() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); V.pitchT = PHOME; },
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
