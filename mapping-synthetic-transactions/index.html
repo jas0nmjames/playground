@@ -57,6 +57,8 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 .card .seg label { min-height:30px; padding:4px 11px; font-size:13px; }
 .iconbtn { width:36px; height:36px; border-radius:10px; border:1px solid var(--ctrl); background:#fff; font:600 20px var(--ui); color:var(--ink); cursor:pointer; display:grid; place-items:center; line-height:1; }
 .compass { width:36px; height:36px; border-radius:50%; border:1px solid var(--ctrl); background:#fff; cursor:pointer; padding:0; display:grid; place-items:center; }
+.risebtn { min-height:44px; min-width:44px; padding:0 14px; border-radius:10px; border:1px solid var(--ctrl); background:#fff; font:600 14px var(--ui); color:var(--ink); cursor:pointer; display:inline-flex; gap:6px; align-items:center; justify-content:center; }
+.risebtn:hover { background:var(--page); }
 .compass:hover { background:var(--page); }
 #compass-needle { display:block; width:30px; height:30px; transform:rotate(-28.6deg); }
 #hoverchip { position:absolute; z-index:5; background:var(--surface); border-radius:10px; box-shadow:var(--shadow); padding:8px 10px; font-size:13px; display:flex; gap:8px; align-items:flex-start; pointer-events:none; max-width:320px; line-height:1.4; }
@@ -539,6 +541,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
           <input type="radio" name="blur" id="b-full" value="full"><label for="b-full">Full</label>
         </fieldset>
       </div>
+      <div class="card" id="riseset" hidden><button type="button" class="risebtn" id="rise" aria-keyshortcuts="B" title="Back up to the city view (B)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V4M4 8.5 9 3.5l5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Back up</button></div>
       <div class="card"><button class="iconbtn" id="zout" aria-label="Zoom out">−</button><button class="iconbtn" id="zin" aria-label="Zoom in">+</button></div>
       <div class="card" id="turnset" role="group" aria-label="Turn the board">
         <button class="iconbtn" id="turn-l" aria-label="Turn the board left" aria-keyshortcuts="Q" title="Turn left (Q)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5A6.5 6.5 0 1 1 3.6 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.6 1.6 7.5 4.5l3 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3096,6 +3099,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     angleTimer = setTimeout(() => { const a = m.angle(), b = ((((-a.heading * 180) / Math.PI) % 360) + 360) % 360; say(`Facing ${POINTS[Math.round(b / 45) % 8]}, tilted ${Math.round(a.pitch)} degrees.`); }, 250);
   }
   function turnBy(deg) { const m = mini(); if (!m) return; m.turn((deg * Math.PI) / 180); announceAngle(); }
+  // street level (decision 3.67): the Back up control shows below about 40 m in Full scale; B and the button fly the camera back up over where it stood
+  function backUp() { const v = views.full; if (S.view !== 'full' || !v || !v.backUp) return; v.backUp(); say('Back up to the city view.'); const s = scene(); if (document.activeElement === $('#rise')) s.focus({ preventScroll: true }); }
+  function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
   function northUp() { const m = mini(); if (!m) return; m.northUp(); setTimeout(() => say('North up.'), 30); }
   function smallScreen() { return window.innerWidth < 1280; }
   function openDrawer(on) {
@@ -3135,6 +3141,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#zin').addEventListener('click', () => active().zoomAt(1.25)); $('#zout').addEventListener('click', () => active().zoomAt(1 / 1.25));
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
+    $('#rise').addEventListener('click', backUp);
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
@@ -3192,6 +3199,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (['q', 'Q', 'e', 'E', 'n', 'N'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !Lens.on && mini()) {
         e.preventDefault(); if (e.key === 'n' || e.key === 'N') northUp(); else turnBy(e.key === 'q' || e.key === 'Q' ? -15 : 15); return;
       }
+      if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && S.view === 'full' && !Lens.on && views.full && views.full.isStreet && views.full.isStreet()) { e.preventDefault(); backUp(); return; }
       if (e.key === 'Escape' && Lens.on) { Lens.close(); return; }
       if (e.key === 'Escape' && Data.on) { Data.close(); return; }
       if (e.key === 'Escape') {
@@ -3392,6 +3400,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let tickAt = 0, tickN = 0, refreshAt = 0;
   function chromeTick(now) {
     if (now - tickAt < 250) return; tickAt = now; tickN++;
+    syncRise();
     let d = null;
     if (S.view === 'full' && views.full && views.full.getCam) {
       App.camFull = views.full.getCam();
