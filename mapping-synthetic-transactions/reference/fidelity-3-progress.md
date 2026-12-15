@@ -10,7 +10,7 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 ## Steps
 
 - [x] 0. Check that the Downtown tab frames Courthouse Square: **it did not.** It aimed at the courthouse, but at every hour the sun rule picked heading 0 (camera due south), and the 64 m tower D1-000751, 79 m south of the courthouse, stood on the sight line and hid it (1440 and 390). Fixed in the Downtown PR: `clearHeading` in `city/fs-frame.js` turns to the sun-allowed heading the plan's buildings hide least (noon: −25°, blockage 33.6 m → 0); `frame.test.cjs` asserts it at 8, 12 and 16 h.
-- [ ] 1. Scope: matched screenshots (lab and Full scale, noon and dusk, low and mid) and `fidelity-3-scope.md`
+- [x] 1. Scope: matched screenshots (lab and Full scale, noon and dusk, low and mid) and `fidelity-3-scope.md`. Order after Downtown: Open country, Outer suburbs, Satellite city, Rural town, Inner suburbs. (Rural town dusk and Open country Full scale retakes added when they finish.)
 - [ ] 2a. Downtown build, checks, PR
 - [ ] 2b+. Other districts in the scope's order
 - [ ] Morning report
@@ -20,4 +20,5 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Step 0 done: before shots `screenshots/fidelity-3/downtown-tab-before-noon-{1440,390}.png`. Capture tool `tools/capture_fidelity.cjs` (scope | check | tab).
 - Scaffold committed: `city/fs-era.js` and one `city/fs-era-<kit>.js` per kit (building, chunk, signs hooks; Balanced and High only).
 - Downtown build: subagent in worktree `/home/user/wt-downtown`, branch `claude/fidelity-3-downtown-build` (merged into the Downtown branch when it passes). Briefs in the scratchpad (`briefs/`).
-- Scope captures: lab done (36 shots); Full scale running.
+- Scope captures: lab done (36 shots); Full scale D1 to D5 noon done; D5 dusk and D6 retake running.
+- Scope written: `reference/fidelity-3-scope.md`.
