@@ -634,3 +634,6 @@ export function massing(g, b) {
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
   else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
+
+// for the era kits' own passes (city/fs-era-*.js): the lab's lobed tree and its greens, and the brick-wall test
+export { LAB_LEAF, lobedTree, brickWalls };
