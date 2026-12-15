@@ -41,3 +41,4 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Rural town reported and trimmed to +0.49 MB on its densest chunk; decision 3.64; viewer suite 27 of 27; screenshots added. PR #194 opened (stacked on #193).
 - First `pytest sim/tests --run-slow` run died at about 75% when the worker restarted (one F seen at 37%); re-run started with `-rf` to name it.
 - Inner suburbs reported (2521783): garages, fences and hedges, forms, skins, back yards, avenue trees. +609 KB on chunk 5_8; builder asked to trim under 0.5 MB and re-run the kit tests. Then: merge Rural town in, decision 3.65, screenshots, full suite, PR.
+- Inner suburbs trimmed to +499 KB (1c8ff17); Rural town merged in (stack); kit tests green; decision 3.65 and features sentence (links 1289, 0 broken). Full viewer suite and after shots running before its PR.
