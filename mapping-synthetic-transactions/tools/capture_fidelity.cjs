@@ -23,7 +23,7 @@ function plan(kind) {
   const targets = (process.env.TARGETS || 'lab,full').split(',');
   const widths = (process.env.WIDTHS || (kind === 'scope' ? '1440' : '1440,390')).split(',').map(Number);
   const times = kind === 'scope' ? ['noon', 'dusk'] : ['noon', 'night'];
-  for (const d of ds) for (const w of widths) for (const target of (kind === 'scope' ? targets : ['full'])) for (const tn of times) for (const view of ['low', 'mid'])
+  for (const d of ds) for (const w of widths) for (const target of (kind === 'scope' ? targets : ['full'])) for (const tn of times) for (const view of (kind === 'scope' && target === 'lab' ? ['street', 'low', 'mid'] : ['low', 'mid']))
     out.push({ d, target, t: TIMES[tn], tn, view, w, h: w < 600 ? 844 : 900 });
   if (kind === 'tab') return widths.map((w) => ({ d: 'D1', target: 'full', t: 720, tn: 'noon', view: 'tab', w, h: w < 600 ? 844 : 900 }));
   return out;
@@ -41,7 +41,13 @@ async function labShot(browser, url, s, dir) {
   await page.goto(url + 'labs/era-kits/index.html#' + LAB[s.d]);
   await page.waitForFunction(() => window.__lab && window.__lab.S, null, { timeout: 120000 });
   const v = VIEWS[s.view];
-  await page.evaluate(([t, pitch, dist]) => { const L = window.__lab, c = L.S.cam; L.ST.t = t; L.ST.paused = true; L.setCam({ tx: c.tx, tz: c.tz, heading: c.heading, pitch, dist }, true); }, [s.t, v.pitch, v.lab]);
+  // mid: the lab's own overview heading; low: the heading of its street-level eye (along the main street), as low as Full scale goes;
+  // street: the lab's own street level (1.7 m), which Full scale cannot reach (its lowest camera is 40 m up), for reference only
+  await page.evaluate(([t, view, pitch, dist]) => {
+    const L = window.__lab, c = L.S.cam, st = L.S.street, d = Math.hypot(st[0] - st[3], st[1] - st[4]), eh = Math.atan2(st[0] - st[3], st[1] - st[4]);
+    L.ST.t = t; L.ST.paused = true;
+    if (view === 'street') L.street(); else if (view === 'low') L.setCam({ tx: st[3], tz: st[4], heading: eh, pitch, dist }, true); else L.setCam({ tx: c.tx, tz: c.tz, heading: c.heading, pitch, dist }, true);
+  }, [s.t, s.view, (v || {}).pitch, (v || {}).lab]);
   await page.waitForTimeout(4000);
   await page.screenshot({ path: path.join(dir, name(s)) });
   await ctx.close();
@@ -96,6 +102,7 @@ async function fullShot(page, s, dir) {
     await page.waitForTimeout(5000);
   } else {
     const a = await page.evaluate(aimFn, AIM[s.d]);
+    if (s.view === 'low') a.heading = await page.evaluate((h) => { const c = [h + 0.61, h - 0.61], dev = (x) => Math.abs(Math.atan2(Math.sin(FullView.sunHeading(720, x) - x), Math.cos(FullView.sunHeading(720, x) - x))); return FullView.sunHeading(720, c.sort((p, q) => dev(p) - dev(q))[0]); }, a.heading); // along the facades, as the lab's street eye looks
     const v = VIEWS[s.view], dist = v.lab * FOVK, h = dist * Math.sin(v.pitch * Math.PI / 180);
     await page.evaluate(([a, h, p, t]) => { App.seek(t); FullView.setCam({ x: a.x, z: a.z, h, heading: a.heading, pitch: p }); }, [a, h, v.pitch, s.t]);
     s.aim = a;
@@ -104,6 +111,7 @@ async function fullShot(page, s, dir) {
   await page.waitForTimeout(2500);
   s.frameMsSoftware = Math.round(await frameMs(page));
   s.cam = await page.evaluate(() => FullView.getCam());
+  if (s.view === 'tab') s.landmarkPx = await page.evaluate(() => { const l = MVPlan.county.landmarks.find((x) => x.landmark_id === 'd1-courthouse'); return FullView.project(l.x, 7, l.z).map(Math.round); });
   s.scrollX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   await page.screenshot({ path: path.join(dir, name(s)) });
 }
