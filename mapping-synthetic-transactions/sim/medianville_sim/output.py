@@ -6,6 +6,9 @@ from collections import Counter, defaultdict
 from . import config as C
 from .finance import BILL_CAT
 from .population import EDU, generation
+from . import help_jobs
+
+HELP_COLS = help_jobs.person_columns(None)[1]   # persons.csv columns the help stage appends
 
 # column positions in sim.rows
 (IDX, T, RT, JC, JS, ACT, HID, FRM, TO, BEN, DIS, CH, PM, GROSS, USER, THIRD, PAYER, FUND, IMP, TAX, FEET, FEE, TMIN, WAIT, MILES, MODE, OUT, FR, LENS, REL, NARR) = range(31)
@@ -136,11 +139,12 @@ def write_tables(sim, out, tagger=None):
         w = csv.writer(f)
         w.writerow(["person_id", "household_id", "age", "birth_cohort", "sex", "race_ethnicity", "relationship_to_head", "education", "disability", "health_coverage",
                     "employment_status", "occupation", "employer_org_id", "industry_sector", "union_member", "work_schedule", "pay_cadence", "caregiver_for",
-                    "benefits_received"])
+                    "benefits_received"] + HELP_COLS)
+        helpcols, _ = help_jobs.person_columns(sim)
         for p in sim.persons:
             w.writerow([p.pid, p.hh.hid, p.age, "%s_%d" % (generation(p.by), p.by), p.sex, p.race, p.rel, EDU[p.edu] if p.edu is not None else "not_applicable",
                         p.dis, p.cov, p.emp, p.occ, p.org.oid if p.org is not None else "", C.SECNAME.get(p.sector, ""), "yes" if p.union else "no", p.wsched,
-                        p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"])
+                        p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"] + (helpcols[p.pid] if helpcols else ["no", "no", "none", "none", "none"]))
     with open(os.path.join(out, "organizations.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["org_id", "name", "org_type", "sector", "district", "size_employees", "accepts", "hours", "notes"])
