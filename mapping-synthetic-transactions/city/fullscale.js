@@ -316,7 +316,7 @@ function frame(S, dtA, dt = dtA) {
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
   V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
-    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
+    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; }
   if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
