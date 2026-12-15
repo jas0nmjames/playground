@@ -23,3 +23,4 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Scope captures: lab done (36 shots); Full scale D1 to D5 noon done; D5 dusk and D6 retake running.
 - Scope written: `reference/fidelity-3-scope.md`.
 - Open country build: subagent in worktree `/home/user/wt-country`, branch `claude/fidelity-3-open-country` (from the Downtown branch at the scope commit). Brief `briefs/country.md`.
+- 05:10 to 07:20 UTC: both builders stopped on a usage limit and the worker restarted (captures died). Capture tool made resumable (323b9b1); both builders resumed 07:25. Briefs for Outer suburbs and Satellite city written (`briefs/fox.md`, `briefs/ashford.md`).
