@@ -165,7 +165,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.);
         totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
         if (uFid > .5) { /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
-          if (vPh < uLit * .577 * smoothstep(.25, 1., uNight)) totalEmissiveRadiance += mix(vec3(1., .56, .24), vec3(1., .76, .46), fract(vPh * 37.)) * uNight * (fk == 16 ? 1.0 : 1.3);
+          if (vPh < uLit * .577 * smoothstep(.25, 1., uNight)) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(vPh * 37.)) * uNight * (fk == 16 ? .8 : 1.0);
         } else if (vPh < uLit) totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(vPh * 37.)) * uNight * (fk == 16 ? 1.3 : 1.7);
       }
       if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5.;
