@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Systems lens blocks on the Miniature (wireframes)</title>
+<style>
+/* Wireframes (decision 5.6): grey boxes, labels and a few taps between states. Not a render: no materials, light or kits. */
+:root{
+  --page:#F4F4F2; --paper:#FFFFFF; --ink:#1E1E1E; --ink2:#6B6B6B; --line:#CFCFCB; --wash:#E6E6E2;
+  --road:#D3D3CF; --lot:#EDEDEA; --farm:#F6F6F3; --water:#C9D2D9; --park:#E1E6DE; --rail:#BDBDB8;
+  --mark:#1E1E1E; --accent:#2F5BD8;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:14px/1.4 var(--ui)}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+header h1{font-size:15px;margin:0;font-weight:650}
+header .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);border:1px dashed var(--ink2);padding:1px 6px;border-radius:4px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--ink);background:var(--paper);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn.ghost{border-style:dashed}
+.spacer{flex:1}
+.optnote{width:100%;font-size:13px;color:var(--ink2);margin:0}
+.optnote b{color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:16px;max-width:1440px;margin:0 auto}
+.stage{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.side{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;align-self:start;min-height:200px}
+.side h2{font-size:16px;margin:0 0 2px}
+.side .meta{color:var(--ink2);font-size:12.5px;margin:0 0 10px}
+.side p{margin:0 0 10px}
+.rows{display:grid;gap:6px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#FAFAF8}
+.row small{color:var(--ink2)}
+.row .n{font-variant-numeric:tabular-nums;font-weight:600}
+.row.hist{border-style:dashed}
+.hint{font-size:12px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.close{position:absolute;right:0;top:0}
+.sidewrap h2,.sidewrap>.meta:first-of-type{padding-right:44px}
+.sidewrap{position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ink2);padding:8px 12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid #999;vertical-align:-2px;margin-right:4px}
+/* option C: the lens as an overlay, board crop as its bottom plate */
+.overlay{position:absolute;inset:0;background:var(--page);display:none;flex-direction:column}
+.overlay.on{display:flex}
+@media (max-width:900px){.overlay.on{position:fixed;z-index:5}}
+.overlay .bar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.overlay .bar .t{font-weight:650}
+.overlay .bar .m{color:var(--ink2);font-size:12.5px}
+.overlay svg{flex:1;min-height:0}
+svg text{font-family:var(--ui)}
+.tapzone{cursor:pointer}
+.tapzone:focus{outline:none}
+.tapzone:focus-visible rect.fp{stroke:var(--accent);stroke-width:3}
+@media (max-width: 900px){
+  main{grid-template-columns:1fr;padding:8px;gap:8px}
+  header{padding:8px 10px}
+  header h1{font-size:14px}
+  .optnote{font-size:12px}
+  main{padding-bottom:46vh}
+  .side{position:fixed;left:0;right:0;bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.14);max-height:44vh;overflow:auto;padding:12px}
+  .side.empty{display:none}
+  .side p{font-size:13px}
+  .row{padding:5px 8px}
+  .row small{display:none}
+  .seg .long{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Systems lens blocks on the Miniature</h1><span class="tag">Wireframe lab</span>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Option">
+    <button data-opt="a">A<span class="long"> · Footprints + sheet</span></button><button data-opt="b">B<span class="long"> · Plates lift</span></button><button data-opt="c">C<span class="long"> · Board in the lens</span></button>
+  </div>
+  <button class="btn" id="lens" aria-pressed="false" title="L">Systems lens (L)</button>
+  <button class="btn ghost" id="tier" aria-pressed="false" title="A record from off the block opens its district tier (4.6)">Off-block record</button>
+  <p class="optnote" id="optnote"></p>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <svg id="board" role="img" aria-label="The Miniature's 24 by 18 board, top down, north up"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="overlay" id="overlay" role="dialog" aria-label="Systems lens">
+      <div class="bar"><button class="btn" id="back">← Back to the city</button><div><div class="t" id="ovT"></div><div class="m" id="ovM"></div></div></div>
+      <svg id="lensSvg"></svg>
+    </div>
+  </div>
+  <aside class="side empty" id="side" aria-live="polite"></aside>
+</main>
+<script src="../../data/plan/v2/miniature.js"></script>
+<script>
+const B = window.MV_BOARD, NX = B.nx, NY = B.ny, AX = "ABCDEFGHIJKLMNOPQRSTUVWX";
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const $ = id => document.getElementById(id);
+const LAYERS = [ // the lens's plates, bottom to top; Today is the record plate
+  {k:"econ", name:"Economic"}, {k:"pol", name:"Political"}, {k:"env", name:"Built & natural"}, {k:"soc", name:"Social & cultural"}, {k:"hist", name:"Historical"}];
+const layerOf = k => k === "cult" ? "soc" : k;
+const NOTES = {
+  a: "<b>A.</b> With the lens on, each block's four tiles are outlined and numbered on the board. A tap opens a sheet with the block's layers as counts; history is a row in the sheet, never a label on the land. Open in systems lens goes to today's overlay.",
+  b: "<b>B.</b> A tap lifts the block's five layers off its four tiles as an exploded stack over the board, like the lens's own plates. The land under them keeps only its place names; plates carry the circumstances.",
+  c: "<b>C.</b> A tap opens the lens as today (an overlay, 4.4), but its bottom plate is the board itself, the block's tiles and their neighbours, with a locator on the 24 × 18 grid in the lens's header."
+};
+const st = {opt:"a", lens:false, block:null, tier:false, plate:null};
+let BLOCKS = [], FP = {};
+
+// ---------- board geometry ----------
+let T = 30, M = 22; // tile size and collar, set on resize
+function geom(){
+  const w = $("stage").clientWidth || 800;
+  const narrow = w < 600;
+  M = narrow ? 16 : 24;
+  T = Math.floor((w - 2 * M) / NX);
+  return {W: NX * T + 2 * M, H: NY * T + 2 * M + (narrow ? 22 : 26)};
+}
+const tx = x => M + x * T, ty = y => M + y * T;
+const TILE_FILL = {road:"--road", lot:"--lot", farm:"--farm", water:"--water", rail:"--rail", park:"--park", field:"--farm"};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cellOf = {}; B.cells.forEach(c => { for (let x = c.x; x < c.x + c.w; x++) for (let y = c.y; y < c.y + c.h; y++) cellOf[x + "," + y] = c; });
+
+function drawBoard(){
+  const svg = $("board"); svg.innerHTML = "";
+  const {W, H} = geom();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  el("rect", {x:0, y:0, width:W, height:H, fill:css("--paper")}, svg);
+  const g = el("g", {}, svg);
+  // tiles
+  B.tiles.forEach((t, i) => {
+    const x = i % NX, y = Math.floor(i / NX);
+    el("rect", {x:tx(x) + .5, y:ty(y) + .5, width:T - 1, height:T - 1, fill:css(TILE_FILL[t.k] || "--lot")}, g);
+    if (t.k === "lot" && t.b) { // one small grey box per representative building, up to four
+      const n = Math.min(t.b.length, 4), s = Math.max(3, T * .22);
+      for (let j = 0; j < n; j++) el("rect", {x:tx(x) + T * .18 + (j % 2) * T * .36, y:ty(y) + T * .18 + Math.floor(j / 2) * T * .36, width:s, height:s, fill:"#A9A9A4"}, g);
+    }
+  });
+  // cell outlines and district names
+  B.cells.forEach(c => {
+    el("rect", {x:tx(c.x), y:ty(c.y), width:c.w * T, height:c.h * T, fill:"none", stroke:"#9A9A95", "stroke-width":1}, g);
+    if (c.name && c.role !== "farms") {
+      const t = el("text", {x:tx(c.x) + 4, y:ty(c.y) + (T < 20 ? 9 : 12), "font-size":T < 20 ? 7.5 : 10, fill:"#4A4A46"}, g);
+      const fs = T < 20 ? 7.5 : 10; t.textContent = c.name.length * fs * .55 > c.w * T - 6 ? c.name.split(" and ")[0] : c.name;
+    }
+  });
+  // collar index
+  for (let x = 0; x < NX; x++) { const t = el("text", {x:tx(x) + T / 2, y:M - 6, "font-size":T < 20 ? 8 : 10, "text-anchor":"middle", fill:"#777"}, svg); t.textContent = AX[x]; }
+  for (let y = 0; y < NY; y++) { const t = el("text", {x:M - 5, y:ty(y) + T / 2 + 3, "font-size":T < 20 ? 8 : 10, "text-anchor":"end", fill:"#777"}, svg); t.textContent = y + 1; }
+  el("rect", {x:M, y:M, width:NX * T, height:NY * T, fill:"none", stroke:"#333", "stroke-width":1.2}, svg);
+  const foot = el("text", {x:M, y:ty(NY) + (T < 20 ? 14 : 17), "font-size":T < 20 ? 9 : 11, fill:"#777"}, svg);
+  foot.textContent = "One home stands for about 150 households · one place for about 20 organizations";
+
+  // district tier: the whole district washed, its cells outlined
+  if (st.lens && st.block && st.tier) {
+    const d = blockById(st.block).district;
+    B.cells.filter(c => c.district === d).forEach(c => el("rect", {x:tx(c.x), y:ty(c.y), width:c.w * T, height:c.h * T, fill:"rgba(47,91,216,.10)", stroke:css("--accent"), "stroke-width":2, "stroke-dasharray":"5 3"}, svg));
+  }
+  // lens on: wash the land, mark the six footprints
+  if (st.lens) {
+    el("rect", {x:M, y:M, width:NX * T, height:NY * T, fill:"rgba(255,255,255,.45)", "pointer-events":"none"}, svg);
+    BLOCKS.forEach((b, i) => {
+      const f = FP[b.id], on = st.block === b.id;
+      const z = el("g", {class:"tapzone", tabindex:0, role:"button", "aria-label":`${b.name}, ${f.ref}`}, svg);
+      el("rect", {class:"fp", x:tx(f.x), y:ty(f.y), width:f.w * T, height:f.h * T, fill:on ? "rgba(30,30,30,.10)" : "rgba(30,30,30,.03)", stroke:"var(--mark)", "stroke-width":on ? 2.5 : 1.6, "stroke-dasharray":on ? "" : "4 3"}, z);
+      const r = T < 20 ? 7 : 9, cx = tx(f.x) + 2, cy = ty(f.y) + 2;
+      el("circle", {cx, cy, r, fill:"var(--mark)"}, z);
+      const n = el("text", {x:cx, y:cy + (T < 20 ? 2.6 : 3.4), "font-size":T < 20 ? 8 : 10, "font-weight":700, "text-anchor":"middle", fill:"#fff"}, z);
+      n.textContent = i + 1;
+      if (!(st.opt === "b" && st.block)) {
+        const below = f.y + f.h < NY, lab = el("text", {x:tx(f.x) + f.w * T / 2, y:below ? ty(f.y + f.h) + (T < 20 ? 9 : 12) : ty(f.y) - 4, "font-size":T < 20 ? 8 : 10.5, "font-weight":600, "text-anchor":"middle", fill:"var(--mark)", "paint-order":"stroke", stroke:"#fff", "stroke-width":3}, z);
+        lab.textContent = b.street; // a street name, which is on the land anyway; never a date or an event
+      }
+      z.addEventListener("click", () => pick(b.id));
+      z.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(b.id); } });
+    });
+  }
+  if (st.opt === "b" && st.lens && st.block) drawLift(svg);
+  legend();
+}
+
+// ---------- option B: plates lift off the four tiles ----------
+function drawLift(svg){
+  const b = blockById(st.block), f = FP[b.id];
+  const items = ctxByLayer(b, st.tier);
+  const pw = Math.min(NX * T * .5, T * 9), ph = pw * 7 / 12 * .26, gap = ph * .78; // flattened plates, the lens's 12 x 7
+  const fx = tx(f.x) + f.w * T / 2, fy = ty(f.y), n = LAYERS.length, stackH = (n - 1) * gap + ph;
+  const cx = Math.max(M + pw / 2 + 4, Math.min(M + NX * T - pw / 2 - 4, fx));
+  // above the four tiles when there is room, else below them; never over them
+  const up = fy - 18 - stackH >= M + 4, top = up ? fy - 18 - stackH : ty(f.y + f.h) + 18;
+  const g = el("g", {}, svg);
+  el("rect", {x:tx(f.x), y:ty(f.y), width:f.w * T, height:f.h * T, fill:"none", stroke:"var(--accent)", "stroke-width":2.5}, g);
+  const by = up ? top + stackH : top, fyy = up ? fy : ty(f.y + f.h);
+  [[tx(f.x), fyy], [tx(f.x + f.w), fyy]].forEach(([x, y], k) => el("line", {x1:x, y1:y, x2:cx + (k ? pw / 2 : -pw / 2) * .7, y2:by, stroke:"var(--accent)", "stroke-dasharray":"3 3"}, g));
+  LAYERS.slice().reverse().forEach((L, i) => {
+    const y = top + i * gap, k = items[L.k].length, on = st.plate === L.k;
+    const p = el("g", {class:"tapzone", tabindex:0, role:"button", "aria-label":`${L.name}, ${k}`}, g);
+    const sk = pw * .12; // a parallelogram reads as a plate seen at an angle
+    el("polygon", {points:`${cx - pw / 2 + sk},${y} ${cx + pw / 2 + sk},${y} ${cx + pw / 2 - sk},${y + ph} ${cx - pw / 2 - sk},${y + ph}`, fill:on ? "#FFFFFF" : "#F7F7F5", stroke:on ? "var(--accent)" : "#333", "stroke-width":on ? 2.4 : 1, "stroke-dasharray":L.k === "hist" ? "5 3" : ""}, p);
+    const t = el("text", {x:cx - pw / 2 + sk * .3, y:y + ph * .66, "font-size":T < 20 ? 9 : 11.5, "font-weight":600, fill:"#222"}, p);
+    t.textContent = L.name;
+    const c = el("text", {x:cx + pw / 2 - sk * .6, y:y + ph * .66, "font-size":T < 20 ? 9 : 11.5, "text-anchor":"end", fill:"#555"}, p);
+    c.textContent = k ? `${k} ${st.tier ? "across" : "here"}` : "none";
+    p.addEventListener("click", () => { st.plate = st.plate === L.k ? null : L.k; render(); });
+  });
+}
+
+// ---------- option C: the lens overlay with the board as its bottom plate ----------
+function drawLensC(){
+  const b = blockById(st.block), f = FP[b.id], items = ctxByLayer(b, st.tier);
+  $("ovT").textContent = b.name;
+  $("ovM").textContent = `${b.districtName} · board ${f.ref}` + (st.tier ? ` · across ${districtShort(b)}` : "");
+  const svg = $("lensSvg"); svg.innerHTML = "";
+  const w = $("stage").clientWidth, narrow = w < 600;
+  const W = narrow ? 390 : 1000, H = narrow ? 560 : 640;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "xMidYMin meet");
+  // locator: the whole board, small, footprint filled
+  const lt = narrow ? 5 : 7, lx = narrow ? 14 : 24, ly = 14;
+  el("rect", {x:lx, y:ly, width:NX * lt, height:NY * lt, fill:"#fff", stroke:"#333"}, svg);
+  B.cells.forEach(c => el("rect", {x:lx + c.x * lt, y:ly + c.y * lt, width:c.w * lt, height:c.h * lt, fill:c.district === b.district && st.tier ? "rgba(47,91,216,.18)" : "#EEE", stroke:"#AAA", "stroke-width":.5}, svg));
+  el("rect", {x:lx + f.x * lt, y:ly + f.y * lt, width:f.w * lt, height:f.h * lt, fill:"#1E1E1E"}, svg);
+  const lr = el("text", {x:lx, y:ly + NY * lt + 13, "font-size":11, fill:"#555"}, svg); lr.textContent = `Locator · ${f.ref}`;
+  // the stack: five layer plates above, the board crop at the bottom (4 x 4 tiles around the 2 x 2 footprint)
+  const ox = narrow ? W / 2 : 470, pw = narrow ? 250 : 400, ph = pw * 7 / 12 * .3, sk = pw * .16;
+  const gap = narrow ? 50 : 78, top = narrow ? ly + NY * lt + 34 : 30;
+  const plates = LAYERS.slice().reverse().concat([{k:"board", name:"Today · the board's tiles"}]);
+  plates.forEach((L, i) => {
+    const y = top + i * gap;
+    const quad = (u, v) => [ox - pw / 2 + sk + u * pw - v * 2 * sk, y + v * ph]; // u,v in 0..1 over the plate
+    const poly = (u0, v0, u1, v1) => [quad(u0, v0), quad(u1, v0), quad(u1, v1), quad(u0, v1)].map(p => p.join(",")).join(" ");
+    const g = el("g", {}, svg);
+    el("polygon", {points:poly(0, 0, 1, 1), fill:L.k === "board" ? "#fff" : "#F7F7F5", stroke:"#333", "stroke-width":L.k === "board" ? 1.6 : 1, "stroke-dasharray":L.k === "hist" ? "5 3" : ""}, g);
+    if (L.k === "board") {
+      const x0 = Math.max(0, Math.min(NX - 4, f.x - 1)), y0 = Math.max(0, Math.min(NY - 4, f.y - 1));
+      for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 4; xx++) {
+        const t = B.tiles[(y0 + yy) * NX + x0 + xx];
+        el("polygon", {points:poly(xx / 4 + .004, yy / 4 + .01, (xx + 1) / 4 - .004, (yy + 1) / 4 - .01), fill:css(TILE_FILL[t.k] || "--lot")}, g);
+        const inFp = x0 + xx >= f.x && x0 + xx < f.x + f.w && y0 + yy >= f.y && y0 + yy < f.y + f.h;
+        if (inFp) el("polygon", {points:poly(xx / 4, yy / 4, (xx + 1) / 4, (yy + 1) / 4), fill:"none", stroke:"#111", "stroke-width":1.6}, g);
+      }
+      const t = el("text", {x:ox - pw / 2 - sk, y:y + ph + 16, "font-size":narrow ? 11 : 12, "font-weight":600}, g); t.textContent = "Today · the Miniature's own tiles, records drawn here";
+    } else {
+      const k = items[L.k].length;
+      const t = el("text", {x:ox - pw / 2 + sk, y:y + ph * .62, "font-size":12.5, "font-weight":600}, g); t.textContent = L.name;
+      const c = el("text", {x:ox + pw / 2 - sk, y:y + ph * .62, "font-size":12, "text-anchor":"end", fill:"#555"}, g); c.textContent = k ? `${k}` : "none";
+      if (!narrow) items[L.k].slice(0, 2).forEach((it, j) => { const tt = el("text", {x:ox + pw / 2 + sk + 18, y:y + 12 + j * 15, "font-size":11.5, fill:"#333"}, g); tt.textContent = "• " + (it.title.length > 38 ? it.title.slice(0, 36) + "…" : it.title); });
+    }
+  });
+}
+
+// ---------- side panel / sheet ----------
+function side(){
+  const s = $("side");
+  if (!st.lens) { s.className = "side"; s.innerHTML = `<h2>The Miniature, lens off</h2><p class="meta">24 × 18 tiles, A–X across and 1–18 down</p><p>Turn on <b>Systems lens</b> (L) to see where the six lens blocks sit on the board. Nothing from the lens is drawn on the land until then.</p><p class="hint">Footprints are derived, not placed by hand: each block's 2 × 2 tiles, inside its own district, where the most of its households stand (footprints.json).</p>`; if (innerWidth <= 900) s.classList.add("empty"); return; }
+  if (!st.block) {
+    s.className = "side";
+    s.innerHTML = `<h2>Six lens blocks</h2><p class="meta">Tap a numbered outline</p><div class="rows">` + BLOCKS.map((b, i) => `<button class="row" data-b="${b.id}" style="cursor:pointer;font:inherit;text-align:left"><span><b>${i + 1}</b> · ${b.name}<br><small>${districtShort(b)} · ${FP[b.id].ref}</small></span><span class="n">›</span></button>`).join("") + `</div><p class="hint">Composite blocks, drawn from documented US patterns, not real places.</p>`;
+    s.querySelectorAll("[data-b]").forEach(x => x.onclick = () => pick(x.dataset.b));
+    return;
+  }
+  const b = blockById(st.block), f = FP[b.id], items = ctxByLayer(b, st.tier);
+  let h = `<div class="sidewrap"><button class="btn close" id="x" aria-label="Close">✕</button>
+    <h2>${b.name}</h2><p class="meta">${b.districtName.startsWith(districtShort(b)) ? b.districtName : districtShort(b) + " · " + b.districtName} · board ${f.ref}</p>`;
+  if (st.tier) h += `<p><b>From elsewhere in ${districtShort(b)}.</b> The record didn't happen on this block, so the lens shows what holds across the district (4.6). The district's cells are outlined on the board.</p>`;
+  else h += `<p>${b.summary}</p><p class="meta">${f.inside} of the block's ${f.households} households stand on these four tiles.</p>`;
+  if (st.opt === "b" && st.plate) {
+    const L = LAYERS.find(l => l.k === st.plate);
+    h += `<div class="rows"><div class="row${st.plate === "hist" ? " hist" : ""}"><span><b>${L.name}</b></span><span class="n">${items[st.plate].length}</span></div>` + items[st.plate].map(it => `<div class="row"><span>${it.title}${it.year ? ` <small>· ${it.year}</small>` : ""}</span></div>`).join("") + `</div>`;
+  } else {
+    h += `<div class="rows">` + LAYERS.map(L => `<div class="row${L.k === "hist" ? " hist" : ""}"><span>${L.name}<br><small>${items[L.k].map(i => i.title).slice(0, 1).join("") || "—"}</small></span><span class="n">${items[L.k].length}</span></div>`).join("") + `</div>`;
+  }
+  h += `<div class="actions">${st.opt === "c" && !$("overlay").classList.contains("on") ? `<button class="btn" id="openC">Open the lens here</button>` : ""}<a class="btn" href="../../systems-lens/?block=${b.id}">Open in systems lens</a><button class="btn ghost" id="openD">Open in data explorer</button></div>`;
+  h += `<p class="hint">${st.opt === "b" ? "Tap a plate to list its circumstances. " : ""}History stays here and in the lens; the board shows only the outline and the street's name.</p></div>`;
+  s.className = "side" + (st.opt === "c" && $("overlay").classList.contains("on") && innerWidth <= 900 ? " empty" : ""); s.innerHTML = h;
+  $("x").onclick = () => { st.block = null; st.plate = null; render(); };
+  if ($("openC")) $("openC").onclick = () => { $("overlay").classList.add("on"); render(); };
+}
+
+function legend(){
+  $("legend").innerHTML = [["--lot","lots, grey boxes are representative buildings"],["--road","roads"],["--water","water"],["--rail","rail"],["--park","parks"],["--farm","farms and fields"]].map(([v, l]) => `<span><i style="background:${css(v)}"></i>${l}</span>`).join("") + (st.lens ? `<span><i style="border:1.6px dashed #1E1E1E;background:none"></i>a lens block's four tiles</span>` : "");
+}
+
+// ---------- data ----------
+const blockById = id => BLOCKS.find(b => b.id === id);
+const districtShort = b => B.districts[b.district].name;
+function ctxByLayer(b, tier){
+  const out = {}; LAYERS.forEach(L => out[L.k] = []);
+  b.contexts.filter(c => tier ? c.scope === "district" : c.scope !== "district").forEach(c => { const k = layerOf(c.layer); if (out[k]) out[k].push(c); });
+  return out;
+}
+
+// ---------- state ----------
+function pick(id){ st.block = st.block === id ? null : id; st.plate = null; if (st.opt === "c" && st.block) { $("overlay").classList.add("on"); } render(); }
+function render(){
+  document.querySelectorAll("[data-opt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.opt === st.opt));
+  $("lens").setAttribute("aria-pressed", st.lens); $("tier").setAttribute("aria-pressed", st.tier);
+  $("tier").disabled = !st.lens;
+  $("optnote").innerHTML = NOTES[st.opt];
+  if (st.opt !== "c" || !st.block) $("overlay").classList.remove("on");
+  drawBoard(); side();
+  if ($("overlay").classList.contains("on")) drawLensC();
+  const q = [st.opt]; if (st.lens) q.push("lens"); if (st.block) q.push(st.block); if (st.tier) q.push("district"); if (st.plate) q.push("plate-" + st.plate);
+  history.replaceState(null, "", "#" + q.join("-"));
+}
+function fromHash(){
+  const p = location.hash.slice(1).split("-");
+  if (["a", "b", "c"].includes(p[0])) st.opt = p[0];
+  st.lens = p.includes("lens"); st.tier = p.includes("district");
+  st.block = BLOCKS.map(b => b.id).find(id => p.includes(id)) || null;
+  const pi = p.indexOf("plate"); st.plate = pi >= 0 ? p[pi + 1] : null;
+  if (st.opt === "c" && st.block) $("overlay").classList.add("on");
+}
+document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => { st.opt = b.dataset.opt; st.plate = null; render(); });
+$("lens").onclick = () => { st.lens = !st.lens; if (!st.lens) { st.block = null; st.tier = false; } render(); };
+$("tier").onclick = () => { st.tier = !st.tier; st.plate = null; render(); };
+$("back").onclick = () => { $("overlay").classList.remove("on"); st.block = null; render(); };
+addEventListener("keydown", e => {
+  if (e.key === "l" || e.key === "L") $("lens").click();
+  if (e.key === "Escape") { if ($("overlay").classList.contains("on")) $("back").click(); else if (st.block) { st.block = null; st.plate = null; render(); } }
+});
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+
+Promise.all([fetch("../../systems-lens/blocks.json").then(r => r.json()), fetch("footprints.json").then(r => r.json())]).then(([d, fp]) => {
+  BLOCKS = d.blocks; FP = fp.blocks; fromHash(); render();
+});
+</script>
+</body>
+</html>

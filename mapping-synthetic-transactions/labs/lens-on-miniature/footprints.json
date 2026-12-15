@@ -1,0 +1,72 @@
+{
+ "note": "Derived by derive_footprints.py; do not edit by hand.",
+ "rule": "Rule: a block's footprint is the 2 x 2 window of board tiles, inside its own district's cells, where the most of the block's households stand (each household stands at its representative home, data/plan/v2/rep_buildings.csv; the block's households are systems-lens/block-households.csv). Ties go to the northernmost, then westernmost window. Writes footprints.json beside this file.",
+ "blocks": {
+  "pelham": {
+   "x": 12,
+   "y": 7,
+   "w": 2,
+   "h": 2,
+   "ref": "M–N 8–9",
+   "cell": "downtown",
+   "households": 520,
+   "inside": 347,
+   "share": 0.667
+  },
+  "larkin": {
+   "x": 15,
+   "y": 8,
+   "w": 2,
+   "h": 2,
+   "ref": "P–Q 9–10",
+   "cell": "garfield-park",
+   "households": 420,
+   "inside": 405,
+   "share": 0.964
+  },
+  "foxhollow": {
+   "x": 9,
+   "y": 16,
+   "w": 2,
+   "h": 2,
+   "ref": "J–K 17–18",
+   "cell": "fox-branch",
+   "households": 420,
+   "inside": 248,
+   "share": 0.59
+  },
+  "ashford": {
+   "x": 22,
+   "y": 6,
+   "w": 2,
+   "h": 2,
+   "ref": "W–X 7–8",
+   "cell": "ashford",
+   "households": 480,
+   "inside": 402,
+   "share": 0.838
+  },
+  "dunmore": {
+   "x": 1,
+   "y": 7,
+   "w": 2,
+   "h": 2,
+   "ref": "B–C 8–9",
+   "cell": "dunmore",
+   "households": 380,
+   "inside": 203,
+   "share": 0.534
+  },
+  "crossroads": {
+   "x": 4,
+   "y": 5,
+   "w": 2,
+   "h": 2,
+   "ref": "E–F 6–7",
+   "cell": "crossroads",
+   "households": 360,
+   "inside": 245,
+   "share": 0.681
+  }
+ }
+}
