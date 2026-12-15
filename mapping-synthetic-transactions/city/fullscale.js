@@ -619,6 +619,7 @@ const FullView = {
     return null;
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
+  _focus: () => Promise.all([...(V.focus || new Map()).values()].map((e) => e.p)), // tests: the focus landmarks' buildings have loaded
   _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
   _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },

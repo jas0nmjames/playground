@@ -31,7 +31,7 @@ const { chromium, serve, open } = require('./helper.cjs');
       const man = await (await fetch(MVPlan.BASE + 'manifest.json')).json(), have = new Set(man.files.map((f) => f.path));
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (have.has('chunks/' + (cx + a) + '_' + (cz + b) + '.json')) cs.push(MVPlan.chunk(cx + a, cz + b));
       const blds = (await Promise.all(cs)).flat(), own = blds.find((b) => b.building_id === lm0.building_ids[0]);
-      v.districtFrame('D1'); await new Promise((r) => setTimeout(r, 2000)); // the view fetches the same chunks
+      v.districtFrame('D1'); await v._focus(); // the view fetches the same chunks
       for (const t of [8 * 60, 12 * 60, 16 * 60]) {
         App.S.t = t; const f = v.districtFrame('D1');
         const lm = MVPlan.county.landmarks.find((l) => l.landmark_id === 'd1-courthouse'), nb = MVPlan.neighbourhoodAt(f.x, f.z);
