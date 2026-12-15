@@ -22,3 +22,4 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Downtown build: subagent in worktree `/home/user/wt-downtown`, branch `claude/fidelity-3-downtown-build` (merged into the Downtown branch when it passes). Briefs in the scratchpad (`briefs/`).
 - Scope captures: lab done (36 shots); Full scale D1 to D5 noon done; D5 dusk and D6 retake running.
 - Scope written: `reference/fidelity-3-scope.md`.
+- Open country build: subagent in worktree `/home/user/wt-country`, branch `claude/fidelity-3-open-country` (from the Downtown branch at the scope commit). Brief `briefs/country.md`.
