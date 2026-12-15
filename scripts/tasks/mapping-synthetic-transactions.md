@@ -2,9 +2,16 @@
 
 Drafted from the project's README, the story and its docs. medianville-future-phases.md (group D) isn't in the repo, so Next is drawn from the city design and the evidence report: check it against group D before syncing.
 
+## This week's order
+1. Full scale fidelity 3 by district, plus the era kits critique leftovers
+2. Help between households and research pass E, then data quality
+3. Impacts, labeler note first
+
+Done: M6's milestones, tags and releases (tools/github_milestones.sh); M8's board edge and labels lab, now in labs/board-edge-and-labels/.
+
+Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken
+
 ## Medianville · M6 Refinements
-- [x] Run tools/github_milestones.sh: milestones, PR milestones, tags and releases
-  Dry run first, then --apply, from the Mac, once the story/ and archive/ pull request has reached main.
 - [ ] Add the Claude-app prompts to each milestone's prompts/ folder, word for word
   The story READMEs list each one as "To add".
 - [ ] Write the "What I wanted" lines in each story README
@@ -28,9 +35,8 @@ Drafted from the project's README, the story and its docs. medianville-future-ph
   Track E: fill light, sun and shadows, camera headings from the sun, the lab's lobed canopy trees.
 - [ ] Docs pass: the site described as it is on A5
   Track D: README, About, agent pages, llms.txt, README media.
-- [ ] Add the board edge and labels lab (claude.ai lab, Dec 8; source in the claude.ai project as claude/medianville-edge-and-labels-lab.html) to mapping-synthetic-transactions/labs/board-edge-and-labels/index.html, alongside the other labs, and list it in labs/README.md.
 - [ ] Jason's iPhone check of the M8 previews
-- [ ] Promote M8 to main and tag viewer-v6
+- [ ] Finished work merges to development; Jason promotes to main (CLAUDE.md)
 - [ ] Archive viewer v5
 
 ## Medianville · Next run (after M8)
