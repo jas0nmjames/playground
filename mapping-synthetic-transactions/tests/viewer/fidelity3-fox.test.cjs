@@ -24,7 +24,7 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
       K.buildBuilding(out, b, K.mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); K.furniture(fur, b, K.mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), null);
       F.buildFine(fine, cars, b, out.rec, null, county);
       if (force != null && out.rec.house) out.rec.cond = force;
-      const n0 = fine.n, c0 = cars.n; if (era) E.eraBuilding(fine, cars, b, out.rec, county);
+      const n0 = fine.n, c0 = cars.n; if (era) E.ERA[b.era_kit].building && E.ERA[b.era_kit].building(fine, cars, b, out.rec, county); // the kit's own hook: the shared roof wear (fs-roof.js) is tested in fidelity3-ashford and does add patches by condition
       per.set(b.building_id, { from: n0, to: fine.n, carsAdded: cars.n - c0 }); recs.set(b.building_id, out.rec);
     });
     const n1 = fine.n, c1 = cars.n; if (era) E.eraChunk(fine, cars, list, cx, cz, county);
