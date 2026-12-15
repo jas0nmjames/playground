@@ -24,7 +24,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.2 Era kits critique leftovers | Done | Fox Hollow's condition mix: [#192](https://github.com/jas0nmjames/playground/pull/192) (decision [3.62](../story/decisions.md#362-outer-suburbs-gets-the-fox-hollow-kits-fronts-garage-doors-and-entries-one-condition-mix), one shared mix, not Fox Hollow's own weights). Ashford's tarps: [#193](https://github.com/jas0nmjames/playground/pull/193) (decision [3.63](../story/decisions.md#363-satellite-city-gets-the-ashford-kits-porches-and-owner-colours-roof-wear-and-tarps-are-shared-by-every-district), bleached grey-blue, rare, never adjacent) |
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
-| 1.4a M8 small fixes ([#171](https://github.com/jas0nmjames/playground/pull/171)'s minor list) | In review | PR [#208](https://github.com/jas0nmjames/playground/pull/208). Fixed: sky light redraw throttled on fast playback; Flows ribbons once a minute under reduced motion; board places named from the real places they stand for. Skipped: parked cars and verge walkers on narrow streets (car movement parked, walkers paused); lobed trees built on Light (same lines as #198/#200) |
+| 1.4m M8 small fixes ([#171](https://github.com/jas0nmjames/playground/pull/171)'s minor list) | In review | PR [#208](https://github.com/jas0nmjames/playground/pull/208). Fixed: sky light redraw throttled on fast playback; Flows ribbons once a minute under reduced motion; board places named from the real places they stand for. Skipped: parked cars and verge walkers on narrow streets (car movement parked, walkers paused); lobed trees built on Light (same lines as #198/#200) |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
 | 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
@@ -53,7 +53,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 
 ### Not scheduled
 - Phone check of Balanced and High (about +0.5 MB per chunk per district).
-- M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)): three in PR [#208](https://github.com/jas0nmjames/playground/pull/208) (see 1.4a). Left: lobed trees on Light, after #198 and #200 merge; narrow-street cars and walkers, with car movement and the walkers.
+- M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)): three in PR [#208](https://github.com/jas0nmjames/playground/pull/208) (see 1.4m). Left: lobed trees on Light, after #198 and #200 merge; narrow-street cars and walkers, with car movement and the walkers.
 - Map sheet A-X / 1-18 grid.
 - Miniature board edge, level 3 (title block, scale bar, north arrow).
 - README GIFs.
