@@ -340,6 +340,7 @@ export function car(out, T, cu, cv, ru, R, tag = 'lot') {
 // own size, place and green (the lab's `tree()`), grown by the era of the block (decision 3.31's sizes). Both read only the tree's own
 // phase and place, never R(), so no lot, colour or street moves. Beyond the detail range the county has no yard trees at all (woodlot mounds only).
 export function tree(out, T, cu, cv, s, R, kind, f = 1) {
+  if (out.rec && kind !== 'shrub') (out.rec.trees || (out.rec.trees = [])).push([cu, cv, s]); // where the yard's trees stand (the era modules keep their own parts clear of the trunks); no draw from R
   const g = out.treeL || out.solid, ph = Math.floor(R() * 255), lc = rgb(pick(R, LEAF));
   if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, lc, ph); if (out.lobe) lobe(out.lobe, T, cu, cv, 0.35 * s, 0.6 * s, 0.5 * s, tint(LAB_LEAF[(ph * 3) % LAB_LEAF.length], ((ph * 37) % 100) / 100, 0, 0.8), ph); return; }
   const th = 2.2 * s + 1.2;
@@ -407,13 +408,14 @@ function fenceRun(g, T, kind, cu, cv, L, au, R) {
   else if (kind === 'iron') { for (let i = 0, n = Math.round(L / 0.5); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, 0.03, 0.03, 0, 1.1, '#1f2224', 12); } part(cu, cv, L, 0.04, 1.0, 0.04, '#1f2224', 12); }
 }
 const FURN_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'];
-export function furniture(g, b, R, poles) {
+export function furniture(g, b, R, poles, info) { // info (optional): what was drawn, for the era modules (pole, back and side runs); it changes no draw
   const T = frameOf(b), kit = b.era_kit, gap = (GAP[kit] || {})[b.kind], d = b.d, w = b.w, hs = FURN_HOUSES.includes(b.kind);
   if (gap != null) { // the curb on the road edge, as wide as the lot; a utility pole now and then on the sidewalk side
     const yw = hs ? w + 7 : w, cv = -d / 2 - gap + 0.13;
     box(g, T, 0, cv, 0, yw, 0.26, 0.17, rgb('#c4bfb4'), 6, 0);
     if ((kit !== 'pelham' || hs) && R() < 0.2) {
       const pu = w / 2 + 3.5, pv = -d / 2 - (gap >= 4 ? gap - 2.6 : gap - 0.6), pc = rgb('#6e5d4a'), ph = Math.floor(R() * 255);
+      if (info) info.pole = [pu, pv];
       if (poles) { const [px, , pz] = WU(T, pu, pv, 0); poles.push({ x: px, z: pz, b }); }
       cyl(g, T, pu, pv, 0, 0.14, 9.5, pc, 14, ph, 6); box(g, T, pu, pv, 9.0, 2.2, 0.1, 0.1, pc, 14, ph); box(g, T, pu, pv, 8.4, 1.6, 0.1, 0.1, pc, 14, ph);
     }
@@ -421,8 +423,8 @@ export function furniture(g, b, R, poles) {
   const F = FENCES[kit]; if (!hs || !F) return;
   const [kinds, pr, front] = F, sd = R() < 0.5 ? -1 : 1, uh = w / 2 + 3.5, vb = d / 2 + 6.5, vf = -d / 2 - 5.5;
   const of = ownerOf(b) && ownerOf(b).fence, gb = of ? new Geo() : g; // an owner's own back fence (3.31) replaces the builder-era runs; the draws stay the same
-  if (R() < pr + 0.2) fenceRun(gb, T, kinds[Math.floor(R() * kinds.length)], 0, vb, 2 * uh, true, R);
-  if (R() < pr) fenceRun(gb, T, kinds[Math.floor(R() * kinds.length)], sd * uh, (vb + vf) / 2, vb - vf, false, R);
+  if (R() < pr + 0.2) { const k = kinds[Math.floor(R() * kinds.length)]; if (info) info.back = { kind: k, v: vb, uh }; fenceRun(gb, T, k, 0, vb, 2 * uh, true, R); }
+  if (R() < pr) { const k = kinds[Math.floor(R() * kinds.length)]; if (info) info.side = { kind: k, u: sd * uh, v0: vf, v1: vb }; fenceRun(gb, T, k, sd * uh, (vb + vf) / 2, vb - vf, false, R); }
   if (front && R() < pr) fenceRun(g, T, front, -sd * (uh * 0.5 + 0.5), vf, uh - 1, true, R);
 }
 
@@ -637,4 +639,4 @@ export function massing(g, b) {
 }
 
 // for the era kits' own modules (city/fs-era-<kit>.js): the lab's lobed tree, its parts and greens, and the brick-wall test
-export { lobe, lobedTree, tint, LAB_LEAF, brickWalls };
+export { lobe, lobedTree, tint, LAB_LEAF, brickWalls, GROWN, HEDGES, WOODS };
