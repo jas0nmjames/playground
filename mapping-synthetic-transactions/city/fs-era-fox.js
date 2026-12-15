@@ -98,7 +98,7 @@ function house(fine, b, rec, county) {
   // ---- 2. garage doors and the drive's edges ----
   if (garage) {
     const GM = { cu: gu, cv: gcv, y0: fnd, w: gw, d: gdp, h: gh }, gc = pk(R, GDOOR.map((x) => x[0])), dc = wpk(R, GDOOR), two = R() < 0.3, panes = R() < 0.55;
-    const base = C(dc, age === 'garage' ? 1.6 : 1), line = rgb(shade(age === 'garage' ? mix(dc, GREY, 0.3) : dc, 0.78)), glass = rgb('#3d4e5c'), dph = Math.floor(R() * 255);
+    const base = C(dc, age === 'garage' ? 1.6 : 1), line = rgb(shade(age === 'garage' ? mix(dc, GREY, 0.3) : dc, 0.78)), glass = rgb('#3d4e5c'), dph = 200 + Math.floor(R() * 55); // pane glass that stays dark at night (the shader lights a pane when its number is under the night's)
     patch(fine, T, GM, 'f', 0, 0, gw - 0.8, 2.35, 0.06, tc, 0, 128);
     for (const cu of two ? [-1.25, 1.25] : [0]) {
       const dw = two ? 2.3 : gw - 1.2;
