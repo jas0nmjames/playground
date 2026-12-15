@@ -24,9 +24,9 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.2 Era kits critique leftovers | Done | Fox Hollow's condition mix: [#192](https://github.com/jas0nmjames/playground/pull/192) (decision [3.62](../story/decisions.md#362-outer-suburbs-gets-the-fox-hollow-kits-fronts-garage-doors-and-entries-one-condition-mix), one shared mix, not Fox Hollow's own weights). Ashford's tarps: [#193](https://github.com/jas0nmjames/playground/pull/193) (decision [3.63](../story/decisions.md#363-satellite-city-gets-the-ashford-kits-porches-and-owner-colours-roof-wear-and-tarps-are-shared-by-every-district), bleached grey-blue, rare, never adjacent) |
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
-| 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 built in the simulator on its branch (help jobs, parameter changes, PE targets; the typed-day re-run and Opus review still to do); U6, U7 after | |
+| 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 in review (PR to come, branch claude/project-thread-wt0ydn): four help jobs, CARE_AT_HOME .39, SHOP/GAS refit, PE targets all in range on the typed-day re-run; U6, U7 after | [Scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md). Deferred: money from family after a shortfall (3.5, PE-10) and the sick-child and missed-ride substitutions (section 6) |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
-| 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
+| 2.3 The rest of data quality | Before and after done for U5 | Evidence checks before and after the U5 re-run in the [U5 scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md); the equity half of H1 still to run on it |
 | 3.1 Labeler note | Done | [#188](https://github.com/jas0nmjames/playground/pull/188) |
 | 3.2 Impacts I1 and I5 | Not started | |
 
@@ -38,7 +38,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
   - ATUS weighting fix: TU20FWGT is -1 for 2021-25, so the scripts use TUFNWGTP. T07 and T15 rebuilt; published runs still pass.
 
 ### Next
-- U5: build the help jobs in the simulator, then the re-run. In the same pass: set CARE_AT_HOME_CARING_SHARE from .44 to .39 and refit SHOP_HOURS and GAS_HOURS. Add "counterpart" and "community" to [sim/tests/test_checks.py](../sim/tests/test_checks.py). Run H1's scorecard before and after.
+- U5: built and re-run, in review. After it merges: U5 follow-ups (3.5 money from family, PE-10; section 6 substitutions), then the published runs are rebuilt with U6.
 - Then U6 (hand-written sample) and U7 (fresh review).
 - Merge street lighting and the street-level camera once checked on the iPhone.
 

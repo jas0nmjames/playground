@@ -267,6 +267,12 @@ def fmt(metric, v):
         return "-"
     if metric.endswith("_share") or metric == "cash_share_rural":
         return "%.1f%%" % (100 * v)
+    if metric == "vol_u_shape":
+        return "yes" if v >= 1 else "no"
+    if metric.endswith("_pp"):
+        return "%.3f" % v
+    if metric.endswith("_per_helper"):
+        return "%.2f" % v
     return "{:,.1f}".format(v) if abs(v) < 1000 else "{:,.0f}".format(v)
 
 
@@ -291,6 +297,8 @@ def write_report(out, days, baseline=None, label="v2 in progress (`sim/`)"):
             tgt = "about %s %s (provisional)" % (t["target_high"], t["unit"])
         if t["check"] == "point_tol":
             tgt = "%.0f%% (%s)" % (100 * float(t["target_low"]), t["tolerance"])
+        if t["metric"] == "vol_u_shape":
+            tgt = "U-shaped (%s)" % t["tolerance"]
         L.append("| %s | %s | %s | %s | %s | %s | %s |" % (t["target_id"], t["item"], fmt(t["metric"], v), fmt(t["metric"], b), tgt,
                                                        verdict(t, v), t["status"]))
     L += help_section(days, baseline)
