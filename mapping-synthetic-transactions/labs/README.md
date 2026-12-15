@@ -31,5 +31,6 @@ From here on, these copies are the source of truth for the labs: edit them in th
 ## Changes since import
 
 - **Era kits, Nov 30 pass** ([notes](era-kits/NOTES.md)): lawns and canopies muted to an April-to-October green on every street; Fox Hollow's owner changes (each a variant on the recipe card, listed under "Since the builder", and counted by the no-repeat rule); the builder's front trees grown to their 25-odd years; the Hollow Commons strip moved off the parkway it sat across; the record language drawn over look 4 with a Records switch, a legend, tappable end marks and failure flags; screenshots in [`era-kits/screenshots/`](era-kits/screenshots/).
+- **Board edge and labels, added Dec 14** (`board-edge-and-labels/`): copied unchanged from the Dec 8 claude.ai lab, which already carried the noindex tag. SHA-256 `f02bc62657a122312a9acab26d44da11c63b6ab2065b6c47a6ff8a2ad5fc259d`.
 
 To open one locally: `python3 -m http.server` from this folder, then visit `/<folder>/`.
