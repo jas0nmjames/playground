@@ -330,7 +330,7 @@ function streetLife(fine, cars, list, cx, cz, county, foots, inFoot) {
         const q = mulberry(h32(id + '|bay' + k + '|' + sg)), s = 6.6 * k + (q() - 0.5) * 0.6;
         if (q() >= 0.68) continue;
         const a = at(s, sg, hw - 1.05); if (!inChunk(a.x, a.z) || nearCrossing(I, ri, a.x, a.z, 8) || onDrive(a.x, a.z)) continue;
-        addCar(cars, frame(a.p), 0, sg * (hw - 1.05), 'u', sg, carLook('pelham', q, false), Math.floor(q() * 255));
+        addCar(cars, frame(a.p), 0, sg * (hw - 1.05), 'u', sg, carLook('pelham', q, false), 200 + Math.floor(q() * 55)); // a high phase byte: a parked car's glass never lights at night
       }
     }
   }
