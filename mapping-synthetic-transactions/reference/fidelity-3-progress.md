@@ -11,7 +11,7 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 
 - [x] 0. Check that the Downtown tab frames Courthouse Square: **it did not.** It aimed at the courthouse, but at every hour the sun rule picked heading 0 (camera due south), and the 64 m tower D1-000751, 79 m south of the courthouse, stood on the sight line and hid it (1440 and 390). Fixed in the Downtown PR: `clearHeading` in `city/fs-frame.js` turns to the sun-allowed heading the plan's buildings hide least (noon: −25°, blockage 33.6 m → 0); `frame.test.cjs` asserts it at 8, 12 and 16 h.
 - [x] 1. Scope: matched screenshots (lab and Full scale, noon and dusk, low and mid) and `fidelity-3-scope.md`. Order after Downtown: Open country, Outer suburbs, Satellite city, Rural town, Inner suburbs. (Rural town dusk and Open country Full scale retakes added when they finish.)
-- [ ] 2a. Downtown build, checks, PR
+- [x] 2a. Downtown build, checks, PR: https://github.com/jas0nmjames/playground/pull/190
 - [ ] 2b+. Other districts in the scope's order
 - [ ] Morning report
 
@@ -27,3 +27,7 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Open country build reported (branch `claude/fidelity-3-open-country`, 67cd201): farmsteads, barns, silos, windbreaks, fence and pole lines, field edges, lanes and mailboxes, yard lights. Lead review: farmstead before/after at AT=-8140,65 (capture tool `AT=`) running. Merge note: Downtown and Open country both add an `export { … }` line at the end of fs-kits.js; combine into one.
 - Outer suburbs build started: worktree `/home/user/wt-fox`, branch `claude/fidelity-3-outer-suburbs`.
 - Downtown build reported (branch `claude/fidelity-3-downtown-build`, 5c20e7e): skins (brick, painted, stone), tops (bracketed cornice, corbelled and stepped parapets, stripped), storefronts, awnings, blank sign boards, house numbers (new `num` atlas), landmark names on parapets, the plan's ghost sign, street trees, acorn lamps, meters, benches, curb cars, fire escapes and extensions, rowhouse back yards, dusk windows (uFid, Balanced and High). Lead review: looks right; asked for a byte trim (street trees 0.71 MB and curb cars 0.67 MB per chunk). Remaining: the big lawns inside rowhouse blocks are the plan's lot ground (Light), still visible.
+- Downtown PR #190 opened (head: this branch). Viewer suite: frame.test (fixed wait) and fidelity2-browser (spot by the river) fixed and re-run green.
+- Open country: merged with Downtown, decision 3.61, screenshots; full viewer suite running before its PR.
+- Outer suburbs reported (8981669): skins, brick fronts, garage doors, entries, beds, mailboxes, street lights, lab condition mix. Stacked on Open country; decision 3.62; quick tests green; full suite next.
+- Satellite city build started: worktree `/home/user/wt-ashford`, branch `claude/fidelity-3-satellite-city`.
