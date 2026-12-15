@@ -4,7 +4,7 @@
     python3 -I sources/tools/atus_hours.py
 
 Reads sources/raw/atus_microdata/atusresp-0325.zip and atusact-0325.zip (2003-2025 multi-year files), keeps diary days
-in 2023-2025, and weights each episode by the respondent's TU20FWGT. Weekday is a Monday-Friday diary day; weekend is
+in 2023-2025, and weights each episode by the respondent's TUFNWGTP. Weekday is a Monday-Friday diary day; weekend is
 Saturday or Sunday (ATUS diary days that fall on holidays are coded to their weekday and are not separated here).
 Writes sources/derived/atus_start_hours.csv: activity, day type, hour (0-23), the share of that activity's episodes
 starting in that hour, and the number of episodes behind the profile.
@@ -36,7 +36,7 @@ def main():
     resp = {}
     for r in _reader("atusresp-0325.zip"):
         if r["TUYEAR"] in YEARS:
-            resp[r["TUCASEID"]] = (float(r["TU20FWGT"]), "weekend" if r["TUDIARYDAY"] in ("1", "7") else "weekday")
+            resp[r["TUCASEID"]] = (float(r["TUFNWGTP"]), "weekend" if r["TUDIARYDAY"] in ("1", "7") else "weekday")
     w = collections.defaultdict(collections.Counter)
     n = collections.Counter()
     for r in _reader("atusact-0325.zip"):
@@ -52,7 +52,7 @@ def main():
         for (c, day) in sorted(w):
             tot = sum(w[(c, day)].values())
             for h in range(24):
-                out.writerow([c, day, h, "%.4f" % (w[(c, day)][h] / tot), n[(c, day)], "2023-2025", "TU20FWGT"])
+                out.writerow([c, day, h, "%.4f" % (w[(c, day)][h] / tot), n[(c, day)], "2023-2025", "TUFNWGTP"])
     for k in sorted(n):
         print("%-45s %-8s %6d episodes" % (k[0], k[1], n[k]))
     print("respondents %d; wrote %s" % (len(resp), os.path.relpath(OUT, os.path.dirname(SOURCES))))

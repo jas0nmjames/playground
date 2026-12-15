@@ -10,6 +10,8 @@ Figures marked *estimate* have no source behind them; they are proposals for Jas
 
 ## 1. Decisions to confirm
 
+**Jason confirmed D4, D5, D6, D7 and D8 on Dec 15** (D5 on the condition that it is realistic: 79% is ATUS's own figure, E094, and it lands total eldercare at ATUS's 14% without tuning). He also asked for the weighting fix in section 8, which is done. D1–D3, D9 and D10 stand as proposed.
+
 | # | Decision | Proposed | Why |
 |---|---|---|---|
 | D1 | Wednesday rate for help to other households (PE-01, PE-02) | **0.142 hours per person 15+, 7.15% helping** (≈11,350 hours and ≈5,710 helpers, counting travel) | 2025 level times the 2023–2025 weekday/all-days ratio (section 2) |
@@ -216,7 +218,12 @@ Over the typed-day year, the D10 day-type factors should return the 7-day figure
 
 ## 8. Findings outside this task
 
-1. **The v2 ATUS tables are unweighted.** `sources/tools/atus_caregiving.py` and `atus_hours.py` weight 2023–2025 rows by `TU20FWGT`, but in the 2003–2025 multi-year files that weight is −1 for every row from 2021 on (it is the 2020-only weight; `TUFNWGTP` is the one for those years). Each weighted mean is therefore an unweighted mean. In `atus_caregiving.csv` this shows as a 65+ population share of 34.9%, against about 22% of people 15+ in the U.S. The caregiving minutes v2 uses (`day_c.py`) and the errand start hours come from these tables. Fixing them changes simulator inputs, so it is left for Jason to decide; the new script uses `TUFNWGTP` and checks itself against the published 2025 table.
+1. **The v2 ATUS tables were unweighted (fixed Dec 15, Jason's go-ahead).** `sources/tools/atus_caregiving.py` and `atus_hours.py` weighted 2023–2025 rows by `TU20FWGT`, but in the 2003–2025 multi-year files that weight is −1 for every row from 2021 on (it is the 2020-only weight; `TUFNWGTP` is the one for those years). Each "weighted" mean was an unweighted one, which showed as a 65+ population share of 34.9% (now 21.9%). Both scripts now use `TUFNWGTP` and their tables are rebuilt. What moved:
+   - **At-home caregiving (T07):** 2.58 → 2.73 minutes per person, so the target is now about 3,630 hours (range 2,900–4,360, was 2,750–4,130).
+   - **Caregiving visits (T15):** the bounds fall from 1,220–6,250 to 1,070–5,160 hours.
+   - **v2's published runs stay in range on both** (T07 3,469, T15 1,725 over the weighted year), so no verdict changes.
+   - **Start hours:** profiles move by a total variation of 0.02–0.05 for shopping and gas and up to 0.18 for banking and care.
+   - **Left for U5, because the v2 simulator is frozen for its published runs and hand-written records:** `CARE_AT_HOME_CARING_SHARE` in `day_c.py` should go from 0.44 to 0.39 (0304 doers ÷ 0304 + 0305 doers: 2.18% ÷ 5.58%), and `SHOP_HOURS` and `GAS_HOURS` in `config.py` should be refit to the reweighted start hours.
 2. **Eldercare is half as cross-household as it should be.** 49.5% of eldercare providers in the run care for someone in another household, against 79% in ATUS (PE-08). D5 addresses it.
 
 ---

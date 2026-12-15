@@ -4,7 +4,7 @@
     python3 -I sources/tools/atus_caregiving.py
 
 Reads sources/raw/atus_microdata/atussum-0325.zip (2003-2025 multi-year activity summary) and writes
-sources/derived/atus_caregiving.csv: for persons 15 and over, pooled 2023-2025 and weighted with TU20FWGT,
+sources/derived/atus_caregiving.csv: for persons 15 and over, pooled 2023-2025 and weighted with TUFNWGTP,
 the average minutes per day spent on each kind of adult care as a primary activity, the share of people
 who did any on the diary day, and the average among those who did. Also by age of the person giving care.
 
@@ -25,7 +25,7 @@ SOURCES = os.path.dirname(HERE)
 ZIP = os.path.join(SOURCES, "raw", "atus_microdata", "atussum-0325.zip")
 OUT = os.path.join(SOURCES, "derived", "atus_caregiving.csv")
 YEARS = (2023, 2024, 2025)
-WEIGHT = "TU20FWGT"   # final weight for 2020 and later years in the multi-year file
+WEIGHT = "TUFNWGTP"   # final weight in the multi-year file; TU20FWGT is the 2020-only weight and is -1 for 2021-2025
 CODES = {"0304": "caring for household adults", "0305": "helping household adults",
          "0404": "caring for non-household adults", "0405": "helping non-household adults"}
 GROUPS = {"0304": ("0304",), "0305": ("0305",), "0404": ("0404",), "0405": ("0405",),
