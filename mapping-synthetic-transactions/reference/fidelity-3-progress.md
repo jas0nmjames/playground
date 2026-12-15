@@ -35,3 +35,5 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Rural town build started: worktree `/home/user/wt-dunmore`, branch `claude/fidelity-3-rural-town`, from the Outer suburbs branch. Brief `briefs/dunmore.md`.
 - Outer suburbs PR #192 opened (stacked on #191); viewer suite 25 of 25. PR bodies of #190 and #191 corrected for test-file counts (21 of 23, then fixes; 24 of 24).
 - 11:00 to 13:10 UTC: both builders stopped on a usage limit again; resumed 13:15.
+- Satellite city reported (02d44bb): porches, owner colours, fences, clotheslines, details, porch lights; shared roof wear and tarps (`city/fs-roof.js`). Lab checked (no errors). Decision 3.63; full viewer suite running before its PR.
+- Inner suburbs build started: worktree `/home/user/wt-larkin`, branch `claude/fidelity-3-inner-suburbs`, from Satellite city. Brief `briefs/larkin.md`.
