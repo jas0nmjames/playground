@@ -3,7 +3,7 @@
 // and the same minute in both. Software WebGL here: the frame times it prints are the software renderer's only.
 //
 //   node tools/capture_fidelity.cjs <out dir> <plan>      plan: scope | check | tab | a JSON file of shots
-//   env: ONLY=D1,D3 (districts), WIDTHS=1440,390, TARGETS=lab,full, AT=x,z (aim at this plan point instead, e.g. a farmstead)
+//   env: ONLY=D1,D3 (districts), WIDTHS=1440,390, TARGETS=lab,full, AT=x,z (aim at the road nearest this plan point) or AT=x,z,heading (at the point itself, e.g. a farmstead)
 //
 // A shot: { d: 'D1'…'D6', target: 'lab' | 'full', t: sim minute, view: 'low' | 'mid' | 'tab', w, h }
 // low: 12° pitch, the lab at 240 m (Full scale's lowest: 40 m up); mid: 38° pitch, the lab at 200 m.
@@ -67,6 +67,7 @@ async function fullPage(browser, url, w, h) {
 const aimFn = (spec) => {
   const C = MVPlan.county, bl = [...MVPlan.addr.bld.values()];
   let pts;
+  if (spec.at && spec.at.length > 2) return { x: spec.at[0], z: spec.at[1], heading: FullView.sunHeading(720, spec.at[2]), road: 'AT' }; // x,z,heading: aim at the point itself
   if (spec.at) pts = [spec.at];
   else if (spec.landmark) { const l = C.landmarks.find((x) => x.landmark_id === spec.landmark); pts = [[l.x, l.z]]; }
   else if (spec.road) pts = bl.filter((b) => (b.address || '').includes(spec.road)).map((b) => [b.x, b.z]);
