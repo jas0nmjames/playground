@@ -31,3 +31,5 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Open country: merged with Downtown, decision 3.61, screenshots; full viewer suite running before its PR.
 - Outer suburbs reported (8981669): skins, brick fronts, garage doors, entries, beds, mailboxes, street lights, lab condition mix. Stacked on Open country; decision 3.62; quick tests green; full suite next.
 - Satellite city build started: worktree `/home/user/wt-ashford`, branch `claude/fidelity-3-satellite-city`.
+- Open country PR #191 opened (stacked on #190); full viewer suite green (26 of 26).
+- Rural town build started: worktree `/home/user/wt-dunmore`, branch `claude/fidelity-3-rural-town`, from the Outer suburbs branch. Brief `briefs/dunmore.md`.
