@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const CAR_KINDS = ['sedan', 'compact', 'suv', 'pickup', 'van', 'old', 'box'];
 const MODERN = ['#e8e8e8', '#1f2328', '#7d8590', '#b8bcc2', '#8c1c1c', '#1e3a66', '#f2f2f0', '#2b2b2b', '#5a6b4a', '#3a3f45', '#9a9fa6', '#3b4c63'];
 const OLDC = ['#7a2e2a', '#c9b48a', '#5a5f3a', '#6d6a64', '#2e4a6b', '#b9b2a2', '#8a5a3a', '#3d3a36'];
-const FARMC = ['#8c1c1c', '#e8e8e8', '#1e3a66', '#5a6b4a', '#c0a060', '#3a3f45'];
+export const FARMC = ['#8c1c1c', '#e8e8e8', '#1e3a66', '#5a6b4a', '#c0a060', '#3a3f45'];
 // body: y0 and height; cab: offset along the long axis (toward the nose is +), length, width, height
 const SHAPES = {
   sedan: { L: 4.7, W: 1.8, y0: 0.25, h: 0.6, cab: [-0.2, 2.5, 1.6, 0.52], wb: 1.45 },
