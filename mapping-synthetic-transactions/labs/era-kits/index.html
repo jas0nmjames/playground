@@ -1175,11 +1175,11 @@ function companyRow(lot, n, ctx) {
   for (let k = 0; k < n; k++) {
     let H; for (let t = 0; t < 8; t++) { H = millH('rowunit', 1906); H.v = H.v.filter((s) => !s.includes('roof') && s !== 'Rear shed addition');
       H.porch = wpk({ open: 4, enclosed: 1, removed: 1, iron: 2 }); H.v.push({ open: 'Original porch', enclosed: 'Porch enclosed', removed: 'Porch removed', iron: 'Iron porch posts' }[H.porch]);
-      H.reroof = wpk({ old: 3, new: 2.5, tarp: 0.45 }); H.v.push({ old: 'Original roof, faded', new: 'Re-roofed', tarp: 'Tarp on the roof' }[H.reroof]);
+      H.reroof = wpk({ old: 3, new: 2.5, tarp: 0.45 }); if (H.reroof === 'tarp' && recs.slice(-2).some((r) => r.reroof === 'tarp')) H.reroof = 'old'; /* never a tarp next to another */ H.v.push({ old: 'Original roof, faded', new: 'Re-roofed', tarp: 'Tarp on the roof' }[H.reroof]);
       if (!recs.length || sigOf(H) !== sigOf(recs[recs.length - 1]) && H.wallC !== recs[recs.length - 1].wallC) break; }
     H.model = 'rowunit'; H.unit = `Unit ${k + 1} of ${n}`; recs.push(H);
     const x = x0 + uw * (k + 0.5), m = mass(x, z, uw, D, 5.4, H.wallM, H.wallC, 0.6, '#8e4a3a', 'brick');
-    const rc = H.reroof === 'new' ? pk(['#3b3b3b', '#4a4a4f', '#8d9196']) : H.reroof === 'tarp' ? '#2f5fa8' : wear(roof0, 'tired');
+    const rc = H.reroof === 'new' ? pk(['#3b3b3b', '#4a4a4f', '#8d9196']) : H.reroof === 'tarp' ? '#7d8f9e' : wear(roof0, 'tired');
     gable(m, { axis: 'x', rise: 2.3, rc, rm: H.reroof === 'new' && rc === '#8d9196' ? 'corr' : 'shingle', ov: 0.4, rake: k === 0 || k === n - 1 ? 0.3 : 0, ec: H.wallC, em: H.wallM, fascia: true });
     if (k < n - 1) P('flat', 'trim', x + uw / 2, Y0 + 0.6, z + D / 2, 0.12, 5.4, 0.12, '#e8e2d2');
     door(m, 'f', -uw / 2 + 1.1, H, { stoop: false }); win(m, 'f', 1.0, 0.7, 0.9, 1.5, H, { ac: H.ac, boarded: H.boarded }); winRow(m, 'f', 3.4, 2, 0.85, 1.3, H, { margin: 0.8, boarded: H.boarded, ac: H.ac && ch(0.3) });

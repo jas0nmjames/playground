@@ -8,6 +8,7 @@
 //     posts onto plan.posts). Lettering is only ever the plan's own text (landmark names as signText reads them, street names, house numbers).
 // Everything comes from the plan's records and seeded streams (mulberry32 of a hash of plan ids), never Math.random, never a position or
 // a name written into the code. A kit with nothing of its own exports {}.
+import { roofWear, roofChunk } from './fs-roof.js';
 import pelham from './fs-era-pelham.js';
 import larkin from './fs-era-larkin.js';
 import fox from './fs-era-fox.js';
@@ -16,6 +17,7 @@ import dunmore from './fs-era-dunmore.js';
 import route9 from './fs-era-route9.js';
 
 export const ERA = { pelham, larkin, fox, ashford, dunmore, route9 };
-export function eraBuilding(fine, cars, b, rec, county) { const e = ERA[b.era_kit]; if (e && e.building) e.building(fine, cars, b, rec, county); }
-export function eraChunk(fine, cars, list, cx, cz, county) { for (const e of Object.values(ERA)) if (e.chunk) e.chunk(fine, cars, list, cx, cz, county); }
+export function eraBuilding(fine, cars, b, rec, county) { roofWear(fine, b, rec); const e = ERA[b.era_kit]; if (e && e.building) e.building(fine, cars, b, rec, county); }
+export function eraChunk(fine, cars, list, cx, cz, county) { const tarps = roofChunk(fine, list); for (const e of Object.values(ERA)) if (e.chunk) e.chunk(fine, cars, list, cx, cz, county); return tarps; } // returns the ids that got a tarp (for the tests)
 export function eraSigns(plan, list, cx, cz, county) { for (const e of Object.values(ERA)) if (e.signs) e.signs(plan, list, cx, cz, county); }
+export { roofWear, roofChunk, ridgeOf, slopeLocal, wearOf, tarpZone, tarpNear, roofSlopes, slopeRect, slopePoint, slopeNormal, RATES, TARP } from './fs-roof.js'; // the shared roof wear (one helper for every kit)
