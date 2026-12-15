@@ -53,7 +53,7 @@ export function roadLamps(fine, list, cx, cz, county) {
 
 // One pool a lamp, found by the lamp material alone, so every kit (and any later one) lights the ground the same way.
 // geos: Geo objects of the chunk (fine, solid). cap: most pools in the chunk (the tallest lamps first); a phone also drops porch lamps.
-export function lampPools(geos, cap = 96, phone = false) {
+export function lampPools(geos, cap = 192, phone = false) {
   const cells = new Map(), all = [];
   for (const g of geos) {
     if (!g) continue;

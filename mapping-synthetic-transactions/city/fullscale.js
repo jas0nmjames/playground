@@ -152,7 +152,7 @@ function rebuildSuper(sk) {
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
 // quality tiers of the detail meshes (decision 3.36): 0 Light, 1 Balanced (mid detail, parked cars, signs), 2 High (also wires)
 const TIER = { light: 0, balanced: 1, high: 2 };
-const POOL_CAP = [96, 24]; // most lamp pools a chunk draws (decision 3.66): desktop, phone (a phone also drops porch lamps)
+const POOL_CAP = [192, 24]; // most lamp pools a chunk draws (decision 3.66): desktop, phone (a phone also drops porch lamps)
 // the vehicles of the households at a building, from the addresses (plan) joined to the run's household table (real-day.js): a lazy
 // lookup by building id, no new file. null when either is not loaded yet or the building has no household there: the car is then decorative.
 const vehReady = () => !!(window.H && H.realLoaded && H.party && H.party.size && MVPlan.addr);
@@ -607,6 +607,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
+  _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
   _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test
     const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
