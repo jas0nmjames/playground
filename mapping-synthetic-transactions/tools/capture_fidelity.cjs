@@ -13,7 +13,9 @@ const { chromium, serve, open } = require('../tests/viewer/helper.cjs');
 
 const LAB = { D1: 'pelham', D2: 'larkin', D3: 'fox-hollow', D4: 'ashford-mills', D5: 'dunmore', D6: 'route-9' };
 // where in the plan each lab street stands: a road by name, a neighbourhood by name, or a landmark id
-const AIM = { D1: { landmark: 'd1-courthouse' }, D2: { road: 'Larkin Avenue' }, D3: { nb: 'Fox Hollow' }, D4: { nb: 'Ashford Mills' }, D5: { nb: 'Dunmore' }, D6: { nb: 'Route 9' } };
+// D1: the street with the most of the Pelham kit's shops (Downtown's towers would fill a low view at the courthouse); D5: the street
+// with the most Dunmore-kit houses (the neighbourhood's thickest spot is its mobile-home park)
+const AIM = { D1: { road: 'East College Hill Avenue' }, D2: { road: 'Larkin Avenue' }, D3: { nb: 'Fox Hollow' }, D4: { nb: 'Ashford Mills' }, D5: { road: 'Buttonwood Street' }, D6: { nb: 'Route 9' } };
 const VIEWS = { low: { pitch: 12, lab: 240 }, mid: { pitch: 38, lab: 200 } };
 const FOVK = Math.tan(12 * Math.PI / 180) / Math.tan(15 * Math.PI / 180); // lab 24° → Full scale 30°
 const TIMES = { noon: 720, dusk: 1110, night: 1230 };
