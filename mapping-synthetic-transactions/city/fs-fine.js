@@ -328,12 +328,12 @@ export function signGeometry(plan, cellOf) {
   const pages = new Map();
   const add = (it, sgn) => {
     const c = cellOf(it), key = c.atlas + ':' + c.page; let P = pages.get(key); if (!P) pages.set(key, (P = { atlas: c.atlas, page: c.page, pos: [], nrm: [], uv: [], idx: [] }));
-    const nx = it.nx * sgn, nz = it.nz * sgn, L = Math.hypot(nx, nz) || 1, ex = nx / L, ez = nz / L, rx = ez, rz = -ex, hw = it.w / 2, off = it.type === 'shop' ? 0 : 0.03;
+    const nx = it.nx * sgn, nz = it.nz * sgn, L = Math.hypot(nx, nz) || 1, ex = nx / L, ez = nz / L, rx = ez, rz = -ex, hw = it.w / 2, off = it.type === 'shop' || it.type === 'num' ? 0 : 0.03;
     const cx = it.x + ex * off, cz = it.z + ez * off, i0 = P.pos.length / 3;
     for (const [s, y, u, v] of [[-1, 0, c.u0, c.v1], [1, 0, c.u1, c.v1], [1, 1, c.u1, c.v0], [-1, 1, c.u0, c.v0]]) { P.pos.push(cx + rx * hw * s, it.y - it.h / 2 + it.h * y, cz + rz * hw * s); P.nrm.push(ex, 0, ez); P.uv.push(u, v); }
     P.idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
   };
-  for (const it of plan.items) { add(it, 1); if (it.type !== 'shop') add(it, -1); }
+  for (const it of plan.items) { add(it, 1); if (it.type !== 'shop' && it.type !== 'num') add(it, -1); }
   const out = [];
   for (const P of pages.values()) out.push({ atlas: P.atlas, page: P.page, pos: new Float32Array(P.pos), nrm: new Float32Array(P.nrm), uv: new Float32Array(P.uv), idx: P.idx.length / 6 * 4 > 65535 ? new Uint32Array(P.idx) : new Uint16Array(P.idx) });
   return out;

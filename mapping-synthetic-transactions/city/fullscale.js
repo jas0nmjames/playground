@@ -8,9 +8,10 @@
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
 import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
-import { OBLIQUE, frameDistance, denseSpot } from './fs-frame.js';
+import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
+import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
@@ -74,7 +75,7 @@ function build() {
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
-  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street') };
+  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street'), num: new Atlas('num') };
   V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
@@ -170,13 +171,14 @@ function runDetail(k, tier, base) {
     if (b.use === 'scenery' && !b.h) return;
     out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
     buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), tier >= 2 ? poles : null);
-    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor;
+    if (tier >= 1) { decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor; eraBuilding(fine, cars, b, out.rec, MVPlan.county); }
   });
+  if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county); // fidelity 3: each era kit's street-side detail
   const r = { tier, carsDecor: decor, stale: false };
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack(), lobe: out.lobe.empty ? null : out.lobe.pack() });
   if (tier >= 1) {
-    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); signPosts(fine, plan);
-    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : 'shop'].cell(it.text));
+    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
+    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
     r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack();
   }
   if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
@@ -225,7 +227,7 @@ export const cacheBudget = () => {
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
 const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
-const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes : 0);
+const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -314,8 +316,8 @@ function frame(S, dtA, dt = dtA) {
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
   V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
-    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
-  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); }
+    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; }
+  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
@@ -450,10 +452,28 @@ function updateHighlights() {
 
 // ---------- framing (M8 C2) ----------
 const FOCUS = { D1: 'd1-courthouse' }; // a district's own landmark in the plan: where its tab looks
-function framedView(x, z, nb) {
+// the plan's buildings round a focus landmark (its chunk and two either way), so its framed view can look past the towers (decision 3.60)
+function focusBuildings(lm) {
+  const f = V.focus || (V.focus = new Map());
+  if (!f.has(lm.landmark_id)) {
+    const e = { list: null }, cx = Math.floor(lm.x / CH), cz = Math.floor(lm.z / CH);
+    e.p = (V.listP || (V.listP = listChunks())).then((all) => Promise.all(all.filter(([a, b]) => Math.abs(a - cx) <= 2 && Math.abs(b - cz) <= 2).map(([a, b]) => MVPlan.chunk(a, b))))
+      .then((ls) => { e.list = ls.flat(); }).catch(() => { e.list = []; });
+    f.set(lm.landmark_id, e);
+  }
+  return f.get(lm.landmark_id);
+}
+function framedView(x, z, nb, lm) {
   const cap = 0.9 * QUAL.high.kit, ext = nb ? Math.max(nb.bbox.x1 - nb.bbox.x0, nb.bbox.z1 - nb.bbox.z0) : 0;
-  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap;
-  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading: sunHeading(window.App && App.S ? App.S.t : 720, 0) }; // the sun behind or beside the camera (3.47)
+  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap, t = window.App && App.S ? App.S.t : 720;
+  let heading = sunHeading(t, 0); // the sun behind or beside the camera (3.47)
+  const blds = lm && focusBuildings(lm).list;
+  if (blds && blds.length) { // and, of the headings that keep it so, the one the plan's towers hide the landmark from least (3.60)
+    const own = blds.find((b) => (lm.building_ids || []).includes(b.building_id)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const allowed = (h) => Math.abs(wrap(sunHeading(t, h) - h)) < 1e-6;
+    heading = clearHeading({ x, z }, heading, dist, OBLIQUE, blds, allowed, { skip: own && own.building_id, aimY: own ? own.h / 2 : 7, halfW: own ? Math.min(own.w, own.d) / 2 : 12 }).heading;
+  }
+  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading };
 }
 
 // ---------- the interface ----------
@@ -468,10 +488,11 @@ const FullView = {
     build();
     V.loadP = (async () => {
       const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
+      for (const id of Object.keys(FOCUS)) { const lm = county.landmarks.find((l) => l.landmark_id === FOCUS[id]); if (lm) await focusBuildings(lm).p; } // the first frame looks past the towers
       MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
       if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); V.camSet = true; }
       await buildWorld();
-      const list = await listChunks(); V.listed = list; V.pending = list.slice(); sortPending();
+      const list = await (V.listP || (V.listP = listChunks())); V.listed = list; V.pending = list.slice(); sortPending();
       V.loaded = true; V.fps.quiet = 2; resize();
       return county;
     })();
@@ -521,7 +542,7 @@ const FullView = {
   districtFrame(id) {
     const D = MVPlan.districts && MVPlan.districts[id]; if (!D) return null;
     const focus = FOCUS[id] && MVPlan.county.landmarks.find((l) => l.landmark_id === FOCUS[id]);
-    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z));
+    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z), focus);
     let pt = { x: D.centre[0], z: D.centre[1] };
     if (MVPlan.addr) { // a centre in a thin spot (Outer suburbs: the north community's meadow) moves to where the district's buildings are thickest
       const bl = []; for (const b of MVPlan.addr.bld.values()) if (b.d === id) bl.push(b);
@@ -598,6 +619,7 @@ const FullView = {
     return null;
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
+  _focus: () => Promise.all([...(V.focus || new Map()).values()].map((e) => e.p)), // tests: the focus landmarks' buildings have loaded
   _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
   _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },
