@@ -1634,7 +1634,7 @@
       "these blocks “hazardous”"
      ],
      "title": "Rated “hazardous” on the 1938 appraisal map",
-     "body": "A federal appraisal map graded the Larkin Avenue blocks red, citing the race of residents and the age of the housing. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.",
+     "body": "A federal appraisal map graded the Larkin Avenue blocks red in 1938, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.",
      "draw": {
       "5": [
        {
@@ -1704,7 +1704,12 @@
         "size": 15
        }
       ]
-     }
+     },
+     "evidence_ids": [
+      "E139",
+      "E141"
+     ],
+     "source_note": "HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47)"
     },
     {
      "id": "H3",

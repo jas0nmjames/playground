@@ -709,6 +709,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A reader of a zip alone sees the old tags; the sidecar and the manifest say so (each sidecar names the zip it was made for, and the readers ignore it for any other). Two read paths carry a few more lines. Not every block holds its households at the lab's density: Pelham Street, Larkin Avenue and the crossroads keep all but six, but 239 of Fox Hollow's 420 and 197 of Dunmore's 380 live on the nearest streets instead, and Mill Street's are nearly all in the jail and the college dorms ([the numbers](../reference/medianville-city-plan-data.md#the-mapped-blocks-in-plan-v1)).
 - **Who:** Jason (group A in the Nov 30 build plan), Build (the sidecar). **When:** 2026-12-01.
 
+### 4.9 Larkin's 1938 map keeps its grading and gains the FHA as context (Dec 14, 2026)
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Larkin's circumstance H1 keeps its red grading of the Larkin Avenue blocks. Its text now says the Federal Housing Administration's own rules refused to insure mortgages in blocks like these, beside the appraisal map. Only the display changes: the body, `evidence_ids` (E139, E141) and `source_note`. The block's select rules, patterns and tags are untouched, so tagging is identical.
+- **Why:** Redlining was real whoever enforced it. Research finds the FHA's underwriting did much of the refusing: it did not insure mortgages in the low-income urban neighborhoods where most Black city residents lived (E141), and from 1935 to 1947 Black borrowers received 2% of FHA-insured loans and 5% of VA loans while making up about 10% of the population and of veterans (E139). Whether the maps themselves caused later decline is debated, so the text claims neither that they did nor that they did not.
+- **Not changed:** `archive/` and `systems-lens/directions.html` (a dated prototype) keep their old wording.
+- **Who:** Jason. **When:** 2026-12-14.
+
 ---
 
 ## 5. Data access and the repo
