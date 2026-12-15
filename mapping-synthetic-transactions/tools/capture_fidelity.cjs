@@ -123,9 +123,12 @@ async function fullShot(page, s, dir) {
   fs.mkdirSync(dir, { recursive: true });
   const shots = /\.json$/.test(kind) ? JSON.parse(fs.readFileSync(kind, 'utf8')) : plan(kind);
   const { srv, url } = await serve(); const browser = await chromium.launch();
-  const report = [], pages = new Map();
+  // resumable: a shot whose file exists is kept (with its old record, if any) unless RESHOOT=1; shots.json is written after every shot
+  const jf = path.join(dir, 'shots.json'), old = fs.existsSync(jf) ? JSON.parse(fs.readFileSync(jf, 'utf8')) : [];
+  const report = [], pages = new Map(), save = () => fs.writeFileSync(jf, JSON.stringify(report, null, 1));
   try {
     for (const s of shots) {
+      if (!process.env.RESHOOT && fs.existsSync(path.join(dir, name(s)))) { report.push(old.find((o) => o.file === name(s)) || { ...s, file: name(s), kept: true }); continue; }
       const t0 = Date.now();
       if (s.target === 'lab') { const r = await labShot(browser, url, s, dir); s.errors = r.errors; }
       else {
@@ -133,7 +136,7 @@ async function fullShot(page, s, dir) {
         const o = pages.get(k); await fullShot(o.page, s, dir); s.errors = o.log.errors.slice();
       }
       s.file = name(s); s.secs = Math.round((Date.now() - t0) / 1000);
-      console.log(JSON.stringify(s)); report.push(s);
+      console.log(JSON.stringify(s)); report.push(s); save();
     }
-  } finally { fs.writeFileSync(path.join(dir, 'shots.json'), JSON.stringify(report, null, 1)); await browser.close(); srv.close(); }
+  } finally { save(); await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
