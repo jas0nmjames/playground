@@ -43,14 +43,18 @@ function gableQ(g, T, plane, val, a0, a1, am, y0, y1, sg, c, k, ph) { // a gable
 const qv = (g, T, u0, u1, v, y0, y1, c, k, ph = 128) => { for (const s of [-1, 1]) g.quad(WU(T, u0, v, y0), WU(T, u1, v, y0), WU(T, u1, v, y1), WU(T, u0, v, y1), NU(T, 0, s), c, k, ph); };
 const qu = (g, T, u, v0, v1, y0, y1, c, k, ph = 128) => { for (const s of [-1, 1]) g.quad(WU(T, u, v0, y0), WU(T, u, v1, y0), WU(T, u, v1, y1), WU(T, u, v0, y1), NU(T, s, 0), c, k, ph); };
 const flatQ = (g, T, u0, u1, v0, v1, y, c, k, ph = 128) => g.quad(WU(T, u0, v0, y), WU(T, u1, v0, y), WU(T, u1, v1, y), WU(T, u0, v1, y), [0, 1, 0], c, k, ph);
-// a round lobe at about a third of the lab's cost: two rings of seven around, a pole each end (16 vertices, 28 faces), smooth normals
+// a round lobe at two thirds of the lab's cost: three rings of eight and a pole at each end (26 vertices, 48 faces), smooth normals, wound outward
 function blob(g, T, cu, cv, cy, r, ry, c, ph) {
-  const b0 = g.n, N = 7, ring = (lat, y) => { for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + (ph % 7) * 0.4, x = Math.cos(a) * Math.cos(lat), z = Math.sin(a) * Math.cos(lat), yy = Math.sin(lat); vtx(x, yy, z); } };
-  const vtx = (x, y, z) => { const w = WU(T, cu + x * r, cv + z * r, cy + y * ry); let nx = x / r, ny = y / ry, nz = z / r; const L = Math.hypot(nx, ny, nz) || 1; const n = NU(T, nx / L, nz / L); g.vert(w[0], w[1], w[2], n[0], ny / L, n[2], c, 8, ph); };
-  ring(0.62, 0); ring(-0.62, 0); vtx(0, 1, 0); vtx(0, -1, 0);
-  const top = b0 + 2 * N, bot = top + 1, P = (i) => [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]];
+  const b0 = g.n, N = 8, LAT = [-0.95, 0, 0.95], off = (ph % 7) * 0.4;
+  const vtx = (x, y, z) => { const w = WU(T, cu + x * r, cv + z * r, cy + y * ry), nx = x / r, ny = y / ry, nz = z / r, L = Math.hypot(nx, ny, nz) || 1, n = NU(T, nx / L, nz / L); g.vert(w[0], w[1], w[2], n[0], ny / L, n[2], c, 8, ph); };
+  for (const lat of LAT) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + off; vtx(Math.cos(a) * Math.cos(lat), Math.sin(lat), Math.sin(a) * Math.cos(lat)); }
+  vtx(0, 1, 0); vtx(0, -1, 0);
+  const top = b0 + 3 * N, bot = top + 1, P = (i) => [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]];
   const tri = (a, b2, c2) => { const A = P(a), B = P(b2), C = P(c2), x = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), z = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (x * g.nrm[a * 3] + y * g.nrm[a * 3 + 1] + z * g.nrm[a * 3 + 2] >= 0) g.idx.push(a, b2, c2); else g.idx.push(a, c2, b2); };
-  for (let i = 0; i < N; i++) { const j = (i + 1) % N; tri(top, b0 + i, b0 + j); tri(b0 + i, b0 + N + i, b0 + N + j); tri(b0 + i, b0 + N + j, b0 + j); tri(bot, b0 + N + j, b0 + N + i); }
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N; tri(bot, b0 + i, b0 + j); tri(top, b0 + 2 * N + i, b0 + 2 * N + j);
+    for (const lo of [0, 1]) { const A = b0 + lo * N, B = A + N; tri(A + i, A + j, B + j); tri(A + i, B + j, B + i); }
+  }
 }
 // a tree: a trunk and `n` lobes (the lab's tree(), cheaper lobes where the chunk's bytes matter)
 function tree2(g, T, cu, cv, s, f, lc, ph, n) {
