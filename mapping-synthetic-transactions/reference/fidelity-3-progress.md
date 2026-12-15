@@ -12,7 +12,7 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - [x] 0. Check that the Downtown tab frames Courthouse Square: **it did not.** It aimed at the courthouse, but at every hour the sun rule picked heading 0 (camera due south), and the 64 m tower D1-000751, 79 m south of the courthouse, stood on the sight line and hid it (1440 and 390). Fixed in the Downtown PR: `clearHeading` in `city/fs-frame.js` turns to the sun-allowed heading the plan's buildings hide least (noon: −25°, blockage 33.6 m → 0); `frame.test.cjs` asserts it at 8, 12 and 16 h.
 - [x] 1. Scope: matched screenshots (lab and Full scale, noon and dusk, low and mid) and `fidelity-3-scope.md`. Order after Downtown: Open country, Outer suburbs, Satellite city, Rural town, Inner suburbs. (Rural town dusk and Open country Full scale retakes added when they finish.)
 - [x] 2a. Downtown build, checks, PR: https://github.com/jas0nmjames/playground/pull/190
-- [ ] 2b+. Other districts in the scope's order
+- [x] 2b+. Other districts: #191 Open country, #192 Outer suburbs, #193 Satellite city, #194 Rural town, #195 Inner suburbs
 - [ ] Morning report
 
 ## Log
@@ -43,3 +43,4 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 - Inner suburbs reported (2521783): garages, fences and hedges, forms, skins, back yards, avenue trees. +609 KB on chunk 5_8; builder asked to trim under 0.5 MB and re-run the kit tests. Then: merge Rural town in, decision 3.65, screenshots, full suite, PR.
 - Inner suburbs trimmed to +499 KB (1c8ff17); Rural town merged in (stack); kit tests green; decision 3.65 and features sentence (links 1289, 0 broken). Full viewer suite and after shots running before its PR.
 - `pytest sim/tests --run-slow` (193 passed, 1 failed): `test_agent_pages`. The features sentences changed the About page without rebuilding the agent pages, and six sentences would push `agents/about.md` over its 32,000-character limit. Fix: one short era-kit sentence (districts separated by semicolons, one link to 3.60), agent pages rebuilt, development merged into Downtown and cascaded up the stack; the test passes on Downtown to Rural town. Inner suburbs after its suite.
+- Inner suburbs: viewer suite 28 of 28, screenshots, Rural town merged; agent page 31,903 characters. PR #195 opened. Final `pytest sim/tests --run-slow` running on its branch; then the morning report.
