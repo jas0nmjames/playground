@@ -44,25 +44,26 @@ const qv = (g, T, u0, u1, v, y0, y1, c, k, ph = 128) => { for (const s of [-1, 1
 const qu = (g, T, u, v0, v1, y0, y1, c, k, ph = 128) => { for (const s of [-1, 1]) g.quad(WU(T, u, v0, y0), WU(T, u, v1, y0), WU(T, u, v1, y1), WU(T, u, v0, y1), NU(T, s, 0), c, k, ph); };
 const flatQ = (g, T, u0, u1, v0, v1, y, c, k, ph = 128) => g.quad(WU(T, u0, v0, y), WU(T, u1, v0, y), WU(T, u1, v1, y), WU(T, u0, v1, y), [0, 1, 0], c, k, ph);
 // a round lobe at two thirds of the lab's cost: three rings of eight and a pole at each end (26 vertices, 48 faces), smooth normals, wound outward
-function blob(g, T, cu, cv, cy, r, ry, c, ph) {
-  const b0 = g.n, N = 8, LAT = [-0.95, 0, 0.95], off = (ph % 7) * 0.4;
+function blob(g, T, cu, cv, cy, r, ry, c, ph, slim) {
+  const b0 = g.n, N = slim ? 7 : 8, LAT = slim ? [-0.45, 0.45] : [-0.95, 0, 0.95], R_ = LAT.length, off = (ph % 7) * 0.4;
   const vtx = (x, y, z) => { const w = WU(T, cu + x * r, cv + z * r, cy + y * ry), nx = x / r, ny = y / ry, nz = z / r, L = Math.hypot(nx, ny, nz) || 1, n = NU(T, nx / L, nz / L); g.vert(w[0], w[1], w[2], n[0], ny / L, n[2], c, 8, ph); };
   for (const lat of LAT) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + off; vtx(Math.cos(a) * Math.cos(lat), Math.sin(lat), Math.sin(a) * Math.cos(lat)); }
   vtx(0, 1, 0); vtx(0, -1, 0);
-  const top = b0 + 3 * N, bot = top + 1, P = (i) => [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]];
+  const top = b0 + R_ * N, bot = top + 1, P = (i) => [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]];
   const tri = (a, b2, c2) => { const A = P(a), B = P(b2), C = P(c2), x = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), z = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (x * g.nrm[a * 3] + y * g.nrm[a * 3 + 1] + z * g.nrm[a * 3 + 2] >= 0) g.idx.push(a, b2, c2); else g.idx.push(a, c2, b2); };
   for (let i = 0; i < N; i++) {
-    const j = (i + 1) % N; tri(bot, b0 + i, b0 + j); tri(top, b0 + 2 * N + i, b0 + 2 * N + j);
-    for (const lo of [0, 1]) { const A = b0 + lo * N, B = A + N; tri(A + i, A + j, B + j); tri(A + i, B + j, B + i); }
+    const j = (i + 1) % N; tri(bot, b0 + i, b0 + j); tri(top, b0 + (R_ - 1) * N + i, b0 + (R_ - 1) * N + j);
+    for (let lo = 0; lo < R_ - 1; lo++) { const A = b0 + lo * N, B = A + N; tri(A + i, A + j, B + j); tri(A + i, B + j, B + i); }
   }
 }
 // a tree: a trunk and `n` lobes (the lab's tree(), cheaper lobes where the chunk's bytes matter)
 function tree2(g, T, cu, cv, s, f, lc, ph, n) {
   const q = mulberry((ph * 2654435761 + Math.round(cu * 131 + cv * 17) + 54321) >>> 0 || 1), S = s * f, warm = q() - 0.5;
-  box(g, T, cu, cv, 0, 0.4 * S + 0.1, 0.4 * S + 0.1, 3.7 * S, rgb('#5b4332'), 14, ph, { noTop: true });
+  if (n === 1) { const hw = 0.2 * S + 0.05, tc = rgb('#5b4332'); qv(g, T, cu - hw, cu + hw, cv, 0, 3.7 * S, tc, 14, ph); qu(g, T, cu, cv - hw, cv + hw, 0, 3.7 * S, tc, 14, ph); } // one lobe: a crossed pair of quads for the trunk
+  else box(g, T, cu, cv, 0, 0.4 * S + 0.1, 0.4 * S + 0.1, 3.7 * S, rgb('#5b4332'), 14, ph, { noTop: true });
   for (let k = 0; k < n; k++) {
-    const r = (1.7 + q()) * S, ox = (q() - 0.5) * 2 * S, oz = (q() - 0.5) * 2 * S, cy = (3.8 + q() * 1.8) * S;
-    blob(g, T, cu + ox, cv + oz, cy, r, r * 0.88, tint(lc, q(), warm), (ph + k * 29) % 256);
+    const r = (1.7 + q()) * S * (n === 1 ? 1.3 : 1), ox = (q() - 0.5) * 2 * S, oz = (q() - 0.5) * 2 * S, cy = (3.8 + q() * 1.8) * S;
+    blob(g, T, cu + ox, cv + oz, cy, r, r * 0.88, tint(lc, q(), warm), (ph + k * 29) % 256, n === 1);
   }
 }
 
@@ -255,7 +256,7 @@ function yards(g, list, cx, cz, county, hs) {
       if (s != null && a1 - s > 1) out.push([s, a1]); void T2; return out;
     };
     const fenceRun = (kind, au, c, a0, a1) => {
-      const L = a1 - a0, ph = fph, mid = (a0 + a1) / 2, n = Math.max(1, Math.ceil(L / (kind === 'picket' ? 2.0 : 8.0)));
+      const L = a1 - a0, ph = fph, mid = (a0 + a1) / 2, n = Math.max(1, Math.ceil(L / (kind === 'picket' ? 4.0 : 10.0)));
       const W = (t) => (au ? [t, c] : [c, t]), face = au ? (y0, y1, col, k, e = 0) => qv(g, T, a0 - e, a1 + e, c, y0, y1, col, k, ph) : (y0, y1, col, k, e = 0) => qu(g, T, c, a0 - e, a1 + e, y0, y1, col, k, ph);
       const post = (t, h, col, k) => { const [u, v] = W(t); if (au) qv(g, T, u - 0.035, u + 0.035, v, 0, h, col, k, ph); else qu(g, T, u, v - 0.035, v + 0.035, 0, h, col, k, ph); }; // seen across the fence
       if (kind === 'chain') { const pc = rgb('#9aa0a5'); face(0.05, 1.24, rgb('#a7adb2'), 12); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.25, pc, 12); }
@@ -325,7 +326,7 @@ function yards(g, list, cx, cz, county, hs) {
     }
     if (xtr < 0.7) { // a big back tree: the lab's `big`, two lobes (fine only; Light has none)
       const Rt = rs(b, '#lk-tree'), s = 1.05 + Rt() * 0.4, sp = place('#lk-bt', 1.9, 1.9, 9);
-      if (sp) { tally('backTrees'); placedAt(b, 'tree', sp.u, sp.v, 0.6, 0.6); const ph = Math.floor(Rt() * 255); tree2(g, T, sp.u, sp.v, s, GROWN.larkin, LAB_LEAF[ph % LAB_LEAF.length], ph, 2); placedTrunks.push(1); }
+      if (sp) { tally('backTrees'); placedAt(b, 'tree', sp.u, sp.v, 0.6, 0.6); const ph = Math.floor(Rt() * 255); tree2(g, T, sp.u, sp.v, s, GROWN.larkin, LAB_LEAF[ph % LAB_LEAF.length], ph, 1); placedTrunks.push(1); }
     }
   }
 
