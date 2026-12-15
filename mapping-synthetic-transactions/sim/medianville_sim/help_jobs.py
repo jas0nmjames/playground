@@ -57,7 +57,7 @@ VOL_HOURS_AGE = (2.4, 2.5, 2.4, 1.4, 1.6, 2.0, 2.6)                     # hours 
 CHILD_TIE_WEIGHT = 14.0      # help with children is about three quarters of the hours (design 3.2): a tie to a child is drawn this much more often
 CHILD_TIE_PEOPLE = 3.0       # a person with a child among their relatives is this much more likely to be the one helping that day
 NBR_KID_HOUSEHOLD = 5.0      # a neighbor household with children is this much more likely to be the one helped
-DUR_MEAN = {"hoh_child": 153, "hoh_adult": 58, "nbr_child": 95, "nbr_adult": 60, "elder": 60}
+DUR_MEAN = {"hoh_child": 168, "hoh_adult": 58, "nbr_child": 95, "nbr_adult": 60, "elder": 60}
 VOL_HOURS_SCALE = 1.0
 
 # ---- start hours (sources/derived/atus_help_start_hours.csv and atus_start_hours.csv, 2023-2025, TUFNWGTP)
@@ -220,13 +220,15 @@ def build_ties(sim):
         n = _pick_weighted(r, [(2, .3), (3, .3), (4, .25), (5, .15)])
         c0 = (pos[p.hh.hid] // 40) * 40
         got = []
-        for _ in range(n * 3):
+        for _ in range(n * 12):
             if len(got) >= n:
                 break
             H = lst[min(len(lst) - 1, c0 + r.randrange(40))] if r.random() < .7 else lst[r.randrange(len(lst))]
             if H is p.hh or H in got:
                 continue
             got.append(H)
+        if len(got) < 2:
+            continue
         st.nbr_hh[p.pid] = got
         for H in got:
             st.nbr_rev.setdefault(H.hid, []).append(p)
@@ -452,7 +454,7 @@ def _hoh(sim, st, p, H, prof_key, school_day, fail):
         return _failed(sim, p, H, q, "help_other_household", q, tasks)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "help_other_household", p, H, p, q, ben=q, tmin=dur, miles=miles, mode=mode,
                    fr=tfr, lens=("community", "family_care") + (("aging",) if q.age >= 65 else ()), ctx=dict(who="my " + rel, tasks=tasks, age=q.age))
-    _ctx_row(sim, idx, "kin", "routine", 2 * mins, dur / 60.0)
+    _ctx_row(sim, idx, "kin", "", 2 * mins, dur / 60.0)
 
 
 def _nbr(sim, st, p, H, prof_key, fail):
@@ -479,7 +481,7 @@ def _nbr(sim, st, p, H, prof_key, fail):
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "neighbor_help", p, H, p, q, ben=q, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("community",) + (("family_care",) if child else ()) + (("aging",) if q.age >= 65 else ()),
                    ctx=dict(who=("a neighbor's child" if child else "a neighbor"), tasks=tasks, age=q.age))
-    _ctx_row(sim, idx, "neighbor", "routine", 2 * mins, dur / 60.0)
+    _ctx_row(sim, idx, "neighbor", "", 2 * mins, dur / 60.0)
 
 
 def _pick_vol_org(sim, p, H, prof_key):
@@ -532,7 +534,7 @@ def _vol(sim, st, p, H, prof_key, fail):
         return        # no free time that fits an open organization today: no shift (nothing is recorded)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "volunteering", p, H, p, org, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("community",), ctx=dict(org=org.name, role=role))
-    _ctx_row(sim, idx, "volunteer", "routine", 2 * mins, dur / 60.0, org_kind=kd)
+    _ctx_row(sim, idx, "volunteer", "", 2 * mins, dur / 60.0, org_kind=kd)
 
 
 def _elder(sim, st, p, c, kin, prof_key):
@@ -551,7 +553,7 @@ def _elder(sim, st, p, c, kin, prof_key):
         return
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "care_and_household", "caregiving_visit", p, H, p, c, ben=c, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("family_care", "community") + (("aging",) if c.age >= 65 else ()), ctx=dict(tasks=tasks, rel=rel, age=c.age, friend="" if kin else "1"))
-    _ctx_row(sim, idx, "eldercare_new_tie", "routine", 2 * mins, dur / 60.0, tie="kin" if kin else "friend")
+    _ctx_row(sim, idx, "eldercare_new_tie", "", 2 * mins, dur / 60.0, tie="kin" if kin else "friend")
 
 
 # ------------------------------------------------------------------------------------------------ output
@@ -572,7 +574,7 @@ def write_context(sim, path):
     for i, r in enumerate(sim.rows):
         if i in new_rows or r[3] != "care_and_household.caregiving_visit" or r[2] != "non_monetary_job":
             continue
-        out.append((rid[i], dict(help_kind="eldercare_existing_tie", relation_to_sim="routine", travel_minutes=_est_travel_minutes(r[24], r[25]),
+        out.append((rid[i], dict(help_kind="eldercare_existing_tie", relation_to_sim="", travel_minutes=_est_travel_minutes(r[24], r[25]),
                                  replacement_value="%.2f" % (r[22] / 60.0 * REPLACEMENT_RATE))))
     for d in st.rows:
         out.append((rid[d["row"]], d))

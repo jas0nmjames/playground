@@ -26,7 +26,9 @@ FRICTION_TAGS = {"wait", "distance", "no_transit", "hours_mismatch", "missing_do
                  "out_of_stock", "outage", "caregiving_conflict", "schedule_volatility", "scam_attempt", "price_spike",
                  "paperwork", "repeat_trip", "other"}
 LENS_TAGS = {"consumer_finance", "labor", "aging", "farmworker", "land_use", "disability", "rural", "housing", "health_cost",
-             "education", "small_business", "public_finance", "family_care", "digital_access"}
+             "education", "small_business", "public_finance", "family_care", "digital_access", "community"}
+# help_context.csv (U5): relation_to_sim uses the evidence vocabulary (evidence/README.md); help records that answer another record are "counterpart"
+RELATION_TO_SIM = {"", "confirms", "contradicts", "sizes_differently", "adds_missing_job", "adds_texture", "counterpart"}
 DISTRICTS = {"", "D1", "D2", "D3", "D4", "D5", "D6"}
 
 JOB_STATEMENT = re.compile(r"^When .+, I want to .+, so I can .+\.$", re.S)

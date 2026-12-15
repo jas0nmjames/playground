@@ -65,7 +65,9 @@ def measure(month):
     for k, d in enumerate(days):
         folder = os.path.join(month, d)
         recs = read_csv(os.path.join(folder, "records.csv"))
-        m = checks.measure_rows(recs, households)
+        pp, cp = os.path.join(folder, "persons.csv"), os.path.join(folder, "help_context.csv")
+        m = checks.measure_rows(recs, households, None, read_csv(pp) if os.path.exists(pp) else None,
+                                {r["record_id"]: r for r in read_csv(cp)} if os.path.exists(cp) else {})
         kc = collections.Counter(kind(r) for r in recs)
         m["payday_rollovers_storefront"] = kc["payday_loan_rollover"]
         m["payday_loans_and_renewals"] = kc["payday_loan_disbursed"] + kc["payday_loan_rollover"]
