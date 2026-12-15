@@ -225,7 +225,6 @@ Medianville is finished for now. This is what Jason would like to do with it nex
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
-- The Miniature’s board edge, next: a title block, a scale bar and a north arrow on the rim, and the same A–X / 1–18 grid on the county map sheet.
 - Evals of how realistic the records are.
 - Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 

@@ -159,7 +159,6 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 - The systems lens showing what helped places, not only what held them back.
 - A triple bottom line overlay: people, planet, profit.
 - Unpaid help between households, in the next simulator run.
-- The board's edge, next: a title block, a scale bar and a north arrow on the rim, and the same A to X / 1 to 18 grid on the county map sheet.
 - Evals of how realistic the records are.
 
 ## History
