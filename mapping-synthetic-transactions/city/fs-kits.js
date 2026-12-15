@@ -527,7 +527,8 @@ export function buildBuilding(out, b, R) {
 
   // ----- barns, silos, sheds, towers -----
   if (kind === 'barn') {
-    const bc = rgb(pick(R, ['#8f3a2a', '#7a3328', '#9a4a38', '#8a8272', '#6d6a64'])), m = b.model;
+    const paint = pick(R, ['#8f3a2a', '#7a3328', '#9a4a38', '#8a8272', '#6d6a64']), bc = rgb(paint), m = b.model;
+    if (out.rec) out.rec.paint = paint; // fidelity 3: the Route 9 kit's barn detail reads the colour the builder drew (no new draw)
     box(g, T, 0, 0, 0, w, d, h - 3.2, bc, 12, ph, { noTop: true });
     if (m === 'gambrel') { gableRoof(g, T, 0, 0, h - 3.2, w, d, 2.2, rgb('#6a6d70'), 12, ph, { ridge: 'v', endC: bc, endK: 12, ov: 0.3 }); }
     else if (m === 'shed') shedRoof(g, T, 0, 0, h - 3.2, w, d, 1.6, rgb('#7a7d80'), 12, ph, true, 0.3);
@@ -537,7 +538,7 @@ export function buildBuilding(out, b, R) {
     return;
   }
   if (kind === 'silo') {
-    const sc = rgb(pick(R, ['#cfc9bd', '#1f3b6a', '#9aa0a5'])); cyl(g, T, 0, 0, 0, Math.min(w, d) / 2, h, sc, 12, ph, 10, sc); cone(g, T, 0, 0, h, Math.min(w, d) / 2 + 0.1, 2.2, rgb('#9aa0a5'), 12, ph, 10); return;
+    const paint = pick(R, ['#cfc9bd', '#1f3b6a', '#9aa0a5']), sc = rgb(paint); if (out.rec) out.rec.paint = paint; cyl(g, T, 0, 0, 0, Math.min(w, d) / 2, h, sc, 12, ph, 10, sc); cone(g, T, 0, 0, h, Math.min(w, d) / 2 + 0.1, 2.2, rgb('#9aa0a5'), 12, ph, 10); return;
   }
   if (kind === 'water_tower') {
     for (const [a, b2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(g, T, a * 3, b2 * 3, 0, 0.5, 0.5, h - 6, rgb('#8d9296'), 12, ph);
@@ -634,3 +635,6 @@ export function massing(g, b) {
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
   else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
+
+// for the era kits' own modules (city/fs-era-<kit>.js): the lab's lobed tree, its parts and greens, and the brick-wall test
+export { lobe, lobedTree, tint, LAB_LEAF, brickWalls };

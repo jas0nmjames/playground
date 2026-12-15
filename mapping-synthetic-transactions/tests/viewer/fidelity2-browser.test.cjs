@@ -8,7 +8,7 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
   try {
     const { page, log } = await open(url, browser);
     await page.goto(url + '?intro=0'); await page.waitForTimeout(2500);
-    await page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; App.setPlaying(false); App.seek(780); v.setQuality('light'); v.flyTo({ x: -127, z: 1950, h: 90, heading: 0, pitch: 40 }, { instant: true }); });
+    await page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; App.setPlaying(false); App.seek(780); v.setQuality('light'); v.flyTo({ x: 598, z: 1202, h: 90, heading: 0, pitch: 40 }, { instant: true }); }); // a Downtown shop street (East College Hill Avenue); the old spot by the river has one chunk in reach
     await wait(page, () => FullView._state().detail.length >= 4);
     const L = await page.evaluate(() => FullView._parts());
     console.log('light', JSON.stringify(L));
