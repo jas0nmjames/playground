@@ -188,7 +188,7 @@
       } else {
         const k = (e && kindOfRep.get(e.rep)) || kind, list = byKind[k] || byKind.office, v3 = (e && H.repOrg.get(e.rep)) || list[hash(e ? e.rep : o.org_id) % list.length];
         p = { id: o.org_id, type: 'org', name: o.name, sector: o.sector, district: v3.district, where: DNAME[o.district] || o.district, tile: v3.tile, anchor: null, v3, rep: e ? e.rep : '' };
-        (stands.get(v3) || stands.set(v3, []).get(v3)).push(p);
+        p._kind = kind; (stands.get(v3) || stands.set(v3, []).get(v3)).push(p);
         if (e) (v3.reps || (v3.reps = [])).includes(e.rep) || v3.reps.push(e.rep);
       }
       ORG.set(o.org_id, p); H.party.set(o.org_id, p);
@@ -311,7 +311,14 @@
     const byId = D.ids ? new Map(D.ids.map((id, k) => [id, k])) : null;
     // v3 homes and buildings now stand for many real ones
     for (const hh of H.households) { hh.members = members.get(hh) || 0; hh.name = `${H.DISTRICTS[hh.district]}, home ${hh.dwell + 1}`; }
-    for (const [v3, list] of stands) v3.stands = list;
+    // A board place without a name of its own in the plan takes its name from one of the real places it stands for, "and N more", as
+    // Full scale's place sheet does; until the day loads it keeps v3's placeholder name. The one named is of the building's own kind
+    // where there is one, picked by a hash of the board place's id, so the board isn't one chain's name over and over.
+    for (const [v3, list] of stands) {
+      v3.stands = list; if (v3.named || !list.length) continue;
+      const fit = list.filter((q) => q._kind === v3.kind), from = fit.length ? fit : list, q = from[hash(v3.id) % from.length];
+      v3.name = q.name + (list.length > 1 ? ` and ${list.length - 1} more` : '');
+    }
     const mx = Math.max(...hourly) || 1;
     const movers = { walk: recs.filter((r) => D.mk[r._i] === 1), car: recs.filter((r) => D.mk[r._i] >= 2) }; // in time order
     return {
