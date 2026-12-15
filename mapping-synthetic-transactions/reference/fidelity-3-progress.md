@@ -18,3 +18,6 @@ Branches: Downtown on `claude/inspiring-darwin-246y5h`; each later district on `
 ## Log
 
 - Step 0 done: before shots `screenshots/fidelity-3/downtown-tab-before-noon-{1440,390}.png`. Capture tool `tools/capture_fidelity.cjs` (scope | check | tab).
+- Scaffold committed: `city/fs-era.js` and one `city/fs-era-<kit>.js` per kit (building, chunk, signs hooks; Balanced and High only).
+- Downtown build: subagent in worktree `/home/user/wt-downtown`, branch `claude/fidelity-3-downtown-build` (merged into the Downtown branch when it passes). Briefs in the scratchpad (`briefs/`).
+- Scope captures: lab done (36 shots); Full scale running.
