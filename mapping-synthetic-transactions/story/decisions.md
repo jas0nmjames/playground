@@ -645,6 +645,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** About +0.49 MB of detail on the densest Rural town chunk (87 houses: 0.48 to 0.98 MB of fine mesh), after a trim of trees and porches; the phone guard's caps are unchanged. Because every yard feature must fit clear of its neighbours, drives reach about half the houses and back fences about a quarter, under the lab's rates. Frame times only in a software renderer, with other captures running.
 - **Who:** Jason, on an overnight brief. **When:** 2026-12-15.
 
+### 3.65 Inner suburbs gets the Larkin kit's forms, garages, fences and back yards
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The sixth and last district of the fidelity 3 pass ([3.60](#360-downtown-frames-the-courthouse-era-kit-detail-per-district-starting-with-downtown)). `city/fs-era-larkin.js` adds, on Balanced and High only: dormers with windows on the capes; a picture window and brick wainscot on the ranches; a band and brick base on the split-levels; hoods on posts over stoops and a gable over porches; a siding, brick, asbestos-shingle or pink-brick skin on about 55% of houses, stepped by lot so neighbours differ; a detached garage at the back of capes and two-storeys with no attached garage, the drive run out to it; back chain-link on about half the houses, side fences (chain, privacy, picket or hedge) on about 45% and low front hedges on about 20%, each drawn on one side of a lot line only and past the furniture's own runs; sheds, swing sets, clotheslines, gardens and a big back tree on most lots; street trees on the avenues every 12 m, clear of walks, drives, poles and corners. `city/fs-kits.js` records yard trunks and the furniture's fence runs for the kit, without new draws. Condition is colour only, from each house's own draw.
+- **Why:** The scope ranked Inner suburbs the smallest gap: the plan's houses were right, but backs, fences and street trees were thin against the lab.
+- **Considered:** Moving the plan's houses to fit more garages (the plan places them); individual pickets (a 4 m spacing reads the same at Full scale's distances).
+- **Cost:** About +0.5 MB of detail on the densest Inner suburbs chunk (125 houses: 0.87 to 1.37 MB of fine mesh), after back trees were cut to one lobe; the phone guard's caps are unchanged. Detached garages fit about 30% of the houses that could take one, under the lab's rate, because each must clear neighbours, roads and trees. Frame times only in a software renderer, with other captures running.
+- **Who:** Jason, on an overnight brief. **When:** 2026-12-15.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
