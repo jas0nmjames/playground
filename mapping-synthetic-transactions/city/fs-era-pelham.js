@@ -13,8 +13,8 @@
 //   6  street life trees in grates, acorn lamps, meters, benches and curb-parked cars along Downtown's streets
 //   7  backs       fire escapes, back extensions, roof hatches and skylights
 //   9  back yards  a small paved or dirt yard behind each rowhouse and three-flat, with a low fence, now and then a shed or cans
-import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf, brickWalls, cyl, lobedTree, LAB_LEAF } from './fs-kits.js';
-import { addCar, carLook, frontGap, roadIndex, signText } from './fs-fine.js';
+import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf, brickWalls, cyl, LAB_LEAF } from './fs-kits.js';
+import { carLook, frontGap, roadIndex, signText } from './fs-fine.js';
 
 // the lab's D1 palettes (D1P)
 const D1P = {
@@ -253,6 +253,27 @@ export default {
   },
 };
 
+
+// ---------- light street furniture: fewer parts than the kit's yard trees and lot cars, so Downtown stays cheap on phones ----------
+// a tree for a sidewalk: a square trunk and two low lobes (an eight-vertex bipyramid each, shared vertices), no icosphere
+function lightTree(g, T, cu, cv, s, lc, ph) {
+  box(g, T, cu, cv, 0, 0.2 * s + 0.1, 0.2 * s + 0.1, 2.6 * s + 0.4, rgb('#5b4332'), 14, ph, { noTop: true });
+  const lobe = (ox, oz, cy, r, ry, c) => {
+    const b0 = g.n, top = WU(T, cu + ox, cv + oz, cy + ry), bot = WU(T, cu + ox, cv + oz, cy - ry * 0.7);
+    g.vert(top[0], top[1], top[2], 0, 1, 0, c, 8, ph); g.vert(bot[0], bot[1], bot[2], 0, -1, 0, c, 8, ph);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, w = WU(T, cu + ox + Math.cos(a) * r, cv + oz + Math.sin(a) * r, cy), n = NU(T, Math.cos(a), Math.sin(a)); g.vert(w[0], w[1], w[2], n[0], 0.35, n[2], c, 8, ph); }
+    for (let i = 0; i < 6; i++) { const a = b0 + 2 + i, c2 = b0 + 2 + ((i + 1) % 6); g.idx.push(b0, a, c2, b0 + 1, c2, a); }
+  };
+  lobe(0, 0, 2.9 * s + 0.6, 1.9 * s + 0.4, 1.7 * s + 0.4, lc); lobe(0.6 * s, 0.4 * s, 3.9 * s + 0.6, 1.3 * s + 0.3, 1.2 * s + 0.3, lc.map((v) => v * 1.06));
+}
+// a parked car as three boxes: the body, a glass cabin with a body-coloured roof, and a dark skirt that stands for wheels and shadow
+const MINI = { sedan: [4.7, 1.8, 0.6, [-0.2, 2.5, 0.52]], compact: [4.1, 1.74, 0.6, [-0.4, 2.3, 0.56]], suv: [4.8, 1.92, 0.82, [-0.35, 3.15, 0.66]], pickup: [5.6, 1.98, 0.72, [0.55, 1.95, 0.72]], van: [5.1, 1.96, 0.95, [-0.35, 3.8, 0.66]], old: [5.1, 1.86, 0.58, [-0.15, 2.6, 0.5]], box: [6.2, 2.1, 1.6, null] };
+function miniCar(g, T, cu, cv, dir, look, ph) {
+  const [L, W, h, cab] = MINI[look.kind] || MINI.sedan, c = rgb(look.c), y0 = look.kind === 'box' ? 0.4 : 0.25;
+  box(g, T, cu, cv, 0.13, L, W, y0 + h - 0.13, c, 12, ph, { topC: c }); // the body reaches down to the wheels' height
+  if (cab) box(g, T, cu + dir * cab[0], cv, y0 + h, cab[1], W - 0.2, cab[2], rgb('#2c3640'), 7, ph, { topC: c });
+}
+
 const nearRoadAt = (county, x, z, pad) => {
   const I = roadIndex(county);
   for (const s of I.cell.get(Math.floor(x / 300) + '_' + Math.floor(z / 300)) || []) {
@@ -304,7 +325,7 @@ function streetLife(fine, cars, list, cx, cz, county, foots, inFoot) {
         const s = lampS(k); if (s < 4) continue; const a = at(s, sg, hw + 0.9);
         if (!inChunk(a.x, a.z) || nearCrossing(I, ri, a.x, a.z, 8) || blocked(a.x, a.z, 0.4) || onDrive(a.x, a.z)) continue;
         const T = frame(a.p), V = sg * (hw + 0.9);
-        box(fine, T, 0, V, 0, 0.32, 0.32, 0.45, rgb('#2d3033'), 12, 0); cyl(fine, T, 0, V, 0.45, 0.06, 3.5, rgb('#2d3033'), 12, 0, 6);
+        box(fine, T, 0, V, 0, 0.16, 0.16, 3.95, rgb('#2d3033'), 12, 0, { noTop: true }); box(fine, T, 0, V, 3.5, 0.4, 0.4, 0.55, rgb('#ffe3b0'), 13, 0, { topC: rgb('#2d3033') }); // pole and lit acorn
         box(fine, T, 0, V, 3.95, 0.5, 0.5, 0.08, rgb('#2d3033'), 12, 0); box(fine, T, 0, V, 3.5, 0.34, 0.34, 0.45, rgb('#ffe3b0'), 13, 0);
       }
       // trees in grates, meters and the odd bench: one slot about every 11 m (9 to 13)
@@ -314,11 +335,12 @@ function streetLife(fine, cars, list, cx, cz, county, foots, inFoot) {
         const sl = (s - (sg > 0 ? 8 : 0)) / 16; if (Math.abs(sl - Math.round(sl)) * 16 < 2) continue; // clear of a lamp
         if (kind < 0.62) {
           if (blocked(a.x, a.z, 1.0)) continue;
-          const T = frame(a.p), V = sg * off; box(fine, T, 0, V, 0.105, 1.2, 1.2, 0.03, rgb('#2b2d2f'), 12, 0);
-          lobedTree(fine, T, 0, V, 0.6 + q() * 0.25, 1.1, LAB_LEAF[ph % LAB_LEAF.length], ph);
+          const T = frame(a.p), V = sg * off, gr = rgb('#2b2d2f');
+          fine.quad(WU(T, -0.6, V - 0.6, 0.11), WU(T, 0.6, V - 0.6, 0.11), WU(T, 0.6, V + 0.6, 0.11), WU(T, -0.6, V + 0.6, 0.11), [0, 1, 0], gr, 12, 0);
+          lightTree(fine, T, 0, V, 0.6 + q() * 0.25, LAB_LEAF[ph % LAB_LEAF.length], ph);
         } else if (kind < 0.82) {
           if (blocked(a.x, a.z, 0.3)) continue; const T = frame(a.p), V = sg * (hw + 0.5);
-          cyl(fine, T, 0, V, 0, 0.04, 1.15, rgb('#4a4f54'), 12, 0, 5); box(fine, T, 0, V, 1.15, 0.14, 0.1, 0.3, rgb('#3b4046'), 12, 0);
+          box(fine, T, 0, V, 0, 0.07, 0.07, 1.15, rgb('#4a4f54'), 12, 0, { noTop: true }); box(fine, T, 0, V, 1.15, 0.14, 0.1, 0.3, rgb('#3b4046'), 12, 0);
         } else if (kind < 0.87) {
           if (blocked(a.x, a.z, 0.8)) continue; const T = frame(a.p), V = sg * (hw + 1.1), wd = rgb('#6a4e34');
           box(fine, T, 0, V, 0.43, 1.7, 0.45, 0.07, wd, 14, 0); box(fine, T, 0, V + sg * 0.22, 0.6, 1.7, 0.06, 0.4, wd, 14, 0);
@@ -330,7 +352,7 @@ function streetLife(fine, cars, list, cx, cz, county, foots, inFoot) {
         const q = mulberry(h32(id + '|bay' + k + '|' + sg)), s = 6.6 * k + (q() - 0.5) * 0.6;
         if (q() >= 0.68) continue;
         const a = at(s, sg, hw - 1.05); if (!inChunk(a.x, a.z) || nearCrossing(I, ri, a.x, a.z, 8) || onDrive(a.x, a.z)) continue;
-        addCar(cars, frame(a.p), 0, sg * (hw - 1.05), 'u', sg, carLook('pelham', q, false), 200 + Math.floor(q() * 55)); // a high phase byte: a parked car's glass never lights at night
+        miniCar(cars, frame(a.p), 0, sg * (hw - 1.05), sg, carLook('pelham', q, false), 200 + Math.floor(q() * 55)); // a high phase byte: a parked car's glass never lights at night
       }
     }
   }
