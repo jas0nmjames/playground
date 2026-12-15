@@ -7,11 +7,12 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { makeSky, makeEnv, light, makeSurface, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
 import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
+import { lampPools, POOL_ORDER } from './fs-lights.js';
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
@@ -76,7 +77,7 @@ function build() {
   scene.fog = new THREE.FogExp2(0xb8c8d8, 1e-5);
   const sky = makeSky(scene);
   Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
-  V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid') };
+  V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid'), pool: makePool() };
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
@@ -157,6 +158,7 @@ function rebuildSuper(sk) {
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
 // quality tiers of the detail meshes (decision 3.36): 0 Light, 1 Balanced (mid detail, parked cars, signs), 2 High (also wires)
 const TIER = { light: 0, balanced: 1, high: 2 };
+const POOL_CAP = [192, 24]; // most lamp pools a chunk draws (decision 3.66): desktop, phone (a phone also drops porch lamps)
 // the vehicles of the households at a building, from the addresses (plan) joined to the run's household table (real-day.js): a lazy
 // lookup by building id, no new file. null when either is not loaded yet or the building has no household there: the car is then decorative.
 const vehReady = () => !!(window.H && H.realLoaded && H.party && H.party.size && MVPlan.addr);
@@ -185,7 +187,8 @@ function runDetail(k, tier, base) {
   if (tier >= 1) {
     const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
     r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
-    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack();
+    const pools = lampPools([fine, out.solid], POOL_CAP[phoneScreen() ? 1 : 0], phoneScreen()); // decision 3.66: one soft warm pool under each lit lamp
+    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack(); r.pool = pools.empty ? null : pools.pack();
   }
   if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
   return r;
@@ -194,7 +197,7 @@ const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
   const r = runDetail(e.k, TIER[V.q], false); if (!r) return;
-  for (const f of ['fine', 'cars', 'wire', 'sign']) if (r[f] !== undefined) e.data[f] = r[f];
+  for (const f of ['fine', 'cars', 'wire', 'sign', 'pool']) if (r[f] !== undefined) e.data[f] = r[f];
   e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
 }
 // decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High
@@ -202,6 +205,7 @@ const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-t
 function addFineMeshes(k, d, meshes) {
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
   for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
+  if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m); }
   for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, V.atlas[sg.atlas].page(sg.page).mat); m.renderOrder = 11; m.userData.layer = 'detail-sign'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m);
@@ -226,12 +230,10 @@ function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m
 // The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
 // textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
-export const cacheBudget = () => {
-  let small = false; try { small = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { /* no matchMedia */ }
-  return (small ? 48 : 120) * 1048576;
-};
+const phoneScreen = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; /* no matchMedia */ } };
+export const cacheBudget = () => (phoneScreen() ? 48 : 120) * 1048576;
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
-const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.pool) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
 const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
 function trimCache(keep) {
@@ -346,7 +348,7 @@ function frame(S, dtA, dt = dtA) {
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
   V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
-    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; }
+    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; V.mats.pool.visible = FID.uLamp.value > 0.004; }
   if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
@@ -650,6 +652,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
+  _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
   _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test
     const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
