@@ -35,6 +35,7 @@ def doc():
 def test_blocks_file_is_consistent():
     d = doc()
     assert len({b["district"] for b in d["blocks"]}) == len(d["blocks"]), "one block per district"
+    city = {c["id"] for c in d.get("citywide", [])}
     for b in d["blocks"]:
         ids = {c["id"] for c in b["contexts"]}
         pids = {p["id"] for p in b["patterns"]}
@@ -49,7 +50,8 @@ def test_blocks_file_is_consistent():
             for e in c.get("evidence_ids", []):
                 assert re.fullmatch(r"E\d{3}", e), (b["id"], c["id"], e)
         for p in b["patterns"]:
-            assert set(p["links"]) <= ids, (b["id"], p["id"])
+            assert set(p["links"]) <= ids | city, (b["id"], p["id"])  # a pattern may rest on what helped citywide
+            assert p.get("side", "hurt") in ("hurt", "helped"), (b["id"], p["id"])
             for m in p["match"]:
                 assert set(m) <= {"cat", "type", "fee", "outcome"}, (b["id"], p["id"])
                 for v in m.values():
@@ -103,6 +105,23 @@ def test_what_helped():
             check_helped(dict(c, beside=xs), bid, ids_of[bid])
         for e in c["evidence_ids"]:
             assert re.fullmatch(r"E\d{3}", e), (c["id"], e)
+
+
+def test_help_between_households_is_a_helped_pattern_in_every_block():
+    """U6: every block tags its households' community.* records (help to kin and neighbors, volunteering) with a helped
+    pattern that rests on the citywide entry HC4, so the lens counts them and What helped keeps them lit."""
+    import re as _re
+    for b in doc()["blocks"]:
+        hp = [p for p in b["patterns"] if p.get("side") == "helped"]
+        assert len(hp) == 1, b["id"]
+        p = hp[0]
+        assert "HC4" in p["links"] and p["kind"] == "unpaid", b["id"]
+        for cat in ("community.help_other_household", "community.neighbor_help", "community.volunteering"):
+            assert any(all(_re.search(v, cat) for v in m.values()) for m in p["match"]), (b["id"], cat)
+        # first match wins: no earlier pattern claims a community record
+        for q in b["patterns"][:b["patterns"].index(p)]:
+            for m in q["match"]:
+                assert not ("cat" in m and _re.search(m["cat"], "community.neighbor_help")), (b["id"], q["id"])
 
 
 def test_every_district_has_its_deeper_layers():
