@@ -77,7 +77,7 @@ Built as option A of the wireframes ([decision 5.6](../story/decisions.md#56-wir
 
 **The map sheet's grid.** `city/mapsheet.js` divides the county box into an even 24 × 18 grid, A–X west to east and 1–18 north to south, the same letters as the board's collar ([3.53](../story/decisions.md#353-the-miniature-is-plan-v2s-board), choice 4A).
 - Ticks run outward from the outer frame line at every square, with the letters and numbers in the margin beyond them.
-- Thin lines cross the land at every square (Jason's choice B), under the water, rail and roads. They are drawn in the night wash's blue-grey, `rgba(93,115,147,.42)`, so they don't read as the grey section roads, which already make a mile grid.
+- Thin lines cross the land at every square (Jason's choice B), under the water, rail and roads. They are drawn in the night wash's blue-grey, `rgba(93,115,147,.42)`, so they don't read as the grey section roads. Jason found three grids at the whole-county view too busy (Dec 16): the section roads' faint lines now start only once zoomed in (`k` ≥ 0.09, about three times the fitted view), so the county view shows just the index lines over the field pattern.
 - The fitted view leaves 20 px a side for the index.
 - Zoomed in, when the margin is off screen, the letters and numbers stay pinned in a thin paper strip along the screen's top and left edges, above the sheet's cards.
 - Cards for buildings, landmarks and failure pins end their place line with the square, as in "Courthouse Square, Downtown · sheet N10". `MapSheet.gridRef(x, z)` gives it for any plan point.

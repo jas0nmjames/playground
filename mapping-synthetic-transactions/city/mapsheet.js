@@ -147,11 +147,11 @@ body.mv-page #scene { cursor:default; }
   // ---------- plan indexes (once the plan has loaded) ----------
   const ROAD_CLS = {
     // kind → [draw order, min zoom (px per metre) to show, min fill px, ink casing?]
-    section: [0, 0.018], county: [1, 0.018], service: [2, 0.4], court: [2, 0.4], street: [3, 0.1], loop: [3, 0.1], avenue: [4, 0.06],
+    section: [0, 0.09], county: [1, 0.018], service: [2, 0.4], court: [2, 0.4], street: [3, 0.1], loop: [3, 0.1], avenue: [4, 0.06],
     arterial: [5, 0.03], boulevard: [5, 0.03], state: [6, 0], route: [6, 0], toll: [7, 0], ramp: [8, 0.03], spur: [8, 0], interstate: [9, 0],
   };
   const ROAD_STYLE = [
-    { cas: 'rgba(14,27,46,.30)', fill: null, min: 0.8, ex: 0 },        // section roads: faint grid lines
+    { cas: 'rgba(14,27,46,.30)', fill: null, min: 0.8, ex: 0 },        // section roads: faint grid lines, only once zoomed in (from k 0.09) so they don't double the index grid
     { cas: 'rgba(14,27,46,.62)', fill: null, min: 1.1, ex: 0 },        // county roads
     { cas: INK, fill: PAPER, min: 0.9, ex: 1.2 },                      // courts, service roads
     { cas: INK, fill: PAPER, min: 1.0, ex: 1.4 },                      // streets, loops
