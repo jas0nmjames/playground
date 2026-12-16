@@ -1,6 +1,6 @@
 # Medianville equity audit: do the sources capture who they should?
 
-December 16, 2026. This is plan step I1 (the source bias audit) from [the equity audit and data gaps plan](medianville-equity-audit-and-data-gaps-plan.md). It is the first section of the equity audit reference doc (decision E2); I2b adds the disparity table below it. Nothing in `sim/`, the records or the tests changed.
+December 16, 2026. This is plan step I1 (the source bias audit) from [the equity audit and data gaps plan](medianville-equity-audit-and-data-gaps-plan.md). It is the first section of the equity audit reference doc (decision E2); I2b's disparity table is section 5 below. Nothing in `sim/`, the records or the tests changed.
 
 **What was done.** `sources/bias_audit.csv` has one row for each of the 52 downloadable datasets in `sources/manifest.csv` and each of the 151 evidence sources in `evidence/sources.csv` (203 rows). `evidence/evidence.csv` gained three tags and a "who is described / who is missing" note on each of the 158 findings. `evidence/quotes.csv` gained two speaker columns.
 
@@ -56,3 +56,48 @@ New tags (evidence files only, decision E4): `race_ethnicity` on 11 findings (E0
 ## 4. Columns in `sources/bias_audit.csv`
 
 `kind` (dataset or evidence_source), `id`, `name`, `publisher`, `made_by` (publisher type for datasets, the lens from `sources.csv` for evidence), `unit_measured`, `how_selected`, `who_is_undercounted_or_missing`, five `splits_*` columns (yes, partly, no, or verify), `use_rating_now` and `use_rating_possible` (sets a rate by group, sets an overall rate, texture only, history or background, or rule or calendar), `interested_party`, `check_basis` and `notes`. `use_rating_possible` for an evidence source says whether its data could set a group rate (yes as "sets a rate by group", no, or verify).
+
+## 5. Group targets and the disparity table (steps I2a and I2b)
+
+Added Dec 16. Read the numbers as what the run says about itself: **the run draws each household's race from its district and never reads it again**, so every gap by race below comes from where each group lives and from income, not from a race term. That is the decision E1 baseline (race is a label in v2; mechanisms in v3). Nothing in `sim/`, the published runs or the records changed. The numbers come from `tools/equity_audit.py`, which only reads the published v2 zips, and are in [`evidence/equity-audit/`](../evidence/equity-audit/) (full tables in `disparity_tables.md`, the groups by cut in the two CSVs). The weighted year averages the 18 typed days by the number of 2027 days each stands for (365 in all). A household's race and sex are those of its head. Group quarters (dorms, nursing homes, jails, shelters) have no head and are reported on their own lines.
+
+### 5.1 Group targets (I2a)
+
+[`evidence/group_targets.csv`](../evidence/group_targets.csv) holds 17 targets, each marked `gap` (the run is expected to miss it until v3), `open` (the value still has to be read from a table) or `no_run_measure` (the ledger can't measure it). It lives outside `sim/` for now because the simulator and its target file are being changed in the U6 rebuild; moving the rows into `sim/evidence_targets.csv` and having `checks.py` report them is a small follow-up once U6 lands. `evidence/equity-audit/group_target_gaps.csv` sets each target beside the run.
+
+| Measure (group) | Real figure | Run, weighted year | Run minus real |
+|---|---|---|---|
+| Unbanked households, White non-Hispanic | 1.9% (FDIC 2023) | 4.0% | +2.1 points |
+| Unbanked, Black non-Hispanic | 10.6% | 4.1% | -6.5 |
+| Unbanked, Hispanic | 9.5% | 4.5% | -5.0 |
+| Unbanked, American Indian or Alaska Native | 12.2% | 2.5% (243 households) | -9.7 |
+| Could not cover $400 in cash, White | 27% (SHED 2025, adults) | 34.9% | +7.9 |
+| Could not cover $400, Black | 60% | 36.7% | -23.3 |
+| Could not cover $400, Hispanic | 54% | 36.0% | -18.0 |
+| Could not cover $400, Asian | 23% | 37.5% | +14.5 |
+| Median household income, Hispanic | $70,950 (CPS ASEC, 2024 dollars) | $77,058 | +$6,108 |
+| Median household income, all | $83,730 | $78,016 | -$5,714 |
+
+How to read it. The FDIC figures are quoted in the plan doc, not re-read for this table. The SHED figures are 100 minus the share who could cover $400 (73, 40, 46, 77 and 63 for White, Black, Hispanic, Asian and all adults), read on Dec 16 from the Federal Reserve's published table by a summarising fetch tool, so check them against the table before they go in the evidence checks. SHED counts adults and cash or equivalent; the run counts households and liquid balances, so the comparison is close but not exact. The run is flat across groups where the real figures are not: **Black and Hispanic households, and American Indian and Alaska Native households, look better off in the run than in the surveys, and Asian households look worse.** Median net worth by race (the SCF's $332,000 for white families against $37,000 for Black families, as quoted in the bucket doc) cannot be tested at all, because the ledger holds liquid money only (I4).
+
+Still open, with the source to read: unbanked for Asian households (FDIC table); $400 emergency by sex (SHED microdata, which isn't in git); median income for Asian, White non-Hispanic and Black households (Census P60-286 tables; the story page prints only percent changes); home ownership by race (SCF).
+
+### 5.2 What the disparity table shows (I2b)
+
+Weighted year, households headed by each group:
+
+- **Race.** Unbanked is 2.5% to 4.7% in every group, "cannot cover $400" 34.6% to 37.5%, and the share of households with a failed or abandoned record 5.6% to 6.8%. Failed or abandoned records per attempt are 1.5% to 1.8%. The largest gap is ALICE or poverty: 43.7% of Black households and 40.5% of white households, and ownership 58.3% against 67.8%. Both come from district. American Indian or Alaska Native households number 243, above the 200-household small-sample line but thin; read their rates with care.
+- **Sex and household type.** Household type matters far more than the head's sex. Single-parent households have the highest failure rates per attempt (2.5% with a woman at the head, 2.3% with a man) and the lowest incomes (median about $45,000 and $49,000), and 53% of them could not cover $400. Women living alone have the lowest median income ($39,217) and 56.5% in ALICE or poverty, against $45,615 and 49.0% for men living alone. I haven't traced the cause. The run has no wage gap by sex; its sex terms are Social Security amounts (0.90 for women and 1.07 for men), some purchase habits and rules for women with young children, and the age mix of each household type will matter too.
+- **District.** D3 is the best off (median income $103,536; 29.1% cannot cover $400; 1.4% failed per attempt). D1 and D2 are the worst (about $71,500 and $72,600; 38.0% and 38.6%; 1.8%).
+- **Language.** Households whose first language is not English fail at the same rate per attempt as English-speaking ones (1.7% each), and make the same number of attempts (4.1). The earlier note that they fail slightly less often (7.1% against 7.5% of households, section 2.1) does not show up per attempt.
+- **Internet.** Households with no home internet or mobile-only fail more often per attempt (2.1% against 1.6% with internet), and make fewer attempts (3.5 for none, 3.9 for mobile-only, 4.2 with internet). That is why the earlier household-level figure showed them failing less often: fewer attempts, not fewer failures per attempt.
+- **Group quarters.** Jails, shelters, residential treatment and H-2A housing are mostly small samples or have almost no records, so their rows tell us little about outcomes. They are shown so nobody concludes the audit left out the people with the least.
+
+What's working: the run's failure rate by group is steady, and where it varies, it varies with income and household type in the direction the evidence shows (single parents, people living alone, and households without internet are the hardest hit). What's breaking: the same steadiness is the finding. A real city shows large gaps by race at the same income, and the run shows none.
+
+### 5.3 What is not done
+
+- The disparity table in `summary.md` (I2c, decision E5) is not written, because that changes simulator output and waits for a run.
+- The March month is a release download (`data/runs/manifest.json`), so the table covers the baseline day and the weighted year only.
+- Per-attempt and per-household columns are shown side by side because the plan asks for both; neither has a confidence interval.
+- The disparity table should be run again on the U6 rebuild and on any later run.

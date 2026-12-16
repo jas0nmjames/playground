@@ -26,6 +26,8 @@ Dec 16 additions (equity audit step I1, [reference/medianville-equity-audit.md](
 - `evidence.csv` column **`who_described_missing`**: who the finding describes, which group splits it states, and who the source misses. Derived from the recorded fields and the audit in [`../sources/bias_audit.csv`](../sources/bias_audit.csv); sources were not re-read.
 - `quotes.csv` columns **`speaker_race_ethnicity`** and **`speaker_gender`**: filled only where the source states it, never from a name. All 25 say "not stated in the record" until the articles are reread.
 
+Equity audit I2 (Dec 16): [`group_targets.csv`](group_targets.csv) holds the group targets (race, sex and income cuts from the FDIC survey, SHED, Census and the SCF), marked `gap` because the run is expected to miss them until v3; [`equity-audit/`](equity-audit/) holds the disparity tables and the targets beside the run, made by [`../tools/equity_audit.py`](../tools/equity_audit.py).
+
 Not built yet: `evidence_links.csv`, which will join findings to records ([data update plan](../story/03-grounding-in-evidence/medianville-data-update-plan.md), section 2).
 
 The other research:
