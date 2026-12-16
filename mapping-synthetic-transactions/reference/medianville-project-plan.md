@@ -27,7 +27,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | In review | Branch claude/project-thread-ahsfm8: "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 in review ([#209](https://github.com/jas0nmjames/playground/pull/209)): four help jobs, CARE_AT_HOME .39, SHOP/GAS refit, PE targets all in range on the typed-day re-run; U6, U7 after | [Scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md). Help adds no table: it rides on the existing records (Jason, Dec 16). Deferred parts are under "U5 follow-ups" |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
-| 2.3 The rest of data quality | Before and after done for U5 | Evidence checks before and after the U5 re-run in the [U5 scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md); the equity half of H1 still to run on it |
+| 2.3 The rest of data quality | In progress | Data dictionary and name check done (see "What landed"). U5 before and after done: [U5 scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md). Still to do: the data dictionary and name check follow-up for the help jobs, the equity half of H1 on the U5 run, v2.1 retag, equity audit and data gaps |
 | 3.1 Labeler note | Done | [#188](https://github.com/jas0nmjames/playground/pull/188) |
 | 3.2 Impacts I1 and I5 | Not started | |
 
@@ -38,8 +38,11 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
   - Four jobs: caregiving_visit, help_other_household, neighbor_help, volunteering. 79% of eldercare crosses households; kin split 75/25 for children and 60/40 for adults; replacement value as a context field; a separate random stream.
   - ATUS weighting fix: TU20FWGT is -1 for 2021-25, so the scripts use TUFNWGTP. T07 and T15 rebuilt; published runs still pass.
 
+- Data dictionary and name check, step 2.3: [agents/data-dictionary.md](../agents/data-dictionary.md) now gives a meaning, from the simulator's code, for the 19 columns that were marked undocumented (household language, tenure, housing cost, vehicles, person age, sex, race and ethnicity, relationship, education, coverage, employment, occupation, organization size and hours, wallets, travel mode and more); the generator is [tools/build_agent_pages.py](../tools/build_agent_pages.py). [reference/medianville-name-check.md](medianville-name-check.md) wave 4: no real brand, place or person in any published table; seven names for Jason to decide (Peachtree Street in Dunmore, Cesar Estrada High School, and five outside parties that share a name with a real company: PetParcel, Nestwell Home, Tandem Pay, Bazaaro, KindlyFund). Nothing renamed.
+  - Follow-up with U5: the help jobs add job categories, kinds and organizations. Rerun `tools/build_agent_pages.py` after the re-run (the value counts update on their own; any new column needs a line in `DICT`), and run the name check on the new names. The renames, if Jason wants them, go in the same re-run (organizations) and the next plan version (Peachtree Street).
+
 ### Next
-- U5: built and re-run, in review. After it merges: the U5 follow-ups below, then the published runs are rebuilt with U6.
+- U5: built and re-run, in review. After it merges: rebuild the data dictionary and name-check the new names (2.3 follow-up), the U5 follow-ups below, then the published runs are rebuilt with U6.
 - Then U6 (hand-written sample) and U7 (fresh review).
 - Merge street lighting and the street-level camera once checked on the iPhone.
 
