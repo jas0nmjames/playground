@@ -33,7 +33,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
       return { n: H.records.length, fail: f.length, failedAttempts: H.records.filter((r) => r.record_type === 'failed_attempt').length, d1: H.records.filter((r) => r.record_type === 'failed_attempt' && r.district === 'D1').length, walk: H.movers.walk.length, car: H.movers.car.length };
     });
     console.log('day', JSON.stringify(nums));
-    assert.strictEqual(nums.n, 202402, 'the published record count'); assert.strictEqual(nums.failedAttempts, 5009, 'failed attempts are unchanged'); assert.strictEqual(nums.d1, 1786, 'Downtown failed attempts are unchanged');
+    assert.strictEqual(nums.n, 211974, 'the published record count (U6 rebuild)'); assert.strictEqual(nums.failedAttempts, 5677, 'failed attempts are unchanged'); assert.strictEqual(nums.d1, 1994, 'Downtown failed attempts are unchanged');
     const mini0 = await page.evaluate(() => { const v = App.views.mini; return v && v.moverStats ? v.moverStats() : null; });
     assert.ok(mini0, 'the Miniature reports its movers');
 
