@@ -271,6 +271,16 @@ Every published run, v1 included, has exactly these columns in each table.
 | `rationale` | A one-line rationale. | v1 README |
 | `source_or_estimate` | Whether it is an anchor or an estimate, and its source. | v1 README, prompt |
 
+## Coming with the next run: help between households
+
+The simulator in the repository (`sim/`, plan task U5) adds help between households. The published zips above predate it, so none of this is in them and every count on this page is unchanged. A run made with the new simulator differs in these ways (design: `reference/medianville-help-jobs-design.md`):
+
+- **New job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), `community.neighbor_help` (friends and neighbors) and `community.volunteering` (through an organization in organizations.csv). `care_and_household.caregiving_visit` also grows: about 6,500 more adult children and friends visit a parent 70 or older who lives alone or with a spouse. A shift that runs long gives a `failed_attempt` with `caregiving_conflict` and `schedule_volatility`; over 24 miles takes `distance`.
+- **New `lens_tags` value:** `community`.
+- **Five columns at the end of persons.csv:** `volunteer_year` (yes or no; about 30% of people 16 and over), `neighbor_helper_year` (no, yes or frequent; about 53%), `relatives_in_other_households` (person ids, or none), `neighbor_households` (household ids, or none) and `eldercare_cross_household` (`person_id:kin` or `person_id:friend` for each added tie, or none). `caregiver_for` keeps its old meaning.
+- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, not stored. The systems lens shows help as the citywide helped entry HC4 in `systems-lens/blocks.json`.
+- **Record ids** are still in time order, so the new records renumber the ids after them; no other column of an existing record changes because of the help jobs. Two simulator settings do change existing records in the same run (shopping and gas start hours refitted, at-home caring share .44 to .39), after the ATUS tables were reweighted.
+
 ## Sources
 
 - **prompt**: the generator prompt the first run was made from, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-transaction-generator-prompt.md ("Output files")

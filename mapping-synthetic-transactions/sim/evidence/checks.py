@@ -46,7 +46,106 @@ def money(s):
     return float(s) if s else 0.0
 
 
-def measure_rows(records, households, S=None):
+REPLACEMENT_RATE = 36.14   # dollars an hour for volunteer and help time (E106); an estimate, reported after the hours (D7)
+HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help")   # the jobs that count as help to another household
+VOL_BANDS = ((15, 19), (20, 24), (25, 34), (35, 44), (45, 54), (55, 64), (65, 200))
+WEEKEND_CLASSES = ("holiday_major", "holiday_minor", "saturday", "sunday")
+# Help metrics pooled over the typed days that are Monday-Friday and not holidays (design section 7 states them for a weekday).
+HELP_POOLED = ("help_hours_pp", "help_share", "help_hours_per_helper", "vol_hours_pp", "vol_share", "vol_u_shape")
+
+
+def _est_travel_minutes(miles, mode):
+    """Round-trip travel minutes from a record's travel_miles and travel_mode (the engine's trip model)."""
+    base = miles / 2.0
+    return 2 * min({"car": base * 2.1 + 4, "transit": base * 4.6 + 14, "walk": base * 19, "bike": base * 6 + 3}.get(mode, base * 2.1 + 12), 75)
+
+
+def measure_help(records, persons):
+    """Help to other households and volunteering (design sections 2, 4 and 5, targets PE-01 to PE-12)."""
+    m = {}
+    if not persons:
+        return m
+    age = {p["person_id"]: int(p["age"]) for p in persons}
+    hh = {p["person_id"]: p["household_id"] for p in persons}
+    n15 = sum(1 for a in age.values() if a >= 15)
+    n16 = sum(1 for a in age.values() if a >= 16)
+    hours, helpers = 0.0, set()
+    vol_hours, volunteers = 0.0, set()
+    band_h = [0.0] * len(VOL_BANDS)
+    band_n = [0] * len(VOL_BANDS)
+    for a in age.values():
+        for i, (lo, hi) in enumerate(VOL_BANDS):
+            if lo <= a <= hi:
+                band_n[i] += 1
+    for r in records:
+        if r["record_type"] != "non_monetary_job" or r["outcome"] != "completed":
+            continue
+        kd = kind(r)
+        if kd in HELP_JOBS:
+            trav = _est_travel_minutes(money(r["travel_miles"]), r["travel_mode"])
+            hours += (money(r["time_minutes"]) + trav) / 60.0
+            helpers.add(r["actor_person_id"])
+        elif kd == "volunteering":
+            h = money(r["time_minutes"]) / 60.0
+            vol_hours += h
+            volunteers.add(r["actor_person_id"])
+            a = age.get(r["actor_person_id"], 0)
+            for i, (lo, hi) in enumerate(VOL_BANDS):
+                if lo <= a <= hi:
+                    band_h[i] += h
+    m["people_15plus"] = n15
+    m["help_hours"] = round(hours, 1)
+    m["helpers"] = len(helpers)
+    m["help_hours_pp"] = round(hours / n15, 4) if n15 else 0
+    m["help_share"] = round(len(helpers) / n15, 4) if n15 else 0
+    m["help_hours_per_helper"] = round(hours / len(helpers), 3) if helpers else 0
+    m["vol_hours"] = round(vol_hours, 1)
+    m["volunteers"] = len(volunteers)
+    m["vol_hours_pp"] = round(vol_hours / n15, 4) if n15 else 0
+    m["vol_share"] = round(len(volunteers) / n15, 4) if n15 else 0
+    for i, (lo, hi) in enumerate(VOL_BANDS):
+        m["vol_hours_%d_%s" % (lo, hi if hi < 200 else "up")] = round(band_h[i], 2)
+        m["people_%d_%s" % (lo, hi if hi < 200 else "up")] = band_n[i]
+    m["vol_u_shape"] = _u_shape(m)
+    # persons.csv: the yearly flags and the eldercare ties
+    flags = [p for p in persons if int(p["age"]) >= 16]
+    m["volunteer_year_share"] = round(sum(1 for p in flags if p.get("volunteer_year") == "yes") / len(flags), 4) if flags else 0
+    m["neighbor_helper_year_share"] = round(sum(1 for p in flags if p.get("neighbor_helper_year", "no") != "no") / len(flags), 4) if flags else 0
+    prov, cross, new_n, new_friend = set(), set(), 0, 0
+    for p in persons:
+        pid = p["person_id"]
+        targets = [] if p["caregiver_for"] == "none" else p["caregiver_for"].split(";")
+        for t in targets:
+            if age.get(t, 0) >= 65:
+                prov.add(pid)
+                if hh.get(t) != p["household_id"]:
+                    cross.add(pid)
+        extra = p.get("eldercare_cross_household", "none")
+        if extra not in ("none", ""):
+            for t in extra.split(";"):
+                prov.add(pid)
+                cross.add(pid)
+                new_n += 1
+                new_friend += t.endswith(":friend")
+    m["eldercare_providers"] = len(prov)
+    m["eldercare_cross_share"] = round(len(cross) / len(prov), 4) if prov else 0
+    m["eldercare_nonrelative_share"] = round(new_friend / new_n, 4) if new_n else 0
+    m["help_records"] = sum(1 for r in records if r["job_category"].startswith("community."))
+    m["help_counterpart_records"] = sum(1 for r in records if r["job_category"].startswith("community.") and r["related_record_id"])
+    m["help_replacement_value"] = round(sum(money(r["time_minutes"]) for r in records if r["record_type"] == "non_monetary_job"
+                                            and r["outcome"] == "completed" and (kind(r) in HELP_JOBS or kind(r) == "volunteering")) / 60.0 * REPLACEMENT_RATE, 0)
+    return m
+
+
+def _u_shape(m):
+    """1 if volunteering by age is U-shaped (15-19 and 65+ above 0.15 hours per person, 25-34 below 0.07), else 0."""
+    def pp(lo, hi):
+        n = m.get("people_%d_%s" % (lo, hi), 0)
+        return m.get("vol_hours_%d_%s" % (lo, hi), 0) / n if n else 0
+    return int(pp(15, 19) > .15 and pp(65, "up") > .15 and pp(25, 34) < .07)
+
+
+def measure_rows(records, households, S=None, persons=None):
     """Return {metric: value} for one simulated day. Counts are per day; shares carry numerator and denominator."""
     k = Counter(kind(r) for r in records)
     m = {}
@@ -92,6 +191,7 @@ def measure_rows(records, households, S=None):
         share, n = S["cash_rural"]
         m["rural_payments"], m["rural_cash_payments"] = n, round(share * n)
     m["records"] = len(records)
+    m.update(measure_help(records, persons))
     return m
 
 
@@ -101,7 +201,9 @@ def read_csv(path):
 
 
 def measure_dir(run_dir, S=None):
-    return measure_rows(read_csv(os.path.join(run_dir, "records.csv")), read_csv(os.path.join(run_dir, "households.csv")), S)
+    """Measure one output folder. persons.csv's help columns are read when present (runs before U5 have none)."""
+    persons = read_csv(os.path.join(run_dir, "persons.csv")) if os.path.exists(os.path.join(run_dir, "persons.csv")) else None
+    return measure_rows(read_csv(os.path.join(run_dir, "records.csv")), read_csv(os.path.join(run_dir, "households.csv")), S, persons)
 
 
 # --- combining the typed days into a year -----------------------------------------------------
@@ -109,6 +211,15 @@ def measure_dir(run_dir, S=None):
 def year_value(metric, days):
     """Weighted value for the year (per-day average, or a pooled share)."""
     W = sum(d["weight"] for d in days)
+    if metric in HELP_POOLED:
+        wk = [d for d in days if d.get("cls") not in WEEKEND_CLASSES]
+        P = lambda k: sum(d["weight"] * d["m"].get(k, 0) for d in wk)
+        if metric == "vol_u_shape":
+            return _u_shape({k: P(k) for k in wk[0]["m"] if k.startswith(("vol_hours_", "people_"))}) if wk and P("people_15plus") else None
+        num, den = {"help_hours_pp": ("help_hours", "people_15plus"), "help_share": ("helpers", "people_15plus"),
+                    "help_hours_per_helper": ("help_hours", "helpers"), "vol_hours_pp": ("vol_hours", "people_15plus"),
+                    "vol_share": ("volunteers", "people_15plus")}[metric]
+        return P(num) / P(den) if P(den) else None
     if metric == "cash_share_rural":
         num = sum(d["weight"] * d["m"]["rural_cash_payments"] for d in days)
         den = sum(d["weight"] * d["m"]["rural_payments"] for d in days)
@@ -156,6 +267,12 @@ def fmt(metric, v):
         return "-"
     if metric.endswith("_share") or metric == "cash_share_rural":
         return "%.1f%%" % (100 * v)
+    if metric == "vol_u_shape":
+        return "yes" if v >= 1 else "no"
+    if metric.endswith("_pp"):
+        return "%.3f" % v
+    if metric.endswith("_per_helper"):
+        return "%.2f" % v
     return "{:,.1f}".format(v) if abs(v) < 1000 else "{:,.0f}".format(v)
 
 
@@ -180,8 +297,11 @@ def write_report(out, days, baseline=None, label="v2 in progress (`sim/`)"):
             tgt = "about %s %s (provisional)" % (t["target_high"], t["unit"])
         if t["check"] == "point_tol":
             tgt = "%.0f%% (%s)" % (100 * float(t["target_low"]), t["tolerance"])
+        if t["metric"] == "vol_u_shape":
+            tgt = "U-shaped (%s)" % t["tolerance"]
         L.append("| %s | %s | %s | %s | %s | %s | %s |" % (t["target_id"], t["item"], fmt(t["metric"], v), fmt(t["metric"], b), tgt,
                                                        verdict(t, v), t["status"]))
+    L += help_section(days, baseline)
     L += ["", "## Each day", ""]
     show = ["overdraft_fees", "payday_loans_new", "title_loans_new", "utility_shutoff_notices", "utility_disconnections",
             "caregiving_hours_home", "aide_visits_missed", "scam_losses", "paid_tax_prep", "free_tax_prep", "records"]
@@ -210,6 +330,38 @@ def write_report(out, days, baseline=None, label="v2 in progress (`sim/`)"):
           "job is not. Kept for v2, dropped in v3 (see WAGE_SCALE in `sim/medianville_sim/config.py`)."]
     with open(os.path.join(out, "evidence_checks.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
+
+
+def help_section(days, baseline=None):
+    """Report lines for help between households (design section 7): the weekday figures, and the 7-day year the D10 day-type factors should return."""
+    def pool(ds, num, den):
+        n = sum(d["weight"] * d["m"].get(num, 0) for d in ds)
+        k = sum(d["weight"] * d["m"].get(den, 0) for d in ds)
+        return n / k if k else None
+    wk = [d for d in days if d["cls"] not in WEEKEND_CLASSES]
+    L = ["", "## Help between households", "",
+         "Help to other households counts caregiving visits, help to relatives and help between friends and neighbors (hands-on time plus travel); "
+         "volunteering counts hands-on time only. Weekday means the typed weekdays (not weekends or holidays). The 7-day year weights every typed day, "
+         "and should land in the ATUS 7-day ranges (help 0.14-0.16 h, volunteering 0.11-0.12 h) if the day-type factors are right.", "",
+         "| Figure | Weekday | 7-day year | Mar 3 | Design |", "|---|---|---|---|---|"]
+    base = [dict(baseline, weight=1.0)] if baseline else []
+    rows = [("Help, hours per person 15+", "help_hours", "people_15plus", "%.3f", "0.142 weekday, 0.14-0.16 over 7 days"),
+            ("Help, share of people 15+", "helpers", "people_15plus", "%.2f%%", "7.15% weekday"),
+            ("Help, hours per helper", "help_hours", "helpers", "%.2f", "1.99"),
+            ("Volunteering, hours per person 15+", "vol_hours", "people_15plus", "%.3f", "0.108 weekday, 0.11-0.12 over 7 days"),
+            ("Volunteering, share of people 15+", "volunteers", "people_15plus", "%.2f%%", "5.34% weekday"),
+            ("Volunteering, hours per volunteer", "vol_hours", "volunteers", "%.2f", "2.03")]
+    for name, num, den, f, dsg in rows:
+        pct = f.endswith("%%")
+        def fm(v):
+            return "-" if v is None else (f % (100 * v) if pct else f % v)
+        L.append("| %s | %s | %s | %s | %s |" % (name, fm(pool(wk, num, den)), fm(pool(days, num, den)), fm(pool(base, num, den)), dsg))
+    L += ["", "- help records a day (weekday): {:,.0f}; answering another record (counterpart): {:,.0f}".format(
+        sum(d["weight"] * d["m"].get("help_records", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk)),
+        sum(d["weight"] * d["m"].get("help_counterpart_records", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk)))]
+    L.append("- replacement value of the hands-on help and volunteering time, weekday (an estimate at ${:,.2f} an hour, E106): ${:,.0f}".format(
+        REPLACEMENT_RATE, sum(d["weight"] * d["m"].get("help_replacement_value", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk))))
+    return L
 
 
 def run(out, households=None, keep=False, label="v2 in progress (`sim/`)"):

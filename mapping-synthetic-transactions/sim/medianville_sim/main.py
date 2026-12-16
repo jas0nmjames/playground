@@ -7,7 +7,7 @@ from .engine import Sim
 from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
-from . import day_a, day_b, day_c, day_e
+from . import day_a, day_b, day_c, day_e, help_jobs
 
 
 def build(cfg, log=print):
@@ -26,6 +26,7 @@ def build(cfg, log=print):
     log("  finance: %d wallets, %d recurring obligations (%.1fs)" % (len(sim.wallets), sim.n_bills, time.time() - t0))
     from .orgs import add_cbp_outlets
     log("  added %d storefronts to reach County Business Patterns rates" % add_cbp_outlets(sim))
+    help_jobs.build_ties(sim)      # help ties and yearly flags: their own streams, so nothing above changes (decision D8)
     # everything above is date-independent given the seed; the day itself gets its own stream
     sim.rng = random.Random("%s|%s|%s" % (cfg["RANDOM_SEED"], sim.cal["iso"], cfg["WEATHER"]))
     sim.trng = random.Random("text|%s|%s" % (cfg["RANDOM_SEED"], sim.cal["iso"]))
@@ -62,5 +63,8 @@ def simulate(sim, log=print):
         day_d.business_day(sim)
     except ImportError:
         pass
+    n_help = help_jobs.run_day(sim)   # last, on its own streams: every record above is exactly as before
+    if n_help:
+        log("  help between households: %d records" % n_help)
     log("  settled: %d records (%.1fs)" % (len(sim.rows), time.time() - t0))
     return sim

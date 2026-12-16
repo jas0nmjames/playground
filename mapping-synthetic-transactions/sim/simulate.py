@@ -15,7 +15,7 @@ import json
 import os
 import time
 
-from medianville_sim import blocks, carry, context, main, output
+from medianville_sim import blocks, carry, context, help_jobs, main, output
 from medianville_sim.config import PARAMS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
