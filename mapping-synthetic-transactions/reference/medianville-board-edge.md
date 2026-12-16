@@ -67,7 +67,7 @@ A title block, scale bar or north arrow on the edge; a plinth; a spotlight; a ta
 
 ## Level 3: the foot, and the grid on the map sheet (Dec 15)
 
-Built as option A of two wireframes ([decision 5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)); Jason's pick between the options was still open when the PR went up. Screenshots: [`screenshots/board-foot-and-grid/`](../screenshots/board-foot-and-grid/).
+Built as option A of the wireframes ([decision 5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)). Jason chose A for the board's foot on Dec 16 (over B, spread out with the north arrow in the NW corner, and C, one cartouche in the SE corner). His pick for the map sheet's grid (A, margin ticks; B, lines across the land too) was still open. Screenshots: [`screenshots/board-foot-and-grid/`](../screenshots/board-foot-and-grid/).
 
 **The board's foot.** `drawFoot` in `index.html` prints three things in the south margin, under the index row, without changing the board's size (still 1.5 tiles):
 - **Left, a scale of homes.** The Miniature is a diagram, not drawn to scale, so a distance bar would mislead. The bar counts households instead: four segments, each one home, numbered 0, 150, 300, 450, 600 (from `H.STANDS.home`), with a small house over each. Under it, the key line in small caps: one home ≈ 150 households, one place ≈ 20 organizations, distances not to scale.
