@@ -25,6 +25,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
 | 1.4m M8 small fixes ([#171](https://github.com/jas0nmjames/playground/pull/171)'s minor list) | In review | PR [#208](https://github.com/jas0nmjames/playground/pull/208). Fixed: sky light redraw throttled on fast playback; Flows ribbons once a minute under reduced motion; board places named from the real places they stand for. Skipped: parked cars and verge walkers on narrow streets (car movement parked, walkers paused); lobed trees built on Light (same lines as #198/#200) |
+| 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | In review | Branch claude/project-thread-ahsfm8: "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
 | 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
@@ -52,6 +53,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Suggested: (c) now, (b) with U5's re-run, (a) only if Downtown still feels empty. Jason decides.
 
 ### Not scheduled
+- "See it in the city" for people and organizations in the explorer (after [#122](https://github.com/jas0nmjames/playground/issues/122)). Needs the viewer to open a person or an organization from its address first (no #person= or #org= yet). A time-only link isn't wanted: the timeline does that (Jason, Dec 16).
 - Phone check of Balanced and High (about +0.5 MB per chunk per district).
 - M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)): three in PR [#208](https://github.com/jas0nmjames/playground/pull/208) (see 1.4m). Left: lobed trees on Light, after #198 and #200 merge; narrow-street cars and walkers, with car movement and the walkers.
 - Map sheet A-X / 1-18 grid.
