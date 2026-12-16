@@ -67,6 +67,8 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **H1** · 1994–2008 · The dairy farms are subdivided. Two family dairies sold out as milk prices fell and land values rose. Builders platted them into cul-de-sacs of four-bedroom houses, sold with builder financing to families moving out from the inner suburbs.
   - Types: historical, environmental. Rests on: DH1, Interchanges reach the farms.
+- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.
+  - Types: historical, political. Evidence: E137, E138, E139, E140. Who was left out: Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South. Set beside: H1, The dairy farms are subdivided.
 
 ## Patterns: the records the block's circumstances shape
 

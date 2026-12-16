@@ -6,8 +6,9 @@ The real-world research read beside Medianville. Nothing here goes into a record
 |---|---|
 | [`report.md`](report.md) | The human-evidence report (first pass, November 17, 2026): the first day scored against 69 real sources, what it was missing (which became v2's new jobs), ten frictions with real voices, project leads and field-visit prompts. Kept as written. |
 | [`research-pass-e.md`](research-pass-e.md) | Research pass E (December 14, 2026): what absorbs the frictions and how often things go right. Help between households, success rates, the circumstances that helped, and refreshed sources. Kept as written. Its rows are S70–S143 in `sources.csv` and E090–E164 in `evidence.csv`. |
-| [`sources.csv`](sources.csv) | The 143 sources: title, publisher, year, URL, method, sample, population, geography and lens (nonpartisan, government, advocacy, industry, center, right). |
-| [`evidence.csv`](evidence.csv) | The 151 findings, each tied to a source and to Medianville by job category, friction tags, household type and district type, with how it relates to the simulation and a strength grade (A to D). Their `E` ids are the `evidence_ids` in `../systems-lens/blocks.json`. |
+| Dec 16 addition | Housing vouchers, Pelham's own "what helped" entry (decision 4.10): S144–S146 and E165–E167, read through search summaries and an abstract, graded B. |
+| [`sources.csv`](sources.csv) | The 146 sources: title, publisher, year, URL, method, sample, population, geography and lens (nonpartisan, government, advocacy, industry, center, right). |
+| [`evidence.csv`](evidence.csv) | The 154 findings, each tied to a source and to Medianville by job category, friction tags, household type and district type, with how it relates to the simulation and a strength grade (A to D). Their `E` ids are the `evidence_ids` in `../systems-lens/blocks.json`. |
 | [`quotes.csv`](quotes.csv) | 25 short quotes (under 15 words, one per source), each with its speaker as the source described them and a "When…, I want…, so I can…" restatement in Medianville's form. |
 | [`research-prompt.md`](research-prompt.md) | The prompt that produced the files above. |
 
