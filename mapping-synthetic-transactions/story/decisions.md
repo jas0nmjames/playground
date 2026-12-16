@@ -661,6 +661,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** One extra mesh a chunk of about 4 vertices a lamp (a few KB), counted in the detail cache. The phone guard (3.21) caps it at 24 pools a chunk and drops porch lamps; a desktop caps at 192. Frame times only in a software renderer.
 - **Who:** Jason. **When:** 2026-12-15.
 
+### 3.67 Full scale's camera comes down to street level
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The Full scale camera's floor goes from 40 m to an eye height of 2 m (`city/fullscale.js`). Below 40 m the pitch limit falls from 8° to 10° above the horizon, a descent pulls the pitch toward 2° and a rise lets it climb back to the default, and the lens widens from 30° to 58° so a street fills the frame. The eye (not the point it looks at) is kept out of every building it is lower than, with a 0.9 m margin, and slides along the wall; the ground is y = 0. Below 40 m a **Back up** button (44 px, named, keyboard reachable) and the B key fly the camera up to 140 m over where it stood, looking the way it was facing; scrolling or pinching out, and the district tabs and keys 1 to 6, also come back up. Under reduced motion every one of these is a cut with the short crossfade. Picking, movers, the minimap, the `cam` address (its height may now be below 40) and the quality step-down are unchanged. The era kits, the quality ladder and the phone guard's caps are untouched, and nothing in Light's mesh changes. Below 40 m, turning, tilting and pinch-zooming pivot about the eye, and a zoom keeps any tilt the visitor added (fixed after Jason's phone check on the preview: two-finger gestures had swung the eye along the street and snapped the tilt back).
+- **Why:** The era kits were drawn to be seen from the street, and the lab already has a street-level eye; Full scale could not get below 40 m, so the porches, shop fronts and signs could not be seen from where a person would stand.
+- **Considered:** Walking along a road (the visitor places the camera freely instead); collision with trees, poles and cars (the eye can pass through them; only buildings and the ground stop it); a separate street mode (one camera with a lower floor keeps every gesture the same).
+- **Cost:** Close up, more of the detail kit is in view at once; frame times are measured in a software renderer only, so the iPhone check decides whether Light needs less here. Nothing is saved or requested that was not before.
+- **Who:** Jason, on a brief. **When:** 2026-12-15.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -734,6 +742,21 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason. **When:** 2026-12-16.
 
 ---
+
+### 4.11 Lens blocks on the Miniature: an outline for the selected record, the board as the lens's Today plate (Dec 16, 2026)
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Following [3.45](#345-the-systems-lens-and-the-miniature-share-one-grid), on the wireframes in `labs/lens-on-miniature/`: on the board, option A; once the lens opens, option C. Nothing from the lens is on the Miniature until a record is selected. Then only that record's block is outlined: its tiles tinted with one outline round them, no number and no name. Its details sheet carries the layers as counts and opens the lens. In the lens, the bottom Today plate is the board's own tiles (the block's tiles and a ring of neighbours) and the header carries a locator on the 24 × 18 board. A record off the block outlines its district's cells instead (4.6). The block's tiles follow how spread out its households are: the fewest tiles inside its district that hold three quarters of its households, most first (`derive_footprints.py`): one tile for Larkin and Mill Street, three for Pelham and the Crossroads, five for Fox Hollow, six for Dunmore. The tiles need not touch.
+- **Why:** The lens describes places on the land, and one grid lets a reader find the block without a second map. Showing only the selected record's block keeps the board uncluttered, and history stays in the sheet and the lens, never on the land.
+- **Considered:** Outlining all six blocks whenever the lens is on, with numbers and street names (A as drawn); the layers lifting off the tiles as a stack over the board (B); a fixed 2 × 2 footprint for every block.
+- **Cost:** Wireframes only, so not built. On phones the details sheet can cover a block in the south rows (Fox Hollow, J–K 15–18), so the build has to pan the board to keep the outline above the sheet. Lens on phones is being rebuilt separately (B, the full stack with a bottom sheet), so the Today plate has to fit that layout.
+- **Who:** Jason. **When:** 2026-12-16.
+
+### 4.12 On phones, the lens is a full-height stack with a bottom sheet (Dec 16, 2026)
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Under 700px wide, the lens's stack fills the screen, under one row with the What hurt / What helped / Both switch and a Layers button. The details ride in a bottom sheet that rests at a peek, half or full height. While nothing is picked, the sheet holds the block, layers, loops and key, and "Pick a pattern to trace" is its own card above it, with a named chip for each pattern (Jason, on the preview: one sheet held too much, and the pattern row got in the way of the layers). Picking a pattern, on the stack or a chip, raises the sheet to half. A circumstance opened from the pattern stays at half, with "Back to pattern N", while the stack above shows its layer in the story. Drag the handle, or tap it to step peek, half, full. Layers opens the sheet at the layer list; the loops, the legend and the footnote follow in the sheet. Phones draw the stack cropped to the plates and their names, with no callout column. The sheet stops above the home bar and Safari's bottom toolbar where the browser reports the inset. Wider screens are unchanged.
+- **Why:** Opened over the city on a 390px phone, the stack had about 250 of 844 px, a third or less of the screen, with the tools above and the details below (Jason). Now it has about 650 at the peek and about 300 at half.
+- **Considered:** Tabs for Layers, Stack and Details (A, Jason's first idea) and a Pick / See / Read stepper (C), wireframed at 390px first ([5.6](#56-wireframes-in-the-chat-before-full-renders)).
+- **Who:** Jason. **When:** 2026-12-16.
 
 ## 5. Data access and the repo
 
