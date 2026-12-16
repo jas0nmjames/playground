@@ -1,5 +1,7 @@
 # What helped, in the systems lens: wireframe lab
 
+**Outcome (Dec 16, 2026):** Jason picked **B, the switch**, with the content in `systems-lens/blocks.json`, not a separate file (decision 4.10). The pairings were approved, and Pelham got its own entry (housing vouchers). The lens build supersedes this lab's `helped.json`, which is kept as the wireframes' data.
+
 Plan step 1.4, "lens 'what helped' display". Wireframes first (decision 5.6): grey boxes, labels and taps between states. No layer colours (those wait on #121) and no change to the lens itself or to `systems-lens/blocks.json`.
 
 Open locally: `python3 -m http.server` from `mapping-synthetic-transactions/`, then `/labs/lens-what-helped/`. Hashes: `#a-larkin`, `#b-dunmore-helped`, `#c-crossroads`, and `-sel-<id>` to open a sheet (for example `#a-larkin-sel-L1`).

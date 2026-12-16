@@ -67,6 +67,44 @@ def test_blocks_file_is_consistent():
             assert b["districtStart"]["loop"] in b["loops"], b["id"]
 
 
+HELPED_FIELDS = ("title", "lines", "body", "left", "year", "evidence_ids", "beside")
+
+
+def check_helped(c, where, ids):
+    """A circumstance that helped says what it did, who it left out (always), and what it is set beside."""
+    for k in HELPED_FIELDS:
+        assert c.get(k), (where, c["id"], k)
+    assert len(c["lines"]) == 2, (where, c["id"])
+    assert set(c["beside"]) <= ids, (where, c["id"], c["beside"])
+    assert not c["under"], (where, c["id"])  # set beside, never resting on: what helped isn't in a friction's chain
+
+
+def test_what_helped():
+    """Decision 4.10: every circumstance says which side it is on, every block has what helped of its own, and the citywide
+    list (what helped in every block) is set beside circumstances that exist."""
+    d = doc()
+    ids_of = {b["id"]: {c["id"] for c in b["contexts"]} for b in d["blocks"]}
+    for b in d["blocks"]:
+        for c in b["contexts"]:
+            assert c["side"] in ("hurt", "helped", "mixed"), (b["id"], c["id"])
+            if c["side"] == "helped" and "left" in c:
+                check_helped(c, b["id"], ids_of[b["id"]])
+        own = [c for c in b["contexts"] if c["side"] == "helped" and "left" in c]
+        assert own, (b["id"], "no researched entry of its own")
+    assert d["citywide"], "the citywide list is empty"
+    seen = set()
+    for c in d["citywide"]:
+        assert c["side"] == "helped" and c["layer"] in ("hist", "pol", "econ", "env", "soc") and len(c["rep"]) == 2, c["id"]
+        assert c["id"] not in seen and all(c["id"] not in ids for ids in ids_of.values()), c["id"]
+        seen.add(c["id"])
+        beside = c["beside"]
+        assert isinstance(beside, dict) and set(beside) <= set(ids_of), c["id"]
+        for bid, xs in beside.items():
+            check_helped(dict(c, beside=xs), bid, ids_of[bid])
+        for e in c["evidence_ids"]:
+            assert re.fullmatch(r"E\d{3}", e), (c["id"], e)
+
+
 def test_every_district_has_its_deeper_layers():
     """In district mode the lens shows a historical, political, economic and built circumstance for every district."""
     for b in doc()["blocks"]:

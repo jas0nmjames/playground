@@ -600,6 +600,37 @@ TYPES = {"hist": "historical", "pol": "political", "econ": "economic", "env": "e
 KIND = {"R": "reinforcing", "B": "balancing"}
 
 
+SIDE = {"hurt": "", "helped": "helped: ", "mixed": "hurt and helped: "}
+
+
+def helped_meta(c, beside, ctx):
+    """What helped (decision 4.10): who it left out, what's contested, and what it is set beside."""
+    out = []
+    if c.get("left"):
+        out.append("Who was left out: " + c["left"])
+    if c.get("contested"):
+        out.append("Contested: " + c["contested"])
+    if beside:
+        out.append("Set beside: " + "; ".join("%s, %s" % (x, ctx[x]["title"]) if x in ctx else x for x in beside) + ".")
+    return out
+
+
+def citywide_section(blocks):
+    """The citywide list: what helped in every block."""
+    ctx = {b["id"]: {c["id"]: c for c in b["contexts"]} for b in blocks["blocks"]}
+    out = ["## Across Medianville: what helped in every block\n",
+           "These circumstances helped in every district. The lens shows them on each block, set beside that block's own circumstances.\n"]
+    for c in blocks.get("citywide", []):
+        out.append("- **%s** · %s · helped: %s. %s" % (c["id"], c["year"], c["title"], c["body"]))
+        meta = ["Evidence: " + ", ".join(c["evidence_ids"]) + "."] if c.get("evidence_ids") else []
+        meta.extend(helped_meta(c, None, {}))
+        for bid, xs in c.get("beside", {}).items():
+            meta.append("Set beside on `%s`: %s." % (bid, "; ".join("%s, %s" % (x, ctx[bid][x]["title"]) for x in xs)))
+        out.append("  - " + " ".join(meta))
+    out.append("")
+    return "\n".join(out)
+
+
 def district_section(b):
     out = ["## %s %s: %s\n" % (b["district"], b["districtName"], b["name"])]
     out.append("Block id `%s`, on %s. %s\n" % (b["id"], b["street"], b["summary"]))
@@ -623,7 +654,8 @@ def district_section(b):
                     meta.append("Evidence: " + ", ".join(c["evidence_ids"]) + ".")
                 if c.get("source_note"):
                     meta.append("Source: " + c["source_note"] + ".")
-                out.append("- **%s** · %s · %s. %s" % (c["id"], c["year"], c["title"], c["body"]))
+                meta.extend(helped_meta(c, c.get("beside"), ctx))
+                out.append("- **%s** · %s · %s%s. %s" % (c["id"], c["year"], SIDE[c.get("side", "hurt")], c["title"], c["body"]))
                 if meta:
                     out.append("  - " + " ".join(meta))
             out.append("")
@@ -659,13 +691,17 @@ def districts_pages(blocks):
              "Rendered from %ssystems-lens/blocks.json (version %s), the file the systems lens (%ssystems-lens/) draws and the simulator tags records from. "
              "Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. "
              "Evidence ids (E…) are findings in the evidence folder on GitHub (%sevidence/evidence.csv), third-party material that is not under this project's license. "
-             "No what-if scenarios are modeled: a loop is a hypothesis, not a model result.\n" % (SITE, blocks["version"], SITE, GH),
+             "No what-if scenarios are modeled: a loop is a hypothesis, not a model result. "
+             "Each circumstance is marked by what it did: unmarked ones made life harder, \"helped:\" ones helped and say who they left out, "
+             "and \"hurt and helped:\" ones did both (decision 4.10).\n" % (SITE, blocks["version"], SITE, GH),
              "| District | Name | Mapped block | Circumstances | Patterns | Loops |", "|---|---|---|---|---|---|"]
     for b in blocks["blocks"]:
         intro.append("| %s | %s | %s (`%s`) | %d (%d district-wide) | %d | %s |" % (
             b["district"], b["districtName"], b["name"], b["id"], len(b["contexts"]),
             sum(1 for c in b["contexts"] if c.get("scope") == "district"), len(b["patterns"]), ", ".join(b["loops"])))
     intro.append("")
+    if blocks.get("citywide"):
+        intro.append(citywide_section(blocks))
     sections = [district_section(b) for b in blocks["blocks"]]
     whole = page("\n".join(intro) + "\n" + "\n".join(sections))
     if len(whole) <= LIMIT:

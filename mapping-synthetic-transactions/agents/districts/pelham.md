@@ -47,6 +47,8 @@ The simulator puts 520 of the district's households on this block (`block_id = p
   - Types: political.
 - **P2** · state law · Landlord law: late fees and fast evictions. State law lets landlords charge a late fee of 10 percent of the rent after five days and file for eviction ten days after a missed payment. A short month becomes a fee, then a court date.
   - Types: political.
+- **HL1** · 1974 · helped: Housing vouchers. A federal voucher pays the share of the rent above about 30% of a household's income, at a home the household finds itself. In a 12-city experiment, homeless families offered a voucher had less than half as many later episodes of homelessness over three years, and less doubling up, distress and violence at home.
+  - Types: political, economic. Evidence: E165, E166, E167. Who was left out: Funding reaches about 1 in 4 of the renters whose incomes qualify. The rest wait. Contested: Whether vouchers push rents up: when one metro raised its voucher rent limits across the board, most of the money went to higher rents rather than better homes. Set beside: EC1, Rents up 40 percent as offices become lofts; S2, Doubling up; S1, Services clustered downtown.
 
 **Built & natural** (changes over generations)
 
@@ -57,9 +59,9 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 **Social & cultural** (changes over generations)
 
-- **S1** · 1988 on · Services clustered downtown. The shelter, a free clinic and two meal programs sit within two blocks of each other on Pelham, because other neighborhoods objected to them. People who need them stay close, and their days are organized around intake hours.
+- **S1** · 1988 on · hurt and helped: Services clustered downtown. The shelter, a free clinic and two meal programs sit within two blocks of each other on Pelham, because other neighborhoods objected to them. People who need them stay close, and their days are organized around intake hours.
   - Types: social, political. Rests on: H2, The rooming hotels come down.
-- **S2** · today · Doubling up. To keep up with rent, many households here are two or three earners on one lease: roommates, adult children, cousins. Each owes a share to whoever holds the lease, often by app the night before rent is due.
+- **S2** · today · hurt and helped: Doubling up. To keep up with rent, many households here are two or three earners on one lease: roommates, adult children, cousins. Each owes a share to whoever holds the lease, often by app the night before rent is due.
   - Types: social, economic. Rests on: EC1, Rents up 40 percent as offices become lofts.
 
 **Historical** (bedrock, lasts a century)

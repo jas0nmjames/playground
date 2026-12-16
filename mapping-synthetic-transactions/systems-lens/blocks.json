@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else.",
+ "note": "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else. Each circumstance's 'side' says whether it hurt, helped or did both; the 'citywide' list holds what helped in every block.",
  "blocks": [
   {
    "id": "pelham",
@@ -257,6 +257,7 @@
      ],
      "year": "1962",
      "layer": "hist",
+     "side": "hurt",
      "title": "Urban renewal clears the Pelham rowhouses",
      "lines": [
       "Urban renewal clears",
@@ -312,6 +313,7 @@
      ],
      "year": "1979–86",
      "layer": "hist",
+     "side": "hurt",
      "title": "The rooming hotels come down",
      "lines": [
       "Rooming hotels torn down,",
@@ -354,6 +356,7 @@
      ],
      "year": "since 2018",
      "layer": "econ",
+     "side": "hurt",
      "title": "Rents up 40 percent as offices become lofts",
      "lines": [
       "Rents up 40% since 2018",
@@ -395,6 +398,7 @@
      ],
      "year": "2014",
      "layer": "econ",
+     "side": "hurt",
      "title": "A plasma center a bus ride from downtown",
      "lines": [
       "Plasma center opens in the inner",
@@ -426,6 +430,7 @@
      ],
      "year": "2021",
      "layer": "pol",
+     "side": "hurt",
      "title": "Night buses end at 11 p.m.",
      "lines": [
       "Last buses leave the",
@@ -590,6 +595,7 @@
      ],
      "year": "state law",
      "layer": "pol",
+     "side": "hurt",
      "title": "Landlord law: late fees and fast evictions",
      "lines": [
       "State allows 10% late fees",
@@ -635,6 +641,7 @@
      ],
      "year": "pre-1950",
      "layer": "env",
+     "side": "hurt",
      "title": "Walk-ups with no laundry hookups",
      "lines": [
       "Pre-1950 walk-ups:",
@@ -683,6 +690,7 @@
      ],
      "year": "1964",
      "layer": "env",
+     "side": "hurt",
      "title": "Parking where the homes stood",
      "lines": [
       "Garages and surface lots",
@@ -734,6 +742,7 @@
      ],
      "year": "1988 on",
      "layer": "soc",
+     "side": "mixed",
      "title": "Services clustered downtown",
      "lines": [
       "Shelter, clinic and meal sites",
@@ -777,6 +786,7 @@
      ],
      "year": "today",
      "layer": "soc",
+     "side": "mixed",
      "title": "Doubling up",
      "lines": [
       "Roommates and relatives",
@@ -819,6 +829,7 @@
      ],
      "year": "2025",
      "layer": "econ",
+     "side": "hurt",
      "title": "Fees fall on thin balances",
      "lines": [
       "Downtown: fees land on",
@@ -844,6 +855,7 @@
      ],
      "year": "2025",
      "layer": "pol",
+     "side": "hurt",
      "title": "Buses that don't come",
      "lines": [
       "Downtown buses miss",
@@ -871,6 +883,7 @@
      ],
      "year": "2024",
      "layer": "econ",
+     "side": "hurt",
      "title": "Schedules with little notice",
      "lines": [
       "Hourly schedules posted",
@@ -896,6 +909,7 @@
      ],
      "year": "1949–1974",
      "layer": "hist",
+     "side": "hurt",
      "title": "Renewal and highways through downtown",
      "lines": [
       "Urban renewal and highways",
@@ -917,6 +931,7 @@
      ],
      "year": "ongoing",
      "layer": "env",
+     "side": "hurt",
      "title": "Pavement holds the heat",
      "lines": [
       "Downtown runs hotter",
@@ -931,6 +946,40 @@
       0.3
      ],
      "source_note": "US EPA, Heat Island Effect (Learn About Heat Islands)"
+    },
+    {
+     "id": "HL1",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1974",
+     "layer": "pol",
+     "side": "helped",
+     "title": "Housing vouchers",
+     "lines": [
+      "Housing vouchers",
+      "pay part of the rent, 1974"
+     ],
+     "body": "A federal voucher pays the share of the rent above about 30% of a household's income, at a home the household finds itself. In a 12-city experiment, homeless families offered a voucher had less than half as many later episodes of homelessness over three years, and less doubling up, distress and violence at home.",
+     "left": "Funding reaches about 1 in 4 of the renters whose incomes qualify. The rest wait.",
+     "contested": "Whether vouchers push rents up: when one metro raised its voucher rent limits across the board, most of the money went to higher rents rather than better homes.",
+     "evidence_ids": [
+      "E165",
+      "E166",
+      "E167"
+     ],
+     "beside": [
+      "EC1",
+      "S2",
+      "S1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -1622,6 +1671,7 @@
      ],
      "year": "1938",
      "layer": "hist",
+     "side": "hurt",
      "rep": [
       6,
       3
@@ -1719,6 +1769,7 @@
      ],
      "year": "1983",
      "layer": "hist",
+     "side": "hurt",
      "rep": [
       10,
       0
@@ -1769,6 +1820,7 @@
      ],
      "year": "1961",
      "layer": "env",
+     "side": "hurt",
      "rep": [
       3,
       3
@@ -1849,6 +1901,7 @@
      ],
      "year": "today",
      "layer": "env",
+     "side": "hurt",
      "rep": [
       10,
       5
@@ -1898,6 +1951,7 @@
      ],
      "year": "today",
      "layer": "env",
+     "side": "hurt",
      "rep": [
       2,
       2
@@ -1957,6 +2011,7 @@
      ],
      "year": "2009",
      "layer": "econ",
+     "side": "hurt",
      "rep": [
       6,
       3
@@ -2002,6 +2057,7 @@
      ],
      "year": "today",
      "layer": "econ",
+     "side": "hurt",
      "rep": [
       9,
       1
@@ -2061,6 +2117,7 @@
      ],
      "year": "state law",
      "layer": "pol",
+     "side": "hurt",
      "rep": [
       7,
       3
@@ -2105,6 +2162,7 @@
      ],
      "year": "2019",
      "layer": "pol",
+     "side": "hurt",
      "rep": [
       2,
       4
@@ -2266,6 +2324,7 @@
      ],
      "year": "2011",
      "layer": "pol",
+     "side": "hurt",
      "rep": [
       5,
       3
@@ -2320,6 +2379,7 @@
      ],
      "year": "1990s on",
      "layer": "soc",
+     "side": "mixed",
      "rep": [
       9,
       5
@@ -2362,6 +2422,7 @@
      ],
      "year": "today",
      "layer": "soc",
+     "side": "helped",
      "rep": [
       9,
       2
@@ -2409,6 +2470,7 @@
      ],
      "year": "2016",
      "layer": "econ",
+     "side": "hurt",
      "title": "High-cost lenders fill the gap",
      "lines": [
       "Payday and title lenders",
@@ -2436,6 +2498,7 @@
      ],
      "year": "2024",
      "layer": "econ",
+     "side": "hurt",
      "title": "Behind on the utility bill",
      "lines": [
       "One household in six is",
@@ -2462,6 +2525,7 @@
      ],
      "year": "2017",
      "layer": "soc",
+     "side": "hurt",
      "title": "Check cashers chosen on purpose",
      "lines": [
       "Check cashers chosen for",
@@ -2486,6 +2550,7 @@
      ],
      "year": "2026",
      "layer": "pol",
+     "side": "hurt",
      "title": "Local routes thinned",
      "lines": [
       "Driver shortages thin",
@@ -2511,6 +2576,7 @@
      ],
      "year": "1930s",
      "layer": "hist",
+     "side": "hurt",
      "title": "Neighborhoods graded for lending",
      "lines": [
       "1930s maps graded which",
@@ -2533,6 +2599,7 @@
      ],
      "year": "1945–1970",
      "layer": "env",
+     "side": "hurt",
      "title": "Postwar houses getting old",
      "lines": [
       "Postwar housing now",
@@ -2547,6 +2614,75 @@
       0.3
      ],
      "source_note": "Census American Housing Survey (median year built)"
+    },
+    {
+     "id": "HL1",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1968, 1977",
+     "layer": "pol",
+     "side": "helped",
+     "title": "The Fair Housing Act and the CRA",
+     "lines": [
+      "Fair Housing Act, 1968;",
+      "bank reinvestment law, 1977"
+     ],
+     "body": "The Fair Housing Act outlawed discrimination in selling, renting and lending. The Community Reinvestment Act asks banks to lend where they take deposits, and it raised mortgage lending in the tracts it targets by about 4 to 8 percent.",
+     "left": "No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024.",
+     "contested": "Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong.",
+     "evidence_ids": [
+      "E142",
+      "E143",
+      "E144",
+      "E145"
+     ],
+     "beside": [
+      "H1",
+      "DH1",
+      "P1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "HL2",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1975 on",
+     "layer": "pol",
+     "side": "helped",
+     "title": "Tax refunds for working families",
+     "lines": [
+      "Refundable tax credits",
+      "for working families"
+     ],
+     "body": "The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.",
+     "left": "About 19 million children get less than the full credit, and workers without children get at most $308.",
+     "contested": "An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify.",
+     "evidence_ids": [
+      "E146",
+      "E147",
+      "E148",
+      "E149"
+     ],
+     "beside": [
+      "EC1",
+      "DW1"
+     ],
+     "under": [],
+     "rep": [
+      8.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -3377,6 +3513,7 @@
      ],
      "year": "1994–2008",
      "layer": "hist",
+     "side": "hurt",
      "title": "The dairy farms are subdivided",
      "lines": [
       "Kettle and Yoder dairies",
@@ -3454,6 +3591,7 @@
      ],
      "year": "2006",
      "layer": "pol",
+     "side": "hurt",
      "title": "The Parkway: a private toll road",
      "lines": [
       "Private toll concession, 2006:",
@@ -3500,6 +3638,7 @@
      ],
      "year": "1996",
      "layer": "pol",
+     "side": "hurt",
      "title": "An HOA for every new subdivision",
      "lines": [
       "County requires an HOA",
@@ -3544,6 +3683,7 @@
      ],
      "year": "today",
      "layer": "pol",
+     "side": "hurt",
      "title": "Unincorporated: no city services",
      "lines": [
       "Unincorporated county land:",
@@ -3577,6 +3717,7 @@
      ],
      "year": "today",
      "layer": "econ",
+     "side": "hurt",
      "title": "Jobs 13 miles away, two cars needed",
      "lines": [
       "Job centers 13 miles away:",
@@ -3621,6 +3762,7 @@
      ],
      "year": "2026",
      "layer": "econ",
+     "side": "hurt",
      "title": "The reassessment raises escrow",
      "lines": [
       "2026 reassessment raises",
@@ -3663,6 +3805,7 @@
      ],
      "year": "1990s",
      "layer": "env",
+     "side": "hurt",
      "title": "Cul-de-sacs, no sidewalks or bus",
      "lines": [
       "Cul-de-sacs with no sidewalks",
@@ -3723,6 +3866,7 @@
      ],
      "year": "today",
      "layer": "soc",
+     "side": "hurt",
      "title": "The activity economy",
      "lines": [
       "Lessons, travel teams,",
@@ -3764,6 +3908,7 @@
      ],
      "year": "2025",
      "layer": "econ",
+     "side": "hurt",
      "title": "Child care priced like rent",
      "lines": [
       "Child care: about $13,000",
@@ -3790,6 +3935,7 @@
      ],
      "year": "2025",
      "layer": "soc",
+     "side": "hurt",
      "title": "Caring for parents from a distance",
      "lines": [
       "Caregivers spend about",
@@ -3814,6 +3960,7 @@
      ],
      "year": "2025",
      "layer": "pol",
+     "side": "hurt",
      "title": "Errands that still need a counter",
      "lines": [
       "Most license errands",
@@ -3842,6 +3989,7 @@
      ],
      "year": "1956",
      "layer": "hist",
+     "side": "hurt",
      "title": "Interchanges reach the farms",
      "lines": [
       "Interstate exits brought",
@@ -3864,6 +4012,7 @@
      ],
      "year": "2001–2016",
      "layer": "env",
+     "side": "hurt",
      "title": "Zoned for driving",
      "lines": [
       "Homes, shops and schools",
@@ -3878,6 +4027,38 @@
       0.3
      ],
      "source_note": "American Farmland Trust, Farms Under Threat (2020)"
+    },
+    {
+     "id": "HL1",
+     "types": [
+      "hist",
+      "pol"
+     ],
+     "year": "1934–44",
+     "layer": "hist",
+     "side": "helped",
+     "title": "The GI Bill and the 30-year mortgage",
+     "lines": [
+      "The GI Bill and",
+      "the 30-year mortgage"
+     ],
+     "body": "Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.",
+     "left": "Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South.",
+     "evidence_ids": [
+      "E137",
+      "E138",
+      "E139",
+      "E140"
+     ],
+     "beside": [
+      "H1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -4595,6 +4776,7 @@
      ],
      "year": "1998",
      "layer": "hist",
+     "side": "hurt",
      "title": "Ashford Mills closes",
      "lines": [
       "Ashford Mills closes, 1998:",
@@ -4663,6 +4845,7 @@
      ],
      "year": "2004",
      "layer": "pol",
+     "side": "hurt",
      "title": "The county jail goes into the mill yard",
      "lines": [
       "County jail built in the",
@@ -4714,6 +4897,7 @@
      ],
      "year": "contract",
      "layer": "pol",
+     "side": "hurt",
      "title": "Jail phone and commissary contracts",
      "lines": [
       "Calls cost 21¢ a minute;",
@@ -4747,6 +4931,7 @@
      ],
      "year": "2015",
      "layer": "pol",
+     "side": "hurt",
      "title": "The bus to Medianville is cut",
      "lines": [
       "Route 14 to Medianville",
@@ -4882,6 +5067,7 @@
      ],
      "year": "today",
      "layer": "econ",
+     "side": "mixed",
      "title": "The college is the biggest employer",
      "lines": [
       "Wexley College: the biggest",
@@ -4927,6 +5113,7 @@
      ],
      "year": "2010s",
      "layer": "econ",
+     "side": "hurt",
      "title": "Rent-to-own and pay advances on Mill Street",
      "lines": [
       "Rent-to-own and pay-advance",
@@ -4981,6 +5168,7 @@
      ],
      "year": "2017",
      "layer": "env",
+     "side": "hurt",
      "title": "The hospital closes; urgent care stays",
      "lines": [
       "Ashford hospital closes, 2017:",
@@ -5027,6 +5215,7 @@
      ],
      "year": "today",
      "layer": "soc",
+     "side": "hurt",
      "title": "Families who visit the jail",
      "lines": [
       "Families visit, call and",
@@ -5069,6 +5258,7 @@
      ],
      "year": "2027",
      "layer": "pol",
+     "side": "hurt",
      "title": "Paperwork that ends coverage",
      "lines": [
       "Most lost coverage is",
@@ -5096,6 +5286,7 @@
      ],
      "year": "2025",
      "layer": "econ",
+     "side": "hurt",
      "title": "Hours that won't hold still",
      "lines": [
       "Hours change week to week;",
@@ -5125,6 +5316,7 @@
      ],
      "year": "2024",
      "layer": "pol",
+     "side": "hurt",
      "title": "Raises that cost more than they pay",
      "lines": [
       "A $200 raise that costs",
@@ -5148,6 +5340,7 @@
      ],
      "year": "2018",
      "layer": "econ",
+     "side": "hurt",
      "title": "The car as collateral",
      "lines": [
       "Cars that the lender",
@@ -5176,6 +5369,7 @@
      ],
      "year": "1979–2010",
      "layer": "hist",
+     "side": "hurt",
      "title": "The factories close",
      "lines": [
       "Factory jobs peak in 1979,",
@@ -5198,6 +5392,7 @@
      ],
      "year": "ongoing",
      "layer": "env",
+     "side": "hurt",
      "title": "Empty mills and old ground",
      "lines": [
       "Vacant mill sites the city",
@@ -5212,6 +5407,37 @@
       0.3
      ],
      "source_note": "US EPA, Brownfields (frequently asked questions; GAO's 2004 estimate)"
+    },
+    {
+     "id": "HL1",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1972",
+     "layer": "pol",
+     "side": "helped",
+     "title": "Pell grants",
+     "lines": [
+      "Pell grants pay",
+      "for community college"
+     ],
+     "body": "Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, the grant has covered tuition and fees on average for first-time, full-time community college students.",
+     "left": "The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s.",
+     "evidence_ids": [
+      "E150",
+      "E151"
+     ],
+     "beside": [
+      "EC1",
+      "DH1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -5961,6 +6187,7 @@
      ],
      "year": "1979",
      "layer": "hist",
+     "side": "hurt",
      "title": "The railroad is abandoned",
      "lines": [
       "The branch railroad is",
@@ -6029,6 +6256,7 @@
      ],
      "year": "2019",
      "layer": "econ",
+     "side": "hurt",
      "title": "The park is sold to an investor",
      "lines": [
       "Park sold to an investor, 2019:",
@@ -6068,6 +6296,7 @@
      ],
      "year": "2016",
      "layer": "econ",
+     "side": "hurt",
      "title": "The hometown bank closes",
      "lines": [
       "Hometown bank closes, 2016:",
@@ -6105,6 +6334,7 @@
      ],
      "year": "2014",
      "layer": "econ",
+     "side": "hurt",
      "title": "Dollar stores crowd the grocery",
      "lines": [
       "Two dollar stores; the",
@@ -6143,6 +6373,7 @@
      ],
      "year": "state program",
      "layer": "pol",
+     "side": "helped",
      "title": "The state pays Medicare premiums for low incomes",
      "lines": [
       "State Medicare Savings Program",
@@ -6177,6 +6408,7 @@
      ],
      "year": "state rates",
      "layer": "pol",
+     "side": "hurt",
      "title": "Medicaid home care rates",
      "lines": [
       "Low Medicaid home-care rates:",
@@ -6217,6 +6449,7 @@
      ],
      "year": "today",
      "layer": "env",
+     "side": "hurt",
      "title": "A long drive to the regional hospital",
      "lines": [
       "Regional hospital and specialists",
@@ -6259,6 +6492,7 @@
      ],
      "year": "today",
      "layer": "soc",
+     "side": "mixed",
      "title": "Aging in place",
      "lines": [
       "Grown children moved away;",
@@ -6308,6 +6542,7 @@
      ],
      "year": "2023",
      "layer": "econ",
+     "side": "hurt",
      "title": "Cash where banking got thin",
      "lines": [
       "More cash, more ATM fees",
@@ -6333,6 +6568,7 @@
      ],
      "year": "2016",
      "layer": "econ",
+     "side": "hurt",
      "title": "Home care hours go unfilled",
      "lines": [
       "Approved home care hours",
@@ -6360,6 +6596,7 @@
      ],
      "year": "2024",
      "layer": "econ",
+     "side": "hurt",
      "title": "Called in on a day off",
      "lines": [
       "Small-store shifts called",
@@ -6385,6 +6622,7 @@
      ],
      "year": "2026",
      "layer": "pol",
+     "side": "mixed",
      "title": "Dialysis close by, for now",
      "lines": [
       "Specialty care an",
@@ -6412,6 +6650,7 @@
      ],
      "year": "1935–today",
      "layer": "hist",
+     "side": "hurt",
      "title": "Fewer, bigger farms",
      "lines": [
       "From 6.8 million farms",
@@ -6434,6 +6673,7 @@
      ],
      "year": "ongoing",
      "layer": "env",
+     "side": "hurt",
      "title": "Homes on rented land",
      "lines": [
       "Manufactured homes,",
@@ -6448,6 +6688,65 @@
       0.3
      ],
      "source_note": "Census American Community Survey (housing type), with the Housing Assistance Council's rural tabulations; CFPB, Manufactured Housing Finance (2021)"
+    },
+    {
+     "id": "HL1",
+     "types": [
+      "hist",
+      "pol"
+     ],
+     "year": "1935",
+     "layer": "hist",
+     "side": "helped",
+     "title": "Rural electrification",
+     "lines": [
+      "Federal loans bring",
+      "power to the farms, 1935"
+     ],
+     "body": "Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.",
+     "left": "Uneven by state (Oklahoma was about 66% in 1950), and by 1954 about 90% of sharecroppers and share tenants had power.",
+     "evidence_ids": [
+      "E152",
+      "E153"
+     ],
+     "beside": [
+      "DH1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "HL2",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1949 on",
+     "layer": "pol",
+     "side": "helped",
+     "title": "USDA rural home loans",
+     "lines": [
+      "Rural home loans,",
+      "no down payment"
+     ],
+     "body": "The Department of Agriculture lends to, or guarantees loans for, buyers in small towns, usually with no down payment. About 41,000 guaranteed and 2,750 direct loans were made in FY2025.",
+     "left": "Direct loans are down from about 133,000 in FY1976, income limits apply by design, and the FY2026 budget proposed no new direct funding.",
+     "evidence_ids": [
+      "E154"
+     ],
+     "beside": [
+      "DE1"
+     ],
+     "under": [],
+     "rep": [
+      8.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -7352,6 +7651,7 @@
      ],
      "year": "1980–95",
      "layer": "hist",
+     "side": "hurt",
      "title": "The farm crisis",
      "lines": [
       "Farm crisis: 40% of farms",
@@ -7467,6 +7767,7 @@
      ],
      "year": "today",
      "layer": "econ",
+     "side": "hurt",
      "title": "Patchwork work",
      "lines": [
       "Seasonal packing, gig and",
@@ -7515,6 +7816,7 @@
      ],
      "year": "2018",
      "layer": "econ",
+     "side": "hurt",
      "title": "The pharmacy closes",
      "lines": [
       "The crossroads pharmacy",
@@ -7553,6 +7855,7 @@
      ],
      "year": "today",
      "layer": "pol",
+     "side": "hurt",
      "title": "No public transit in the county",
      "lines": [
       "No county transit; one",
@@ -7586,6 +7889,7 @@
      ],
      "year": "2009",
      "layer": "pol",
+     "side": "hurt",
      "title": "School districts consolidated",
      "lines": [
       "Districts consolidated, 2009:",
@@ -7641,6 +7945,7 @@
      ],
      "year": "today",
      "layer": "env",
+     "side": "hurt",
      "title": "Broadband stops at Route 9",
      "lines": [
       "Broadband stops at Route 9;",
@@ -7688,6 +7993,7 @@
      ],
      "year": "today",
      "layer": "env",
+     "side": "hurt",
      "title": "Eleven miles to town",
      "lines": [
       "Eleven miles to Dunmore,",
@@ -7730,6 +8036,7 @@
      ],
      "year": "today",
      "layer": "soc",
+     "side": "helped",
      "title": "Church ride lists",
      "lines": [
       "The church keeps a ride list",
@@ -7778,6 +8085,7 @@
      ],
      "year": "2024",
      "layer": "env",
+     "side": "hurt",
      "title": "A pharmacy desert",
      "lines": [
       "A 36-mile round trip",
@@ -7804,6 +8112,7 @@
      ],
      "year": "2022",
      "layer": "econ",
+     "side": "hurt",
      "title": "Prices at the counter, debt after",
      "lines": [
       "Prescriptions over $250:",
@@ -7832,6 +8141,7 @@
      ],
      "year": "2024",
      "layer": "soc",
+     "side": "hurt",
      "title": "Caregivers on the road",
      "lines": [
       "Caregivers who spend their",
@@ -7858,6 +8168,7 @@
      ],
      "year": "2025",
      "layer": "pol",
+     "side": "hurt",
      "title": "Seasonal guest workers",
      "lines": [
       "Seasonal crews on",
@@ -7883,6 +8194,7 @@
      ],
      "year": "1980s",
      "layer": "hist",
+     "side": "hurt",
      "title": "The farm crisis",
      "lines": [
       "1980s farm crisis: land",
@@ -7905,6 +8217,7 @@
      ],
      "year": "1940–today",
      "layer": "env",
+     "side": "hurt",
      "title": "Services consolidated far away",
      "lines": [
       "Schools and hospitals",
@@ -7919,6 +8232,68 @@
       1.5
      ],
      "source_note": "NCES Digest of Education Statistics, table 214.10; UNC Sheps Center rural hospital closures"
+    },
+    {
+     "id": "HL1",
+     "types": [
+      "econ",
+      "pol"
+     ],
+     "year": "1938 on",
+     "layer": "econ",
+     "side": "helped",
+     "title": "Crop insurance",
+     "lines": [
+      "Federal crop insurance",
+      "backs a bad year"
+     ],
+     "body": "Subsidized crop insurance pays when yields or prices fall. It covers 572 million acres and $209 billion of crops; subsidies of about $15 billion pay about 66% of premiums.",
+     "left": "The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them.",
+     "evidence_ids": [
+      "E155",
+      "E156"
+     ],
+     "beside": [
+      "H1",
+      "DH1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "HL2",
+     "types": [
+      "soc",
+      "pol"
+     ],
+     "year": "1914",
+     "layer": "soc",
+     "side": "helped",
+     "title": "The extension office",
+     "lines": [
+      "The county extension",
+      "office and 4-H, 1914"
+     ],
+     "body": "The Smith-Lever Act put a land-grant college agent in every farm county to teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.",
+     "left": "In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South.",
+     "evidence_ids": [
+      "E157",
+      "E158"
+     ],
+     "beside": [
+      "DE1",
+      "S1"
+     ],
+     "under": [],
+     "rep": [
+      10.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -8597,6 +8972,118 @@
     ],
     "street": "County Rd 12"
    }
+  }
+ ],
+ "citywide": [
+  {
+   "id": "HC1",
+   "types": [
+    "pol",
+    "econ"
+   ],
+   "year": "1933",
+   "layer": "pol",
+   "side": "helped",
+   "title": "Deposit insurance",
+   "lines": [
+    "Deposits insured",
+    "by the FDIC, 1933"
+   ],
+   "body": "About 9,000 banks suspended operations in 1930–33, and their depositors lost savings. Since federal deposit insurance began in 1934, no depositor has lost an insured dollar.",
+   "left": "About 6% of adults have no bank account, so the guarantee doesn't reach them.",
+   "evidence_ids": [
+    "E014",
+    "E127",
+    "E128"
+   ],
+   "beside": {
+    "pelham": [
+     "DW1"
+    ],
+    "dunmore": [
+     "EC2"
+    ]
+   },
+   "under": [],
+   "rep": [
+    1.5,
+    6.3
+   ],
+   "draw": {}
+  },
+  {
+   "id": "HC2",
+   "types": [
+    "pol",
+    "econ"
+   ],
+   "year": "1935",
+   "layer": "pol",
+   "side": "helped",
+   "title": "Social Security",
+   "lines": [
+    "Social Security,",
+    "1935"
+   ],
+   "body": "Monthly benefits keep about 23.5 million people above poverty. Poverty among older adults would be 37.6% without them, against 10.3% with them; studies using tax records put the effect about a third lower.",
+   "left": "The 1935 Act covered about half of jobs and left out farm and domestic workers.",
+   "contested": "Why those workers were left out: the agency's historian finds administrative reasons, many scholars find racial ones, and a center-right analysis notes three in four of them were white.",
+   "evidence_ids": [
+    "E129",
+    "E130",
+    "E131",
+    "E132"
+   ],
+   "beside": {
+    "dunmore": [
+     "S1"
+    ]
+   },
+   "under": [],
+   "rep": [
+    3.5,
+    6.3
+   ],
+   "draw": {}
+  },
+  {
+   "id": "HC3",
+   "types": [
+    "pol",
+    "econ"
+   ],
+   "year": "1965",
+   "layer": "pol",
+   "side": "helped",
+   "title": "Medicare and Medicaid",
+   "lines": [
+    "Medicare and",
+    "Medicaid, 1965"
+   ],
+   "body": "Hospital coverage of people 65 and over rose from 56% in 1963 to 97% by 1970, and Medicare's rules pushed hospitals to desegregate. About 5.1 million people get Medicaid home care.",
+   "left": "1.2 million adults fall in the coverage gap in 10 states that didn't expand Medicaid, Georgia among them, and about 700,000 wait on home-care lists.",
+   "evidence_ids": [
+    "E133",
+    "E134",
+    "E135",
+    "E136"
+   ],
+   "beside": {
+    "ashford": [
+     "E1",
+     "DW1"
+    ],
+    "dunmore": [
+     "P2",
+     "DW2"
+    ]
+   },
+   "under": [],
+   "rep": [
+    5.5,
+    6.3
+   ],
+   "draw": {}
   }
  ]
 }
