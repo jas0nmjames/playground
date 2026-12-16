@@ -125,4 +125,4 @@ Kept from the first version of this plan, because they aren't in the bucket: pas
 
 ## 6. Status
 
-Planned Dec 15, rewritten Dec 16 against the bucket doc. All decisions are made except E4 and E5, which proceed as recommended unless Jason says otherwise. I1 done Dec 16 ([medianville-equity-audit.md](medianville-equity-audit.md)). Next: I2a and I2b, the section 4 "close now" items and I5(b). Dec 16: group F's four "close now" gaps (F-1, F-3, F-5a, F-5e) are done (section 3); section 4's six are still to do.
+Planned Dec 15, rewritten Dec 16 against the bucket doc. All decisions are made except E4 and E5, which proceed as recommended unless Jason says otherwise. I1 done Dec 16 ([medianville-equity-audit.md](medianville-equity-audit.md)). I2a and I2b done Dec 16 (section 5 of the audit doc). Next: the section 4 "close now" items, I5(b), and I2c with the next run. Dec 16: group F's four "close now" gaps (F-1, F-3, F-5a, F-5e) are done (section 3); section 4's six are still to do.
