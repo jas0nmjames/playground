@@ -1830,6 +1830,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<li><button class="row${extra}" data-id="${r.record_id}" aria-label="${esc(label)}">${iconSVG(r._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(r))}</span>${pill}</span><span class="sub">${esc(subLine(r))}</span></span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(r._t)}</span></span></button></li>`;
   }
 
+  // A touch is down, or lifted under 400 ms ago: the window in which iOS watches the page for new content before it sends
+  // the click. Fingers are kept by id; a new gesture starts clean (iOS can end a touch with no pointerup), and one held
+  // over 10 s no longer counts.
+  const touch = { down: new Map(), upAt: -1e9 };
+  const touchQuiet = () => { const now = performance.now(); if (now - touch.upAt < 400) return true; for (const t of touch.down.values()) if (now - t < 10000) return true; return false; };
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; if (e.isPrimary) touch.down.clear(); touch.down.set(e.pointerId, performance.now()); }, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (e.pointerType !== 'mouse' && touch.down.delete(e.pointerId)) touch.upAt = performance.now(); }, true);
+
   // ---------- activity feed ----------
   // The feed holds still while someone is using it, so a row can't move out from under a click: a mouse over it, the
   // list scrolled away from the top, focus inside it, a touch in the last few seconds, or, on a touch screen, the
@@ -1850,7 +1858,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (canHover.matches) return this.box.matches(':hover');
       return performance.now() - this.touchedAt < 6000 || (smallScreen() && $('#rail').classList.contains('open'));
     },
+    // iOS Safari treats a tap as a hover, and sends no click, when new buttons appear on the page just after the finger
+    // lands (WebKit's content-change check). At 5 and 20 min/s the feed added rows every frame, even in the closed drawer
+    // off screen, so taps on Pause, the speeds and most other controls were lost while it played. The feed stays still
+    // while a finger is down and for a moment after, and doesn't touch the page at all while the drawer hides it.
+    hidden() { return smallScreen() && !$('#rail').classList.contains('open'); },
     flush(force) {
+      if (!force && (this.hidden() || touchQuiet())) return;
       if (!force && this.held()) { this.showWaiting(); return; }
       this.waiting = 0; this.showWaiting();
       if (!this.pending.length) return;
@@ -1875,6 +1889,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     rebuild() {
       this.pending = []; this.waiting = 0; this.showWaiting(); const out = [];
       for (let i = S.idx - 1; i >= 0 && out.length < this.max; i--) { const r = H.records[i]; if (S.filters.has(r._vk)) out.push(r); }
+      if (this.hidden()) { this.el.textContent = ''; this.pending = out.reverse(); return; } // drawn when the drawer opens
       this.el.innerHTML = out.map((r) => rowHTML(r, S.selId === r.record_id ? ' sel' : '')).join('');
     },
     mark() { $$('.row', this.el).forEach((b) => { const on = b.dataset.id === S.selId; b.classList.toggle('sel', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); }); },
@@ -3108,6 +3123,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function openDrawer(on) {
     const rail = $('#rail'); rail.classList.toggle('open', on); $('#drawer-btn').setAttribute('aria-expanded', on);
     rail.inert = smallScreen() && !on; syncChrome();
+    if (on) Feed.flush(true); // the rows that came in while the drawer was closed
     if (on && smallScreen()) { const t = $('#sheet-title') && !$('#sheet').hidden ? $('#sheet-title') : $('#rail h2'); t && t.focus && setTimeout(() => t.focus(), 30); }
   }
   function syncDrawer() { const rail = $('#rail'); rail.inert = smallScreen() && !rail.classList.contains('open'); $('#drawer-btn').hidden = !smallScreen(); }
