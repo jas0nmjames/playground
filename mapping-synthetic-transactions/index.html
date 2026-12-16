@@ -236,6 +236,7 @@ body.rm .lens-panel, body.rm .lens-dim, body.rm .lens-city { transition:none !im
 .go .gi { width:40px; height:40px; border-radius:10px; background:#E8EEFE; color:var(--blue); display:grid; place-items:center; }
 .go b { display:block; font-size:15px; font-weight:600; }
 .go small { display:block; font-size:13px; color:var(--ink2); margin-top:2px; line-height:1.4; }
+.go small.lc { font-variant-numeric:tabular-nums; }
 .go .chev { color:var(--ink2); font-size:18px; }
 .go.off { grid-template-columns:40px minmax(0,1fr); cursor:default; }
 .go.off:hover { background:none; }
@@ -1924,10 +1925,26 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     async loadDoc() {
       if (this.doc) return this.doc;
       try { const res = await fetch('systems-lens/blocks.json'); if (res.ok) this.doc = await res.json(); } catch (e) { /* the lens says so when opened */ }
+      try { const res = await fetch('data/plan/v2/lens-footprints.json'); if (res.ok) this.foot = (await res.json()).blocks; } catch (e) { /* no outline on the board, nothing else changes */ }
       if (this.doc) $('#lens-block').innerHTML = this.doc.blocks.map((b) => `<option value="${b.id}">${esc(b.name)} · ${b.district}</option>`).join('');
       return this.doc;
     },
     block(id) { return this.doc && this.doc.blocks.find((b) => b.id === id); },
+    foot: null,
+    // the board tiles to outline for a record or household (decision 4.11): its block's tiles (tools/lens_footprints.py),
+    // or, off the mapped blocks, every tile in its district's cells; null when there is nothing mapped
+    area(blk, d) {
+      if (blk && this.foot && this.foot[blk]) return { block: blk, tiles: this.foot[blk].tiles, district: false };
+      if (d && this.districtBlock(d)) return { block: this.districtBlock(d).id, tiles: H.tiles.filter((t) => t.cell && t.cell.district === d).map((t) => [t.x, t.y]), district: true };
+      return null;
+    },
+    // the block's circumstances counted by layer, for the details sheet: on the block, or its district tier
+    layerCounts(bid, district) {
+      const b = this.block(bid); if (!b) return null;
+      const n = { econ: 0, pol: 0, env: 0, soc: 0, hist: 0 };
+      for (const c of b.contexts) { if ((c.scope === 'district') !== !!district) continue; const k = c.layer === 'cult' ? 'soc' : c.layer; if (k in n) n[k]++; }
+      return n;
+    },
     // the mapped block for a district code (D1..D6), when it has a district tier
     districtBlock(d) { return (d && this.doc && this.doc.blocks.find((b) => b.district === d && b.contexts.some((c) => c.scope === 'district'))) || null; },
     pattern(bid, pid) { const b = this.block(bid); return b && b.patterns.find((p) => p.id === pid); },
@@ -2233,6 +2250,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     else if (v.type === 'pin') { const q = S.pins.get(v.key); p = q && q.tile && q.tile.org; }
     return p && p.anchor ? p.anchor : null;
   }
+  // the selected record's or household's lens block, as board tiles to outline (decision 4.11); places and the rest get none
+  function lensAreaOf(v) {
+    if (!v) return null;
+    if (v.type === 'record') { const r = H.recById.get(v.id); return r ? Lens.area(r._blk, r.district) : null; }
+    if (v.type === 'hhday' || v.type === 'party') { const p = H.party.get(v.id); return p ? Lens.area(p.block, p.dist) : null; }
+    return null;
+  }
   function fullBuildingOf(v) {
     if (!v || !MVPlan.addr) return null;
     if (v.type === 'place') return v.b || (placeModel(v) || {}).b || null;
@@ -2242,6 +2266,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function applyHighlight() {
     const v = Sheet.stack[Sheet.stack.length - 1] || null;
     if (views.mini && views.mini.ring) views.mini.ring(S.view === 'mini' ? miniAnchorOf(v) : null);
+    if (views.mini && views.mini.outline) views.mini.outline(S.view === 'mini' ? lensAreaOf(v) : null);
     if (views.full && views.full.highlight) views.full.highlight({ ring: S.view === 'full' ? fullBuildingOf(v) : null, tint: S.view === 'full' && v && v.type === 'group' ? v.tint : [] });
   }
   const pushSheet = (v, opener) => { Sheet.stack.length ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
@@ -2362,13 +2387,20 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const explorerGo = (kind, id, sub) => `<a class="go" href="explorer/#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const LAYERS_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  // the block's circumstances by layer, as one line under "Open in systems lens" (decision 4.11): what the lens holds, in counts
+  const LAYER_WORDS = [['econ', 'economic'], ['pol', 'political'], ['env', 'built and natural'], ['soc', 'social'], ['hist', 'historical']];
+  function lensCountsHTML(bid, district) {
+    const n = Lens.layerCounts(bid, district); if (!n) return '';
+    const parts = LAYER_WORDS.filter(([k]) => n[k]).map(([k, w]) => `${n[k]} ${w}`);
+    return parts.length ? `<small class="lc">${district ? 'Across the district: ' : ''}${parts.join(' · ')}</small>` : '';
+  }
   function closerHTML(r) {
     const k = Lens.match(r), day = r.household_id
       ? `<button class="go" data-hhday="${r.household_id}"><span class="gi">${CLOCK_ICON}</span><span><b>This household’s day</b><small>Every record for ${esc(r.household_id)}, in time order</small></span><span class="chev" aria-hidden="true">›</span></button>` : '';
     let lens, db;
-    if (k) lens = `<button class="go" data-lens="${k.block}/${k.pattern}" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this · ${esc(Lens.sub(k))}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
-    else if (r._blk) { const b = Lens.block(r._blk); lens = `<button class="go" data-lens="${r._blk}/" data-hh="${esc(r.household_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shapes this household’s block · ${esc(b ? b.name : 'A mapped block')}; this record isn’t one of its patterns</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
-    else if ((db = Lens.districtBlock(r.district))) lens = `<button class="go" data-lens="${db.id}/district" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shapes places like this · across ${esc(db.districtName)}, where ${esc(db.name)} is mapped</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    if (k) lens = `<button class="go" data-lens="${k.block}/${k.pattern}" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this · ${esc(Lens.sub(k))}</small>${lensCountsHTML(k.block)}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    else if (r._blk) { const b = Lens.block(r._blk); lens = `<button class="go" data-lens="${r._blk}/" data-hh="${esc(r.household_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shapes this household’s block · ${esc(b ? b.name : 'A mapped block')}; this record isn’t one of its patterns</small>${lensCountsHTML(r._blk)}</span><span class="chev" aria-hidden="true">›</span></button>`; }
+    else if ((db = Lens.districtBlock(r.district))) lens = `<button class="go" data-lens="${db.id}/district" data-from="${esc(r.record_id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shapes places like this · across ${esc(db.districtName)}, where ${esc(db.name)} is mapped</small>${lensCountsHTML(db.id, true)}</span><span class="chev" aria-hidden="true">›</span></button>`;
     else lens = `<div class="go off"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>This record has no district, so there is no mapped block to open.</small></span></div>`;
     const data = r._real ? explorerGo('record', r.record_id, `${esc(r.record_id)} with every field, as a table`) : '';
     const ai = r._real ? `<button class="go" data-copyai="${esc(r.record_id)}"><span class="gi">${COPY_ICON}</span><span><b>Copy for AI</b><small>${esc(r.record_id)} as JSON, with context for an assistant</small></span></button>` : '';
@@ -2421,11 +2453,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   function hhLensHTML(p, so) {
     const b = Lens.block(p.block), n = so.filter((r) => r._pat).length;
-    return `<button class="go" data-lens="${p.block}/" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this household’s day · ${esc(b ? b.name : 'A mapped block')} · ${n ? `${n} of its records so far follow mapped patterns` : 'none of its records so far follow mapped patterns'}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    return `<button class="go" data-lens="${p.block}/" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this household’s day · ${esc(b ? b.name : 'A mapped block')} · ${n ? `${n} of its records so far follow mapped patterns` : 'none of its records so far follow mapped patterns'}</small>${lensCountsHTML(p.block)}</span><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // a household off the mapped block opens its district's block on the district tier
   function hhDistrictHTML(p, db) {
-    return `<button class="go" data-lens="${db.id}/district" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this household’s day · across ${esc(db.districtName)}, where ${esc(db.name)} is mapped</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    return `<button class="go" data-lens="${db.id}/district" data-hh="${esc(p.id)}"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>What shaped this household’s day · across ${esc(db.districtName)}, where ${esc(db.name)} is mapped</small>${lensCountsHTML(db.id, true)}</span><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // the Miniature: one home stands for a whole representative group; Full scale: the household's own address
   function standsLine(p) {
@@ -3195,7 +3227,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (err) { /* a sandboxed frame */ }
       Hash.ready = false; Hash.last = null; openFromHash();
     });
-    Lens.loadDoc().then(() => setTimeout(() => Lens.load(Lens.last || 'larkin'), 4000));
+    Lens.loadDoc().then(() => { applyHighlight(); return setTimeout(() => Lens.load(Lens.last || 'larkin'), 4000); });
     const tl = $('#tl');
     tl.addEventListener('input', () => { seek(+tl.value); updateTimeline(); });
     tl.addEventListener('keydown', (e) => {
@@ -3584,7 +3616,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     Hash.ready = true;
   }
   Hash.wantMap = Hash.parse().view === 'map';
-  App.Sheet = Sheet; App.Hash = Hash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
+  App.Sheet = Sheet; App.Hash = Hash; App.Lens = Lens; App.openFromHash = openFromHash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
   App.headPoint = headPoint; App.progress = progress; App.seek = seek; App.select = selectRecord; App.setView = setView; App.setPlaying = setPlaying; App.hitFlights = hitFlights; App.openHouseholdDay = openHouseholdDay;
 })();
 </script>
@@ -4881,6 +4913,39 @@ function syncRing(S) {
   ringObj.visible = true; ringObj.position.set(ringAt[0], Y0 + 0.01, ringAt[1]);
   ringObj.scale.setScalar(Math.max(0.32, dist() * 0.045) * pulse);
 }
+// ---------- the selected record's lens block: its tiles tinted, one outline round them (decision 4.11) ----------
+// Only while a record or household is selected and the lens is shut; no number, no name, no history on the land.
+// area: { tiles: [[x, y], ...], district: bool } in board tiles, or null. A district (a record off the block) is lighter.
+let outlineObj = null, outlineKey = '';
+function setOutline(area) {
+  const key = area ? (area.district ? 'd:' : 'b:') + area.tiles.join(';') : '';
+  if (key === outlineKey) return; outlineKey = key;
+  if (outlineObj) { scene.remove(outlineObj); outlineObj.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); outlineObj = null; }
+  if (!area || !area.tiles.length) return;
+  const has = new Set(area.tiles.map(([x, y]) => x + ',' + y)), c0 = (H.NX - 1) / 2, r0 = (H.NY - 1) / 2;
+  const quads = (list) => { // list of [x0, z0, x1, z1] rectangles to one flat geometry
+    const pos = new Float32Array(list.length * 18); let i = 0;
+    for (const [a, b, c, d] of list) for (const [x, z] of [[a, b], [a, d], [c, b], [c, b], [a, d], [c, d]]) { pos[i++] = x; pos[i++] = 0; pos[i++] = z; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); return g;
+  };
+  const edges = (w) => { const L = [];
+    for (const [tx, ty] of area.tiles) {
+      const x0 = tx - c0 - 0.5, x1 = x0 + 1, z0 = ty - r0 - 0.5, z1 = z0 + 1;
+      if (!has.has(tx + ',' + (ty - 1))) L.push([x0 - w, z0 - w, x1 + w, z0 + w]);
+      if (!has.has(tx + ',' + (ty + 1))) L.push([x0 - w, z1 - w, x1 + w, z1 + w]);
+      if (!has.has(tx - 1 + ',' + ty)) L.push([x0 - w, z0 - w, x0 + w, z1 + w]);
+      if (!has.has(tx + 1 + ',' + ty)) L.push([x1 - w, z0 - w, x1 + w, z1 + w]);
+    } return L; };
+  // drawn over everything, like the selection ring, so buildings never hide it
+  const m = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const g = new THREE.Group(), dim = !!area.district;
+  const tint = new THREE.Mesh(quads(area.tiles.map(([tx, ty]) => [tx - c0 - 0.5, ty - r0 - 0.5, tx - c0 + 0.5, ty - r0 + 0.5])), m(0x1f5af0, dim ? 0.1 : 0.22));
+  const halo = new THREE.Mesh(quads(edges(0.065)), m(0xffffff, dim ? 0.75 : 1));
+  const line = new THREE.Mesh(quads(edges(0.035)), m(0x0e1b2e, dim ? 0.7 : 1));
+  tint.renderOrder = 997; halo.renderOrder = 998; line.renderOrder = 999; halo.position.y = 0.001; line.position.y = 0.002;
+  g.add(tint, halo, line); g.position.y = Y0 + 0.012; g.traverse((o) => o.layers.set(1)); g.userData = { tiles: area.tiles.length, district: dim };
+  scene.add(g); outlineObj = g;
+}
 // ---------- movers: pick them, ring the hovered and the selected one, follow one for a few seconds (decision 3.37) ----------
 let moverHoverId = null, follow = null, moverRings = null;
 const moverPx = (a) => project(new THREE.Vector3(a.obj.position.x, Y0 + 0.07, a.obj.position.z));
@@ -5190,6 +5255,9 @@ window.MiniView = {
   setQuality(q) { const n = q === 'light' ? 1024 : 2048; if (collar && n !== collarSize) sizeCollar(n); else collarSize = n; },
   // ring(anchor | null): a flat ring on the ground at a building; anchor is a v3 party's anchor [x, y, z] (or [x, z])
   ring(a) { ringAt = a ? [a[0], a.length > 2 ? a[2] : a[1]] : null; },
+  // outline({ tiles, district } | null): the selected record's lens block on the board (decision 4.11)
+  outline: setOutline,
+  outlined: () => (outlineObj ? { ...outlineObj.userData } : null),
   reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
   labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
