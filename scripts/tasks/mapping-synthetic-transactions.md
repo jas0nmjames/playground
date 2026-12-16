@@ -80,7 +80,8 @@ Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken (f
 ## Medianville · Impacts
 - [x] Labeler note (#188)
 - [x] I1 audit and I5 credits (reference/medianville-impacts-audit.md, reference/medianville-credits.md)
-- [ ] Close the gaps the I1 audit found (energy rows after Dec 9, root README row), once Jason decides how
+- [x] Close the I1 audit's gaps: "not measured" rows after Nov 25, root README row synced
+- [ ] Measure past sessions where transcripts allow; one wording for the 18 Wh unit
 
 ## Medianville · Not scheduled
 - [ ] Phone check of Balanced and High

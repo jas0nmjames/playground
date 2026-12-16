@@ -1,6 +1,6 @@
 # Medianville impacts audit (I1)
 
-Impacts plan step I1, Dec 16, 2026: what exists today for Medianville's carbon, water and energy notes, how they are worked out, and which work has no usage record yet. An inventory only: no README, table or figure was changed.
+Impacts plan step I1, Dec 16, 2026: what exists today for Medianville's carbon, water and energy notes, how they are worked out, and which work has no usage record yet. An inventory first; two of its fixes were then made at Jason's go-ahead (see the end).
 
 Model / effort / fan-out: Claude Code on Opus 5.5, low effort; no subagents.
 
@@ -66,3 +66,9 @@ Merged into `development` after Nov 25 and not in the table (one session often m
 - **Sync the root row** with the project table (and rename it to Medianville).
 - **Agree one wording** for the 18 Wh unit.
 - **Going forward:** each session adds its own row in the same PR, as the plan's status rule does for the plan.
+
+## Done after the audit (Jason, Dec 16)
+
+- The project README's table gains a "not measured" row for each session after Nov 25, grouped by pull request with the models from their commits, and one for the Claude app work. Countable totals are unchanged.
+- The root README's row is renamed Medianville and synced to the project table (16 counted, 34.380 kWh), so the playground total is now 49.986 kWh, 19.313 kg CO₂ and 33.633 L.
+- Left for later: the "per prompt" wording, the Model / effort / fan-out lines, and measuring past sessions.
