@@ -285,7 +285,8 @@ a.go { text-decoration:none; }
    bar wraps, so the context line (the district note included) stays readable */
 @media (max-width:760px) {
   .lens { position:fixed; z-index:45; }
-  .lens-panel { grid-template-rows:auto minmax(0,1fr); }
+  /* the lens's bottom sheet stops above the home bar and Safari's bottom toolbar (an iframe can't read the inset itself) */
+  .lens-panel { grid-template-rows:auto minmax(0,1fr); padding-bottom:env(safe-area-inset-bottom, 0px); background:var(--surface); }
   .lens-bar { flex-wrap:wrap; gap:6px 10px; padding:6px 12px 8px; min-height:52px; }
   .lens-sel { flex:1; min-width:0; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }

@@ -1,0 +1,40 @@
+measure,group,value,unit,kind,source,where
+births,all,3628934.0,births in 2024,printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 1, Births, all races and origins"
+birth_rate,all,10.7,"births per 1,000 population",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 1, Birth rate"
+general_fertility_rate,females 15-44,53.8,"births per 1,000 females 15-44",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 1, Fertility rate"
+total_fertility_rate,all,1599.5,"births per 1,000 women over a lifetime",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+birth_rate_by_age,15-19,12.6,"births per 1,000 women",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+birth_rate_by_age,20-24,55.8,"births per 1,000 women",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+birth_rate_by_age,25-29,89.5,"births per 1,000 women",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+birth_rate_by_age,30-34,93.7,"births per 1,000 women",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+birth_rate_by_age,35-39,54.3,"births per 1,000 women",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+birth_rate_by_age,40-44,12.7,"births per 1,000 women",printed,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,"Table 2, 2024 row"
+deaths,all,3072666.0,resident deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Summary; data table for Figure 2, Total"
+age_adjusted_death_rate,all,722.1,"deaths per 100,000 U.S. standard population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 2, Total"
+life_expectancy,at birth,79.0,years,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Key findings; data table for Figure 1
+infant_deaths,under 1,20050.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 5, All causes"
+infant_mortality_rate,under 1,552.5,"deaths per 100,000 live births",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 5, All causes"
+deaths_by_age,1-4,3843.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,1-4,0.256,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,5-14,5940.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,5-14,0.145,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,15-24,29953.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,15-24,0.669,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,25-34,57827.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,25-34,1.245,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,35-44,97430.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,35-44,2.139,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,45-54,157770.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,45-54,3.869,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,55-64,358196.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,55-64,8.598,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,65-74,628416.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,65-74,17.729,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,75-84,822944.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,75-84,42.64,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+deaths_by_age,85+,890240.0,deaths in 2024,printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,Data table for Figure 3
+death_rate_by_age,85+,138.34,"deaths per 1,000 population",printed,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,"Data table for Figure 3 (per 100,000, divided by 100)"
+population_implied,all,339152710,residents (births / birth rate),derived,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,Table 1
+crude_death_rate,all,9.06,"deaths per 1,000 population",derived,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,deaths / implied population; +/-0.5% from the birth rate's rounding
+births_per_day_per_100k,all,2.93,"births a day per 100,000 residents",derived,https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf,birth rate x 100 / 365
+deaths_per_day_per_100k,all,2.48,"deaths a day per 100,000 residents",derived,https://www.cdc.gov/nchs/data/databriefs/db548.pdf,crude death rate x 100 / 365

@@ -1,0 +1,6 @@
+loan_type,quarter,balance_new_30p_year_pct,account_new_30p_year_pct,account_new_30p_month_pct,basis,accounts_millions,source,note
+mortgage,26:Q3,3.97,3.42,0.285,sourced_accounts,87.14,https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx,"page 15: current accounts to 30-60 days late, quarters 25:Q4 to 26:Q3 summed"
+credit_card,26:Q3,8.39,4.36,0.363,estimate,660.83,https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx,"page 13 balance rate x 0.52, the accounts-to-balances ratio of cards 30+ days past due at large banks (Philadelphia Fed, 2025 Q3)"
+auto_loan,26:Q3,7.96,7.96,0.663,balance_proxy,108.45,https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx,page 13 balance rate; no per-account flow published
+student_loan,26:Q3,7.95,7.95,0.662,balance_proxy,,https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx,page 13 balance rate; distorted by the re-reporting of defaulted federal loans since 2025
+heloc,26:Q3,2.3,2.3,0.192,balance_proxy,13.35,https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx,page 13 balance rate; no per-account flow published
