@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Medianville Exploded Lens</title>
 <meta name="description" content="The Medianville systems lens: one composite block in each of the simulated city&#x27;s six districts, drawn as layers of the circumstances behind its records, with the feedback loops that keep them going. Composites of documented US patterns, not real places.">
 <link rel="canonical" href="https://medianville.jasonjames.works/systems-lens/">
@@ -196,7 +196,7 @@ body.embed #plates{max-height:calc(100vh - 24px)}
 }
 
 /* phones (under 700px wide), option B: full-height stack, the switch and a Layers button above it, details in a bottom sheet */
-.grab,.peek,.phonebar,.pph,.phonenote{display:none}
+.grab,.peek,.phonebar,.pph,.phonenote,.sheettitle{display:none}
 body.phone .pph{display:inline}
 body.phone .pdesk,body.phone .flabel.pdesk{display:none}
 body.phone .plate .flabel{display:none}
@@ -226,15 +226,18 @@ body.phone .grab{all:unset;display:block;flex:none;height:26px;cursor:grab;touch
 body.phone .grab::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--ctrl)}
 body.phone .grab:focus-visible::before{outline:2px solid var(--blue);outline-offset:3px}
 body.phone .rail-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-body.phone .peek{display:block;flex:none;padding:0 16px}
-body.phone .peek:empty{display:none}
-body.phone .peek:not(:empty) + .railbody #detail > .sheet:first-child > h3.title:first-child{display:none}
-body.phone .peek .title{font-size:19px}
-body.phone .peek .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}
-body.phone .chipbtn{all:unset;cursor:pointer;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:999px}
+/* "Pick a pattern to trace" is its own card above the sheet, shown only while nothing is picked and the sheet is down */
+body.phone .peek{display:block;position:absolute;left:12px;right:12px;bottom:calc(var(--sheet-h,84px) + 10px);z-index:2;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:10px 0 2px}
+body.phone .peek:empty,body.phone .peek.off{display:none}
+body.phone .peek h3{font-size:15px;font-weight:700;margin:0 12px}
+body.phone .peek .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 8px;scrollbar-width:none}
+body.phone .chipbtn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:13.5px;white-space:nowrap}
 body.phone .chipbtn:focus-visible{outline:2px solid var(--blue)}
-body.phone .chipbtn .ic{width:36px;height:36px;font-size:14px}
-body.phone .railbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 28px}
+body.phone .chipbtn .ic{width:34px;height:34px;font-size:14px}
+/* the sheet's own title while nothing is picked: it holds the block, layers, loops and key */
+body.phone .sheettitle{display:block;flex:none;padding:0 16px 10px;font-weight:700;font-size:16px}
+body.phone aside.rail:not(.bare) .sheettitle,body.phone aside.rail.bare #detail{display:none}
+body.phone .railbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(28px + env(safe-area-inset-bottom, 0px))}
 body.phone .railbody > section:not(#detail):not(#loopcard){border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
 body.phone .railbody > section h2{font-size:16px;font-weight:700;margin:0 0 2px}
 body.phone .railbody .hint{font-size:12.5px;color:var(--ink2);margin:0 0 8px}
@@ -327,13 +330,14 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
     </nav>
     <div class="stage">
       <div class="phonebar" id="phonebar"><button type="button" class="btn layersbtn" id="layersbtn">Layers</button></div>
+      <div class="peek" id="peek" role="group" aria-label="Pick a pattern to trace"></div>
       <div class="soloNote" id="soloNote" hidden>One layer shown. Links and loops return with all layers.</div>
       <svg id="plates" viewBox="0 0 1158 930" role="group" aria-roledescription="exploded layers" aria-label="Exploded view of a block as six aligned layers"></svg>
     </div>
     <aside id="rail" class="rail" aria-labelledby="rail-h">
       <button type="button" class="grab" id="grab" aria-label="Details: show more" aria-controls="rail"></button>
+      <div class="sheettitle" aria-hidden="true">Layers, loops and key</div>
       <div class="rail-head"><h2 id="rail-h">Details</h2></div>
-      <div class="peek" id="peek"></div>
       <div class="railbody">
         <section id="detail" aria-live="polite"></section>
         <section id="loopcard" aria-live="polite"></section>
@@ -1306,13 +1310,19 @@ window.addEventListener("message", e => {
   const legend = document.getElementById("legend");
   const home = [seg, ...toolSecs, legend].map(el => ({el, parent:el.parentNode, next:el.nextSibling}));
   const extra = h("p", {class:"note phonenote", text:FOOTNOTE.textContent});
-  const PEEK = 118;
+  // the peek clears the phone's home bar (and, where Safari reports it, its bottom toolbar)
+  const probe = h("div", {style:"position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom, 0px)"}, document.body);
+  const SAFE = () => Math.min(48, parseFloat(getComputedStyle(probe).paddingBottom) || 0);
   let snap = "peek", H = 0, drag = null, lastVis = 0;
-  const heights = () => ({peek:Math.min(PEEK, H), half:Math.round(H * .52), full:Math.max(PEEK, H - 64)});
+  const PEEK = () => 76 + SAFE();
+  const heights = () => ({peek:Math.min(PEEK(), H), half:Math.round(H * .52), full:Math.max(PEEK(), H - 64)});
+  // nothing picked on the block itself: the sheet holds the block, layers, loops and key, and patterns are picked from the card above it
+  const bare = () => !state.sel && !state.district && state.side !== "helped";
   function setView(){
     if(!PHONE.on){ svgP.setAttribute("viewBox", "0 0 1158 930"); svgP.style.height = ""; BOTTOM = 900; LB = 20; RB = CX - 12; BG.setAttribute("x", 0); BG.setAttribute("width", 1158); BG.setAttribute("height", 930); return; }
     // the stack sits between the bar and the sheet (at most half up), cropped to the plates and their names
-    const hs = heights(), top = bar.offsetHeight + 12, vis = Math.max(160, H - Math.min(rail.offsetHeight || hs.peek, hs.half) - top);
+    const hs = heights(), top = bar.offsetHeight + 12, card = peek.classList.contains("off") || !peek.firstChild ? 0 : peek.offsetHeight + 10;
+    const vis = Math.max(160, H - Math.min(rail.offsetHeight || hs.peek, hs.half) - top - card);
     if(Math.abs(vis - lastVis) < 2 && svgP.getAttribute("viewBox") !== "0 0 1158 930") return;
     lastVis = vis;
     const W = stage.clientWidth || 390, X = 36, VW = 770, VH = Math.max(560, Math.round(VW * vis / W));
@@ -1322,7 +1332,8 @@ window.addEventListener("message", e => {
     relayout();
   }
   function apply(px){
-    rail.style.height = px + "px";
+    rail.style.height = px + "px"; main.style.setProperty("--sheet-h", px + "px");
+    peek.classList.toggle("off", snap !== "peek"); rail.classList.toggle("bare", PHONE.on && bare());
     grab.setAttribute("aria-label", snap === "full" ? "Details: show less" : "Details: show more");
     rail.dataset.snap = snap;
   }
@@ -1334,15 +1345,16 @@ window.addEventListener("message", e => {
     railbody.scrollTop = 0;
   };
   function renderPeek(){
-    peek.innerHTML = "";
-    if(!PHONE.on || state.sel || state.district || state.side === "helped") return;
-    h("h3", {class:"title", text:"Pick a pattern to trace"}, peek);
+    peek.innerHTML = ""; rail.classList.toggle("bare", PHONE.on && bare());
+    if(!PHONE.on || !bare()) return;
+    h("h3", {text:"Pick a pattern to trace"}, peek);
     const row = h("div", {class:"chips"}, peek);
     RECORDS.forEach(r => {
       const b = h("button", {type:"button", class:"chipbtn", "aria-label":`Pattern ${r.n}, ${r.pattern || r.title}`}, row);
-      b.appendChild(icon(r.id));
+      b.appendChild(icon(r.id)); h("span", {text:r.pattern || r.title}, b);
       b.addEventListener("click", () => { state.loop = loopFor(r.id) || state.loop; select(r.id); renderLoopCard(); });
     });
+    requestAnimationFrame(setView);
   }
   function move(on){
     if(on){
