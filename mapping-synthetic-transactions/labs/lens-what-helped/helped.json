@@ -1,0 +1,296 @@
+{
+ "note": "Lab copy of research pass E section 4 (evidence/research-pass-e.md), the enabling-contexts list. Paraphrased, with evidence ids and grades. 'eases' pairs each entry with circumstances already in systems-lens/blocks.json: these pairings are proposals for Jason, not findings. Not read by the viewer.",
+ "items": [
+  {
+   "id": "G1",
+   "blocks": [
+    "*"
+   ],
+   "title": "Deposit insurance",
+   "year": "1933",
+   "layer": "pol",
+   "effect": "About 9,000 banks suspended operations in 1930–33. No depositor has lost insured funds since the FDIC began in 1934.",
+   "ev": [
+    "E127 A"
+   ],
+   "left": "About 6% of adults have no bank account (2025).",
+   "levs": [
+    "E128 A",
+    "E014"
+   ],
+   "contested": null,
+   "eases": {
+    "pelham": [
+     "DW1"
+    ],
+    "dunmore": [
+     "EC2"
+    ]
+   }
+  },
+  {
+   "id": "G2",
+   "blocks": [
+    "*",
+    "dunmore"
+   ],
+   "title": "Social Security",
+   "year": "1935",
+   "layer": "pol",
+   "effect": "Keeps about 23.5M people above poverty. Older-adult poverty would be 37.6% without it, against 10.3% with it. Studies using tax records put the effect about a third lower.",
+   "ev": [
+    "E129 B",
+    "E130 B"
+   ],
+   "left": "The 1935 Act covered about half of jobs and left out farm and domestic workers.",
+   "levs": [
+    "E131 B"
+   ],
+   "contested": "Why those workers were left out: SSA's historian finds administrative reasons, many scholars find racial ones. A center-right analysis notes three in four of them were white.",
+   "cevs": [
+    "E131 B",
+    "E132 C"
+   ],
+   "eases": {
+    "dunmore": [
+     "S1"
+    ]
+   }
+  },
+  {
+   "id": "G3",
+   "blocks": [
+    "*",
+    "ashford"
+   ],
+   "title": "Medicare and Medicaid",
+   "year": "1965",
+   "layer": "pol",
+   "effect": "Hospital coverage of people 65+ rose from 56% in 1963 to 97% by 1970. Medicare certification pushed hospitals to desegregate. About 5.1M people get Medicaid home care.",
+   "ev": [
+    "E133 A",
+    "E134 B",
+    "E136 A"
+   ],
+   "left": "1.2M adults are in the coverage gap in 10 states that didn't expand Medicaid. About 700,000 are on home-care waiting lists.",
+   "levs": [
+    "E135 A",
+    "E136"
+   ],
+   "contested": null,
+   "eases": {
+    "ashford": [
+     "E1",
+     "DW1"
+    ],
+    "dunmore": [
+     "P2",
+     "DW2"
+    ]
+   }
+  },
+  {
+   "id": "FH1",
+   "blocks": [
+    "foxhollow"
+   ],
+   "title": "The GI Bill and the 30-year mortgage",
+   "year": "1934–44",
+   "layer": "hist",
+   "effect": "Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it. The GI Bill raised college attainment for white men and Black men born outside the South.",
+   "ev": [
+    "E137 A",
+    "E138 A",
+    "E140 A"
+   ],
+   "left": "Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population. The GI Bill did little for Southern Black veterans.",
+   "levs": [
+    "E139 B",
+    "E140"
+   ],
+   "contested": null,
+   "eases": {
+    "foxhollow": [
+     "H1"
+    ]
+   }
+  },
+  {
+   "id": "L1",
+   "blocks": [
+    "larkin"
+   ],
+   "title": "The Fair Housing Act and the CRA",
+   "year": "1968, 1977",
+   "layer": "pol",
+   "effect": "The Community Reinvestment Act raised bank mortgage lending in the tracts it targets by about 4–8%.",
+   "ev": [
+    "E142 A"
+   ],
+   "left": "No significant effect on other kinds of credit since 1999. 32,321 housing discrimination complaints were filed in 2024.",
+   "levs": [
+    "E143 A",
+    "E145 B"
+   ],
+   "contested": "Whether the CRA fed the subprime boom.",
+   "cevs": [
+    "E144 B"
+   ],
+   "eases": {
+    "larkin": [
+     "H1",
+     "DH1",
+     "P1"
+    ]
+   }
+  },
+  {
+   "id": "L2",
+   "blocks": [
+    "larkin"
+   ],
+   "title": "Tax refunds for working families",
+   "year": "1975 on",
+   "layer": "pol",
+   "effect": "The Earned Income and Child Tax Credits together lift about 8.2M people above poverty. The 2021 expansion cut child poverty nearly in half.",
+   "ev": [
+    "E146 B",
+    "E147 A"
+   ],
+   "left": "About 19M children get less than the full credit. Workers without children get at most $308.",
+   "levs": [
+    "E148 B"
+   ],
+   "contested": "An estimated 33% of EITC payments were improper in FY2025.",
+   "cevs": [
+    "E149 A"
+   ],
+   "eases": {
+    "larkin": [
+     "EC1",
+     "DW1"
+    ]
+   }
+  },
+  {
+   "id": "A1",
+   "blocks": [
+    "ashford"
+   ],
+   "title": "Pell grants",
+   "year": "1972",
+   "layer": "pol",
+   "effect": "For first-time, full-time community college students, the grant has covered tuition and fees on average since 2009–10.",
+   "ev": [
+    "E151 B"
+   ],
+   "left": "The largest grant covers about 30% of a public four-year college's cost, against about 80% in the mid-1970s.",
+   "levs": [
+    "E150 A"
+   ],
+   "contested": null,
+   "eases": {
+    "ashford": [
+     "EC1",
+     "DH1"
+    ]
+   }
+  },
+  {
+   "id": "D1",
+   "blocks": [
+    "dunmore"
+   ],
+   "title": "Rural electrification",
+   "year": "1935",
+   "layer": "hist",
+   "effect": "Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.",
+   "ev": [
+    "E152 B",
+    "E153 A"
+   ],
+   "left": "Uneven by state: Oklahoma was about 66% in 1950. By 1954 about 90% of sharecroppers and share tenants had power.",
+   "levs": [
+    "E153"
+   ],
+   "contested": null,
+   "eases": {
+    "dunmore": [
+     "DH1"
+    ]
+   }
+  },
+  {
+   "id": "D2",
+   "blocks": [
+    "dunmore"
+   ],
+   "title": "USDA rural home loans",
+   "year": "1949 on",
+   "layer": "pol",
+   "effect": "About 41,000 guaranteed and 2,750 direct loans in FY2025, usually with no down payment.",
+   "ev": [
+    "E154 A"
+   ],
+   "left": "Direct loans are down from about 133,000 in FY1976. Income limits apply by design. The FY2026 budget proposed no new direct funding.",
+   "levs": [
+    "E154"
+   ],
+   "contested": null,
+   "eases": {
+    "dunmore": [
+     "DE1"
+    ]
+   }
+  },
+  {
+   "id": "R1",
+   "blocks": [
+    "crossroads"
+   ],
+   "title": "Crop insurance",
+   "year": "1938 on",
+   "layer": "econ",
+   "effect": "Covers 572M acres and $209B of crops. Subsidies are about $15B, about 66% of premiums.",
+   "ev": [
+    "E155 A"
+   ],
+   "left": "The largest 1% of policyholders got 22% of premium subsidies in 2022. Four crops got 74% of them.",
+   "levs": [
+    "E156 C",
+    "E155"
+   ],
+   "contested": null,
+   "eases": {
+    "crossroads": [
+     "H1",
+     "DH1"
+    ]
+   }
+  },
+  {
+   "id": "R2",
+   "blocks": [
+    "crossroads"
+   ],
+   "title": "The extension office",
+   "year": "1914",
+   "layer": "soc",
+   "effect": "Created by the Smith-Lever Act. 4-H reports nearly 6M young people and 500,000 volunteers.",
+   "ev": [
+    "E157 B"
+   ],
+   "left": "In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South.",
+   "levs": [
+    "E158 A"
+   ],
+   "contested": null,
+   "eases": {
+    "crossroads": [
+     "DE1",
+     "S1"
+    ]
+   }
+  }
+ ]
+}

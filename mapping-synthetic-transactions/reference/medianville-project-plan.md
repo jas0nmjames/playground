@@ -24,11 +24,12 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.2 Era kits critique leftovers | Done | Fox Hollow's condition mix: [#192](https://github.com/jas0nmjames/playground/pull/192) (decision [3.62](../story/decisions.md#362-outer-suburbs-gets-the-fox-hollow-kits-fronts-garage-doors-and-entries-one-condition-mix), one shared mix, not Fox Hollow's own weights). Ashford's tarps: [#193](https://github.com/jas0nmjames/playground/pull/193) (decision [3.63](../story/decisions.md#363-satellite-city-gets-the-ashford-kits-porches-and-owner-colours-roof-wear-and-tarps-are-shared-by-every-district), bleached grey-blue, rare, never adjacent) |
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
-| 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | In review | Branch claude/project-thread-ahsfm8: "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
+| 1.4b Lens "what helped" display | In review | PR [#206](https://github.com/jas0nmjames/playground/pull/206): switch B (What hurt / What helped / Both) in the lens, decision [4.10](../story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026). Content in blocks.json: a `side` on every circumstance, entries per block, a `citywide` list; Pelham gets housing vouchers (E165–E167). Wireframes in [labs/lens-what-helped/](../labs/lens-what-helped/). Test: tests/viewer/lens-helped.test.cjs |
+| 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | Done | [#207](https://github.com/jas0nmjames/playground/pull/207): "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
 | 1.4a Lens blocks on the Miniature's cells | Wireframes up, needs Jason | Lab [labs/lens-on-miniature/](../labs/lens-on-miniature/) (wireframes, 5.6): options A footprints and a sheet, B plates lift, C board in the lens; footprints derived from the blocks' households. Jason picks an option before any full render |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
-| 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
+| 2.3 The rest of data quality | In progress | Data dictionary and name check done (this PR, see "What landed"). Both need a follow-up after U5 adds the help jobs. Still to do: H1 evals before and after the U5 re-run, v2.1 retag, equity audit and data gaps |
 | 3.1 Labeler note | Done | [#188](https://github.com/jas0nmjames/playground/pull/188) |
 | 3.2 Impacts I1 and I5 | Not started | |
 
@@ -39,8 +40,11 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
   - Four jobs: caregiving_visit, help_other_household, neighbor_help, volunteering. 79% of eldercare crosses households; kin split 75/25 for children and 60/40 for adults; replacement value as a context field; a separate random stream.
   - ATUS weighting fix: TU20FWGT is -1 for 2021-25, so the scripts use TUFNWGTP. T07 and T15 rebuilt; published runs still pass.
 
+- Data dictionary and name check, step 2.3: [agents/data-dictionary.md](../agents/data-dictionary.md) now gives a meaning, from the simulator's code, for the 19 columns that were marked undocumented (household language, tenure, housing cost, vehicles, person age, sex, race and ethnicity, relationship, education, coverage, employment, occupation, organization size and hours, wallets, travel mode and more); the generator is [tools/build_agent_pages.py](../tools/build_agent_pages.py). [reference/medianville-name-check.md](medianville-name-check.md) wave 4: no real brand, place or person in any published table; seven names for Jason to decide (Peachtree Street in Dunmore, Cesar Estrada High School, and five outside parties that share a name with a real company: PetParcel, Nestwell Home, Tandem Pay, Bazaaro, KindlyFund). Nothing renamed.
+  - Follow-up with U5: the help jobs add job categories, kinds and organizations. Rerun `tools/build_agent_pages.py` after the re-run (the value counts update on their own; any new column needs a line in `DICT`), and run the name check on the new names. The renames, if Jason wants them, go in the same re-run (organizations) and the next plan version (Peachtree Street).
+
 ### Next
-- U5: build the help jobs in the simulator, then the re-run. In the same pass: set CARE_AT_HOME_CARING_SHARE from .44 to .39 and refit SHOP_HOURS and GAS_HOURS. Add "counterpart" and "community" to [sim/tests/test_checks.py](../sim/tests/test_checks.py). Run H1's scorecard before and after.
+- U5: build the help jobs in the simulator, then the re-run. Then rebuild the data dictionary and name-check the new names (2.3 follow-up). In the same pass: set CARE_AT_HOME_CARING_SHARE from .44 to .39 and refit SHOP_HOURS and GAS_HOURS. Add "counterpart" and "community" to [sim/tests/test_checks.py](../sim/tests/test_checks.py). Run H1's scorecard before and after.
 - Then U6 (hand-written sample) and U7 (fresh review).
 - Merge street lighting and the street-level camera once checked on the iPhone.
 
@@ -60,7 +64,8 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Miniature board edge, level 3 (title block, scale bar, north arrow).
 - README GIFs.
 - Systems lens blocks on the Miniature's cells: wireframe lab up (1.4a), waiting on Jason's pick before a full render.
-- Lens layer colours ([#121](https://github.com/jas0nmjames/playground/issues/121)), lens "what helped" display, colour-blind check of bill and service colours, explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
+- Lens stack on phones: the top and bottom menus leave the stack a third of the screen or less (Jason, Dec 16).
+- Lens layer colours ([#121](https://github.com/jas0nmjames/playground/issues/121)), colour-blind check of bill and service colours, explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
 
 ### Optional pass E follow-ups (after the help jobs)
 - Right-of-center sources (AEI, Manhattan Institute, Mercatus).

@@ -724,6 +724,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Not changed:** `archive/` and `systems-lens/directions.html` (a dated prototype) keep their old wording.
 - **Who:** Jason. **When:** 2026-12-14.
 
+### 4.10 What helped, behind a switch in the lens (Dec 16, 2026)
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** The lens gets a three-way switch, What hurt / What helped / Both, with Both as the default. Every circumstance in `systems-lens/blocks.json` now says which `side` it is on: `hurt`, `helped` or `mixed` (did both, shown either way). Each block has at least one researched entry that helped (ids `HL1`, `HL2`), and a top-level `citywide` list holds what helped in every block (`HC1`–`HC3`: deposit insurance, Social Security, Medicare and Medicaid). A helped entry always says who was left out (`left`), says what is contested where research disagrees (`contested`), and is set beside the circumstances it eased (`beside`), never in their chain (`under`). On its layer it wears a green "+".
+- **Why:** What helped is more context on the same circumstances, not a separate kind of data, so it lives in the same file (Jason). The switch keeps the frictions readable on their own and lets the counterparts be read on their own. Content is research pass E section 4, plus housing vouchers for Pelham (E165–E167), so every block has its own.
+- **Labelled on existing circumstances:** helped: Larkin's church savings circles, Route 9's church ride lists, Dunmore's state help with Medicare premiums. Mixed: Pelham's clustered services and doubling up, Larkin's immigrant gateway, Dunmore's aging in place and dialysis close by, Ashford's college as employer. The rest are hurt.
+- **Considered:** Helps beside the frictions with no switch (A) and a two-column ledger in place of the stack (C), in the wireframe lab `labs/lens-what-helped/`; a separate `helped.json`.
+- **Cost:** Figures are national, not Medianville's, and the sheet says so. The stack is still cramped on phones (a later task).
+- **Who:** Jason. **When:** 2026-12-16.
+
 ---
 
 ## 5. Data access and the repo

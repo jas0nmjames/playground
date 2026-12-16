@@ -14,6 +14,7 @@ Exploration prototypes made in the Claude app (Nov 26, 2026), copied here so Cla
 | `board-edge-collar/` | The Miniature's board edge as the Map's margin (Dec 2): map paper and ink on v3's rim, a neatline, tile ticks and the A–T / 1–20 index, with a Map-style night wash. Toggles for time, v3 vs level 2 rim, rim height, board base and paper at night. Stand-in city, not the plan. Chosen: level 2 at v3's height, thin base, Map wash. | `medianville-board-edge-collar-handoff.md` |
 | `board-edge-and-labels/` | A three.js lab comparing four board edges and six label styles for the Miniature, by day, dusk and night, on desktop and phone (made for PR 171, Dec 8, 2026). | none |
 | `lens-on-miniature/` | Wireframes (5.6, no three.js) of the systems lens's six blocks on the Miniature's 24 × 18 board (3.45): three options, A footprints and a sheet, B plates lift off the tiles, C the board as the lens's bottom plate. Footprints derived by `derive_footprints.py`. Hashes `#a-lens`, `#b-lens-pelham`, `#c-lens-larkin`, plus `-district`. See [`lens-on-miniature/NOTES.md`](lens-on-miniature/NOTES.md). | none |
+| `lens-what-helped/` | Wireframes (Dec 15, 2026) for the systems lens's "what helped" display: three options (beside, switch, ledger) using research pass E section 4's enabling contexts, copied into `helped.json`. See [`lens-what-helped/NOTES.md`](lens-what-helped/NOTES.md). | none |
 
 Exported 2026-11-30. SHA-256 of each file as published:
 

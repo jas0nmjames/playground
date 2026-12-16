@@ -278,8 +278,11 @@ SOURCES = [
     ("output.py", "the code that writes the tables, " + GH + "sim/medianville_sim/output.py"),
     ("engine.py", "the code that writes each record, " + GH + "sim/medianville_sim/engine.py"),
     ("blocks.py", "the code that tags records with the systems lens's blocks, " + GH + "sim/medianville_sim/blocks.py"),
-    ("population.py", GH + "sim/medianville_sim/population.py"),
+    ("population.py", "the code that makes the households and people, " + GH + "sim/medianville_sim/population.py"),
+    ("finance.py", "the code that opens each household's wallets and accounts, " + GH + "sim/medianville_sim/finance.py"),
+    ("orgs.py", "the code that makes the organizations, " + GH + "sim/medianville_sim/orgs.py"),
     ("config.py", GH + "sim/medianville_sim/config.py"),
+    ("context.py", "the code that writes public_services_context.csv, " + GH + "sim/medianville_sim/context.py"),
     ("text.py", GH + "sim/medianville_sim/text.py"),
     ("sample_records.py", "the tool that prints records as cards for reading, " + GH + "tools/sample_records.py"),
     ("month record", SITE + "agents/month.md"),
@@ -294,10 +297,10 @@ DICT = {
         ("job_category", "`category.kind`, for example `food.grocery_snap_purchase`. 383 distinct on the v2 baseline day (367 in v1). Categories below.", "v1 README, summary"),
         ("job_statement", "\"When [situation], I want to [motivation], so I can [outcome].\" Written from the actor's point of view, in plain words. Templated, except the hand-written records.", "prompt, v1 README"),
         ("actor_person_id", "A person id (`P…`). The prompt writes `job_statement` from the actor's point of view; no fuller definition is written down.", "v1 README, prompt"),
-        ("household_id", "A household id (`H…`), as in households.csv. Otherwise undocumented.", "v1 README"),
+        ("household_id", "A household id (`H…`), as in households.csv: the actor's household unless the record names another. Empty when no household takes part, mostly business-to-business records and business taxes.", "v1 README, engine.py"),
         ("from_party_id", "The party the record goes from: `P…` people, `H…` households, `O…` organizations, including outside parties such as the Treasury, card networks and \"Customers (general public)\". The viewer draws each record as an arc from one party to the other.", "v1 README, README"),
         ("to_party_id", "The party the record goes to; ids as in `from_party_id`.", "v1 README, README"),
-        ("beneficiary_person_id", "A person id. The record-reading tool labels it \"For\" when it differs from the actor. Otherwise undocumented.", "sample_records.py"),
+        ("beneficiary_person_id", "The person the job was done for, when the record names one: a child's school meal, a parent's prescription, the actor themselves. The record-reading tool labels it \"For\" when it differs from the actor. Empty on most records (about two in three on the baseline day).", "sample_records.py, engine.py"),
         ("district", "District code, D1 to D6 (table below).", "prompt"),
         ("channel", "in_person, online, app, phone, mail or automatic.", "prompt"),
         ("payment_method", "cash, debit, credit, prepaid, ebt_snap, ebt_cash, wic, check, ach, p2p_app, bnpl, money_order, paycard, payroll_deduction, insurance or none.", "prompt"),
@@ -313,7 +316,7 @@ DICT = {
         ("time_minutes", "Time spent, in minutes (the explorer's \"Time spent\"). It counts the wait but not the travel.", "explorer, README, engine.py"),
         ("wait_minutes", "Waiting, in minutes (the explorer's \"Waiting\"). A wait of 20 minutes or more adds the `wait` friction tag.", "explorer, engine.py"),
         ("travel_miles", "Travel, in miles. Distances come from a district-to-district table, so some single trips look long for the errand. 24 miles or more adds the `distance` friction tag.", "explorer, v1 README, engine.py"),
-        ("travel_mode", "The explorer's \"Travel mode\". Otherwise undocumented (values below).", "explorer"),
+        ("travel_mode", "The explorer's \"Travel mode\": how the person got there. `car` when the household has a vehicle and the person is 16 or over; otherwise walk for short trips, transit where the district is served, bike or walk for trips under about 2.5 miles, or a ride from family or a friend. Other values come from particular jobs (school bus, carpool, ambulance, paratransit). Empty when nobody travelled.", "explorer, engine.py"),
         ("outcome", "completed, partial, declined, abandoned, rescheduled or failed. A record \"didn't work\" when it is a `failed_attempt` or ended declined, abandoned, failed or rescheduled; partial counts as worked.", "prompt, README"),
         ("friction_tags", "What got in the way, `;`-separated, from the 22 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above).", "prompt, engine.py"),
         ("lens_tags", "Which perspective would flag this record, `;`-separated (values below). Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`.", "prompt, README"),
@@ -333,27 +336,27 @@ DICT = {
         ("income_source_mix", "Each source's share of income, `source:share` separated by `;`, largest first, sources under 0.5% left out; `none` with no income. Sources: wages, self_employment, social_security, ssi, pension, investments_and_retirement_draws, unemployment_insurance, va_compensation, child_support, tanf.", "output.py"),
         ("alice_status", "poverty, alice or above. Below United For ALICE's survival-budget threshold means in poverty or employed but unable to afford basics.", "prompt"),
         ("banked_status", "banked, underbanked or unbanked.", "prompt"),
-        ("housing_tenure", U + " (values below).", ""),
-        ("monthly_housing_cost", U + "; whole dollars.", "output.py"),
-        ("vehicles", U + "; a count (values below).", ""),
+        ("housing_tenure", "owner_with_mortgage, owner_free_and_clear, renter, or group_quarters for the one-person units in group quarters. Owning is more likely with age and income; the chance of a mortgage falls with the head's age.", "population.py"),
+        ("monthly_housing_cost", "Whole dollars a month: rent for renters (30% of income for subsidized housing, noted `subsidized_housing`), the mortgage payment with taxes and insurance for owners with a mortgage, taxes and insurance for owners free and clear, lot rent for some mobile homes. 0 in group quarters. HOA dues are not included.", "output.py, population.py"),
+        ("vehicles", "The number of vehicles the household has. 0 is likelier downtown, in poverty and for heads 80 or over; anyone 16 or over in a household with a vehicle travels by car.", "population.py, engine.py"),
         ("internet_at_home", "yes, no or mobile_only.", "prompt"),
-        ("primary_language", U + " (values below).", ""),
+        ("primary_language", "The language spoken at home, drawn by the household's race and ethnicity and district. Households with a language other than English can be limited-English, which adds the `language` friction on some phone and in-person records.", "population.py, engine.py"),
         ("notes", "Free text, often empty; households with SNAP carry `snap_monthly=<n>`.", "output.py"),
         ("block_id", "The mapped block the household lives on, or empty.", "v1 README"),
     ],
     "persons.csv": [
         ("person_id", "`P` and 6 digits.", "v1 README"),
         ("household_id", "The person's household.", "output.py"),
-        ("age", U + ".", ""),
+        ("age", "Age in whole years on the run's date (0 to 101 on the baseline day).", "population.py"),
         ("birth_cohort", "The generation and birth year, for example `millennial_1987`. Generations by birth year: gen_alpha 2013 on, gen_z 1997, millennial 1981, gen_x 1965, baby_boomer 1946, silent 1928, greatest before.", "v1 README, config.py"),
-        ("sex", U + " (F or M).", ""),
-        ("race_ethnicity", U + " (values below).", ""),
-        ("relationship_to_head", U + " (values below).", ""),
-        ("education", U + " (values below; `not_applicable` when none is set).", "output.py"),
+        ("sex", "F or M. The simulator draws two values only.", "population.py"),
+        ("race_ethnicity", "Drawn per household from the district's mix; a member can differ, and some are `multiracial_or_other`. Categories follow the Census's race and Hispanic origin (values below).", "population.py"),
+        ("relationship_to_head", "The person's relationship to the household's head, as in the Census household roster (values below). `resident` is a person in group quarters.", "population.py"),
+        ("education", "Highest level completed (values below); `not_applicable` for children, when none is set.", "output.py, population.py"),
         ("disability", "none, or the type (values below).", "prompt"),
-        ("health_coverage", U + " (values below).", ""),
-        ("employment_status", U + " (values below).", ""),
-        ("occupation", U + "; free text, such as `line cook`.", ""),
+        ("health_coverage", "The person's main health coverage (values below). Medicare, Medicare Advantage or dual Medicare and Medicaid at 65 and for most people on SSDI, unless still on their own full-time job's plan; Medicaid for SSI and by income; VA for some veterans; military for active-duty families; uninsured in the jail.", "population.py"),
+        ("employment_status", "Values below. `child` under 16; `student` for college students and those under 19; `retired`, `unemployed` or `not_in_labor_force` for other adults without a job.", "population.py"),
+        ("occupation", "The job title, in plain words, such as `line cook`; 221 titles on the baseline day. Empty with no job.", "population.py"),
         ("employer_org_id", "The employer's organization id, or empty.", "output.py"),
         ("industry_sector", "The employer's sector: one of the 21 sectors of the prompt's economy table, or empty when none is set.", "prompt"),
         ("union_member", "yes or no.", "prompt"),
@@ -368,14 +371,14 @@ DICT = {
         ("org_type", "business, nonprofit, government, religious or financial.", "prompt"),
         ("sector", "The sector (values below).", "prompt"),
         ("district", "D1 to D6, or `outside` for parties outside the city.", "output.py"),
-        ("size_employees", U + "; empty for outside parties.", "output.py"),
+        ("size_employees", "The organization's headcount, everyone on staff, not only the city's residents (those are in `notes`). Empty for outside parties.", "output.py, orgs.py"),
         ("accepts", "The payment methods it takes, `;`-separated.", "prompt"),
-        ("hours", U + "; `HH:MM-HH:MM`.", ""),
+        ("hours", "Opening hours: `HH:MM-HH:MM` every day, or days first (`Mo-Fr 08:00-17:00`, `Su,We 08:00-21:00`), or `24h`. Records only start while the organization is open on the run's weekday.", "orgs.py"),
         ("notes", "Free text; employers in the city carry `medianville_residents_on_staff=<n>`.", "output.py"),
     ],
     "household_ledger.csv": [
         ("household_id", "The household.", "output.py"),
-        ("wallets", "The number of the household's wallets. Otherwise undocumented.", "output.py"),
+        ("wallets", "The number of separate money pools in the household: one shared by the head, spouse or partner and children, and one more for each other adult who keeps their own (a roommate, an adult child, a parent).", "output.py, finance.py"),
         ("open_checking", "Checking at the start of the day, in dollars, summed over the household's wallets; the same for each `open_` and `close_` column.", "output.py"),
         ("open_cash", "Cash at the start of the day.", "output.py"),
         ("open_prepaid", "Prepaid cards at the start of the day.", "output.py"),
@@ -400,7 +403,7 @@ DICT = {
         ("level", "federal, state or local.", "prompt"),
         ("daily_operating_cost_estimate", "The approximate daily operating cost, in dollars.", "prompt"),
         ("main_funding_source", "The main funding source; free text.", "prompt"),
-        ("notes", U + "; free text.", ""),
+        ("notes", "How the cost was worked out, and whether records.csv itemizes it (per meal, per child-day) or not; free text.", "context.py"),
     ],
     "assumptions.csv": [
         ("assumption", "Every estimate, its value, a one-line rationale, and whether it is an anchor or an estimate.", "v1 README"),
@@ -457,7 +460,7 @@ def data_dictionary(m):
     out = []
     out.append("# Data dictionary\n")
     out.append("Every column of the tables in a Medianville run, what each value means, and where that is written down. "
-               "Columns nothing in the repository describes are marked *undocumented*: read their values, not a meaning. "
+               "Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. "
                "Counts are from the baseline day, `%s` (%s records), unless a column says otherwise. "
                "Every table is synthetic: no row describes a real person, household, business or place.\n" % (base["id"], fmt(base["records"])))
     out.append("## The files in a run\n")
@@ -600,6 +603,37 @@ TYPES = {"hist": "historical", "pol": "political", "econ": "economic", "env": "e
 KIND = {"R": "reinforcing", "B": "balancing"}
 
 
+SIDE = {"hurt": "", "helped": "helped: ", "mixed": "hurt and helped: "}
+
+
+def helped_meta(c, beside, ctx):
+    """What helped (decision 4.10): who it left out, what's contested, and what it is set beside."""
+    out = []
+    if c.get("left"):
+        out.append("Who was left out: " + c["left"])
+    if c.get("contested"):
+        out.append("Contested: " + c["contested"])
+    if beside:
+        out.append("Set beside: " + "; ".join("%s, %s" % (x, ctx[x]["title"]) if x in ctx else x for x in beside) + ".")
+    return out
+
+
+def citywide_section(blocks):
+    """The citywide list: what helped in every block."""
+    ctx = {b["id"]: {c["id"]: c for c in b["contexts"]} for b in blocks["blocks"]}
+    out = ["## Across Medianville: what helped in every block\n",
+           "These circumstances helped in every district. The lens shows them on each block, set beside that block's own circumstances.\n"]
+    for c in blocks.get("citywide", []):
+        out.append("- **%s** · %s · helped: %s. %s" % (c["id"], c["year"], c["title"], c["body"]))
+        meta = ["Evidence: " + ", ".join(c["evidence_ids"]) + "."] if c.get("evidence_ids") else []
+        meta.extend(helped_meta(c, None, {}))
+        for bid, xs in c.get("beside", {}).items():
+            meta.append("Set beside on `%s`: %s." % (bid, "; ".join("%s, %s" % (x, ctx[bid][x]["title"]) for x in xs)))
+        out.append("  - " + " ".join(meta))
+    out.append("")
+    return "\n".join(out)
+
+
 def district_section(b):
     out = ["## %s %s: %s\n" % (b["district"], b["districtName"], b["name"])]
     out.append("Block id `%s`, on %s. %s\n" % (b["id"], b["street"], b["summary"]))
@@ -623,7 +657,8 @@ def district_section(b):
                     meta.append("Evidence: " + ", ".join(c["evidence_ids"]) + ".")
                 if c.get("source_note"):
                     meta.append("Source: " + c["source_note"] + ".")
-                out.append("- **%s** · %s · %s. %s" % (c["id"], c["year"], c["title"], c["body"]))
+                meta.extend(helped_meta(c, c.get("beside"), ctx))
+                out.append("- **%s** · %s · %s%s. %s" % (c["id"], c["year"], SIDE[c.get("side", "hurt")], c["title"], c["body"]))
                 if meta:
                     out.append("  - " + " ".join(meta))
             out.append("")
@@ -659,13 +694,17 @@ def districts_pages(blocks):
              "Rendered from %ssystems-lens/blocks.json (version %s), the file the systems lens (%ssystems-lens/) draws and the simulator tags records from. "
              "Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. "
              "Evidence ids (E…) are findings in the evidence folder on GitHub (%sevidence/evidence.csv), third-party material that is not under this project's license. "
-             "No what-if scenarios are modeled: a loop is a hypothesis, not a model result.\n" % (SITE, blocks["version"], SITE, GH),
+             "No what-if scenarios are modeled: a loop is a hypothesis, not a model result. "
+             "Each circumstance is marked by what it did: unmarked ones made life harder, \"helped:\" ones helped and say who they left out, "
+             "and \"hurt and helped:\" ones did both (decision 4.10).\n" % (SITE, blocks["version"], SITE, GH),
              "| District | Name | Mapped block | Circumstances | Patterns | Loops |", "|---|---|---|---|---|---|"]
     for b in blocks["blocks"]:
         intro.append("| %s | %s | %s (`%s`) | %d (%d district-wide) | %d | %s |" % (
             b["district"], b["districtName"], b["name"], b["id"], len(b["contexts"]),
             sum(1 for c in b["contexts"] if c.get("scope") == "district"), len(b["patterns"]), ", ".join(b["loops"])))
     intro.append("")
+    if blocks.get("citywide"):
+        intro.append(citywide_section(blocks))
     sections = [district_section(b) for b in blocks["blocks"]]
     whole = page("\n".join(intro) + "\n" + "\n".join(sections))
     if len(whole) <= LIMIT:
