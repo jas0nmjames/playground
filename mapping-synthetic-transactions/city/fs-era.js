@@ -16,10 +16,11 @@ import ashford from './fs-era-ashford.js';
 import dunmore from './fs-era-dunmore.js';
 import route9 from './fs-era-route9.js';
 import { PORCH } from './fs-fine.js';
+import { roadLamps } from './fs-lights.js';
 
 export const ERA = { pelham, larkin, fox, ashford, dunmore, route9 };
 export function eraBuilding(fine, cars, b, rec, county) { roofWear(fine, b, rec); const e = ERA[b.era_kit]; if (e && e.building) e.building(fine, cars, b, rec, county); }
-export function eraChunk(fine, cars, list, cx, cz, county) { const tarps = roofChunk(fine, list); for (const e of Object.values(ERA)) if (e.chunk) e.chunk(fine, cars, list, cx, cz, county); return tarps; } // returns the ids that got a tarp (for the tests)
+export function eraChunk(fine, cars, list, cx, cz, county) { const tarps = roofChunk(fine, list); for (const e of Object.values(ERA)) if (e.chunk) e.chunk(fine, cars, list, cx, cz, county); roadLamps(fine, list, cx, cz, county); return tarps; } // returns the ids that got a tarp (for the tests)
 export function eraSigns(plan, list, cx, cz, county) { for (const e of Object.values(ERA)) if (e.signs) e.signs(plan, list, cx, cz, county); }
 // fs-fine.js's generic porch forms stand aside for a house whose kit draws its own entry: a kit exports porchSkip(b) for that, and this is the one place PORCH.skip is set
 PORCH.skip = (b) => { const e = ERA[b.era_kit]; return !!(e && e.porchSkip && e.porchSkip(b)); };

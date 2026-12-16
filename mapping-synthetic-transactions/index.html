@@ -3154,6 +3154,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (e.data.type === 'close') Lens.close();
       if (e.data.type === 'ready' && e.data.block === Lens.frameBlock) { Lens.ready = true; if (Lens.pending) { Lens.post(Lens.pending); Lens.pending = null; } }
     });
+    // the explorer's "See it in the city" inside the Data overlay: close the overlay and open the record or household here, as its
+    // link would (#record= / #household=, openFromHash), without reloading the day. The link replaces the overlay's #data entry.
+    window.addEventListener('message', (e) => {
+      if (e.origin !== location.origin || !e.data || e.data.source !== 'medianville-explorer' || e.data.type !== 'city') return;
+      const h = String(e.data.hash || ''); if (!/^(record|household)=[^&#]+$/.test(h)) return;
+      if (Data.on) Data.close(true);
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (err) { /* a sandboxed frame */ }
+      Hash.ready = false; Hash.last = null; openFromHash();
+    });
     Lens.loadDoc().then(() => setTimeout(() => Lens.load(Lens.last || 'larkin'), 4000));
     const tl = $('#tl');
     tl.addEventListener('input', () => { seek(+tl.value); updateTimeline(); });
@@ -3541,7 +3550,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     Hash.ready = true;
   }
   Hash.wantMap = Hash.parse().view === 'map';
-  App.Sheet = Sheet; App.Hash = Hash; App.miniOfBuilding = miniOfBuilding;
+  App.Sheet = Sheet; App.Hash = Hash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
   App.headPoint = headPoint; App.progress = progress; App.seek = seek; App.select = selectRecord; App.setView = setView; App.setPlaying = setPlaying; App.hitFlights = hitFlights; App.openHouseholdDay = openHouseholdDay;
 })();
 </script>

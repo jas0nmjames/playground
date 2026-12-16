@@ -25,6 +25,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
 | 1.4a Map sheet grid and board edge level 3 | In progress | PR [#203](https://github.com/jas0nmjames/playground/pull/203) open. Jason's picks built (Dec 16): the map sheet gets A–X / 1–18 lines across the land, letters in the margin pinned when zoomed, and cards that name the square (B); the board's foot gets a scale of homes, a north arrow and a title block (A). [Design record](medianville-board-edge.md#level-3-the-foot-and-the-grid-on-the-map-sheet-dec-15) |
+| 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | In review | Branch claude/project-thread-ahsfm8: "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
 | 2.3 The rest of data quality | Not started | H1 evals before and after the U5 re-run |
@@ -52,6 +53,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Suggested: (c) now, (b) with U5's re-run, (a) only if Downtown still feels empty. Jason decides.
 
 ### Not scheduled
+- "See it in the city" for people and organizations in the explorer (after [#122](https://github.com/jas0nmjames/playground/issues/122)). Needs the viewer to open a person or an organization from its address first (no #person= or #org= yet). A time-only link isn't wanted: the timeline does that (Jason, Dec 16).
 - Phone check of Balanced and High (about +0.5 MB per chunk per district).
 - M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)).
 - README GIFs.

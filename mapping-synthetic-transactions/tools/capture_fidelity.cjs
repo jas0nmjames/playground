@@ -2,7 +2,8 @@
 // The same camera (pitch, and a distance scaled for the two fields of view, so the same width of street fills the frame)
 // and the same minute in both. Software WebGL here: the frame times it prints are the software renderer's only.
 //
-//   node tools/capture_fidelity.cjs <out dir> <plan>      plan: scope | check | tab | a JSON file of shots
+//   node tools/capture_fidelity.cjs <out dir> <plan>      plan: scope | check | tab | lights | a JSON file of shots
+//   lights: Full scale at dusk (1110) and night (1230), one camera per district (env VIEWS=low,mid; default low), for the street-light pass (decision 3.66)
 //   env: ONLY=D1,D3 (districts), WIDTHS=1440,390, TARGETS=lab,full, AT=x,z (aim at the road nearest this plan point) or AT=x,z,heading (at the point itself, e.g. a farmstead)
 //
 // A shot: { d: 'D1'…'D6', target: 'lab' | 'full', t: sim minute, view: 'low' | 'mid' | 'tab', w, h }
@@ -24,8 +25,9 @@ function plan(kind) {
   const ds = (process.env.ONLY || 'D1,D2,D3,D4,D5,D6').split(','), out = [];
   const targets = (process.env.TARGETS || 'lab,full').split(',');
   const widths = (process.env.WIDTHS || (kind === 'scope' ? '1440' : '1440,390')).split(',').map(Number);
-  const times = kind === 'scope' ? ['noon', 'dusk'] : ['noon', 'night'];
-  for (const d of ds) for (const w of widths) for (const target of (kind === 'scope' ? targets : ['full'])) for (const tn of times) for (const view of (kind === 'scope' && target === 'lab' ? ['street', 'low', 'mid'] : ['low', 'mid']))
+  const times = kind === 'scope' ? ['noon', 'dusk'] : kind === 'lights' ? ['dusk', 'night'] : ['noon', 'night'];
+  const views = kind === 'lights' ? (process.env.VIEWS || 'low').split(',') : null;
+  for (const d of ds) for (const w of widths) for (const target of (kind === 'scope' ? targets : ['full'])) for (const tn of times) for (const view of (kind === 'scope' && target === 'lab' ? ['street', 'low', 'mid'] : views || ['low', 'mid']))
     out.push({ d, target, t: TIMES[tn], tn, view, w, h: w < 600 ? 844 : 900 });
   if (kind === 'tab') return widths.map((w) => ({ d: 'D1', target: 'full', t: 720, tn: 'noon', view: 'tab', w, h: w < 600 ? 844 : 900 }));
   return out;
@@ -120,7 +122,8 @@ async function fullShot(page, s, dir) {
   await page.screenshot({ path: path.join(dir, name(s)) });
 }
 
-(async () => {
+module.exports = { aimFn, fullPage, settle, frameMs, AIM, TIMES };
+if (require.main === module) (async () => {
   const [dir, kind] = process.argv.slice(2);
   fs.mkdirSync(dir, { recursive: true });
   const shots = /\.json$/.test(kind) ? JSON.parse(fs.readFileSync(kind, 'utf8')) : plan(kind);
