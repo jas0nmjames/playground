@@ -1205,6 +1205,34 @@
       "type": "Parking",
       "with": "City parking meters"
      }
+    },
+    {
+     "id": "AH",
+     "n": 9,
+     "cell": [
+      11,
+      5
+     ],
+     "kind": "unpaid",
+     "side": "helped",
+     "title": "Help between households",
+     "links": [
+      "HC4"
+     ],
+     "match": [
+      {
+       "cat": "^community\\."
+      }
+     ],
+     "example": {
+      "time": "07:18",
+      "title": "Took the bus to cook a meal for an 84-year-old father",
+      "body": "3.4 miles across town to another household; 26 minutes at the stove. No money changed hands.",
+      "amt": "26 min",
+      "status": "Done · unpaid",
+      "type": "Unpaid work",
+      "with": "Father, in his own home"
+     }
     }
    ],
    "loops": {
@@ -2937,6 +2965,34 @@
       "with": "Envíos Larkin",
       "note": "$200 sent, $9 fee"
      }
+    },
+    {
+     "id": "RH",
+     "n": 10,
+     "cell": [
+      4,
+      5
+     ],
+     "kind": "unpaid",
+     "side": "helped",
+     "title": "Help between households",
+     "links": [
+      "HC4"
+     ],
+     "match": [
+      {
+       "cat": "^community\\."
+      }
+     ],
+     "example": {
+      "time": "06:51",
+      "title": "Walked a neighbor's child to school",
+      "body": "Half a mile on foot each way, and the morning around it: about three and a half hours. A favor, the kind that comes back.",
+      "amt": "3.5 hr",
+      "status": "Done · unpaid",
+      "type": "Unpaid work",
+      "with": "Neighbor"
+     }
     }
    ],
    "loops": {
@@ -4284,6 +4340,34 @@
       "status": "Completed",
       "type": "Car payment",
       "with": "Auto lender"
+     }
+    },
+    {
+     "id": "FH",
+     "n": 9,
+     "cell": [
+      5,
+      4
+     ],
+     "kind": "unpaid",
+     "side": "helped",
+     "title": "Help between households",
+     "links": [
+      "HC4"
+     ],
+     "match": [
+      {
+       "cat": "^community\\."
+      }
+     ],
+     "example": {
+      "time": "08:13",
+      "title": "Loaded a truck at the food bank",
+      "body": "18 miles by car to the warehouse for a shift of two and a half hours.",
+      "amt": "2.6 hr",
+      "status": "Done · unpaid",
+      "type": "Volunteering",
+      "with": "Three Rivers Food Bank"
      }
     }
    ],
@@ -5633,6 +5717,34 @@
       "type": "Health care",
       "with": "Ashford Urgent Care"
      }
+    },
+    {
+     "id": "MH",
+     "n": 8,
+     "cell": [
+      3,
+      5
+     ],
+     "kind": "unpaid",
+     "side": "helped",
+     "title": "Help between households",
+     "links": [
+      "HC4"
+     ],
+     "match": [
+      {
+       "cat": "^community\\."
+      }
+     ],
+     "example": {
+      "time": "16:02",
+      "title": "Taught a class at church",
+      "body": "Four miles by bike, since no bus runs that way; about two hours.",
+      "amt": "2 hr",
+      "status": "Done · unpaid",
+      "type": "Volunteering",
+      "with": "Trinity Episcopal Church"
+     }
     }
    ],
    "loops": {
@@ -6939,6 +7051,34 @@
       "status": "Completed",
       "type": "Repair",
       "with": "Garage"
+     }
+    },
+    {
+     "id": "NH",
+     "n": 8,
+     "cell": [
+      7,
+      5
+     ],
+     "kind": "unpaid",
+     "side": "helped",
+     "title": "Help between households",
+     "links": [
+      "HC4"
+     ],
+     "match": [
+      {
+       "cat": "^community\\."
+      }
+     ],
+     "example": {
+      "time": "07:20",
+      "title": "Helped at a school event",
+      "body": "Two miles by car to the elementary school for a shift of two and a half hours.",
+      "amt": "2.5 hr",
+      "status": "Done · unpaid",
+      "type": "Volunteering",
+      "with": "Prairie Crossing Elementary School"
      }
     }
    ],
@@ -8485,6 +8625,34 @@
       "title": "Drove a neighbor to dialysis, 5 hours",
       "body": "Three times a week, 25 miles each way.",
       "amt": "5 hr",
+      "status": "Done · unpaid",
+      "type": "Unpaid work",
+      "with": "Neighbor"
+     }
+    },
+    {
+     "id": "CH",
+     "n": 8,
+     "cell": [
+      4,
+      3
+     ],
+     "kind": "unpaid",
+     "side": "helped",
+     "title": "Help between households",
+     "links": [
+      "HC4"
+     ],
+     "match": [
+      {
+       "cat": "^community\\."
+      }
+     ],
+     "example": {
+      "time": "07:31",
+      "title": "Gave a neighbor's child dinner and a ride",
+      "body": "Nine miles of county road there and back; an hour and a half.",
+      "amt": "1.4 hr",
       "status": "Done · unpaid",
       "type": "Unpaid work",
       "with": "Neighbor"

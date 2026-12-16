@@ -1,32 +1,34 @@
 # Medianville run record: v2, the published days
 
+**Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
+
 Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase5`, as the [data update plan](../03-grounding-in-evidence/medianville-data-update-plan.md)'s phase 5. Nineteen one-day runs of the same city: the baseline day, Wednesday, March 3, 2027, with 300 hand-written records, and the 18 typed days that stand for 2027 (`sim/evidence/typed_days.py`). Seed 20270303, full city (41,400 households plus group quarters, 99,743 residents), records tagged with the systems lens's mapped blocks. Each day is its own run: nothing carries from one to the next (the carried month is the [month run record](medianville-2027-03-month-run-record.md)).
 
 ## Where they are
 
-`data/runs/v2/medianville_<date>.zip`, listed with v1 in `data/runs/manifest.json`, which the viewers read (`runs.js`). The latest viewer and the explorer open the baseline day; `?run=v2-<date>` or the day menu opens another. 283 MB together, 11.9 to 18.6 MB each.
+`data/runs/v2/medianville_<date>.zip`, listed with v1 in `data/runs/manifest.json`, which the viewers read (`runs.js`). The latest viewer and the explorer open the baseline day; `?run=v2-<date>` or the day menu opens another. 321 MB together, 14.0 to 20.6 MB each (283 MB, 11.9 to 18.6 MB, before the rebuild).
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 202,402 | 16.3 MB | `d80dfd6b9151…` |
-| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 119,115 | 11.9 MB | `a2b918a8187f…` |
-| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 155,296 | 13.3 MB | `b16ea98133d9…` |
-| Sat, Oct 9 | Saturday | ordinary | 52.00 | 126,424 | 12.1 MB | `575782906f65…` |
-| Sun, Oct 10 | Sunday | ordinary | 52.00 | 139,027 | 12.8 MB | `ee3f3adc2b7f…` |
-| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 177,973 | 14.6 MB | `2a5243aaddc8…` |
-| Wed, Sep 1 | SSI day | ordinary | 11.00 | 240,834 | 18.0 MB | `fde2bb9317d0…` |
-| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 199,890 | 16.0 MB | `eac89ba19107…` |
-| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 200,446 | 15.7 MB | `1eb177aaf3d9…` |
-| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 206,185 | 16.0 MB | `3b35d917a76e…` |
-| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 199,261 | 15.6 MB | `59d8f6f62c01…` |
-| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 248,940 | 17.7 MB | `3f3619abba51…` |
-| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 271,920 | 18.6 MB | `da0227686e9f…` |
-| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 182,037 | 14.7 MB | `52cf0a92581f…` |
-| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 184,121 | 15.0 MB | `8803fea38baf…` |
-| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 188,685 | 15.1 MB | `271455c942f5…` |
-| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 171,600 | 14.1 MB | `1725063c831e…` |
-| Tue, Jan 19 | Storm | storm | 1.36 | 137,751 | 12.5 MB | `02a6f623b383…` |
-| Thu, Jul 22 | Heat | heat | 8.27 | 144,756 | 13.2 MB | `b3aff16381f0…` |
+| Wed, Mar 3 | Baseline day | ordinary | — | 211,974 | 18.2 MB | `409176d51a31…` |
+| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,164 | 14.0 MB | `3127ef2660e1…` |
+| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,342 | 15.4 MB | `718c3778b9ff…` |
+| Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,753 | 14.4 MB | `9d2b795031ce…` |
+| Sun, Oct 10 | Sunday | ordinary | 52.00 | 150,060 | 14.8 MB | `223ea3ac1b21…` |
+| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 187,580 | 16.6 MB | `7ac9228325c4…` |
+| Wed, Sep 1 | SSI day | ordinary | 11.00 | 249,416 | 19.9 MB | `d69afadd3b87…` |
+| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 209,177 | 17.9 MB | `e1e2cc295f5b…` |
+| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 209,939 | 17.6 MB | `9c65aaf9c64f…` |
+| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 215,224 | 17.9 MB | `87cf94154977…` |
+| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 208,459 | 17.5 MB | `5818aee1cb37…` |
+| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 257,851 | 19.6 MB | `52b6edaa3f47…` |
+| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 281,949 | 20.6 MB | `a729283884e5…` |
+| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 191,562 | 16.6 MB | `e6d50ec66dc0…` |
+| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 194,318 | 16.9 MB | `d4272d16f025…` |
+| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 197,673 | 16.9 MB | `1df09b27b28c…` |
+| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 181,792 | 16.1 MB | `f3dcabd45d9d…` |
+| Tue, Jan 19 | Storm | storm | 1.36 | 147,087 | 14.4 MB | `8dd2b13ee43e…` |
+| Thu, Jul 22 | Heat | heat | 8.27 | 154,441 | 15.2 MB | `9209b68bd7e7…` |
 
 The weights add up to 365. The full SHA-256 of each zip is in the manifest.
 
@@ -65,3 +67,29 @@ v2 keeps v1's people (decision 2.10), so the population's problems that the [clo
 - some 60-80 mile trips.
 
 Overdraft fees fall on fewer accounts than in life (plan section 9, item 6). `time_minutes` counts the wait but not the travel. Wages carry v1's boost: compare households, not occupations.
+
+
+## The U6 rebuild (2026-12-16)
+
+| | |
+|---|---|
+| Simulator | `sim/` at commit `4c4cfc44` on `claude/project-thread-6grm80`: U5's help jobs ([#209](https://github.com/jas0nmjames/playground/pull/209)), six organizations renamed (name check wave 5), and a helped pattern in every lens block |
+| Built with | Python 3.13.18, numpy 2.5.3, zlib 1.3, Linux; about 30 s a day |
+| Checks | Every day's record count matches the U5 evidence run (`sim/evidence/results/v2_u5_help_typed_days_2027`), made in another session: the build reproduces. The baseline day holds exactly 300 hand-written records. All 19 stable-block sidecars (`tags-v2.1/`) are header-only, because every day was tagged with the pinned block households. |
+
+**The hand-written sample.** U5 changed records outside the help jobs (the at-home care share, the shopping and gas start hours), so the run's random draws moved and only 39 of the 300 old records came back with every field identical. 24 more differ only in their timestamp, by an amount their text does not mention. Those 63 keep their text under their new ids (one names an organization that was renamed, and says Shopvale now). The other 237 were drawn from the new baseline day with `tools/sample_records.py`'s stratified pick (salt 600, the 63 excluded), a quarter of them (65) from the four help jobs, and written for this run in `sim/detail_parts/part2.txt` to `part5.txt`; `part1.txt` holds the 63. Each line states only what the record and its household show.
+
+**For U7's fresh review.** The help jobs' generated text has some seams a reader will notice; the hand-written lines avoid them, but the generated narratives on other help records still carry them:
+- "a ride to an appointment" or "a ride to the pharmacy" on a record whose `travel_mode` is walk;
+- "Drove over" on a caregiving visit made by transit;
+- "watching them for the evening" on a record that starts in the morning, and "they/them" for one named child;
+- unusual pairs, such as a 43-year-old helped as someone's "mother", a 25-year-old "granddaughter" given after-school care, or a reading-tutor shift at the labor council 28 miles away;
+- "neighbors" 7 to 21 miles apart, which reads as normal in the open country but less so in the inner suburbs.
+
+Rebuild as before, with the U6 commit in place of `dd0e6b6`:
+
+```bash
+python3 ../tools/pack_runs.py RUNS_DIR --commit "4c4cfc44 (U6: help between households and a new hand-written sample)"
+python3 ../tools/retag_blocks.py
+python3 ../tools/build_agent_pages.py
+```

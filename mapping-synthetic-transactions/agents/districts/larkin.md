@@ -95,6 +95,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **R4** Overdrafts and declined cards (fail): links EC1; tagged when fee_type matches `overdraft_fee|returned_payment_fee` or job_category matches `^food\.dollar_store$` and outcome matches `^(declined|failed|partial|abandoned|rescheduled)$`.
 - **R6** Savings circle payments (unpaid): links S2; no match rule, so no record carries it.
 - **R5** Money sent abroad (bill): links S1, P1; tagged when job_category matches `remittance_sent`.
+- **RH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

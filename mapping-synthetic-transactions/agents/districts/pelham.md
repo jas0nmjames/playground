@@ -83,6 +83,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **A6** Shelter nights (unpaid): links S1, H2; tagged when job_category matches `shelter_night`.
 - **A7** Plasma payments (income): links EC2; tagged when job_category matches `plasma_donation_payment`.
 - **A8** Parking (bill): links E2; tagged when job_category matches `parking_fee`.
+- **AH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

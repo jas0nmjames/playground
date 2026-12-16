@@ -85,6 +85,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **C5** Deposits by phone (income): links E1; tagged when job_category matches `mobile_check_deposit`.
 - **C6** School breakfast (unpaid): links P2; tagged when job_category matches `school_breakfast`.
 - **C7** Care from neighbors (unpaid): links S1, E2; tagged when job_category matches `caregiving_visit|escort_to_appointment`.
+- **CH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

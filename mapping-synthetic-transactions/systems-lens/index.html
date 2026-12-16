@@ -399,7 +399,7 @@ const CONTEXT = BLOCK.contexts.map(c => Object.assign({}, c));
 (DOC.citywide || []).forEach(c => CONTEXT.push(Object.assign({}, c, {scope:"city", beside:(c.beside || {})[BLOCK.id] || []})));
 CONTEXT.forEach(c => { c.side = c.side || "hurt"; c.beside = c.beside || []; });
 /* each pattern stands on the Today layer as a numbered pin; its example is a composite record written for it */
-const RECORDS = BLOCK.patterns.map(p => ({id:p.id, n:p.n, time:p.example.time, kind:p.kind, cell:p.cell, title:p.example.title, body:p.example.body, links:p.links, pattern:p.title, matched:(p.match || []).length > 0}));
+const RECORDS = BLOCK.patterns.map(p => ({id:p.id, n:p.n, time:p.example.time, kind:p.kind, cell:p.cell, title:p.example.title, body:p.example.body, links:p.links, pattern:p.title, side:p.side || "hurt", matched:(p.match || []).length > 0}));
 const FACTS = {};
 BLOCK.patterns.forEach(p => { const e = p.example; FACTS[p.id] = {amt:e.amt, status:e.status, with:e["with"], type:e.type, note:e.note, fail:!!e.fail}; });
 const KIND_V = {purchase:"--r-purchase", income:"--r-income", bill:"--r-bill", fail:"--r-fail", unpaid:"--r-unpaid"};
@@ -420,7 +420,8 @@ const DNAME = BLOCK.districtName || BLOCK.district, DSHORT = DNAME.split(" and "
 const isDist = id => !!BY[id] && BY[id].scope === "district";
 const isCity = id => !!BY[id] && BY[id].scope === "city";
 /* the switch: which side of the ledger is showing. Mixed circumstances show on both sides. */
-const sideOf = id => BY[id].kindOf === "context" ? BY[id].side : "hurt";
+/* a pattern says its side too: help between households (HC4) is a helped pattern, so What helped keeps it lit */
+const sideOf = id => BY[id].side || "hurt";
 const shows = id => BY[id].kindOf !== "context" || state.side === "both" || sideOf(id) === "mixed" || sideOf(id) === state.side;
 const HELPED = CONTEXT.filter(c => c.side !== "hurt").sort((a, b) => (a.scope === "city") - (b.scope === "city") || a.plate - b.plate).map(c => c.id);
 function besideOf(id){ return CONTEXT.filter(c => c.side === "helped" && c.beside.includes(id)).map(c => c.id); }

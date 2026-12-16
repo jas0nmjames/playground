@@ -242,7 +242,7 @@ def table_rows(zpath, name):
             yield from csv.DictReader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
 
 
-MULTI = {"friction_tags", "lens_tags", "context_ids", "benefits_received", "accepts", "caregiver_for"}
+MULTI = {"friction_tags", "lens_tags", "context_ids", "benefits_received", "accepts", "caregiver_for", "relatives_in_other_households", "neighbor_households", "eldercare_cross_household"}
 
 
 def value_counts(zpath, name, cols):
@@ -269,24 +269,19 @@ def value_counts(zpath, name, cols):
 # Each column: (description, sources). The descriptions say what the repo says, in its words where it can; a
 # column nothing describes in writing says "undocumented". Source keys are listed in SOURCES.
 HELP_NEXT = (
-    "The simulator in the repository (`sim/`, plan task U5) adds help between households. The published zips above predate it, so none of this "
-    "is in them and every count on this page is unchanged. A run made with the new simulator differs in these ways "
+    "Every published v2 day was rebuilt on Dec 16, 2026 (plan task U6) with the simulator that adds help between households "
     "(design: `reference/medianville-help-jobs-design.md`):\n\n"
-    "- **New job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), "
+    "- **Job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), "
     "`community.neighbor_help` (friends and neighbors) and `community.volunteering` (through an organization in organizations.csv). "
-    "`care_and_household.caregiving_visit` also grows: about 6,500 more adult children and friends visit a parent 70 or older who lives alone or with a spouse. "
+    "`care_and_household.caregiving_visit` also includes adult children and friends who visit a parent 70 or older who lives alone or with a spouse. "
     "A shift that runs long gives a `failed_attempt` with `caregiving_conflict` and `schedule_volatility`; over 24 miles takes `distance`.\n"
-    "- **New `lens_tags` value:** `community`.\n"
-    "- **Five columns at the end of persons.csv:** `volunteer_year` (yes or no; about 30% of people 16 and over), `neighbor_helper_year` (no, yes or frequent; about 53%), "
-    "`relatives_in_other_households` (person ids, or none), `neighbor_households` (household ids, or none) and `eldercare_cross_household` "
-    "(`person_id:kin` or `person_id:friend` for each added tie, or none). `caregiver_for` keeps its old meaning.\n"
+    "- **`lens_tags` value** `community`, and in every mapped block a helped pattern, \"Help between households\" (`block_pattern` ending in `H`), "
+    "that rests on the citywide entry HC4 in `systems-lens/blocks.json`.\n"
+    "- **Five columns at the end of persons.csv**, described in its table above.\n"
     "- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, "
     "a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) "
     "points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, "
-    "not stored. The systems lens shows help as the citywide helped entry HC4 in `systems-lens/blocks.json`.\n"
-    "- **Record ids** are still in time order, so the new records renumber the ids after them; no other column of an existing record changes "
-    "because of the help jobs. Two simulator settings do change existing records in the same run (shopping and gas start hours refitted, "
-    "at-home caring share .44 to .39), after the ATUS tables were reweighted.\n"
+    "not stored.\n"
 )
 
 
@@ -386,6 +381,11 @@ DICT = {
         ("pay_cadence", "weekly, biweekly, semimonthly, monthly, irregular or none.", "prompt"),
         ("caregiver_for", "The person ids this person cares for, `;`-separated, or none.", "prompt, output.py"),
         ("benefits_received", "`;`-separated, or none. Social Security and SSDI carry their pay day: `(pay:3rd)` for long-time beneficiaries, people who also get SSI and people whose Medicare premium the state pays; otherwise `(pay:wed2)`, `(pay:wed3)` or `(pay:wed4)`, the second, third or fourth Wednesday, by birthday (1st to 10th, 11th to 20th, 21st on). SSI and VA compensation `(pay:1st)`; SNAP `(issue_day:N)`, the day of the month it is loaded.", "output.py, population.py, summary"),
+        ("volunteer_year", "yes or no: whether the person volunteers through an organization this year (about 30% of people 16 and over). Only they get `community.volunteering` records.", "help_jobs.py"),
+        ("neighbor_helper_year", "no, yes or frequent: whether the person helps friends and neighbors this year (about 53% say yes or frequent).", "help_jobs.py"),
+        ("relatives_in_other_households", "Person ids of relatives in other households this person helps, `;`-separated, or none.", "help_jobs.py"),
+        ("neighbor_households", "Household ids of the neighbors this person helps, `;`-separated, or none.", "help_jobs.py"),
+        ("eldercare_cross_household", "`person_id:kin` or `person_id:friend` for each older person in another household this person visits to care for, `;`-separated, or none..", "help_jobs.py"),
     ],
     "organizations.csv": [
         ("org_id", "`O` and 4 digits; outside parties included.", "v1 README"),
@@ -524,12 +524,15 @@ def data_dictionary(m):
         out.append("| %s | %s | %s | %s | %s |" % (code, name, share, char, "%s (`%s`)" % (b["name"], b["id"]) if b else ""))
     out.append("")
 
-    for r in m["runs"]:  # every published run has the same columns as the baseline day
+    for r in m["runs"]:  # every published run has the same columns as the baseline day (v1 predates the help columns at the end of persons.csv)
         with zipfile.ZipFile(path(r["path"])) as z:
             for table, cols in DICT.items():
                 member = sorted((n for n in z.namelist() if n.endswith("/" + table)), key=len)[0]
                 got = next(csv.reader(io.TextIOWrapper(z.open(member), encoding="utf-8", newline="")))
-                if got != [c for c, _, _ in cols]:
+                want = [c for c, _, _ in cols]
+                if r.get("version") == "v1" and table == "persons.csv" and got == want[:len(got)]:
+                    continue
+                if got != want:
                     raise SystemExit("%s in %s has columns %s, not the dictionary's" % (table, r["id"], got))
     out.append("Every published run, v1 included, has exactly these columns in each table.\n")
 
@@ -550,7 +553,7 @@ def data_dictionary(m):
         for c in VALUES.get(table, []):
             label = "categories (the part before the dot)" if c == "job_category" else "values"
             out.append("**`%s` %s:** %s.\n" % (c, label, counts_line(counts[c])))
-    out.append("## Coming with the next run: help between households\n")
+    out.append("## Help between households\n")
     out.append(HELP_NEXT)
     out.append("## Sources\n")
     for k, v in SOURCES:
