@@ -400,8 +400,12 @@ def gen_income(sim, H, q):
                 else:
                     sim.credit(W, net, "bank")
             push(q, t, run)
-        # Federal benefits on the Direct Express prepaid card (v2; estimate): about one call to its call center a year and a
-        # half per cardholder, and about four calls in ten end without help (long holds, dropped calls, a locked card).
+        # Federal benefits on the Direct Express prepaid card (v2; estimate, now bounded by a source, gap F-5e): about one
+        # call to its call center a year and a half per cardholder, and about four calls in ten end without help (long holds,
+        # dropped calls, a locked card). The CFPB's 2025 complaint against the program's bank (evidence E171; allegations,
+        # never ruled on; the case was dropped) counts about 46 million calls reaching the main vendor's queue from April 2019
+        # to June 2023, roughly 3.5 a year per cardholder with repeat calls, and 54% of them dropped. Both are above the rule
+        # here; changing it waits for the next run, and the program's new bank from late 2026 may change the picture.
         if (p.ss > 0 or p.ssi > 0) and W is not None and W.bank is None and rng.random() < 1 / 550.0:
             def rund(p=p):
                 bad = rng.random() < .4
