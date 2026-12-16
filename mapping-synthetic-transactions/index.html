@@ -57,6 +57,8 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 .card .seg label { min-height:30px; padding:4px 11px; font-size:13px; }
 .iconbtn { width:36px; height:36px; border-radius:10px; border:1px solid var(--ctrl); background:#fff; font:600 20px var(--ui); color:var(--ink); cursor:pointer; display:grid; place-items:center; line-height:1; }
 .compass { width:36px; height:36px; border-radius:50%; border:1px solid var(--ctrl); background:#fff; cursor:pointer; padding:0; display:grid; place-items:center; }
+.risebtn { min-height:44px; min-width:44px; padding:0 14px; border-radius:10px; border:1px solid var(--ctrl); background:#fff; font:600 14px var(--ui); color:var(--ink); cursor:pointer; display:inline-flex; gap:6px; align-items:center; justify-content:center; }
+.risebtn:hover { background:var(--page); }
 .compass:hover { background:var(--page); }
 #compass-needle { display:block; width:30px; height:30px; transform:rotate(-28.6deg); }
 #hoverchip { position:absolute; z-index:5; background:var(--surface); border-radius:10px; box-shadow:var(--shadow); padding:8px 10px; font-size:13px; display:flex; gap:8px; align-items:flex-start; pointer-events:none; max-width:320px; line-height:1.4; }
@@ -540,6 +542,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
           <input type="radio" name="blur" id="b-full" value="full"><label for="b-full">Full</label>
         </fieldset>
       </div>
+      <div class="card" id="riseset" hidden><button type="button" class="risebtn" id="rise" aria-keyshortcuts="B" title="Back up to the city view (B)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V4M4 8.5 9 3.5l5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Back up</button></div>
       <div class="card"><button class="iconbtn" id="zout" aria-label="Zoom out">−</button><button class="iconbtn" id="zin" aria-label="Zoom in">+</button></div>
       <div class="card" id="turnset" role="group" aria-label="Turn the board">
         <button class="iconbtn" id="turn-l" aria-label="Turn the board left" aria-keyshortcuts="Q" title="Turn left (Q)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5A6.5 6.5 0 1 1 3.6 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.6 1.6 7.5 4.5l3 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3097,6 +3100,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     angleTimer = setTimeout(() => { const a = m.angle(), b = ((((-a.heading * 180) / Math.PI) % 360) + 360) % 360; say(`Facing ${POINTS[Math.round(b / 45) % 8]}, tilted ${Math.round(a.pitch)} degrees.`); }, 250);
   }
   function turnBy(deg) { const m = mini(); if (!m) return; m.turn((deg * Math.PI) / 180); announceAngle(); }
+  // street level (decision 3.67): the Back up control shows below about 40 m in Full scale; B and the button fly the camera back up over where it stood
+  function backUp() { const v = views.full; if (S.view !== 'full' || !v || !v.backUp) return; v.backUp(); say('Back up to the city view.'); const s = scene(); if (document.activeElement === $('#rise')) s.focus({ preventScroll: true }); }
+  function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
   function northUp() { const m = mini(); if (!m) return; m.northUp(); setTimeout(() => say('North up.'), 30); }
   function smallScreen() { return window.innerWidth < 1280; }
   function openDrawer(on) {
@@ -3136,6 +3142,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#zin').addEventListener('click', () => active().zoomAt(1.25)); $('#zout').addEventListener('click', () => active().zoomAt(1 / 1.25));
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
+    $('#rise').addEventListener('click', backUp);
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
@@ -3202,6 +3209,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (['q', 'Q', 'e', 'E', 'n', 'N'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !Lens.on && mini()) {
         e.preventDefault(); if (e.key === 'n' || e.key === 'N') northUp(); else turnBy(e.key === 'q' || e.key === 'Q' ? -15 : 15); return;
       }
+      if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && S.view === 'full' && !Lens.on && views.full && views.full.isStreet && views.full.isStreet()) { e.preventDefault(); backUp(); return; }
       if (e.key === 'Escape' && Lens.on) { Lens.close(); return; }
       if (e.key === 'Escape' && Data.on) { Data.close(); return; }
       if (e.key === 'Escape') {
@@ -3402,6 +3410,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let tickAt = 0, tickN = 0, refreshAt = 0;
   function chromeTick(now) {
     if (now - tickAt < 250) return; tickAt = now; tickN++;
+    syncRise();
     let d = null;
     if (S.view === 'full' && views.full && views.full.getCam) {
       App.camFull = views.full.getCam();
@@ -4227,9 +4236,7 @@ function drawCollar() {
   g.strokeStyle = SHEET.ink; g.lineWidth = Math.max(1, 0.018 * k); g.beginPath();
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = PX(sx < 0 ? X0 - LN : X1 + LN), y = PZ(sz < 0 ? Z0 - LN : Z1 + LN), a = 0.08 * k; g.moveTo(x - a, y); g.lineTo(x + a, y); g.moveTo(x, y - a); g.lineTo(x, y + a); }
   g.stroke();
-  // the key line, in the south margin
-  g.fillStyle = SHEET.ink; g.font = `500 ${0.27 * k}px ${SHEET.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(H.STANDS_LINE, PX(0), PZ(Z1 + 1.08), (NXT - 1) * k);
+  drawFoot(g, PX, PZ, k, X0, X1, Z1);
   // out of town (choice 2A): a printed arrow and label on the collar at the State Road's west exit
   const o = H.BOARD.outside;
   if (o) {
@@ -4241,6 +4248,43 @@ function drawCollar() {
     g.fillStyle = SHEET.ink; g.font = `600 ${0.26 * k}px ${SHEET.font}`; g.fillText(`${o.label} · ${o.orgs} organizations`, 0, 0, 6.5 * k); g.restore();
   }
   collar.tex.needsUpdate = true;
+}
+// The board's foot (level 3), laid out as the map sheet's own foot, in the south margin under the index row (Z1 + 0.62 … Z1 + 1.36):
+//   - left, a scale of homes: the board is not drawn to scale, so its bar counts households (one segment per home) instead of distance,
+//     with the key line under it, ending "distances not to scale";
+//   - right, the title block, right-aligned on the neatline, with the north arrow (board north, −z) to its left.
+function drawFoot(g, PX, PZ, k, X0, X1, Z1) {
+  const ink = SHEET.ink, ink2 = SHEET.ink2, f = SHEET.font, lw = Math.max(1, 0.012 * k);
+  const track = (px) => { try { g.letterSpacing = px; } catch (e) { /* older canvases draw untracked */ } };
+  g.textBaseline = 'alphabetic';
+  // scale of homes: four segments, alternately ink and paper, numbered in households
+  const n = 4, seg = 1.05, bx = X0 + 0.05, by = Z1 + 0.76, bh = 0.1, per = H.STANDS.home;
+  g.lineWidth = lw; g.strokeStyle = ink;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = i % 2 ? SHEET.paper : ink; g.fillRect(PX(bx + i * seg), PZ(by), seg * k, bh * k); g.strokeRect(PX(bx + i * seg), PZ(by), seg * k, bh * k);
+    // a small house over each segment: one home
+    const hx = PX(bx + (i + 0.5) * seg), hy = PZ(by - 0.03), hw = 0.06 * k, hh = 0.055 * k;
+    g.beginPath(); g.moveTo(hx - hw, hy); g.lineTo(hx - hw, hy - hh); g.lineTo(hx, hy - hh - 0.05 * k); g.lineTo(hx + hw, hy - hh); g.lineTo(hx + hw, hy); g.closePath(); g.stroke();
+  }
+  g.fillStyle = ink; g.font = `500 ${0.16 * k}px ${f}`; g.textAlign = 'center'; track('0px');
+  for (let i = 0; i <= n; i++) g.fillText((i * per).toLocaleString('en-US'), PX(bx + i * seg), PZ(by + bh + 0.18));
+  g.textAlign = 'left'; g.fillText('households', PX(bx + n * seg + 0.18), PZ(by + bh + 0.02));
+  g.fillStyle = ink2; g.font = `600 ${0.15 * k}px ${f}`; track(`${0.025 * k}px`);
+  g.fillText(`ONE HOME ≈ ${per} HOUSEHOLDS · ONE PLACE ≈ ${H.STANDS.place} ORGANIZATIONS · DISTANCES NOT TO SCALE`, PX(bx), PZ(Z1 + 1.33), 12 * k);
+  // the title block, right-aligned at the neatline
+  const tx = PX(X1);
+  g.textAlign = 'right'; g.fillStyle = ink; g.font = `700 ${0.3 * k}px ${f}`; track(`${0.06 * k}px`);
+  g.fillText('MEDIANVILLE', tx, PZ(Z1 + 0.9));
+  g.font = `600 ${0.155 * k}px ${f}`; track(`${0.03 * k}px`); g.fillStyle = ink2;
+  g.fillText('THE MINIATURE · SIMULATED CITY SHEET · 2027', tx, PZ(Z1 + 1.11));
+  track('0px'); g.font = `500 ${0.15 * k}px ${f}`;
+  g.fillText('An invented city drawn for study. No real places or people.', tx, PZ(Z1 + 1.33));
+  // north arrow: a half-filled dart and N, to the left of the title block
+  const nx = X1 - 6.4, ny = Z1 + 0.64, a = 0.16, L = 0.48;
+  g.fillStyle = ink; g.beginPath(); g.moveTo(PX(nx), PZ(ny)); g.lineTo(PX(nx), PZ(ny + L * 0.78)); g.lineTo(PX(nx - a), PZ(ny + L)); g.closePath(); g.fill();
+  g.strokeStyle = ink; g.lineWidth = lw; g.beginPath(); g.moveTo(PX(nx), PZ(ny)); g.lineTo(PX(nx + a), PZ(ny + L)); g.lineTo(PX(nx), PZ(ny + L * 0.78)); g.stroke();
+  g.textAlign = 'center'; g.font = `700 ${0.18 * k}px ${f}`; g.fillText('N', PX(nx), PZ(ny + L + 0.21));
+  g.textAlign = 'center'; g.textBaseline = 'middle'; track('0px');
 }
 // the rim through the day: lit like the city, plus the map sheet's own night wash so it stays legible after dark
 // (emissive = paper × mix(white, #5D7393, w), w = night × 0.3, at 0.4 × night), and a small warm lift at sunrise and sunset.

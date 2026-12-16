@@ -9084,6 +9084,44 @@
     6.3
    ],
    "draw": {}
+  },
+  {
+   "id": "HC4",
+   "types": [
+    "soc"
+   ],
+   "year": "today",
+   "layer": "soc",
+   "side": "helped",
+   "title": "Help between households",
+   "lines": [
+    "Help between households:",
+    "kin, neighbors, volunteers"
+   ],
+   "body": "On an average day 7.6% of people 15 and over care for or help someone in another household, about two hours each, and 5.3% volunteer through an organization. Of the people who give eldercare, 79% care only for someone who lives elsewhere. At $36.14 an hour, an average replacement cost and an estimate, a Medianville weekday's help and volunteering is worth about $600,000.",
+   "left": "Help follows ties, and no survey counts who goes without because no one nearby can come. People with a disability are 13% of the population but 9% of formal volunteers.",
+   "evidence_ids": [
+    "E090",
+    "E091",
+    "E094",
+    "E097",
+    "E101",
+    "E106"
+   ],
+   "beside": {
+    "dunmore": [
+     "DW2"
+    ],
+    "crossroads": [
+     "DW3"
+    ]
+   },
+   "under": [],
+   "rep": [
+    7.5,
+    6.3
+   ],
+   "draw": {}
   }
  ]
 }
