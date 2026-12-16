@@ -17,7 +17,7 @@ Sources read: research pass E section 6 ([evidence/research-pass-e.md](../eviden
 | E2 | Where the findings go | **Decided Dec 16:** `reference/medianville-equity-audit.md`, plus one paragraph in About's "What's real and what isn't" | A finding about who bears the frictions belongs where readers check the model's limits; a full public page waits for v3 |
 | E3 | Cells too small to report | **Decided Dec 16:** report every group on its own, and mark any under 200 households (or 50 events) on one day as a small sample | American Indian or Alaska Native households are 259 on the baseline day |
 | F1 | Which data gaps to close before v3 (section 3.3) | **Decided Dec 16:** the six in "close now" (F-c, F-d, F-g, F-h, F-m, F-n); the rest stay named in About until v3 or the triple bottom line overlay | Each closes with a download or a read, not a new run |
-| F2 | The environment fields (heat, flood, air) | **Name them, don't simulate them yet**: put flood zone and distance to the spur on blocks as plan data in v3, with the triple bottom line framing first | The run has no environment variable (F2 audit); inventing one would make the lens's claims look checked when they aren't |
+| F2 | The environment fields (heat, flood, air) | **Decided Dec 16: named in About now** ("Costs to the planet"); not simulated yet: put flood zone and distance to the spur on blocks as plan data in v3, with the triple bottom line framing first | The run has no environment variable (F2 audit); inventing one would make the lens's claims look checked when they aren't |
 
 ---
 
