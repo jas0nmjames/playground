@@ -185,6 +185,19 @@ export function makeSurface(kind) {
   return m;
 }
 
+// the lamp pools (decision 3.66, fs-lights.js): one soft warm quad on the ground under each lit lamp, added to the picture. Flat like the ground
+// layers (no depth test, painted at order 8.5 after the markings and before every solid), strength = the lamp uniform, so it is 0 by day.
+// aP.y is the pool's strength (0..255); the normal carries the corner (±1, ±1) in x and z.
+export function makePool() {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uLamp: FID.uLamp },
+    vertexShader: 'attribute vec2 aP; varying vec2 vC; varying float vS; void main(){ vC = normal.xz; vS = aP.y / 255.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uLamp; varying vec2 vC; varying float vS; void main(){ float r2 = dot(vC, vC); if (r2 >= 1.0) discard; float f = 1.0 - r2; f = f * f * (0.55 + 0.45 * f); gl_FragColor = vec4(vec3(1.0, 0.60, 0.28) * (f * vS * uLamp * 0.17), 1.0); }',
+    blending: THREE.AdditiveBlending, transparent: false, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
+  return m;
+}
+
 // ---------- post: contact shadows (High), filmic tone, the grade, tilt-shift (an option) ----------
 const QVS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const VPOS = 'uniform mat4 uInvProj; vec3 vpos(vec2 uv, float d){ vec4 p = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }';

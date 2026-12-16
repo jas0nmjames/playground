@@ -24,6 +24,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.2 Era kits critique leftovers | Done | Fox Hollow's condition mix: [#192](https://github.com/jas0nmjames/playground/pull/192) (decision [3.62](../story/decisions.md#362-outer-suburbs-gets-the-fox-hollow-kits-fronts-garage-doors-and-entries-one-condition-mix), one shared mix, not Fox Hollow's own weights). Ashford's tarps: [#193](https://github.com/jas0nmjames/playground/pull/193) (decision [3.63](../story/decisions.md#363-satellite-city-gets-the-ashford-kits-porches-and-owner-colours-roof-wear-and-tarps-are-shared-by-every-district), bleached grey-blue, rare, never adjacent) |
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
+| 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | In review | Branch claude/project-thread-ahsfm8: "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
 | 1.4a Lens blocks on the Miniature's cells | Wireframes up, needs Jason | Lab [labs/lens-on-miniature/](../labs/lens-on-miniature/) (wireframes, 5.6): options A footprints and a sheet, B plates lift, C board in the lens; footprints derived from the blocks' households. Jason picks an option before any full render |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
@@ -52,6 +53,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Suggested: (c) now, (b) with U5's re-run, (a) only if Downtown still feels empty. Jason decides.
 
 ### Not scheduled
+- "See it in the city" for people and organizations in the explorer (after [#122](https://github.com/jas0nmjames/playground/issues/122)). Needs the viewer to open a person or an organization from its address first (no #person= or #org= yet). A time-only link isn't wanted: the timeline does that (Jason, Dec 16).
 - Phone check of Balanced and High (about +0.5 MB per chunk per district).
 - M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)).
 - Map sheet A-X / 1-18 grid.
