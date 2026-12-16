@@ -269,16 +269,20 @@ SNAP_LOAD_DAYS = [(1, 0.0826), (2, 0.0783), (3, 0.0783), (4, 0.0846), (5, 0.0964
 # clothing and dollar-store trips (60/40 grocery to other shopping) and of gas fill-ups match ATUS 2023-25
 # (sources/derived/atus_start_hours.csv). Distance from ATUS (total variation): weekday shopping 0.27 -> 0.08, weekend
 # shopping 0.23 -> 0.04, gas about 0.2 -> 0.03. Evening weights are low because workers are only free then anyway.
+# Refit in plan task U5 (Dec 2026) after the ATUS start-hour table was rebuilt with TUFNWGTP (it had been unweighted, because
+# TU20FWGT is -1 for 2021-25; design section 8): each weight was multiplied by the new target share over the old one for its
+# hour (shopping: 60% grocery, 40% other shopping, as before), then the weights were rescaled to a maximum of 1. One correction
+# step, not a new seven-round fit: the realized start hours of the U5 March 3 run are the check (see the run record).
 SHOP_HOURS = {
-    "weekday": {7: .05, 8: .263, 9: .791, 10: 1.0, 11: .964, 12: .973, 13: .923, 14: .904, 15: .663, 16: .381, 17: .129,
-                18: .029, 19: .019, 20: .019, 21: .019},
-    "weekend": {7: .121, 8: .307, 9: .445, 10: .876, 11: .874, 12: .955, 13: 1.0, 14: .693, 15: .432, 16: .398, 17: .144,
-                18: .037, 19: .019, 20: .019, 21: .019}}
+    "weekday": {7: .05, 8: .239, 9: .706, 10: .946, 11: 1.0, 12: .89, 13: .878, 14: .813, 15: .669, 16: .415, 17: .152,
+                18: .036, 19: .021, 20: .024, 21: .021},
+    "weekend": {7: .119, 8: .283, 9: .412, 10: .87, 11: .868, 12: .931, 13: 1.0, 14: .692, 15: .419, 16: .395, 17: .15,
+                18: .041, 19: .021, 20: .018, 21: .023}}
 GAS_HOURS = {
-    "weekday": {5: .27, 6: .286, 7: .21, 8: .315, 9: .316, 10: .35, 11: .777, 12: 1.0, 13: .453, 14: .585, 15: .566, 16: .435,
-                17: .66, 18: .463, 19: .242, 20: .16, 21: .043, 22: .069},
-    "weekend": {6: .421, 7: .235, 8: .314, 9: .331, 10: .399, 11: .598, 12: 1.0, 13: .568, 14: .661, 15: .517, 16: .612,
-                17: .84, 18: .826, 19: .37, 20: .133, 21: .159, 22: .11}}
+    "weekday": {5: .265, 6: .339, 7: .256, 8: .274, 9: .311, 10: .391, 11: .871, 12: 1.0, 13: .433, 14: .642, 15: .646, 16: .475,
+                17: .733, 18: .502, 19: .307, 20: .181, 21: .07, 22: .125},
+    "weekend": {6: .432, 7: .222, 8: .307, 9: .398, 10: .444, 11: .514, 12: 1.0, 13: .588, 14: .79, 15: .586, 16: .645,
+                17: .902, 18: .986, 19: .437, 20: .169, 21: .221, 22: .196}}
 # Day-of-week factor on everyday purchase rates (Mon=0; holidays use their own weekday). Fitted (4 rounds, 12,000-household
 # runs of Oct 18-24, 2027) so purchases per resident by weekday match DCPC 2025 (transactions with payment=1 and bill=0,
 # weighted by daily_weight): Sun 1.06, Mon .89, Tue .92, Wed 1.03, Thu 1.01, Fri 1.07, Sat 1.02 of the weekly mean.

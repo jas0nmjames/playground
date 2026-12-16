@@ -71,6 +71,11 @@ def fit(kind, c, who, hh):
     if kind == "p2p_transfer" and c.get("why"):
         owed = c["why"].startswith(P2P_OWED)
         return ([T["p2p_transfer"][1][0 if owed else 1]], None)
+    if kind in ("help_other_household", "neighbor_help") and c.get("school"):
+        return None, ["Picked up a child (age {age}) from {school} when a parent could not make it.", "School pickup at {school} for a child aged {age}, so a parent could stay where they were."]
+    if kind == "caregiving_visit" and c.get("friend"):
+        return (["When a friend of mine lives alone and needs help, I want to stop by, so I can make sure they are all right."],
+                ["Drove over to help a friend ({age}) with {tasks}.", "Visit to a friend for {tasks}."])
     if who is not None:
         if who.emp == "self_employed" and kind in SELF_EMP:
             return SELF_EMP[kind], None
@@ -144,6 +149,8 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None):
         MISSING[kind] = MISSING.get(kind, 0) + 1
         spec = GEN
     act, jss, nss = spec
+    if kind == "caregiving_visit" and c.get("friend"):
+        act = "check on a friend"
     alt_js, alt_ns = fit(kind, c, who, hh)
     jss, nss = alt_js or jss, alt_ns or nss
     js = _f(jss[0] if len(jss) == 1 else rng.choice(jss), c)

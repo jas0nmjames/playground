@@ -9,7 +9,7 @@ from .carry import can_notice, notice_sent, payday_opened, payday_start_ok, repo
 SCHOOL_COST = [103.6, 97.9, 108.4]          # imputed cost per pupil per school day, by district (see assumptions)
 # unpaid care for someone in the same household, set from ATUS 2023-25 (v2; v1 drew .80 a day and 50-200 minutes)
 CARE_AT_HOME_DAILY = .76                     # chance a household care link produces care on a given day
-CARE_AT_HOME_CARING_SHARE = .44              # of those, physical care and looking after (ATUS 0304) rather than help (0305)
+CARE_AT_HOME_CARING_SHARE = .39              # of those, physical care and looking after (ATUS 0304) rather than help (0305); .44 until U5, .39 from the TUFNWGTP-weighted doers (2.18% / (2.18% + 3.40%))
 CARING_TASKS = ["meals and medications", "bathing and dressing", "keeping company and supervising"]
 HELPING_TASKS = ["a ride and an errand", "sorting pills and paying bills", "housework and laundry"]
 # v2 phase 5: what care looks like for a child (the close reading found a 5-year-old helped with "sorting pills and paying

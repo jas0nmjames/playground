@@ -14,13 +14,13 @@ const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroa
     await page.waitForSelector('#sideseg [data-side="both"][aria-pressed="true"]', { timeout: 30000 });
     const marks = () => page.$$eval('g.helpmark', (gs) => gs.map((g) => getComputedStyle(g).display !== 'none'));
     const shown = await marks();
-    assert.strictEqual(shown.length, 4, `Pelham: housing vouchers and the three citywide entries wear a "+" (${shown.length})`);
+    assert.strictEqual(shown.length, 5, `Pelham: housing vouchers and the four citywide entries wear a "+" (${shown.length})`);
     assert.ok(shown.every(Boolean), 'Both shows what helped');
 
     await page.click('#sideseg [data-side="helped"]');
     assert.strictEqual(await page.textContent('#detail h3.title'), 'What helped on Pelham Street');
     const rows = await page.$$eval('#detail .row .nm', (r) => r.map((x) => x.textContent));
-    for (const t of ['Housing vouchers', 'Deposit insurance', 'Social Security', 'Medicare and Medicaid']) assert.ok(rows.includes(t), `What helped lists ${t} (${rows})`);
+    for (const t of ['Housing vouchers', 'Deposit insurance', 'Social Security', 'Medicare and Medicaid', 'Help between households']) assert.ok(rows.includes(t), `What helped lists ${t} (${rows})`);
     assert.ok(await page.$$eval('#callouts g.hit, svg g.hit', (g) => g.length) > 0);
 
     await page.click('#detail .row:has-text("Housing vouchers")');
