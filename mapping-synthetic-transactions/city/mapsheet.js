@@ -260,6 +260,12 @@ body.mv-page #scene { cursor:default; }
     c.setLineDash([7, 4]); c.strokeStyle = 'rgba(14,27,46,.7)'; c.lineWidth = 1.3;
     for (const d of C.districts) { if (d.minus) continue; c.beginPath(); for (const p of d.outline) { poly(c, p); c.closePath(); } c.stroke(); }
     c.setLineDash([]);
+    // the index grid's lines (Jason's choice B, Dec 16): thin blue-grey hairlines across the land, under the water, rail and roads,
+    // in the night wash's colour so they don't read as the grey section roads
+    { const cw = (X1 - X0) / GX, ch = (Y1 - Y0) / GY; c.strokeStyle = 'rgba(93,115,147,.42)'; c.lineWidth = 0.8; c.beginPath();
+      for (let i = 1; i < GX; i++) { const x = Math.round(X0 + i * cw) + 0.5; c.moveTo(x, Y0); c.lineTo(x, Y1); }
+      for (let j = 1; j < GY; j++) { const y = Math.round(Y0 + j * ch) + 0.5; c.moveTo(X0, y); c.lineTo(X1, y); }
+      c.stroke(); }
     // water: the river and the creek, then the rail line
     // floodplains (plan-v2: Brannock Run's, at Larkin's west end) as a faint tint under the water
     c.fillStyle = 'rgba(47,109,176,.13)'; for (const f of C.floodplains || []) { c.beginPath(); poly(c, f.polygon); c.closePath(); c.fill(); }

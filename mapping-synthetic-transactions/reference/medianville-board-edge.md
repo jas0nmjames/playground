@@ -67,7 +67,7 @@ A title block, scale bar or north arrow on the edge; a plinth; a spotlight; a ta
 
 ## Level 3: the foot, and the grid on the map sheet (Dec 15)
 
-Built as option A of the wireframes ([decision 5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)). Jason chose A for the board's foot on Dec 16 (over B, spread out with the north arrow in the NW corner, and C, one cartouche in the SE corner). His pick for the map sheet's grid (A, margin ticks; B, lines across the land too) was still open. Screenshots: [`screenshots/board-foot-and-grid/`](../screenshots/board-foot-and-grid/).
+Built as option A of the wireframes ([decision 5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)). Jason chose A for the board's foot on Dec 16 (over B, spread out with the north arrow in the NW corner, and C, one cartouche in the SE corner). For the map sheet's grid he chose B, lines across the land too, over A, ticks in the margin only (Dec 16). Screenshots: [`screenshots/board-foot-and-grid/`](../screenshots/board-foot-and-grid/).
 
 **The board's foot.** `drawFoot` in `index.html` prints three things in the south margin, under the index row, without changing the board's size (still 1.5 tiles):
 - **Left, a scale of homes.** The Miniature is a diagram, not drawn to scale, so a distance bar would mislead. The bar counts households instead: four segments, each one home, numbered 0, 150, 300, 450, 600 (from `H.STANDS.home`), with a small house over each. Under it, the key line in small caps: one home ≈ 150 households, one place ≈ 20 organizations, distances not to scale.
@@ -76,7 +76,8 @@ Built as option A of the wireframes ([decision 5.6](../story/decisions.md#56-wir
 - Same ink, paper and Figtree as the rest of the collar; it takes the night wash with it. The canvas sizes are unchanged (2048² by default, 1024² on Light). Light's geometry hash is unchanged.
 
 **The map sheet's grid.** `city/mapsheet.js` divides the county box into an even 24 × 18 grid, A–X west to east and 1–18 north to south, the same letters as the board's collar ([3.53](../story/decisions.md#353-the-miniature-is-plan-v2s-board), choice 4A).
-- Ticks run outward from the outer frame line at every square, with the letters and numbers in the margin beyond them. No lines cross the land: the sheet's faint section roads are already a mile grid, and a second grid at about 1.8 × 1.4 km would read as clutter.
+- Ticks run outward from the outer frame line at every square, with the letters and numbers in the margin beyond them.
+- Thin lines cross the land at every square (Jason's choice B), under the water, rail and roads. They are drawn in the night wash's blue-grey, `rgba(93,115,147,.42)`, so they don't read as the grey section roads, which already make a mile grid.
 - The fitted view leaves 20 px a side for the index.
 - Zoomed in, when the margin is off screen, the letters and numbers stay pinned in a thin paper strip along the screen's top and left edges, above the sheet's cards.
 - Cards for buildings, landmarks and failure pins end their place line with the square, as in "Courthouse Square, Downtown · sheet N10". `MapSheet.gridRef(x, z)` gives it for any plan point.
