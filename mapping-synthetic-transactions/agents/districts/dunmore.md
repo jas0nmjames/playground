@@ -82,6 +82,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **N5** Home-care visits (unpaid): links P2, S1; tagged when job_category matches `personal_care_aide_visit|home_health_nurse_visit`.
 - **N6** Care from neighbors and kin (unpaid): links S1, E1; tagged when job_category matches `caregiving_visit|escort_to_appointment`.
 - **N7** Car repairs (bill): links E1; tagged when job_category matches `car_repair|car_wont_start|jump_start|tow_and_roadside`.
+- **NH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

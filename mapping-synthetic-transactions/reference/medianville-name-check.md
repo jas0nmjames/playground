@@ -129,3 +129,20 @@ No real brand, bank, app, place or politician from the list appears in any cell 
 ### Still not searched
 
 Halloran, Holloway and Ashworth (family names on many businesses), Channel 9 Medianville, Route 9; the outside parties Homestead Loan Servicing, Farmstead Mutual Insurance, Sentinel Life Assurance, Alder Creek Recovery Services, Corbel Auto Finance, Northgate Brokerage, PayRoute Paycard, Pocket Prepaid, SkyHop Satellite Internet, Shelfline.com, VaultBox, Farefinder Travel; the city's own chains (Burger Depot, Threadline Outlet, Wayfarer Inn & Suites, Bison Travel Stop, Tillbrook Foods, Oxbow Supercenter, Pennywell Discount Grocery, Wellspring Pharmacy, Three Forks Credit Union and the rest of the 61 names with more than one branch); and the roughly 1,500 family-name-plus-trade businesses, which are generic by design. The help jobs (U5) will add organizations and categories; run this check on their names in the same PR.
+
+## Wave 5: renames in the U6 rebuild (Dec 16)
+
+Jason chose to rename the six organizations from wave 4 in the rebuild of the published runs (plan U6). Each new name was searched on the web on Dec 16 and no company, app or school of that name turned up.
+
+| Was | Now | Where |
+|---|---|---|
+| Cesar Estrada High School | Sweetgum High School | school-name option in `sim/medianville_sim/orgs.py` (same list length, so no draw changes), organizations.csv, plan v2 search index |
+| PetParcel (online) | Kibblecrate (online) | outside party |
+| Nestwell Home (online) | Hearthlane Home (online) | outside party |
+| Tandem Pay | Pennypass | outside party |
+| Bazaaro (online marketplace), Bazaaro Fulfillment Center HV2 | Shopvale (online marketplace), Shopvale Fulfillment Center HV2 | outside party and a D3 employer; plan v2 search index |
+| KindlyFund | HatPass | outside party (PitchInPot was considered and dropped: too close to pitchIN, a Malaysian crowdfunding platform) |
+
+Similar, no action: Kibble Cab (a pet food delivery service), Penny Pinch (a Saint Lucia mobile wallet), Sweetgum School (a 1911 school in Lauderdale County, Alabama). Peachtree Street is plan data, not the run, and waits for the next plan version. v1, Halvern and the labs keep the old names: they are records of earlier work.
+
+The help jobs (U5) added no organization: the volunteering records point at organizations already in the run, checked in wave 4. A scan of every `community.*` record's text on the rebuilt baseline day found no proper noun outside the run's own organization and place names.

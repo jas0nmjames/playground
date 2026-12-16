@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (202,402 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
+Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (211,974 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
 
 ## The files in a run
 
@@ -57,7 +57,7 @@ Every published run, v1 included, has exactly these columns in each table.
 
 ## records.csv
 
-202,402 rows on the baseline day, 34 columns.
+211,974 rows on the baseline day, 34 columns.
 
 | Column | Meaning | Source |
 |---|---|---|
@@ -96,27 +96,27 @@ Every published run, v1 included, has exactly these columns in each table.
 | `block_pattern` | The first pattern in that block the record matches, or empty. | blocks.py |
 | `context_ids` | The circumstances that pattern links to, separated by `;`. | blocks.py |
 
-**`record_type` values:** `purchase` 79,168, `public_service_encounter` 40,071, `bill_payment` 30,738, `non_monetary_job` 13,234, `transfer` 8,553, `income` 6,601, `tax` 5,554, `insurance_claim` 5,502, `failed_attempt` 5,009, `benefit_issuance` 3,607, `b2b` 3,140, `benefit_redemption` 1,225.
+**`record_type` values:** `purchase` 78,938, `public_service_encounter` 40,072, `bill_payment` 30,801, `non_monetary_job` 22,282, `transfer` 8,566, `income` 6,646, `failed_attempt` 5,677, `tax` 5,546, `insurance_claim` 5,419, `benefit_issuance` 3,646, `b2b` 3,131, `benefit_redemption` 1,250.
 
-**`outcome` values:** `completed` 194,366, `partial` 2,064, `failed` 2,018, `declined` 1,851, `abandoned` 1,585, `rescheduled` 518.
+**`outcome` values:** `completed` 203,267, `partial` 2,074, `failed` 2,008, `declined` 1,871, `abandoned` 1,612, `rescheduled` 1,142.
 
-**`friction_tags` values:** (empty) 171,135, `fee` 10,096, `distance` 6,492, `wait` 3,924, `insufficient_funds` 3,615, `no_transit` 2,309, `caregiving_conflict` 2,076, `other` 1,478, `schedule_volatility` 723, `digital_barrier` 691, `price_spike` 535, `out_of_stock` 463, `pending_hold` 421, `scam_attempt` 390, `disability_access` 357, `repeat_trip` 322, `paperwork` 264, `hours_mismatch` 205, `outage` 119, `language` 116, `missing_document` 60, `eligibility_confusion` 22, `benefits_cliff` 8.
+**`friction_tags` values:** (empty) 178,516, `fee` 9,989, `distance` 8,089, `wait` 3,911, `insufficient_funds` 3,683, `caregiving_conflict` 2,651, `no_transit` 2,538, `other` 1,453, `schedule_volatility` 1,297, `digital_barrier` 668, `price_spike` 514, `out_of_stock` 475, `pending_hold` 430, `scam_attempt` 408, `disability_access` 358, `repeat_trip` 314, `paperwork` 269, `hours_mismatch` 199, `outage` 112, `language` 101, `missing_document` 66, `eligibility_confusion` 30, `benefits_cliff` 7.
 
-**`lens_tags` values:** (empty) 77,861, `public_finance` 57,585, `consumer_finance` 21,952, `aging` 20,690, `land_use` 17,484, `education` 16,915, `labor` 16,774, `disability` 16,071, `family_care` 14,601, `rural` 12,038, `health_cost` 9,399, `housing` 6,531, `small_business` 3,675, `digital_access` 3,058, `farmworker` 440.
+**`lens_tags` values:** (empty) 77,891, `public_finance` 57,691, `aging` 22,827, `consumer_finance` 21,981, `land_use` 19,162, `family_care` 19,129, `labor` 17,342, `education` 16,903, `disability` 16,510, `rural` 12,646, `community` 9,468, `health_cost` 9,382, `housing` 6,534, `small_business` 3,627, `digital_access` 2,972, `farmworker` 461.
 
-**`channel` values:** `in_person` 135,370, `automatic` 40,739, `online` 13,903, `app` 8,795, `phone` 2,282, `mail` 1,313.
+**`channel` values:** `in_person` 144,070, `automatic` 40,982, `online` 13,913, `app` 8,798, `phone` 2,887, `mail` 1,324.
 
-**`payment_method` values:** `none` 48,673, `credit` 41,713, `debit` 40,696, `ach` 22,690, `cash` 18,441, `prepaid` 11,429, `payroll_deduction` 7,415, `p2p_app` 3,944, `insurance` 2,938, `check` 2,581, `ebt_snap` 1,426, `wic` 181, `ebt_cash` 114, `paycard` 69, `money_order` 57, `bnpl` 35.
+**`payment_method` values:** `none` 58,441, `credit` 41,710, `debit` 40,675, `ach` 22,818, `cash` 18,165, `prepaid` 11,425, `payroll_deduction` 7,433, `p2p_app` 3,961, `insurance` 2,901, `check` 2,541, `ebt_snap` 1,453, `wic` 174, `ebt_cash` 114, `paycard` 69, `money_order` 56, `bnpl` 38.
 
-**`funding_level` values:** (empty) 149,025, `mixed` 30,004, `federal` 18,650, `private` 2,503, `local` 1,035, `state` 704, `philanthropic` 481.
+**`funding_level` values:** (empty) 158,582, `mixed` 29,882, `federal` 18,795, `private` 2,521, `local` 1,005, `state` 707, `philanthropic` 482.
 
-**`travel_mode` values:** (empty) 97,970, `car` 77,804, `transit` 12,281, `school_bus` 7,285, `walk` 3,890, `ride_from_family_or_friend` 2,762, `bike` 154, `carpool` 131, `ambulance` 80, `paratransit` 45.
+**`travel_mode` values:** (empty) 98,750, `car` 84,508, `transit` 12,665, `school_bus` 7,287, `walk` 5,336, `ride_from_family_or_friend` 3,024, `bike` 163, `carpool` 134, `ambulance` 62, `paratransit` 45.
 
-**`job_category` categories (the part before the dot):** `food` 61,737, `discretionary` 27,048, `transportation` 22,505, `children_education` 16,912, `income` 14,863, `health` 13,775, `money_services` 11,707, `care_and_household` 10,716, `utilities` 7,232, `housing` 6,461, `business` 4,008, `giving_faith` 2,070, `work` 1,611, `civic_legal` 932, `public_services` 825.
+**`job_category` categories (the part before the dot):** `food` 61,600, `discretionary` 27,106, `transportation` 22,476, `children_education` 16,900, `income` 14,958, `health` 13,745, `care_and_household` 11,734, `money_services` 11,732, `community` 8,560, `utilities` 7,223, `housing` 6,457, `business` 3,971, `giving_faith` 2,127, `work` 1,651, `civic_legal` 935, `public_services` 799.
 
-**`district` values:** `D1` 65,849, `D2` 40,920, `D3` 40,592, `D4` 28,792, `D5` 15,344, `D6` 10,905.
+**`district` values:** `D1` 68,890, `D3` 42,958, `D2` 42,701, `D4` 30,131, `D5` 16,005, `D6` 11,289.
 
-**`block_id` values:** (empty) 187,742, `foxhollow` 3,625, `pelham` 2,964, `larkin` 2,437, `crossroads` 2,295, `dunmore` 1,844, `ashford` 1,495.
+**`block_id` values:** (empty) 197,834, `foxhollow` 3,590, `pelham` 2,927, `larkin` 2,264, `crossroads` 2,140, `dunmore` 1,750, `ashford` 1,469.
 
 ## households.csv
 
@@ -157,7 +157,7 @@ Every published run, v1 included, has exactly these columns in each table.
 
 ## persons.csv
 
-99,743 rows on the baseline day, 19 columns.
+99,743 rows on the baseline day, 24 columns.
 
 | Column | Meaning | Source |
 |---|---|---|
@@ -180,6 +180,11 @@ Every published run, v1 included, has exactly these columns in each table.
 | `pay_cadence` | weekly, biweekly, semimonthly, monthly, irregular or none. | prompt |
 | `caregiver_for` | The person ids this person cares for, `;`-separated, or none. | prompt, output.py |
 | `benefits_received` | `;`-separated, or none. Social Security and SSDI carry their pay day: `(pay:3rd)` for long-time beneficiaries, people who also get SSI and people whose Medicare premium the state pays; otherwise `(pay:wed2)`, `(pay:wed3)` or `(pay:wed4)`, the second, third or fourth Wednesday, by birthday (1st to 10th, 11th to 20th, 21st on). SSI and VA compensation `(pay:1st)`; SNAP `(issue_day:N)`, the day of the month it is loaded. | output.py, population.py, summary |
+| `volunteer_year` | yes or no: whether the person volunteers through an organization this year (about 30% of people 16 and over). Only they get `community.volunteering` records. | help_jobs.py |
+| `neighbor_helper_year` | no, yes or frequent: whether the person helps friends and neighbors this year (about 53% say yes or frequent). | help_jobs.py |
+| `relatives_in_other_households` | Person ids of relatives in other households this person helps, `;`-separated, or none. | help_jobs.py |
+| `neighbor_households` | Household ids of the neighbors this person helps, `;`-separated, or none. | help_jobs.py |
+| `eldercare_cross_household` | `person_id:kin` or `person_id:friend` for each older person in another household this person visits to care for, `;`-separated, or none.. | help_jobs.py |
 
 **`sex` values:** `F` 51,108, `M` 48,635.
 
@@ -271,15 +276,14 @@ Every published run, v1 included, has exactly these columns in each table.
 | `rationale` | A one-line rationale. | v1 README |
 | `source_or_estimate` | Whether it is an anchor or an estimate, and its source. | v1 README, prompt |
 
-## Coming with the next run: help between households
+## Help between households
 
-The simulator in the repository (`sim/`, plan task U5) adds help between households. The published zips above predate it, so none of this is in them and every count on this page is unchanged. A run made with the new simulator differs in these ways (design: `reference/medianville-help-jobs-design.md`):
+Every published v2 day was rebuilt on Dec 16, 2026 (plan task U6) with the simulator that adds help between households (design: `reference/medianville-help-jobs-design.md`):
 
-- **New job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), `community.neighbor_help` (friends and neighbors) and `community.volunteering` (through an organization in organizations.csv). `care_and_household.caregiving_visit` also grows: about 6,500 more adult children and friends visit a parent 70 or older who lives alone or with a spouse. A shift that runs long gives a `failed_attempt` with `caregiving_conflict` and `schedule_volatility`; over 24 miles takes `distance`.
-- **New `lens_tags` value:** `community`.
-- **Five columns at the end of persons.csv:** `volunteer_year` (yes or no; about 30% of people 16 and over), `neighbor_helper_year` (no, yes or frequent; about 53%), `relatives_in_other_households` (person ids, or none), `neighbor_households` (household ids, or none) and `eldercare_cross_household` (`person_id:kin` or `person_id:friend` for each added tie, or none). `caregiver_for` keeps its old meaning.
-- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, not stored. The systems lens shows help as the citywide helped entry HC4 in `systems-lens/blocks.json`.
-- **Record ids** are still in time order, so the new records renumber the ids after them; no other column of an existing record changes because of the help jobs. Two simulator settings do change existing records in the same run (shopping and gas start hours refitted, at-home caring share .44 to .39), after the ATUS tables were reweighted.
+- **Job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), `community.neighbor_help` (friends and neighbors) and `community.volunteering` (through an organization in organizations.csv). `care_and_household.caregiving_visit` also includes adult children and friends who visit a parent 70 or older who lives alone or with a spouse. A shift that runs long gives a `failed_attempt` with `caregiving_conflict` and `schedule_volatility`; over 24 miles takes `distance`.
+- **`lens_tags` value** `community`, and in every mapped block a helped pattern, "Help between households" (`block_pattern` ending in `H`), that rests on the citywide entry HC4 in `systems-lens/blocks.json`.
+- **Five columns at the end of persons.csv**, described in its table above.
+- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, not stored.
 
 ## Sources
 
