@@ -45,6 +45,8 @@ The simulator puts 360 of the district's households on this block (`block_id = c
   - Types: economic. Rests on: H1, The farm crisis.
 - **EC2** · 2018 · The pharmacy closes. The pharmacy at the crossroads closed in 2018 when its owner retired and no buyer came forward. Prescriptions come by mail now, a few days late when the mail is.
   - Types: economic.
+- **HL1** · 1938 on · helped: Crop insurance. Subsidized crop insurance pays when yields or prices fall. It covers 572 million acres and $209 billion of crops; subsidies of about $15 billion pay about 66% of premiums.
+  - Types: economic, political. Evidence: E155, E156. Who was left out: The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them. Set beside: H1, The farm crisis; DH1, The farm crisis.
 
 **Political** (changes over decades)
 
@@ -62,8 +64,10 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 
 **Social & cultural** (changes over generations)
 
-- **S1** · today · Church ride lists. The church at the crossroads keeps a list of who can drive when. Rides to work are paid, a few dollars toward gas; rides to the doctor usually are not.
+- **S1** · today · helped: Church ride lists. The church at the crossroads keeps a list of who can drive when. Rides to work are paid, a few dollars toward gas; rides to the doctor usually are not.
   - Types: social, cultural.
+- **HL2** · 1914 · helped: The extension office. The Smith-Lever Act put a land-grant college agent in every farm county to teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.
+  - Types: social, political. Evidence: E157, E158. Who was left out: In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South. Set beside: DE1, Services consolidated far away; S1, Church ride lists.
 
 **Historical** (bedrock, lasts a century)
 

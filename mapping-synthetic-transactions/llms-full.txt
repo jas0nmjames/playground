@@ -315,7 +315,7 @@ Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai
 
 # Data dictionary
 
-Every column of the tables in a Medianville run, what each value means, and where that is written down. Columns nothing in the repository describes are marked *undocumented*: read their values, not a meaning. Counts are from the baseline day, `v2-2027-03-03` (202,402 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
+Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (202,402 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
 
 ## The files in a run
 
@@ -380,10 +380,10 @@ Every published run, v1 included, has exactly these columns in each table.
 | `job_category` | `category.kind`, for example `food.grocery_snap_purchase`. 383 distinct on the v2 baseline day (367 in v1). Categories below. | v1 README, summary |
 | `job_statement` | "When [situation], I want to [motivation], so I can [outcome]." Written from the actor's point of view, in plain words. Templated, except the hand-written records. | prompt, v1 README |
 | `actor_person_id` | A person id (`P…`). The prompt writes `job_statement` from the actor's point of view; no fuller definition is written down. | v1 README, prompt |
-| `household_id` | A household id (`H…`), as in households.csv. Otherwise undocumented. | v1 README |
+| `household_id` | A household id (`H…`), as in households.csv: the actor's household unless the record names another. Empty when no household takes part, mostly business-to-business records and business taxes. | v1 README, engine.py |
 | `from_party_id` | The party the record goes from: `P…` people, `H…` households, `O…` organizations, including outside parties such as the Treasury, card networks and "Customers (general public)". The viewer draws each record as an arc from one party to the other. | v1 README, README |
 | `to_party_id` | The party the record goes to; ids as in `from_party_id`. | v1 README, README |
-| `beneficiary_person_id` | A person id. The record-reading tool labels it "For" when it differs from the actor. Otherwise undocumented. | sample_records.py |
+| `beneficiary_person_id` | The person the job was done for, when the record names one: a child's school meal, a parent's prescription, the actor themselves. The record-reading tool labels it "For" when it differs from the actor. Empty on most records (about two in three on the baseline day). | sample_records.py, engine.py |
 | `district` | District code, D1 to D6 (table below). | prompt |
 | `channel` | in_person, online, app, phone, mail or automatic. | prompt |
 | `payment_method` | cash, debit, credit, prepaid, ebt_snap, ebt_cash, wic, check, ach, p2p_app, bnpl, money_order, paycard, payroll_deduction, insurance or none. | prompt |
@@ -399,7 +399,7 @@ Every published run, v1 included, has exactly these columns in each table.
 | `time_minutes` | Time spent, in minutes (the explorer's "Time spent"). It counts the wait but not the travel. | explorer, README, engine.py |
 | `wait_minutes` | Waiting, in minutes (the explorer's "Waiting"). A wait of 20 minutes or more adds the `wait` friction tag. | explorer, engine.py |
 | `travel_miles` | Travel, in miles. Distances come from a district-to-district table, so some single trips look long for the errand. 24 miles or more adds the `distance` friction tag. | explorer, v1 README, engine.py |
-| `travel_mode` | The explorer's "Travel mode". Otherwise undocumented (values below). | explorer |
+| `travel_mode` | The explorer's "Travel mode": how the person got there. `car` when the household has a vehicle and the person is 16 or over; otherwise walk for short trips, transit where the district is served, bike or walk for trips under about 2.5 miles, or a ride from family or a friend. Other values come from particular jobs (school bus, carpool, ambulance, paratransit). Empty when nobody travelled. | explorer, engine.py |
 | `outcome` | completed, partial, declined, abandoned, rescheduled or failed. A record "didn't work" when it is a `failed_attempt` or ended declined, abandoned, failed or rescheduled; partial counts as worked. | prompt, README |
 | `friction_tags` | What got in the way, `;`-separated, from the 22 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above). | prompt, engine.py |
 | `lens_tags` | Which perspective would flag this record, `;`-separated (values below). Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`. | prompt, README |
@@ -446,11 +446,11 @@ Every published run, v1 included, has exactly these columns in each table.
 | `income_source_mix` | Each source's share of income, `source:share` separated by `;`, largest first, sources under 0.5% left out; `none` with no income. Sources: wages, self_employment, social_security, ssi, pension, investments_and_retirement_draws, unemployment_insurance, va_compensation, child_support, tanf. | output.py |
 | `alice_status` | poverty, alice or above. Below United For ALICE's survival-budget threshold means in poverty or employed but unable to afford basics. | prompt |
 | `banked_status` | banked, underbanked or unbanked. | prompt |
-| `housing_tenure` | undocumented (values below). | — |
-| `monthly_housing_cost` | undocumented; whole dollars. | output.py |
-| `vehicles` | undocumented; a count (values below). | — |
+| `housing_tenure` | owner_with_mortgage, owner_free_and_clear, renter, or group_quarters for the one-person units in group quarters. Owning is more likely with age and income; the chance of a mortgage falls with the head's age. | population.py |
+| `monthly_housing_cost` | Whole dollars a month: rent for renters (30% of income for subsidized housing, noted `subsidized_housing`), the mortgage payment with taxes and insurance for owners with a mortgage, taxes and insurance for owners free and clear, lot rent for some mobile homes. 0 in group quarters. HOA dues are not included. | output.py, population.py |
+| `vehicles` | The number of vehicles the household has. 0 is likelier downtown, in poverty and for heads 80 or over; anyone 16 or over in a household with a vehicle travels by car. | population.py, engine.py |
 | `internet_at_home` | yes, no or mobile_only. | prompt |
-| `primary_language` | undocumented (values below). | — |
+| `primary_language` | The language spoken at home, drawn by the household's race and ethnicity and district. Households with a language other than English can be limited-English, which adds the `language` friction on some phone and in-person records. | population.py, engine.py |
 | `notes` | Free text, often empty; households with SNAP carry `snap_monthly=<n>`. | output.py |
 | `block_id` | The mapped block the household lives on, or empty. | v1 README |
 
@@ -476,16 +476,16 @@ Every published run, v1 included, has exactly these columns in each table.
 |---|---|---|
 | `person_id` | `P` and 6 digits. | v1 README |
 | `household_id` | The person's household. | output.py |
-| `age` | undocumented. | — |
+| `age` | Age in whole years on the run's date (0 to 101 on the baseline day). | population.py |
 | `birth_cohort` | The generation and birth year, for example `millennial_1987`. Generations by birth year: gen_alpha 2013 on, gen_z 1997, millennial 1981, gen_x 1965, baby_boomer 1946, silent 1928, greatest before. | v1 README, config.py |
-| `sex` | undocumented (F or M). | — |
-| `race_ethnicity` | undocumented (values below). | — |
-| `relationship_to_head` | undocumented (values below). | — |
-| `education` | undocumented (values below; `not_applicable` when none is set). | output.py |
+| `sex` | F or M. The simulator draws two values only. | population.py |
+| `race_ethnicity` | Drawn per household from the district's mix; a member can differ, and some are `multiracial_or_other`. Categories follow the Census's race and Hispanic origin (values below). | population.py |
+| `relationship_to_head` | The person's relationship to the household's head, as in the Census household roster (values below). `resident` is a person in group quarters. | population.py |
+| `education` | Highest level completed (values below); `not_applicable` for children, when none is set. | output.py, population.py |
 | `disability` | none, or the type (values below). | prompt |
-| `health_coverage` | undocumented (values below). | — |
-| `employment_status` | undocumented (values below). | — |
-| `occupation` | undocumented; free text, such as `line cook`. | — |
+| `health_coverage` | The person's main health coverage (values below). Medicare, Medicare Advantage or dual Medicare and Medicaid at 65 and for most people on SSDI, unless still on their own full-time job's plan; Medicaid for SSI and by income; VA for some veterans; military for active-duty families; uninsured in the jail. | population.py |
+| `employment_status` | Values below. `child` under 16; `student` for college students and those under 19; `retired`, `unemployed` or `not_in_labor_force` for other adults without a job. | population.py |
+| `occupation` | The job title, in plain words, such as `line cook`; 221 titles on the baseline day. Empty with no job. | population.py |
 | `employer_org_id` | The employer's organization id, or empty. | output.py |
 | `industry_sector` | The employer's sector: one of the 21 sectors of the prompt's economy table, or empty when none is set. | prompt |
 | `union_member` | yes or no. | prompt |
@@ -523,9 +523,9 @@ Every published run, v1 included, has exactly these columns in each table.
 | `org_type` | business, nonprofit, government, religious or financial. | prompt |
 | `sector` | The sector (values below). | prompt |
 | `district` | D1 to D6, or `outside` for parties outside the city. | output.py |
-| `size_employees` | undocumented; empty for outside parties. | output.py |
+| `size_employees` | The organization's headcount, everyone on staff, not only the city's residents (those are in `notes`). Empty for outside parties. | output.py, orgs.py |
 | `accepts` | The payment methods it takes, `;`-separated. | prompt |
-| `hours` | undocumented; `HH:MM-HH:MM`. | — |
+| `hours` | Opening hours: `HH:MM-HH:MM` every day, or days first (`Mo-Fr 08:00-17:00`, `Su,We 08:00-21:00`), or `24h`. Records only start while the organization is open on the run's weekday. | orgs.py |
 | `notes` | Free text; employers in the city carry `medianville_residents_on_staff=<n>`. | output.py |
 
 **`org_type` values:** `business` 1,486, `religious` 120, `government` 97, `financial` 68, `nonprofit` 49.
@@ -541,7 +541,7 @@ Every published run, v1 included, has exactly these columns in each table.
 | Column | Meaning | Source |
 |---|---|---|
 | `household_id` | The household. | output.py |
-| `wallets` | The number of the household's wallets. Otherwise undocumented. | output.py |
+| `wallets` | The number of separate money pools in the household: one shared by the head, spouse or partner and children, and one more for each other adult who keeps their own (a roommate, an adult child, a parent). | output.py, finance.py |
 | `open_checking` | Checking at the start of the day, in dollars, summed over the household's wallets; the same for each `open_` and `close_` column. | output.py |
 | `open_cash` | Cash at the start of the day. | output.py |
 | `open_prepaid` | Prepaid cards at the start of the day. | output.py |
@@ -571,7 +571,7 @@ Every published run, v1 included, has exactly these columns in each table.
 | `level` | federal, state or local. | prompt |
 | `daily_operating_cost_estimate` | The approximate daily operating cost, in dollars. | prompt |
 | `main_funding_source` | The main funding source; free text. | prompt |
-| `notes` | undocumented; free text. | — |
+| `notes` | How the cost was worked out, and whether records.csv itemizes it (per meal, per child-day) or not; free text. | context.py |
 
 ## assumptions.csv
 
@@ -595,8 +595,11 @@ Every published run, v1 included, has exactly these columns in each table.
 - **output.py**: the code that writes the tables, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/output.py
 - **engine.py**: the code that writes each record, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/engine.py
 - **blocks.py**: the code that tags records with the systems lens's blocks, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/blocks.py
-- **population.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/population.py
+- **population.py**: the code that makes the households and people, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/population.py
+- **finance.py**: the code that opens each household's wallets and accounts, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/finance.py
+- **orgs.py**: the code that makes the organizations, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/orgs.py
 - **config.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/config.py
+- **context.py**: the code that writes public_services_context.csv, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/context.py
 - **text.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/text.py
 - **sample_records.py**: the tool that prints records as cards for reading, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/tools/sample_records.py
 - **month record**: https://medianville.jasonjames.works/agents/month.md
@@ -642,18 +645,29 @@ Simulator: dd0e6b6 (hand-written text: 55aa238). Each zip holds the day's tables
 
 # Districts and circumstances
 
-**Composite.** Every block, circumstance and loop here is a composite of documented US patterns on an invented block, not a real place. The district tier's figures are national or from documented cases and say so, and nothing local is named. The file's own note: "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else."
+**Composite.** Every block, circumstance and loop here is a composite of documented US patterns on an invented block, not a real place. The district tier's figures are national or from documented cases and say so, and nothing local is named. The file's own note: "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else. Each circumstance's 'side' says whether it hurt, helped or did both; the 'citywide' list holds what helped in every block."
 
-Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (version 1), the file the systems lens (https://medianville.jasonjames.works/systems-lens/) draws and the simulator tags records from. Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. Evidence ids (E…) are findings in the evidence folder on GitHub (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/evidence.csv), third-party material that is not under this project's license. No what-if scenarios are modeled: a loop is a hypothesis, not a model result.
+Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (version 1), the file the systems lens (https://medianville.jasonjames.works/systems-lens/) draws and the simulator tags records from. Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. Evidence ids (E…) are findings in the evidence folder on GitHub (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/evidence.csv), third-party material that is not under this project's license. No what-if scenarios are modeled: a loop is a hypothesis, not a model result. Each circumstance is marked by what it did: unmarked ones made life harder, "helped:" ones helped and say who they left out, and "hurt and helped:" ones did both (decision 4.10).
 
 | District | Name | Mapped block | Circumstances | Patterns | Loops |
 |---|---|---|---|---|---|
-| D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 15 (5 district-wide) | 8 | R1, B1, D1 |
-| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 18 (6 district-wide) | 9 | R1, R2, R3, B1, D1 |
-| D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 13 (5 district-wide) | 8 | R1, B1, D1 |
-| D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 14 (6 district-wide) | 7 | R1, R2, D1 |
-| D5 | Rural town | Main Street, Dunmore (`dunmore`) | 14 (6 district-wide) | 7 | R1, B1, D1 |
-| D6 | Open country | Route 9 Crossroads (`crossroads`) | 14 (6 district-wide) | 7 | R1, B1, D1 |
+| D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 16 (5 district-wide) | 8 | R1, B1, D1 |
+| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 20 (6 district-wide) | 9 | R1, R2, R3, B1, D1 |
+| D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 14 (5 district-wide) | 8 | R1, B1, D1 |
+| D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 15 (6 district-wide) | 7 | R1, R2, D1 |
+| D5 | Rural town | Main Street, Dunmore (`dunmore`) | 16 (6 district-wide) | 7 | R1, B1, D1 |
+| D6 | Open country | Route 9 Crossroads (`crossroads`) | 16 (6 district-wide) | 7 | R1, B1, D1 |
+
+## Across Medianville: what helped in every block
+
+These circumstances helped in every district. The lens shows them on each block, set beside that block's own circumstances.
+
+- **HC1** · 1933 · helped: Deposit insurance. About 9,000 banks suspended operations in 1930–33, and their depositors lost savings. Since federal deposit insurance began in 1934, no depositor has lost an insured dollar.
+  - Evidence: E014, E127, E128. Who was left out: About 6% of adults have no bank account, so the guarantee doesn't reach them. Set beside on `pelham`: DW1, Fees fall on thin balances. Set beside on `dunmore`: EC2, The hometown bank closes.
+- **HC2** · 1935 · helped: Social Security. Monthly benefits keep about 23.5 million people above poverty. Poverty among older adults would be 37.6% without them, against 10.3% with them; studies using tax records put the effect about a third lower.
+  - Evidence: E129, E130, E131, E132. Who was left out: The 1935 Act covered about half of jobs and left out farm and domestic workers. Contested: Why those workers were left out: the agency's historian finds administrative reasons, many scholars find racial ones, and a center-right analysis notes three in four of them were white. Set beside on `dunmore`: S1, Aging in place.
+- **HC3** · 1965 · helped: Medicare and Medicaid. Hospital coverage of people 65 and over rose from 56% in 1963 to 97% by 1970, and Medicare's rules pushed hospitals to desegregate. About 5.1 million people get Medicaid home care.
+  - Evidence: E133, E134, E135, E136. Who was left out: 1.2 million adults fall in the coverage gap in 10 states that didn't expand Medicaid, Georgia among them, and about 700,000 wait on home-care lists. Set beside on `ashford`: E1, The hospital closes; urgent care stays; DW1, Paperwork that ends coverage. Set beside on `dunmore`: P2, Medicaid home care rates; DW2, Home care hours go unfilled.
 
 One page per district, to keep each under about 8,000 tokens:
 
@@ -715,6 +729,8 @@ The simulator puts 520 of the district's households on this block (`block_id = p
   - Types: political.
 - **P2** · state law · Landlord law: late fees and fast evictions. State law lets landlords charge a late fee of 10 percent of the rent after five days and file for eviction ten days after a missed payment. A short month becomes a fee, then a court date.
   - Types: political.
+- **HL1** · 1974 · helped: Housing vouchers. A federal voucher pays the share of the rent above about 30% of a household's income, at a home the household finds itself. In a 12-city experiment, homeless families offered a voucher had less than half as many later episodes of homelessness over three years, and less doubling up, distress and violence at home.
+  - Types: political, economic. Evidence: E165, E166, E167. Who was left out: Funding reaches about 1 in 4 of the renters whose incomes qualify. The rest wait. Contested: Whether vouchers push rents up: when one metro raised its voucher rent limits across the board, most of the money went to higher rents rather than better homes. Set beside: EC1, Rents up 40 percent as offices become lofts; S2, Doubling up; S1, Services clustered downtown.
 
 **Built & natural** (changes over generations)
 
@@ -725,9 +741,9 @@ The simulator puts 520 of the district's households on this block (`block_id = p
 
 **Social & cultural** (changes over generations)
 
-- **S1** · 1988 on · Services clustered downtown. The shelter, a free clinic and two meal programs sit within two blocks of each other on Pelham, because other neighborhoods objected to them. People who need them stay close, and their days are organized around intake hours.
+- **S1** · 1988 on · hurt and helped: Services clustered downtown. The shelter, a free clinic and two meal programs sit within two blocks of each other on Pelham, because other neighborhoods objected to them. People who need them stay close, and their days are organized around intake hours.
   - Types: social, political. Rests on: H2, The rooming hotels come down.
-- **S2** · today · Doubling up. To keep up with rent, many households here are two or three earners on one lease: roommates, adult children, cousins. Each owes a share to whoever holds the lease, often by app the night before rent is due.
+- **S2** · today · hurt and helped: Doubling up. To keep up with rent, many households here are two or three earners on one lease: roommates, adult children, cousins. Each owes a share to whoever holds the lease, often by app the night before rent is due.
   - Types: social, economic. Rests on: EC1, Rents up 40 percent as offices become lofts.
 
 **Historical** (bedrock, lasts a century)
@@ -831,6 +847,10 @@ The simulator puts 420 of the district's households on this block (`block_id = l
   - Types: political.
 - **P4** · 2011 · Zoning and the missing grocery. Zoning keeps most blocks residential and allows shops only on the Larkin strip. The last supermarket closed in 2011 and none has replaced it, so daily food comes from the corner market and the dollar store.
   - Types: political, economic. Rests on: H1, Rated “hazardous” on the 1938 appraisal map.
+- **HL1** · 1968, 1977 · helped: The Fair Housing Act and the CRA. The Fair Housing Act outlawed discrimination in selling, renting and lending. The Community Reinvestment Act asks banks to lend where they take deposits, and it raised mortgage lending in the tracts it targets by about 4 to 8 percent.
+  - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
+- **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
+  - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
 
 **Built & natural** (changes over generations)
 
@@ -843,9 +863,9 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Social & cultural** (changes over generations)
 
-- **S1** · 1990s on · An immigrant gateway. Low rents after the plant closed made Larkin a first stop for new arrivals. Many households send money home every week, and many neighbors work and bank in more than one language.
+- **S1** · 1990s on · hurt and helped: An immigrant gateway. Low rents after the plant closed made Larkin a first stop for new arrivals. Many households send money home every week, and many neighbors work and bank in more than one language.
   - Types: social, cultural. Rests on: H3, Medianville Works closes.
-- **S2** · today · Church savings circles. Several congregations run rotating savings circles. Each member pays in every week and takes the whole pot in turn. With no branch nearby, the circle is the neighborhood’s savings account and emergency fund.
+- **S2** · today · helped: Church savings circles. Several congregations run rotating savings circles. Each member pays in every week and takes the whole pot in turn. With no branch nearby, the circle is the neighborhood’s savings account and emergency fund.
   - Types: cultural, economic. Rests on: S1, An immigrant gateway; P1, The last bank branches close.
 
 **Historical** (bedrock, lasts a century)
@@ -977,6 +997,8 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **H1** · 1994–2008 · The dairy farms are subdivided. Two family dairies sold out as milk prices fell and land values rose. Builders platted them into cul-de-sacs of four-bedroom houses, sold with builder financing to families moving out from the inner suburbs.
   - Types: historical, environmental. Rests on: DH1, Interchanges reach the farms.
+- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.
+  - Types: historical, political. Evidence: E137, E138, E139, E140. Who was left out: Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South. Set beside: H1, The dairy farms are subdivided.
 
 ## Patterns: the records the block's circumstances shape
 
@@ -1055,7 +1077,7 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Economic** (changes over years)
 
-- **EC1** · today · The college is the biggest employer. With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
+- **EC1** · today · hurt and helped: The college is the biggest employer. With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
   - Types: economic.
 - **EC2** · 2010s · Rent-to-own and pay advances on Mill Street. Where the mill workers' shops were, Mill Street now has a rent-to-own store and a pay-advance app's kiosk. Both serve people with thin credit, and both cost far more over a year than buying or borrowing from a bank.
   - Types: economic. Rests on: H1, Ashford Mills closes.
@@ -1068,6 +1090,8 @@ The simulator puts 480 of the district's households on this block (`block_id = a
   - Types: political, economic.
 - **P3** · 2015 · The bus to Medianville is cut. The regional bus that ran to Medianville every hour was cut in 2015. A county van runs twice a day by reservation. People without a car pay neighbors or apps for rides, or search for one each morning.
   - Types: political.
+- **HL1** · 1972 · helped: Pell grants. Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, the grant has covered tuition and fees on average for first-time, full-time community college students.
+  - Types: political, economic. Evidence: E150, E151. Who was left out: The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s. Set beside: EC1, The college is the biggest employer; DH1, The factories close.
 
 **Built & natural** (changes over generations)
 
@@ -1145,7 +1169,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **DW4** · 2026 · Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
+- **DW4** · 2026 · hurt and helped: Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
   - Types: political, environmental. Rests on: DH1, Fewer, bigger farms. Evidence: E051, E052.
 
 **Built & natural** (changes over generations)
@@ -1171,10 +1195,12 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **P1** · state program · The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
+- **P1** · state program · helped: The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
 - **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
+- **HL2** · 1949 on · helped: USDA rural home loans. The Department of Agriculture lends to, or guarantees loans for, buyers in small towns, usually with no down payment. About 41,000 guaranteed and 2,750 direct loans were made in FY2025.
+  - Types: political, economic. Evidence: E154. Who was left out: Direct loans are down from about 133,000 in FY1976, income limits apply by design, and the FY2026 budget proposed no new direct funding. Set beside: DE1, Homes on rented land.
 
 **Built & natural** (changes over generations)
 
@@ -1183,13 +1209,15 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Social & cultural** (changes over generations)
 
-- **S1** · today · Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
+- **S1** · today · hurt and helped: Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
   - Types: social, cultural. Rests on: H1, The railroad is abandoned.
 
 **Historical** (bedrock, lasts a century)
 
 - **H1** · 1979 · The railroad is abandoned. Dunmore grew up around a rail siding and a grain elevator. The railroad abandoned the branch in 1979, the elevator went to trucks, and Main Street lost the trade that came with the trains.
   - Types: historical, economic. Rests on: DH1, Fewer, bigger farms.
+- **HL1** · 1935 · helped: Rural electrification. Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.
+  - Types: historical, political. Evidence: E152, E153. Who was left out: Uneven by state (Oklahoma was about 66% in 1950), and by 1954 about 90% of sharecroppers and share tenants had power. Set beside: DH1, Fewer, bigger farms.
 
 ## Patterns: the records the block's circumstances shape
 
@@ -1275,6 +1303,8 @@ The simulator puts 360 of the district's households on this block (`block_id = c
   - Types: economic. Rests on: H1, The farm crisis.
 - **EC2** · 2018 · The pharmacy closes. The pharmacy at the crossroads closed in 2018 when its owner retired and no buyer came forward. Prescriptions come by mail now, a few days late when the mail is.
   - Types: economic.
+- **HL1** · 1938 on · helped: Crop insurance. Subsidized crop insurance pays when yields or prices fall. It covers 572 million acres and $209 billion of crops; subsidies of about $15 billion pay about 66% of premiums.
+  - Types: economic, political. Evidence: E155, E156. Who was left out: The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them. Set beside: H1, The farm crisis; DH1, The farm crisis.
 
 **Political** (changes over decades)
 
@@ -1292,8 +1322,10 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 
 **Social & cultural** (changes over generations)
 
-- **S1** · today · Church ride lists. The church at the crossroads keeps a list of who can drive when. Rides to work are paid, a few dollars toward gas; rides to the doctor usually are not.
+- **S1** · today · helped: Church ride lists. The church at the crossroads keeps a list of who can drive when. Rides to work are paid, a few dollars toward gas; rides to the doctor usually are not.
   - Types: social, cultural.
+- **HL2** · 1914 · helped: The extension office. The Smith-Lever Act put a land-grant college agent in every farm county to teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.
+  - Types: social, political. Evidence: E157, E158. Who was left out: In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South. Set beside: DE1, Services consolidated far away; S1, Church ride lists.
 
 **Historical** (bedrock, lasts a century)
 
