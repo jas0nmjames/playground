@@ -75,7 +75,7 @@ Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken (f
 - [ ] H1 evals and the rest of data quality
   Before and after the U5 re-run; then the v2.1 retag, data dictionary, name check, equity audit and data gaps.
 - [ ] Equity audit (group I) and data gaps (group F)
-  Planned in reference/medianville-equity-audit-and-data-gaps-plan.md; waits on Jason's decisions G1, E1-E3, F1, F2. The audit's v2 half and the "close now" gaps don't wait for U5.
+  Planned in reference/medianville-equity-audit-and-data-gaps-plan.md (decisions made Dec 16). Next: I1 source bias audit, I2 disparity table on v2, and the "close now" gaps; none waits for U5.
 - [ ] Pass E follow-ups (optional, after the help jobs)
   Right-of-center sources (AEI, Manhattan Institute, Mercatus); checking secondhand figures at their source; thin spots: help by household type, mutual aid prevalence.
 
@@ -100,4 +100,4 @@ Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken (f
 - [ ] Plan the eight field visits, one or two per district
   The city design's field visit plan, with the evidence report's prompts for each.
 - [ ] Record field-visit notes in the record schema, tagged as observed
-- [ ] Bring medianville-future-phases.md into story/next-mining-for-projects/
+- [x] Bring medianville-future-phases.md into story/next-mining-for-projects/

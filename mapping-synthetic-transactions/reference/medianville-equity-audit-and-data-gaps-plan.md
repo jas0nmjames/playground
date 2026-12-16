@@ -1,142 +1,126 @@
 # Medianville equity audit (group I) and data gaps (group F): plan
 
-December 15, 2026. Plan step 2.3, the last two data-quality items before v3. **Plan only:** nothing in `sim/`, the records, `evidence/` or the tests changes here. Model / effort / fan-out: Opus 5.5, high, no subagents.
+December 15-16, 2026. Plan step 2.3, the last two data-quality items before v3 (group G). **Plan only:** nothing in `sim/`, the records, `evidence/` or the tests changes here, apart from two plain statements in About (decisions E1 and F2). Model / effort / fan-out: Opus 5.5, high, no subagents.
 
-**What "group I" and "group F" mean here.** Both groups are defined in `medianville-future-phases.md`, a claude.ai project doc that is not in the repo (the same gap the task file notes for group D). This plan reads them from what the repo does say: the project plan names them "equity audit (group I)" and "data gaps (group F)", the coverage audit F2 is the environment, and the plan's "triple bottom line overlay (F1-F10, framing first)" puts planet and profit under F. So group F here is the gaps in what the data can measure, with the environment first. **Jason: check this reading against the claude.ai doc (decision G1).** Dec 16: the claude.ai handoff Jason uploaded lists `future-phases`, `community-help-and-blind-spots-plan` and `lens-future-layer-plan` (the triple bottom line) by name but doesn't include them; its impacts plan uses I1-I8 for a different set (the impacts of making Medianville), so "group I" is not those.
+**The groups.** Both are defined in `medianville-future-phases.md` (the bucket, written Nov 21 and updated through Dec 1), which Jason pasted on Dec 16. It is now in the repo at [story/next-mining-for-projects/medianville-future-phases.md](../story/next-mining-for-projects/medianville-future-phases.md). Group I is the equity audit (I1 to I5, added Dec 1): do the sources and the simulator capture inequality and its legacies? Group F is the data gaps left from v2. A first version of this plan (Dec 15) guessed at both before the doc was in hand. This version follows the doc. What the first version found that the doc doesn't have is kept as section 4.
 
-Sources read: research pass E section 6 ([evidence/research-pass-e.md](../evidence/research-pass-e.md)), the evidence report's section 6 ([evidence/report.md](../evidence/report.md)), the U1 and F2 audits ([medianville-coverage-audits.md](medianville-coverage-audits.md), [medianville-help-audit.md](medianville-help-audit.md)), the help jobs design's gaps ([medianville-help-jobs-design.md](medianville-help-jobs-design.md) section 9), the data update plan's section 9 and "What the downloads can't settle" ([medianville-data-update-plan.md](../story/03-grounding-in-evidence/medianville-data-update-plan.md)), [agents/about.md](../agents/about.md) "What Medianville can't see yet", and `sim/medianville_sim/population.py`.
+Sources read: the bucket's groups F, G, H1 and I; research pass E section 6 ([evidence/research-pass-e.md](../evidence/research-pass-e.md)); the evidence report's section 6 ([evidence/report.md](../evidence/report.md)); the U1 and F2 audits ([medianville-coverage-audits.md](medianville-coverage-audits.md), [medianville-help-audit.md](medianville-help-audit.md)); the help jobs design's gaps ([medianville-help-jobs-design.md](medianville-help-jobs-design.md) section 9); the data update plan's sections 9 and 10 ([medianville-data-update-plan.md](../story/03-grounding-in-evidence/medianville-data-update-plan.md)); and `sim/medianville_sim/population.py`.
 
 ---
 
-## 1. Decisions for Jason
+## 1. Decisions
 
-| # | Decision | Recommended | Why |
-|---|---|---|---|
-| G1 | Are groups I and F what this plan says they are? | Check against `medianville-future-phases.md`; if it differs, this plan is rewritten, not built | The groups' own text isn't in the repo |
-| E1 | How race and ethnicity enter the model (section 2.2) | **Decided Dec 16 (Jason: "I'm just trying to approximate reality"):** said plainly now in About, the README and docs/features.md; in v3, A-grade structural gaps reach households through their inputs (banked status, savings, home ownership, vehicles), never through behaviour | Today race is a label with no effect. That hides gaps the FDIC measures (unbanked: 1.9% white, 10.6% Black, 9.5% Hispanic, 12.2% American Indian or Alaska Native households, 2023) and says nothing false, but it also says nothing true. v2's population is frozen (data plan decision 1; help jobs D8) |
-| E2 | Where the findings go | **Decided Dec 16:** `reference/medianville-equity-audit.md`, plus one paragraph in About's "What's real and what isn't" | A finding about who bears the frictions belongs where readers check the model's limits; a full public page waits for v3 |
-| E3 | Cells too small to report | **Decided Dec 16:** report every group on its own, and mark any under 200 households (or 50 events) on one day as a small sample | American Indian or Alaska Native households are 259 on the baseline day |
-| F1 | Which data gaps to close before v3 (section 3.3) | **Decided Dec 16:** the six in "close now" (F-c, F-d, F-g, F-h, F-m, F-n); the rest stay named in About until v3 or the triple bottom line overlay | Each closes with a download or a read, not a new run |
-| F2 | The environment fields (heat, flood, air) | **Decided Dec 16: named in About now** ("Costs to the planet"); not simulated yet: put flood zone and distance to the spur on blocks as plan data in v3, with the triple bottom line framing first | The run has no environment variable (F2 audit); inventing one would make the lens's claims look checked when they aren't |
+| # | Decision | Status |
+|---|---|---|
+| G1 | What groups I and F are | **Settled Dec 16** by the bucket doc (above) |
+| E1 = bucket I3 | How race and sex are represented: calibrate by group, or model the mechanisms | **Decided Dec 16 (Jason: "I'm just trying to approximate reality"): model the mechanisms**, in v3 (I4), and say plainly now that race has no effect in the run. The plain statement is in About, the README and docs/features.md. Until v3, I1 and I2 run as the bucket recommends |
+| E2 | Where the audit's findings go | **Decided Dec 16:** `reference/medianville-equity-audit.md`, plus one paragraph in About's "What's real and what isn't" |
+| E3 | Small groups | **Decided Dec 16:** report every group on its own, and mark any under 200 households (or 50 events) on one day as a small sample. This matches I4's "report small groups separately so averages don't hide them" |
+| F1 | Which gaps to close before v3 | **Decided Dec 16:** the six pass E gaps marked "close now" in section 4. Group F's own items are routed in section 3 by the same rule (close with a read or a download, no new run). **Jason: say if any route there is wrong** |
+| F2 | Heat, flood and air | **Decided Dec 16:** named in About now ("Costs to the planet"); added as block fields in v3 after the triple bottom line framing |
+| E4 | New evidence tags `race_ethnicity`, `gender`, `immigration` (I1): evidence files only, or record tags too | **Recommended: evidence files only.** Records describe what a household did, not who it is (that's on `persons.csv`), and a record tag would need a new run. Proceeding on this unless Jason says otherwise |
+| E5 | The disparity table in `summary.md` (I2) | **Recommended: build it as a check script now** (reads the zips, as `sim/evidence/checks.py` does), and **write it into `summary.md` in U5's re-run** if U5 hasn't started its run when the script lands; otherwise in the next run. Writing it into `summary.md` changes simulator output, which only a new run may do (decisions 2.5, 5.5) |
 
 ---
 
 ## 2. Equity audit (group I)
 
-### 2.1 The question
+### 2.1 What the bucket found on Dec 1, and what holds now
 
-Does Medianville put frictions, fees, failures, help and public services on the households the evidence says carry them, and only there? The audit looks both ways:
+Checked again on Dec 15 against the v2 baseline day (`data/runs/v2/medianville_2027-03-03.zip`, 43,499 households):
 
-1. **Gaps the evidence shows that the run flattens** (a group carries more in life than in the run).
-2. **Gaps the run makes that the evidence doesn't support** (an artifact or a stereotype).
+- **Race has no effect.** `population.py` draws each household's race from its district's shares (`RACE_D`, line 100) and its income and assets from the district alone (`Z_D`, line 105; `H.z`, line 310), then never reads race again. Within a district there are no racial gaps. On the baseline day, households with a failed or abandoned record run 6.9% to 7.7% across groups (8.9% for the 259 American Indian or Alaska Native households). Unbanked households are 4.5% to 5.3% in every group (the bucket found 3.4% to 4.1% in v1). The FDIC's 2023 figures are 1.9% for white households, 10.6% for Black, 9.5% for Hispanic and 12.2% for American Indian or Alaska Native households, and the gap holds within income bands ([FDIC 2023](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)).
+- **Income carries the gaps it should.** 5.1% of households above ALICE had a failed or abandoned record, 8.7% of ALICE households and 15.2% in poverty.
+- **Sex enters in a few places only** (Social Security amounts, group quarters, the H-2A roster, some purchase habits). There is no sex term in wages.
+- **The ledger is liquid money only**, so the property channel of the wealth gap can't appear (I4).
+- **The evidence base has grown, but not on this.** The bucket counted 2 of 76 findings that name race or ethnicity, and none on a gender gap. Pass E added 75 findings (154 now), and its gaps list doesn't name race, sex or immigration. I1's count settles it.
+- **Two results to check, not trust:** non-English-speaking households fail slightly less often (7.1% against 7.5%), and so do households with no internet (5.8% against 7.5%). Both may be fewer attempts. The audit's per-attempt rates will show it.
 
-Following the data framing in the plan, each group also gets its counterpart: what goes right for it (pass E's success rates PE-13 to PE-27), so the audit is not a list of deficits.
+### 2.2 Steps
 
-### 2.2 What a first look at the baseline day shows
+In the bucket's order: I1 before H1's bias audit, so that audit has group-level targets to test against.
 
-Counts from `data/runs/v2/medianville_2027-03-03.zip`, read in place; a household counts once if any of its records is `failed` or `abandoned`. These are first-look figures, not normalized for household size (bigger households make more attempts), and the audit redoes them properly (section 2.4).
-
-- **Race and ethnicity has no effect anywhere.** `population.py` draws a household's race from its district's shares (`RACE_D`, line 100) and its latent income and assets (`H.z`, line 310) from the district alone, then never reads race again. So every racial gap in the run is a district-mix artifact, and within a district there is none:
-  - households with a failed or abandoned record: 6.9% (Asian, multiracial) to 7.7% (Hispanic), 8.9% for the 259 American Indian or Alaska Native households;
-  - unbanked households: 4.5% to 5.3% in every group, against the FDIC's 1.9% white and 9.5% to 12.2% for Hispanic, Black and American Indian households ([FDIC 2023](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)), a gap that holds within income bands (in the $50,000 to $75,000 band, 0.8% white, 3.5% Black, 4.5% Hispanic).
-- **Income does carry the gaps**, as it should: 5.1% of households above ALICE had a failed or abandoned record, 8.7% ALICE, 15.2% in poverty.
-- **Two results to check, not trust:** non-English-speaking households fail slightly *less* (7.1% against 7.5%) despite the `language` friction, and households with no internet fail less than those with it (5.8% against 7.5%). Both may be fewer attempts (no online tries to fail), which the per-attempt rates in 2.4 will show.
-- **Language, immigrant status and sex do drive outcomes**: `lep`, `immigrant` and `recent` are read 23 times in the simulator, `sex` 12 times (Social Security amounts, group quarters, H-2A roster).
-
-Decision E1 is about this. Making race do something must not mean writing "group X behaves like Y": the structural route (who has a bank branch nearby, who inherited a house, the 1938 map in Larkin's H1) is the only one that fits plan principle 4 and the history lens.
-
-### 2.3 Axes and measures
-
-**Axes** (all in the run today): income (`alice_status`, `annual_income`), district and block, race and ethnicity (of the householder, as FDIC and Census report), primary language and limited English, immigrant and recent arrival (in `notes`), disability (person), age, sex, household type, tenure, vehicles, internet at home, banked status. After U5: help given and help received.
-
-**Measures**, each per household and per attempt, on the baseline day, the weighted typed-day year and the March month:
-
-| Measure | From | Evidence to read it against |
-|---|---|---|
-| Failed, abandoned, declined or rescheduled attempts | `outcome` | Evidence report F1 (direction only); PE-20 bills paid in full by income (A) |
-| Fees as a share of income | `fee_amount`, `annual_income` | Pass E E117; CFPB overdraft concentration (month only) |
-| Each friction tag's rate | `friction_tags` | The evidence rows that tag it |
-| Successes (the counterparts) | PE-13 to PE-27 | Pass E section 7 |
-| Wait and travel time | `wait_minutes`, `time_minutes`, `travel_miles` | NHTS (gap, section 3) |
-| Public services reached against eligibility | benefit records, `imputed_public_cost` | Close reading: SSI and refundable credits reaching ineligible households |
-| Banked status, cash share, high-cost credit | `banked_status`, `payment_method`, payday and title records | FDIC 2023 by race and income (A); DCPC (A) |
-| Help given and received (after U5) | U5's four jobs | ATUS by age (PE-12); no source by race or household type (pass E gap) |
-
-### 2.4 Representation checks
-
-Who is shown, and how, beside what the numbers say:
-
-- **Samples and hand-written records:** the share of each group in `detailed_sample.csv` and the hand-written records against its share of households; whether any group appears only in failure stories (decision 3.4 says failures are never sampled on purpose, so this checks the text, not the sampling).
-- **Narrative text:** read the narratives and job statements by language group and district for stereotype (a Haiku pass flags, Opus reads the flags). The name check (wave 4) covers names; this covers wording.
-- **Systems lens:** whether districts with more households of color carry only "held back" blocks (the lens "what helped" display is the counterpart).
-- **Viewer figures:** already settled by decision 3.37 part 5 (tones by id hash, no link to race or district); the audit only confirms it still holds.
-
-### 2.5 Method and steps
-
-| Step | Who | Output |
-|---|---|---|
-| I-a. A read-only script, `tools/equity_audit.py`, that computes 2.3's table for every axis, with E3's small-sample marks, over the baseline, the weighted typed-day year and the month | Sonnet, medium (Haiku for the counts) | CSVs under `sim/evidence/results/equity_v2/` |
-| I-b. Read the tables against the evidence column; write each gap as "flattened", "made up" or "matches", with its grade | Opus, high | `reference/medianville-equity-audit.md` |
-| I-c. Representation checks (2.4) | Haiku flags, Opus reads | Same file |
-| I-d. Rerun I-a after U5 on the new run, beside H1's after-scorecard | Sonnet, medium | `equity_v3pre/` (or the U5 run's name) |
-| I-e. Decision entries for anything Jason settles (E1 to E3) | Opus | `story/decisions.md` |
-
-Guardrails: A and B evidence only sets an expected gap (data plan rule); gaps are written as structure, not as traits of a group; no per-group ranking is published as a claim about real people; the published runs are not touched (decisions 2.5, 5.5).
-
-### 2.6 Dependencies
-
-- **U5 (help jobs, being built now).** The audit's before half (I-a to I-c) can run on v2 today. Help given and received only exist after U5, so the after half (I-d) waits for its run. Ask U5 to keep the help jobs free of race and language multipliers (the design already has no rural multiplier, section 3.3) so I-d can test that help is not stereotyped. U5 should write `D9`'s yearly flags to `persons.csv`, which I-d reads.
-- **H1 evals and bias audit.** H1's bias audit asks whether the records read true; this audit asks who carries what. Run both on the same before and after runs, and keep one shared run list.
-- **v2.1 retag with success patterns** gives the counterparts per group; if it lands first, I-a reads its tags.
-- **v3 (group G)** rebuilds the population from ACS PUMS (data plan decision 1). E1's structural gaps and F's household-structure gap both land there, so the audit's findings become v3's input list.
-
----
-
-## 3. Data gaps (group F)
-
-### 3.1 What a gap is here
-
-Something a reader would expect the data to measure that it can't, or measures from weak evidence. Each gap gets one of four routes: **close now** (a download or read, no new run), **U5** (fits the help jobs run), **v3** (needs the population rebuilt or a new field), or **name it** (stays in About's "What Medianville can't see yet").
-
-### 3.2 The list
-
-| # | Gap | Where it was found | Route | What closes it |
+| Step | What | Who | Output | Waits on |
 |---|---|---|---|---|
-| F-a | ATUS and CEV disagree about 2x on volunteer hours | Pass E 6 | **Done** in U3 (D2: ATUS weekday, CEV as floor) | — |
-| F-b | No weekday or time-of-day split for help | Pass E 6 | **Done** in U3 (section 2, start hours) | — |
-| F-c | Help by household type | Pass E 6; U3 9 | **Close now**, then U5 | ATUS microdata already in `sources/` (respondent and roster files) cut by household type, as U3 did by age |
-| F-d | Kin and non-kin split of help; relatives in town | U3 9 (D6 is an estimate) | **Close now** | ATUS who-with file (`atuswho`), one more file beside the respondent, activity and roster files already in `sources/` (tier 1) |
-| F-e | Mutual aid prevalence | Pass E 6 | **Name it** | No A or B source (pass E E108, grade D) |
-| F-f | Counterparts for schedule volatility and title loans | Pass E 6 | Pass E follow-up | A read, not a download |
-| F-g | Current national ACH return rate | Pass E 6 | **Close now** | Nacha's annual figures (PE-13 is graded B) |
-| F-h | Secondhand figures (2025 CEV, AARP 11%, IQVIA, College Board, Nature FHA/VA, GAO crop insurance) | Pass E 6; report 6 | **Close now** for the ones that set a rate (AARP 11%, PE-09; IQVIA, PE-26) | Read at the source; regrade |
-| F-i | Lens balance: one right and one center source in pass E | Pass E 6; report 6 | Pass E follow-up | AEI, Manhattan Institute, Mercatus (already in the plan) |
-| F-j | Volunteering by kind of organization | U3 9 | U5 | CEV tables by organization type |
-| F-k | Storm and heat days for help | U3 9 | **Name it** | ATUS has too few storm days |
-| F-l | Heat, flood zone, air near the spur | F2 audit 1 | v3, as block fields in plan data (F2 decision) | FEMA NFHL zones and the plan's own spur geometry; heat from a source the overlay picks |
-| F-m | No water bills in D6; no trash bills in D1 or D2 | F2 audit 2 | **Close now** (check the generator; a code note, not a run change) | Read `day_a.gen_bills` |
-| F-n | Spec says 41,400 households, the run 43,499 | F2 audit notes | **Close now** (a spec note) | Fix the spec text |
-| F-o | Overdraft fees fall on too few accounts | Data plan 9.6; close reading | v3 (recommended there) | Already decided: (c) |
-| F-p | Household structure is rule-built | Data plan; About | v3 | ACS PUMS |
-| F-q | Trip lengths from a district table, not NHTS | Data plan; About | v3 | NHTS 2022 |
-| F-r | Income swings over months | Data plan | v3 | SIPP |
-| F-s | Racial gaps in structural inputs (E1) | This plan, 2.2 | v3 | FDIC 2023 by race and income; SCF wealth by race; ACS PUMS tenure and vehicles |
-| F-t | Wealth, emissions, history as an input, meaning, people in no dataset, real places | About "can't see yet" | **Name it** | These are the model's edges, not gaps to fill |
+| **I1a** | `sources/bias_audit.csv`: one row per dataset in `sources/manifest.csv` (52) and per evidence source (146, both passes). Columns as the bucket lists: unit measured; who is undercounted or missing; whether it splits by race and ethnicity, sex, disability, nativity or language, and place; who made or funded it; how it was selected; and a use rating (sets a rate by group / sets an overall rate / texture only) | Haiku, low (inventory), Opus, high, to check the ratings | The CSV, plus a short readme section in `sources/README.md` | Nothing |
+| **I1b** | Add `race_ethnicity`, `gender` and `immigration` to the evidence tag vocabulary (E4: evidence only); a "who is described / who is missing" note per finding; speaker race and sex in quotes only where the source states it | Sonnet, medium | `evidence/evidence.csv`, `evidence/quotes.csv` and the vocabulary in `evidence/README.md` | Nothing. Doesn't touch `sim/tests/test_checks.py`, which U5 is editing |
+| **I1c** | Count coverage across the 154 findings and 25 quotes: Black, Hispanic, Native, Asian and immigrant people, women, single mothers, disabled people | Haiku, low | A table in `reference/medianville-equity-audit.md` | I1b |
+| **I1d** | Check that SCF 2025, SHED 2025, FDIC 2023, ACS PUMS, SIPP and ATUS (unpaid work by sex) split by group; gaps feed group E's second research pass | Sonnet, medium | Rows in `bias_audit.csv` | I1a |
+| **I2a** | Group targets in `sim/evidence_targets.csv`: unbanked by race (FDIC), $400 emergency by race and sex (SHED), median income by race (Census), net worth and home ownership by race (SCF). Each marked as a *gap target*: the run is expected to miss it until v3's mechanisms, and the check reports the gap rather than failing | Sonnet, medium | New rows (status `gap`), and `checks.py` reporting them | I1d |
+| **I2b** | The disparity table: outcomes by race, by sex × household type and by district, per household and per attempt, with E3's small-sample marks, over the baseline day, the weighted typed-day year and the March month | Sonnet, medium (script), Opus, high (reading) | `tools/equity_audit.py`, `sim/evidence/results/equity_v2/`, and `reference/medianville-equity-audit.md` (E2) | I2a for the targets; the table itself can start now |
+| **I2c** | The disparity table into `summary.md` (E5) | Sonnet, medium, inside U5 or the next run | Every run reports it | U5's timing |
+| **I3** | Decided (E1). Add a decision entry to `story/decisions.md`: race and sex stay as labels in v2, mechanisms in v3, the plain statement in About | Opus | One entry | Nothing |
+| **I4** | Parked for v3 (group G): home value, equity and retirement on the ledger; district history (the 1938 grades) as an input to home value and the price of credit; the same transaction costing more by place and group; wage gaps by sex and race within occupation; who holds the account and the title | — | v3's input list | v3 |
+| **I5** | Questions to keep asking. (a) Do the projects skew to individual fixes over structural ones? That is a check on group D's list, which is people's work, so it goes to Jason as a note. (b) Who is in no dataset: About's "People in no dataset" names the idea but not the people; add unhoused, incarcerated and undocumented people, and those who avoid surveys or banks. (c) The plain statement on race: done (E1) | Sonnet, low for (b) | About, one sentence | Nothing |
 
-### 3.3 Order
+### 2.3 Representation checks (H1's half, listed so nothing falls between)
 
-1. **Close now** (one PR, Sonnet medium, docs and derived tables only): F-c, F-d (ATUS cuts that can feed U5 if they land before its run), F-g, F-h, F-m, F-n. If F-c and F-d land before U5's run, U5 uses them; if not, U5 keeps D6's estimates and the re-run after U7 picks them up.
-2. **Pass E follow-ups** (already optional in the plan): F-f, F-i.
-3. **Into v3's input list** (group G): F-l, F-o to F-s, with the equity audit's findings.
-4. **About's "can't see yet"** keeps F-e, F-k and F-t, and gains one line on race (E1).
+H1's bias audit does these, using I1 and I2's targets. They are listed here so the two plans meet: the share of each group in `detailed_sample.csv` and the hand-written records; whether any group appears only in failure stories; narrative wording by language group and district (a Haiku pass flags, Opus reads the flags); whether districts with more households of color carry only "held back" lens blocks. Viewer figures are settled (decision 3.37, part 5: skin tones by a hash of the person's id, no link to race or district).
 
-### 3.4 Dependencies
+### 2.4 Dependencies
 
-- U5 is being built in parallel. Nothing here blocks it. F-c and F-d help it only if they arrive first; F-j is a U5 question.
-- F-l depends on the triple bottom line overlay's framing (plan "Later", F1-F10, framing first), so it is not built before that framing.
+- **U5 (help jobs, being built now).** I1 and I2a/b don't touch the simulator and can run now. Ask U5 to keep help jobs free of race and language multipliers (the design already has no rural multiplier, section 3.3) and to write D9's yearly flags to `persons.csv`. After U5's run, rerun I2b so help given and received get their own rows. I2c goes into U5's run only if it's ready in time.
+- **H1** follows I1, as the bucket says, and runs before and after U5 on the same run list as I2b.
+- **v2.1 retag (group A)** gives the success patterns per group; if it lands first, I2b reads its tags.
+- **v3 (group G)** takes I4, the v3 items in section 3 and F2's block fields.
 
 ---
 
-## 4. Status
+## 3. Data gaps left from v2 (group F)
 
-Planned Dec 15. Next: Jason's answers to G1, E1 to E3, F1 and F2; then I-a to I-c on v2 and the "close now" PR, both of which can run while U5 is built.
+The bucket's list, checked against the data update plan's status note (Nov 20) and pass E. Routes: **close now** (a read or a download, no new run; F1), **next run** (the fix needs a new run, so it waits for U5's or the one after), **v3**, or **wait** (no source yet).
+
+| # | Gap | Where it stands | Route | What closes it |
+|---|---|---|---|---|
+| F-1 | Late payments by loan type (data plan I5) | The NY Fed figures give delinquency rates on balances, not counts of accounts | **Close now** (read), then next run | The NY Fed Household Debt and Credit report's transition rates by loan type and the CFPB Consumer Credit Panel's share of accounts late, read for a per-account rate. If neither gives one, mark it "estimate" in code and say so |
+| F-2 | Energy bill sizes (data plan I12) | RECS 2024 housing characteristics are out; its consumption and expenditure tables are due in spring 2027 ([EIA](https://www.eia.gov/consumption/residential/data/2024/index.php?view=consumption)) | **Wait** | RECS 2024 consumption and expenditures; until then v1's RECS 2020-based bills stay |
+| F-3 | Births and deaths (data plan P5) | NCHS summaries not downloaded | **Close now** (download), then next run | NCHS natality and mortality summaries (2024 or 2025 final) into `sources/manifest.csv` |
+| F-4 | Outlets above County Business Patterns: groceries, bars, salons, laundromats, churches | Removing outlets would redraw the population | **v3** | v3 redraws the population anyway; until then, note it in the data dictionary |
+| F-5a | Abandoned prescriptions over $250 | Pass E PE-26 now gives a B-graded source (about 40% abandoned above $250, IQVIA, read secondhand) | **Close now** | Read IQVIA at the source (also on the pass E list, section 4 F-h), regrade, and change the code label from estimate to sourced |
+| F-5b | Lender shutoffs (starter interrupt) | No counting source | **Wait**, labelled | A pass E follow-up read; stays an estimate |
+| F-5c | Benefits cliff raises declined | No counting source | **Wait**, labelled | Same |
+| F-5d | Call-ins and kept availability | No counting source; pass E lists schedule volatility counterparts as thin | **Wait**, labelled | Shift Project data if a public table exists; otherwise labelled |
+| F-5e | Direct Express calls | No counting source | **Close now** (read) | Treasury's Direct Express program reports, if they give call volumes |
+
+So the "close now" PR covers F-1, F-3, F-5a and F-5e, alongside section 4's six. The data that changes rates (F-1, F-3) only reaches the records in the next run.
+
+---
+
+## 4. Other gaps found on the way (pass E and the audits)
+
+Kept from the first version of this plan, because they aren't in the bucket: pass E's own gaps (section 6) and the U1, U3 and F2 audits'. F1's six are marked.
+
+| # | Gap | Route | What closes it |
+|---|---|---|---|
+| F-a | ATUS and CEV disagree about 2× on volunteer hours | **Done** in U3 (D2) | — |
+| F-b | No weekday or time-of-day split for help | **Done** in U3 (section 2) | — |
+| F-c | Help by household type | **Close now** (F1), then U5 | ATUS respondent and roster files already in `sources/`, cut by household type as U3 cut by age |
+| F-d | Kin and non-kin split of help; relatives in town (U3 D6 is an estimate) | **Close now** (F1) | The ATUS who-with file (`atuswho`), one more file beside the respondent, activity and roster files already in `sources/` |
+| F-e | Mutual aid prevalence | Name it | No A or B source (E108, grade D) |
+| F-f | Counterparts for schedule volatility and title loans | Pass E follow-up | A read |
+| F-g | A current national ACH return rate (PE-13 is B) | **Close now** (F1) | Nacha's annual figures |
+| F-h | Secondhand figures: 2025 CEV, AARP's 11%, IQVIA, College Board, the Nature FHA/VA study, GAO crop insurance | **Close now** (F1) for those that set a rate (PE-09, PE-26) | Read at the source; regrade |
+| F-i | Lens balance: one right and one center source in pass E | Pass E follow-up | AEI, Manhattan Institute, Mercatus |
+| F-j | Volunteering by kind of organization | U5 | CEV tables by organization type |
+| F-k | Storm and heat days for help | Name it | ATUS has too few storm days |
+| F-l | Heat, flood zone, air near the spur | **v3** (F2) | Block fields in plan data, after the triple bottom line framing |
+| F-m | No water bills in D6; no trash bills in D1 or D2 | **Close now** (F1): a code read and a note, no run change | `day_a.gen_bills` |
+| F-n | The spec says 41,400 households, the run 43,499 (plus group quarters: the bucket's H6 counts 43,450) | **Close now** (F1): a spec note | Fix the spec text |
+| F-o | Overdraft fees fall on too few accounts | v3 (data plan decision 6, option c) | — |
+| F-p to F-r | Household structure, trip lengths, income swings | v3 (group G) | ACS PUMS, NHTS, SIPP or JPMC |
+
+---
+
+## 5. Order
+
+1. **Now, in parallel with U5** (none of this touches `sim/`):
+   - I1a to I1d, then I2a and I2b on v2, then H1's bias audit can start.
+   - One "close now" PR: section 4's six (F-c, F-d, F-g, F-h, F-m, F-n) and group F's F-1, F-3, F-5a, F-5e, as reads, downloads and derived tables. F-c and F-d help U5 only if they land before its run.
+   - I3's decision entry and I5(b)'s sentence in About.
+2. **With U5's run or the next:** I2c (the disparity table in `summary.md`), F-1 and F-3's new rates, and I2b again with help given and received.
+3. **v3 (group G):** I4's mechanisms, F-4, F-l, F-o to F-r.
+4. **Waiting on sources:** F-2 (RECS, spring 2027), F-5b to F-5d.
+
+## 6. Status
+
+Planned Dec 15, rewritten Dec 16 against the bucket doc. All decisions are made except E4 and E5, which proceed as recommended unless Jason says otherwise. Next: the step 1 work above.
