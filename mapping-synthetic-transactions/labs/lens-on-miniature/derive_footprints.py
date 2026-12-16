@@ -1,10 +1,12 @@
 """Where each systems-lens block sits on the Miniature's 24 x 18 board.
 
-Rule: a block's footprint is the 2 x 2 window of board tiles, inside its own
-district's cells, where the most of the block's households stand (each
-household stands at its representative home, data/plan/v2/rep_buildings.csv;
-the block's households are systems-lens/block-households.csv). Ties go to the
-northernmost, then westernmost window. Writes footprints.json beside this file.
+Rule (Jason, Dec 16: the size follows how spread out the households are): a
+block's footprint is the fewest board tiles, inside its own district's cells,
+that hold at least three quarters of the block's households, taking tiles with
+the most households first (each household stands at its representative home,
+data/plan/v2/rep_buildings.csv; the block's households are
+systems-lens/block-households.csv). Ties go to the northernmost, then
+westernmost tile. Tiles need not touch. Writes footprints.json beside this file.
 
 Run from mapping-synthetic-transactions/:  python3 labs/lens-on-miniature/derive_footprints.py
 """
@@ -33,29 +35,19 @@ for r in csv.DictReader(open(P('data/plan/v2/rep_buildings.csv'))):
         rep[r['party_id']] = (int(r['tile_x']), int(r['tile_y']))
 
 AX = 'ABCDEFGHIJKLMNOPQRSTUVWX'
-def ref(x, y, w, h):
-    cols = AX[x] if w == 1 else f'{AX[x]}–{AX[x + w - 1]}'
-    rows = str(y + 1) if h == 1 else f'{y + 1}–{y + h}'
-    return f'{cols} {rows}'
-
-out = {'note': 'Derived by derive_footprints.py; do not edit by hand.', 'rule': __doc__.split('\n\n')[1].replace('\n', ' '), 'blocks': {}}
+SHARE = 0.75
+out = {'note': 'Derived by derive_footprints.py; do not edit by hand.', 'rule': __doc__.split('\n\n')[1].replace('\n', ' '), 'share': SHARE, 'blocks': {}}
 for b in blocks:
-    n = collections.Counter(rep[h] for h in hh[b['id']] if h in rep)
-    total = sum(n.values())
-    best = None
-    for y in range(NY - 1):
-        for x in range(NX - 1):
-            tiles = [(x + i, y + j) for j in range(2) for i in range(2)]
-            if any(cell_of.get(t, {}).get('district') != b['district'] for t in tiles):
-                continue
-            k = sum(n[t] for t in tiles)
-            if best is None or k > best[0]:
-                best = (k, x, y)
-    k, x, y = best
+    total = len(hh[b['id']])
+    n = collections.Counter(rep[h] for h in hh[b['id']] if h in rep and cell_of.get(rep[h], {}).get('district') == b['district'])
+    tiles, k = [], 0
+    for t, c in sorted(n.items(), key=lambda tc: (-tc[1], tc[0][1], tc[0][0])):
+        if k >= SHARE * total:
+            break
+        tiles.append([t[0], t[1], c]); k += c
     out['blocks'][b['id']] = {
-        'x': x, 'y': y, 'w': 2, 'h': 2, 'ref': ref(x, y, 2, 2),
-        'cell': cell_of[(x, y)]['id'], 'households': total, 'inside': k,
-        'share': round(k / total, 3)}
-    print(b['id'], ref(x, y, 2, 2), cell_of[(x, y)]['id'], f'{k}/{total}')
+        'tiles': tiles, 'ref': ', '.join(f'{AX[x]}{y + 1}' for x, y, _ in sorted(tiles, key=lambda t: (t[1], t[0]))),
+        'cells': sorted({cell_of[(x, y)]['id'] for x, y, _ in tiles}), 'households': total, 'inside': k, 'share': round(k / total, 3)}
+    print(b['id'], out['blocks'][b['id']]['ref'], f'{k}/{total}')
 
 json.dump(out, open(os.path.join(os.path.dirname(__file__), 'footprints.json'), 'w'), indent=1, ensure_ascii=False)

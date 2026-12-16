@@ -26,7 +26,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
 | 1.4b Lens "what helped" display | In review | PR [#206](https://github.com/jas0nmjames/playground/pull/206): switch B (What hurt / What helped / Both) in the lens, decision [4.10](../story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026). Content in blocks.json: a `side` on every circumstance, entries per block, a `citywide` list; Pelham gets housing vouchers (E165–E167). Wireframes in [labs/lens-what-helped/](../labs/lens-what-helped/). Test: tests/viewer/lens-helped.test.cjs |
 | 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | Done | [#207](https://github.com/jas0nmjames/playground/pull/207): "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
-| 1.4a Lens blocks on the Miniature's cells | Wireframes up, needs Jason | Lab [labs/lens-on-miniature/](../labs/lens-on-miniature/) (wireframes, 5.6): options A footprints and a sheet, B plates lift, C board in the lens; footprints derived from the blocks' households. Jason picks an option before any full render |
+| 1.4a Lens blocks on the Miniature's cells | Direction chosen, wireframes | Jason (Dec 16): A on the board, C once the lens opens; outline only for the selected record's block, sized by its households' spread, no number or name. Decision [4.11](../story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026). Lab [labs/lens-on-miniature/](../labs/lens-on-miniature/). Next: build in the viewer |
 | 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 next; U6, U7 after | |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
 | 2.3 The rest of data quality | In progress | Data dictionary and name check done (this PR, see "What landed"). Both need a follow-up after U5 adds the help jobs. Still to do: H1 evals before and after the U5 re-run, v2.1 retag, equity audit and data gaps |
@@ -63,7 +63,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Map sheet A-X / 1-18 grid.
 - Miniature board edge, level 3 (title block, scale bar, north arrow).
 - README GIFs.
-- Systems lens blocks on the Miniature's cells: wireframe lab up (1.4a), waiting on Jason's pick before a full render.
+- Systems lens blocks on the Miniature's cells: direction chosen (1.4a, decision 4.11); build in the viewer next, after the lens-on-phones layout lands.
 - Lens stack on phones: the top and bottom menus leave the stack a third of the screen or less (Jason, Dec 16).
 - Lens layer colours ([#121](https://github.com/jas0nmjames/playground/issues/121)), colour-blind check of bill and service colours, explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
 

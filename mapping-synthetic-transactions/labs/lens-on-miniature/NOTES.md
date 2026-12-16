@@ -1,45 +1,42 @@
 ---
 status: exploration
 ---
-# Systems lens blocks on the Miniature: wireframe lab (Dec 15, 2026)
+# Systems lens blocks on the Miniature: wireframe lab (Dec 15–16, 2026)
 
-Plan item "Systems lens blocks on the Miniature's cells" ([3.45](../../story/decisions.md#345-the-systems-lens-and-the-miniature-share-one-grid)). Wireframes first ([5.6](../../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)): grey boxes, labels and taps, no materials or light. Nothing here changes the viewer or `systems-lens/blocks.json`; the lab only reads them.
+Plan item 1.4a, "Systems lens blocks on the Miniature's cells" ([3.45](../../story/decisions.md#345-the-systems-lens-and-the-miniature-share-one-grid)). Wireframes come first ([5.6](../../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)): grey boxes, labels and taps, with no materials or light. Nothing here changes the viewer or `systems-lens/blocks.json`. The lab only reads them.
 
-Open with `python3 -m http.server` from `mapping-synthetic-transactions/`, then `/labs/lens-on-miniature/`.
+To open it, run `python3 -m http.server` from `mapping-synthetic-transactions/` and visit `/labs/lens-on-miniature/`. Hash states: a block id (a record from that block is selected), `-district` (the record is off the block), `-lens` (the lens is open). For example `#pelham`, `#foxhollow-lens`, `#larkin-district`. L opens and closes the lens, and Esc backs out.
 
-## What it draws
+## Chosen (Jason, Dec 16), decision [4.11](../../story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)
 
-- The Miniature's real board from `data/plan/v2/miniature.js`: 24 × 18 tiles (lots, roads, water, rail, parks, farms), its cells and community names, the A–X / 1–18 collar and the stands-for line. Grey boxes stand for representative buildings (up to four per tile).
-- The six lens blocks from `systems-lens/blocks.json`, each on a **2 × 2 footprint derived by rule** (`derive_footprints.py` → `footprints.json`): the window inside the block's own district where the most of its households (`block-households.csv`) stand at their representative homes (`rep_buildings.csv`).
+1. **A on the board, C once the lens opens.** The record's details sheet lists the block's five layers as counts and has "Open in systems lens". The lens is today's overlay ([4.4](../../story/decisions.md#44-the-lens-as-an-overlay-on-the-city)), but its bottom Today plate is the board's own tiles: the block's tiles and a ring of neighbours. Its header has a locator on the 24 × 18 board.
+2. **The outline's size follows how spread out the block's households are.** See below.
+3. **Only the selected record's block is outlined.** Before a record is selected, nothing from the lens is on the board. A record off the block outlines its district's cells instead ([4.6](../../story/decisions.md#46-a-district-tier-so-no-record-is-a-dead-end)).
+4. **Less clutter.** The outline has no number and no street name. History stays in the sheet and the lens, never on the land.
 
-| Block | Board | Cell | Households on the four tiles |
-|---|---|---|---|
-| Pelham Street | M–N 8–9 | Downtown | 347 of 520 |
-| Larkin Avenue | P–Q 9–10 | Garfield Park | 405 of 420 |
-| Fox Hollow | J–K 17–18 | Prairie Crossing and Fox Hollow | 248 of 420 |
-| Mill Street, Ashford Mills | W–X 7–8 | Ashford Mills | 402 of 480 |
-| Main Street, Dunmore | B–C 8–9 | Dunmore | 203 of 380 |
-| Route 9 Crossroads | E–F 6–7 | Route 9 Crossroads | 245 of 360 |
+## The outlines
 
-The A1 wireframe's example grid reference for Larkin was "P–Q 7–9"; the rule lands one row lower, where the block's households actually stand.
+`derive_footprints.py` writes `footprints.json`. Each outline is the fewest tiles inside the block's district that hold three quarters of its households, taking the tiles with the most households first. Each household stands at its representative home (`rep_buildings.csv`), and the block's households come from `block-households.csv`. The tiles need not touch.
 
-## Three options (hash `#a`, `#b`, `#c`)
+| Block | Tiles | Households on them |
+|---|---|---|
+| Pelham Street | M7, M8, M9 | 392 of 520 |
+| Larkin Avenue | P10 | 354 of 420 |
+| Fox Hollow | K15, H17, K17, J18, K18 | 357 of 420 |
+| Mill Street, Ashford Mills | X8 | 402 of 480 |
+| Main Street, Dunmore | C6, B7, B8, B9, C9, D9 | 293 of 380 |
+| Route 9 Crossroads | F6, F7, F9 | 296 of 360 |
 
-States in the hash: `lens`, a block id, `district` (a record from off the block, the district tier of [4.6](../../story/decisions.md#46-a-district-tier-so-no-record-is-a-dead-end)), `plate-<layer>` (B). L toggles the lens; Esc backs out.
+## For the build
 
-- **A · Footprints and a sheet.** Lens on: the land washes lighter, each block's four tiles get a dashed outline, a number and its street's name. A tap opens a sheet (side panel at 1440, bottom sheet at 390) with the summary, the five layers as counts with their first circumstance, and Open in systems lens / Open in data explorer. Off-block record: the district's cells are outlined and the sheet lists the district tier.
-- **B · Plates lift.** A tap lifts the block's five layers off its four tiles as a small exploded stack above (or below, near the top edge) the footprint, with leaders to its corners; never over the tiles themselves. A tap on a plate lists its circumstances in the sheet.
-- **C · Board in the lens.** A tap opens the lens overlay as today ([4.4](../../story/decisions.md#44-the-lens-as-an-overlay-on-the-city)), but its bottom "Today" plate is the board's own tiles (the footprint and a ring of neighbours) and the header carries a locator of the 24 × 18 board.
+- On phones the details sheet can cover a block in the south rows (Fox Hollow, rows 15–18). The board should pan so the outline stays above the sheet.
+- The lens on phones is being rebuilt separately as B, the full-height stack with a bottom sheet. The Today plate made from board tiles has to fit that layout.
+- In the lab, the record's dot sits on the block's busiest tile. In the viewer it is the record's own representative building.
 
-In all three, history is never written on the land ([plan rule](../../reference/medianville-project-plan.md#rules-that-hold)): the board carries only the outline, the number and the street's name; years and events live in the sheet, the plates and the lens.
+## Before the pick (Dec 15)
 
-## Questions for Jason
-
-1. Which option goes to a full render: A, B, or C (or A on the board plus C when the lens opens)?
-2. Footprint size: 2 × 2 tiles for every block, or sized by the block's share (Larkin fits on one tile, Dunmore and Fox Hollow spread over five or more)?
-3. Should the footprints show whenever the lens is on, or only for the block of the selected record or place?
-4. Street names on the footprints: keep them (they are on the land already), or numbers only?
+The first version, in this folder's history (commit `0519792`), compared three options with every block outlined whenever the lens was on: A, numbered footprints and a sheet; B, the layers lifting off the tiles as a stack over the board; C, the board as the lens's Today plate. Every block had a fixed 2 × 2 footprint.
 
 ## Screenshots
 
-`screenshots/`: A, B and C at 1440 × 900 and 390 × 844, device scale 2. A at 390 is the off-block (district tier) state.
+The `screenshots/` folder has shots at 1440 × 900 and 390 × 844, at device scale 2: the board with no record selected, the sheet for Pelham and for Dunmore, the lens for Fox Hollow and for the Crossroads, and an off-block record in the inner suburbs.
