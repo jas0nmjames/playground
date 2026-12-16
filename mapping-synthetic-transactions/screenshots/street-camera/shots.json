@@ -1,0 +1,266 @@
+[
+ {
+  "d": "D1",
+  "w": 1440,
+  "road": "East College Hill Avenue",
+  "t": 720,
+  "eye": [
+   599,
+   1205
+  ],
+  "heading": -1.35,
+  "file": "d1-street-noon-1440.png",
+  "frameMsSoftware": 650,
+  "cam": {
+   "x": 627.0144462548612,
+   "z": 1198.929424157478,
+   "h": 2,
+   "heading": -1.3507463025842767,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D2",
+  "w": 1440,
+  "road": "Larkin Avenue",
+  "t": 720,
+  "eye": [
+   3328,
+   2018
+  ],
+  "heading": -1.6,
+  "file": "d2-street-noon-1440.png",
+  "frameMsSoftware": 429,
+  "cam": {
+   "x": 3356.91752301109,
+   "z": 2018.728451987228,
+   "h": 2,
+   "heading": -1.6007973259883168,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D3",
+  "w": 1440,
+  "road": "Grove North Way",
+  "t": 720,
+  "eye": [
+   -1445,
+   6732
+  ],
+  "heading": 3.08,
+  "file": "d3-street-noon-1440.png",
+  "frameMsSoftware": 354,
+  "cam": {
+   "x": -1447.1176759336508,
+   "z": 6760.174540208176,
+   "h": 2,
+   "heading": 3.076683963896362,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D4",
+  "w": 1440,
+  "road": "Wool Street",
+  "t": 720,
+  "eye": [
+   10411,
+   -1173
+  ],
+  "heading": -1.89,
+  "file": "d4-street-noon-1440.png",
+  "frameMsSoftware": 629,
+  "cam": {
+   "x": 10437.83503535542,
+   "z": -1163.502871311272,
+   "h": 2,
+   "heading": -1.8912818597284489,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D5",
+  "w": 1440,
+  "road": "Walnut Street",
+  "t": 720,
+  "eye": [
+   -16885,
+   2258
+  ],
+  "heading": 3.1,
+  "file": "d5-street-noon-1440.png",
+  "frameMsSoftware": 408,
+  "cam": {
+   "x": -16886.479895353106,
+   "z": 2287.032168655755,
+   "h": 2,
+   "heading": 3.101353232942072,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D6",
+  "w": 1440,
+  "road": "County Rd 12",
+  "t": 720,
+  "eye": [
+   -8603,
+   1612
+  ],
+  "heading": -1.57,
+  "file": "d6-street-noon-1440.png",
+  "frameMsSoftware": 342,
+  "cam": {
+   "x": -8574.698667486575,
+   "z": 1612,
+   "h": 2,
+   "heading": -1.5707963267948966,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D1",
+  "w": 390,
+  "road": "East College Hill Avenue",
+  "t": 720,
+  "eye": [
+   599,
+   1205
+  ],
+  "heading": -1.35,
+  "file": "d1-street-noon-390.png",
+  "frameMsSoftware": 313,
+  "cam": {
+   "x": 627.0144462548612,
+   "z": 1198.929424157478,
+   "h": 2,
+   "heading": -1.3507463025842767,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D2",
+  "w": 390,
+  "road": "Larkin Avenue",
+  "t": 720,
+  "eye": [
+   3328,
+   2018
+  ],
+  "heading": -1.6,
+  "file": "d2-street-noon-390.png",
+  "frameMsSoftware": 183,
+  "cam": {
+   "x": 3356.91752301109,
+   "z": 2018.728451987228,
+   "h": 2,
+   "heading": -1.6007973259883168,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D3",
+  "w": 390,
+  "road": "Grove North Way",
+  "t": 720,
+  "eye": [
+   -1445,
+   6732
+  ],
+  "heading": 3.08,
+  "file": "d3-street-noon-390.png",
+  "frameMsSoftware": 183,
+  "cam": {
+   "x": -1447.1176759336508,
+   "z": 6760.174540208176,
+   "h": 2,
+   "heading": 3.076683963896362,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D4",
+  "w": 390,
+  "road": "Wool Street",
+  "t": 720,
+  "eye": [
+   10411,
+   -1173
+  ],
+  "heading": -1.89,
+  "file": "d4-street-noon-390.png",
+  "frameMsSoftware": 292,
+  "cam": {
+   "x": 10437.83503535542,
+   "z": -1163.502871311272,
+   "h": 2,
+   "heading": -1.8912818597284489,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D5",
+  "w": 390,
+  "road": "Walnut Street",
+  "t": 720,
+  "eye": [
+   -16885,
+   2258
+  ],
+  "heading": 3.1,
+  "file": "d5-street-noon-390.png",
+  "frameMsSoftware": 204,
+  "cam": {
+   "x": -16886.479895353106,
+   "z": 2287.032168655755,
+   "h": 2,
+   "heading": 3.101353232942072,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ },
+ {
+  "d": "D6",
+  "w": 390,
+  "road": "County Rd 12",
+  "t": 720,
+  "eye": [
+   -8603,
+   1612
+  ],
+  "heading": -1.57,
+  "file": "d6-street-noon-390.png",
+  "frameMsSoftware": 167,
+  "cam": {
+   "x": -8574.698667486575,
+   "z": 1612,
+   "h": 2,
+   "heading": -1.5707963267948966,
+   "pitch": 2
+  },
+  "scrollX": false,
+  "errors": []
+ }
+]

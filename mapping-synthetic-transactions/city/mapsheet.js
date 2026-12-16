@@ -47,6 +47,17 @@
     setDC(rings, BOUNDS);
   }
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country' };
+  // ---------- the index grid: A–X across and 1–18 down, as on the Miniature's collar (decision 4A) ----------
+  // An even 24 × 18 grid over the county box (about 1.8 × 1.4 km a square). The Miniature is a diagram, not drawn to scale,
+  // so a place's square on the sheet can differ from its tile on the board by a column or two.
+  const GX = 24, GY = 18;
+  const colName = (i) => String.fromCharCode(65 + i);
+  MS.gridRef = function (x, z) {
+    const B = (C && C.bounds) || BOUNDS;
+    if (!(x >= B.x0 && x <= B.x1 && z >= B.z0 && z <= B.z1)) return null;
+    const i = Math.min(GX - 1, Math.floor(((x - B.x0) / (B.x1 - B.x0)) * GX)), j = Math.min(GY - 1, Math.floor(((z - B.z0) / (B.z1 - B.z0)) * GY));
+    return colName(i) + (j + 1);
+  };
   const dname = (d) => (window.MVPlan && MVPlan.DNAME ? MVPlan.DNAME[d] : DNAME[d]) || d;
 
   // ---------- state ----------
@@ -136,11 +147,11 @@ body.mv-page #scene { cursor:default; }
   // ---------- plan indexes (once the plan has loaded) ----------
   const ROAD_CLS = {
     // kind → [draw order, min zoom (px per metre) to show, min fill px, ink casing?]
-    section: [0, 0.018], county: [1, 0.018], service: [2, 0.4], court: [2, 0.4], street: [3, 0.1], loop: [3, 0.1], avenue: [4, 0.06],
+    section: [0, 0.09], county: [1, 0.018], service: [2, 0.4], court: [2, 0.4], street: [3, 0.1], loop: [3, 0.1], avenue: [4, 0.06],
     arterial: [5, 0.03], boulevard: [5, 0.03], state: [6, 0], route: [6, 0], toll: [7, 0], ramp: [8, 0.03], spur: [8, 0], interstate: [9, 0],
   };
   const ROAD_STYLE = [
-    { cas: 'rgba(14,27,46,.30)', fill: null, min: 0.8, ex: 0 },        // section roads: faint grid lines
+    { cas: 'rgba(14,27,46,.30)', fill: null, min: 0.8, ex: 0 },        // section roads: faint grid lines, only once zoomed in (from k 0.09) so they don't double the index grid
     { cas: 'rgba(14,27,46,.62)', fill: null, min: 1.1, ex: 0 },        // county roads
     { cas: INK, fill: PAPER, min: 0.9, ex: 1.2 },                      // courts, service roads
     { cas: INK, fill: PAPER, min: 1.0, ex: 1.4 },                      // streets, loops
@@ -249,6 +260,12 @@ body.mv-page #scene { cursor:default; }
     c.setLineDash([7, 4]); c.strokeStyle = 'rgba(14,27,46,.7)'; c.lineWidth = 1.3;
     for (const d of C.districts) { if (d.minus) continue; c.beginPath(); for (const p of d.outline) { poly(c, p); c.closePath(); } c.stroke(); }
     c.setLineDash([]);
+    // the index grid's lines (Jason's choice B, Dec 16): thin blue-grey hairlines across the land, under the water, rail and roads,
+    // in the night wash's colour so they don't read as the grey section roads
+    { const cw = (X1 - X0) / GX, ch = (Y1 - Y0) / GY; c.strokeStyle = 'rgba(93,115,147,.42)'; c.lineWidth = 0.8; c.beginPath();
+      for (let i = 1; i < GX; i++) { const x = Math.round(X0 + i * cw) + 0.5; c.moveTo(x, Y0); c.lineTo(x, Y1); }
+      for (let j = 1; j < GY; j++) { const y = Math.round(Y0 + j * ch) + 0.5; c.moveTo(X0, y); c.lineTo(X1, y); }
+      c.stroke(); }
     // water: the river and the creek, then the rail line
     // floodplains (plan-v2: Brannock Run's, at Larkin's west end) as a faint tint under the water
     c.fillStyle = 'rgba(47,109,176,.13)'; for (const f of C.floodplains || []) { c.beginPath(); poly(c, f.polygon); c.closePath(); c.fill(); }
@@ -384,7 +401,48 @@ body.mv-page #scene { cursor:default; }
     // the frame
     c.strokeStyle = INK; c.lineWidth = 1.5; c.strokeRect(X0 + 0.5, Y0 + 0.5, X1 - X0 - 1, Y1 - Y0 - 1);
     c.lineWidth = 0.7; c.strokeRect(X0 - 5.5, Y0 - 5.5, X1 - X0 + 11, Y1 - Y0 + 11);
+    drawIndex(c, X0, Y0, X1, Y1);
     baseDirty = false;
+  }
+
+  // The index: ticks outward from the outer frame line at every square, and the letters and numbers in the margin beyond them.
+  // When the margin is off screen (zoomed in), the letters stay pinned in a thin paper strip on the screen's top and left
+  // edges, above the sheet's own cards (which start 12 px in), so the square under any point can always be read.
+  const IDX = { tick: 5, gap: 13, strip: 15 };
+  function drawIndex(c, X0, Y0, X1, Y1) {
+    const cw = (X1 - X0) / GX, ch = (Y1 - Y0) / GY, o = 5.5, small = cw < 15;
+    c.strokeStyle = INK; c.lineWidth = 0.8; c.beginPath();
+    for (let i = 0; i <= GX; i++) { const x = Math.round(X0 + i * cw) + 0.5; c.moveTo(x, Y0 - o); c.lineTo(x, Y0 - o - IDX.tick); c.moveTo(x, Y1 + o); c.lineTo(x, Y1 + o + IDX.tick); }
+    for (let j = 0; j <= GY; j++) { const y = Math.round(Y0 + j * ch) + 0.5; c.moveTo(X0 - o, y); c.lineTo(X0 - o - IDX.tick, y); c.moveTo(X1 + o, y); c.lineTo(X1 + o + IDX.tick, y); }
+    c.stroke();
+    const fs = small ? 8 : 10;
+    c.font = `500 ${fs}px ${UI}`; c.fillStyle = INK2; c.textAlign = 'center'; c.textBaseline = 'middle'; setSpacing(c, 0);
+    const pinTop = Y0 - o - IDX.gap < IDX.strip, pinLeft = X0 - o - IDX.gap < IDX.strip;
+    // the letters in the margin, top and bottom; the numbers left and right
+    const ty = Y0 - o - IDX.gap + 2, by = Y1 + o + IDX.gap - 1, lx = X0 - o - IDX.gap + 1, rx = X1 + o + IDX.gap - 1;
+    for (let i = 0; i < GX; i++) { const x = X0 + (i + 0.5) * cw; if (x < -20 || x > W + 20) continue; if (!pinTop) c.fillText(colName(i), x, ty); if (by < Hh + 10) c.fillText(colName(i), x, by); }
+    for (let j = 0; j < GY; j++) { const y = Y0 + (j + 0.5) * ch; if (y < -20 || y > Hh + 20) continue; if (!pinLeft) c.fillText(String(j + 1), lx, y); if (rx < W + 10) c.fillText(String(j + 1), rx, y); }
+    // pinned strips, when the sheet runs past the screen's top or left edge
+    if (pinTop || pinLeft) {
+      c.font = `600 10px ${UI}`; c.fillStyle = 'rgba(251,249,244,.92)';
+      if (pinTop) c.fillRect(0, 0, W, IDX.strip);
+      if (pinLeft) c.fillRect(0, 0, IDX.strip, Hh);
+      c.strokeStyle = 'rgba(14,27,46,.25)'; c.lineWidth = 1; c.beginPath();
+      if (pinTop) { c.moveTo(0, IDX.strip - 0.5); c.lineTo(W, IDX.strip - 0.5); }
+      if (pinLeft) { c.moveTo(IDX.strip - 0.5, 0); c.lineTo(IDX.strip - 0.5, Hh); }
+      c.stroke(); c.fillStyle = INK;
+      if (pinTop) for (let i = 0; i < GX; i++) {
+        const a = Math.max(X0 + i * cw, pinLeft ? IDX.strip : 0), b = Math.min(X0 + (i + 1) * cw, W); if (b - a < 9) continue;
+        c.fillText(colName(i), (a + b) / 2, IDX.strip / 2 + 0.5);
+        if (i > 0 && X0 + i * cw > a - 1) { c.fillRect(Math.round(X0 + i * cw), IDX.strip - 4, 1, 4); }
+      }
+      if (pinLeft) for (let j = 0; j < GY; j++) {
+        const a = Math.max(Y0 + j * ch, pinTop ? IDX.strip : 0), b = Math.min(Y0 + (j + 1) * ch, Hh); if (b - a < 9) continue;
+        c.fillText(String(j + 1), IDX.strip / 2, (a + b) / 2);
+        if (j > 0 && Y0 + j * ch > a - 1) { c.fillRect(IDX.strip - 4, Math.round(Y0 + j * ch), 4, 1); }
+      }
+    }
+    c.textBaseline = 'alphabetic';
   }
 
   // ---------- records and pins (every frame) ----------
@@ -499,8 +557,8 @@ body.mv-page #scene { cursor:default; }
     const B = C.bounds, m = 0.25;
     V.cx = clamp(V.cx, B.x0 - (B.x1 - B.x0) * m, B.x1 + (B.x1 - B.x0) * m); V.cz = clamp(V.cz, B.z0 - (B.z1 - B.z0) * m, B.z1 + (B.z1 - B.z0) * m);
   }
-  function setFit() { if (C && W) fitK = Math.min((W - 24) / (C.bounds.x1 - C.bounds.x0), (Hh - 24) / (C.bounds.z1 - C.bounds.z0)); }
-  const KMAX = 3;
+  function setFit() { if (C && W) fitK = Math.min((W - 24 - 2 * IDXM) / (C.bounds.x1 - C.bounds.x0), (Hh - 24 - 2 * IDXM) / (C.bounds.z1 - C.bounds.z0)); }
+  const KMAX = 3, IDXM = 20; // IDXM: room each side, at the fitted view, for the index in the margin
   MS.fit = () => { if (!C) return; setFit(); V.k = fitK; V.cx = (C.bounds.x0 + C.bounds.x1) / 2; V.cz = (C.bounds.z0 + C.bounds.z1) / 2; baseDirty = true; };
   function zoomAt(f, px, py) {
     if (px == null) { px = W / 2; py = Hh / 2; }
@@ -562,20 +620,21 @@ body.mv-page #scene { cursor:default; }
     if (r.t === 'dist') return { district: r.d };
     return null;
   }
+  const sq = (p) => { const g = p && MS.gridRef(p.x, p.z); return g ? ` · sheet ${g}` : ''; };
   function describe(r) {
     if (r.t === 'bld') {
       const b = MVPlan.buildingInfo(r.id) || {}, o = b.orgs || [], hh = b.households || [];
       const title = o.length ? orgName(o[0]) + (o.length > 1 ? ` and ${o.length - 1} more` : '') : b.address || 'A building';
       const parts = []; if (hh.length) parts.push(hh.length === 1 ? 'A home' : `${hh.length} homes`); if (o.length) parts.push(o.length === 1 ? 'An organization' : `${o.length} organizations`);
-      return { title, lines: [(b.address ? b.address + ' · ' : '') + `${b.nb || ''}, ${dname(b.d)}`.replace(/^, /, ''), parts.join(' and ')] };
+      return { title, lines: [(b.address ? b.address + ' · ' : '') + `${b.nb || ''}, ${dname(b.d)}`.replace(/^, /, '') + sq(b), parts.join(' and ')] };
     }
-    if (r.t === 'lm') { const l = r.lm; return { title: l.name, lines: [`Landmark · ${l.neighbourhood}, ${dname(l.district)}`] }; }
+    if (r.t === 'lm') { const l = r.lm; return { title: l.name, lines: [`Landmark · ${l.neighbourhood}, ${dname(l.district)}` + sq(l)] }; }
     if (r.t === 'nb') return { title: r.nb, lines: [`Neighborhood in ${dname(r.d)}`] };
     if (r.t === 'dist') return { title: dname(r.d), lines: ['District'] };
     if (r.t === 'pin') {
       const n = r.pin.recs.length, b = r.pin.key !== 'OUT' && MVPlan.buildingInfo(r.pin.key);
       const place = b ? ((b.orgs && b.orgs[0] && orgName(b.orgs[0])) || b.address) : 'Out of town';
-      return { title: place, lines: [`${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here so far today`, b ? `${b.address} · ${dname(b.d)}` : ''] };
+      return { title: place, lines: [`${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here so far today`, b ? `${b.address} · ${dname(b.d)}` + sq(b) : ''] };
     }
     if (r.t === 'rec') {
       const rec = r.F.rec, st = H().REC[r.F.kind];

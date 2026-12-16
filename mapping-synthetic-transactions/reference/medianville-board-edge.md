@@ -61,6 +61,25 @@ The collar is 1024² on Light, the phone default, and switches with the view set
 - **No contact shadow.** Nothing is under the board, so it casts no shadow, and it reads as standing in the haze rather than on a surface. That's the look chosen; a soft shadow under it would be the first thing to try if it ever reads as floating.
 - **No real GPUs.** Frame rates weren't measured on real GPUs. The container renders in software.
 
-## Not in scope
+## Not in scope (Dec 3)
 
-A title block, scale bar or north arrow on the edge; a plinth; a spotlight; a table or ground under the board; any change to the Full scale view or the map sheet.
+A title block, scale bar or north arrow on the edge; a plinth; a spotlight; a table or ground under the board; any change to the Full scale view or the map sheet. Level 3 below adds the first three.
+
+## Level 3: the foot, and the grid on the map sheet (Dec 15)
+
+Built as option A of the wireframes ([decision 5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)). Jason chose A for the board's foot on Dec 16 (over B, spread out with the north arrow in the NW corner, and C, one cartouche in the SE corner). For the map sheet's grid he chose B, lines across the land too, over A, ticks in the margin only (Dec 16). Screenshots: [`screenshots/board-foot-and-grid/`](../screenshots/board-foot-and-grid/).
+
+**The board's foot.** `drawFoot` in `index.html` prints three things in the south margin, under the index row, without changing the board's size (still 1.5 tiles):
+- **Left, a scale of homes.** The Miniature is a diagram, not drawn to scale, so a distance bar would mislead. The bar counts households instead: four segments, each one home, numbered 0, 150, 300, 450, 600 (from `H.STANDS.home`), with a small house over each. Under it, the key line in small caps: one home ≈ 150 households, one place ≈ 20 organizations, distances not to scale.
+- **Right, the title block,** right-aligned on the neatline: MEDIANVILLE; The Miniature · simulated city sheet · 2027; an invented city drawn for study, no real places or people.
+- **The north arrow,** a half-filled dart and N, to the left of the title block. It points to the board's north (−z), so it turns with the board.
+- Same ink, paper and Figtree as the rest of the collar; it takes the night wash with it. The canvas sizes are unchanged (2048² by default, 1024² on Light). Light's geometry hash is unchanged.
+
+**The map sheet's grid.** `city/mapsheet.js` divides the county box into an even 24 × 18 grid, A–X west to east and 1–18 north to south, the same letters as the board's collar ([3.53](../story/decisions.md#353-the-miniature-is-plan-v2s-board), choice 4A).
+- Ticks run outward from the outer frame line at every square, with the letters and numbers in the margin beyond them.
+- Thin lines cross the land at every square (Jason's choice B), under the water, rail and roads. They are drawn in the night wash's blue-grey, `rgba(93,115,147,.42)`, so they don't read as the grey section roads. Jason found three grids at the whole-county view too busy (Dec 16): the section roads' faint lines now start only once zoomed in (`k` ≥ 0.09, about three times the fitted view), so the county view shows just the index lines over the field pattern.
+- The fitted view leaves 20 px a side for the index.
+- Zoomed in, when the margin is off screen, the letters and numbers stay pinned in a thin paper strip along the screen's top and left edges, above the sheet's cards.
+- Cards for buildings, landmarks and failure pins end their place line with the square, as in "Courthouse Square, Downtown · sheet N10". `MapSheet.gridRef(x, z)` gives it for any plan point.
+- **Known limit:** because the board is a diagram, a place's square on the sheet can differ from its tile on the board. Downtown agrees (sheet N9 is inside the board's K–O). Ashford (sheet T9, board U–X), Larkin (N11 against P–R) and the Crossroads (I10 against E–H) are one or two columns off. A grid bent to match the board would need curved lines.
+
