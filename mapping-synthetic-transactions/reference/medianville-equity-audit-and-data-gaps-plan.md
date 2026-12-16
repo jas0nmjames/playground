@@ -15,7 +15,7 @@ Sources read: research pass E section 6 ([evidence/research-pass-e.md](../eviden
 | G1 | Are groups I and F what this plan says they are? | Check against `medianville-future-phases.md`; if it differs, this plan is rewritten, not built | The groups' own text isn't in the repo |
 | E1 | How race and ethnicity enter the model (section 2.2) | **Decided Dec 16 (Jason: "I'm just trying to approximate reality"):** said plainly now in About, the README and docs/features.md; in v3, A-grade structural gaps reach households through their inputs (banked status, savings, home ownership, vehicles), never through behaviour | Today race is a label with no effect. That hides gaps the FDIC measures (unbanked: 1.9% white, 10.6% Black, 9.5% Hispanic, 12.2% American Indian or Alaska Native households, 2023) and says nothing false, but it also says nothing true. v2's population is frozen (data plan decision 1; help jobs D8) |
 | E2 | Where the findings go | **Decided Dec 16:** `reference/medianville-equity-audit.md`, plus one paragraph in About's "What's real and what isn't" | A finding about who bears the frictions belongs where readers check the model's limits; a full public page waits for v3 |
-| E3 | Cells too small to report | Suppress any group under 200 households (or 50 events) on one day; pool the typed-day year for them | American Indian or Alaska Native households are 259 on the baseline day |
+| E3 | Cells too small to report | **Decided Dec 16:** report every group on its own, and mark any under 200 households (or 50 events) on one day as a small sample | American Indian or Alaska Native households are 259 on the baseline day |
 | F1 | Which data gaps to close before v3 (section 3.3) | The four in "close now"; the rest stay named in About until v3 or the triple bottom line overlay | Each closes with a download or a read, not a new run |
 | F2 | The environment fields (heat, flood, air) | **Name them, don't simulate them yet**: put flood zone and distance to the spur on blocks as plan data in v3, with the triple bottom line framing first | The run has no environment variable (F2 audit); inventing one would make the lens's claims look checked when they aren't |
 
@@ -75,7 +75,7 @@ Who is shown, and how, beside what the numbers say:
 
 | Step | Who | Output |
 |---|---|---|
-| I-a. A read-only script, `tools/equity_audit.py`, that computes 2.3's table for every axis, with E3's suppression, over the baseline, the weighted typed-day year and the month | Sonnet, medium (Haiku for the counts) | CSVs under `sim/evidence/results/equity_v2/` |
+| I-a. A read-only script, `tools/equity_audit.py`, that computes 2.3's table for every axis, with E3's small-sample marks, over the baseline, the weighted typed-day year and the month | Sonnet, medium (Haiku for the counts) | CSVs under `sim/evidence/results/equity_v2/` |
 | I-b. Read the tables against the evidence column; write each gap as "flattened", "made up" or "matches", with its grade | Opus, high | `reference/medianville-equity-audit.md` |
 | I-c. Representation checks (2.4) | Haiku flags, Opus reads | Same file |
 | I-d. Rerun I-a after U5 on the new run, beside H1's after-scorecard | Sonnet, medium | `equity_v3pre/` (or the U5 run's name) |
