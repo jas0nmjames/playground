@@ -142,12 +142,16 @@ export function makeMovers(scene, view, env) {
   }
 
   const STRIDE = 1.4; // metres per leg cycle
+  // A moving car's line from the centre line: half the half-width, as before, except where that leaves no room for a car parked at the kerb
+  // (its inner side is about 2.2 m in from the edge). On streets 9-12 m wide it keeps 3.4 m clear of the edge, never nearer the centre than
+  // 1.2 m, so cars going opposite ways still pass. Avenues (half-width 7 and up) and the 7 m country roads are unchanged. (M8 review)
+  const carLane = (half) => (half >= 4.5 ? Math.min(half * 0.5, Math.max(1.2, half - 3.4)) : half * 0.5);
   const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function placeAt(m, S) {
     const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t + m.durMin) * 60 * look.speed);
     MVRoute.Router.at(R, Math.min(d, R.len), pos);
     let x = pos.x, z = pos.z; const inner = pos.leg > 0 && pos.leg < R.pts.length - 2;
-    if (inner) { const off = m.r._mk === 1 ? pos.half + 0.6 : pos.half * 0.5; x += -pos.dz * off; z += pos.dx * off; }
+    if (inner) { const off = m.r._mk === 1 ? pos.half + 0.6 : carLane(pos.half); x += -pos.dz * off; z += pos.dx * off; }
     m.x = x; m.z = z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = d >= R.len; m.d = d;
   }
 
