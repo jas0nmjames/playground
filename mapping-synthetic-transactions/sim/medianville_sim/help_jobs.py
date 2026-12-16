@@ -18,7 +18,7 @@ renumbers the ids that come after them; every other column of an existing record
 Help is context for the records the city already has, not a separate kind of data, so it adds no table (Jason, Dec 16):
 travel is the record's travel_miles and travel_mode, a help record that answers another household's friction points to
 it with related_record_id, and the replacement value is time_minutes times REPLACEMENT_RATE, an estimate the checks
-report. Tagging help as "helped" in systems-lens/blocks.json is a follow-up (project plan, "U5 follow-ups").
+report. The lens shows help as the citywide helped entry HC4 in systems-lens/blocks.json; tagging the records with a helped pattern waits for the next published run (project plan, "U5 follow-ups").
 """
 import csv
 import math

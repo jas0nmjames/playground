@@ -283,7 +283,7 @@ HELP_NEXT = (
     "- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, "
     "a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) "
     "points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, "
-    "not stored. Tagging help as \"helped\" in `systems-lens/blocks.json` is a follow-up.\n"
+    "not stored. The systems lens shows help as the citywide helped entry HC4 in `systems-lens/blocks.json`.\n"
     "- **Record ids** are still in time order, so the new records renumber the ids after them; no other column of an existing record changes "
     "because of the help jobs. Two simulator settings do change existing records in the same run (shopping and gas start hours refitted, "
     "at-home caring share .44 to .39), after the ATUS tables were reweighted.\n"
