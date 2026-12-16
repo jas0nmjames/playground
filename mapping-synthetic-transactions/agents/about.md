@@ -185,6 +185,7 @@ Main limits:
 
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
+- Race and ethnicity are drawn from each district’s mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.
@@ -206,7 +207,7 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
 
 - **Help between households, and volunteering.** A lift to the clinic, a meal for a neighbor, an hour at the food pantry mostly aren’t in the day, though they carry a lot of weight in real life.
-- **Costs to the planet.** Emissions, heat and flood aren’t counted. A storm day changes what households do, but nothing measures what it costs the place.
+- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
 - **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
 - **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
