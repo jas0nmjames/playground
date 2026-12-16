@@ -223,6 +223,9 @@ details.raw table { width:100%; border-collapse:collapse; font-size:12.5px; }
 details.raw td { padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
 details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monospace, Menlo, Consolas, monospace; }
 .btn.ai { display:inline-flex; align-items:center; gap:6px; }
+/* "See it in the city": a link to the viewer, drawn as a button */
+a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink); text-decoration:none; }
+@media (pointer: coarse) { a.btn.city { min-height:44px; } }
 @media (pointer: coarse) { .btn.ai { min-height:44px; } }
 .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-weight:600; z-index:40; box-shadow:var(--shadow); }
 .scrim { position:fixed; inset:0; background:rgba(14,27,46,.32); z-index:15; }
@@ -333,6 +336,22 @@ html.embed .ext { display:none; }
   const PAGES = 'https://medianville.jasonjames.works/';
   const inRepo = /\/explorer\/(index\.html)?$/.test(location.pathname);
   $('#anim-link').href = inRepo ? '../' : PAGES;
+  // a link into the animated city: the viewer opens #record=<id> paused on its minute with its sheet, #household=<id> on the
+  // household's day (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
+  // closes the overlay and opens it in place instead of reloading (its 'medianville-explorer' message).
+  const EMBED = /[?&]embed=1/.test(location.search);
+  function cityHref(hash) {
+    const u = new URL(inRepo ? '../' : PAGES, location.href);
+    if (RUNSEL && RUNSEL.run.id !== RUNSEL.manifest.default) u.searchParams.set('run', RUNSEL.run.id);
+    u.hash = hash; return u.toString();
+  }
+  const CITY_ICON = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 15.5V8l4-2.5V15.5M6.5 15.5V3.5l5 2.5v9.5M11.5 15.5V9l4 1.5v5M1.5 15.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const cityLink = (hash, label, note) => `<a class="btn city" href="${esc(cityHref(hash))}" data-city="${esc(hash)}"${EMBED ? '' : ' target="_top"'}${note ? ` aria-describedby="${note}"` : ''}>${CITY_ICON}${esc(label)}</a>`;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-city]'); if (!a || !EMBED || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    try { if (window.parent === window || window.parent.location.origin !== location.origin) return; } catch (err) { return; }
+    e.preventDefault(); window.parent.postMessage({ source: 'medianville-explorer', type: 'city', hash: a.dataset.city }, location.origin);
+  });
   // the systems lens's mapped blocks, for each record's "What shaped this" link (names, and each district's block)
   let LENS = null, RUNSEL = null;
   fetch((inRepo ? '../' : PAGES) + 'systems-lens/blocks.json').then((r) => (r.ok ? r.json() : null)).then((d) => { LENS = d; }).catch(() => { /* links fall back to ids */ });
@@ -1220,6 +1239,7 @@ html.embed .ext { display:none; }
       <p class="narr">${esc(hw ? nar.slice(11) : nar)}</p>
       <div class="flow">${partyBtn(from, R.fromLab[R.cols.from_party_id.c[i]], subFor(from))}<span class="ar" aria-label="to">→</span>${partyBtn(to, R.toLab[R.cols.to_party_id.c[i]], subFor(to))}</div>
       <div class="acts"><button class="btn ai" data-copyai="${esc(id)}" aria-describedby="ai-note"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Copy for AI</button><span class="muted" style="font-size:13px" id="ai-note">This record as JSON, with context for an assistant</span></div>
+      <div class="acts">${cityLink('record=' + encodeURIComponent(id), 'See it in the city', 'city-note')}<span class="muted" style="font-size:13px" id="city-note">The animation, paused at ${clock(R.tmin[i])} with this record open</span></div>
       <h3 class="sec">Money</h3>
       ${kv([['Amount', usd(a)], ['Paid by the person', usd(num('amount_paid_by_user'))], ['Paid by a third party', usd(num('amount_paid_by_third_party'))],
         ['Third-party payer', esc(s('third_party_payer'))], ['Cost to the public', usd(num('imputed_public_cost'))], ['Funding level', s('funding_level') ? esc(human(s('funding_level'))) : ''],
@@ -1255,7 +1275,7 @@ html.embed .ext { display:none; }
       <h3 class="sec">Who lives here</h3>${members.map((p) => partyBtn(D.per.s('person_id', p), D.personShort(p), human(D.per.s('relationship_to_head', p)) + ' · ' + D.per.s('person_id', p))).join('') || '<p class="muted">No members listed.</p>'}
       <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
       ${kv([["Didn't work", fmt(HH.nfail[h])], ['Fees', usd(HH.fees[h])], ['Unpaid work', mins(HH.unpaid[h])]])}
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button></div>
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('household=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
       ${recList(recs)}`;
   }
   function personHTML(id) {
