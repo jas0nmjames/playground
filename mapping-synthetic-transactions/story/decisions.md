@@ -750,6 +750,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The lens describes places on the land, and one grid lets a reader find the block without a second map. Showing only the selected record's block keeps the board uncluttered, and history stays in the sheet and the lens, never on the land.
 - **Considered:** Outlining all six blocks whenever the lens is on, with numbers and street names (A as drawn); the layers lifting off the tiles as a stack over the board (B); a fixed 2 × 2 footprint for every block.
 - **Cost:** Wireframes only, so not built. On phones the details sheet can cover a block in the south rows (Fox Hollow, J–K 15–18), so the build has to pan the board to keep the outline above the sheet. Lens on phones is being rebuilt separately (B, the full stack with a bottom sheet), so the Today plate has to fit that layout.
+- **Built (board half, Dec 16):** `tools/lens_footprints.py` writes `data/plan/v2/lens-footprints.json`; the Miniature outlines the selected record's or household's block from it (`MiniView.outline`), or its district's cells, lighter, when it is off the blocks; places get none. Under Open in systems lens, the details sheet counts the block's circumstances by layer ("2 economic · 3 political · …", or "Across the district: …"). The lens half waits for the lens-on-phones layout.
 - **Who:** Jason. **When:** 2026-12-16.
 
 ### 4.12 On phones, the lens is a full-height stack with a bottom sheet (Dec 16, 2026)
