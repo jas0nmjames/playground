@@ -733,6 +733,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Figures are national, not Medianville's, and the sheet says so. The stack is still cramped on phones (a later task).
 - **Who:** Jason. **When:** 2026-12-16.
 
+### 4.11 On phones, the lens is a full-height stack with a bottom sheet (Dec 16, 2026)
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** Under 700px wide, the lens's stack fills the screen, under one row with the What hurt / What helped / Both switch and a Layers button. The details ride in a bottom sheet that rests at a peek ("Pick a pattern to trace" and a chip for each pattern), half or full height. Picking a pattern, on the stack or a chip, raises the sheet to half. A circumstance opened from the pattern stays at half, with "Back to pattern N", while the stack above shows its layer in the story. Drag the handle, or tap it to step peek, half, full. Layers opens the sheet at the layer list; the loops, the legend and the footnote follow in the sheet. Phones draw the stack cropped to the plates and their names, with no callout column. Wider screens are unchanged.
+- **Why:** Opened over the city on a 390px phone, the stack had about 250 of 844 px, a third or less of the screen, with the tools above and the details below (Jason). Now it has about 650 at the peek and about 300 at half.
+- **Considered:** Tabs for Layers, Stack and Details (A, Jason's first idea) and a Pick / See / Read stepper (C), wireframed at 390px first ([5.6](#56-wireframes-in-the-chat-before-full-renders)).
+- **Who:** Jason. **When:** 2026-12-16.
+
 ---
 
 ## 5. Data access and the repo

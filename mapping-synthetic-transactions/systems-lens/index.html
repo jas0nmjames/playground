@@ -194,6 +194,57 @@ body.embed #plates{max-height:calc(100vh - 24px)}
   aside.rail{border-left:none;border-top:1px solid var(--line)}
   #plates{max-height:none;min-width:640px}
 }
+
+/* phones (under 700px wide), option B: full-height stack, the switch and a Layers button above it, details in a bottom sheet */
+.grab,.peek,.phonebar,.pph,.phonenote{display:none}
+body.phone .pph{display:inline}
+body.phone .pdesk,body.phone .flabel.pdesk{display:none}
+body.phone .plate .flabel{display:none}
+body.phone .app{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+body.phone header.top{padding:8px 12px;gap:8px;flex-wrap:nowrap}
+body.phone .brand{gap:6px}
+body.phone .brand .chip,body.phone .about{display:none}
+body.phone h1{font-size:16px}
+body.phone nav.seg a{padding:4px 10px;font-size:13px;min-height:30px}
+body.phone .ctxbar{padding:6px 12px;gap:8px;flex-wrap:nowrap}
+body.phone .ctxbar label,body.phone #overcity,body.phone .ctxbar .place{display:none}
+body.phone #tocity{padding:6px 8px 6px 4px;white-space:nowrap}
+body.phone .blocksel{flex:1;min-width:0}
+body.phone main.body{display:block;position:relative;overflow:hidden;min-height:0}
+body.phone .tools{display:none}
+body.phone .stage{position:absolute;inset:0;padding:0;overflow:hidden}
+body.phone #plates{min-width:0;max-height:none;width:100%}
+body.phone #calloutLayer{display:none}
+body.phone .soloNote{top:auto;bottom:calc(var(--peek,118px) + 10px);left:12px;right:12px;font-size:12.5px}
+body.phone .phonebar{display:flex;gap:8px;align-items:center;position:absolute;top:8px;left:12px;right:12px;z-index:2}
+body.phone .phonebar .sideseg{flex:1;margin:0;background:var(--surface)}
+body.phone .phonebar .sideseg button{font-size:13px;min-height:36px;padding:2px 4px}
+body.phone .layersbtn{min-height:44px;border-radius:12px;padding:6px 12px}
+body.phone aside.rail{position:absolute;left:0;right:0;bottom:0;z-index:3;border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(14,27,46,.16);overflow:hidden;display:flex;flex-direction:column;transition:height .28s ease}
+body.phone aside.rail.dragging{transition:none}
+body.phone .grab{all:unset;display:block;flex:none;height:26px;cursor:grab;touch-action:none;position:relative}
+body.phone .grab::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--ctrl)}
+body.phone .grab:focus-visible::before{outline:2px solid var(--blue);outline-offset:3px}
+body.phone .rail-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.phone .peek{display:block;flex:none;padding:0 16px}
+body.phone .peek:empty{display:none}
+body.phone .peek:not(:empty) + .railbody #detail > .sheet:first-child > h3.title:first-child{display:none}
+body.phone .peek .title{font-size:19px}
+body.phone .peek .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}
+body.phone .chipbtn{all:unset;cursor:pointer;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:999px}
+body.phone .chipbtn:focus-visible{outline:2px solid var(--blue)}
+body.phone .chipbtn .ic{width:36px;height:36px;font-size:14px}
+body.phone .railbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 28px}
+body.phone .railbody > section:not(#detail):not(#loopcard){border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+body.phone .railbody > section h2{font-size:16px;font-weight:700;margin:0 0 2px}
+body.phone .railbody .hint{font-size:12.5px;color:var(--ink2);margin:0 0 8px}
+body.phone .railbody ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+body.phone .railbody footer.bar{border:0;border-top:1px solid var(--line);margin-top:18px;padding:12px 0 0;background:none}
+body.phone .railbody footer .credit{margin-left:0}
+body.phone .phonenote{display:block}
+body.phone.embed .railbody footer.bar{display:flex}
+body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){body.phone aside.rail{transition:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -275,11 +326,14 @@ body.embed #plates{max-height:calc(100vh - 24px)}
       </section>
     </nav>
     <div class="stage">
+      <div class="phonebar" id="phonebar"><button type="button" class="btn layersbtn" id="layersbtn">Layers</button></div>
       <div class="soloNote" id="soloNote" hidden>One layer shown. Links and loops return with all layers.</div>
       <svg id="plates" viewBox="0 0 1158 930" role="group" aria-roledescription="exploded layers" aria-label="Exploded view of a block as six aligned layers"></svg>
     </div>
     <aside id="rail" class="rail" aria-labelledby="rail-h">
+      <button type="button" class="grab" id="grab" aria-label="Details: show more" aria-controls="rail"></button>
       <div class="rail-head"><h2 id="rail-h">Details</h2></div>
+      <div class="peek" id="peek"></div>
       <div class="railbody">
         <section id="detail" aria-live="polite"></section>
         <section id="loopcard" aria-live="polite"></section>
@@ -391,6 +445,8 @@ function loopPlates(k){
 }
 
 /* state */
+/* phones (under 700px wide): the stack fills the screen and the details ride in a bottom sheet; filled in under "phones" */
+const PHONE = {on:false, prev:null, picked(){}, snapTo(){}};
 const state = {sel:BLOCK.start.pattern, loop:BLOCK.start.loop, hover:null, solo:null, rec:null, district:false, from:null,
   side:["hurt", "helped", "both"].includes(QS.get("side")) ? QS.get("side") : "both"};
 let LIVE = null; // from v3 when embedded: {counts:{pattern:n}, recs:{pattern:[record…]}, household:{id, recs:[record…]}}
@@ -444,7 +500,10 @@ const svgP = document.getElementById("plates");
 const COLS = 12, ROWS = 7, TW = 60, TH = 26, OX = 432;
 const CX = 922, CW = 230; // callout column
 const PH = (COLS + ROWS) * TH / 2; // projected plate height, 247
-const TOP = 30, BOTTOM = 900;
+const TOP = 30;
+let BOTTOM = 900; // phones set it from the stage's height (see "phones" below)
+/* the box loop labels must stay inside: the callout column's edge, or on phones the cropped view's edges */
+let LB = 20, RB = CX - 12;
 const lp = (c, r, hgt) => [(c - r) * TW / 2, (c + r) * TH / 2 - (hgt || 0)];
 const pts = arr => arr.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
 function area(g, c0, r0, c1, r1, attrs){ return s("polygon", Object.assign({points:pts([lp(c0, r0), lp(c1, r0), lp(c1, r1), lp(c0, r1)])}, attrs), g); }
@@ -464,7 +523,7 @@ const PLATES = [
   {name:"Historical", sub:"1938 grades, 1961, 1983", pace:"bedrock, lasts a century", color:"--c-hist"}
 ];
 PLATES.forEach((P, i) => { if(BLOCK.plateSubs && BLOCK.plateSubs[i]) P.sub = BLOCK.plateSubs[i]; });
-s("rect", {x:0, y:0, width:1158, height:930, fill:"#F3F5F8", class:"bg"}, svgP);
+const BG = s("rect", {x:0, y:0, width:1158, height:930, fill:"#F3F5F8", class:"bg"}, svgP);
 svgP.setAttribute("aria-label", `Exploded view of ${BLOCK.name} as six aligned layers, with links from records to circumstances and a feedback loop`);
 document.title = `Medianville Systems Lens · ${BLOCK.name}`;
 (function(){
@@ -479,7 +538,7 @@ document.title = `Medianville Systems Lens · ${BLOCK.name}`;
 function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; }
 const stack = s("g", null, svgP);
 const overlay = s("g", {"pointer-events":"none"}, svgP);
-const calloutLayer = s("g", null, svgP);
+const calloutLayer = s("g", {id:"calloutLayer"}, svgP);
 const plateEls = [];
 const featEls = {};
 const pinTopH = {};
@@ -505,9 +564,11 @@ PLATES.forEach((P, p) => {
   // name sits left of the plate's left corner, where no plate above can cover it
   const [tx, ty] = lp(0, ROWS);
   const nameG = s("g", {class:"pname"}, g);
-  s("path", {d:`M${tx - 4} ${ty} H${tx - 20}`, stroke:"#0E1B2E", "stroke-width":.8, fill:"none", "stroke-dasharray":"1 3"}, nameG);
-  s("rect", {x:tx - 32, y:ty - 12, width:10, height:24, rx:3, fill:P.color ? fill : "#C3CBD7"}, nameG);
-  label(nameG, tx - 42, ty + 2, P.name, {cls:"disp", size:18, anchor:"end", fill:"#0E1B2E", weight:700});
+  s("path", {d:`M${tx - 4} ${ty} H${tx - 20}`, stroke:"#0E1B2E", "stroke-width":.8, fill:"none", "stroke-dasharray":"1 3", class:"pdesk"}, nameG);
+  s("rect", {x:tx - 32, y:ty - 12, width:10, height:24, rx:3, fill:P.color ? fill : "#C3CBD7", class:"pdesk"}, nameG);
+  label(nameG, tx - 42, ty + 2, P.name, {cls:"disp pdesk", size:18, anchor:"end", fill:"#0E1B2E", weight:700});
+  // phones draw the stack at about half size, so the name is larger and sits closer, with no pace line
+  label(nameG, tx - 10, ty + 8, P.name, {cls:"disp pph", size:25, anchor:"end", fill:"#0E1B2E", weight:700});
     label(nameG, tx - 42, ty + 19, P.pace, {size:13.5, anchor:"end", fill:"#1F5AF0", weight:600}).classList.add("flabel");
   plateEls[p] = {g, content:s("g", null, g)};
 });
@@ -643,7 +704,8 @@ CONTEXT.forEach(c => {
   reg(c.id, g, c.plate);
 });
 
-label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:13, fill:"#5B6676", cls:"ui"});
+const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:13, fill:"#5B6676", cls:"ui"});
+FOOTNOTE.classList.add("pdesk");
 
 /* ---------------- layout and motion */
 let cur = null;
@@ -670,7 +732,8 @@ function targetLayout(){
   const act = activePlates();
   const w = [];
   for(let p = 0; p < 6; p++){
-    w[p] = !act ? 1 : (act.has(p) ? 1.55 : .42);
+    // phones keep quiet layers a little apart, so their names, drawn larger there, do not overlap
+    w[p] = !act ? 1 : (act.has(p) ? 1.55 : PHONE.on ? .8 : .42);
     if(state.hover === p) w[p] += 1.3;
     sc[p] = 1;
     op[p] = act && !act.has(p) && state.hover !== p ? .5 : 1;
@@ -872,7 +935,7 @@ function drawLoop(key){
   L.nodes.forEach((nd, i) => {
     const [x, y] = P[i];
     s("circle", {cx:x, cy:y, r:5.5, fill:LC, stroke:"#FFFFFF", "stroke-width":2}, g);
-    const w = nd.t.length * 7.4 + 18, right = x >= cx ? (x + 10 + w < CX - 12) : (x - 10 - w < 20);
+    const w = nd.t.length * 7.4 + 18, right = x >= cx ? (x + 10 + w < RB) : (x - 10 - w < LB);
     const bx = right ? x + 10 : x - 10 - w;
     s("rect", {x:bx, y:y - 13, width:w, height:26, rx:13, fill:"#FFFFFF", stroke:LC, "stroke-width":1.4, filter:"url(#liftsm)"}, g);
     s("text", {x:bx + w / 2, y:y + 4, "text-anchor":"middle", "font-size":13.5, "font-weight":600, fill:"#0E1B2E", class:"ui", text:nd.t}, g);
@@ -882,7 +945,7 @@ function haloSvg(g, x, y, t, opt){
   const a = label(g, x, y, t, Object.assign({cls:"ui"}, opt)); a.setAttribute("stroke", "#FFFFFF"); a.setAttribute("stroke-width", "4"); a.setAttribute("stroke-linejoin", "round");
   return label(g, x, y, t, Object.assign({cls:"ui"}, opt));
 }
-svgP.addEventListener("click", ev => { if(ev.target.classList && ev.target.classList.contains("bg")) select(null); });
+svgP.addEventListener("click", ev => { if(ev.target.classList && ev.target.classList.contains("bg")){ select(null); if(PHONE.on) PHONE.snapTo("peek"); } });
 
 /* ================================================================ rail: detail sheet */
 const detailEl = document.getElementById("detail"), loopEl = document.getElementById("loopcard");
@@ -980,6 +1043,12 @@ function renderHelped(){
 function renderDetail(){
   detailEl.innerHTML = "";
   const id = state.sel;
+  if(PHONE.on && id && PHONE.prev && BY[PHONE.prev]){
+    const b = h("button", {type:"button", class:"btn ghost backd"}, detailEl);
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.appendChild(document.createTextNode(`Back to pattern ${BY[PHONE.prev].n}`));
+    b.addEventListener("click", () => select(PHONE.prev));
+  }
   if(!id && state.district){ renderDistrict(); return; }
   if(!id && state.side === "helped"){ renderHelped(); return; }
   if(id && state.district){
@@ -1165,8 +1234,13 @@ function setSide(v){
 }
 document.querySelectorAll("#sideseg [data-side]").forEach(b => b.addEventListener("click", () => setSide(b.dataset.side)));
 function setSolo(p){ state.solo = p; state.hover = null; syncTools(); relayout(); }
-function setLoop(k){ state.loop = k; syncTools(); renderLoopCard(); renderDetail(); relayout(); }
-function select(id){ state.sel = id; if(state.rec && state.rec.pattern !== id) state.rec = null; syncTools(); renderDetail(); relayout(); }
+function setLoop(k){ state.loop = k; syncTools(); renderLoopCard(); renderDetail(); relayout(); if(PHONE.on && k) PHONE.picked(k); }
+function select(id){
+  // on phones a circumstance opened from a pattern keeps a way back to the pattern
+  if(PHONE.on) PHONE.prev = id && BY[id].kindOf === "context" ? (state.sel && BY[state.sel].kindOf === "record" ? state.sel : PHONE.prev) : null;
+  state.sel = id; if(state.rec && state.rec.pattern !== id) state.rec = null; syncTools(); renderDetail(); relayout();
+  if(PHONE.on) PHONE.picked(id);
+}
 function setDistrict(on){
   state.district = !!on && DISTRICT.length > 0; state.solo = null; state.sel = null; state.rec = null;
   if(state.district) state.loop = DSTART;
@@ -1199,6 +1273,7 @@ window.addEventListener("message", e => {
     state.rec = p && e.data.record ? Object.assign({}, e.data.record, {pattern:p}) : null;
     state.from = dist ? {record:e.data.record || null, household:e.data.household || null} : null;
     syncTools(); renderDetail(); renderLoopCard(); relayout(); overCity();
+    if(PHONE.on){ PHONE.prev = null; PHONE.picked(state.sel); }
   }
 });
 
@@ -1216,6 +1291,101 @@ window.addEventListener("message", e => {
   h("span", {class:"lg", html:'<svg width="22" height="8" aria-hidden="true"><path d="M1 4h20" stroke="#08663F" stroke-width="1.8" stroke-dasharray="1.5 4" stroke-linecap="round"/></svg>Set beside'}, f);
   h("span", {class:"lg", html:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#fff" stroke="#08663F" stroke-width="1.4" stroke-dasharray="2.6 1.8"/><path d="M8 4.5v7M4.5 8h7" stroke="#08663F" stroke-width="1.8" stroke-linecap="round"/></svg>What helped'}, f);
   h("span", {class:"credit", html:'Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> \u00b7 <a href="../llms.txt">For agents</a> \u00b7 <a href="directions.html">Earlier directions</a> \u00b7 <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions#systems-lens">Data and method</a>'}, f);
+})();
+
+/* ================================================================ phones
+   Under 700px wide (design decision 5.6, option B, Dec 16): the stack fills the screen under a compact bar with the
+   What hurt / What helped / Both switch and a Layers button, and the details ride in a bottom sheet that rests at a peek,
+   half or full height. Picking a pattern raises the sheet to half; a circumstance opened from it stays at half, with a
+   way back, while the stack above lifts its layer. The tools and the legend move into the sheet and back again on wider screens. */
+(function(){
+  const mq = window.matchMedia("(max-width: 699px)");
+  const main = document.querySelector("main.body"), rail = document.getElementById("rail"), railbody = rail.querySelector(".railbody");
+  const stage = document.querySelector(".stage"), bar = document.getElementById("phonebar"), grab = document.getElementById("grab"), peek = document.getElementById("peek");
+  const seg = document.getElementById("sideseg"), toolSecs = [...document.querySelectorAll(".tools > section")].filter(x => !x.contains(seg));
+  const legend = document.getElementById("legend");
+  const home = [seg, ...toolSecs, legend].map(el => ({el, parent:el.parentNode, next:el.nextSibling}));
+  const extra = h("p", {class:"note phonenote", text:FOOTNOTE.textContent});
+  const PEEK = 118;
+  let snap = "peek", H = 0, drag = null, lastVis = 0;
+  const heights = () => ({peek:Math.min(PEEK, H), half:Math.round(H * .52), full:Math.max(PEEK, H - 64)});
+  function setView(){
+    if(!PHONE.on){ svgP.setAttribute("viewBox", "0 0 1158 930"); svgP.style.height = ""; BOTTOM = 900; LB = 20; RB = CX - 12; BG.setAttribute("x", 0); BG.setAttribute("width", 1158); BG.setAttribute("height", 930); return; }
+    // the stack sits between the bar and the sheet (at most half up), cropped to the plates and their names
+    const hs = heights(), top = bar.offsetHeight + 12, vis = Math.max(160, H - Math.min(rail.offsetHeight || hs.peek, hs.half) - top);
+    if(Math.abs(vis - lastVis) < 2 && svgP.getAttribute("viewBox") !== "0 0 1158 930") return;
+    lastVis = vis;
+    const W = stage.clientWidth || 390, X = 36, VW = 770, VH = Math.max(560, Math.round(VW * vis / W));
+    svgP.setAttribute("viewBox", `${X} 0 ${VW} ${VH}`); svgP.style.height = vis + "px"; svgP.style.marginTop = top + "px";
+    BOTTOM = VH - 24; LB = X + 8; RB = X + VW - 8;
+    BG.setAttribute("x", X); BG.setAttribute("width", VW); BG.setAttribute("height", VH);
+    relayout();
+  }
+  function apply(px){
+    rail.style.height = px + "px";
+    grab.setAttribute("aria-label", snap === "full" ? "Details: show less" : "Details: show more");
+    rail.dataset.snap = snap;
+  }
+  PHONE.snapTo = function(to){ if(!PHONE.on) return; snap = to; apply(heights()[to]); setTimeout(setView, reduced ? 0 : 300); };
+  PHONE.picked = function(id){
+    renderPeek();
+    if(!id) return;
+    if(snap === "peek") PHONE.snapTo("half");
+    railbody.scrollTop = 0;
+  };
+  function renderPeek(){
+    peek.innerHTML = "";
+    if(!PHONE.on || state.sel || state.district || state.side === "helped") return;
+    h("h3", {class:"title", text:"Pick a pattern to trace"}, peek);
+    const row = h("div", {class:"chips"}, peek);
+    RECORDS.forEach(r => {
+      const b = h("button", {type:"button", class:"chipbtn", "aria-label":`Pattern ${r.n}, ${r.pattern || r.title}`}, row);
+      b.appendChild(icon(r.id));
+      b.addEventListener("click", () => { state.loop = loopFor(r.id) || state.loop; select(r.id); renderLoopCard(); });
+    });
+  }
+  function move(on){
+    if(on){
+      bar.insertBefore(seg, bar.firstChild);
+      toolSecs.forEach(x => railbody.appendChild(x));
+      railbody.appendChild(legend); railbody.appendChild(extra);
+    } else home.forEach(o => o.parent.insertBefore(o.el, o.next && o.next.parentNode === o.parent ? o.next : null));
+  }
+  function setPhone(on){
+    PHONE.on = on; document.body.classList.toggle("phone", on);
+    move(on);
+    if(!on){ rail.style.height = ""; svgP.style.marginTop = ""; PHONE.prev = null; lastVis = 0; setView(); relayout(); renderPeek(); renderDetail(); return; }
+    H = main.clientHeight; snap = state.sel ? "half" : "peek";
+    apply(heights()[snap]); renderPeek(); setView();
+  }
+  // drag the handle or the sheet's head; a tap steps peek, half, full and back
+  function down(e){ if(!PHONE.on) return; drag = {y:e.clientY, h:rail.offsetHeight, moved:false}; grab.setPointerCapture && grab.setPointerCapture(e.pointerId); }
+  function moveP(e){
+    if(!drag) return;
+    const dy = drag.y - e.clientY; if(Math.abs(dy) > 4) drag.moved = true;
+    if(drag.moved){ rail.classList.add("dragging"); rail.style.height = Math.max(heights().peek, Math.min(heights().full, drag.h + dy)) + "px"; }
+  }
+  function up(){
+    if(!drag) return;
+    const d = drag; drag = null; rail.classList.remove("dragging");
+    if(!d.moved){ PHONE.snapTo(snap === "peek" ? "half" : snap === "half" ? "full" : "peek"); return; }
+    const hs = heights(), now = rail.offsetHeight;
+    PHONE.snapTo(Object.keys(hs).reduce((a, k) => Math.abs(hs[k] - now) < Math.abs(hs[a] - now) ? k : a, "peek"));
+  }
+  grab.addEventListener("pointerdown", down); grab.addEventListener("pointermove", moveP); grab.addEventListener("pointerup", up); grab.addEventListener("pointercancel", up);
+  grab.addEventListener("keydown", e => { if(e.key === "ArrowUp"){ e.preventDefault(); PHONE.snapTo(snap === "peek" ? "half" : "full"); } else if(e.key === "ArrowDown"){ e.preventDefault(); PHONE.snapTo(snap === "full" ? "half" : "peek"); } });
+  grab.addEventListener("click", e => { if(e.detail === 0) PHONE.snapTo(snap === "peek" ? "half" : snap === "half" ? "full" : "peek"); });
+  document.getElementById("layersbtn").addEventListener("click", () => {
+    PHONE.snapTo("half");
+    const sec = document.getElementById("platelist").closest("section");
+    setTimeout(() => { railbody.scrollTop = sec.offsetTop - railbody.offsetTop - 8; }, 30);
+  });
+  new ResizeObserver(() => { if(!PHONE.on) return; const nh = main.clientHeight; if(nh && Math.abs(nh - H) > 1){ H = nh; apply(heights()[snap]); setView(); } }).observe(main);
+  mq.addEventListener("change", e => setPhone(e.matches));
+  if(mq.matches) setPhone(true);
+  // re-render the peek when the switch or district changes
+  document.querySelectorAll("#sideseg [data-side]").forEach(b => b.addEventListener("click", renderPeek));
+  if(distBtn) distBtn.addEventListener("click", renderPeek);
 })();
 
 syncTools(); renderDetail(); renderLoopCard(); relayout();
