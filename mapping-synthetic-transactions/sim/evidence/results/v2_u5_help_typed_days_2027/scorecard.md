@@ -40,9 +40,9 @@ Before is the published v2 Mar 3 measured with the new checks (the only help on 
 
 | Target | Item | Before (Mar 3) | After, weekdays | After, Mar 3 | Range |
 |---|---|---|---|---|---|
-| PE-01 | Help to other households, hours per person 15+ | 0.034 | 0.141 | 0.141 | 0.13 to 0.15 |
+| PE-01 | Help to other households, hours per person 15+ | 0.034 | 0.141 | 0.142 | 0.13 to 0.15 |
 | PE-02 | Share of people 15+ helping another household | 1.5% | 7.1% | 7.2% | 6.6% to 7.7% |
-| PE-03 | Hours per helper | 2.30 | 1.97 | 1.97 | 1.8 to 2.2 |
+| PE-03 | Hours per helper | 2.30 | 1.98 | 1.98 | 1.8 to 2.2 |
 | PE-04 | Volunteering, hours per person 15+ | 0 | 0.107 | 0.107 | 0.09 to 0.12 |
 | PE-05 | Share volunteering | 0 | 5.3% | 5.3% | 4.8% to 5.9% |
 | PE-06 | Residents 16+ flagged as volunteers this year | none | 30.1% | 30.1% | 28% to 31% |
@@ -50,6 +50,8 @@ Before is the published v2 Mar 3 measured with the new checks (the only help on 
 | PE-08 | Eldercare providers whose care crosses households | 49.5% | 79.1% | 79.1% | 79% to 81% |
 | PE-09 | Eldercare ties to a non-relative (added ties) | none | 10.2% | 10.2% | 9% to 13% |
 | PE-12 | Volunteering by age is U-shaped | no | yes | yes | yes |
+
+Help travel is counted from each record's `travel_miles` and `travel_mode` with the engine's trip model; help adds no table of its own (Jason, Dec 16). The replacement value of a weekday's help and volunteering time, at $36.14 an hour, is about $596,000, an estimate.
 
 Over the whole weighted year (all day types), help is 0.152 hours per person and volunteering 0.122, against ATUS's 7-day 0.14 to 0.16 and 0.11 to 0.12. Volunteering sits on the top edge of its 7-day range: the Saturday and Sunday factors (D10) may be slightly high once divided onto the weekday base.
 

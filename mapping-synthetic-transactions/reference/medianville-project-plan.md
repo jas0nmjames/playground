@@ -25,7 +25,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
 | 1.4 The rest of the bucket | Not scheduled | See "Not scheduled" |
 | 1.4 Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)) | In review | Branch claude/project-thread-ahsfm8: "See it in the city" on a record, "See their day in the city" on a household; inside the Data overlay it opens in place. Test: tests/viewer/explorer-to-city.test.cjs |
-| 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 in review ([#209](https://github.com/jas0nmjames/playground/pull/209)): four help jobs, CARE_AT_HOME .39, SHOP/GAS refit, PE targets all in range on the typed-day re-run; U6, U7 after | [Scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md). Deferred: money from family after a shortfall (3.5, PE-10) and the sick-child and missed-ride substitutions (section 6) |
+| 2.1 Help between households | U1 done ([#187](https://github.com/jas0nmjames/playground/pull/187)), U2 done ([#196](https://github.com/jas0nmjames/playground/pull/196)), U3 done ([#197](https://github.com/jas0nmjames/playground/pull/197)), U5 in review ([#209](https://github.com/jas0nmjames/playground/pull/209)): four help jobs, CARE_AT_HOME .39, SHOP/GAS refit, PE targets all in range on the typed-day re-run; U6, U7 after | [Scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md). Help adds no table: it rides on the existing records (Jason, Dec 16). Deferred parts are under "U5 follow-ups" |
 | 2.2 Research pass E | Done | [#196](https://github.com/jas0nmjames/playground/pull/196) |
 | 2.3 The rest of data quality | Before and after done for U5 | Evidence checks before and after the U5 re-run in the [U5 scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md); the equity half of H1 still to run on it |
 | 3.1 Labeler note | Done | [#188](https://github.com/jas0nmjames/playground/pull/188) |
@@ -39,7 +39,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
   - ATUS weighting fix: TU20FWGT is -1 for 2021-25, so the scripts use TUFNWGTP. T07 and T15 rebuilt; published runs still pass.
 
 ### Next
-- U5: built and re-run, in review. After it merges: U5 follow-ups (3.5 money from family, PE-10; section 6 substitutions), then the published runs are rebuilt with U6.
+- U5: built and re-run, in review. After it merges: the U5 follow-ups below, then the published runs are rebuilt with U6.
 - Then U6 (hand-written sample) and U7 (fresh review).
 - Merge street lighting and the street-level camera once checked on the iPhone.
 
@@ -60,6 +60,13 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - README GIFs.
 - Systems lens blocks on the Miniature's cells (lab first, wireframes before full renders, [5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
 - Lens layer colours ([#121](https://github.com/jas0nmjames/playground/issues/121)), lens "what helped" display, colour-blind check of bill and service colours, explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
+
+### U5 follow-ups (future tasks, Jason, Dec 16)
+- Help records in the lens: once the hurt / helped labels in `systems-lens/blocks.json` land ([#206](https://github.com/jas0nmjames/playground/pull/206)), add a "helped" pattern for the `community.*` records, so help is tagged like every other record instead of carried in a file of its own.
+- Money from family and friends after a bill shortfall (help jobs design 3.5, target PE-10): a person-to-person payment linked to the shortfall, in the carried month.
+- The substitutions in design section 6, which change existing records and so go with the next run: a grandparent or neighbor covers a sick child (fewer `stayed_home_with_sick_child`), and a ride from a relative or neighbor replaces some missed appointments after a broken car or cancelled bus.
+- Small tuning, not urgent: volunteering over the 7-day year is 0.122 hours, on the top edge of its range (weekend factors); shopping start hours had one correction pass, not a full refit.
+- Sources for two estimates: OEWS task wages for replacement value (everything uses $36.14 now), and volunteering by kind of organization.
 
 ### Optional pass E follow-ups (after the help jobs)
 - Right-of-center sources (AEI, Manhattan Institute, Mercatus).

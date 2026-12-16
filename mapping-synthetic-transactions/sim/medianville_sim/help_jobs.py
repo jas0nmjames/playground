@@ -15,8 +15,10 @@ code draw from them and nothing else.
 Record ids are assigned in time order when records.csv is written (engine.write_records), so adding help records
 renumbers the ids that come after them; every other column of an existing record is untouched.
 
-Details that do not fit a record (the time spent travelling, the replacement value, whether a record answers another
-household's friction) go in help_context.csv, one row per help record, keyed by record_id; records.csv keeps its columns.
+Help is context for the records the city already has, not a separate kind of data, so it adds no table (Jason, Dec 16):
+travel is the record's travel_miles and travel_mode, a help record that answers another household's friction points to
+it with related_record_id, and the replacement value is time_minutes times REPLACEMENT_RATE, an estimate the checks
+report. Tagging help as "helped" in systems-lens/blocks.json is a follow-up (project plan, "U5 follow-ups").
 """
 import csv
 import math
@@ -141,7 +143,6 @@ class HelpState:
         self.nbr_rev = {}           # hid -> [Person] who list that household
         self.elder = []             # (helper, parent person, kin bool): the new cross-household eldercare ties
         self.elder_by = {}          # helper pid -> [(parent pid, "kin" | "friend")]
-        self.rows = []              # help_context rows (row index, fields), filled by the day's run
         self.w = []                 # per person weights, set by prepare()
         self.sums = (0.0, 0.0, 0.0)
 
@@ -336,13 +337,6 @@ def run_day(sim):
     return len(sim.rows) - start
 
 
-def _ctx_row(sim, idx, kind, relation, travel_min, hours, **extra):
-    row = dict(row=idx, help_kind=kind, relation_to_sim=relation, travel_minutes=int(travel_min),
-               replacement_value="%.2f" % (hours * REPLACEMENT_RATE))
-    row.update(extra)
-    sim.help.rows.append(row)
-
-
 def _trip(sim, p, H, d_to, near_walk=False):
     """(round-trip miles, mode, one-way minutes, friction tags)."""
     rng = sim.rng
@@ -403,7 +397,6 @@ def _day(sim, st):
                        lens=("community", "family_care"), related=i,
                        ctx=dict(who=("a relative's child" if use_kin else "a neighbor's child"), tasks="a school pickup that a parent could not make", age=kid.age,
                                 school=oid_name.get(school, "the school")))
-        _ctx_row(sim, idx, "kin" if use_kin else "neighbor", "counterpart", 2 * mins, dur / 60.0, answers="pickup_arranged_with_someone_else")
         n_link += 1
         link_hoh += use_kin
         link_nbr += not use_kin
@@ -454,7 +447,6 @@ def _hoh(sim, st, p, H, prof_key, school_day, fail):
         return _failed(sim, p, H, q, "help_other_household", q, tasks)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "help_other_household", p, H, p, q, ben=q, tmin=dur, miles=miles, mode=mode,
                    fr=tfr, lens=("community", "family_care") + (("aging",) if q.age >= 65 else ()), ctx=dict(who="my " + rel, tasks=tasks, age=q.age))
-    _ctx_row(sim, idx, "kin", "", 2 * mins, dur / 60.0)
 
 
 def _nbr(sim, st, p, H, prof_key, fail):
@@ -481,7 +473,6 @@ def _nbr(sim, st, p, H, prof_key, fail):
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "neighbor_help", p, H, p, q, ben=q, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("community",) + (("family_care",) if child else ()) + (("aging",) if q.age >= 65 else ()),
                    ctx=dict(who=("a neighbor's child" if child else "a neighbor"), tasks=tasks, age=q.age))
-    _ctx_row(sim, idx, "neighbor", "", 2 * mins, dur / 60.0)
 
 
 def _pick_vol_org(sim, p, H, prof_key):
@@ -534,7 +525,6 @@ def _vol(sim, st, p, H, prof_key, fail):
         return        # no free time that fits an open organization today: no shift (nothing is recorded)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "volunteering", p, H, p, org, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("community",), ctx=dict(org=org.name, role=role))
-    _ctx_row(sim, idx, "volunteer", "", 2 * mins, dur / 60.0, org_kind=kd)
 
 
 def _elder(sim, st, p, c, kin, prof_key):
@@ -553,40 +543,9 @@ def _elder(sim, st, p, c, kin, prof_key):
         return
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "care_and_household", "caregiving_visit", p, H, p, c, ben=c, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("family_care", "community") + (("aging",) if c.age >= 65 else ()), ctx=dict(tasks=tasks, rel=rel, age=c.age, friend="" if kin else "1"))
-    _ctx_row(sim, idx, "eldercare_new_tie", "", 2 * mins, dur / 60.0, tie="kin" if kin else "friend")
 
 
 # ------------------------------------------------------------------------------------------------ output
-def _est_travel_minutes(miles, mode):
-    base = miles / 2.0
-    return int(2 * min({"car": base * 2.1 + 4, "transit": base * 4.6 + 14, "walk": base * 19, "bike": base * 6 + 3}.get(mode, base * 2.1 + 12), 75))
-
-
-def write_context(sim, path):
-    """help_context.csv: one row per help record (and per existing caregiving visit, so the totals can count its travel)."""
-    st = getattr(sim, "help", None)
-    if st is None or not st.rows and not any(r[3] == "care_and_household.caregiving_visit" for r in sim.rows):
-        return 0
-    rid = sim.rid
-    new_rows = {d["row"] for d in st.rows}
-    cols = ["record_id", "help_kind", "relation_to_sim", "travel_minutes", "replacement_value", "org_kind", "tie", "answers"]
-    out = []
-    for i, r in enumerate(sim.rows):
-        if i in new_rows or r[3] != "care_and_household.caregiving_visit" or r[2] != "non_monetary_job":
-            continue
-        out.append((rid[i], dict(help_kind="eldercare_existing_tie", relation_to_sim="", travel_minutes=_est_travel_minutes(r[24], r[25]),
-                                 replacement_value="%.2f" % (r[22] / 60.0 * REPLACEMENT_RATE))))
-    for d in st.rows:
-        out.append((rid[d["row"]], d))
-    out.sort(key=lambda x: x[0])
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(cols)
-        for r, d in out:
-            w.writerow([r] + [d.get(c, "") for c in cols[1:]])
-    return len(out)
-
-
 def person_columns(sim):
     """The persons.csv columns the help stage adds, at the end: ({pid: [values]}, header)."""
     st = getattr(sim, "help", None)

@@ -88,7 +88,6 @@ def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path
     baseline = sim.carry is None and all(cfg.get(k) == PARAMS.get(k) for k in PARAMS)
     ov = load_overrides(overrides) if baseline else {}
     n_ov = sim.write_records(os.path.join(out, "records.csv"), ov, tagger)
-    help_jobs.write_context(sim, os.path.join(out, "help_context.csv"))
     if sim.carry is not None:
         sim.carry.after_write(sim, out)
     S = output.summarize(sim)

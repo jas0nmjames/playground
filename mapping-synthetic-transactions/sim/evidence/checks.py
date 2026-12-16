@@ -46,6 +46,7 @@ def money(s):
     return float(s) if s else 0.0
 
 
+REPLACEMENT_RATE = 36.14   # dollars an hour for volunteer and help time (E106); an estimate, reported after the hours (D7)
 HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help")   # the jobs that count as help to another household
 VOL_BANDS = ((15, 19), (20, 24), (25, 34), (35, 44), (45, 54), (55, 64), (65, 200))
 WEEKEND_CLASSES = ("holiday_major", "holiday_minor", "saturday", "sunday")
@@ -54,12 +55,12 @@ HELP_POOLED = ("help_hours_pp", "help_share", "help_hours_per_helper", "vol_hour
 
 
 def _est_travel_minutes(miles, mode):
-    """Round-trip minutes from miles and mode (the engine's trip model), for caregiving visits that have no help_context row."""
+    """Round-trip travel minutes from a record's travel_miles and travel_mode (the engine's trip model)."""
     base = miles / 2.0
     return 2 * min({"car": base * 2.1 + 4, "transit": base * 4.6 + 14, "walk": base * 19, "bike": base * 6 + 3}.get(mode, base * 2.1 + 12), 75)
 
 
-def measure_help(records, persons, ctx):
+def measure_help(records, persons):
     """Help to other households and volunteering (design sections 2, 4 and 5, targets PE-01 to PE-12)."""
     m = {}
     if not persons:
@@ -81,8 +82,7 @@ def measure_help(records, persons, ctx):
             continue
         kd = kind(r)
         if kd in HELP_JOBS:
-            c = ctx.get(r["record_id"])
-            trav = float(c["travel_minutes"]) if c else _est_travel_minutes(money(r["travel_miles"]), r["travel_mode"])
+            trav = _est_travel_minutes(money(r["travel_miles"]), r["travel_mode"])
             hours += (money(r["time_minutes"]) + trav) / 60.0
             helpers.add(r["actor_person_id"])
         elif kd == "volunteering":
@@ -131,7 +131,9 @@ def measure_help(records, persons, ctx):
     m["eldercare_cross_share"] = round(len(cross) / len(prov), 4) if prov else 0
     m["eldercare_nonrelative_share"] = round(new_friend / new_n, 4) if new_n else 0
     m["help_records"] = sum(1 for r in records if r["job_category"].startswith("community."))
-    m["help_counterpart_records"] = sum(1 for c in ctx.values() if c.get("relation_to_sim") == "counterpart")
+    m["help_counterpart_records"] = sum(1 for r in records if r["job_category"].startswith("community.") and r["related_record_id"])
+    m["help_replacement_value"] = round(sum(money(r["time_minutes"]) for r in records if r["record_type"] == "non_monetary_job"
+                                            and r["outcome"] == "completed" and (kind(r) in HELP_JOBS or kind(r) == "volunteering")) / 60.0 * REPLACEMENT_RATE, 0)
     return m
 
 
@@ -143,7 +145,7 @@ def _u_shape(m):
     return int(pp(15, 19) > .15 and pp(65, "up") > .15 and pp(25, 34) < .07)
 
 
-def measure_rows(records, households, S=None, persons=None, ctx=None):
+def measure_rows(records, households, S=None, persons=None):
     """Return {metric: value} for one simulated day. Counts are per day; shares carry numerator and denominator."""
     k = Counter(kind(r) for r in records)
     m = {}
@@ -189,7 +191,7 @@ def measure_rows(records, households, S=None, persons=None, ctx=None):
         share, n = S["cash_rural"]
         m["rural_payments"], m["rural_cash_payments"] = n, round(share * n)
     m["records"] = len(records)
-    m.update(measure_help(records, persons, ctx or {}))
+    m.update(measure_help(records, persons))
     return m
 
 
@@ -199,11 +201,9 @@ def read_csv(path):
 
 
 def measure_dir(run_dir, S=None):
-    """Measure one output folder. persons.csv and help_context.csv are read when present (runs before U5 have no help columns)."""
+    """Measure one output folder. persons.csv's help columns are read when present (runs before U5 have none)."""
     persons = read_csv(os.path.join(run_dir, "persons.csv")) if os.path.exists(os.path.join(run_dir, "persons.csv")) else None
-    cpath = os.path.join(run_dir, "help_context.csv")
-    ctx = {r["record_id"]: r for r in read_csv(cpath)} if os.path.exists(cpath) else {}
-    return measure_rows(read_csv(os.path.join(run_dir, "records.csv")), read_csv(os.path.join(run_dir, "households.csv")), S, persons, ctx)
+    return measure_rows(read_csv(os.path.join(run_dir, "records.csv")), read_csv(os.path.join(run_dir, "households.csv")), S, persons)
 
 
 # --- combining the typed days into a year -----------------------------------------------------
@@ -359,6 +359,8 @@ def help_section(days, baseline=None):
     L += ["", "- help records a day (weekday): {:,.0f}; answering another record (counterpart): {:,.0f}".format(
         sum(d["weight"] * d["m"].get("help_records", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk)),
         sum(d["weight"] * d["m"].get("help_counterpart_records", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk)))]
+    L.append("- replacement value of the hands-on help and volunteering time, weekday (an estimate at ${:,.2f} an hour, E106): ${:,.0f}".format(
+        REPLACEMENT_RATE, sum(d["weight"] * d["m"].get("help_replacement_value", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk))))
     return L
 
 

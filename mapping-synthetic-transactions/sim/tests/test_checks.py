@@ -27,7 +27,7 @@ FRICTION_TAGS = {"wait", "distance", "no_transit", "hours_mismatch", "missing_do
                  "paperwork", "repeat_trip", "other"}
 LENS_TAGS = {"consumer_finance", "labor", "aging", "farmworker", "land_use", "disability", "rural", "housing", "health_cost",
              "education", "small_business", "public_finance", "family_care", "digital_access", "community"}
-# help_context.csv (U5): relation_to_sim uses the evidence vocabulary (evidence/README.md); help records that answer another record are "counterpart"
+# evidence/README.md's relation_to_sim vocabulary; "counterpart" (pass E) marks what absorbs a friction, such as help between households
 RELATION_TO_SIM = {"", "confirms", "contradicts", "sizes_differently", "adds_missing_job", "adds_texture", "counterpart"}
 DISTRICTS = {"", "D1", "D2", "D3", "D4", "D5", "D6"}
 
@@ -184,3 +184,11 @@ def test_v1_reproduces_byte_for_byte(tmp_path):
                      "public_services_context.csv", "assumptions.csv", "summary.md"):
             with open(os.path.join(tmp_path, name), "rb") as f:
                 assert f.read() == z.read("halvern/out/" + name), name
+
+
+def test_evidence_uses_the_same_vocabularies():
+    """evidence/evidence.csv's relation_to_sim and lens_tags stay inside the vocabularies above (pass E added counterpart and community)."""
+    path = os.path.join(os.path.dirname(SIM_DIR), "evidence", "evidence.csv")
+    rows = read_csv(path)
+    assert {r["relation_to_sim"] for r in rows} <= RELATION_TO_SIM
+    assert {t for r in rows for t in r["lens_tags"].split(";") if t} <= LENS_TAGS

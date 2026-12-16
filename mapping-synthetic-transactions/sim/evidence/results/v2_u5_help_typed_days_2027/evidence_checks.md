@@ -1,6 +1,6 @@
 # Evidence checks: the typed-day set
 
-Simulator: v2 + U5 help jobs (branch claude/project-thread-wt0ydn, U5 step C). 18 simulated days stand for 2027; each day's weight is the number of 2027 days in its class (`sim/evidence/typed_days.py`). Annual figures are weighted averages per day, or pooled shares. Targets are from `sim/evidence_targets.csv`; ranges and tolerances there are drafts until the evidence report's ids and grades are filled in.
+Simulator: v2 + U5 help jobs (branch claude/project-thread-wt0ydn; help adds no table). 18 simulated days stand for 2027; each day's weight is the number of 2027 days in its class (`sim/evidence/typed_days.py`). Annual figures are weighted averages per day, or pooled shares. Targets are from `sim/evidence_targets.csv`; ranges and tolerances there are drafts until the evidence report's ids and grades are filled in.
 
 ## Targets against the weighted year
 
@@ -22,9 +22,9 @@ Simulator: v2 + U5 help jobs (branch claude/project-thread-wt0ydn, U5 step C). 1
 | T12 | Paid tax preparation | 50.8% | 55.8% | 0.49 to 0.59 share of returns filed | in range | firm |
 | T13 | Pawn, check cashing, money orders | 102.5 | 108.0 | report only | reported | firm |
 | T14 | Truly absent jobs | 132.7 | 114.0 | present (> 0) | present | firm |
-| PE-01 | Help to other households, hands-on plus travel | 0.141 | 0.141 | 0.13 to 0.15 hours per person 15+, weekday | in range | provisional |
+| PE-01 | Help to other households, hands-on plus travel | 0.141 | 0.142 | 0.13 to 0.15 hours per person 15+, weekday | in range | provisional |
 | PE-02 | People helping another household | 7.1% | 7.2% | 0.066 to 0.077 share of people 15+, weekday | in range | provisional |
-| PE-03 | Hours per helper | 1.97 | 1.97 | 1.8 to 2.2 hours | in range | provisional |
+| PE-03 | Hours per helper | 1.98 | 1.98 | 1.8 to 2.2 hours | in range | provisional |
 | PE-04 | Organizational volunteering, no travel | 0.107 | 0.107 | 0.09 to 0.12 hours per person 15+, weekday | in range | provisional |
 | PE-05 | People volunteering | 5.3% | 5.3% | 0.048 to 0.059 share of people 15+, weekday | in range | provisional |
 | PE-06 | Residents 16+ flagged as volunteers this year | 30.1% | 30.1% | 0.28 to 0.31 share of people 16+ | in range | provisional |
@@ -39,14 +39,15 @@ Help to other households counts caregiving visits, help to relatives and help be
 
 | Figure | Weekday | 7-day year | Mar 3 | Design |
 |---|---|---|---|---|
-| Help, hours per person 15+ | 0.141 | 0.152 | 0.141 | 0.142 weekday, 0.14-0.16 over 7 days |
+| Help, hours per person 15+ | 0.141 | 0.152 | 0.142 | 0.142 weekday, 0.14-0.16 over 7 days |
 | Help, share of people 15+ | 7.13% | 7.54% | 7.16% | 7.15% weekday |
-| Help, hours per helper | 1.97 | 2.01 | 1.97 | 1.99 |
+| Help, hours per helper | 1.98 | 2.02 | 1.98 | 1.99 |
 | Volunteering, hours per person 15+ | 0.107 | 0.122 | 0.107 | 0.108 weekday, 0.11-0.12 over 7 days |
 | Volunteering, share of people 15+ | 5.31% | 5.96% | 5.28% | 5.34% weekday |
 | Volunteering, hours per volunteer | 2.02 | 2.04 | 2.03 | 2.03 |
 
 - help records a day (weekday): 8,586; answering another record (counterpart): 349
+- replacement value of the hands-on help and volunteering time, weekday (an estimate at $36.14 an hour, E106): $596,164
 
 ## Each day
 

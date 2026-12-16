@@ -4,7 +4,7 @@ import os
 import pytest
 
 from conftest import TEST_HOUSEHOLDS, read_csv
-from test_checks import LENS_TAGS, RELATION_TO_SIM
+from test_checks import LENS_TAGS
 
 HELP_KINDS = ("help_other_household", "neighbor_help", "volunteering")
 
@@ -16,11 +16,6 @@ def kind(r):
 @pytest.fixture(scope="module")
 def persons(run10):
     return read_csv(os.path.join(run10[1], "persons.csv"))
-
-
-@pytest.fixture(scope="module")
-def context(run10):
-    return read_csv(os.path.join(run10[1], "help_context.csv"))
 
 
 def test_help_jobs_do_not_touch_any_other_record():
@@ -91,20 +86,15 @@ def test_new_eldercare_ties(persons):
     assert .07 <= friends <= .15
 
 
-def test_context_file(run10, records, context):
+def test_counterparts_point_to_the_record_they_answer(run10, records):
+    """Help adds no table: a help record that answers another household's friction points to it with related_record_id."""
+    assert not os.path.exists(os.path.join(run10[1], "help_context.csv"))
     ids = {r["record_id"]: r for r in records}
-    assert all(c["record_id"] in ids for c in context)
-    assert {c["relation_to_sim"] for c in context} <= RELATION_TO_SIM
-    counter = [c for c in context if c["relation_to_sim"] == "counterpart"]
+    counter = [r for r in records if r["job_category"].startswith("community.") and r["related_record_id"]]
     assert counter
-    for c in counter:
-        r = ids[c["record_id"]]
+    for r in counter:
         assert ids[r["related_record_id"]]["job_category"] == "care_and_household.pickup_arranged_with_someone_else"
         assert r["job_category"] in ("community.neighbor_help", "community.help_other_household")
-    for c in context:
-        r = ids[c["record_id"]]
-        assert abs(float(c["replacement_value"]) - int(r["time_minutes"]) / 60.0 * 36.14) < .02
-        assert int(c["travel_minutes"]) >= 0
 
 
 def test_wednesday_scale(records, persons):
