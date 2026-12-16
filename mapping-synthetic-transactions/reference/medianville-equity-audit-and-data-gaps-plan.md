@@ -123,4 +123,4 @@ Kept from the first version of this plan, because they aren't in the bucket: pas
 
 ## 6. Status
 
-Planned Dec 15, rewritten Dec 16 against the bucket doc. All decisions are made except E4 and E5, which proceed as recommended unless Jason says otherwise. Next: the step 1 work above.
+Planned Dec 15, rewritten Dec 16 against the bucket doc. All decisions are made except E4 and E5, which proceed as recommended unless Jason says otherwise. I1 done Dec 16 ([medianville-equity-audit.md](medianville-equity-audit.md)). Next: I2a and I2b, the "close now" PR, and I5(b).

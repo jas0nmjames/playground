@@ -2,6 +2,10 @@
 
 The public datasets that set v2's rates. **Status (2026-11-22):** `manifest.csv` has 52 rows. All 42 rows in tiers 1 and 2 are `fetched`; the 10 in tiers 3 and 4 (ACS PUMS, NHTS, SIPP, JPMorgan Chase Institute, CFPB complaints; PSID, HRS, CBO, EIG, NOAA normals) are `to_fetch`, for later versions. `download_log.jsonl` records every file with its URL and SHA-256. Raw files stay out of git (`sources/raw/`); `tools/` builds the tables in `derived/` that the simulator reads, and `../sim/evidence_targets.csv` names the source behind each target. The About page lists them all. The real-accounts research that came before them is in [`../evidence/`](../evidence/). Finishing the downloads on a home connection is in [`MAC-DOWNLOADS.md`](MAC-DOWNLOADS.md).
 
+## Bias audit
+
+[`bias_audit.csv`](bias_audit.csv) (Dec 16, equity audit step I1) has one row per dataset in `manifest.csv` (52) and per evidence source in `../evidence/sources.csv` (146): the unit measured, how it was selected, who is undercounted or missing, whether it splits by race and ethnicity, sex, disability, nativity or language, and place (yes, partly, no, or verify), a use rating now and what it could support, and whether the publisher has a stake. Findings and caveats: [`../reference/medianville-equity-audit.md`](../reference/medianville-equity-audit.md). Add a row here when a dataset joins the manifest.
+
 ## Instructions for Claude Code (phase 2, as written)
 
 Companion to the manifest (written as `halvern-download-manifest.csv`, now `manifest.csv`) and [`medianville-data-update-plan.md`](../story/03-grounding-in-evidence/medianville-data-update-plan.md) (phase 2). Run in `playground/mapping-synthetic-transactions` on a feature branch; merge into `development`, never `main`.
