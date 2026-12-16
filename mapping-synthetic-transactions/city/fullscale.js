@@ -173,7 +173,7 @@ PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // drivew
 // and the same seeded streams, so building them later (on a quality change, or when the household data arrives) gives the same chunk.
 function runDetail(k, tier, base) {
   const c = V.chunks.get(k); if (!c) return null;
-  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: new Geo(), rec: null }, fur = new Geo(), poles = [];
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: tier >= 1 ? new Geo() : null, rec: null }, fur = new Geo(), poles = [];
   const fine = tier >= 1 ? new Geo() : null, cars = tier >= 1 ? new Geo() : null; let decor = false;
   c.list.forEach((b, i) => {
     if (b.use === 'scenery' && !b.h) return;
@@ -183,7 +183,10 @@ function runDetail(k, tier, base) {
   });
   if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county); // fidelity 3: each era kit's street-side detail
   const r = { tier, carsDecor: decor, stale: false };
-  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack(), lobe: out.lobe.empty ? null : out.lobe.pack() });
+  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack() });
+  // the lab's lobed trees are drawn on Balanced and High only, so Light no longer builds them (M8 review: Light chunks were 24% bigger);
+  // a chunk first built on Light gets them on its upgrade, from the same tree phases
+  if (out.lobe) r.lobe = out.lobe.empty ? null : out.lobe.pack();
   if (tier >= 1) {
     const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
     r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
@@ -197,7 +200,7 @@ const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
   const r = runDetail(e.k, TIER[V.q], false); if (!r) return;
-  for (const f of ['fine', 'cars', 'wire', 'sign', 'pool']) if (r[f] !== undefined) e.data[f] = r[f];
+  for (const f of ['fine', 'cars', 'wire', 'sign', 'pool', 'lobe']) if (r[f] !== undefined) e.data[f] = r[f];
   e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
 }
 // decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High

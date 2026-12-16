@@ -57,13 +57,17 @@ export function makeSky(scene) {
 
 // The sky as light, ported from the era kits lab (decision 3.46): the dome is drawn once into a small PMREM and set as scene.environment,
 // so every shaded wall, roof and tree takes a soft blue fill from the whole sky, not only the hemisphere term. Redrawn when the sim clock has
-// moved 5 minutes. The cost is one 6-face draw of a sphere, the same on every quality level; if it throws, Full scale carries on without it.
+// moved 5 minutes, and no more than once every ENV_GAP real milliseconds unless the clock jumped (a seek or a new day), so fast playback
+// (20 sim-minutes a second) costs one redraw a second on a phone, not four. The cost is one 6-face draw of a sphere, the same on every
+// quality level; if it throws, Full scale carries on without it.
+const ENV_GAP = 1000;
 export function makeEnv(renderer, scene, sky) {
-  const envScene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); let rt = null, at = -1e9, dead = false;
+  const envScene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); let rt = null, at = -1e9, real = -1e9, dead = false;
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), sky.mat));
   return {
-    update(t) {
-      if (dead || Math.abs(t - at) <= 5) return; at = t;
+    update(t, now = performance.now()) {
+      const d = Math.abs(t - at);
+      if (dead || d <= 5 || (d < 60 && now - real < ENV_GAP)) return; at = t; real = now;
       try { const n = pm.fromScene(envScene, 0, 0.1, 50); if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
       catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
     },

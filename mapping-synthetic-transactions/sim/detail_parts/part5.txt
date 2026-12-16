@@ -1,50 +1,57 @@
-R0128226|the food truck needs stock for the weekend|buy in bulk at the wholesale club|have enough for the Friday crowd|A 42-year-old food vendor spent $398.84 on meat, buns and paper goods at Stackhouse Wholesale Club – Sycamore Ridge.
-R0129355|the SNAP office calls for my interview|answer and get through it|keep the food benefits coming|A 39-year-old finished a 25-minute SNAP interview by phone with the state's Medianville office.
-R0129472|a shutoff notice comes in the mail|find the money or set up a plan|keep the power on for the kids|A 28-year-old caseworker got a notice from Medianville Power & Light: $513.58 past due, with disconnection in 5 days.
-R0130107|my cash assistance is on the card|take it out at the ATM|pay the rent in cash|A 46-year-old withdrew her $600.00 in TANF cash assistance at an ATM; it covers the rent with a little left over.
-R0132068|school lets out|pick up my grandson|have him home before his mother's shift ends|A 68-year-old waited 10 minutes in the pickup line at Lakeshore Middle School for her 13-year-old grandson.
-R0132556|the children I watch need afternoon snacks|stop at the grocery store|have them ready when the kids get back|A 37-year-old home child care provider spent $42.53 on snacks at Tillbrook Foods – Prairie Crossing.
-R0132958|a load is delivered and I need the cash now|sell the invoice to the factor|pay for fuel this week|A 44-year-old owner-operator collected $1,039.34 on a delivery by selling the invoice; the factoring company kept $31.18.
-R0133171|the roof on one of our units is leaking|pay the contractor|keep the tenants dry|Dunmore Square Rentals paid Osei Remodeling $1,173.28 by check for the repair.
-R0133373|the school asks for proof that we live in the district|have the residency form notarized|keep my brother enrolled|An 18-year-old waited 17 minutes at First Medianville Bank – Dunmore to have a school residency form notarized for free.
-R0133375|the car is making a noise|have a mechanic look at it|know whether it is safe|Ferreira Automotive's estimate for the repair was more than a 38-year-old could pay, so he drove home without it.
-R0133469|the car is due for an oil change|have it done this afternoon|keep it running|A 78-year-old's $90.09 debit charge at Moreau Auto Repair was declined when the bank flagged it for review.
-R0133483|I need to go to the clinic|take the bus|be there on time|A 55-year-old with no car rode the bus 6 miles on a $1.50 cash fare.
-R0134052|school lets out|pick up my son|get him home and back to my yards|A 29-year-old landscaper picked up his 5-year-old at Prairie Crossing Elementary School after a 4-minute wait.
-R0135404|my return is due and I worry about mistakes|have a CPA prepare it|get the refund right the first time|A 29-year-old desk clerk paid Calloway CPAs $459.56 to prepare his return.
-R0135490|my next job is across town|buy gas and trimmer line on the way|finish before dark|A 41-year-old landscaper spent $51.93 at Lantern Fuel & Go – Midtown.
-R0136050|my benefits renewal comes back|fix the form and send it again|keep my benefits|An 82-year-old's renewal packet came back from the state's Medianville office because a signature page was missing.
-R0136341|a customer is 60 days late|chase the payment|make this month's bills|A satellite-city business spent 26 minutes on a $4,785.52 invoice; the customer is disputing two line items.
-R0137526|my clients pay me in cash|take the day's earnings home|cover the groceries this week|A 42-year-old house cleaner took home $206.06 in cash from the day's clients.
-R0137997|a customer is 45 days late|chase the payment|make my own payroll|An outer-suburbs business called about a $2,116.83 invoice and was told the customer is away until Monday.
-R0138383|our benefits renewal comes back|fix the form and send it again|keep our benefits|A 24-year-old pharmacy technician's renewal came back from the state's Medianville office because her husband had not signed it.
-R0138387|I have to certify every week|log in and answer the questions|keep my unemployment coming|A 20-year-old filed his weekly unemployment certification online in 14 minutes.
-R0138705|the county tax bill is due|pay it online|keep the house clear of liens|A 90-year-old paid Tolliver County Government $953.26 in property tax online, plus a $1.00 fee.
-R0139086|the parents pay me for watching their children|collect the week's fees|cover my own bills|A 52-year-old home child care provider collected $772.22 in cash from parents.
-R0139345|the park's driveway is cracking|pay the concrete contractor|keep the road safe for residents|Route 9 Mobile Home Park paid Zhou Concrete (Crossroads) $1,581.85 by check.
-R0140241|my refill is ready|pick it up on the way home|keep taking it|A 65-year-old line cook paid a $5.00 copay at Wellspring Pharmacy – Old Depot; her Part D plan paid $6.30.
-R0140520|the cupboards are empty|do the week's shopping|feed us both|A 20-year-old drove 25.4 miles to Marlow's Market – Stonebridge and put $82.31 on a credit card.
-R0140959|my shift at the restaurant is over|take my tips home|buy groceries on the way|An 18-year-old server took home $82.00 in cash tips from Fitzgerald's Grill.
-R0140975|my SNAP balance has a little left|use the last of it|keep my cash for the light bill|An 86-year-old walked to Pennywell Discount Grocery – Foundry District and spent his last $8.46 in SNAP.
-R0140980|my next course starts soon|order the textbooks online|be ready for the first day|An 18-year-old spent $108.16 on textbooks from Bazaaro.
-R0142920|the rent is short and payday is a week off|borrow the money today|pay the landlord on time|A 34-year-old line cook borrowed $500.00 at Stopgap Cash Advance – Courthouse Square; $575.00 is due next payday.
-R0143425|my family abroad sends help|have the money arrive in my account|pay for my medicine|A 76-year-old received $500.00 from family abroad through an app.
-R0143570|my grandson has a fever|take him to urgent care|have a doctor see him today|A 53-year-old 911 dispatcher took her infant grandson to PromptCare Urgent Care – Eastgate; she paid $70.00 and her plan paid $166.16.
-R0146111|my grooming shift is over|take my tips home|buy dinner on the way|A 36-year-old pet groomer took home $11.00 in tips from a job outside Medianville.
-R0146368|I am converting my garage into a workshop|get the permit online|pass inspection|A 53-year-old paid the City of Medianville $75.00 online for a garage-conversion permit, plus a $1.88 fee.
-R0147743|I need to see a doctor and still owe the last bill|wait until the old bill is paid down|avoid adding more debt|A 41-year-old put off a doctor's visit; he is still paying $40 a month on the last medical bill.
-R0147887|I need cash for the farmers market|take it out at the ATM|pay the vendors who do not take cards|An 80-year-old withdrew $200.00 at the First Medianville Bank – Courthouse Square ATM.
-R0148130|my husband cannot manage his pills any more|sort them and pay the bills|keep him safe at home|An 85-year-old spent 28 minutes sorting her 87-year-old husband's pills and paying the household bills.
-R0148985|I moved across town|update my voter registration online|vote in the next election|A 37-year-old updated her voter registration online in 8 minutes after a move.
-R0149708|my bike tire is flat|get it fixed|ride to class tomorrow|A 23-year-old student got a ride 10.4 miles to Chainline Bicycles (Fox Hollow) and paid $53.80 for a tube and brake pads.
-R0150042|a tooth has been hurting for weeks|see a dentist I can pay for|fix it before it gets worse|A 23-year-old without dental coverage put off a filling that would cost about $240.
-R0150074|my knee has been bothering me|see a doctor I can afford|keep driving my route|A 74-year-old delivery driver put off a visit; the $160 cost was more than he had to spare this week.
-R0151348|my party preference has changed|update my voter registration|vote in the right primary|A 61-year-old updated her voter registration online to change her party preference.
-R0153594|my promotion came through|buy myself the bag I have wanted|celebrate|A 43-year-old teacher spent $2,509.90 on a designer bag at Atelier Corvane.
-R0155788|my memory has been getting worse|see my doctor without the drive|have him check my medicines|A 79-year-old saw his doctor at College Hill Primary Care by video for 15 minutes; Medicare Advantage paid $89.60.
-R0155817|my tutor has finished the week's lessons|pay her through the app|keep the lessons going|A 19-year-old student paid his tutor $74.00 through Palmo.
-R0157948|my granddaughter wants to play soccer this spring|sign her up for the league|have her on a team with her friends|A 58-year-old registered her 14-year-old granddaughter with Medianville Youth Soccer League; a scholarship covered the $125.00 fee.
-R0159462|I get my paper paycheck|have the payroll taxes taken out|earn credit toward Social Security|$53.27 in Social Security and Medicare tax came out of a 35-year-old stock clerk's paper check.
-R0159475|the Wednesday evening service begins|give what I can|support my parish|A 61-year-old put $20.00 in cash in the offering at St. Martin de Porres Catholic Parish (Dunmore).
-R0160230|my son's Medicaid renewal is due|take the forms to the office|keep him covered|A 54-year-old physical therapist arrived at the state's Medianville office after its 4:30 close; she will have to try again another day.
-R0160892|my taxes are simple this year|file for free online|keep the whole refund|A 50-year-old maintenance technician spent 96 minutes filing a free federal return online.
+R0152768|our parish serves a midweek meal|set up the hall after school|help feed people from the neighborhood|A 17-year-old got a ride 1.4 miles to set up for the midweek meal at Holy Family Catholic Parish, about two hours.
+R0152973|my daughter's car will not start|drive over and help her with it|get her back on the road|A 78-year-old drove 21.4 miles to help his 55-year-old daughter with a car problem.
+R0153374|my relative needs help bathing and dressing|drive over in the evening and help her|let her stay in her own home|A 41-year-old paramedic drove 3.2 miles to help a 27-year-old relative bathe and dress, more than an hour and a half.
+R0154012|someone did a small job around the house|pay him through the app|square up the same day|A 39-year-old sales representative sent $42.00 by app to pay a 58-year-old for yard work, cleaning or a small repair.
+R0154746|our church serves a midweek meal|set up the hall|help feed whoever comes|A 71-year-old drove 6.8 miles to set up for the midweek meal at New Olive AME Church, more than three hours.
+R0156205|my child needs help bathing and dressing|help her every evening|keep her comfortable at home|A 43-year-old health services manager spent almost two hours helping an 11-year-old in her household bathe and dress, time that pulled against her work.
+R0157159|my relative lives alone|stop by and see how she is doing|keep her company and catch any trouble early|A 47-year-old landscaping worker drove 3.2 miles to spend half an hour with a 75-year-old relative.
+R0158289|I need a few groceries|drive to the supercenter and use what is left on SNAP|get through to the next issue day|A 58-year-old food vendor drove 45.2 miles each way and spent the last $21.36 of his SNAP at Oxbow Supercenter.
+R0160061|my neighbor's son needs to get home from practice|walk him back with me|help his family out|A 60-year-old public works worker walked a 15-year-old neighbor home from practice, about an hour.
+R0163295|the store's card readers went down|try my card again at the register|finish the week's shopping|A 29-year-old teaching assistant could not pay for $160.69 in groceries at Tillbrook Foods: the card readers were down.
+R0163444|we need groceries|drive into town and pay with SNAP|feed the four of us|A 36-year-old on disability drove 31.3 miles each way and spent $16.39 in SNAP at Marlow's Market.
+R0163925|I am looking for work|send applications online in the evening|get back to a paycheck|A 23-year-old who is out of work spent 100 minutes sending 4 job applications.
+R0165468|my neighbor needs his medicine|walk with him to the pharmacy|make sure he does not go without|A 49-year-old on disability spent almost an hour and a half going with his 70-year-old neighbor to the pharmacy on foot, 3.7 miles.
+R0166326|I told my relative I would check on her|go over after work|make sure she is all right|A 48-year-old could not get to his 73-year-old relative as planned and put the visit off to another day.
+R0167043|we planned to eat out|have dinner at the bistro|enjoy an evening out|A 38-year-old could not pay the $65.72 check at Halloran's Bistro, 45 miles from home: there was not enough in the account.
+R0167385|we need groceries|drive to the discount grocery and pay with SNAP|stretch the benefit for the five of us|A 42-year-old mother on SSI drove 32.4 miles each way and spent $58.23 in SNAP at Pennywell Discount Grocery; $711.79 was left.
+R0168025|our church holds its midweek service|give my offering by check|support the church that supports us|A 62-year-old farmworker drove 31.9 miles to the midweek service at Cornerstone Bible Fellowship and gave $100.00.
+R0168952|my wife needs a ride and an errand|take her myself|look after her as she looks after me|An 86-year-old spent 15 minutes taking his 84-year-old wife on an errand.
+R0169214|my neighbor has a form to fill out|walk over and help her with it|be someone she can ask|A 62-year-old store manager walked over to help a 30-year-old neighbor with a form, 40 minutes.
+R0169766|my daughter has practice across the county|get a ride and take her there|be there for her even though we live apart|A 56-year-old warehouse picker with no car got a ride 21.2 miles to take his 15-year-old daughter to practice, about three hours.
+R0171378|a college student we know is short this month|send her a little money|help with her books and food|A 27-year-old municipal clerk sent $21.73 through Palmo to a 20-year-old college student.
+R0172943|it has been a long month|drive to the restaurant on the lake|have a night that feels normal|A 34-year-old on SSI drove 41.5 miles to dinner at The Sleepy Heron; the check came to $25.99 with the tip.
+R0173808|I said I would help a neighbor this evening|get there after work|keep my word|A 59-year-old warehouse picker could not get to a 29-year-old neighbor in time after his shift ran long, and put it off.
+R0174867|my relative's pills and bills pile up|go over and sort them out|keep her healthy and her lights on|A 70-year-old drove 3.3 miles and spent almost two hours sorting pills and paying bills for a 75-year-old relative.
+R0175599|the parks department has a clean-up day|help out after school|make the park nicer for everyone|A 16-year-old got to a Medianville Parks & Recreation clean-up day 11.7 miles away and worked almost an hour and a half.
+R0176411|my husband needs help bathing and dressing|help him every evening|keep him at home with me|A 64-year-old spent almost two hours helping her 71-year-old husband bathe and dress; they live on about $12,000 a year.
+R0176651|the hospital needs people at the volunteer desk|staff it for the evening|help visitors find their way|A 67-year-old drove 32 miles to staff the volunteer desk at Medianville Regional Medical Center, more than two hours.
+R0178397|my relative needs help bathing and dressing|drive out and help her|keep her at home|A 43-year-old teacher drove 36.7 miles each way to help a 39-year-old relative bathe and dress.
+R0178562|our church holds its midweek service|give my offering in cash|keep supporting my church|A 54-year-old warehouse worker gave $50.00 in cash at the midweek service at Resurrection Community Church.
+R0179152|my son lives in another household|watch him for the evening|spend time with him when I can|A 38-year-old veteran drove 11.8 miles to watch his 13-year-old son for the evening.
+R0181173|my relative cannot keep up with her house|go over and do the housework and laundry|keep her comfortable at home|A 33-year-old social worker drove 8.9 miles and spent more than two hours on a 77-year-old relative's housework and laundry.
+R0182719|money came in on the app|move it to my bank right away|pay a bill tonight|A 97-year-old who lives alone moved $250.00 out of Palmo instantly and paid a $4.38 fee.
+R0182930|my share of the utilities is due|send it through the app|keep things fair with the household|A 48-year-old personal banker sent $82.67 by app for a share of rent or utilities.
+R0183463|my neighbor's yard needs work|go over and help him|be a good neighbor|A 55-year-old stock clerk walked over and spent almost an hour on a 60-year-old neighbor's yard.
+R0184015|my neighbor's daughter needs a ride from practice|pick her up on my way home|help her family out|A 59-year-old call center representative drove 18 miles to bring a 14-year-old neighbor home from practice.
+R0184213|I need cash|take it out at the ATM|buy groceries for the week|A 53-year-old with no income could not withdraw $80 at the ATM: the balance was too low.
+R0184576|my relative needs a ride and an errand|drive out and take her|make sure she gets what she needs|A 42-year-old teacher drove 64.4 miles each way to take a 38-year-old relative on an errand.
+R0184600|my water bill was declined|pay it with a credit card|keep the water on|A 42-year-old paid his $87.07 water and sewer bill with a credit card after the first try was declined, and paid a $3.95 convenience fee.
+R0186111|my neighbor has a form he cannot make sense of|walk over and help him with it|be useful to the people next door|An 84-year-old walked half a mile to help a 31-year-old neighbor fill in a form.
+R0187961|my relative's house needs cleaning|go over and do the housework and laundry|keep him comfortable at home|A 54-year-old painter drove 2 miles to help an 81-year-old relative with housework and laundry.
+R0188208|my son needs his meals and medicines|look after him at home|keep him well|A 68-year-old medical billing clerk spent an hour and three quarters on meals and medications for her 43-year-old son at home.
+R0188834|the rent is due at the mobile home park|mail a check|keep my place|A 65-year-old veteran with no income this year could not cover his $380.00 lot rent, so the check never went out.
+R0192100|I said I would help a friend this evening|get there after work|keep my word|A 40-year-old church administrator could not get to a 60-year-old neighbor after work ran long, and will try another day.
+R0192458|I need cash|use the ATM at the grocery store|have money for the week|A 46-year-old withdrew $200 at an ATM in Tillbrook Foods and paid a $3.00 out-of-network fee.
+R0192492|my relative is alone most of the day|stop by and keep her company|make sure she is doing all right|A 51-year-old retail salesperson drove 2.7 miles and spent almost two hours with a 73-year-old relative.
+R0192861|we need a few things for the house|make one trip to the supercenter|get it all at once|A 47-year-old janitor drove 16.8 miles and spent $57.23 at Oxbow Supercenter.
+R0196144|my daughter lives in another household|watch her after school|spend time with her|A 31-year-old teaching assistant drove 19.2 miles to watch her 7-year-old daughter after school, almost two hours.
+R0196255|we need groceries|get a ride to the store and pay with SNAP|use what is left of the benefit|A 90-year-old got a ride 10.8 miles and spent the last $14.24 of her SNAP at Tillbrook Foods; no bus goes there.
+R0196996|money came in on the app|move it to my bank right away|have it for gas tomorrow|An 18-year-old student moved $76.00 out of Pennypass instantly and paid a $1.33 fee.
+R0200396|my relative cannot keep up with the housework|take the bus over and help|keep her comfortable at home|A 51-year-old veteran rode the bus 6 miles to help a 74-year-old relative with housework and laundry.
+R0201907|my relative needs a ride and an errand|drive out and take her|make sure she gets what she needs|A 52-year-old medical billing clerk drove 42.3 miles to take a 73-year-old relative on an errand.
+R0202537|my share of the bills is due|send it through the app|keep things even with the household|A 35-year-old on disability sent $216.00 by app for a share of rent or utilities.
+R0203588|I need something for school|order it online|have it by the weekend|A 19-year-old stock clerk ordered $43.38 in goods from Shopvale.
+R0203895|the water bill is due|pay it online with my debit card|keep the water on|A 33-year-old single father paid his $84.31 water and sewer bill online and was charged a $3.95 card fee.
+R0204250|someone did a job around the house for us|pay her through the app|square up right away|A 46-year-old sent $131.00 through Pennypass to pay a 52-year-old for yard work, cleaning or a small repair.
+R0204369|my neighbor needs her medicine|drive her to the pharmacy|make sure she does not go without|A 54-year-old teacher drove 21 miles to take a 74-year-old neighbor to the pharmacy.
+R0207576|the lot rent is due|pay it on my phone|keep our place in the park|A 74-year-old paid $449.00 in lot rent to Dunmore Square Rentals by phone, plus a $13.25 card fee; there is no internet at home.

@@ -80,6 +80,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **M5** Rent-to-own payments (bill): links EC2, H1; tagged when job_category matches `rent_to_own_payment`.
 - **M6** Pay advances (income): links EC2; tagged when job_category matches `earned_wage_advance`.
 - **M7** Urgent care (purchase): links E1; tagged when job_category matches `urgent_care_visit`.
+- **MH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

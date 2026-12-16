@@ -352,7 +352,7 @@ def build_orgs(rng, cal, scale=1.0):
     for kind, label, counts in [("school_elem", "Elementary School", [5, 4, 5, 3, 1, 1]), ("school_mid", "Middle School", [2, 1, 2, 1, 1, 0]), ("school_high", "High School", [1, 1, 1, 1, 1, 0])]:
         for d, c in zip(DISTRICTS, counts):
             for i in range(c):
-                nm = "%s %s" % (rng.choice(["Linden Heights", "Riverbend", "Cesar Estrada", "Maple Grove", "Kettle Creek", "Stonebridge", "Fox Hollow", "Harriet Greene", "Sycamore", "Ashford", "Mill Street", "Dunmore", "Tolliver Valley", "Northside", "Eastgate", "Prairie Crossing", "Willow Bend", "Foundry", "Garfield", "Lakeshore"]), label)
+                nm = "%s %s" % (rng.choice(["Linden Heights", "Riverbend", "Sweetgum", "Maple Grove", "Kettle Creek", "Stonebridge", "Fox Hollow", "Harriet Greene", "Sycamore", "Ashford", "Mill Street", "Dunmore", "Tolliver Valley", "Northside", "Eastgate", "Prairie Crossing", "Willow Bend", "Foundry", "Garfield", "Lakeshore"]), label)
                 add(kind, nm, "government", "gov", d, 1, "none", "Mo-Fr 07:15-15:45", "public school" + ("; community eligibility: all meals free" if d in ("D1", "D2", "D5", "D6") else ""))
     add("private_school", "St. Anselm Catholic School", "religious", "pedu", "D1", 38, A_BILLX + ";cash", "Mo-Fr 07:30-15:30", "K-8 parochial school")
     add("private_school", "Medianville Christian Academy", "religious", "pedu", "D3", 62, A_BILLX, "Mo-Fr 07:30-15:30", "K-12")
@@ -430,7 +430,7 @@ def build_orgs(rng, cal, scale=1.0):
                             ("Stratum Precision Machining", "D3", 160, "contract machining")]:
         add("manufacturer", nm, "business", "mfg", d, sz, A_B2B, "24h", note)
     indep("manufacturer", B.g_sur("Fabrication", "Tool & Die", "Plastics", "Sign & Print Works", "Cabinet Works", "Metal Finishing", "Bakery Commissary"), "business", "mfg", [4, 8, 4, 6, 2, 1], (8, 60), A_B2B, "Mo-Fr 06:00-16:30", "small manufacturer")
-    for nm, d, sz, note in [("Bazaaro Fulfillment Center HV2", "D3", 760, "e-commerce fulfillment, 24-hour shifts"), ("Crosswind Logistics Distribution Center", "D2", 380, "third-party warehouse"),
+    for nm, d, sz, note in [("Shopvale Fulfillment Center HV2", "D3", 760, "e-commerce fulfillment, 24-hour shifts"), ("Crosswind Logistics Distribution Center", "D2", 380, "third-party warehouse"),
                             ("ParcelPoint Delivery Hub", "D2", 260, "parcel sort and delivery"), ("Airline Ground Services at HRA", "D2", 90, "airport ground handling")]:
         add("warehouse", nm, "business", "trans", d, sz, A_B2B, "24h", note)
     indep("trucking", B.g_sur("Trucking", "Freight Lines", "Hauling", "Moving & Storage"), "business", "trans", [1, 4, 2, 2, 1, 1], (6, 40), A_B2B, "Mo-Sa 05:00-18:00")
@@ -494,20 +494,20 @@ def build_orgs(rng, cal, scale=1.0):
         ("x_bnpl1", "LaterLeaf", "financial", "fin", "buy-now-pay-later; four payments every two weeks"),
         ("x_bnpl2", "FourFold Pay", "financial", "fin", "buy-now-pay-later"),
         ("x_p2p1", "Palmo", "financial", "fin", "person-to-person payment app; 1.75% instant cash-out fee"),
-        ("x_p2p2", "Tandem Pay", "financial", "fin", "bank-linked person-to-person transfers"),
+        ("x_p2p2", "Pennypass", "financial", "fin", "bank-linked person-to-person transfers"),
         ("x_prepaid", "Kestrel Prepaid Card", "financial", "fin", "general-purpose reloadable prepaid card; $5.95 monthly fee; $3.95 cash reload"),
         ("x_paycard", "PayRoute Paycard", "financial", "fin", "employer payroll card"),
         ("x_ewa", "PaySooner", "financial", "fin", "earned-wage access app; $3.49 instant fee"),
         ("x_onlinebank", "Nimbus Bank (online)", "financial", "fin", "online bank; no overdraft fees, declines instead"),
         ("x_remit", "EnvíoPronto Money Transfer", "financial", "fin", "international money transfers through grocery and check-cashing agents"),
-        ("x_market", "Bazaaro (online marketplace)", "business", "retail", "largest online retailer"),
+        ("x_market", "Shopvale (online marketplace)", "business", "retail", "largest online retailer"),
         ("x_shop2", "Shelfline.com", "business", "retail", "online general merchandise"),
-        ("x_shop3", "Nestwell Home (online)", "business", "retail", "online furniture and decor"),
+        ("x_shop3", "Hearthlane Home (online)", "business", "retail", "online furniture and decor"),
         ("x_alarm", "Hearthguard Monitoring", "business", "admin", "home alarm monitoring by subscription"),
         ("x_union_ed", "Medianville Educators Association", "nonprofit", "other", "union local for school employees; dues by payroll deduction"),
         ("x_union_pub", "Public Workers of Medianville, Local 77", "nonprofit", "other", "union local for city, county and transit employees"),
         ("x_union_trades", "Allied Trades & Service Workers, Local 418", "nonprofit", "other", "union local for trades, plant, warehouse, grocery and health care workers"),
-        ("x_shop4", "PetParcel (online)", "business", "retail", "pet supplies by subscription"),
+        ("x_shop4", "Kibblecrate (online)", "business", "retail", "pet supplies by subscription"),
         ("x_rxmail", "ScriptPost Mail Pharmacy", "business", "retail", "mail-order pharmacy"),
         ("x_stream1", "StreamHollow", "business", "info", "video streaming"),
         ("x_stream2", "Kinora+", "business", "info", "video streaming"),
@@ -526,7 +526,7 @@ def build_orgs(rng, cal, scale=1.0):
         ("x_air", "SkyBridge Air", "business", "trans", "airline serving Medianville Regional"),
         ("x_tix", "TixGate", "business", "arts", "event ticketing with service fees"),
         ("x_bet", "LuckyLine Sportsbook", "business", "arts", "licensed online sports wagering"),
-        ("x_crowd", "KindlyFund", "business", "other", "crowdfunding platform"),
+        ("x_crowd", "HatPass", "business", "other", "crowdfunding platform"),
         ("x_taxsoft", "TaxTrail (online tax software)", "business", "prof", "do-it-yourself tax filing"),
         ("x_broker", "Northgate Brokerage", "financial", "fin", "brokerage and retirement accounts"),
         ("x_529", "State College Savings Plan", "government", "gov", "529 plan"),
