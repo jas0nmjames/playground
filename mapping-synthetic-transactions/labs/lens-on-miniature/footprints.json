@@ -1,0 +1,168 @@
+{
+ "note": "Derived by derive_footprints.py; do not edit by hand.",
+ "rule": "Rule (Jason, Dec 16: the size follows how spread out the households are): a block's footprint is the fewest board tiles, inside its own district's cells, that hold at least three quarters of the block's households, taking tiles with the most households first (each household stands at its representative home, data/plan/v2/rep_buildings.csv; the block's households are systems-lens/block-households.csv). Ties go to the northernmost, then westernmost tile. Tiles need not touch. Writes footprints.json beside this file.",
+ "share": 0.75,
+ "blocks": {
+  "pelham": {
+   "tiles": [
+    [
+     12,
+     7,
+     173
+    ],
+    [
+     12,
+     8,
+     113
+    ],
+    [
+     12,
+     6,
+     106
+    ]
+   ],
+   "ref": "M7, M8, M9",
+   "cells": [
+    "downtown"
+   ],
+   "households": 520,
+   "inside": 392,
+   "share": 0.754
+  },
+  "larkin": {
+   "tiles": [
+    [
+     15,
+     9,
+     354
+    ]
+   ],
+   "ref": "P10",
+   "cells": [
+    "garfield-park"
+   ],
+   "households": 420,
+   "inside": 354,
+   "share": 0.843
+  },
+  "foxhollow": {
+   "tiles": [
+    [
+     9,
+     17,
+     123
+    ],
+    [
+     10,
+     16,
+     70
+    ],
+    [
+     10,
+     14,
+     64
+    ],
+    [
+     10,
+     17,
+     55
+    ],
+    [
+     7,
+     16,
+     45
+    ]
+   ],
+   "ref": "K15, H17, K17, J18, K18",
+   "cells": [
+    "fox-branch"
+   ],
+   "households": 420,
+   "inside": 357,
+   "share": 0.85
+  },
+  "ashford": {
+   "tiles": [
+    [
+     23,
+     7,
+     402
+    ]
+   ],
+   "ref": "X8",
+   "cells": [
+    "ashford"
+   ],
+   "households": 480,
+   "inside": 402,
+   "share": 0.838
+  },
+  "dunmore": {
+   "tiles": [
+    [
+     1,
+     8,
+     75
+    ],
+    [
+     1,
+     7,
+     64
+    ],
+    [
+     1,
+     6,
+     41
+    ],
+    [
+     2,
+     5,
+     39
+    ],
+    [
+     2,
+     8,
+     39
+    ],
+    [
+     3,
+     8,
+     35
+    ]
+   ],
+   "ref": "C6, B7, B8, B9, C9, D9",
+   "cells": [
+    "dunmore"
+   ],
+   "households": 380,
+   "inside": 293,
+   "share": 0.771
+  },
+  "crossroads": {
+   "tiles": [
+    [
+     5,
+     6,
+     129
+    ],
+    [
+     5,
+     5,
+     116
+    ],
+    [
+     5,
+     8,
+     51
+    ]
+   ],
+   "ref": "F6, F7, F9",
+   "cells": [
+    "crossroads"
+   ],
+   "households": 360,
+   "inside": 296,
+   "share": 0.822
+  }
+ }
+}
