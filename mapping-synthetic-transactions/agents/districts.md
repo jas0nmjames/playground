@@ -8,12 +8,12 @@ Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (ver
 
 | District | Name | Mapped block | Circumstances | Patterns | Loops |
 |---|---|---|---|---|---|
-| D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 16 (5 district-wide) | 8 | R1, B1, D1 |
-| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 20 (6 district-wide) | 9 | R1, R2, R3, B1, D1 |
-| D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 14 (5 district-wide) | 8 | R1, B1, D1 |
-| D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 15 (6 district-wide) | 7 | R1, R2, D1 |
-| D5 | Rural town | Main Street, Dunmore (`dunmore`) | 16 (6 district-wide) | 7 | R1, B1, D1 |
-| D6 | Open country | Route 9 Crossroads (`crossroads`) | 16 (6 district-wide) | 7 | R1, B1, D1 |
+| D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 16 (5 district-wide) | 9 | R1, B1, D1 |
+| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 20 (6 district-wide) | 10 | R1, R2, R3, B1, D1 |
+| D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 14 (5 district-wide) | 9 | R1, B1, D1 |
+| D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 15 (6 district-wide) | 8 | R1, R2, D1 |
+| D5 | Rural town | Main Street, Dunmore (`dunmore`) | 16 (6 district-wide) | 8 | R1, B1, D1 |
+| D6 | Open country | Route 9 Crossroads (`crossroads`) | 16 (6 district-wide) | 8 | R1, B1, D1 |
 
 ## Across Medianville: what helped in every block
 

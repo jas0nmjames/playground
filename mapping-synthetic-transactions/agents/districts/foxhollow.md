@@ -82,6 +82,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **F6** Lessons and activities (bill): links S1; tagged when job_category matches `lessons_tuition|youth_sports_registration|private_school_tuition|after_school_fee`.
 - **F7** Mortgage and escrow (bill): links EC2, H1; tagged when job_category matches `property_tax_escrow|^housing\.mortgage$`.
 - **F8** Car payments (bill): links EC1, E1; tagged when job_category matches `^transportation\.car_payment$`.
+- **FH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

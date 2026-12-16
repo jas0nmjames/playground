@@ -9,9 +9,10 @@ from medianville_sim.carry import LINK_COLS, Carry
 # The 10% one-day run (conftest.run10) as the simulator writes it. Carried runs must not change a single byte of it; the
 # typed-day year is checked the same way at full scale. Phase 4 pinned it at development 7013a0f; phase 5's fixes from
 # the v2 close reading (reference/medianville-v2-close-reading.md) re-pin it, one commit per fix. U5 (Dec 2026) re-pins it
-# again: the help jobs add records, and CARE_AT_HOME_CARING_SHARE, SHOP_HOURS and GAS_HOURS move.
+# again: the help jobs add records, and CARE_AT_HOME_CARING_SHARE, SHOP_HOURS and GAS_HOURS move. U6 re-pins records.csv: six
+# organizations renamed and a helped pattern added to every block (text and block columns only).
 ONE_DAY_SHA256 = {
-    "records.csv": "f701272d586a4991b886dfe3abe4949717da40c7fc77e7c7a8f7f45d90e4ea94",
+    "records.csv": "5c249ac48127e796e3c27d0f707db96c3961144469498d7d59a18d64688ea25c",
     "household_ledger.csv": "e74d41a824ca40fabe5bb8623b4515d654a206eeaaca89dbc877e2f9d2b38908",
     "summary.md": "eb897e36e0640c970dcf27c1d222f2cd0337789152b3dcac70cc216edc98969e",
 }

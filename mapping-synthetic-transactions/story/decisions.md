@@ -833,6 +833,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** v5's frozen copy reads the live `data/`, so it draws plan-v1, which stays published ([5.9](#59-plan-versions-side-by-side-and-a-building-id-map)); until v7 ships, the archive's newest card links to something that keeps changing.
 - **Who:** Jason. **When:** 2026-12-09.
 
+### 5.11 The published days are rebuilt once more, with help between households (Dec 16, 2026)
+- **Milestone:** [M5 More time](05-more-time/)
+- **Decided:** All 19 published days in `data/runs/v2/` are rebuilt on the simulator with the help jobs (U5), and the baseline day gets a new hand-written sample of 300 (plan U6). 63 of the old 300 records came through U5 with every field the text describes unchanged and keep their text under their new ids; the other 237 were drawn fresh from the new day (`tools/sample_records.py`'s stratified pick, salt 600, a quarter from the four help jobs) and written for it. Every lens block gains a helped pattern for help between households. Six organizations whose names matched real ones are renamed (name check wave 5). The run record says how the days were built.
+- **Why:** U5 changed records outside the help jobs (the at-home care share and the shopping and gas start hours), so the old hand-written records no longer sat on their rows ([2.5](#25-freeze-the-simulator-before-hand-writing)), and the published days showed no help between households, though the lens and the evidence now count it.
+- **Considered:** Rebuilding only the baseline day (+16 MB, but the typed days would run on an older simulator than the day they are compared with), or the baseline now and the typed days with the next simulator phase.
+- **Cost:** [5.5](#55-the-typed-day-zips-go-in-the-repo-once) put the zips in the repository once; this puts them in a second time, about 275 MB more history.
+- **Who:** Jason. **When:** 2026-12-16.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
