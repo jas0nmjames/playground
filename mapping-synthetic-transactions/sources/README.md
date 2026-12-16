@@ -4,7 +4,7 @@ The public datasets that set v2's rates. **Status (2026-11-22):** `manifest.csv`
 
 ## Bias audit
 
-[`bias_audit.csv`](bias_audit.csv) (Dec 16, equity audit step I1) has one row per dataset in `manifest.csv` (52) and per evidence source in `../evidence/sources.csv` (146): the unit measured, how it was selected, who is undercounted or missing, whether it splits by race and ethnicity, sex, disability, nativity or language, and place (yes, partly, no, or verify), a use rating now and what it could support, and whether the publisher has a stake. Findings and caveats: [`../reference/medianville-equity-audit.md`](../reference/medianville-equity-audit.md). Add a row here when a dataset joins the manifest.
+[`bias_audit.csv`](bias_audit.csv) (Dec 16, equity audit step I1) has one row per dataset in `manifest.csv` (52) and per evidence source in `../evidence/sources.csv` (151): the unit measured, how it was selected, who is undercounted or missing, whether it splits by race and ethnicity, sex, disability, nativity or language, and place (yes, partly, no, or verify), a use rating now and what it could support, and whether the publisher has a stake. Findings and caveats: [`../reference/medianville-equity-audit.md`](../reference/medianville-equity-audit.md). Add a row here when a dataset joins the manifest.
 
 ## Instructions for Claude Code (phase 2, as written)
 

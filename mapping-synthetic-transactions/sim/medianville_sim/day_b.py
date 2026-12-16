@@ -859,8 +859,11 @@ def rx_pickup(sim, q, P, H, nfill=None, after=None):
                                 mode=mode, outcome="failed", fr=F + ["out_of_stock", "repeat_trip"], lens=("health_cost",), ctx=dict(c, reason="the drug was on back order"))
                 continue
             if cp > 250 and rng.random() < (.6 if H.fragile else .35):
-                # Fills costing over $250 at the counter: pharmacy-industry reports put abandonment near half (estimate;
-                # not in the downloaded sources), more often where the household could not cover a $400 emergency (SHED).
+                # Fills costing over $250 at the counter (sourced, B: evidence E126 and E170). IQVIA's 2025 claims data put
+                # abandonment of new prescriptions near 60% above $250 (58% in one table), against about 10% at $0. Read
+                # through IQVIA's own 2026 summary and secondhand tables, not the report itself. Medianville's rule (60% where
+                # the household could not cover a $400 emergency, SHED; 35% otherwise) applies to refills too, which are
+                # abandoned less than new prescriptions; whether to raise the 35% waits for the next run (plan gap F-5a).
                 prev = sim.emit(t, "failed_attempt", "health", "prescription_abandoned_over_cost", actor, H, actor, org, ben=P, gross=cp, tmin=7, wait=w,
                                 miles=miles if k == 0 else 0, mode=mode, outcome="abandoned", fr=F + ["insufficient_funds"], lens=("health_cost",),
                                 ctx=dict(c, reason="the share to pay at the counter was $%.2f" % cp))
