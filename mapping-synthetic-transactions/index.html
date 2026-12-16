@@ -1488,7 +1488,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const t = r.tile, kind = NAMES[r.v3] ? r.v3 : 'office';
     const k = used[kind] = (used[kind] || 0) + 1, list = NAMES[kind];
     const name = r.name || (k <= list.length ? list[k - 1] : `${list[(k - 1) % list.length]} ${Math.ceil(k / list.length)}`);
-    const p = { id: 'ORG-' + pad(oi++, 4), type: 'org', name, kind, sector: SECTOR[kind], district: t.d, tile: t, anchor: r.anchor, rep: r.id, reps: [r.id], bk: r.bk };
+    const p = { id: 'ORG-' + pad(oi++, 4), type: 'org', name, named: !!r.name, kind, sector: SECTOR[kind], district: t.d, tile: t, anchor: r.anchor, rep: r.id, reps: [r.id], bk: r.bk };
     t.orgs.push(p); if (!t.org) t.org = p; H.orgs.push(p); H.party.set(p.id, p); H.repOrg.set(r.id, p);
   }
   { const bt = B.reps.find((r) => r.bk === 'bus_terminal');
@@ -3404,7 +3404,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const k = Math.min(a, b) * n + Math.max(a, b), vk = r._vk;
       FL.rec[k]++; if (vk === 'fail') FL.fail[k]++; else if (vk !== 'unpaid') FL.money[k] += r.amount_gross || 0;
     }
-    FL.cur = idx; FL.ver++;
+    FL.cur = idx; // ver moves only on a reset or a new measure, so reduced motion still redraws once a simulated minute (updateFlows)
   };
   FL.arr = () => (FL.mode === 'money' ? FL.money : FL.mode === 'fail' ? FL.fail : FL.rec);
   function initFlows() {
