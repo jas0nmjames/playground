@@ -19,7 +19,13 @@ import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
 const DEG = Math.PI / 180, CH = 300, FOV = 30;
-let HMAX = 40000; const HMIN = 40, PMIN = 8, PMAX = 85, PHOME = 42;
+// Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
+// below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
+let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const pitchMin = (h) => PLOOK + (PMIN - PLOOK) * sstep(HMIN, HLOW, h); // how far up the camera may look: a little above the horizon at street level, the old floor at 40 m
+const streetPitch = (h) => PSTREET + (PHOME - PSTREET) * sstep(HMIN, HLOW, h); // the pitch a descent settles toward: the default at 40 m, near the horizon at 2 m
+const fovAt = (h) => FOV + (FOVMAX - FOV) * (1 - sstep(4, HLOW, h)); // the lens widens as the camera nears the street
 const QUAL = {
   light: { pr: 1, shadow: 0, post: false, ao: false, samples: 0, detail: 420, kit: 300 },
   balanced: { pr: 1.5, shadow: 2048, post: true, ao: false, samples: 2, detail: 700, kit: 600 },
@@ -50,7 +56,7 @@ function concat(list) {
 const V = {
   renderer: null, scene: null, camera: null, sun: null, hemi: null, sky: null, post: null, el: null, canvas: null, W: 1, H: 1, pr: 1,
   mats: {}, meshes: new Map(), built: false, loaded: false, loadP: null,
-  cam: { x: 0, z: 0, h: 900, heading: 0 }, pitch: PHOME, pitchT: PHOME, headingT: 0, fly: null,
+  cam: { x: 0, z: 0, h: 900, heading: 0 }, fov: 30, pitch: PHOME, pitchT: PHOME, headingT: 0, fly: null,
   q: 'balanced', tilt: false, light: { dk: 0, exposure: 1 }, clock: 0,
   chunks: new Map(), mass: new Map(), detail: new Map(), cache: [], pending: [], inflight: 0, supers: new Map(), dirty: new Set(), listed: [], lastSort: [1e9, 1e9], frames: 0,
   county: null, world: null, plaza: null, records: null, hl: { ring: null, tint: [] }, ringMesh: null, tintMesh: null,
@@ -77,7 +83,7 @@ function build() {
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
   V.atlas = { shop: new Atlas('shop'), street: new Atlas('street'), num: new Atlas('num') };
-  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
+  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, get fov() { return V.fov; }, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
 function resize() {
@@ -266,23 +272,53 @@ function detailTick() {
 
 // ---------- camera ----------
 function placeCamera() {
-  const c = V.cam, p = V.pitch * DEG, dist = c.h / Math.sin(p), cp = Math.cos(p);
-  const cam = V.camera;
-  cam.position.set(c.x + Math.sin(c.heading) * cp * dist, c.h, c.z + Math.cos(c.heading) * cp * dist);
-  cam.lookAt(c.x, 0, c.z);
+  const c = V.cam, p = V.pitch * DEG, pe = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(pe), dist = Math.hypot(back, c.h), cam = V.camera; // below 4 degrees the target recedes no further than h / tan 4
+  cam.position.set(c.x + Math.sin(c.heading) * back, c.h, c.z + Math.cos(c.heading) * back);
+  if (V.pitch >= 4) cam.lookAt(c.x, 0, c.z); // unchanged above 4 degrees
+  else { const L = 100, cp = Math.cos(p); cam.lookAt(cam.position.x - Math.sin(c.heading) * cp * L, c.h - Math.sin(p) * L, cam.position.z - Math.cos(c.heading) * cp * L); }
   if (V.sky) V.sky.dome.position.copy(cam.position); // the sky dome rides with the camera, so it never ends
-  cam.near = Math.max(0.5, dist * 0.008); cam.far = Math.max(25000, dist * 40);
-  cam.aspect = V.W / V.H; cam.fov = FOV; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  cam.near = c.h < HLOW ? 0.25 + (Math.max(0.5, dist * 0.008) - 0.25) * sstep(HMIN, HLOW, c.h) : Math.max(0.5, dist * 0.008); cam.far = Math.max(25000, dist * 40);
+  V.fov = fovAt(c.h);
+  cam.aspect = V.W / V.H; cam.fov = V.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   V.dist = dist;
-  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(FOV * DEG / 2)) / (V.H * V.pr);
+  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
+}
+// street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0
+function keepEyeOut() {
+  const c = V.cam; if (c.h >= 80) return;
+  for (let pass = 0; pass < 3; pass++) {
+    const p = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(p), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back;
+    const cx = Math.floor(ex / CH), cz = Math.floor(ez / CH); let moved = false;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const ch = V.chunks.get(ckey(cx + i, cz + j)); if (!ch) continue;
+      for (const b of ch.list) {
+        if (!(b.h > 0) || c.h >= b.h + 0.5) continue;
+        const dx = ex - b.x, dz = ez - b.z; if (dx * dx + dz * dz > (b.w + b.d + 8) ** 2) continue;
+        const cs = Math.cos(b.ry), sn = Math.sin(b.ry), u = dx * cs - dz * sn, v = dx * sn + dz * cs, hw = b.w / 2 + EYE_MARGIN, hd = b.d / 2 + EYE_MARGIN;
+        if (Math.abs(u) >= hw || Math.abs(v) >= hd) continue;
+        const pu = hw - Math.abs(u), pv = hd - Math.abs(v); let nu = u, nv = v;
+        if (pu < pv) nu = Math.sign(u || 1) * hw; else nv = Math.sign(v || 1) * hd;
+        const mx = (nu - u) * cs + (nv - v) * sn, mz = -(nu - u) * sn + (nv - v) * cs; // back to the plan
+        c.x += mx; c.z += mz; moved = true; break;
+      }
+      if (moved) break;
+    }
+    if (!moved) break;
+  }
 }
 function groundHit(px, py) {
   RC.setFromCamera(new THREE.Vector2((px / V.W) * 2 - 1, -(py / V.H) * 2 + 1), V.camera);
   const o = RC.ray.origin, d = RC.ray.direction; if (d.y > -1e-4) return null;
   const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
 }
+// below HLOW the camera turns and tilts about the eye, not about the far point it looks at: an orbit there swung the eye tens of metres along the street
+// at every small turn or tilt of a two-finger gesture (Jason, on the PR 200 preview, Dec 15)
+const backOf = () => V.cam.h / Math.tan(Math.max(V.pitch, 4) * DEG);
+function eyeXZ() { const c = V.cam, b = backOf(); return [c.x + Math.sin(c.heading) * b, c.z + Math.cos(c.heading) * b]; }
+function pinEye(e) { const c = V.cam, b = backOf(); c.x = e[0] - Math.sin(c.heading) * b; c.z = e[1] - Math.cos(c.heading) * b; }
+function aboutEye(fn) { const e = V.cam.h < HLOW ? eyeXZ() : null; fn(); if (e) pinEye(e); }
 function flyUpdate(dt) {
-  const f = V.fly; if (!f) { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); return; }
+  const f = V.fly; if (!f) { aboutEye(() => { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); }); return; }
   f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
   c.x = f.a.x + (f.b.x - f.a.x) * u; c.z = f.a.z + (f.b.z - f.a.z) * u;
   // the height arcs up in the middle of a long flight, so the move reads as a flight
@@ -313,8 +349,8 @@ function frame(S, dtA, dt = dtA) {
   V.frames++; V.clock += dtA;
   if (V.fps && V.loaded) fpsTick(dt);
   flyUpdate(dt);
-  V.cam.h = clamp(V.cam.h, HMIN, HMAX); V.pitchT = clamp(V.pitchT, PMIN, PMAX); V.pitch = clamp(V.pitch, PMIN, PMAX);
-  placeCamera();
+  V.cam.h = clamp(V.cam.h, HMIN, HMAX); { const lo = pitchMin(V.cam.h); V.pitchT = clamp(V.pitchT, lo, PMAX); V.pitch = clamp(V.pitch, lo, PMAX); }
+  keepEyeOut(); placeCamera();
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
   V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
@@ -515,19 +551,28 @@ const FullView = {
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
     if (V.fly) V.fly = null; if (V.movers) V.movers.stopFollow();
-    const a = groundHit(V.W / 2, V.H / 2), b = groundHit(V.W / 2 - dx, V.H / 2 - dy); if (!a || !b) return;
-    const mx = V.cam.h * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
+    // low down the centre of the screen may look at the horizon, so the drag takes hold of the ground a little below it
+    const py0 = V.cam.h < HLOW ? V.H * 0.8 : V.H / 2, a = groundHit(V.W / 2, py0), b = groundHit(V.W / 2 - dx, py0 - dy); if (!a || !b) return;
+    const mx = Math.max(V.cam.h, 8) * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
     V.cam.x += ddx; V.cam.z += ddz;
     const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
-    V.fly = null; const before = groundHit(px, py);
-    V.cam.h = clamp(V.cam.h / f, HMIN, HMAX); placeCamera();
+    V.fly = null; const before = groundHit(px, py), e0 = V.cam.h < HLOW ? eyeXZ() : null;
+    const h0 = V.cam.h; V.cam.h = clamp(h0 / f, HMIN, HMAX);
+    if (e0) pinEye(e0); // low down the eye goes straight down or up where it stands; a step along the street is a one-finger drag
+    if (Math.min(h0, V.cam.h) < HLOW && V.cam.h !== h0) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
+      // any tilt the visitor added on top, so the small zoom jitter of a two-finger tilt no longer snaps the tilt back down
+      V.pitchT = clamp(V.pitchT + streetPitch(V.cam.h) - streetPitch(h0), pitchMin(V.cam.h), PMAX);
+    }
+    placeCamera();
     const after = groundHit(px, py);
-    if (before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+    // above 40 m the ground point under the fingers stays under them; low down that point is near the horizon, where a few pixels of finger
+    // drift are tens of metres, so the eye keeps its place instead
+    if (before && after && Math.min(h0, V.cam.h) >= HLOW) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  turn(rad, direct) { V.headingT += rad; if (direct) V.cam.heading = V.headingT; },
-  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, PMIN, PMAX); if (direct) V.pitch = V.pitchT; },
+  turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
+  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, pitchMin(V.cam.h), PMAX); if (direct) aboutEye(() => { V.pitch = V.pitchT; }); },
   northUp() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); },
   resetAngle() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); V.pitchT = PHOME; },
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
@@ -561,22 +606,31 @@ const FullView = {
   // the heading that keeps the sun behind or beside the camera at sim minute t, nearest to `near` (default: where the camera faces now); see fs-look.js sunHeading
   sunHeading: (t = simMinute(), near = V.headingT) => sunHeading(t, near),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
-  setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
+  setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, pitchMin(V.cam.h), PMAX); else if (c.h != null && V.cam.h < HLOW) V.pitch = V.pitchT = Math.min(V.pitch, streetPitch(V.cam.h)); }, // a street-level address with no pitch (the URL's) looks along the street
   flyTo(c, o = {}) {
     V.camSet = true;
     const b = { x: c.x ?? V.cam.x, z: c.z ?? V.cam.z, h: clamp(c.h ?? V.cam.h, HMIN, HMAX), heading: c.heading ?? V.cam.heading };
     // turn the short way: the target heading is taken to the turn nearest the current one, so a flight never spins round
     { const d = b.heading - V.cam.heading; b.heading = V.cam.heading + (d - 2 * Math.PI * Math.round(d / (2 * Math.PI))); }
-    if (c.pitch != null) V.pitchT = clamp(c.pitch, PMIN, PMAX);
+    if (c.pitch != null) V.pitchT = clamp(c.pitch, pitchMin(b.h), PMAX);
+    else if (b.h >= HLOW && (V.cam.h < HLOW || V.pitchT < PMIN)) V.pitchT = PHOME; // a district tab from the street comes back up to the framed view
+    else if (b.h < HLOW) V.pitchT = Math.min(V.pitchT, streetPitch(b.h));
     const rm = window.App && App.S && App.S.rm;
     if (o.instant || rm) {
-      V.fly = null; Object.assign(V.cam, b); V.headingT = b.heading; if (c.pitch != null) V.pitch = V.pitchT;
+      V.fly = null; Object.assign(V.cam, b); V.headingT = b.heading; V.pitch = V.pitchT;
       if (rm && !o.instant && V.canvas.animate) V.canvas.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 });
       return Promise.resolve();
     }
     const a = { ...V.cam }, dist = Math.hypot(b.x - a.x, b.z - a.z);
     const hop = Math.max(0, Math.log(Math.max(1, dist / Math.max(a.h, b.h) / 3 + 1))) * 0.9;
     return new Promise((resolve) => { V.fly = { a, b, t: 0, dur: clamp(0.9 + Math.log10(1 + dist / 100) * 0.55, 0.9, 3.2), hop, resolve }; });
+  },
+  // the way back up from the street: the camera rises over where the eye stands, looking down the way it was facing (a cut with a short crossfade under reduced motion)
+  eye() { placeCamera(); const q = V.camera.position; return [q.x, q.y, q.z]; }, // where the camera itself is (getCam's x, z is the point it looks at)
+  isStreet: () => V.cam.h < HLOW - 2,
+  backUp() {
+    const c = V.cam, back = c.h / Math.tan(Math.max(V.pitch, 4) * DEG), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back, h = 140, b2 = h / Math.tan(PHOME * DEG);
+    return FullView.flyTo({ x: ex - Math.sin(c.heading) * b2, z: ez - Math.cos(c.heading) * b2, h, pitch: PHOME });
   },
   target: () => [V.cam.x, V.cam.z],
   footprint() {
@@ -623,7 +677,7 @@ const FullView = {
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
   _focus: () => Promise.all([...(V.focus || new Map()).values()].map((e) => e.p)), // tests: the focus landmarks' buildings have loaded
-  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
+  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length, fly: !!V.fly }),
   _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },
   _chunk: (k) => V.chunks.get(k),
