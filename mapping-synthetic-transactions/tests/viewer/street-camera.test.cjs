@@ -79,6 +79,21 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     await page.evaluate(() => FullView.setCam({ h: 2, pitch: 2 })); await page.mouse.move(box[0], box[1]);
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(100); }
     assert.ok((await cam(page)).h > 4, 'scrolling out rises');
+    // a trackpad: two fingers swiping pan, a pinch (ctrlKey) zooms, a mouse notch still zooms (Jason, Dec 17)
+    const wheel = (list) => page.evaluate(async (list) => {
+      FullView.setCam({ x: 598, z: 1202, h: 300, heading: 0, pitch: 42 }); await new Promise((r) => setTimeout(r, 400));
+      const sc = document.getElementById('scene'), b = sc.getBoundingClientRect(), a = FullView.getCam();
+      for (const w of list) { sc.dispatchEvent(new WheelEvent('wheel', { ...w, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, bubbles: true, cancelable: true })); await new Promise((r) => setTimeout(r, 16)); }
+      const c = FullView.getCam(); return { moved: Math.hypot(c.x - a.x, c.z - a.z), zoom: c.h / a.h };
+    }, list);
+    const swipe = await wheel(Array.from({ length: 12 }, () => ({ deltaY: 6, deltaX: 0 })));
+    assert.ok(swipe.moved > 5 && Math.abs(swipe.zoom - 1) < 1e-6, 'a trackpad swipe pans and does not zoom: ' + JSON.stringify(swipe));
+    const sideways = await wheel(Array.from({ length: 12 }, () => ({ deltaX: 8, deltaY: 1 })));
+    assert.ok(sideways.moved > 5 && Math.abs(sideways.zoom - 1) < 1e-6, 'and sideways too: ' + JSON.stringify(sideways));
+    const tpinch = await wheel(Array.from({ length: 12 }, () => ({ deltaY: -4, ctrlKey: true })));
+    assert.ok(tpinch.zoom < 0.9, 'a trackpad pinch zooms in: ' + JSON.stringify(tpinch));
+    const notch = await wheel([{ deltaY: 100 }]); assert.ok(notch.zoom > 1.05, 'a mouse notch zooms out: ' + JSON.stringify(notch));
+    const safari = await wheel([{ deltaY: -4.000244140625 }]); assert.ok(safari.zoom < 0.95, "Safari's mouse step zooms in: " + JSON.stringify(safari));
     // URL hash carries a low h
     await page.evaluate(() => { FullView.setCam({ h: 5, pitch: 3 }); App.writeHash(); });
     assert.ok(/cam=[^&]*,5,/.test(await page.evaluate(() => location.hash)), 'the address bar carries the street height');
@@ -123,6 +138,22 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     const p1 = await ph.page.evaluate(() => FullView.angle().pitch);
     assert.ok(Math.abs(p1 - p0) > 5, 'a two-finger drag tilts: ' + p0 + ' to ' + p1);
     assert.ok(lift < 1, 'and keeps the eye in place: moved ' + lift.toFixed(2) + ' m');
+    // above 40 m a two-finger drag tilts round the point looked at and keeps the camera's distance: it must not read as a zoom (Jason, Dec 17)
+    const dist = () => ph.page.evaluate(() => { const c = FullView.getCam(), e = FullView.eye(); return { d: Math.hypot(e[0] - c.x, e[1], e[2] - c.z), x: c.x, z: c.z, pitch: FullView.angle().pitch, h: c.h }; });
+    for (const [dy, label] of [[90, 'down'], [-90, 'up']]) {
+      await ph.page.evaluate(() => FullView.setCam({ x: 598, z: 1202, h: 300, heading: 0, pitch: 42 })); await ph.page.waitForTimeout(800);
+      const a = await dist();
+      await gesture([-60, 0], [-60, dy], [60, 0], [60, dy]);
+      const b = await dist(); console.log('two-finger drag ' + label, JSON.stringify({ a, b }));
+      assert.ok(Math.abs(b.pitch - a.pitch) > 5, 'a two-finger drag ' + label + ' tilts: ' + a.pitch + ' to ' + b.pitch);
+      assert.ok(Math.abs(b.d / a.d - 1) < 0.02, 'and keeps the camera distance (no zoom): ' + a.d.toFixed(1) + ' to ' + b.d.toFixed(1));
+      assert.ok(Math.hypot(b.x - a.x, b.z - a.z) < 1, 'and the point looked at stays put');
+    }
+    { // real fingers drift apart a little as they drag: under 6% of spread is not a pinch
+      await ph.page.evaluate(() => FullView.setCam({ x: 598, z: 1202, h: 300, heading: 0, pitch: 42 })); await ph.page.waitForTimeout(800);
+      const a = await dist(); await gesture([-60, 0], [-63, 90], [60, 0], [63, 90]); const b = await dist();
+      assert.ok(Math.abs(b.d / a.d - 1) < 0.02 && Math.hypot(b.x - a.x, b.z - a.z) < 1, 'a drag whose fingers drift 5% apart neither zooms nor drifts: ' + JSON.stringify({ a, b }));
+    }
     assert.deepStrictEqual(ph.log.errors.filter((e) => !/WebGL/.test(e)), [], 'no page errors on the phone');
 
     // ---- reduced motion: a cut, not a flight ----
