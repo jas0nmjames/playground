@@ -731,6 +731,17 @@ body.mv-page #scene { cursor:default; }
     root.querySelector('.zoom').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const z = b.dataset.z; if (z === 'fit') MS.fit(); else zoomAt(z === 'in' ? 1.6 : 1 / 1.6); frame(); });
     bindPointer(); bindKeys();
   }
+  // the same test as the scene's (index.html): a trackpad swipe pans, a trackpad pinch or a mouse wheel zooms
+  function wheelKind(e, st) { // 'pinch' (trackpad pinch: the browser sends it with ctrlKey), 'swipe' (two fingers on a trackpad) or 'wheel' (a mouse)
+    // decided at the start of each burst of events and kept for the burst, so a gesture never flips halfway
+    const now = performance.now(), gap = now - st.t; st.t = now;
+    if (e.ctrlKey) return (st.k = 'pinch');
+    if (gap < 220 && st.k && st.k !== 'pinch') return st.k;
+    const y = Math.abs(e.deltaY);
+    // a mouse scrolls by lines, or by whole notches (100 or more px, or Safari and Firefox on a Mac in steps of 4.000244140625); a trackpad starts small and smooth
+    st.k = e.deltaMode !== 0 ? 'wheel' : e.deltaX !== 0 ? 'swipe' : (y > 0 && y % 4.000244140625 === 0) ? 'wheel' : y < 50 ? 'swipe' : 'wheel';
+    return st.k;
+  }
   function bindPointer() {
     const ptrs = new Map(); let drag = null, pinch = null;
     const pos = (e) => { const r = surface.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -767,7 +778,12 @@ body.mv-page #scene { cursor:default; }
     };
     surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up); surface.addEventListener('lostpointercapture', up);
     surface.addEventListener('pointerleave', () => { if (hoverId) hoverId = null; });
-    surface.addEventListener('wheel', (e) => { e.preventDefault(); const p = pos(e); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), p[0], p[1]); }, { passive: false });
+    const wst = { t: 0, k: null };
+    surface.addEventListener('wheel', (e) => {
+      e.preventDefault(); const p = pos(e), k = wheelKind(e, wst);
+      if (k === 'swipe') { panBy(-e.deltaX, -e.deltaY); return; } // two fingers on a trackpad pan; a pinch or a mouse wheel zooms
+      zoomAt(Math.exp(-e.deltaY * (k === 'pinch' ? 0.01 : 0.0016)), p[0], p[1]);
+    }, { passive: false });
   }
   function bindKeys() {
     root.addEventListener('keydown', (e) => {

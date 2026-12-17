@@ -2742,7 +2742,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // the miniature turns and tilts: right-drag or a modifier with the mouse, two fingers on touch
   const ptrs = new Map(); let pinch = null;
   const mini = () => { const v = views[S.view]; return v && v.turn ? v : null; }; // either city turns and tilts
+  // two fingers move one at a time (a pointermove each), so a drag with both read as a pinch and back again on every step, and the zoom's
+  // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
+  // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
+  let twoReq = 0;
+  function twoStep() {
+    twoReq = 0; if (!drag || !drag.two || ptrs.size < 2 || !pinch) return;
+    const t = twoPts(), r = scene().getBoundingClientRect(), m = mini(), zooming = pinch.zooming || (pinch.d0 > 0 && t.d > 0 && Math.abs(Math.log(t.d / pinch.d0)) > 0.06);
+    if (zooming && t.d > 0) { const from = pinch.zooming ? pinch.d : pinch.d0; if (from > 0) active().zoomAt(t.d / from, t.mx - r.left, t.my - r.top); }
+    if (m) { m.turn(Math.atan2(Math.sin(t.ang - pinch.ang), Math.cos(t.ang - pinch.ang)), true); m.tilt((t.my - pinch.my) * 0.18, true); }
+    pinch = Object.assign(t, { d0: pinch.d0, zooming });
+  }
   function twoPts() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
+  const wheelSt = { t: 0, k: null };
+  function wheelKind(e, st) { // 'pinch' (trackpad pinch: the browser sends it with ctrlKey), 'swipe' (two fingers on a trackpad) or 'wheel' (a mouse)
+    // decided at the start of each burst of events and kept for the burst, so a gesture never flips halfway
+    const now = performance.now(), gap = now - st.t; st.t = now;
+    if (e.ctrlKey) return (st.k = 'pinch');
+    if (gap < 220 && st.k && st.k !== 'pinch') return st.k;
+    const y = Math.abs(e.deltaY);
+    // a mouse scrolls by lines, or by whole notches (100 or more px, or Safari and Firefox on a Mac in steps of 4.000244140625); a trackpad starts small and smooth
+    st.k = e.deltaMode !== 0 ? 'wheel' : e.deltaX !== 0 ? 'swipe' : (y > 0 && y % 4.000244140625 === 0) ? 'wheel' : y < 50 ? 'swipe' : 'wheel';
+    return st.k;
+  }
   const CTRL_SEL = '.findwrap,.find-open,.scene-ctrls,.chooser,.scene-key,.sndwrap,.brctrls,.dtabs,.dchipwrap,.mapctl';
   function initScene() {
     const sc = scene();
@@ -2754,18 +2776,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (e.isPrimary) { ptrs.clear(); pinch = null; drag = null; }
       ptrs.set(e.pointerId, [e.clientX, e.clientY]); try { sc.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
       if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, turn: !!mini() && (e.button === 2 || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey), right: e.button === 2 };
-      else if (ptrs.size === 2) { drag = { moved: true, two: true }; pinch = twoPts(); hideChip(); }
+      else if (ptrs.size === 2) { drag = { moved: true, two: true }; pinch = twoPts(); pinch.d0 = pinch.d; hideChip(); }
     });
     sc.addEventListener('pointermove', (e) => {
       if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
       if (drag) {
-        if (drag.two) {
-          if (ptrs.size < 2 || !pinch) return;
-          const t = twoPts(), r = scene().getBoundingClientRect(), m = mini();
-          if (pinch.d > 0 && t.d > 0) active().zoomAt(t.d / pinch.d, t.mx - r.left, t.my - r.top);
-          if (m) { m.turn(Math.atan2(Math.sin(t.ang - pinch.ang), Math.cos(t.ang - pinch.ang)), true); m.tilt((t.my - pinch.my) * 0.18, true); }
-          pinch = t; return;
-        }
+        if (drag.two) { if (!twoReq) twoReq = requestAnimationFrame(twoStep); return; }
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
         if (drag.moved) {
@@ -2807,7 +2823,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (e.target.closest('.scene-key,.brctrls,.dlist')) return; // the key and the sound panel scroll themselves
       e.preventDefault(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
-      const [px, py] = pointerPos(e); active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
+      const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
+      if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
+      if (k === 'pinch') { active().zoomAt(Math.exp(-e.deltaY * 0.01), px, py); return; } // a trackpad pinch zooms smoothly with the fingers
+      active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
     }, { passive: false });
     sc.addEventListener('keydown', sceneKey);
   }

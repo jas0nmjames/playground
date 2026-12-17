@@ -40,8 +40,8 @@ async function open(base, browser, opts = {}) {
     const u = new URL(rt.request().url());
     rt.fulfill({ path: path.join(td, u.pathname.replace('/npm/three@0.160.0/', '')), contentType: 'application/javascript' });
   });
-  // Analytics (Plausible, added to the site Dec 16): a test never counts as a visit, and a blocked host must not read as a page error
-  await page.route('https://plausible.io/**', (rt) => rt.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  // the site's analytics (Plausible) never load in a test: an empty script, so an offline run logs no failed request
+  await page.route('https://plausible.io/**', (rt) => rt.fulfill({ body: '', contentType: 'application/javascript' }));
   // Software WebGL renders a frame in a second or more, which starves the day's loader (it yields between chunks of
   // work). Until the real day has loaded (or failed), animation frames are held and then run. Test-only; the site is unchanged.
   if (opts.throttle !== false) await page.addInitScript(() => {

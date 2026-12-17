@@ -594,7 +594,14 @@ const FullView = {
     if (before && after && Math.min(h0, V.cam.h) >= HLOW) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
   turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
-  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, pitchMin(V.cam.h), PMAX); if (direct) aboutEye(() => { V.pitch = V.pitchT; }); },
+  tilt(deg, direct) {
+    const p0 = direct ? V.pitch : V.pitchT; V.pitchT = clamp(V.pitchT + deg, pitchMin(V.cam.h), PMAX);
+    // above 40 m a tilt swings the camera round the point it looks at and keeps its distance, as the Miniature's does; holding the height
+    // instead made a two-finger drag toward the horizon pull the camera back (and forward on the way up), which read as a zoom. It never
+    // takes the camera below 40 m: street level is reached by zooming
+    if (V.cam.h >= HLOW && V.pitchT !== p0) { const s = (p) => Math.sin(Math.max(p, 4) * DEG); V.cam.h = clamp(V.cam.h * s(V.pitchT) / s(p0), HLOW, HMAX); }
+    if (direct) aboutEye(() => { V.pitch = V.pitchT; });
+  },
   northUp() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); },
   resetAngle() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); V.pitchT = PHOME; },
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
