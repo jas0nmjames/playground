@@ -10,7 +10,7 @@ I want product and design teams to be able to mine and explore the city as a thi
 
 ## What I asked for
 
-To add: group D of `medianville-future-phases.md`, which plans this milestone. That document is a Claude-app project doc and isn't in the repo yet; this README is drawn from what is.
+Group D of [medianville-future-phases.md](medianville-future-phases.md) plans this milestone (brought into the repo Dec 16, 2026).
 
 ## What's planned
 

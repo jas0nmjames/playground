@@ -1,0 +1,131 @@
+{
+ "note": "Written by tools/lens_footprints.py; do not edit by hand.",
+ "plan_version": "plan-v2",
+ "share": 0.75,
+ "blocks": {
+  "pelham": {
+   "district": "D1",
+   "tiles": [
+    [
+     12,
+     6
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     12,
+     8
+    ]
+   ],
+   "ref": "M7, M8, M9",
+   "households": 520,
+   "on_tiles": 392
+  },
+  "larkin": {
+   "district": "D2",
+   "tiles": [
+    [
+     15,
+     9
+    ]
+   ],
+   "ref": "P10",
+   "households": 420,
+   "on_tiles": 354
+  },
+  "foxhollow": {
+   "district": "D3",
+   "tiles": [
+    [
+     10,
+     14
+    ],
+    [
+     7,
+     16
+    ],
+    [
+     10,
+     16
+    ],
+    [
+     9,
+     17
+    ],
+    [
+     10,
+     17
+    ]
+   ],
+   "ref": "K15, H17, K17, J18, K18",
+   "households": 420,
+   "on_tiles": 357
+  },
+  "ashford": {
+   "district": "D4",
+   "tiles": [
+    [
+     23,
+     7
+    ]
+   ],
+   "ref": "X8",
+   "households": 480,
+   "on_tiles": 402
+  },
+  "dunmore": {
+   "district": "D5",
+   "tiles": [
+    [
+     2,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "ref": "C6, B7, B8, B9, C9, D9",
+   "households": 380,
+   "on_tiles": 293
+  },
+  "crossroads": {
+   "district": "D6",
+   "tiles": [
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "ref": "F6, F7, F9",
+   "households": 360,
+   "on_tiles": 296
+  }
+ }
+}

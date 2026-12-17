@@ -57,13 +57,17 @@ export function makeSky(scene) {
 
 // The sky as light, ported from the era kits lab (decision 3.46): the dome is drawn once into a small PMREM and set as scene.environment,
 // so every shaded wall, roof and tree takes a soft blue fill from the whole sky, not only the hemisphere term. Redrawn when the sim clock has
-// moved 5 minutes. The cost is one 6-face draw of a sphere, the same on every quality level; if it throws, Full scale carries on without it.
+// moved 5 minutes, and no more than once every ENV_GAP real milliseconds unless the clock jumped (a seek or a new day), so fast playback
+// (20 sim-minutes a second) costs one redraw a second on a phone, not four. The cost is one 6-face draw of a sphere, the same on every
+// quality level; if it throws, Full scale carries on without it.
+const ENV_GAP = 1000;
 export function makeEnv(renderer, scene, sky) {
-  const envScene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); let rt = null, at = -1e9, dead = false;
+  const envScene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); let rt = null, at = -1e9, real = -1e9, dead = false;
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), sky.mat));
   return {
-    update(t) {
-      if (dead || Math.abs(t - at) <= 5) return; at = t;
+    update(t, now = performance.now()) {
+      const d = Math.abs(t - at);
+      if (dead || d <= 5 || (d < 60 && now - real < ENV_GAP)) return; at = t; real = now;
       try { const n = pm.fromScene(envScene, 0, 0.1, 50); if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
       catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
     },
@@ -73,7 +77,7 @@ export function makeEnv(renderer, scene, sky) {
 
 // the shared state the surface shader reads
 export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 },
-  uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
+  uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 }, uFid: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
 
 // t: simulated minute of day. Moves the sun, sky, hemisphere light and fog; returns the numbers the post chain uses.
 export function light(t, L) {
@@ -100,6 +104,9 @@ export function light(t, L) {
 // aP.x is a surface kind, aP.y a per-part random (0 to 255). Colours are stored as sRGB bytes.
 export const KIND = { plain: 0, siding: 1, brick: 2, roof: 3, grass: 4, asphalt: 5, conc: 6, glass: 7, leaf: 8, water: 9, crop: 10, dirt: 11, metal: 12, lamp: 13, wood: 14, paint: 15, curtain: 16, stone: 17, flatroof: 18 };
 
+// a curtain wall's panes (kind 16): width and floor height in metres, the spandrel's share of the floor, at its foot, and the share of panes lit against a punched window's (an office empties in the evening)
+// coarse and fine: the anti-alias frequencies (per metre) for a pane or a floor's band, and for a mullion
+const CURTAIN = { w: '1.5', h: '3.6', sill: '0.3', lit: '0.65', coarse: '0.25', fine: '12.0' };
 const NOISE = `
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
@@ -121,7 +128,7 @@ uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 
       }
       ${ribbon ? 'transformed += aLat * max(1.0, uMinHalf / max(length(aLat), 1e-3));' : ''}
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud;
+  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud; uniform float uFid;
 varying vec3 vWP; varying float vK; varying float vPh;
 ${NOISE}
 float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothstep(.2, .65, w); }
@@ -152,7 +159,10 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       else if (fk == 14) { float pl = floor(along / .16); c *= .84 + .26 * h12(vec2(pl, 3.)); }
       else if (fk == 17) { c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .5); }
       else if (fk == 18) { vec2 f = fract(P.xz / vec2(1., 3.)); float seam = max(1. - smoothstep(0., .03, f.x), 1. - smoothstep(0., .01, f.y)) * aa(3.); c *= 1. + seam * .1; c *= .8 + .3 * fbm(P.xz * .25); }
-      else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5)); }
+      else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5));
+        if (fk == 16 && !top && uFid > .5) { /* curtain wall on Balanced and High: mullions and a spandrel band per floor (the panes of CURTAIN, above) */
+          vec2 f = fract(vec2(along / ${CURTAIN.w}, P.y / ${CURTAIN.h})); float mul = max(1. - step(.04, f.x) * step(f.x, .96), 1. - step(.02, f.y) * step(f.y, .98)), spd = 1. - step(${CURTAIN.sill}, f.y);
+          c *= mix(1., mul > .5 ? 1.35 : 1., aa(${CURTAIN.fine})) * mix(1., spd > .5 ? .72 : 1., aa(${CURTAIN.coarse})); } }
       if (uCloud > 0. && top) { // one scrolling cloud shadow over every ground and roof, in daylight only (strength set from the sun)
         float cl = smoothstep(.5, .7, fbm(P.xz * .0011 + vec2(uWindT * .0042, uWindT * .0016))); c *= 1. - uCloud * cl;
       }
@@ -164,7 +174,16 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       if (fk == 7 || fk == 16) {
         float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.);
         totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
-        if (vPh < uLit) totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(vPh * 37.)) * uNight * (fk == 16 ? 1.3 : 1.7);
+        float ph = vPh, th = uFid > .5 ? uLit * .577 * smoothstep(.25, 1., uNight) : uLit, lit = vPh < th ? 1. : 0.;
+        if (fk == 16) { /* a curtain wall is one quad per face: light it pane by pane (each pane its own number), not the whole face from the building's one
+          number; far off, where panes are under a pixel, it fades to the share that is lit */
+          vec3 Nc = normalize(cross(dFdx(vWP), dFdy(vWP))); float al = abs(Nc.x) > abs(Nc.z) ? vWP.z : vWP.x;
+          vec2 q = vec2(al / ${CURTAIN.w}, vWP.y / ${CURTAIN.h}), f = fract(q); ph = h12(floor(q) + vPh * 97.);
+          float mx = mix(.92, step(.04, f.x) * step(f.x, .96), aa(${CURTAIN.fine})), sp = mix(.68, step(${CURTAIN.sill}, f.y) * step(f.y, .98), aa(${CURTAIN.coarse}));
+          float tc = th * ${CURTAIN.lit}; lit = mix(clamp(tc, 0., 1.), (ph < tc ? 1. : 0.), aa(${CURTAIN.coarse})) * mx * sp;
+        }
+        if (uFid > .5) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(ph * 37.)) * uNight * lit * (fk == 16 ? .8 : 1.0); /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
+        else totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(ph * 37.)) * uNight * lit * (fk == 16 ? 1.3 : 1.7);
       }
       if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5.;
       if (fk == 9) totalEmissiveRadiance += uSkyHor * .12 * (1. - uNight);`);
@@ -180,6 +199,19 @@ export function makeSurface(kind) {
   m.onBeforeCompile = (sh) => patch(sh, ribbon);
   m.customProgramCacheKey = () => 'fs-surface' + (ribbon ? '-r' : '');
   if (kind === 'flat' || ribbon) { m.depthTest = false; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }
+  return m;
+}
+
+// the lamp pools (decision 3.66, fs-lights.js): one soft warm quad on the ground under each lit lamp, added to the picture. Flat like the ground
+// layers (no depth test, painted at order 8.5 after the markings and before every solid), strength = the lamp uniform, so it is 0 by day.
+// aP.y is the pool's strength (0..255); the normal carries the corner (±1, ±1) in x and z.
+export function makePool() {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uLamp: FID.uLamp },
+    vertexShader: 'attribute vec2 aP; varying vec2 vC; varying float vS; void main(){ vC = normal.xz; vS = aP.y / 255.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uLamp; varying vec2 vC; varying float vS; void main(){ float r2 = dot(vC, vC); if (r2 >= 1.0) discard; float f = 1.0 - r2; f = f * f * (0.55 + 0.45 * f); gl_FragColor = vec4(vec3(1.0, 0.60, 0.28) * (f * vS * uLamp * 0.17), 1.0); }',
+    blending: THREE.AdditiveBlending, transparent: false, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
   return m;
 }
 

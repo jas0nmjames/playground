@@ -655,3 +655,16 @@ T["grant_disbursement"] = k("receive a grant", "When the campaign distributes fu
 T["office_catering_order"] = k("order lunch for the office", "When there is a working lunch, I want food delivered, so I can keep the meeting going.", "{buyer} ordered lunch for {n} from {org}.")
 T["self_employed_supplies"] = k("buy what the job needs at {org}", "When tomorrow's job needs supplies, I want them bought, so I can do the work.", "Bought {what} at {org} for work as {an_occ}.")
 T["eviction_filing_fee"] = k("file an eviction", "When a tenant is months behind, I want to file, so I can recover the unit.", "{org} filed an eviction case.")
+# ------------------------------------------------------------------------------------------------ help between households (U5)
+T["help_other_household"] = k("help my family", ["When my family in another home needs a hand, I want to give them my time, so I can keep them going through the week.",
+                                               "When someone in my family is stretched thin, I want to be the one who shows up, so I can take some of the load off them.",
+                                               "When a relative asks for help and I am able, I want to say yes, so I can keep our family looking out for each other."],
+                             ["Helped {who} ({age}): {tasks}.", "Time with {who} ({age}): {tasks}."])
+T["neighbor_help"] = k("lend a hand", ["When someone nearby is stuck, I want to lend a hand, so I can keep the street a place where people look out for each other.",
+                                      "When a neighbor needs something I can do, I want to just do it, so I can be the kind of neighbor I would want next door.",
+                                      "When a friend asks me for a favor, I want to say yes, so I can know they will do the same for me."],
+                       ["Helped {who}: {tasks}.", "Lent a hand to {who}: {tasks}.", "Favor for {who}: {tasks}."])
+T["volunteering"] = k("volunteer", ["When an organization I believe in needs hands, I want to give a few hours, so I can help the people it serves.",
+                                   "When there is a shift to fill, I want to sign up, so I can do my part for the place I live.",
+                                   "When I have a few free hours, I want to put them toward something that matters, so I can feel part of the community."],
+                      ["Volunteered at {org}: {role}.", "A shift at {org}, {role}.", "Gave a few hours to {org} by {role}."])

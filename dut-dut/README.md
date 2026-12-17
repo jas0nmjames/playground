@@ -1,6 +1,7 @@
 ---
 published: 2026-07-20
 updated: 2026-12-03
+tags: generative
 url: https://dutdut.jasonjames.works/
 summary: Write, hear and learn from drumline cadences: paint hits onto a grid, read them as notation, play them on a synthesized drumline and export MIDI, audio or a score.
 pinned: 2
@@ -15,6 +16,8 @@ issue: 111
 dut dut is a web app for writing, hearing and learning from drumline cadences, no notation skills needed. You paint hits onto a grid, one row per drum (a cymbal, a snare, six tenors, five basses), and the app draws the same pattern as percussion staff notation, plays it on a synthesized drumline and explains what you wrote.
 
 **[Open dut dut](https://dutdut.jasonjames.works/)** · Runs in your browser, nothing to install
+
+[Watch a 20-second tour](preview.mp4) (no sound): painting accents and flams, playing along with the score, pinning an insight, the Cadence tab, cycling a beat to triplets, the Preview page and Settings.
 
 ![dut dut's Editor on the Intro section while it plays: the Blocks grid on the left with hits painted for each drum, the Score in the middle with a blue playhead crossing the staff, and the Insights panel on the right listing cards such as "Flams thicken the attack" and "Backbeat accents".](assets/screenshots/02-editor-playing-with-insights.png)
 

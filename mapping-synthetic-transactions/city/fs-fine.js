@@ -5,6 +5,8 @@
 // Light draws none of it. Parked cars are only geometry: they are never picked and never stand for a household or a record.
 import { Geo, box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, cyl, gableRoof, shedRoof, hipRoof, fineOf, windowAt, GAP } from './fs-kits.js';
 
+// an era kit that draws its own entry for a plan sets skip(b): the generic porch forms below then stand aside for that house
+export const PORCH = { skip: null };
 const pickOf = (R, a) => a[Math.floor(R() * a.length)];
 const wpick = (R, o) => { const e = Object.entries(o), t = e.reduce((a, [, v]) => a + v, 0); let x = R() * t; for (const [k, v] of e) if ((x -= v) < 0) return k; return e[0][0]; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -13,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const CAR_KINDS = ['sedan', 'compact', 'suv', 'pickup', 'van', 'old', 'box'];
 const MODERN = ['#e8e8e8', '#1f2328', '#7d8590', '#b8bcc2', '#8c1c1c', '#1e3a66', '#f2f2f0', '#2b2b2b', '#5a6b4a', '#3a3f45', '#9a9fa6', '#3b4c63'];
 const OLDC = ['#7a2e2a', '#c9b48a', '#5a5f3a', '#6d6a64', '#2e4a6b', '#b9b2a2', '#8a5a3a', '#3d3a36'];
-const FARMC = ['#8c1c1c', '#e8e8e8', '#1e3a66', '#5a6b4a', '#c0a060', '#3a3f45'];
+export const FARMC = ['#8c1c1c', '#e8e8e8', '#1e3a66', '#5a6b4a', '#c0a060', '#3a3f45'];
 // body: y0 and height; cab: offset along the long axis (toward the nose is +), length, width, height
 const SHAPES = {
   sedan: { L: 4.7, W: 1.8, y0: 0.25, h: 0.6, cab: [-0.2, 2.5, 1.6, 0.52], wb: 1.45 },
@@ -181,7 +183,7 @@ function houseDetail(g, b, rec) {
   const T = frameOf(b), R = mulberry(h32(b.building_id) ^ 0x3c0ffe), { w, d, fnd, wallH, doorU, garage, roof, wall, wk, ph, hipped, porchy, trim } = H;
   const pc = rgb('#a29d93'), tc = rgb(trim), cond = rec.cond | 0, rise = 0.9;
   // --- porch forms ---
-  if (!porchy) {
+  if (PORCH.skip && PORCH.skip(b)) { /* the era kit draws this entry */ } else if (!porchy) {
     const f = F.porch;
     if (f === 'portico' || f === 'hip' || f === 'shed') {
       const pw = f === 'shed' ? 4.2 : 3.0;
@@ -328,12 +330,12 @@ export function signGeometry(plan, cellOf) {
   const pages = new Map();
   const add = (it, sgn) => {
     const c = cellOf(it), key = c.atlas + ':' + c.page; let P = pages.get(key); if (!P) pages.set(key, (P = { atlas: c.atlas, page: c.page, pos: [], nrm: [], uv: [], idx: [] }));
-    const nx = it.nx * sgn, nz = it.nz * sgn, L = Math.hypot(nx, nz) || 1, ex = nx / L, ez = nz / L, rx = ez, rz = -ex, hw = it.w / 2, off = it.type === 'shop' ? 0 : 0.03;
+    const nx = it.nx * sgn, nz = it.nz * sgn, L = Math.hypot(nx, nz) || 1, ex = nx / L, ez = nz / L, rx = ez, rz = -ex, hw = it.w / 2, off = it.type === 'shop' || it.type === 'num' ? 0 : 0.03;
     const cx = it.x + ex * off, cz = it.z + ez * off, i0 = P.pos.length / 3;
     for (const [s, y, u, v] of [[-1, 0, c.u0, c.v1], [1, 0, c.u1, c.v1], [1, 1, c.u1, c.v0], [-1, 1, c.u0, c.v0]]) { P.pos.push(cx + rx * hw * s, it.y - it.h / 2 + it.h * y, cz + rz * hw * s); P.nrm.push(ex, 0, ez); P.uv.push(u, v); }
     P.idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
   };
-  for (const it of plan.items) { add(it, 1); if (it.type !== 'shop') add(it, -1); }
+  for (const it of plan.items) { add(it, 1); if (it.type !== 'shop' && it.type !== 'num') add(it, -1); }
   const out = [];
   for (const P of pages.values()) out.push({ atlas: P.atlas, page: P.page, pos: new Float32Array(P.pos), nrm: new Float32Array(P.nrm), uv: new Float32Array(P.uv), idx: P.idx.length / 6 * 4 > 65535 ? new Uint32Array(P.idx) : new Uint16Array(P.idx) });
   return out;

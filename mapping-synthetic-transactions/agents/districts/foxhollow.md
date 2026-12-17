@@ -67,6 +67,8 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **H1** · 1994–2008 · The dairy farms are subdivided. Two family dairies sold out as milk prices fell and land values rose. Builders platted them into cul-de-sacs of four-bedroom houses, sold with builder financing to families moving out from the inner suburbs.
   - Types: historical, environmental. Rests on: DH1, Interchanges reach the farms.
+- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.
+  - Types: historical, political. Evidence: E137, E138, E139, E140. Who was left out: Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South. Set beside: H1, The dairy farms are subdivided.
 
 ## Patterns: the records the block's circumstances shape
 
@@ -80,6 +82,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **F6** Lessons and activities (bill): links S1; tagged when job_category matches `lessons_tuition|youth_sports_registration|private_school_tuition|after_school_fee`.
 - **F7** Mortgage and escrow (bill): links EC2, H1; tagged when job_category matches `property_tax_escrow|^housing\.mortgage$`.
 - **F8** Car payments (bill): links EC1, E1; tagged when job_category matches `^transportation\.car_payment$`.
+- **FH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

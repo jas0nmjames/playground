@@ -35,6 +35,7 @@ def doc():
 def test_blocks_file_is_consistent():
     d = doc()
     assert len({b["district"] for b in d["blocks"]}) == len(d["blocks"]), "one block per district"
+    city = {c["id"] for c in d.get("citywide", [])}
     for b in d["blocks"]:
         ids = {c["id"] for c in b["contexts"]}
         pids = {p["id"] for p in b["patterns"]}
@@ -49,7 +50,8 @@ def test_blocks_file_is_consistent():
             for e in c.get("evidence_ids", []):
                 assert re.fullmatch(r"E\d{3}", e), (b["id"], c["id"], e)
         for p in b["patterns"]:
-            assert set(p["links"]) <= ids, (b["id"], p["id"])
+            assert set(p["links"]) <= ids | city, (b["id"], p["id"])  # a pattern may rest on what helped citywide
+            assert p.get("side", "hurt") in ("hurt", "helped"), (b["id"], p["id"])
             for m in p["match"]:
                 assert set(m) <= {"cat", "type", "fee", "outcome"}, (b["id"], p["id"])
                 for v in m.values():
@@ -67,6 +69,61 @@ def test_blocks_file_is_consistent():
             assert b["districtStart"]["loop"] in b["loops"], b["id"]
 
 
+HELPED_FIELDS = ("title", "lines", "body", "left", "year", "evidence_ids", "beside")
+
+
+def check_helped(c, where, ids):
+    """A circumstance that helped says what it did, who it left out (always), and what it is set beside."""
+    for k in HELPED_FIELDS:
+        assert c.get(k), (where, c["id"], k)
+    assert len(c["lines"]) == 2, (where, c["id"])
+    assert set(c["beside"]) <= ids, (where, c["id"], c["beside"])
+    assert not c["under"], (where, c["id"])  # set beside, never resting on: what helped isn't in a friction's chain
+
+
+def test_what_helped():
+    """Decision 4.10: every circumstance says which side it is on, every block has what helped of its own, and the citywide
+    list (what helped in every block) is set beside circumstances that exist."""
+    d = doc()
+    ids_of = {b["id"]: {c["id"] for c in b["contexts"]} for b in d["blocks"]}
+    for b in d["blocks"]:
+        for c in b["contexts"]:
+            assert c["side"] in ("hurt", "helped", "mixed"), (b["id"], c["id"])
+            if c["side"] == "helped" and "left" in c:
+                check_helped(c, b["id"], ids_of[b["id"]])
+        own = [c for c in b["contexts"] if c["side"] == "helped" and "left" in c]
+        assert own, (b["id"], "no researched entry of its own")
+    assert d["citywide"], "the citywide list is empty"
+    seen = set()
+    for c in d["citywide"]:
+        assert c["side"] == "helped" and c["layer"] in ("hist", "pol", "econ", "env", "soc") and len(c["rep"]) == 2, c["id"]
+        assert c["id"] not in seen and all(c["id"] not in ids for ids in ids_of.values()), c["id"]
+        seen.add(c["id"])
+        beside = c["beside"]
+        assert isinstance(beside, dict) and set(beside) <= set(ids_of), c["id"]
+        for bid, xs in beside.items():
+            check_helped(dict(c, beside=xs), bid, ids_of[bid])
+        for e in c["evidence_ids"]:
+            assert re.fullmatch(r"E\d{3}", e), (c["id"], e)
+
+
+def test_help_between_households_is_a_helped_pattern_in_every_block():
+    """U6: every block tags its households' community.* records (help to kin and neighbors, volunteering) with a helped
+    pattern that rests on the citywide entry HC4, so the lens counts them and What helped keeps them lit."""
+    import re as _re
+    for b in doc()["blocks"]:
+        hp = [p for p in b["patterns"] if p.get("side") == "helped"]
+        assert len(hp) == 1, b["id"]
+        p = hp[0]
+        assert "HC4" in p["links"] and p["kind"] == "unpaid", b["id"]
+        for cat in ("community.help_other_household", "community.neighbor_help", "community.volunteering"):
+            assert any(all(_re.search(v, cat) for v in m.values()) for m in p["match"]), (b["id"], cat)
+        # first match wins: no earlier pattern claims a community record
+        for q in b["patterns"][:b["patterns"].index(p)]:
+            for m in q["match"]:
+                assert not ("cat" in m and _re.search(m["cat"], "community.neighbor_help")), (b["id"], q["id"])
+
+
 def test_every_district_has_its_deeper_layers():
     """In district mode the lens shows a historical, political, economic and built circumstance for every district."""
     for b in doc()["blocks"]:
@@ -81,6 +138,8 @@ def test_published_runs_keep_their_tags():
         runs = json.load(f)["runs"]
     now, checked = tagger_inputs(doc()), 0
     for r in runs:
+        if r["version"] != "v2":
+            continue  # v1 is never rebuilt; its zip keeps the blocks.json it was tagged with
         path = os.path.join(REPO_DIR, r["path"])
         if not os.path.exists(path):
             continue
@@ -98,7 +157,8 @@ def test_old_and_new_blocks_tag_the_same(run10, tmp_path):
         pytest.skip("the published baseline run is not in this checkout")
     old = tmp_path / "blocks_published.json"
     old.write_bytes(published_blocks(PUBLISHED))
-    assert json.loads(old.read_bytes()) != doc(), "expected the published blocks.json to predate this one"
+    if json.loads(old.read_bytes()) == doc():
+        pytest.skip("the published baseline run already ships this blocks.json")
     out = tmp_path / "old"
     subprocess.run([sys.executable, os.path.join(SIM_DIR, "simulate.py"), "--households", str(TEST_HOUSEHOLDS), "--out", str(out),
                     "--overrides", "", "--blocks", str(old)], check=True, cwd=SIM_DIR, capture_output=True)

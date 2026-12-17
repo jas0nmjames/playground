@@ -4,7 +4,7 @@ updated: 2026-12-09
 tags: generative
 url: https://medianville.jasonjames.works/
 title: Medianville
-summary: v6, the realistic city, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
+summary: v7, the realistic city with its crowd, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
 status: active
 issue: 115
@@ -72,15 +72,15 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ![The Miniature at noon with its names on chips: Flows opens and shows Records, ribbons run between the six districts as the board is zoomed out, and the folded-map button then opens the printed map sheet of Downtown over the city.](readme-media/01-city.gif)
 
-**People and cars are real trips.** Every walker, car and paratransit van is a record with a travel mode, routed along the plan's streets, and nothing else moves: there is no filler traffic in either city. Tap one to open its record; it shows the person's age, and strollers, canes and wheelchairs appear only where the data calls for them. In Full scale on Balanced and High the camera follows the one you tap for a few seconds, and walking legs are drawn ([3.37](story/decisions.md#337-movers-are-records-in-motion-in-both-cities)).
+**People and cars are real trips.** Every walker, car and paratransit van is a record with a travel mode, routed along the plan's streets, and no other car or van moves: there is no filler traffic in either city. Tap one to open its record; it shows the person's age, and strollers, canes and wheelchairs appear only where the data calls for them. In Full scale on Balanced and High the camera follows the one you tap for a few seconds, and walking legs are drawn ([3.37](story/decisions.md#337-movers-are-records-in-motion-in-both-cities)). The one exception is Full scale's **background crowd** on Balanced and High: people on the sidewalks who are not records, there so the streets don't read as empty, as many as a district and hour suggest (a look, not data). Record walkers carry a small diamond in their record's colour, a tap on a crowd figure says what it is, and View settings turns the crowd off ([3.68](story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)).
 
 ![Full scale at noon on High quality, lit like the era kits lab: Downtown's grid of brick rowhouses, apartment blocks and towers from above, failure flags on the places where attempts stopped, the district tabs along the top with Downtown chosen, the minimap in the corner and the Activity panel on the right.](readme-media/08-full-scale.webp)
 
-**Full scale's light and detail.** The sky follows the camera and lights the city with the sun: sky and hemisphere light, exposure and a grade on every quality level, the same look as the era kits lab, and cameras that keep the sun behind or beside you ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.47](story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). On Balanced and High, yard trees are the lab's lobed trees ([3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high)), shops and places carry lettered signs, streets have name blades, cars come in seven kinds, parking lots are about half full, windows have sills and muntins, porches have their own forms, and wires run between the poles ([3.36](story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)). About half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) ([3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)).
+**Full scale's light and detail.** The sky follows the camera and lights the city with the sun: sky and hemisphere light, exposure and a grade on every quality level, the same look as the era kits lab, and cameras that keep the sun behind or beside you ([3.46](story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.47](story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). On Balanced and High, yard trees are the lab's lobed trees ([3.48](story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high)), shops and places carry lettered signs, streets have name blades, cars come in seven kinds, parking lots are about half full, windows have sills and muntins, porches have their own forms, and wires run between the poles ([3.36](story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)). About half of Fox Hollow's houses show owner changes (porches, sheds, fences, solar panels, new door colors) ([3.31](story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). Era kit detail on Balanced and High: Downtown's fronts, storefronts, street trees and warmer night windows; Open country's farmsteads, barns and fence lines; Fox Hollow's fronts and garage doors; Ashford Mills' porches, owner colours and roof wear; Dunmore's porches, garages and gardens; Larkin Avenue's dormers, fences and back yards; street light pools at dusk ([3.60 to 3.66](story/decisions.md#360-downtown-frames-the-courthouse-era-kit-detail-per-district-starting-with-downtown)).
 
 ![Full scale on High quality at noon, Downtown: the camera drops from above to a street between brick towers and rowhouses, lit by the sun, with failure flags on the places where attempts stopped, a car on the street and an activity path crossing the block.](readme-media/08-full-scale.gif)
 
-**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
+**Moving around Full scale.** Drag (or swipe two fingers on a trackpad) to pan, scroll a mouse wheel or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Zoom past 40 m for street level; Back up (or B) lifts you out. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
@@ -106,9 +106,9 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ## Data explorer
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn't work* counts what the run's summary calls a failure, 6,168 on the baseline day: the 5,009 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel's Failures in the city count the same 6,168.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn't work* counts what the run's summary calls a failure, 6,840 on the baseline day: the 5,677 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,163 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel's Failures in the city count the same 6,840.
 
-![The data explorer on the baseline day. Ticking Didn't work narrows 202,402 records to 6,168, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
+![The data explorer on the baseline day. Ticking Didn't work narrows 211,974 records to 6,840, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
@@ -117,6 +117,8 @@ Records, households, people, organizations and a summary, with filters, search, 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](readme-media/07-lens.gif)
+
+**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). In the Miniature, the selected record's or household's block is outlined on the board, or its district's cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
@@ -133,31 +135,35 @@ How it's built: [`llms.txt`](llms.txt) is written by hand, with the provenance n
 - **Composite:** the systems lens blocks.
 
 Main limits:
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](reference/medianville-help-jobs-design.md)). Money from family and friends after a shortfall is not.
+- The [source bias audit](reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](sources/bias_audit.csv)).
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
+- Race and ethnicity are drawn from each district's mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles come from the simulator's district table, not from the city plan's map, so a trip's drawn route can differ from its miles.
 - Car movement is rough in places: cars turn without easing, some start at the curb or fade in, and they can bunch up.
 - On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
-What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
+What the model can't see yet (money between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
 
 The full list is on the [About page](https://medianville.jasonjames.works/about/).
 <!-- END features-body -->
 
 ## What's next
 
-The latest pass, M8 (viewer v6), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks ([3.68](story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)); added the lens's "what helped" switch, a phone layout for the lens and the selected record's block outlined on the Miniature; rebuilt the 19 days with help between households (U6); audited the sources for whom they miss; and fixed two-finger panning, taps at fast playback on iPhone and failure flag counts that showed upside down. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+
+The current plan and its status table are in [the Medianville project plan](reference/medianville-project-plan.md).
 
 Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
 - Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
 
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground ([logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
-- The systems lens showing what helped places, not only what held them back.
+- The systems lens's Today plate made of the Miniature's tiles, with a locator on the board (the board half is done).
 - A triple bottom line overlay: people, planet, profit.
-- Unpaid help between households, in the next simulator run.
-- The board's edge, next: a title block, a scale bar and a north arrow on the rim, and the same A to X / 1 to 18 grid on the county map sheet.
+- Money between households, and the swaps (a relative's ride, a grandparent's day) that change existing records, in the next simulator run.
 - Evals of how realistic the records are.
 
 ## History
@@ -173,11 +179,11 @@ The work is told as milestones, each with its own chapter in [the story](story/)
 | [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
 | [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
 | [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
-| [M8 The realistic city](story/08-realistic-city/) | v6 | v6, the realistic city ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
+| [M8 The realistic city](story/08-realistic-city/) | v6 and v7 | v6, the realistic city ([archived](archive/v6-realistic-city/)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab; then v7 ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7)), the same city with its crowd, the lens switch, help between households and the equity audit | v2, on plan-v2 | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
 
-No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26, 2026-12-03 and 2026-12-09.
+No viewer v2 shipped; the numbering skips it. v4, v5, v6 and v7 are dated 2026-11-26, 2026-12-03, 2026-12-09 and 2026-12-17.
 
 **Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
 
@@ -187,7 +193,8 @@ No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26
 | v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
 | v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon; latest until v6 | [Archive](archive/v5-full-scale/) · [`viewer-v5`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) |
-| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High. **Latest.** It gets its frozen copy in the archive only when v7 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) · [the viewer](./) |
+| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High; latest until v7 | [Archive](archive/v6-realistic-city/) · [`viewer-v6`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) |
+| v7 | commit set once merged ([#233](https://github.com/jas0nmjames/playground/pull/233)) | 2026-12-17 | The same city with its crowd: Full scale's background walkers (record walkers marked), glass towers lit pane by pane, the lens's What hurt / What helped / Both switch and its blocks on the Miniature, the lens stack on phones, the map sheet's A–X / 1–18 grid, help between households in the published days, and fixes for iPhone taps and two-finger drags. **Latest.** It gets its frozen copy in the archive only when v8 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 
@@ -197,7 +204,7 @@ No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26
 |---|---|---|
 | v1: Wednesday, March 3, 2027 | `data/halvern_2027-03-03.zip` | Frozen as shipped. The archived viewers load it. |
 | v1, renamed | `data/medianville_2027-03-03.zip` | The same run with only the city's name changed, written by `tools/rename_run.py`. The latest viewer and the explorer list it in their day menu as v1. |
-| v2: the evidence update | `data/runs/v2/medianville_<date>.zip`, 19 days listed in `data/runs/manifest.json`; simulator in `sim/` (the `medianville_sim` package), frozen at commit `dd0e6b6` | Current, 2026-11-21. The baseline day (Wednesday, March 3, 2027, with 300 hand-written records) and the 18 typed days that stand for 2027. The latest viewer and the explorer open the baseline day; `?run=<id>` or the day menu opens another. See the [data update plan](story/03-grounding-in-evidence/medianville-data-update-plan.md) and the [close reading](story/05-more-time/medianville-v2-close-reading.md). |
+| v2: the evidence update | `data/runs/v2/medianville_<date>.zip`, 19 days listed in `data/runs/manifest.json`; simulator in `sim/` (the `medianville_sim` package), with help between households (plan U5) | Current, rebuilt 2026-12-16 (first packed 2026-11-21 at `dd0e6b6`). The baseline day (Wednesday, March 3, 2027, with 300 hand-written records) and the 18 typed days that stand for 2027. The latest viewer and the explorer open the baseline day; `?run=<id>` or the day menu opens another. See the [data update plan](story/03-grounding-in-evidence/medianville-data-update-plan.md) and the [close reading](story/05-more-time/medianville-v2-close-reading.md). |
 | v2, phase 4: March 1–31, 2027, carried day to day | GitHub Release `medianville-v2-month-2027-03`: [download (about 460 MB), not needed to use the site](https://github.com/jas0nmjames/playground/releases/download/medianville-v2-month-2027-03/medianville_2027-03_month.zip) | Built 2026-11-20 and rebuilt 2026-11-21 on the frozen simulator: 5.7 million records with the chains across days (unpaid bills, shutoffs, overdrafts, payday and title loans). The pages never load it. Checks and summary in `sim/evidence/results/v2_month_2027-03/`; see the [month run record](story/05-more-time/medianville-2027-03-month-run-record.md). |
 
 ## Running them locally
@@ -216,7 +223,17 @@ The README's GIFs (`readme-media/`) are taken the same way, from a local server 
 node tools/capture_readme_gifs.mjs
 ```
 
-That retakes all seven at 1280 × 800, written 800 px wide at 10 frames a second; name some (`node tools/capture_readme_gifs.mjs 02 05`) to retake only those, and add `--frames DIR` to save about one frame a second of each, read back from the GIF, to look at. No page on the site loads them.
+That retakes all eight (01 to 08, Full scale included) at 1280 × 800, written 800 px wide at 10 frames a second; name some (`node tools/capture_readme_gifs.mjs 02 05`) to retake only those, and add `--frames DIR` to save about one frame a second of each, read back from the GIF, to look at. No page on the site loads them. After the Dec 17 changes, retake **08-full-scale** (the crowd, failure flags the right way up, dusk and night lighting), **07-lens** (the selected block's outline on the Miniature), **01-city** and **00-miniature-board.jpg** (flag counts were upside down; `00` is a still, so take it by hand), and **02-household** if its failure flag shows.
+
+The social video (a silent, square cut of the features for LinkedIn, with captions and GIF loops) is rendered by `tools/capture_social_video.mjs`; it needs Node 22 or later, Google Chrome and ffmpeg, and takes about six minutes. From this folder:
+
+```bash
+node tools/capture_social_video.mjs
+```
+
+It writes `social/out/` (git ignores it); the shots and options are in [`social/storyboard.md`](social/storyboard.md).
+
+The site's pages load [Plausible](https://plausible.io/) for privacy-friendly analytics (no cookies). The viewer tests stub it so a blocked request can't fail a page-error check.
 
 
 ## Running the simulator
@@ -245,10 +262,11 @@ python3 ../tools/pack_month.py month evidence/results/v2_month_2027-03 ../data/m
 
 The typed-day year: `python3 evidence/checks.py run OUT --label TEXT`. Tests: `python3 -m pytest tests --run-slow`.
 
-The published days (phase 5): run the baseline day and each typed day into one folder (`simulate.py --out runs/2027-03-03`, then `--date D [--weather W] --out runs/D` for each day `evidence/typed_days.py` lists), then
+The published days (phase 5, rebuilt in U6; see the [run record](story/05-more-time/medianville-v2-run-record.md)): run the baseline day and each typed day into one folder (`simulate.py --out runs/2027-03-03`, then `--date D [--weather W] --out runs/D` for each day `evidence/typed_days.py` lists), then
 
 ```bash
-python3 ../tools/pack_runs.py runs --commit dd0e6b6
+python3 ../tools/pack_runs.py runs --commit "4c4cfc44 (U6: help between households and a new hand-written sample)"
+python3 ../tools/retag_blocks.py
 ```
 
 which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`, the same bytes every time. The baseline day picks up the hand-written text from `sim/detailed_overrides.csv` by itself. `tools/sample_records.py` draws a stratified sample of a run as readable cards (the close reading) or one line a record (for writing); `tools/merge_detailed.py` merges `sim/detail_parts/part*.txt` into the overrides.
@@ -257,14 +275,14 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer (v6): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `index.html` | The latest viewer (v7): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. Its feature and limits sections are generated from `docs/features.md`. |
 | `docs/features.md` | The one source for the feature docs: the opening, the city, the data explorer, the systems lens, what's real and the main limits. `node scripts/build.js` (from the repository root) writes it into this README and `about/index.html` between their `features-` markers and into the viewer line of `llms.txt`; `node scripts/build.js --check` fails when they drift. Edit it, not the generated blocks. `tools/features.js` does the writing ([decision 6.9](story/decisions.md#69-the-feature-docs-have-one-source)). |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
 | `sound.js` | The latest viewer's sound, generated in the browser with Web Audio |
-| `archive/` | The frozen viewers, one folder each (v1, the first viewer; v3 as first shipped with its `real-day.js`; v4, the refined city, the last build before Full scale, with its own `systems-lens/` and `explorer/`), each with its own README, and an [index page](archive/) that shows them side by side |
-| `v1/index.html`, `v3/index.html`, `v4/index.html` | Redirects to the archive, so old links and bookmarks still work |
+| `archive/` | The frozen viewers, one folder each (v1, the first viewer; v3 as first shipped with its `real-day.js`; v4, the refined city, the last build before Full scale; v5, Full scale; v6, the realistic city; the last three each with their own `systems-lens/` and `explorer/`), each with its own README, and an [index page](archive/) that shows them side by side |
+| `v1/index.html`, `v3/index.html`, `v4/index.html`, `v5/index.html`, `v6/index.html` | Redirects to the archive, so old links and bookmarks still work |
 | `systems-lens/index.html` | The systems lens: the layers, callouts, loops and details sheet, with its prototype content built in |
 | `explorer/index.html` | The data explorer: loading, tables, filters, search, group-by, detail sheets and summary, in one page |
 | `systems-lens/directions.html` | The three directions tried first (Section, Exploded view, The Works), in their original hand-drawn style |
@@ -291,6 +309,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, play.jasonjames.works and medianville.jasonjames.works |
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
 | `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, two stills of Full scale and the map sheet (`08-full-scale.webp`, `09-map-sheet.webp`, copied from `screenshots/wave3a/` until they can be retaken as GIFs), and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
+| `social/`, `tools/capture_social_video.mjs` | The social video: its storyboard (`social/storyboard.md`) and the script that renders it, with captions, an opening card, closing cards and GIF loops, into `social/out/` (not committed) |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
 | `LICENSE-DATA`, `CITATION.cff` | The CC BY 4.0 notice for the data and documents, and how to cite them (see [License](#license)) |
 
@@ -475,6 +494,44 @@ The v6 docs pass was one Claude Code session (claude-sonnet-5-5) on December 9, 
 | November 25, 2026 | Claude Code (the systems lens on laptops) | claude-opus-5-5 | 1.260 kWh | 0.486 kg CO₂ | 0.630 L |
 | December 2, 2026 | Claude Code, cloud (chapter-one release) | claude-sonnet-5-5 | not measured | — | — |
 | December 9, 2026 | Claude Code, cloud (v6 docs pass) | claude-sonnet-5-5 | not measured | — | — |
+| November 27, 2026 | Claude Code (Miniature fidelity pass: [#142](https://github.com/jas0nmjames/playground/pull/142)) | claude-sonnet-5-5 | not measured | — | — |
+| November 30, 2026 | Claude Code (the four labs from the Claude app: [#144](https://github.com/jas0nmjames/playground/pull/144)) | claude-sonnet-5-5 | not measured | — | — |
+| November 30, 2026 | Claude Code (era kits lab, Nov 30 pass: [#145](https://github.com/jas0nmjames/playground/pull/145)) | claude-opus-5-5 | not measured | — | — |
+| December 1, 2026 | Claude Code (city plan spec, decisions 5.6 and 3.16: [#146](https://github.com/jas0nmjames/playground/pull/146), [#147](https://github.com/jas0nmjames/playground/pull/147), [#149](https://github.com/jas0nmjames/playground/pull/149)) | claude-opus-5-5 | not measured | — | — |
+| December 1, 2026 | Claude Code (wave 2: the city plan as data: [#148](https://github.com/jas0nmjames/playground/pull/148)) | claude-opus-5-5, claude-sonnet-5-5 | not measured | — | — |
+| December 2, 2026 | Claude Code (wave 3a: the Full scale city: [#150](https://github.com/jas0nmjames/playground/pull/150)) | claude-opus-5-5, claude-sonnet-5-5 | not measured | — | — |
+| December 2, 2026 | Claude Code (chapter two; Full scale fidelity: [#152](https://github.com/jas0nmjames/playground/pull/152), [#153](https://github.com/jas0nmjames/playground/pull/153)) | claude-sonnet-5-5 | not measured | — | — |
+| December 3, 2026 | Claude Code (Miniature board edge: [#154](https://github.com/jas0nmjames/playground/pull/154)) | claude-opus-5-5 | not measured | — | — |
+| December 3, 2026 | Claude Code (docs, phone fixes, archive v4: [#155](https://github.com/jas0nmjames/playground/pull/155), [#157](https://github.com/jas0nmjames/playground/pull/157), [#158](https://github.com/jas0nmjames/playground/pull/158), [#161](https://github.com/jas0nmjames/playground/pull/161)) | claude-sonnet-5-5 | not measured | — | — |
+| December 8, 2026 | Claude Code (overnight research; layout exploration, A5: [#165](https://github.com/jas0nmjames/playground/pull/165), [#169](https://github.com/jas0nmjames/playground/pull/169)) | claude-opus-5-5 | not measured | — | — |
+| December 8, 2026 | Claude Code (Full scale session 2; movers from real trips: [#166](https://github.com/jas0nmjames/playground/pull/166), [#167](https://github.com/jas0nmjames/playground/pull/167)) | claude-opus-5-5, claude-sonnet-5-5 | not measured | — | — |
+| December 8, 2026 | Claude Code (ring options logged as no-go: [#168](https://github.com/jas0nmjames/playground/pull/168)) | claude-sonnet-5-5 | not measured | — | — |
+| December 8, 2026 | Claude Code (wave 3v: A5, the valley city: [#170](https://github.com/jas0nmjames/playground/pull/170)) | claude-opus-5-5, claude-sonnet-5-5 | not measured | — | — |
+| December 8–9, 2026 | Claude Code (M8 tracks A, C, D and E: [#171](https://github.com/jas0nmjames/playground/pull/171), [#172](https://github.com/jas0nmjames/playground/pull/172), [#173](https://github.com/jas0nmjames/playground/pull/173)) | claude-opus-5-5, claude-sonnet-5-5 | not measured | — | — |
+| December 9, 2026 | Claude Code (lens colours in Firefox: [#174](https://github.com/jas0nmjames/playground/pull/174)) | claude-opus-5-5 | not measured | — | — |
+| December 9, 2026 | Claude Code (pinned name chips; v6 GIFs: [#175](https://github.com/jas0nmjames/playground/pull/175), [#179](https://github.com/jas0nmjames/playground/pull/179)) | claude-sonnet-5-5 | not measured | — | — |
+| December 10, 2026 | Claude Code (subdomain URLs: [#182](https://github.com/jas0nmjames/playground/pull/182)) | claude-opus-5-5 | not measured | — | — |
+| December 10, 2026 | Claude Code (social video: [#185](https://github.com/jas0nmjames/playground/pull/185)) | claude-sonnet-5-5 | not measured | — | — |
+| December 14–15, 2026 | Claude Code (help audit, labeler note, sweep: [#187](https://github.com/jas0nmjames/playground/pull/187), [#188](https://github.com/jas0nmjames/playground/pull/188), [#189](https://github.com/jas0nmjames/playground/pull/189)) | claude-opus-5-5 | not measured | — | — |
+| December 15, 2026 | Claude Code (fidelity 3, six districts: [#190](https://github.com/jas0nmjames/playground/pull/190), [#191](https://github.com/jas0nmjames/playground/pull/191), [#192](https://github.com/jas0nmjames/playground/pull/192), [#193](https://github.com/jas0nmjames/playground/pull/193), [#194](https://github.com/jas0nmjames/playground/pull/194), [#195](https://github.com/jas0nmjames/playground/pull/195)) | claude-opus-5-5, claude-sonnet-5-5 | not measured | — | — |
+| December 15, 2026 | Claude Code (research pass E into the repo; the plan into the repo: [#196](https://github.com/jas0nmjames/playground/pull/196), [#199](https://github.com/jas0nmjames/playground/pull/199)) | claude-sonnet-5-5 | not measured | — | — |
+| December 15, 2026 | Claude Code (help jobs design; street lighting: [#197](https://github.com/jas0nmjames/playground/pull/197), [#198](https://github.com/jas0nmjames/playground/pull/198)) | claude-opus-5-5 | not measured | — | — |
+| December 16, 2026 | Claude Code (explorer to viewer; impacts I1 and I5: [#207](https://github.com/jas0nmjames/playground/pull/207), [#210](https://github.com/jas0nmjames/playground/pull/210)) | claude-opus-5-5 | not measured | — | — |
+| November 30 to December 16, 2026 | Claude app (labs, research pass E, the project plan) | (not recorded) | not measurable from here | — | — |
 | **Total (countable)** | | | **34.380 kWh** | **13.271 kg CO₂** | **17.190 L** |
 
-[^claude]: assuming 18 Wh per model API request; carbon at 0.386 kg CO₂ per kWh and water at 0.5 L per kWh, as across this playground; does not include estimate for foundation model training. The Claude Code rows are the three passes above: 39 and 6 requests measured in the session transcript, and 56 for the third, of which 41 were measured before this README was written and 15 are an estimate for the README, the commit, the pull request and the reply. The first pass was estimated at 32 requests when it shipped and measured at 39 afterwards. That's 101 requests in all; at the time of measuring, the session had used ≈ 24M tokens, about 97% of them cache reads. The phase 5 row is 300 requests: 285 measured in the session's transcript and its two reader agents' transcripts (deduplicated by message id; about 106M tokens, nearly all cache reads), and 15 estimated for the last commit, the pull request and the reply. The phase 6 row is 181 requests: 151 measured in the session's transcript and its three web-reading agents' transcripts (deduplicated by message id; about 42M tokens, 98% of them cache reads), and 30 estimated for the README, the commits, the pull request and the reply. The polish pass row is 120 requests: 104 measured in the session's transcript (deduplicated by message id; about 18M tokens, 98% of them cache reads), and 16 estimated for the README, the last commit and the reply. The sources and docs review is an estimate of about 45 requests, counted from the session's tool calls. The M7 first pass row is 165 requests: 157 measured in the session's transcript (deduplicated by message id; about 54M tokens, 98% of them cache reads), and 8 estimated for the last commit, the pull request's update and the reply. The public sharing pass row is 150 requests: 128 measured in the session's transcript (deduplicated by message id; about 34M tokens, 99% of them cache reads), and 22 estimated for the last edits, the commit, the pull request and the reply. The lens on laptops row is 70 requests: 55 measured in the session's transcript (deduplicated by message id; about 8.5M tokens, 97% of them cache reads), and 15 estimated for the README, the commits, the pull request and the reply.
+[^claude]: assuming 18 Wh per model API request; carbon at 0.386 kg CO₂ per kWh and water at 0.5 L per kWh, as across this playground; does not include estimate for foundation model training. The Claude Code rows are the three passes above: 39 and 6 requests measured in the session transcript, and 56 for the third, of which 41 were measured before this README was written and 15 are an estimate for the README, the commit, the pull request and the reply. The first pass was estimated at 32 requests when it shipped and measured at 39 afterwards. That's 101 requests in all; at the time of measuring, the session had used ≈ 24M tokens, about 97% of them cache reads. The phase 5 row is 300 requests: 285 measured in the session's transcript and its two reader agents' transcripts (deduplicated by message id; about 106M tokens, nearly all cache reads), and 15 estimated for the last commit, the pull request and the reply. The phase 6 row is 181 requests: 151 measured in the session's transcript and its three web-reading agents' transcripts (deduplicated by message id; about 42M tokens, 98% of them cache reads), and 30 estimated for the README, the commits, the pull request and the reply. The polish pass row is 120 requests: 104 measured in the session's transcript (deduplicated by message id; about 18M tokens, 98% of them cache reads), and 16 estimated for the README, the last commit and the reply. The sources and docs review is an estimate of about 45 requests, counted from the session's tool calls. The M7 first pass row is 165 requests: 157 measured in the session's transcript (deduplicated by message id; about 54M tokens, 98% of them cache reads), and 8 estimated for the last commit, the pull request's update and the reply. The public sharing pass row is 150 requests: 128 measured in the session's transcript (deduplicated by message id; about 34M tokens, 99% of them cache reads), and 22 estimated for the last edits, the commit, the pull request and the reply. The rows from November 27 on were added on December 16, 2026 from the pull requests' commits (the [impacts audit](reference/medianville-impacts-audit.md)); their sessions weren't counted, so they say "not measured" rather than guess. The lens on laptops row is 70 requests: 55 measured in the session's transcript (deduplicated by message id; about 8.5M tokens, 97% of them cache reads), and 15 estimated for the README, the commits, the pull request and the reply.
+
+### The people who labeled the data
+
+The table counts electricity and water. It leaves out people. The models that built Medianville were shaped by workers who labeled, ranked and moderated text, and they deserve credit.
+
+How many people did this work for current Claude models, for how long and at what pay: **undisclosed**. Labs don't publish it, and this page won't fill the gap with an old number.
+
+What is on record from earlier years:
+
+- Workers in Kenya, employed through Sama, labeled toxic text for OpenAI for about $1.32 to $2 an hour ([TIME, Billy Perrigo, January 18, 2023](https://time.com/6247678/openai-chatgpt-kenya-workers/)).
+- Annotation is done by an opaque, global workforce ([New York magazine with The Verge, Josh Dzieza, "AI Is a Lot of Work", June 20, 2023](https://nymag.com/intelligencer/article/ai-artificial-intelligence-humans-technology-business-factory.html)).
+- Karya, a nonprofit in India, pays above-minimum wages and shares royalties when the data is resold, so a better model exists ([TIME, Billy Perrigo, July 27, 2023](https://time.com/6297403/the-workers-behind-ai-rarely-see-its-rewards-this-indian-startup-wants-to-fix-that/)).
+
+What you can do: read workers' own reports, zines and films at the [Data Workers' Inquiry](https://data-workers.org), and look up how data-work employers rate at [Fairwork](https://fair.work).

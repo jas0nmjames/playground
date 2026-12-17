@@ -52,6 +52,13 @@ h1 small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
 #err{display:none;position:absolute;inset:0;place-items:center;padding:24px;text-align:center}
 @media(max-width:700px){#hud{display:none}#legend{font-size:11px;padding:5px 8px 5px 6px;gap:1px}#bar2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar2 .seg,#bar2 .grp{flex-wrap:nowrap;flex:none}header,#bar2{padding:7px 10px;gap:6px 8px}h1 small{display:none}.seg button{padding:5px 8px;font-size:12.5px}#card{max-height:42%}.lbl{display:none}}
 </style>
+
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
 </head>
 <body>
 <header>
@@ -1012,7 +1019,7 @@ const D3P = {
   stone: ['#b8a890', '#a89880', '#c9b99f', '#9c8f7e'], brick: ['#9a5a44', '#8a4e3c', '#a06850', '#b07a5a'],
 };
 function hoaH(plan, year, ctx = {}) {
-  let cond = wpk({ kept: 7, fair: 3, tired: 1 }); const drift = cond === 'kept' && ch(0.14); if (drift) cond = 'fair';
+  let cond = wpk({ kept: 62, fair: 27, tired: 11 }); const drift = cond === 'kept' && ch(0.14); // the shared mix, as Full scale draws it; a drifting house keeps its weeds and stays kept
   const H = { era: 'Fox Hollow (D3)', model: plan, year, cond, v: [], roof: wear(pk(D3P.roof), cond, 0.5), trim: '#f4f2ec', door: pk(D3P.door), shut: pk(D3P.shut), wallM: 'wall', wallC: wear(pk(D3P.siding), cond, 0.6), grid: ch(0.75) };
   H.elev = pk(['A', 'B', 'C']); H.v.push('Elevation ' + H.elev); H.gableM = 'wall'; H.gableC = H.wallC;
   H.front = H.elev === 'A' ? 'Vinyl' : wpk({ stone: 2, brick: 1, shake: 1, vinyl: 1 }); H.v.push({ Vinyl: 'All vinyl', vinyl: 'All vinyl', stone: 'Stone water table', brick: 'Brick front, vinyl sides', shake: 'Shake gables' }[H.front]);
@@ -1024,7 +1031,7 @@ function hoaH(plan, year, ctx = {}) {
 const OWN = { door: ['#2f5d7a', '#8c2f2f', '#3f5f4a', '#c9a23a', '#1d1f21', '#6a4a6e', '#b85c38'], off: ['#8c9a86', '#a89478', '#7f8e99', '#b9a68c', '#9a8f84', '#a3a88a', '#c2a99a'], tree: ['#6e3a36', '#7d4a3a', '#8a8a3e', '#557a3a'] };
 function owners(H, ctx, drift) {
   const O = H.own = {}, ov = H.ov = [], add = (k, val, label) => { O[k] = val; ov.push(label); };
-  if (drift) add('drift', true, 'Drifting: siding faded, beds gone to weeds');
+  if (drift) add('drift', true, 'Beds gone to weeds');
   if (!ch(0.8)) { ov.push('Much as the builder left it'); return; }
   const back = wpk({ none: 6, screen: 1.4, sun: 0.6, deck: 2.5, patio: 2 }); if (back !== 'none') add('back', back, { screen: 'Screened porch out back', sun: 'Sunroom added', deck: 'Bigger deck', patio: 'Paver patio' }[back]);
   const kit = wpk({ none: 5, shed: 3, play: 2 }); if (kit !== 'none') add('kit', kit, kit === 'shed' ? 'Garden shed' : 'Wooden play set');
@@ -1104,7 +1111,7 @@ const D3M = {
       pick(-sd * 11, z - 5.5, sd * 13, z + 7.4, 9.2); return { m, front: z + 7.4, du: us[1] - sd * 3.6, dx: g.x - sd * 1.5, dz: g.z + 3.8, gar: true, wide: true, wider: true }; } },
 };
 function yardD3(H, lot, h, ctx) {
-  const w = lot.w, dep = lot.dep; lawn(-w / 2, -0.2, w / 2, -dep + 0.2, H.cond === 'kept' ? pk(['#5f9a3f', '#66a044', '#5a9440']) : lawnC(H.cond));
+  const w = lot.w, dep = lot.dep; lawn(-w / 2, -0.2, w / 2, -dep + 0.2, hexMix(pk(['#62983f', '#66a044', '#609840']), '#8d9a58', { kept: 0, fair: 0.1, tired: 0.2 }[H.cond])); // one family of greens, a little warmer when tired: neighbours don't make a patchwork
   const O = H.own || {}, dw = h.wider ? 8 : 5.8; pave(h.dx, h.dz / 2, dw, -h.dz, 'conc', '#c8c3b8');
   if (O.drive) { pave(h.dx + lot.side * (dw / 2 + 1.4), h.dz / 2 + 0.6, 2.8, -h.dz + 1.2, O.drive === '#4f4f54' ? 'asphalt' : 'conc', O.drive, 0.03); if (ch(0.5)) car(h.dx + lot.side * (dw / 2 + 1.4), h.dz + 2.6, HP, pk(['pickup', 'suv', 'compact'])); }
   const wz = h.front; pave((h.dx + h.du) / 2, wz + 0.6, Math.abs(h.dx - h.du) + 0.6, 1.1, 'conc', '#c8c3b8', 0.03); pave(h.du, wz / 2 + 0.3, 1.1, Math.abs(wz) - 0.6, 'conc', '#c8c3b8', 0.03);
@@ -1175,11 +1182,11 @@ function companyRow(lot, n, ctx) {
   for (let k = 0; k < n; k++) {
     let H; for (let t = 0; t < 8; t++) { H = millH('rowunit', 1906); H.v = H.v.filter((s) => !s.includes('roof') && s !== 'Rear shed addition');
       H.porch = wpk({ open: 4, enclosed: 1, removed: 1, iron: 2 }); H.v.push({ open: 'Original porch', enclosed: 'Porch enclosed', removed: 'Porch removed', iron: 'Iron porch posts' }[H.porch]);
-      H.reroof = wpk({ old: 3, new: 2.5, tarp: 0.45 }); H.v.push({ old: 'Original roof, faded', new: 'Re-roofed', tarp: 'Tarp on the roof' }[H.reroof]);
+      H.reroof = wpk({ old: 3, new: 2.5, tarp: 0.45 }); if (H.reroof === 'tarp' && recs.slice(-2).some((r) => r.reroof === 'tarp')) H.reroof = 'old'; /* never a tarp next to another */ H.v.push({ old: 'Original roof, faded', new: 'Re-roofed', tarp: 'Tarp on the roof' }[H.reroof]);
       if (!recs.length || sigOf(H) !== sigOf(recs[recs.length - 1]) && H.wallC !== recs[recs.length - 1].wallC) break; }
     H.model = 'rowunit'; H.unit = `Unit ${k + 1} of ${n}`; recs.push(H);
     const x = x0 + uw * (k + 0.5), m = mass(x, z, uw, D, 5.4, H.wallM, H.wallC, 0.6, '#8e4a3a', 'brick');
-    const rc = H.reroof === 'new' ? pk(['#3b3b3b', '#4a4a4f', '#8d9196']) : H.reroof === 'tarp' ? '#2f5fa8' : wear(roof0, 'tired');
+    const rc = H.reroof === 'new' ? pk(['#3b3b3b', '#4a4a4f', '#8d9196']) : H.reroof === 'tarp' ? '#7d8f9e' : wear(roof0, 'tired');
     gable(m, { axis: 'x', rise: 2.3, rc, rm: H.reroof === 'new' && rc === '#8d9196' ? 'corr' : 'shingle', ov: 0.4, rake: k === 0 || k === n - 1 ? 0.3 : 0, ec: H.wallC, em: H.wallM, fascia: true });
     if (k < n - 1) P('flat', 'trim', x + uw / 2, Y0 + 0.6, z + D / 2, 0.12, 5.4, 0.12, '#e8e2d2');
     door(m, 'f', -uw / 2 + 1.1, H, { stoop: false }); win(m, 'f', 1.0, 0.7, 0.9, 1.5, H, { ac: H.ac, boarded: H.boarded }); winRow(m, 'f', 3.4, 2, 0.85, 1.3, H, { margin: 0.8, boarded: H.boarded, ac: H.ac && ch(0.3) });

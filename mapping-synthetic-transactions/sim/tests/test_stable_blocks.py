@@ -102,6 +102,24 @@ def test_blocks_json_gains_plan_coordinates_only():
         for c in b["contexts"]:
             if c["id"] == "EC2" and b["id"] == "pelham":
                 c["draw"]["1"] = [x for x in c["draw"]["1"] if not (x.get("t") == "icon" and x.get("text") == "+")]
+    # decision 4.9 gave Larkin's H1 two display-only fields, its evidence ids and source note; its select rules, patterns and tags did not move
+    # (stripped on both sides: once 4.9 merged, the base has them too)
+    for d in (stripped, before):
+        for b in d["blocks"]:
+            if b["id"] == "larkin":
+                for c in b["contexts"]:
+                    if c["id"] == "H1":
+                        c.pop("evidence_ids", None)
+                        c.pop("source_note", None)
+    # decision 4.10 (Dec 16) added what helped: a "side" on every circumstance, researched entries that helped on each block, and
+    # the citywide list. Those are display-only; strip them and compare the rest
+    for d in (stripped, before):
+        d.pop("citywide", None)
+        d["note"] = d["note"].split(" Each circumstance's 'side'")[0]
+        for b in d["blocks"]:
+            b["contexts"] = [c for c in b["contexts"] if not (c.get("side") == "helped" and "left" in c)]
+            for c in b["contexts"]:
+                c.pop("side", None)
     # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
     DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text", "t"}  # "t" is also a draw type, which is a small loss of strictness that the spelling sweep (3.27) accepted for one thread line
     def blank(o):

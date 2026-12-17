@@ -54,6 +54,10 @@ The simulator puts 420 of the district's households on this block (`block_id = l
   - Types: political.
 - **P4** · 2011 · Zoning and the missing grocery. Zoning keeps most blocks residential and allows shops only on the Larkin strip. The last supermarket closed in 2011 and none has replaced it, so daily food comes from the corner market and the dollar store.
   - Types: political, economic. Rests on: H1, Rated “hazardous” on the 1938 appraisal map.
+- **HL1** · 1968, 1977 · helped: The Fair Housing Act and the CRA. The Fair Housing Act outlawed discrimination in selling, renting and lending. The Community Reinvestment Act asks banks to lend where they take deposits, and it raised mortgage lending in the tracts it targets by about 4 to 8 percent.
+  - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
+- **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
+  - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
 
 **Built & natural** (changes over generations)
 
@@ -66,15 +70,15 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Social & cultural** (changes over generations)
 
-- **S1** · 1990s on · An immigrant gateway. Low rents after the plant closed made Larkin a first stop for new arrivals. Many households send money home every week, and many neighbors work and bank in more than one language.
+- **S1** · 1990s on · hurt and helped: An immigrant gateway. Low rents after the plant closed made Larkin a first stop for new arrivals. Many households send money home every week, and many neighbors work and bank in more than one language.
   - Types: social, cultural. Rests on: H3, Medianville Works closes.
-- **S2** · today · Church savings circles. Several congregations run rotating savings circles. Each member pays in every week and takes the whole pot in turn. With no branch nearby, the circle is the neighborhood’s savings account and emergency fund.
+- **S2** · today · helped: Church savings circles. Several congregations run rotating savings circles. Each member pays in every week and takes the whole pot in turn. With no branch nearby, the circle is the neighborhood’s savings account and emergency fund.
   - Types: cultural, economic. Rests on: S1, An immigrant gateway; P1, The last bank branches close.
 
 **Historical** (bedrock, lasts a century)
 
-- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red, citing the race of residents and the age of the housing. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
-  - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending.
+- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red in 1938, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
+  - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending. Evidence: E139, E141. Source: HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47).
 - **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.
 
@@ -91,6 +95,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **R4** Overdrafts and declined cards (fail): links EC1; tagged when fee_type matches `overdraft_fee|returned_payment_fee` or job_category matches `^food\.dollar_store$` and outcome matches `^(declined|failed|partial|abandoned|rescheduled)$`.
 - **R6** Savings circle payments (unpaid): links S2; no match rule, so no record carries it.
 - **R5** Money sent abroad (bill): links S1, P1; tagged when job_category matches `remittance_sent`.
+- **RH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

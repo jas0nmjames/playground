@@ -21,7 +21,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **DW4** · 2026 · Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
+- **DW4** · 2026 · hurt and helped: Dialysis close by, for now. Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.
   - Types: political, environmental. Rests on: DH1, Fewer, bigger farms. Evidence: E051, E052.
 
 **Built & natural** (changes over generations)
@@ -47,10 +47,12 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Political** (changes over decades)
 
-- **P1** · state program · The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
+- **P1** · state program · helped: The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
 - **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
+- **HL2** · 1949 on · helped: USDA rural home loans. The Department of Agriculture lends to, or guarantees loans for, buyers in small towns, usually with no down payment. About 41,000 guaranteed and 2,750 direct loans were made in FY2025.
+  - Types: political, economic. Evidence: E154. Who was left out: Direct loans are down from about 133,000 in FY1976, income limits apply by design, and the FY2026 budget proposed no new direct funding. Set beside: DE1, Homes on rented land.
 
 **Built & natural** (changes over generations)
 
@@ -59,13 +61,15 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 **Social & cultural** (changes over generations)
 
-- **S1** · today · Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
+- **S1** · today · hurt and helped: Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
   - Types: social, cultural. Rests on: H1, The railroad is abandoned.
 
 **Historical** (bedrock, lasts a century)
 
 - **H1** · 1979 · The railroad is abandoned. Dunmore grew up around a rail siding and a grain elevator. The railroad abandoned the branch in 1979, the elevator went to trucks, and Main Street lost the trade that came with the trains.
   - Types: historical, economic. Rests on: DH1, Fewer, bigger farms.
+- **HL1** · 1935 · helped: Rural electrification. Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.
+  - Types: historical, political. Evidence: E152, E153. Who was left out: Uneven by state (Oklahoma was about 66% in 1950), and by 1954 about 90% of sharecroppers and share tenants had power. Set beside: DH1, Fewer, bigger farms.
 
 ## Patterns: the records the block's circumstances shape
 
@@ -78,6 +82,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **N5** Home-care visits (unpaid): links P2, S1; tagged when job_category matches `personal_care_aide_visit|home_health_nurse_visit`.
 - **N6** Care from neighbors and kin (unpaid): links S1, E1; tagged when job_category matches `caregiving_visit|escort_to_appointment`.
 - **N7** Car repairs (bill): links E1; tagged when job_category matches `car_repair|car_wont_start|jump_start|tow_and_roadside`.
+- **NH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

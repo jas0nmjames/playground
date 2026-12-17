@@ -78,3 +78,71 @@ Date: 2026-12-08. The new names spec-v2 adds for A5 (creeks, the reservoir, boul
 | Founders Boulevard, Heritage Boulevard, Ridgeway Boulevard | No match within the range | Kept |
 | Hayfield Road (D3 arterial, was Sycamore Ridge Road) | Not searched: a generic road word | Kept |
 
+
+## Wave 4: plan step 2.3 (Dec 15)
+
+Date: 2026-12-15. Plan step 2.3's name check, for rules [2.4](../story/decisions.md#24-real-federal-names-invented-local-ones) and [2.7](../story/decisions.md#27-keep-real-and-synthetic-apart). Three parts: a scan of every published table for real names, the national names that were never checked (the outside parties a household pays online), and the Dec 7 follow-up list. Nothing was renamed: names in records, the published zips and the plan data change only with a new run or a new plan version (the U5 re-run is the next chance for the simulator's names).
+
+### Method
+
+1. **Scan for real names in the data.** Every cell of every table in the 19 v2 day zips (`data/runs/v2/`) and the v1 zip, the v2 plan data (`data/plan/v2/`: search index, addresses, org sites, chunks) and the viewers' text (`city/`, `explorer/`, `v5/`, `labs/`, `systems-lens/`, `index.html`) were matched, as whole words, against about 130 real names a synthetic city could slip into: national retailers, banks, card networks, payment and delivery apps, carriers, insurers, student loan servicers, tax software, airlines, the Atlanta region's places and institutions (Atlanta, Fayetteville, Fayette, Peachtree, Newnan, Coweta, MARTA, Hartsfield, Emory, Grady, Piedmont) and Georgia's and national politicians. Federal names that keep their real names under 2.4 (IRS, Treasury, Medicare, SNAP, TRICARE and the rest) were not flagged.
+2. **Web search, standard mode.** The outside parties (organizations.csv rows with district `outside`) are national brands in the story, so they were judged against real US companies in the same business, anywhere. The Dec 7 follow-up names were judged as before: real places within about 60 miles of Fayetteville, Georgia, statewide for towns.
+3. **Patterns.** Place names that honour a person (`<name> High School` and the like) were listed from the search index and read by hand.
+
+Limits as before: one standard web search per name, not exhaustive, and "no match" means only that nothing surfaced.
+
+### Name problems
+
+These need a decision. None was changed.
+
+| Name | Where | Real match | Why it matters |
+|---|---|---|---|
+| Peachtree Street | Plan v1 and v2 street in Dunmore (D5), from the tree-name list in `tools/city_plan.mjs` | Peachtree Street, Atlanta; Peachtree City is about 10 mi from Fayetteville; "Peachtree" names hundreds of Georgia streets | The most Georgian street name there is, in a city modelled on Fayetteville's region (story/00-the-idea names Peachtree City). It points at the real place more than any other name in the plan. |
+| Cesar Estrada High School | organizations.csv and search index (a school name drawn in `sim/medianville_sim/orgs.py`) | César Estrada Chávez, the labour leader; Cesar E. Chavez High Schools in Delano, Stockton and Santa Ana, California | A real person's name, by his middle name. 2.4 invents every person. |
+| PetParcel (online), "pet supplies by subscription" | Outside party (`orgs.py`) | Pet Parcel, a US monthly subscription box of pet toys and treats | Same name, same business. |
+| Nestwell Home (online), "online furniture and decor" | Outside party (`orgs.py`) | Nestwell, Bed Bath & Beyond's own bedding and bath line (2021 on) | Same name, same kind of goods. |
+| Tandem Pay, "bank-linked person-to-person transfers" | Outside party (`orgs.py`) | TandemPay, the pay account and debit card in Tandem's child care staffing app | Same name in payments, a different product. |
+| Bazaaro (online marketplace) and Bazaaro Fulfillment Center HV2 | Outside party and a D3 employer (`orgs.py`) | Bazaaro, an online South Asian grocery and household store in the Toronto area | Same name, online retail, outside the US. Weaker. |
+| KindlyFund, "crowdfunding platform" | Outside party (`orgs.py`) | Kindly Fund (kindlyfund.org), a fundraising platform for microfinance and NGO projects, apparently old | Same name, same business, maybe defunct. Weaker. |
+
+### Similar names, no action suggested
+
+- Forkly: a real restaurant discovery app (Crunchbase), not delivery. Kinora: a film recommendation app. Palmo: an iOS budgeting app. Rydeline: Rydelinx, a New Hampshire ride app. Vamos Ride: Vamos, a ride app in Mozambique.
+- Juniper Mortgage: Juniper Lending and Juniper Financial hold mortgage trademarks; Juniper Bank (cards). Northlight Health Insurance: Northern Light Health, a Maine health system. Arbor Health Plan: Arbor Health, a hospital in Morton, Washington. Summit Ridge Card Services: Summit Ridge Credit Union, Missouri. Harborline Card: the Harborline Hotel, Maine; HarborOne Bank. SkyBridge Air: Skybridge AirOps (Italy, closed 2014), SkyBridge Private Air (bought 2012).
+- Redcloud (a family name on several businesses): Red Cloud, the Oglala Lakota leader, is a real person. Used as a surname here, not a tribute; worth a look if the business names are ever revisited.
+- Lincoln, Franklin and Garfield Avenues: presidents' and founders' names, as common as Main Street.
+- Ashford (Ashford Mills, Ashford East): Ashford Park in Brookhaven and Ashford-Dunwoody Road, about 25 to 30 mi. Similar, not the same.
+- Larkin Avenue: in Savannah (about 230 mi) and Tifton (about 170 mi), outside the range.
+- Kettleman Home Center: Kettleman City, California only.
+- Cedar Hollow Care Center: a Cedar Hollow Rehabilitation Center in Sherman, Texas only.
+
+### No match found
+
+Outside parties: Tallgrass Mobile, Vireo Wireless, Nimbus Bank, Zipmeal, LaterLeaf, PaySooner, FourFold Pay, StreamHollow, TuneRiver, PlayOrbit, ConnectInside, LunchLedger, EdPath, ScriptPost, TixGate, LuckyLine Sportsbook (only spam pages), TillStream, DriveLine Credit, Granite Shield Insurance, EnvíoPronto, Hearthguard, TaxTrail, TuitionBridge, SmileLine Credit, Kestrel Prepaid Card.
+
+Dec 7 follow-ups: Ledgerline, LubeLane, Buckwise, Greenleaf Check Cashing, Bridgeview Motors, Castellan Auto Group, Gentle Harbor Hospice, Prairie View Manor, Hanley's Flour, Ellery Building, Dunmore Square, Ashford East, Spindle Street, Yoder Road, Cutler Road. Also I-361 (no such Interstate) and Harriet Greene (a school-name option in `orgs.py`; no real person of note).
+
+### The scan
+
+No real brand, bank, app, place or politician from the list appears in any cell of any published table (19 v2 days and v1), in the viewers' text, or in the plan data, except Peachtree Street (above). "Georgia" appears only as a font name. The federal names that 2.4 keeps (Treasury, SSA, Medicare and CMS, VA, IRS, USCIS, TRICARE) are the only real organizations among the outside parties.
+
+### Still not searched
+
+Halloran, Holloway and Ashworth (family names on many businesses), Channel 9 Medianville, Route 9; the outside parties Homestead Loan Servicing, Farmstead Mutual Insurance, Sentinel Life Assurance, Alder Creek Recovery Services, Corbel Auto Finance, Northgate Brokerage, PayRoute Paycard, Pocket Prepaid, SkyHop Satellite Internet, Shelfline.com, VaultBox, Farefinder Travel; the city's own chains (Burger Depot, Threadline Outlet, Wayfarer Inn & Suites, Bison Travel Stop, Tillbrook Foods, Oxbow Supercenter, Pennywell Discount Grocery, Wellspring Pharmacy, Three Forks Credit Union and the rest of the 61 names with more than one branch); and the roughly 1,500 family-name-plus-trade businesses, which are generic by design. The help jobs (U5) will add organizations and categories; run this check on their names in the same PR.
+
+## Wave 5: renames in the U6 rebuild (Dec 16)
+
+Jason chose to rename the six organizations from wave 4 in the rebuild of the published runs (plan U6). Each new name was searched on the web on Dec 16 and no company, app or school of that name turned up.
+
+| Was | Now | Where |
+|---|---|---|
+| Cesar Estrada High School | Sweetgum High School | school-name option in `sim/medianville_sim/orgs.py` (same list length, so no draw changes), organizations.csv, plan v2 search index |
+| PetParcel (online) | Kibblecrate (online) | outside party |
+| Nestwell Home (online) | Hearthlane Home (online) | outside party |
+| Tandem Pay | Pennypass | outside party |
+| Bazaaro (online marketplace), Bazaaro Fulfillment Center HV2 | Shopvale (online marketplace), Shopvale Fulfillment Center HV2 | outside party and a D3 employer; plan v2 search index |
+| KindlyFund | HatPass | outside party (PitchInPot was considered and dropped: too close to pitchIN, a Malaysian crowdfunding platform) |
+
+Similar, no action: Kibble Cab (a pet food delivery service), Penny Pinch (a Saint Lucia mobile wallet), Sweetgum School (a 1911 school in Lauderdale County, Alabama). Peachtree Street is plan data, not the run, and waits for the next plan version. v1, Halvern and the labs keep the old names: they are records of earlier work.
+
+The help jobs (U5) added no organization: the volunteering records point at organizations already in the run, checked in wave 4. A scan of every `community.*` record's text on the rebuilt baseline day found no proper noun outside the run's own organization and place names.

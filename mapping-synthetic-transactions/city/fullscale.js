@@ -7,17 +7,25 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
-import { OBLIQUE, frameDistance, denseSpot } from './fs-frame.js';
+import { makeSky, makeEnv, light, makeSurface, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
+import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
+import { lampPools, POOL_ORDER } from './fs-lights.js';
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
 const DEG = Math.PI / 180, CH = 300, FOV = 30;
-let HMAX = 40000; const HMIN = 40, PMIN = 8, PMAX = 85, PHOME = 42;
+// Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
+// below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
+let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const pitchMin = (h) => PLOOK + (PMIN - PLOOK) * sstep(HMIN, HLOW, h); // how far up the camera may look: a little above the horizon at street level, the old floor at 40 m
+const streetPitch = (h) => PSTREET + (PHOME - PSTREET) * sstep(HMIN, HLOW, h); // the pitch a descent settles toward: the default at 40 m, near the horizon at 2 m
+const fovAt = (h) => FOV + (FOVMAX - FOV) * (1 - sstep(4, HLOW, h)); // the lens widens as the camera nears the street
 const QUAL = {
   light: { pr: 1, shadow: 0, post: false, ao: false, samples: 0, detail: 420, kit: 300 },
   balanced: { pr: 1.5, shadow: 2048, post: true, ao: false, samples: 2, detail: 700, kit: 600 },
@@ -48,7 +56,7 @@ function concat(list) {
 const V = {
   renderer: null, scene: null, camera: null, sun: null, hemi: null, sky: null, post: null, el: null, canvas: null, W: 1, H: 1, pr: 1,
   mats: {}, meshes: new Map(), built: false, loaded: false, loadP: null,
-  cam: { x: 0, z: 0, h: 900, heading: 0 }, pitch: PHOME, pitchT: PHOME, headingT: 0, fly: null,
+  cam: { x: 0, z: 0, h: 900, heading: 0 }, fov: 30, pitch: PHOME, pitchT: PHOME, headingT: 0, fly: null,
   q: 'balanced', tilt: false, light: { dk: 0, exposure: 1 }, clock: 0,
   chunks: new Map(), mass: new Map(), detail: new Map(), cache: [], pending: [], inflight: 0, supers: new Map(), dirty: new Set(), listed: [], lastSort: [1e9, 1e9], frames: 0,
   county: null, world: null, plaza: null, records: null, hl: { ring: null, tint: [] }, ringMesh: null, tintMesh: null,
@@ -69,13 +77,13 @@ function build() {
   scene.fog = new THREE.FogExp2(0xb8c8d8, 1e-5);
   const sky = makeSky(scene);
   Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
-  V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid') };
+  V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid'), pool: makePool() };
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
-  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street') };
-  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, fov: FOV, W: () => V.W, H: () => V.H });
+  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street'), num: new Atlas('num') };
+  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), inBuilding, eye: () => V.camera.position, dist: () => V.dist || 1000, get fov() { return V.fov; }, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
 function resize() {
@@ -150,6 +158,7 @@ function rebuildSuper(sk) {
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
 // quality tiers of the detail meshes (decision 3.36): 0 Light, 1 Balanced (mid detail, parked cars, signs), 2 High (also wires)
 const TIER = { light: 0, balanced: 1, high: 2 };
+const POOL_CAP = [192, 24]; // most lamp pools a chunk draws (decision 3.66): desktop, phone (a phone also drops porch lamps)
 // the vehicles of the households at a building, from the addresses (plan) joined to the run's household table (real-day.js): a lazy
 // lookup by building id, no new file. null when either is not loaded yet or the building has no household there: the car is then decorative.
 const vehReady = () => !!(window.H && H.realLoaded && H.party && H.party.size && MVPlan.addr);
@@ -164,20 +173,25 @@ PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // drivew
 // and the same seeded streams, so building them later (on a quality change, or when the household data arrives) gives the same chunk.
 function runDetail(k, tier, base) {
   const c = V.chunks.get(k); if (!c) return null;
-  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: new Geo(), rec: null }, fur = new Geo(), poles = [];
+  const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: tier >= 1 ? new Geo() : null, rec: null }, fur = new Geo(), poles = [];
   const fine = tier >= 1 ? new Geo() : null, cars = tier >= 1 ? new Geo() : null; let decor = false;
   c.list.forEach((b, i) => {
     if (b.use === 'scenery' && !b.h) return;
     out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
     buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), tier >= 2 ? poles : null);
-    if (tier >= 1) decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor;
+    if (tier >= 1) { decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor; eraBuilding(fine, cars, b, out.rec, MVPlan.county); }
   });
+  if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county); // fidelity 3: each era kit's street-side detail
   const r = { tier, carsDecor: decor, stale: false };
-  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack(), lobe: out.lobe.empty ? null : out.lobe.pack() });
+  if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack() });
+  // the lab's lobed trees are drawn on Balanced and High only, so Light no longer builds them (M8 review: Light chunks were 24% bigger);
+  // a chunk first built on Light gets them on its upgrade, from the same tree phases
+  if (out.lobe) r.lobe = out.lobe.empty ? null : out.lobe.pack();
   if (tier >= 1) {
-    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); signPosts(fine, plan);
-    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : 'shop'].cell(it.text));
-    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack();
+    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
+    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
+    const pools = lampPools([fine, out.solid], POOL_CAP[phoneScreen() ? 1 : 0], phoneScreen()); // decision 3.66: one soft warm pool under each lit lamp
+    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack(); r.pool = pools.empty ? null : pools.pack();
   }
   if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
   return r;
@@ -186,7 +200,7 @@ const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
   const r = runDetail(e.k, TIER[V.q], false); if (!r) return;
-  for (const f of ['fine', 'cars', 'wire', 'sign']) if (r[f] !== undefined) e.data[f] = r[f];
+  for (const f of ['fine', 'cars', 'wire', 'sign', 'pool', 'lobe']) if (r[f] !== undefined) e.data[f] = r[f];
   e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
 }
 // decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High
@@ -194,6 +208,7 @@ const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-t
 function addFineMeshes(k, d, meshes) {
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
   for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
+  if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m); }
   for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, V.atlas[sg.atlas].page(sg.page).mat); m.renderOrder = 11; m.userData.layer = 'detail-sign'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m);
@@ -218,14 +233,12 @@ function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m
 // The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
 // textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
-export const cacheBudget = () => {
-  let small = false; try { small = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { /* no matchMedia */ }
-  return (small ? 48 : 120) * 1048576;
-};
+const phoneScreen = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; /* no matchMedia */ } };
+export const cacheBudget = () => (phoneScreen() ? 48 : 120) * 1048576;
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
-const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
+const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.pool) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
-const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes : 0);
+const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -262,23 +275,69 @@ function detailTick() {
 
 // ---------- camera ----------
 function placeCamera() {
-  const c = V.cam, p = V.pitch * DEG, dist = c.h / Math.sin(p), cp = Math.cos(p);
-  const cam = V.camera;
-  cam.position.set(c.x + Math.sin(c.heading) * cp * dist, c.h, c.z + Math.cos(c.heading) * cp * dist);
-  cam.lookAt(c.x, 0, c.z);
+  const c = V.cam, p = V.pitch * DEG, pe = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(pe), dist = Math.hypot(back, c.h), cam = V.camera; // below 4 degrees the target recedes no further than h / tan 4
+  cam.position.set(c.x + Math.sin(c.heading) * back, c.h, c.z + Math.cos(c.heading) * back);
+  if (V.pitch >= 4) cam.lookAt(c.x, 0, c.z); // unchanged above 4 degrees
+  else { const L = 100, cp = Math.cos(p); cam.lookAt(cam.position.x - Math.sin(c.heading) * cp * L, c.h - Math.sin(p) * L, cam.position.z - Math.cos(c.heading) * cp * L); }
   if (V.sky) V.sky.dome.position.copy(cam.position); // the sky dome rides with the camera, so it never ends
-  cam.near = Math.max(0.5, dist * 0.008); cam.far = Math.max(25000, dist * 40);
-  cam.aspect = V.W / V.H; cam.fov = FOV; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  cam.near = c.h < HLOW ? 0.25 + (Math.max(0.5, dist * 0.008) - 0.25) * sstep(HMIN, HLOW, c.h) : Math.max(0.5, dist * 0.008); cam.far = Math.max(25000, dist * 40);
+  V.fov = fovAt(c.h);
+  cam.aspect = V.W / V.H; cam.fov = V.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   V.dist = dist;
-  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(FOV * DEG / 2)) / (V.H * V.pr);
+  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
+}
+// street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0
+function keepEyeOut() {
+  const c = V.cam; if (c.h >= 80) return;
+  for (let pass = 0; pass < 3; pass++) {
+    const p = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(p), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back;
+    const cx = Math.floor(ex / CH), cz = Math.floor(ez / CH); let moved = false;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const ch = V.chunks.get(ckey(cx + i, cz + j)); if (!ch) continue;
+      for (const b of ch.list) {
+        if (!(b.h > 0) || c.h >= b.h + 0.5) continue;
+        const dx = ex - b.x, dz = ez - b.z; if (dx * dx + dz * dz > (b.w + b.d + 8) ** 2) continue;
+        const cs = Math.cos(b.ry), sn = Math.sin(b.ry), u = dx * cs - dz * sn, v = dx * sn + dz * cs, hw = b.w / 2 + EYE_MARGIN, hd = b.d / 2 + EYE_MARGIN;
+        if (Math.abs(u) >= hw || Math.abs(v) >= hd) continue;
+        const pu = hw - Math.abs(u), pv = hd - Math.abs(v); let nu = u, nv = v;
+        if (pu < pv) nu = Math.sign(u || 1) * hw; else nv = Math.sign(v || 1) * hd;
+        const mx = (nu - u) * cs + (nv - v) * sn, mz = -(nu - u) * sn + (nv - v) * cs; // back to the plan
+        c.x += mx; c.z += mz; moved = true; break;
+      }
+      if (moved) break;
+    }
+    if (!moved) break;
+  }
+}
+// whether a point on the ground is inside a building's footprint (plus a margin); null while its chunk has not loaded. The background crowd
+// (decision 3.68) asks this once per 10 m of sidewalk, so no one walks through a building that stands on the sidewalk's line
+function inBuilding(x, z, margin = 0.3) {
+  const cx = Math.floor(x / CH), cz = Math.floor(z / CH); let unknown = false;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if ((i && Math.abs(x - (cx + (i > 0 ? 1 : 0)) * CH) > 60) || (j && Math.abs(z - (cz + (j > 0 ? 1 : 0)) * CH) > 60)) continue; // a neighbour only near its edge
+    const ch = V.chunks.get(ckey(cx + i, cz + j)); if (!ch) { unknown = true; continue; } // a chunk not yet in: not known yet
+    for (const b of ch.list) {
+      if (!(b.h > 0)) continue;
+      const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > (b.w + b.d + 4) ** 2) continue;
+      const cs = Math.cos(b.ry), sn = Math.sin(b.ry), u = dx * cs - dz * sn, v = dx * sn + dz * cs;
+      if (Math.abs(u) < b.w / 2 + margin && Math.abs(v) < b.d / 2 + margin) return true;
+    }
+  }
+  return unknown ? null : false;
 }
 function groundHit(px, py) {
   RC.setFromCamera(new THREE.Vector2((px / V.W) * 2 - 1, -(py / V.H) * 2 + 1), V.camera);
   const o = RC.ray.origin, d = RC.ray.direction; if (d.y > -1e-4) return null;
   const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
 }
+// below HLOW the camera turns and tilts about the eye, not about the far point it looks at: an orbit there swung the eye tens of metres along the street
+// at every small turn or tilt of a two-finger gesture (Jason, on the PR 200 preview, Dec 15)
+const backOf = () => V.cam.h / Math.tan(Math.max(V.pitch, 4) * DEG);
+function eyeXZ() { const c = V.cam, b = backOf(); return [c.x + Math.sin(c.heading) * b, c.z + Math.cos(c.heading) * b]; }
+function pinEye(e) { const c = V.cam, b = backOf(); c.x = e[0] - Math.sin(c.heading) * b; c.z = e[1] - Math.cos(c.heading) * b; }
+function aboutEye(fn) { const e = V.cam.h < HLOW ? eyeXZ() : null; fn(); if (e) pinEye(e); }
 function flyUpdate(dt) {
-  const f = V.fly; if (!f) { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); return; }
+  const f = V.fly; if (!f) { aboutEye(() => { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); }); return; }
   f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
   c.x = f.a.x + (f.b.x - f.a.x) * u; c.z = f.a.z + (f.b.z - f.a.z) * u;
   // the height arcs up in the middle of a long flight, so the move reads as a flight
@@ -309,13 +368,13 @@ function frame(S, dtA, dt = dtA) {
   V.frames++; V.clock += dtA;
   if (V.fps && V.loaded) fpsTick(dt);
   flyUpdate(dt);
-  V.cam.h = clamp(V.cam.h, HMIN, HMAX); V.pitchT = clamp(V.pitchT, PMIN, PMAX); V.pitch = clamp(V.pitch, PMIN, PMAX);
-  placeCamera();
+  V.cam.h = clamp(V.cam.h, HMIN, HMAX); { const lo = pitchMin(V.cam.h); V.pitchT = clamp(V.pitchT, lo, PMAX); V.pitch = clamp(V.pitch, lo, PMAX); }
+  keepEyeOut(); placeCamera();
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
   V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
-    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; }
-  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); }
+    FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; V.mats.pool.visible = FID.uLamp.value > 0.004; }
+  if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
@@ -450,10 +509,28 @@ function updateHighlights() {
 
 // ---------- framing (M8 C2) ----------
 const FOCUS = { D1: 'd1-courthouse' }; // a district's own landmark in the plan: where its tab looks
-function framedView(x, z, nb) {
+// the plan's buildings round a focus landmark (its chunk and two either way), so its framed view can look past the towers (decision 3.60)
+function focusBuildings(lm) {
+  const f = V.focus || (V.focus = new Map());
+  if (!f.has(lm.landmark_id)) {
+    const e = { list: null }, cx = Math.floor(lm.x / CH), cz = Math.floor(lm.z / CH);
+    e.p = (V.listP || (V.listP = listChunks())).then((all) => Promise.all(all.filter(([a, b]) => Math.abs(a - cx) <= 2 && Math.abs(b - cz) <= 2).map(([a, b]) => MVPlan.chunk(a, b))))
+      .then((ls) => { e.list = ls.flat(); }).catch(() => { e.list = []; });
+    f.set(lm.landmark_id, e);
+  }
+  return f.get(lm.landmark_id);
+}
+function framedView(x, z, nb, lm) {
   const cap = 0.9 * QUAL.high.kit, ext = nb ? Math.max(nb.bbox.x1 - nb.bbox.x0, nb.bbox.z1 - nb.bbox.z0) : 0;
-  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap;
-  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading: sunHeading(window.App && App.S ? App.S.t : 720, 0) }; // the sun behind or beside the camera (3.47)
+  const dist = ext ? frameDistance(ext, V.W / V.H, FOV, cap) : cap, t = window.App && App.S ? App.S.t : 720;
+  let heading = sunHeading(t, 0); // the sun behind or beside the camera (3.47)
+  const blds = lm && focusBuildings(lm).list;
+  if (blds && blds.length) { // and, of the headings that keep it so, the one the plan's towers hide the landmark from least (3.60)
+    const own = blds.find((b) => (lm.building_ids || []).includes(b.building_id)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const allowed = (h) => Math.abs(wrap(sunHeading(t, h) - h)) < 1e-6;
+    heading = clearHeading({ x, z }, heading, dist, OBLIQUE, blds, allowed, { skip: own && own.building_id, aimY: own ? own.h / 2 : 7, halfW: own ? Math.min(own.w, own.d) / 2 : 12 }).heading;
+  }
+  return { x, z, h: dist * Math.sin(OBLIQUE * DEG), pitch: OBLIQUE, heading };
 }
 
 // ---------- the interface ----------
@@ -468,10 +545,11 @@ const FullView = {
     build();
     V.loadP = (async () => {
       const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
+      for (const id of Object.keys(FOCUS)) { const lm = county.landmarks.find((l) => l.landmark_id === FOCUS[id]); if (lm) await focusBuildings(lm).p; } // the first frame looks past the towers
       MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
       if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); V.camSet = true; }
       await buildWorld();
-      const list = await listChunks(); V.listed = list; V.pending = list.slice(); sortPending();
+      const list = await (V.listP || (V.listP = listChunks())); V.listed = list; V.pending = list.slice(); sortPending();
       V.loaded = true; V.fps.quiet = 2; resize();
       return county;
     })();
@@ -482,29 +560,48 @@ const FullView = {
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
   // movers (decision 3.37): the nearest figure within a screen radius, hover, follow for a few seconds, and counts
-  pickMover: (px, py, touch) => (V.movers ? V.movers.pick(px, py, touch) : null),
+  pickMover: (px, py, touch, opts) => (V.movers ? V.movers.pick(px, py, touch, opts) : null),
+  setCrowd: (on) => V.movers && V.movers.setCrowd(on), // the background crowd (decision 3.68), from View settings
   setMoverHover: (id) => V.movers && V.movers.setHover(id),
   followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
   stopFollow: () => !!V.movers && V.movers.stopFollow(),
   moverStats: () => (V.movers ? V.movers.stats() : null),
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
+  _crowd: () => (V.movers ? V.movers.crowdList() : []),
+  _inBuilding: (x, z, m) => inBuilding(x, z, m),
   _movers: () => (V.movers ? V.movers.list() : []),
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
     if (V.fly) V.fly = null; if (V.movers) V.movers.stopFollow();
-    const a = groundHit(V.W / 2, V.H / 2), b = groundHit(V.W / 2 - dx, V.H / 2 - dy); if (!a || !b) return;
-    const mx = V.cam.h * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
+    // low down the centre of the screen may look at the horizon, so the drag takes hold of the ground a little below it
+    const py0 = V.cam.h < HLOW ? V.H * 0.8 : V.H / 2, a = groundHit(V.W / 2, py0), b = groundHit(V.W / 2 - dx, py0 - dy); if (!a || !b) return;
+    const mx = Math.max(V.cam.h, 8) * 6, ddx = clamp(b[0] - a[0], -mx, mx), ddz = clamp(b[1] - a[1], -mx, mx);
     V.cam.x += ddx; V.cam.z += ddz;
     const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
-    V.fly = null; const before = groundHit(px, py);
-    V.cam.h = clamp(V.cam.h / f, HMIN, HMAX); placeCamera();
+    V.fly = null; const before = groundHit(px, py), e0 = V.cam.h < HLOW ? eyeXZ() : null;
+    const h0 = V.cam.h; V.cam.h = clamp(h0 / f, HMIN, HMAX);
+    if (e0) pinEye(e0); // low down the eye goes straight down or up where it stands; a step along the street is a one-finger drag
+    if (Math.min(h0, V.cam.h) < HLOW && V.cam.h !== h0) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
+      // any tilt the visitor added on top, so the small zoom jitter of a two-finger tilt no longer snaps the tilt back down
+      V.pitchT = clamp(V.pitchT + streetPitch(V.cam.h) - streetPitch(h0), pitchMin(V.cam.h), PMAX);
+    }
+    placeCamera();
     const after = groundHit(px, py);
-    if (before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+    // above 40 m the ground point under the fingers stays under them; low down that point is near the horizon, where a few pixels of finger
+    // drift are tens of metres, so the eye keeps its place instead
+    if (before && after && Math.min(h0, V.cam.h) >= HLOW) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  turn(rad, direct) { V.headingT += rad; if (direct) V.cam.heading = V.headingT; },
-  tilt(deg, direct) { V.pitchT = clamp(V.pitchT + deg, PMIN, PMAX); if (direct) V.pitch = V.pitchT; },
+  turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
+  tilt(deg, direct) {
+    const p0 = direct ? V.pitch : V.pitchT; V.pitchT = clamp(V.pitchT + deg, pitchMin(V.cam.h), PMAX);
+    // above 40 m a tilt swings the camera round the point it looks at and keeps its distance, as the Miniature's does; holding the height
+    // instead made a two-finger drag toward the horizon pull the camera back (and forward on the way up), which read as a zoom. It never
+    // takes the camera below 40 m: street level is reached by zooming
+    if (V.cam.h >= HLOW && V.pitchT !== p0) { const s = (p) => Math.sin(Math.max(p, 4) * DEG); V.cam.h = clamp(V.cam.h * s(V.pitchT) / s(p0), HLOW, HMAX); }
+    if (direct) aboutEye(() => { V.pitch = V.pitchT; });
+  },
   northUp() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); },
   resetAngle() { const h = V.cam.heading; V.headingT = h + Math.atan2(Math.sin(-h), Math.cos(-h)); V.pitchT = PHOME; },
   angle: () => ({ heading: V.headingT, pitch: V.pitchT }),
@@ -521,7 +618,7 @@ const FullView = {
   districtFrame(id) {
     const D = MVPlan.districts && MVPlan.districts[id]; if (!D) return null;
     const focus = FOCUS[id] && MVPlan.county.landmarks.find((l) => l.landmark_id === FOCUS[id]);
-    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z));
+    if (focus) return framedView(focus.x, focus.z, MVPlan.neighbourhoodAt(focus.x, focus.z), focus);
     let pt = { x: D.centre[0], z: D.centre[1] };
     if (MVPlan.addr) { // a centre in a thin spot (Outer suburbs: the north community's meadow) moves to where the district's buildings are thickest
       const bl = []; for (const b of MVPlan.addr.bld.values()) if (b.d === id) bl.push(b);
@@ -538,22 +635,31 @@ const FullView = {
   // the heading that keeps the sun behind or beside the camera at sim minute t, nearest to `near` (default: where the camera faces now); see fs-look.js sunHeading
   sunHeading: (t = simMinute(), near = V.headingT) => sunHeading(t, near),
   getCam: () => ({ x: V.cam.x, z: V.cam.z, h: V.cam.h, heading: V.cam.heading, pitch: V.pitch }),
-  setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, PMIN, PMAX); },
+  setCam(c) { V.fly = null; if (V.movers) V.movers.stopFollow(); V.camSet = true; if (c.x != null) V.cam.x = c.x; if (c.z != null) V.cam.z = c.z; if (c.h != null) V.cam.h = clamp(c.h, HMIN, HMAX); if (c.heading != null) V.cam.heading = V.headingT = c.heading; if (c.pitch != null) V.pitch = V.pitchT = clamp(c.pitch, pitchMin(V.cam.h), PMAX); else if (c.h != null && V.cam.h < HLOW) V.pitch = V.pitchT = Math.min(V.pitch, streetPitch(V.cam.h)); }, // a street-level address with no pitch (the URL's) looks along the street
   flyTo(c, o = {}) {
     V.camSet = true;
     const b = { x: c.x ?? V.cam.x, z: c.z ?? V.cam.z, h: clamp(c.h ?? V.cam.h, HMIN, HMAX), heading: c.heading ?? V.cam.heading };
     // turn the short way: the target heading is taken to the turn nearest the current one, so a flight never spins round
     { const d = b.heading - V.cam.heading; b.heading = V.cam.heading + (d - 2 * Math.PI * Math.round(d / (2 * Math.PI))); }
-    if (c.pitch != null) V.pitchT = clamp(c.pitch, PMIN, PMAX);
+    if (c.pitch != null) V.pitchT = clamp(c.pitch, pitchMin(b.h), PMAX);
+    else if (b.h >= HLOW && (V.cam.h < HLOW || V.pitchT < PMIN)) V.pitchT = PHOME; // a district tab from the street comes back up to the framed view
+    else if (b.h < HLOW) V.pitchT = Math.min(V.pitchT, streetPitch(b.h));
     const rm = window.App && App.S && App.S.rm;
     if (o.instant || rm) {
-      V.fly = null; Object.assign(V.cam, b); V.headingT = b.heading; if (c.pitch != null) V.pitch = V.pitchT;
+      V.fly = null; Object.assign(V.cam, b); V.headingT = b.heading; V.pitch = V.pitchT;
       if (rm && !o.instant && V.canvas.animate) V.canvas.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 });
       return Promise.resolve();
     }
     const a = { ...V.cam }, dist = Math.hypot(b.x - a.x, b.z - a.z);
     const hop = Math.max(0, Math.log(Math.max(1, dist / Math.max(a.h, b.h) / 3 + 1))) * 0.9;
     return new Promise((resolve) => { V.fly = { a, b, t: 0, dur: clamp(0.9 + Math.log10(1 + dist / 100) * 0.55, 0.9, 3.2), hop, resolve }; });
+  },
+  // the way back up from the street: the camera rises over where the eye stands, looking down the way it was facing (a cut with a short crossfade under reduced motion)
+  eye() { placeCamera(); const q = V.camera.position; return [q.x, q.y, q.z]; }, // where the camera itself is (getCam's x, z is the point it looks at)
+  isStreet: () => V.cam.h < HLOW - 2,
+  backUp() {
+    const c = V.cam, back = c.h / Math.tan(Math.max(V.pitch, 4) * DEG), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back, h = 140, b2 = h / Math.tan(PHOME * DEG);
+    return FullView.flyTo({ x: ex - Math.sin(c.heading) * b2, z: ez - Math.cos(c.heading) * b2, h, pitch: PHOME });
   },
   target: () => [V.cam.x, V.cam.z],
   footprint() {
@@ -584,6 +690,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
+  _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
   _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test
     const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
@@ -598,7 +705,8 @@ const FullView = {
     return null;
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
-  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length }),
+  _focus: () => Promise.all([...(V.focus || new Map()).values()].map((e) => e.p)), // tests: the focus landmarks' buildings have loaded
+  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length, fly: !!V.fly }),
   _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },
   _chunk: (k) => V.chunks.get(k),

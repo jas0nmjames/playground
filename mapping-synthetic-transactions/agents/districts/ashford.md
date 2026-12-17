@@ -38,7 +38,7 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Economic** (changes over years)
 
-- **EC1** · today · The college is the biggest employer. With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
+- **EC1** · today · hurt and helped: The college is the biggest employer. With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
   - Types: economic.
 - **EC2** · 2010s · Rent-to-own and pay advances on Mill Street. Where the mill workers' shops were, Mill Street now has a rent-to-own store and a pay-advance app's kiosk. Both serve people with thin credit, and both cost far more over a year than buying or borrowing from a bank.
   - Types: economic. Rests on: H1, Ashford Mills closes.
@@ -51,6 +51,8 @@ The simulator puts 480 of the district's households on this block (`block_id = a
   - Types: political, economic.
 - **P3** · 2015 · The bus to Medianville is cut. The regional bus that ran to Medianville every hour was cut in 2015. A county van runs twice a day by reservation. People without a car pay neighbors or apps for rides, or search for one each morning.
   - Types: political.
+- **HL1** · 1972 · helped: Pell grants. Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, the grant has covered tuition and fees on average for first-time, full-time community college students.
+  - Types: political, economic. Evidence: E150, E151. Who was left out: The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s. Set beside: EC1, The college is the biggest employer; DH1, The factories close.
 
 **Built & natural** (changes over generations)
 
@@ -78,6 +80,7 @@ A record from the block's households that matches a pattern (the first that matc
 - **M5** Rent-to-own payments (bill): links EC2, H1; tagged when job_category matches `rent_to_own_payment`.
 - **M6** Pay advances (income): links EC2; tagged when job_category matches `earned_wage_advance`.
 - **M7** Urgent care (purchase): links E1; tagged when job_category matches `urgent_care_visit`.
+- **MH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
 
 ## Loops (hypotheses, not findings)
 

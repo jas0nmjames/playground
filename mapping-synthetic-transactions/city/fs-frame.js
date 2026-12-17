@@ -36,3 +36,40 @@ export function denseSpot(blds, centre, cell = 150) {
   for (const b of blds) { const n = count(b), d = Math.hypot(b.x - centre[0], b.z - centre[1]); if (n > bn || (n === bn && d < bd)) { best = b; bn = n; bd = d; } }
   return best ? { x: best.x, z: best.z, n: bn, at: count({ x: centre[0], z: centre[1] }) } : null;
 }
+
+// How much the buildings between a framed target and the camera hide it (fidelity 3, decision 3.60). The camera stands at
+// target + (sin h, cos h) * dist * cos(pitch), looking down at `pitch`; the sight line runs from the target's middle (aimY) up to it. A building
+// counts when its footprint (a circle of its half-diagonal) comes within `halfW` of that line, between the target and the camera, and it
+// rises above the line where it stands: it adds the metres by which it does. `blds` are the plan's chunk records ({ x, z, w, d, h }); the
+// target building itself is left out by id.
+export function blockage(target, heading, dist, pitchDeg, blds, o = {}) {
+  const dx = Math.sin(heading), dz = Math.cos(heading), tp = Math.tan(pitchDeg * DEG), reach = dist * Math.cos(pitchDeg * DEG);
+  const aimY = o.aimY ?? 7, halfW = o.halfW ?? 12;
+  let s = 0;
+  for (const b of blds) {
+    if (o.skip && b.building_id === o.skip) continue;
+    const rx = b.x - target.x, rz = b.z - target.z, along = rx * dx + rz * dz;
+    if (along <= 0 || along > reach) continue;
+    const across = Math.abs(rx * dz - rz * dx), r = 0.5 * Math.hypot(b.w || 0, b.d || 0);
+    if (across > r + halfW) continue;
+    const lineY = aimY + Math.max(0, along - r) * tp;
+    if ((b.h || 0) > lineY) s += (b.h || 0) - lineY;
+  }
+  return s;
+}
+
+// The heading for a framed view that the plan's buildings hide least, among the headings that keep the sun behind or beside the camera
+// (`allowed(h)` says which: Full scale passes fs-look.js's sunHeading test). Tried in 5 degree steps out from `prefer`, the heading the sun
+// rule gives on its own, so with nothing in the way the view is the one it always was; a heading is taken only if it hides less than
+// `prefer` by more than 2 m, and the nearest of the least-hidden wins.
+export function clearHeading(target, prefer, dist, pitchDeg, blds, allowed, o = {}) {
+  let best = prefer, bs = blockage(target, prefer, dist, pitchDeg, blds, o);
+  if (bs <= 0) return { heading: prefer, blockage: 0, was: 0 };
+  const was = bs;
+  for (let k = 1; k <= 36; k++) for (const sgn of [1, -1]) {
+    const h = prefer + sgn * k * 5 * DEG; if (!allowed(h)) continue;
+    const s = blockage(target, h, dist, pitchDeg, blds, o);
+    if (s < bs - 2) { bs = s; best = h; }
+  }
+  return { heading: best, blockage: bs, was };
+}

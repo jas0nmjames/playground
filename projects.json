@@ -2,7 +2,7 @@
   {
     "dir": "mapping-synthetic-transactions",
     "title": "Medianville",
-    "summary": "v6, the realistic city, is the latest (release): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.",
+    "summary": "v7, the realistic city with its crowd, is the latest (release): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.",
     "published": "2026-11-17",
     "updated": "2026-12-09",
     "tags": [
@@ -71,13 +71,17 @@
     "summary": "Write, hear and learn from drumline cadences: paint hits onto a grid, read them as notation, play them on a synthesized drumline and export MIDI, audio or a score.",
     "published": "2026-07-20",
     "updated": "2026-12-03",
-    "tags": [],
+    "tags": [
+      "generative"
+    ],
     "status": "done",
     "url": "https://dutdut.jasonjames.works/",
     "source": "https://github.com/jas0nmjames/playground/tree/main/dut-dut",
     "pinned": 2,
     "thumbnail": "https://play.jasonjames.works/dut-dut/thumbnail.webp",
-    "preview": []
+    "preview": [
+      "https://play.jasonjames.works/dut-dut/preview.mp4"
+    ]
   },
   {
     "dir": "small-as-voyager",
@@ -112,7 +116,7 @@
   {
     "dir": "project-scravax",
     "title": "Scravax Drift Derby (Georgia)",
-    "summary": "A browser drift-racing game: six laps against bots, or against a second player. Made with Claude in about an hour.",
+    "summary": "A browser drift-racing game: six laps against bots, or against a second player. Made with my elementary school-aged son, and Claude, in about an hour.",
     "published": "2026-03-10",
     "updated": "2026-03-12",
     "tags": [
@@ -216,7 +220,7 @@
     "published": "2025-08-04",
     "updated": "2025-09-02",
     "tags": [],
-    "status": "paused",
+    "status": "archived",
     "url": null,
     "source": "https://github.com/jas0nmjames/playground/tree/main/ephemeral-guidance",
     "pinned": null,

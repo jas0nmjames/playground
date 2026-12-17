@@ -7,6 +7,8 @@ import { shopStyle } from './fs-fine.js';
 
 const SPEC = {
   shop: { cw: 512, ch: 64, pw: 1024, ph: 512, draw(g, x, y, w, h, text) { const [bg, fg] = shopStyle(text); frame(g, x, y, w, h, text, bg, fg, 40, 700); } },
+  // house numbers: one digit a cell (brass on a dark plate), drawn once, so a number is its digits' quads, never a new cell
+  num: { cw: 48, ch: 64, pw: 768, ph: 128, draw(g, x, y, w, h, text) { g.fillStyle = '#1d1f21'; g.fillRect(x, y, w, h); g.fillStyle = '#e3c88a'; g.font = '700 50px Figtree, "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + w / 2, y + h / 2 + 3); } },
   street: { cw: 256, ch: 32, pw: 1024, ph: 512, draw(g, x, y, w, h, text) { frame(g, x, y, w, h, text, '#1f6b3f', '#ffffff', 22, 700); } },
 };
 function frame(g, x, y, w, h, text, bg, fg, px, wt) {
@@ -22,7 +24,7 @@ export class Atlas {
     let p = this.pages[i]; if (p) return p;
     const c = document.createElement('canvas'); c.width = this.s.pw; c.height = this.s.ph;
     const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
-    const mat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: this.name === 'shop' ? 0.45 : 0.3 });
+    const mat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: this.name === 'street' ? 0.3 : 0.45 });
     mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
     p = this.pages[i] = { c, g: c.getContext('2d'), tex, mat }; this.mats.push(mat); return p;
   }
@@ -41,6 +43,6 @@ export class Atlas {
   // texture bytes held: every page, RGBA with its mip chain
   get bytes() { return this.pages.length * this.s.pw * this.s.ph * 4 * (4 / 3); }
   // night: a shop sign glows a little (a lit sign), a blade barely
-  setNight(k) { for (const m of this.mats) m.emissiveIntensity = this.name === 'shop' ? 0.45 + 0.15 * k : 0.3 + 0.1 * k; } // a daytime floor, so a sign in shade still reads
+  setNight(k) { for (const m of this.mats) m.emissiveIntensity = this.name === 'street' ? 0.3 + 0.1 * k : 0.45 + 0.15 * k; } // a daytime floor, so a sign in shade still reads
   dispose() { for (const p of this.pages) { p.tex.dispose(); p.mat.dispose(); } this.pages = []; this.map.clear(); this.mats = []; this.n = 0; }
 }
