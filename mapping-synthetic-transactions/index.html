@@ -4892,6 +4892,8 @@ function flagParts() {
   if (flagKit) return flagKit;
   const pole = new THREE.CylinderGeometry(0.007, 0.007, 1, 8); pole.translate(0, 0.5, 0);
   const cloth = new THREE.PlaneGeometry(1, 1); cloth.translate(0.5, -0.5, 0); // origin at the cloth's top corner on the pole
+  // v runs down the cloth, so the canvas goes up unflipped (flipY false): no flip at upload, which some browsers skip once a canvas has been redrawn
+  { const uv = cloth.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); }
   const foot = new THREE.CircleGeometry(1, 20); foot.rotateX(-Math.PI / 2);
   return (flagKit = {
     pole, cloth, foot, knob: new THREE.SphereGeometry(0.013, 12, 8),
@@ -4905,7 +4907,7 @@ function pinMesh(p) {
   const pole = new THREE.Mesh(K.pole, K.poleM); pole.scale.y = FLAG.pole;
   const knob = new THREE.Mesh(K.knob, K.knobM); knob.position.y = FLAG.pole + 0.009;
   const cv = document.createElement('canvas'); cv.width = 192; cv.height = 128;
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
   const cloth = new THREE.Mesh(K.cloth, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false }));
   cloth.scale.set(FLAG.w, FLAG.h, 1);
   lift.add(pole, knob, cloth);
@@ -4914,7 +4916,7 @@ function pinMesh(p) {
   return { g, lift, cloth, foot, cv, tex, n: -1, num: false, shown: false, riseAt: null, hoistAt: null, born: p.born };
 }
 function paintFlag(o) {
-  const c = o.cv.getContext('2d'), w = o.cv.width, h = o.cv.height, notch = w * 0.17, s = String(o.n);
+  const c = o.cv.getContext('2d', { willReadFrequently: true }), w = o.cv.width, h = o.cv.height, notch = w * 0.17, s = String(o.n);
   c.clearRect(0, 0, w, h);
   c.fillStyle = FLAG.red; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w - notch, h / 2); c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
   c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, 12, h); // the sleeve round the pole
