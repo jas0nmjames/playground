@@ -118,6 +118,8 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](readme-media/07-lens.gif)
 
+**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). In the Miniature, the selected record's or household's block is outlined on the board, or its district's cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
+
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
 ## For agents and LLMs
@@ -133,6 +135,8 @@ How it's built: [`llms.txt`](llms.txt) is written by hand, with the provenance n
 - **Composite:** the systems lens blocks.
 
 Main limits:
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](reference/medianville-help-jobs-design.md)). Money from family and friends after a shortfall is not.
+- The [source bias audit](reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](sources/bias_audit.csv)).
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
 - Race and ethnicity are drawn from each district's mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
@@ -142,14 +146,14 @@ Main limits:
 - Car movement is rough in places: cars turn without easing, some start at the curb or fade in, and they can bunch up.
 - On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
-What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
+What the model can't see yet (money between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
 
 The full list is on the [About page](https://medianville.jasonjames.works/about/).
 <!-- END features-body -->
 
 ## What's next
 
-The latest pass, M8 (viewer v6), made the Miniature, Full scale and the map sheet one city on A5, the valley city: the Miniature was rebuilt on A5's cells, and Full scale's light and trees now follow the era kits lab. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks ([3.68](story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)); added the lens's "what helped" switch, a phone layout for the lens and the selected record's block outlined on the Miniature; rebuilt the 19 days with help between households (U6); audited the sources for whom they miss; and fixed two-finger panning, taps at fast playback on iPhone and failure flag counts that showed upside down. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
 
 The current plan and its status table are in [the Medianville project plan](reference/medianville-project-plan.md).
 
@@ -157,9 +161,9 @@ Medianville is finished for now. This is what I'd like to do with it next, in no
 - Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
 
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground ([logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
-- The systems lens showing what helped places, not only what held them back.
+- The systems lens's Today plate made of the Miniature's tiles, with a locator on the board (the board half is done).
 - A triple bottom line overlay: people, planet, profit.
-- Unpaid help between households, in the next simulator run.
+- Money between households, and the swaps (a relative's ride, a grandparent's day) that change existing records, in the next simulator run.
 - Evals of how realistic the records are.
 
 ## History
@@ -218,7 +222,17 @@ The README's GIFs (`readme-media/`) are taken the same way, from a local server 
 node tools/capture_readme_gifs.mjs
 ```
 
-That retakes all seven at 1280 × 800, written 800 px wide at 10 frames a second; name some (`node tools/capture_readme_gifs.mjs 02 05`) to retake only those, and add `--frames DIR` to save about one frame a second of each, read back from the GIF, to look at. No page on the site loads them.
+That retakes all eight (01 to 08, Full scale included) at 1280 × 800, written 800 px wide at 10 frames a second; name some (`node tools/capture_readme_gifs.mjs 02 05`) to retake only those, and add `--frames DIR` to save about one frame a second of each, read back from the GIF, to look at. No page on the site loads them. After the Dec 17 changes, retake **08-full-scale** (the crowd, failure flags the right way up, dusk and night lighting), **07-lens** (the selected block's outline on the Miniature), **01-city** and **00-miniature-board.jpg** (flag counts were upside down; `00` is a still, so take it by hand), and **02-household** if its failure flag shows.
+
+The social video (a silent, square cut of the features for LinkedIn, with captions and GIF loops) is rendered by `tools/capture_social_video.mjs`; it needs Node 22 or later, Google Chrome and ffmpeg, and takes about six minutes. From this folder:
+
+```bash
+node tools/capture_social_video.mjs
+```
+
+It writes `social/out/` (git ignores it); the shots and options are in [`social/storyboard.md`](social/storyboard.md).
+
+The site's pages load [Plausible](https://plausible.io/) for privacy-friendly analytics (no cookies). The viewer tests stub it so a blocked request can't fail a page-error check.
 
 
 ## Running the simulator
@@ -294,6 +308,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, play.jasonjames.works and medianville.jasonjames.works |
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
 | `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, two stills of Full scale and the map sheet (`08-full-scale.webp`, `09-map-sheet.webp`, copied from `screenshots/wave3a/` until they can be retaken as GIFs), and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
+| `social/`, `tools/capture_social_video.mjs` | The social video: its storyboard (`social/storyboard.md`) and the script that renders it, with captions, an opening card, closing cards and GIF loops, into `social/out/` (not committed) |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
 | `LICENSE-DATA`, `CITATION.cff` | The CC BY 4.0 notice for the data and documents, and how to cite them (see [License](#license)) |
 
