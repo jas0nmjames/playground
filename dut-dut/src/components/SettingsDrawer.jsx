@@ -184,6 +184,7 @@ export default function SettingsDrawer({
             <div className="about-text">Sketch drumline cadences as blocks and real notation — then hear, study, and export them.</div>
             <div className="about-text">Created by <strong>Jason James</strong></div>
             <div className="about-text">Designed in <a href="https://claude.ai" target="_blank" rel="noopener noreferrer">Claude Design</a> · engineered with Claude Code, by Anthropic</div>
+            <div className="about-text">Privacy-friendly analytics by <a href="https://plausible.io/" target="_blank" rel="noopener noreferrer">Plausible</a></div>
             <div className="small-note">Rudiment references: <a href="https://pas.org/rudiments/" target="_blank" rel="noopener noreferrer">PAS</a> · <a href="https://ae.vicfirth.com/education/40-essential-rudiments/" target="_blank" rel="noopener noreferrer">Vic Firth</a></div>
           </div>
         </div>

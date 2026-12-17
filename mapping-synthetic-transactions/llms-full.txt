@@ -310,6 +310,8 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 
 Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [For agents](https://medianville.jasonjames.works/llms.txt)
 
+Privacy-friendly analytics by [Plausible](https://plausible.io/)
+
 ---
 
 <!-- https://medianville.jasonjames.works/agents/data-dictionary.md -->

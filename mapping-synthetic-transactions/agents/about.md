@@ -256,3 +256,5 @@ Every design decision, and why, is in the [decision log](https://github.com/jas0
 - Earlier versions are kept in the [archive](https://medianville.jasonjames.works/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
 
 Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [For agents](https://medianville.jasonjames.works/llms.txt)
+
+Privacy-friendly analytics by [Plausible](https://plausible.io/)
