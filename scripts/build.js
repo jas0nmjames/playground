@@ -225,6 +225,18 @@ function buildArchivedSwitch(projects) {
   ];
 }
 
+/**
+ * Adds ?v=<hash of the file> to the page's own CSS and JS links, so a browser
+ * that cached an older copy (Netlify, or a local `python3 -m http.server`)
+ * fetches the new one as soon as it changes.
+ */
+function stampAssets(content) {
+  return content.replace(/(href|src)="(assets\/playground\.(?:css|js))(?:\?v=[0-9a-f]+)?"/g, (m, attr, file) => {
+    const hash = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex').slice(0, 10);
+    return `${attr}="${file}?v=${hash}"`;
+  });
+}
+
 function buildIndex(projects) {
   const file = path.join(ROOT, 'index.html');
   const newestFirst = [...projects].sort(byPublishedDesc);
@@ -237,6 +249,7 @@ function buildIndex(projects) {
   let content = fs.readFileSync(file, 'utf8');
   content = replaceSection(content, 'FILTERS', buildFilters(projects), 'index.html');
   content = replaceSection(content, 'ARCHIVED', buildArchivedSwitch(projects), 'index.html');
+  content = stampAssets(content);
   content = replaceSection(content, 'PINNED', pinned.flatMap(p => renderCard(p, { pinned: true, eager: true })), 'index.html');
   content = replaceSection(content, 'PROJECTS', rest.flatMap((p, i) => renderCard(p, { eager: i < 2 && !pinned.length })), 'index.html');
   content = replaceSection(content, 'UPDATED', [`Latest project update: <time datetime="${latest}">${formatDay(latest)}</time>.`], 'index.html');
