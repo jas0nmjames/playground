@@ -123,6 +123,22 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     const p1 = await ph.page.evaluate(() => FullView.angle().pitch);
     assert.ok(Math.abs(p1 - p0) > 5, 'a two-finger drag tilts: ' + p0 + ' to ' + p1);
     assert.ok(lift < 1, 'and keeps the eye in place: moved ' + lift.toFixed(2) + ' m');
+    // above 40 m a two-finger drag tilts round the point looked at and keeps the camera's distance: it must not read as a zoom (Jason, Dec 17)
+    const dist = () => ph.page.evaluate(() => { const c = FullView.getCam(), e = FullView.eye(); return { d: Math.hypot(e[0] - c.x, e[1], e[2] - c.z), x: c.x, z: c.z, pitch: FullView.angle().pitch, h: c.h }; });
+    for (const [dy, label] of [[90, 'down'], [-90, 'up']]) {
+      await ph.page.evaluate(() => FullView.setCam({ x: 598, z: 1202, h: 300, heading: 0, pitch: 42 })); await ph.page.waitForTimeout(800);
+      const a = await dist();
+      await gesture([-60, 0], [-60, dy], [60, 0], [60, dy]);
+      const b = await dist(); console.log('two-finger drag ' + label, JSON.stringify({ a, b }));
+      assert.ok(Math.abs(b.pitch - a.pitch) > 5, 'a two-finger drag ' + label + ' tilts: ' + a.pitch + ' to ' + b.pitch);
+      assert.ok(Math.abs(b.d / a.d - 1) < 0.02, 'and keeps the camera distance (no zoom): ' + a.d.toFixed(1) + ' to ' + b.d.toFixed(1));
+      assert.ok(Math.hypot(b.x - a.x, b.z - a.z) < 1, 'and the point looked at stays put');
+    }
+    { // real fingers drift apart a little as they drag: under 6% of spread is not a pinch
+      await ph.page.evaluate(() => FullView.setCam({ x: 598, z: 1202, h: 300, heading: 0, pitch: 42 })); await ph.page.waitForTimeout(800);
+      const a = await dist(); await gesture([-60, 0], [-63, 90], [60, 0], [63, 90]); const b = await dist();
+      assert.ok(Math.abs(b.d / a.d - 1) < 0.02 && Math.hypot(b.x - a.x, b.z - a.z) < 1, 'a drag whose fingers drift 5% apart neither zooms nor drifts: ' + JSON.stringify({ a, b }));
+    }
     assert.deepStrictEqual(ph.log.errors.filter((e) => !/WebGL/.test(e)), [], 'no page errors on the phone');
 
     // ---- reduced motion: a cut, not a flight ----
