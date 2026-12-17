@@ -103,16 +103,17 @@ export function makeMovers(scene, view, env) {
   // Densities are a look, not data: they come from no source and nothing counts them.
   const CROWD = {
     on: true,
-    cap: { light: 0, balanced: 160, high: 300 }, capPhone: { light: 0, balanced: 50, high: 90 },
-    per100: { D1: 45, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
+    cap: { light: 0, balanced: 240, high: 450 }, capPhone: { light: 0, balanced: 50, high: 90 },
+    per100: { D1: 70, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
     hour: [[0, 0.04], [5, 0.04], [6, 0.12], [7, 0.4], [9, 0.55], [11, 0.75], [12, 1], [13, 1], [14, 0.7], [16, 0.7], [17, 0.85], [18, 0.75], [19, 0.45], [21, 0.2], [23, 0.07], [24, 0.04]],
     R: 360, RMAX: 720, H_MAX: 600, cell: 200,
   };
   CROWD.MAX = Math.max(...Object.values(CROWD.per100));
   const crowdHour = (t) => { const h = (t / 60) % 24, L = CROWD.hour; for (let i = 1; i < L.length; i++) if (h <= L[i][0]) { const [h0, a] = L[i - 1], [h1, b] = L[i]; return a + ((b - a) * (h - h0)) / (h1 - h0); } return L[0][1]; };
-  const CI = {}; for (const k of ['torso', 'head']) CI[k] = mk(G[k], tintMat, 220, 'crowd-' + k);
-  const cLegGeo = G.leg.clone(), cLegPh = new THREE.InstancedBufferAttribute(new Float32Array(440 * 2), 2); cLegGeo.setAttribute('aPh', cLegPh);
-  CI.leg = mk(cLegGeo, legMat, 440, 'crowd-legs');
+  const CMAX = Math.max(...Object.values(CROWD.cap), ...Object.values(CROWD.capPhone)); // the meshes hold the largest cap
+  const CI = {}; for (const k of ['torso', 'head']) CI[k] = mk(G[k], tintMat, CMAX, 'crowd-' + k);
+  const cLegGeo = G.leg.clone(), cLegPh = new THREE.InstancedBufferAttribute(new Float32Array(CMAX * 2 * 2), 2); cLegGeo.setAttribute('aPh', cLegPh);
+  CI.leg = mk(cLegGeo, legMat, CMAX * 2, 'crowd-legs');
   let CR = null; // the sidewalks: per road its polyline, lengths, half-width and figure slots; a grid of cells to find them near the camera
   function crowdRoads() {
     if (CR || !MVPlan.county || !MVPlan.districtAt) return CR;

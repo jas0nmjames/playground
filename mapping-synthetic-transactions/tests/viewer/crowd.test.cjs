@@ -51,6 +51,7 @@ const { chromium, serve, open } = require('./helper.cjs');
     // high above: none
     await o.page.evaluate(() => FullView.setCam({ x: 627, z: 1199, h: 900, heading: 0, pitch: 45 })); await o.page.waitForTimeout(2500);
     assert.strictEqual((await crowd()).length, 0, 'no crowd from 900 m');
+    assert.ok((await o.page.evaluate(() => FullView._moverDebug()['crowd-torso'].count)) <= 450, 'the crowd never draws past its meshes');
     // the diamonds: one per record walker drawn, never more
     const d = await o.page.evaluate(() => { const m = FullView._moverDebug(); return { tag: m.tag.count, walkers: m.torso.count + m.torsoSeat.count }; });
     assert.ok(d.tag <= d.walkers, 'a diamond per record walker (' + d.tag + ' for ' + d.walkers + ')');
