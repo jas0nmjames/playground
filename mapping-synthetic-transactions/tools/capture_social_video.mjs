@@ -153,7 +153,7 @@ function shots(F) {
       captions: [['From afternoon into night', 0.2, 5.5]],
       async setup(p) {
         await fullReady(p); await high(p);
-        await evaluate(p, `FullView.setCam(${frame('D2', { h: 260, pitch: 28 })})`);
+        await evaluate(p, `FullView.setCam(${frame('D2', { h: 180, pitch: 24 })})`);
         await hideCursor(p); await sleep(9000);
       },
       async run(p) {
@@ -183,10 +183,12 @@ function shots(F) {
         await sleep(1200);
         let m = await find(); if (!m) throw new Error('no mover on screen to tap');
         await moveTo(p, m.x, m.y, 800);
+        // the clock holds for the tap (a few frames), so the car is where the pointer is; then it runs on
+        await evaluate(p, 'App.setPlaying(false)'); await sleep(250);
         m = (await find(m.id)) || (await find());
         await place(p, m.x, m.y); await p.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m.x, y: m.y });
         await click(p, m.x, m.y);
-        await sleep(600);
+        await sleep(400); await evaluate(p, 'App.setPlaying(true)'); await sleep(200);
         const got = await evaluate(p, 'App.S.selId && H.recById.get(App.S.selId).travel_mode');
         if (!got) throw new Error('the tap did not open a trip');
         console.log(`    tapped ${await evaluate(p, 'App.S.selId')} (${got})`);
@@ -227,19 +229,19 @@ function shots(F) {
         for (const t of ['job applications', 'school lunch']) { await markRow(p, t, 550); await sleep(1500); }
         await sleep(1000);
       } },
-    { id: '06-drive', beat: 6, seconds: 7.4, url: '?intro=0#view=full&t=1085',
-      captions: [['6:07 p.m. A drive to the store', 0.2, 4.0], ['Home is in the Inner suburbs', 4.0, 7.3]],
+    // the record's time is when the drive ends (6:07 p.m.); it leaves home a few minutes before, so the clock starts
+    // earlier, at 1 minute a second, and the camera waits at home for the car to pull out
+    { id: '06-drive', beat: 6, seconds: 7.4, url: '?intro=0#view=full&t=1076',
+      captions: [['At dusk, a drive to the store', 0.2, 4.0], ['Home is in the Inner suburbs', 4.0, 7.3]],
       async setup(p) {
-        await fullReady(p); await high(p);
-        await evaluate(p, `(() => { const s = ${home}; FullView.setCam({ x: s.x, z: s.z + 60, h: 70, pitch: 24, heading: 0 }); })()`);
+        await fullReady(p); await high(p); await evaluate(p, 'App.setPlaying(false)');
+        await evaluate(p, `(() => { const s = ${home}; FullView.setCam({ x: s.x, z: s.z + 70, h: 80, pitch: 24, heading: 0 }); })()`);
+        await hideCursor(p); await sleep(6000);
+        await preload(p, [{ h: 650, pitch: 40 }], 5000);
         await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
-        await hideCursor(p);
         await waitFor(p, `FullView._movers().some((m) => m.id === '${DRIVE}' && !m.gone)`, 240000, `the drive ${DRIVE}`);
-        await sleep(1500);
-        const c = await evaluate(p, 'FullView.getCam()'); await preload(p, [{ h: 650, pitch: 40 }], 5000);
-        await evaluate(p, `FullView.setCam(${JSON.stringify(c)})`);
         if (!(await evaluate(p, `FullView.followMover('${DRIVE}')`))) throw new Error('could not follow the drive');
-        await sleep(1500);
+        await sleep(1000);
       },
       async run(p) {
         await evaluate(p, `FullView.followMover('${DRIVE}')`); await sleep(3800);
@@ -601,7 +603,7 @@ const GIF_SHOTS = ['02a-dusk-full', '03-full-tap', '04-districts', '06-drive', '
 const ALT = 'A silent, captioned tour of Medianville, a simulated American city of about 100,000 people with no real people in it. '
   + 'It opens on the full-scale 3D city at noon, then runs from afternoon into night with street lamps and windows lighting up, and the same hours on a miniature model of the city. '
   + 'A tapped car opens the record of its trip, and the camera flies between districts. '
-  + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a 6:07 p.m. drive to the store, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
+  + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a drive to the store at dusk, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
   + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
   + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
   + 'It shows Claude\u2019s first view beside the miniature that replaced it, and ends on a line: in the age of AI, it\u2019s not whether you can build, it\u2019s your intention. '

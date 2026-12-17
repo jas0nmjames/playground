@@ -41,7 +41,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 | 3 | `03-full-tap` | 6.4 s | Downtown traffic at 12:15; tap the nearest car or walker and its record opens | Every walker and car is a real trip · Tap one to see its record |
 | 4 | `04-districts` | 7.4 s | From the Satellite city, the district tabs fly to the Outer suburbs, then Downtown | Six districts, from towers to farms |
 | 5 | `05-household` | 8.2 s | Household H20525's sheet at phone width, at 12:40 p.m.: who they are, then its job applications and a school lunch | One household: a working family of four · Each record is a job they needed done |
-| 6 | `06-drive` | 7.4 s | Full scale at dusk: the camera follows their 6:07 p.m. drive from home, then rises over the neighbourhood | 6:07 p.m. A drive to the store · Home is in the Inner suburbs |
+| 6 | `06-drive` | 7.4 s | Full scale at dusk: the camera waits at home, then follows their drive to the store (it arrives 6:07 p.m.), then rises over the neighbourhood | At dusk, a drive to the store · Home is in the Inner suburbs |
 | 7 | `07-failures` | 6.6 s | The sheet at 4:30 p.m., the car repair row outlined | 3:28 p.m. An $855 car repair · They can’t cover it, so it waits |
 | 8 | `08-lens` | 7.6 s | Open in systems lens from the household; What hurt, then What helped | What shapes days like theirs: what hurt · and what helped |
 | 9 | `09-beyond-money` | 6.0 s | The Activity chips switch off all but public services and unpaid work | Public services and unpaid work count too · More than one record in four |
@@ -64,7 +64,7 @@ The script checks each of these before it renders.
 | None of them real | The About page's chip: "Simulated city · no real people" |
 | A working family of four, Inner suburbs | `households.csv`, H20525: `married_kids`, size 4, `alice` (above the poverty line, below what the area costs), D2, income all wages |
 | Job applications, school lunch | `records.csv`, H20525: R0080905 (9:41 a.m., job applications online), R0095650 and R0115516 (school lunches) |
-| 6:07 p.m. a drive to the store | R0168202 (big box store, by car) |
+| At dusk, a drive to the store | R0168202 (big box store, by car, arriving 6:07 p.m.) |
 | 3:28 p.m. an $855 car repair they can't cover | R0141224 (car repair, $855.10, abandoned, `insufficient_funds`) |
 | 211,974 records | `data/runs/manifest.json` and `records.csv` |
 | More than one record in four | 62,354 public service and unpaid records of 211,974 (29.4%) |
