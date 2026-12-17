@@ -144,7 +144,7 @@ void main(){
     if (vUv.x < 0.08) o.rgb *= 0.82;
     if (uNum > 0.5) {
       vec2 cell = vec2(mod(vCell, 10.0), floor(vCell / 10.0));
-      vec2 uv = (cell + vec2(clamp(vUv.x * 1.15, 0.0, 1.0), 1.0 - vUv.y)) / 10.0;
+      vec2 uv = (cell + vec2(clamp(vUv.x * 1.15, 0.0, 1.0), vUv.y)) / 10.0; // the cloth's v is 0 at its top edge, as the atlas row's top
       float a = texture2D(tNum, vec2(uv.x, 1.0 - uv.y)).a; o.rgb = mix(o.rgb, vec3(1.0), a);
     }
     if (vUv.x < 0.04 || vUv.y < 0.06 || vUv.y > 0.94) o.rgb = vec3(0.055, 0.106, 0.18);
@@ -217,7 +217,7 @@ export function makeRecords(scene, view) {
   const loc = [], uv = [], part = [], fidx = [];
   const addQ = (x0, y0, x1, y1, p) => { const b = loc.length / 2; loc.push(x0, y0, x1, y0, x1, y1, x0, y1); uv.push(0, 0, 1, 0, 1, 1, 0, 1); part.push(p, p, p, p); fidx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
   addQ(-5, -3, 5, 3, 2); addQ(-1, 0, 1, 36, 0); addQ(1, 36, 27, 20, 1);
-  // fix cloth uv so v runs up the cloth
+  // the cloth's quad runs from its top edge (v 0, y 36) down to its bottom (v 1, y 20)
   const flagGeo = new THREE.InstancedBufferGeometry();
   flagGeo.setIndex(fidx); flagGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Array(loc.length / 2 * 3).fill(0), 3));
   flagGeo.setAttribute('aLoc', new THREE.Float32BufferAttribute(loc, 2)); flagGeo.setAttribute('aUv', new THREE.Float32BufferAttribute(uv, 2)); flagGeo.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
