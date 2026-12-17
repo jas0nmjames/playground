@@ -357,7 +357,7 @@ function shots(F) {
     // ── the close, in Jason's words ──
     { id: '15a-why', beat: 15, card: { kicker: 'Why', line: 'Medianville is fake, but built on real, public data and research.', sub: 'A starting point for asking real people better questions about the financial products we create.' }, seconds: 6.5, captions: [] },
     { id: '15b-how', beat: 15, card: { kicker: 'Why', line: 'The newest tools can bring quantitative data to life.', sub: 'Even in regulated industries, where writing publicly about sensitive data is often impractical.' }, seconds: 6, captions: [] },
-    { id: '15c-end', beat: 15, card: { line: 'It\u2019s SimCity\u2122, for thoughtful consumer fintech.', sub: 'I\u2019d love your feedback.', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
+    { id: '15c-end', beat: 15, card: { line: 'It\u2019s SimCity\u2122, for thoughtful consumer fintech.', sub: 'Feel free to let me know what you think!', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
   ];
 }
 
@@ -619,7 +619,7 @@ const ALT = 'A silent, captioned tour of Medianville, a simulated American city 
   + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a drive to the store at dusk, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
   + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
   + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
-  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on three cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; and it\u2019s SimCity, for thoughtful consumer fintech, with a request for feedback. '
+  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on three cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; and it\u2019s SimCity, for thoughtful consumer fintech, and an invitation to say what you think. '
   + `It ends on ${SITE}, designed by Jason James and built with Claude.`;
 
 export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, cardText, KICKER };
