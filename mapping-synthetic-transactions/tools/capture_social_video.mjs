@@ -87,8 +87,14 @@ function checkFacts() {
   const bad = claims.filter(([, ok]) => !ok);
   console.log(`figures: ${records.length.toLocaleString('en-US')} records, ${persons.length.toLocaleString('en-US')} people, ${households.length.toLocaleString('en-US')} household rows, ${beyond.toLocaleString('en-US')} service or unpaid records (${(100 * beyond / records.length).toFixed(1)}%), ${days} days`);
   if (bad.length) throw new Error(`the data no longer supports: ${bad.map(([n]) => n).join('; ')}`);
+  // the README's countable energy and water totals, and its note on the people who labeled the data
+  const readme = readFileSync(path.join(PROJECT, 'README.md'), 'utf8');
+  const total = readme.match(/\*\*Total \(countable\)\*\*[^\n]*?\*\*([\d.]+) kWh\*\*[^\n]*?\*\*([\d.]+) L\*\*/);
+  if (!total) throw new Error('no countable total row in the README');
+  if (!/### The people who labeled the data/.test(readme)) throw new Error('the README no longer has its note on the people who labeled the data');
+  const kwh = Math.round(+total[1]), litres = Math.round(+total[2]);
   const allRecords = man.runs.filter((r) => r.version === 'v2').reduce((n, r) => n + r.records, 0);
-  return { records: records.length.toLocaleString('en-US'), days, allRecords: allRecords.toLocaleString('en-US') };
+  return { records: records.length.toLocaleString('en-US'), days, allRecords: allRecords.toLocaleString('en-US'), kwh, litres };
 }
 
 // ─── page helpers ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -357,7 +363,8 @@ function shots(F) {
     // ── the close, in Jason's words ──
     { id: '15a-why', beat: 15, card: { kicker: 'Why', line: 'Medianville is fake, but built on real, public data and research.', sub: 'A starting point for asking real people better questions about the financial products we create.' }, seconds: 6.5, captions: [] },
     { id: '15b-how', beat: 15, card: { kicker: 'Why', line: 'The newest tools can bring quantitative data to life.', sub: 'Even in regulated industries, where writing publicly about sensitive data is often impractical.' }, seconds: 6, captions: [] },
-    { id: '15c-end', beat: 15, card: { line: 'It\u2019s SimCity\u2122, for thoughtful consumer fintech.', sub: 'Feel free to let me know what you think!', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
+    { id: '15c-cost', beat: 15, card: { kicker: 'What it took', line: `Where measured, about ${F.kwh} kWh of energy and ${F.litres} litres of water.`, sub: 'And the people who labeled the data these models learned from, whose hours and pay labs don\u2019t publish. The README credits both.' }, seconds: 6.5, captions: [] },
+    { id: '15d-end', beat: 15, card: { line: 'It\u2019s SimCity\u2122, for thoughtful consumer fintech.', sub: 'Feel free to let me know what you think!', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
   ];
 }
 
@@ -619,7 +626,7 @@ const ALT = 'A silent, captioned tour of Medianville, a simulated American city 
   + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a drive to the store at dusk, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
   + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
   + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
-  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on three cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; and it\u2019s SimCity, for thoughtful consumer fintech, and an invitation to say what you think. '
+  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on four cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; where measured, the energy and water it took, and the people who labeled the data the models learned from, credited in the README; and it\u2019s SimCity, for thoughtful consumer fintech, and an invitation to say what you think. '
   + `It ends on ${SITE}, designed by Jason James and built with Claude.`;
 
 export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, cardText, KICKER };
