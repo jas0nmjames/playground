@@ -17,6 +17,8 @@ dut dut is a web app for writing, hearing and learning from drumline cadences, n
 
 **[Open dut dut](https://dutdut.jasonjames.works/)** · Runs in your browser, nothing to install
 
+[Watch a 20-second tour](preview.mp4) (no sound): painting accents and flams, playing along with the score, pinning an insight, the Cadence tab, cycling a beat to triplets, the Preview page and Settings.
+
 ![dut dut's Editor on the Intro section while it plays: the Blocks grid on the left with hits painted for each drum, the Score in the middle with a blue playhead crossing the staff, and the Insights panel on the right listing cards such as "Flams thicken the attack" and "Backbeat accents".](assets/screenshots/02-editor-playing-with-insights.png)
 
 ## Start from a blank section
