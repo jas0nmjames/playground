@@ -1,6 +1,7 @@
-/* Playground directory: color mode buttons, tag filters and preview videos.
+/* Playground directory: color mode buttons, tag filters, the archived switch
+   and preview videos.
    Everything here is an enhancement: without JavaScript the page shows every
-   project, follows the system color mode and shows still images only.
+   project (archived ones too), follows the system color mode and shows still images only.
    Built with assistance from Claude (Anthropic), November 2026. */
 
 (function () {
@@ -46,27 +47,41 @@
     show();
   })();
 
-  // ─── Tag filters ──────────────────────────────────────────────────────────
-  // The choice lives in the URL (?tag=generative) so a filtered view can be linked to.
+  // ─── Tag filters and the archived switch ─────────────────────────────────
+  // The choices live in the URL (?tag=generative&archived=1) so a filtered
+  // view can be linked to. Archived projects are left out unless the switch
+  // is on; the counts on the tag buttons follow it.
   (function filters() {
     var panel = document.querySelector('.filters');
     if (!panel) return;
     var buttons = panel.querySelectorAll('[data-filter]');
+    var archivedSwitch = panel.querySelector('[data-show-archived]');
     var status = document.getElementById('filter-status');
     var projects = document.querySelectorAll('.project');
     var sections = document.querySelectorAll('.listing > section');
     var emptyNote = document.querySelector('.empty-note');
     var resetButtons = document.querySelectorAll('.link-button[data-filter]');
+    var current = { tag: 'all', archived: false };
 
-    function apply(tag, announce) {
+    function hasTag(li, tag) {
+      return tag === 'all' || (' ' + li.dataset.tags + ' ').indexOf(' ' + tag + ' ') > -1;
+    }
+    function isArchived(li) {
+      return li.dataset.status === 'archived';
+    }
+
+    function apply(tag, archived, announce) {
       var known = Array.prototype.some.call(buttons, function (b) { return b.dataset.filter === tag; });
       if (!known) tag = 'all';
+      current = { tag: tag, archived: archived };
 
-      var shown = 0;
+      var shown = 0, available = 0;
       projects.forEach(function (li) {
-        var match = tag === 'all' || (' ' + li.dataset.tags + ' ').indexOf(' ' + tag + ' ') > -1;
+        var inView = archived || !isArchived(li);
+        var match = inView && hasTag(li, tag);
         li.hidden = !match;
         if (match) shown++;
+        if (inView) available++;
       });
 
       // Pinned hides when nothing in it matches; "everything else" says so instead
@@ -78,33 +93,50 @@
 
       buttons.forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.filter === tag));
+        var count = b.querySelector('.count');
+        if (!count) return;
+        var n = 0;
+        projects.forEach(function (li) {
+          if ((archived || !isArchived(li)) && hasTag(li, b.dataset.filter)) n++;
+        });
+        count.firstChild.nodeValue = String(n);
       });
+      if (archivedSwitch) archivedSwitch.checked = archived;
 
       var url = new URL(window.location.href);
       if (tag === 'all') url.searchParams.delete('tag');
       else url.searchParams.set('tag', tag);
+      if (archived) url.searchParams.set('archived', '1');
+      else url.searchParams.delete('archived');
       history.replaceState(null, '', url);
 
       if (announce && status) {
+        var also = archived ? ', archived included' : '';
         status.textContent = tag === 'all'
-          ? 'Showing all ' + shown + ' projects.'
-          : 'Showing ' + shown + ' of ' + projects.length + ' projects tagged ' + tag + '.';
+          ? 'Showing all ' + shown + ' projects' + also + '.'
+          : 'Showing ' + shown + ' of ' + available + ' projects tagged ' + tag + also + '.';
       }
     }
 
     buttons.forEach(function (b) {
-      b.addEventListener('click', function () { apply(b.dataset.filter, true); });
+      b.addEventListener('click', function () { apply(b.dataset.filter, current.archived, true); });
     });
+    if (archivedSwitch) {
+      archivedSwitch.addEventListener('change', function () {
+        apply(current.tag, archivedSwitch.checked, true);
+      });
+    }
     resetButtons.forEach(function (b) {
       b.addEventListener('click', function () {
-        apply('all', true);
+        apply('all', current.archived, true);
         var first = panel.querySelector('[data-filter="all"]');
         if (first) first.focus();
       });
     });
 
     panel.hidden = false;
-    apply(new URL(window.location.href).searchParams.get('tag') || 'all', false);
+    var params = new URL(window.location.href).searchParams;
+    apply(params.get('tag') || 'all', params.get('archived') === '1', false);
   })();
 
   // ─── Preview videos ───────────────────────────────────────────────────────

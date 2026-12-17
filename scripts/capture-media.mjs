@@ -44,7 +44,7 @@ const CAPTURE = {
   'mapping-synthetic-transactions': { path: '?intro=0', wait: 12000 },
   'liquid-hourglass': { wait: 6000 },
   'typography': { wait: 1500 },
-  'dut-dut': { wait: 4000 },
+  'dut-dut': { wait: 4000 }, // its preview.mp4 is a scripted feature tour; --preview would replace it with a plain 6-second clip
   'project-scravax': { wait: 5000 },
   'strikefleet-omega-recreated': { wait: 3000 },
 };
