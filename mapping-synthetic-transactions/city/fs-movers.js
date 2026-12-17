@@ -107,6 +107,8 @@ export function makeMovers(scene, view, env) {
     per100: { D1: 70, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
     hour: [[0, 0.04], [5, 0.04], [6, 0.12], [7, 0.4], [9, 0.55], [11, 0.75], [12, 1], [13, 1], [14, 0.7], [16, 0.7], [17, 0.85], [18, 0.75], [19, 0.45], [21, 0.2], [23, 0.07], [24, 0.04]],
     R: 360, RMAX: 720, H_MAX: 600, cell: 200,
+    // how busy a street is within its district: by kind, and by how near it runs to a landmark (full within ~hubR, 'quiet' far from any)
+    kindF: { avenue: 1, arterial: 1, street: 0.6, section: 0.5, loop: 0.35, court: 0.3 }, hubR: 140, quiet: 0.25,
   };
   CROWD.MAX = Math.max(...Object.values(CROWD.per100));
   const crowdHour = (t) => { const h = (t / 60) % 24, L = CROWD.hour; for (let i = 1; i < L.length; i++) if (h <= L[i][0]) { const [h0, a] = L[i - 1], [h1, b] = L[i]; return a + ((b - a) * (h - h0)) / (h1 - h0); } return L[0][1]; };
@@ -118,13 +120,21 @@ export function makeMovers(scene, view, env) {
   function crowdRoads() {
     if (CR || !MVPlan.county || !MVPlan.districtAt) return CR;
     const WALKS = new Set(['street', 'avenue', 'arterial', 'loop', 'section', 'court']), roads = [], grid = new Map(), mix = window.MVMovers.mix;
+    const hubs = (MVPlan.county.landmarks || []).filter((h) => !/vacant|garage|parking/i.test(h.name)).map((h) => [h.x, h.z]);
     MVPlan.county.roads.forEach((r, ri) => {
       if (!WALKS.has(r.kind) || r.viaduct || !r.pts || r.pts.length < 2) return;
       const cum = [0]; for (let i = 1; i < r.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
       const L = cum[cum.length - 1]; if (L < 25) return;
       // slots at the busiest district's density on every street; each 50 m piece keeps its own district, and a figure shows only
       // where its piece's district and the hour want one (a long avenue that crosses districts thins out as it leaves Downtown)
-      const PIECE = 50, pd = []; for (let d = PIECE / 2; d < L + PIECE / 2; d += PIECE) { const q = along({ pts: r.pts, cum }, Math.min(d, L - 0.01), cpos); pd.push((CROWD.per100[MVPlan.districtAt(q.x, q.z) || 'D6'] || 0) / CROWD.MAX); }
+      // and within a district the busy places draw people: main streets more than side streets, the blocks round a landmark (a bank, the
+      // transit center, a theatre) more than the stretches between them (Jason, Dec 16: the same crowd everywhere felt too many for 100,000)
+      const kindF = CROWD.kindF[r.kind] || 0.5, PIECE = 50, pd = [];
+      for (let d = PIECE / 2; d < L + PIECE / 2; d += PIECE) {
+        const q = along({ pts: r.pts, cum }, Math.min(d, L - 0.01), cpos); let lm = 1e12; for (const h of hubs) lm = Math.min(lm, (h[0] - q.x) ** 2 + (h[1] - q.z) ** 2);
+        const near = Math.exp(-lm / (2 * CROWD.hubR * CROWD.hubR)), busy = Math.min(1, kindF * (CROWD.quiet + (1 - CROWD.quiet) * near));
+        pd.push(((CROWD.per100[MVPlan.districtAt(q.x, q.z) || 'D6'] || 0) / CROWD.MAX) * busy);
+      }
       if (Math.max(...pd) <= 0) return;
       const road = { ri, pts: r.pts, cum, L, half: (r.width || 8) / 2, slots: null, pd, PIECE }; roads.push(road);
       const seen = new Set();

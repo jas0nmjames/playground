@@ -15,9 +15,9 @@ const { chromium, serve, open } = require('./helper.cjs');
     const crowd = () => o.page.evaluate(() => FullView._crowd());
     const until = async (f, ms = 90000) => { const t0 = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t0 > ms) return v; await o.page.waitForTimeout(1000); } };
     // wait for the chunks around the eye: a sidewalk is empty until the buildings beside it are known
-    const noon = await until(async () => { const c = await crowd(); return c.length >= 100 && c.filter((p) => p.own).length >= 30 ? c : null; }, 180000) || await crowd();
+    const noon = await until(async () => { const c = await crowd(); return c.length >= 100 && c.filter((p) => p.own).length >= 15 ? c : null; }, 180000) || await crowd();
     assert.ok(noon && noon.length >= 100, 'Downtown at noon on High has a crowd near the camera: ' + (noon ? noon.length : 0));
-    assert.ok(noon.filter((p) => p.own).length >= 30, 'figures on the street the eye stands on come first: ' + noon.filter((p) => p.own).length);
+    assert.ok(noon.filter((p) => p.own).length >= 15, 'figures on the street the eye stands on come first: ' + noon.filter((p) => p.own).length);
     const again = await crowd(); assert.deepStrictEqual(again.slice(0, 20), noon.slice(0, 20), 'the same figures at the same moment');
     // nobody inside a building (the chunk's footprints, without the margin)
     const insideL = await o.page.evaluate(() => FullView._crowd().filter((p) => FullView._inBuilding(p.x, p.z, 0))), inside = insideL.length;
