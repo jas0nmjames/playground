@@ -1,0 +1,9 @@
+# The realistic city, as it stood before its crowd (v6)
+
+v6 of the viewer: one city, A5 the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High. It was the latest viewer from 2026-12-09 ([pull request #176](https://github.com/jas0nmjames/playground/pull/176), commit `79726fb`) to 2026-12-17, when [v7](../../story/08-realistic-city/) replaced it. It is the first build of milestone M8, drawn on the city plan v2.
+
+**Open it:** [archive/v6-realistic-city/](https://medianville.jasonjames.works/archive/v6-realistic-city/). The old address, `v6/`, redirects here. It is the `viewer-v6` release: [github.com/jas0nmjames/playground/releases/tag/viewer-v6](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6). The [latest viewer](https://medianville.jasonjames.works/) added the background crowd, the lens switch and the data updates; the [story](../../story/) tells how.
+
+**Frozen as shipped.** Taken from the tag, with `index.html`, `real-day.js`, `runs.js`, `sound.js`, `city/`, `systems-lens/` and `explorer/` as they were. Only relative paths changed (`../../fflate.js`, `../../data/...`, `../../reference/...`, `../../about/`, `../../llms.txt`), the canonical link, the analytics snippet, and an "Archived version" link back to the latest. It loads the same day files and the plan-v2 files as the latest viewer, from [`data/`](../../data/), and needs WebGL and three.js from a CDN. Because it reads the live `data/`, it plays the published days as they are now (rebuilt with help between households, [decision 5.11](../../story/decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)), not the days v6 shipped with.
+
+![The Miniature on the A5 board, as v6 shipped](v6-realistic-city.webp)
