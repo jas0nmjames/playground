@@ -850,6 +850,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** [5.5](#55-the-typed-day-zips-go-in-the-repo-once) put the zips in the repository once; this puts them in a second time, about 275 MB more history.
 - **Who:** Jason. **When:** 2026-12-16.
 
+### 5.12 v7 ships inside M8, and v6 is frozen
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The next release is viewer v7, and it stays in M8: between v6 and v7 the work was fidelity and data on the same city and plan (the background crowd in Full scale, the lens switch and its blocks on the Miniature, the lens on phones, the map sheet grid, help between households in the published days, the equity audit), not a new city, a new plan or a new data run. As [5.10](#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships) decided, v6 is frozen now as `archive/v6-realistic-city/` (taken from the `viewer-v6` tag, with only its relative paths and an "Archived version" link changed, its own README, a card, and `v6/` redirecting to it), and v7 is listed as the latest in the version tables and the archive, linked to the live viewer.
+- **Why:** [5.8](#58-two-axes-viewer-versions-and-milestones) keeps viewer versions and milestones apart, and M5 to M7 already shipped on existing viewer lines.
+- **Considered:** A new milestone, M9, for the polish and impact work; it would need its own story chapter for work that continues M8.
+- **Cost:** v6's frozen copy reads the live `data/`, so it plays the rebuilt published days (U6), not the days v6 shipped with; v7 stays the archive's moving target until v8 ships.
+- **Who:** Jason. **When:** 2026-12-17.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay

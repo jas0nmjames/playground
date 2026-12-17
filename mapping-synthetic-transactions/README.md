@@ -4,7 +4,7 @@ updated: 2026-12-09
 tags: generative
 url: https://medianville.jasonjames.works/
 title: Medianville
-summary: v6, the realistic city, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
+summary: v7, the realistic city with its crowd, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
 status: active
 issue: 115
@@ -179,11 +179,11 @@ The work is told as milestones, each with its own chapter in [the story](story/)
 | [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
 | [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
 | [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
-| [M8 The realistic city](story/08-realistic-city/) | v6 | v6, the realistic city ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab | v2, on plan-v2 | — |
+| [M8 The realistic city](story/08-realistic-city/) | v6 and v7 | v6, the realistic city ([archived](archive/v6-realistic-city/)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab; then v7 ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7)), the same city with its crowd, the lens switch, help between households and the equity audit | v2, on plan-v2 | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
 
-No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26, 2026-12-03 and 2026-12-09.
+No viewer v2 shipped; the numbering skips it. v4, v5, v6 and v7 are dated 2026-11-26, 2026-12-03, 2026-12-09 and 2026-12-17.
 
 **Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
 
@@ -193,7 +193,8 @@ No viewer v2 shipped; the numbering skips it. v4, v5 and v6 are dated 2026-11-26
 | v3 | [`9e0865e`](https://github.com/jas0nmjames/playground/commit/9e0865e) ([#57](https://github.com/jas0nmjames/playground/pull/57)) | 2026-11-17 | Miniature and Map as first shipped: two views of one small city | [Archive](archive/m2-miniature-and-map/) · [`medianville-m2-miniature-and-map`](https://github.com/jas0nmjames/playground/releases/tag/medianville-m2-miniature-and-map) |
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
 | v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon; latest until v6 | [Archive](archive/v5-full-scale/) · [`viewer-v5`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) |
-| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High. **Latest.** It gets its frozen copy in the archive only when v7 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) · [the viewer](./) |
+| v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High; latest until v7 | [Archive](archive/v6-realistic-city/) · [`viewer-v6`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) |
+| v7 | set when `development` is promoted to `main` | 2026-12-17 | The same city with its crowd: Full scale's background walkers (record walkers marked), glass towers lit pane by pane, the lens's What hurt / What helped / Both switch and its blocks on the Miniature, the lens stack on phones, the map sheet's A–X / 1–18 grid, help between households in the published days, and fixes for iPhone taps and two-finger drags. **Latest.** It gets its frozen copy in the archive only when v8 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 
@@ -274,14 +275,14 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer (v6): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `index.html` | The latest viewer (v7): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. Its feature and limits sections are generated from `docs/features.md`. |
 | `docs/features.md` | The one source for the feature docs: the opening, the city, the data explorer, the systems lens, what's real and the main limits. `node scripts/build.js` (from the repository root) writes it into this README and `about/index.html` between their `features-` markers and into the viewer line of `llms.txt`; `node scripts/build.js --check` fails when they drift. Edit it, not the generated blocks. `tools/features.js` does the writing ([decision 6.9](story/decisions.md#69-the-feature-docs-have-one-source)). |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
 | `sound.js` | The latest viewer's sound, generated in the browser with Web Audio |
-| `archive/` | The frozen viewers, one folder each (v1, the first viewer; v3 as first shipped with its `real-day.js`; v4, the refined city, the last build before Full scale, with its own `systems-lens/` and `explorer/`), each with its own README, and an [index page](archive/) that shows them side by side |
-| `v1/index.html`, `v3/index.html`, `v4/index.html` | Redirects to the archive, so old links and bookmarks still work |
+| `archive/` | The frozen viewers, one folder each (v1, the first viewer; v3 as first shipped with its `real-day.js`; v4, the refined city, the last build before Full scale; v5, Full scale; v6, the realistic city; the last three each with their own `systems-lens/` and `explorer/`), each with its own README, and an [index page](archive/) that shows them side by side |
+| `v1/index.html`, `v3/index.html`, `v4/index.html`, `v5/index.html`, `v6/index.html` | Redirects to the archive, so old links and bookmarks still work |
 | `systems-lens/index.html` | The systems lens: the layers, callouts, loops and details sheet, with its prototype content built in |
 | `explorer/index.html` | The data explorer: loading, tables, filters, search, group-by, detail sheets and summary, in one page |
 | `systems-lens/directions.html` | The three directions tried first (Section, Exploded view, The Works), in their original hand-drawn style |
