@@ -20,7 +20,7 @@ When the next version ships: run it, look at the contact sheet and play the vide
 
 ## The cut without words
 
-`medianville-features-no-text.mp4` is the same footage with the caption band cropped off (1080 × 810). It ends before beat 14: the archive comparison and the end card make little sense without words. The app's own labels stay. `captions.srt`, `alt-text.txt` and the thumbnail describe the captioned video, not this one.
+`medianville-features-no-text.mp4` is the same footage with the caption band cropped off (1080 × 810). It leaves out the opening card and ends before beat 14: the archive comparison and the closing cards make little sense without words. The app's own labels stay. `captions.srt`, `alt-text.txt` and the thumbnail describe the captioned video, not this one.
 
 ## The loops
 
@@ -28,14 +28,15 @@ When the next version ships: run it, look at the contact sheet and play the vide
 
 ## What it's for
 
-Full scale leads: about half the running time. One household carries the middle of the video so each feature shows up because its day needs it. The household is a working family, not the hardest case in the data: the point is a median kind of day (school, a search for more work, a car repair they can't cover), with public services and unpaid work counted beside the purchases. The closing line says why: in the age of AI, it's not whether you can build, it's your intention.
+Full scale leads: about half the running time. One household carries the middle of the video so each feature shows up because its day needs it. The household is a working family, not the hardest case in the data: the point is a median kind of day (school, a search for more work, a car repair they can't cover), with public services and unpaid work counted beside the purchases. An opening card says what it is, and three closing cards say why, in Jason's words.
 
 ## Shots
 
-Every shot but the end card has one layout: a full-width navy band at the top and the page below it (1080 × 810), so a caption never covers the page's own text. On the band, left-aligned at the 10% margin, a small uppercase section label holds for the whole shot (Full scale, One household, Systems lens…) and the caption sits under it in the system sans, 44 px semibold, with no box behind it. The end card uses the same margin and type. Pages are scaled per shot (`dsf` in the script) so their text reads on a phone. Full scale shots run on High with the automatic step-down off, except `13-smooth`.
+Every shot but the end card has one layout: a full-width navy band at the top and the page below it (1080 × 810), so a caption never covers the page's own text. On the band, left-aligned at the 10% margin, a small uppercase section label holds for the whole shot (Full scale, One household, Systems lens…) and the caption sits under it in the system sans, 44 px semibold, with no box behind it. The opening and closing cards use the same margin and type. Pages are scaled per shot (`dsf` in the script) so their text reads on a phone. Full scale shots run on High with the automatic step-down off, except `13-smooth`.
 
 | Beat | Shot | Length | What happens | Captions |
 |---|---|---|---|---|
+| 0 | `00-open` | 5.5 s | Card | Medianville · Every transaction of a fake, representative American city of 100,000 people. · Simulated with Claude Fable 5.2 from public research and data. |
 | 1 | `01-full-noon` | 6.2 s | Full scale, Downtown at noon from mid-height, pushing in | One simulated American city · About 100,000 people. None of them real. |
 | 2 | `02a-dusk-full`, `02b-dusk-mini` | 9.8 s | The Inner suburbs at 20 minutes a second from 5:25 p.m. into the night; then the Miniature over the same hours | From afternoon into night · The same hours on the Miniature |
 | 3 | `03-full-tap` | 6.4 s | Downtown traffic at 12:15; tap the nearest car or walker and its record opens | Every walker and car is a real trip · Tap one to see its record |
@@ -50,7 +51,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 | 12 | `12a-agents`, `12b-copy` | 6.5 s | llms.txt, then Copy for AI on the car repair record | Readable by people and AI agents |
 | 13 | `13-smooth` | 5.4 s | Chrome's CPU is slowed six times on purpose; Full scale steps down from High and says so | On a slower computer, it steps down to stay smooth |
 | 14 | `14a-night-map`, `14b-chosen` | 6.6 s | The first viewer (the night map), then the Miniature | Claude’s first view. · The one I chose. |
-| 15 | `15-end` | 4.5 s | Static, dark | In the age of AI, it’s not whether you can build. It’s your intention. · medianville.jasonjames.works · Designed by Jason James · built with Claude |
+| 15 | `15a-why`, `15b-how`, `15c-end` | 17.5 s | Three cards, in Jason's words | Medianville is fake, but built on real, public data and research. · A starting point for asking real people better questions about the financial products we create. / The newest tools can bring quantitative data to life. · Even in regulated industries, where writing publicly about sensitive data is often impractical. / Like SimCity, for fintech. · I’d love your feedback. · medianville.jasonjames.works · Designed by Jason James · built with Claude |
 
 Shots crossfade over 0.25 s and captions fade over 0.3 s. There are no other effects. Exact times for a render are in `social/out/timeline.json` and `captions.srt`.
 

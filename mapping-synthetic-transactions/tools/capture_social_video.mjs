@@ -136,6 +136,9 @@ function shots(F) {
   const rowY = (p, text) => evaluate(p, `(() => { const r = [...document.querySelectorAll('#sheet button.row')].find((e) => e.textContent.toLowerCase().includes(${JSON.stringify(text.toLowerCase())})); return r.getBoundingClientRect().top * devicePixelRatio; })()`);
 
   return [
+    // ── 0. what this is, in Jason's words ──
+    { id: '00-open', beat: 0, card: { kicker: 'Medianville', line: 'Every transaction of a fake, representative American city of 100,000 people.', sub: 'Simulated with Claude Fable 5.2 from public research and data.' }, seconds: 5.5, captions: [] },
+
     // ── 1. the city ──
     { id: '01-full-noon', beat: 1, seconds: 6.2, url: '?intro=0#view=full&t=720',
       captions: [['One simulated American city', 0.2, 3.0], ['About 100,000 people. None of them real.', 3.0, 6.1]],
@@ -350,8 +353,10 @@ function shots(F) {
       async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await hideCursor(p); await turnMini(p, 2.4); await sleep(1500); },
       async run() {} },
 
-    { id: '15-end', beat: 15, card: true, seconds: 4.5,
-      captions: [], text: ['In the age of AI, it’s not whether you can build. It’s your intention.', SITE, 'Designed by Jason James · built with Claude'] },
+    // ── the close, in Jason's words ──
+    { id: '15a-why', beat: 15, card: { kicker: 'Why', line: 'Medianville is fake, but built on real, public data and research.', sub: 'A starting point for asking real people better questions about the financial products we create.' }, seconds: 6.5, captions: [] },
+    { id: '15b-how', beat: 15, card: { kicker: 'Why', line: 'The newest tools can bring quantitative data to life.', sub: 'Even in regulated industries, where writing publicly about sensitive data is often impractical.' }, seconds: 6, captions: [] },
+    { id: '15c-end', beat: 15, card: { line: 'Like SimCity, for fintech.', sub: 'I\u2019d love your feedback.', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
   ];
 }
 
@@ -455,9 +460,15 @@ function kickerHTML(text) {
 const KICKER = { 1: 'Full scale', 2: 'Time of day', 3: 'Every trip is a record', 4: 'Neighbourhoods', 5: 'One household', 6: 'One household', 7: 'One household',
   8: 'Systems lens', 9: 'Beyond money', 10: 'The map', 11: 'The data', 12: 'For agents', 13: 'Performance', 14: 'Design' };
 // the end card: a closing line, then the address and the credit
-const cardHTML = ([line, url, by]) => `<div style="position:absolute;inset:0;background:#0E1B2E;color:#fff;font-family:${SANS};-webkit-font-smoothing:antialiased">
-  <div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;top:330px;font:600 56px/1.16 ${SANS};letter-spacing:-0.015em;text-wrap:balance">${esc(line)}</div>
-  <div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;bottom:150px;font:500 28px/1.5 ${SANS};color:#B4C1D4"><div style="color:#fff;font-weight:600">${esc(url)}</div>${esc(by)}</div></div>`;
+// a full-frame card: an optional label, a line, a smaller line under it, and an optional foot (address and credit)
+const cardText = (c) => [c.line, c.sub, ...(c.foot || [])].filter(Boolean).join('\n');
+const cardHTML = (c) => `<div style="position:absolute;inset:0;background:#0E1B2E;color:#fff;font-family:${SANS};-webkit-font-smoothing:antialiased">
+  <div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;top:0;bottom:${c.foot ? 120 : 0}px;display:flex;flex-direction:column;justify-content:center">
+    ${c.kicker ? `<div style="color:#8FA2BE;font:600 21px/1 ${SANS};letter-spacing:0.09em;text-transform:uppercase;margin-bottom:30px">${esc(c.kicker)}</div>` : ''}
+    <div style="font:600 52px/1.16 ${SANS};letter-spacing:-0.015em;text-wrap:balance">${esc(c.line)}</div>
+    ${c.sub ? `<div style="margin-top:28px;font:500 32px/1.35 ${SANS};color:#C3CEDF;text-wrap:pretty">${esc(c.sub)}</div>` : ''}
+  </div>
+  ${c.foot ? `<div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;bottom:150px;font:500 28px/1.5 ${SANS};color:#B4C1D4"><div style="color:#fff;font-weight:600">${esc(c.foot[0])}</div>${esc(c.foot[1])}</div>` : ''}</div>`;
 
 async function renderPNGs(jobs) {
   const cdp = await launchChrome({ headless: true, width: SIZE, height: SIZE });
@@ -528,7 +539,7 @@ async function compose(list) {
     const set = { captions: sh.captions.map((_, i) => path.join(WORK, `${sh.id}-c${i}.png`)) };
     sh.captions.forEach(([text], i) => jobs.push([set.captions[i], captionHTML(text)]));
     if (!sh.card && KICKER[sh.beat]) { set.kicker = path.join(WORK, `${sh.id}-kicker.png`); jobs.push([set.kicker, kickerHTML(KICKER[sh.beat])]); }
-    if (sh.card) { set.card = path.join(WORK, 'card.png'); jobs.push([set.card, cardHTML(sh.text)]); }
+    if (sh.card) { set.card = path.join(WORK, `${sh.id}-card.png`); jobs.push([set.card, cardHTML(sh.card)]); }
     pngs.set(sh.id, set);
   }
   const title = path.join(WORK, 'title.png');
@@ -557,13 +568,13 @@ async function compose(list) {
     if (sh.captionHeld && prev && prev.text === text) prev.to = to; else cues.push({ text, from, to });
   }));
   cues.forEach((c, i) => { if (cues[i + 1] && c.to > cues[i + 1].from) c.to = cues[i + 1].from; });
-  const card = list.at(-1);
-  cues.push({ text: card.text.join('\n'), from: starts.at(-1) + XFADE, to: total });
+  list.forEach((sh, i) => { if (sh.card) cues.push({ text: cardText(sh.card), from: starts[i] + (i ? XFADE : 0), to: i === list.length - 1 ? total : starts[i + 1] }); });
+  cues.sort((a, b) => a.from - b.from);
   writeFileSync(path.join(OUT, 'captions.srt'), cues.map((c, i) => `${i + 1}\n${stamp(c.from)} --> ${stamp(c.to)}\n${c.text}\n`).join('\n'));
 
   // the thumbnail: Full scale from the first shot, with one short title
   const thumb = path.join(OUT, 'thumbnail.jpg');
-  run('ffmpeg', ['-y', '-v', 'error', '-ss', String(HANDLE + 1), '-i', path.join(CLIPS, `${list[0].id}.mp4`), '-i', title,
+  run('ffmpeg', ['-y', '-v', 'error', '-ss', String(HANDLE + 1), '-i', path.join(CLIPS, `${list.find((s) => !s.card).id}.mp4`), '-i', title,
     '-filter_complex', `[0:v]scale=${SIZE}:${STAGE_H}:flags=lanczos,pad=${SIZE}:${SIZE}:0:${STAGE_TOP}:${NAVY}[b];[b][1:v]overlay=0:0`, '-frames:v', '1', '-q:v', '3', thumb]);
 
   // the contact sheet: a frame from the middle of every shot, in order
@@ -577,10 +588,11 @@ async function compose(list) {
   const cols = 4, layout = mids.map((_, i) => `${(i % cols) * 544}_${Math.floor(i / cols) * 544}`).join('|');
   run('ffmpeg', ['-y', '-v', 'error', ...mids.flatMap((m) => ['-i', m]), '-filter_complex', `xstack=inputs=${mids.length}:layout=${layout}:fill=white`, '-frames:v', '1', '-q:v', '3', path.join(OUT, 'contact-sheet.jpg')]);
 
-  // the cut without words: the page only (no caption band), ending before the archive comparison, which needs its captions
+  // the cut without words: the page only (no caption band), without the cards, ending before the archive comparison, which needs its captions
   const plain = path.join(OUT, 'medianville-features-no-text.mp4');
-  const plainEnd = starts[list.findIndex((sh) => sh.id === '14a-night-map')];
-  run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-t', plainEnd.toFixed(2), '-vf', `crop=${SIZE}:${STAGE_H}:0:${STAGE_TOP}`,
+  // from the first page shot (after the opening card) to the archive comparison
+  const plainStart = starts[list.findIndex((sh) => !sh.card)] + XFADE, plainEnd = starts[list.findIndex((sh) => sh.id === '14a-night-map')];
+  run('ffmpeg', ['-y', '-v', 'error', '-ss', plainStart.toFixed(2), '-i', mp4, '-t', (plainEnd - plainStart).toFixed(2), '-vf', `crop=${SIZE}:${STAGE_H}:0:${STAGE_TOP}`,
     ...X264, '-crf', '18', '-preset', 'medium', '-c:a', 'copy', '-movflags', '+faststart', plain]);
 
   // short loops of single features, page only, for the README, a portfolio page or replies: gifs/<shot>.gif
@@ -601,15 +613,15 @@ async function compose(list) {
 const GIF_SHOTS = ['02a-dusk-full', '03-full-tap', '04-districts', '06-drive', '07-failures', '08-lens', '09-beyond-money', '12b-copy', '13-smooth'];
 
 const ALT = 'A silent, captioned tour of Medianville, a simulated American city of about 100,000 people with no real people in it. '
-  + 'It opens on the full-scale 3D city at noon, then runs from afternoon into night with street lamps and windows lighting up, and the same hours on a miniature model of the city. '
+  + 'It opens on a card: every transaction of a fake, representative American city of 100,000 people, simulated with Claude Fable 5.2 from public research and data. Then the full-scale 3D city at noon, then runs from afternoon into night with street lamps and windows lighting up, and the same hours on a miniature model of the city. '
   + 'A tapped car opens the record of its trip, and the camera flies between districts. '
   + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a drive to the store at dusk, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
   + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
   + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
-  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and ends on a line: in the age of AI, it\u2019s not whether you can build, it\u2019s your intention. '
-  + `Then ${SITE}, designed by Jason James and built with Claude.`;
+  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on three cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; and like SimCity, for fintech, with a request for feedback. '
+  + `It ends on ${SITE}, designed by Jason James and built with Claude.`;
 
-export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, KICKER };
+export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, cardText, KICKER };
 
 // ─── main ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
