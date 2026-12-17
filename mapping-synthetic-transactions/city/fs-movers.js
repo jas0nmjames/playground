@@ -161,7 +161,10 @@ export function makeMovers(scene, view, env) {
     let nT = 0, nL = 0;
     if (cap && crowdRoads()) {
       const E = env.eye ? env.eye() : { x: cam.x, z: cam.z }, ex = E.x, ez = E.z, segDist = dseg;
-      const f = crowdHour(S.t), sec = S.t * 60, W = env.W(), Hh = env.H(), R = Math.min(CROWD.RMAX, Math.max(CROWD.R, cam.h * 2.6)), mpp = mPerPx(), c0x = Math.floor((cam.x - R) / CROWD.cell), c1x = Math.floor((cam.x + R) / CROWD.cell), c0z = Math.floor((cam.z - R) / CROWD.cell), c1z = Math.floor((cam.z + R) / CROWD.cell), seen = new Set();
+      // the search covers the ground between the eye and the point it looks at: tilted toward the horizon the two are far apart, and a
+      // search round the target alone missed the street in front of the eye (Jason, Dec 16)
+      const half = Math.hypot(cam.x - ex, cam.z - ez) / 2, mx = (cam.x + ex) / 2, mz = (cam.z + ez) / 2;
+      const f = crowdHour(S.t), sec = S.t * 60, W = env.W(), Hh = env.H(), R = Math.min(CROWD.RMAX, Math.max(CROWD.R, cam.h * 2.6, half + 300)), pxK = (2 * Math.tan((env.fov * Math.PI) / 360)) / (Hh || 1), ey = E.y || cam.h, c0x = Math.floor((mx - R) / CROWD.cell), c1x = Math.floor((mx + R) / CROWD.cell), c0z = Math.floor((mz - R) / CROWD.cell), c1z = Math.floor((mz + R) / CROWD.cell), seen = new Set();
       for (let gx = c0x; gx <= c1x; gx++) for (let gz = c0z; gz <= c1z; gz++) {
         const l = CR.grid.get(gx + ',' + gz); if (!l) continue;
         for (const road of l) {
@@ -174,7 +177,7 @@ export function makeMovers(scene, view, env) {
             const w = (sl.s0 + sl.speed * sec) % (2 * road.L), back = w > road.L, d = back ? 2 * road.L - w : w; // up the street and back again
             CD.hour++; if (sl.u >= f * road.pd[Math.min(road.pd.length - 1, Math.floor(d / road.PIECE))]) continue;
             along(road, Math.min(road.L - 0.01, Math.max(0.01, d)), cpos);
-            const off = road.half + sl.lat, x = cpos.x - cpos.dz * off * sl.side, z = cpos.z + cpos.dx * off * sl.side, dist = Math.hypot(x - cam.x, z - cam.z);
+            const off = road.half + sl.lat, x = cpos.x - cpos.dz * off * sl.side, z = cpos.z + cpos.dx * off * sl.side, dist = Math.hypot(x - mx, z - mz);
             CD.dist++; if (dist > R) continue;
             // no one walks through a building that stands on the sidewalk's line: each 10 m of each side is tested once, when its chunk is in
             const bin = (sl.side > 0 ? 1 : 0) + 2 * Math.floor(d / 10), bl = road.blocked || (road.blocked = new Map());
@@ -189,13 +192,13 @@ export function makeMovers(scene, view, env) {
             }
             CD.near++; if (b === null) CD.unknown = (CD.unknown || 0) + 1; if (b !== false) continue; CD.clear++; // a building there, or not known yet: no one
             const q = view.project(x, 1, z); if (q[2] > 1 || q[0] < -0.05 * W || q[0] > 1.05 * W || q[1] < -0.05 * Hh || q[1] > 1.05 * Hh) continue; // only figures on screen use the cap
-            crowdLive.push({ key: Math.hypot(x - ex, z - ez) * (0.4 + sl.u) - own, x, z, ry: Math.atan2(-cpos.dz, cpos.dx) + (back ? Math.PI : 0), d, dist, look: sl.look || (sl.look = window.MVMovers.look({ seed: sl.sd, age: 18 + (sl.sd % 60), dis: 0, baby: false }, 1)) });
+            const de = Math.hypot(x - ex, z - ez, ey); crowdLive.push({ de, key: de * (0.4 + sl.u) - own, x, z, ry: Math.atan2(-cpos.dz, cpos.dx) + (back ? Math.PI : 0), d, dist, look: sl.look || (sl.look = window.MVMovers.look({ seed: sl.sd, age: 18 + (sl.sd % 60), dis: 0, baby: false }, 1)) });
           }
         }
       }
       crowdLive.sort((a, b) => a.key - b.key); CD.own = crowdLive.filter((m) => m.key < 0).length; CD.front = crowdLive.length; if (crowdLive.length > cap) crowdLive.length = cap;
       for (const m of crowdLive) {
-        const look = m.look, sx = (look.h / 1.75) * Math.min(8, Math.max(1, (7 * mpp) / (look.h * 1.05))), y0 = 0.16; // at least ~7 px tall, as record walkers are
+        const look = m.look, sx = (look.h / 1.75) * Math.min(8, Math.max(1, (7 * m.de * pxK) / (look.h * 1.05))), y0 = 0.16; // at least ~7 px tall at its own distance from the eye
         put(CI.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.CLOTH[look.cloth])); put(CI.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin])); nT++;
         const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = ((m.d / STRIDE) % 1) * 2 * Math.PI;
         for (let k = 0; k < 2; k++) {
