@@ -104,6 +104,9 @@ export function light(t, L) {
 // aP.x is a surface kind, aP.y a per-part random (0 to 255). Colours are stored as sRGB bytes.
 export const KIND = { plain: 0, siding: 1, brick: 2, roof: 3, grass: 4, asphalt: 5, conc: 6, glass: 7, leaf: 8, water: 9, crop: 10, dirt: 11, metal: 12, lamp: 13, wood: 14, paint: 15, curtain: 16, stone: 17, flatroof: 18 };
 
+// a curtain wall's panes (kind 16): width and floor height in metres, the spandrel's share of the floor, at its foot, and the share of panes lit against a punched window's (an office empties in the evening)
+// coarse and fine: the anti-alias frequencies (per metre) for a pane or a floor's band, and for a mullion
+const CURTAIN = { w: '1.5', h: '3.6', sill: '0.3', lit: '0.65', coarse: '0.25', fine: '12.0' };
 const NOISE = `
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
@@ -156,7 +159,10 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       else if (fk == 14) { float pl = floor(along / .16); c *= .84 + .26 * h12(vec2(pl, 3.)); }
       else if (fk == 17) { c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .5); }
       else if (fk == 18) { vec2 f = fract(P.xz / vec2(1., 3.)); float seam = max(1. - smoothstep(0., .03, f.x), 1. - smoothstep(0., .01, f.y)) * aa(3.); c *= 1. + seam * .1; c *= .8 + .3 * fbm(P.xz * .25); }
-      else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5)); }
+      else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5));
+        if (fk == 16 && !top && uFid > .5) { /* curtain wall on Balanced and High: mullions and a spandrel band per floor (the panes of CURTAIN, above) */
+          vec2 f = fract(vec2(along / ${CURTAIN.w}, P.y / ${CURTAIN.h})); float mul = max(1. - step(.04, f.x) * step(f.x, .96), 1. - step(.02, f.y) * step(f.y, .98)), spd = 1. - step(${CURTAIN.sill}, f.y);
+          c *= mix(1., mul > .5 ? 1.35 : 1., aa(${CURTAIN.fine})) * mix(1., spd > .5 ? .72 : 1., aa(${CURTAIN.coarse})); } }
       if (uCloud > 0. && top) { // one scrolling cloud shadow over every ground and roof, in daylight only (strength set from the sun)
         float cl = smoothstep(.5, .7, fbm(P.xz * .0011 + vec2(uWindT * .0042, uWindT * .0016))); c *= 1. - uCloud * cl;
       }
@@ -168,9 +174,16 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       if (fk == 7 || fk == 16) {
         float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.);
         totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
-        if (uFid > .5) { /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
-          if (vPh < uLit * .577 * smoothstep(.25, 1., uNight)) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(vPh * 37.)) * uNight * (fk == 16 ? .8 : 1.0);
-        } else if (vPh < uLit) totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(vPh * 37.)) * uNight * (fk == 16 ? 1.3 : 1.7);
+        float ph = vPh, th = uFid > .5 ? uLit * .577 * smoothstep(.25, 1., uNight) : uLit, lit = vPh < th ? 1. : 0.;
+        if (fk == 16) { /* a curtain wall is one quad per face: light it pane by pane (each pane its own number), not the whole face from the building's one
+          number; far off, where panes are under a pixel, it fades to the share that is lit */
+          vec3 Nc = normalize(cross(dFdx(vWP), dFdy(vWP))); float al = abs(Nc.x) > abs(Nc.z) ? vWP.z : vWP.x;
+          vec2 q = vec2(al / ${CURTAIN.w}, vWP.y / ${CURTAIN.h}), f = fract(q); ph = h12(floor(q) + vPh * 97.);
+          float mx = mix(.92, step(.04, f.x) * step(f.x, .96), aa(${CURTAIN.fine})), sp = mix(.68, step(${CURTAIN.sill}, f.y) * step(f.y, .98), aa(${CURTAIN.coarse}));
+          float tc = th * ${CURTAIN.lit}; lit = mix(clamp(tc, 0., 1.), (ph < tc ? 1. : 0.), aa(${CURTAIN.coarse})) * mx * sp;
+        }
+        if (uFid > .5) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(ph * 37.)) * uNight * lit * (fk == 16 ? .8 : 1.0); /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
+        else totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(ph * 37.)) * uNight * lit * (fk == 16 ? 1.3 : 1.7);
       }
       if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5.;
       if (fk == 9) totalEmissiveRadiance += uSkyHor * .12 * (1. - uNight);`);
