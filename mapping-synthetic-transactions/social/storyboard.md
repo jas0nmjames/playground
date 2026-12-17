@@ -28,7 +28,7 @@ When the next version ships: run it, look at the contact sheet and play the vide
 
 ## What it's for
 
-Full scale leads: about half the running time. One household carries the middle of the video so each feature shows up because its day needs it. The household is a working family, not the hardest case in the data: the point is a median kind of day (school, a search for more work, a car repair they can't cover), with public services and unpaid work counted beside the purchases. An opening card says what it is, and three closing cards say why, in Jason's words.
+Full scale leads: about half the running time. One household carries the middle of the video so each feature shows up because its day needs it. The household is a working family, not the hardest case in the data: the point is a median kind of day (school, a search for more work, a car repair they can't cover), with public services and unpaid work counted beside the purchases. An opening card says what it is, and four closing cards say why and what it took, in Jason's words.
 
 ## Shots
 
@@ -51,7 +51,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 | 12 | `12a-agents`, `12b-copy` | 6.5 s | llms.txt, then Copy for AI on the car repair record | Readable by people and AI agents |
 | 13 | `13-smooth` | 5.4 s | Chrome's CPU is slowed six times on purpose; Full scale steps down from High and says so | On a slower computer, it steps down to stay smooth |
 | 14 | `14a-night-map`, `14b-chosen` | 6.6 s | The first viewer (the night map), then the Miniature | Claude’s first view. · The one I chose. |
-| 15 | `15a-why`, `15b-how`, `15c-end` | 17.5 s | Three cards, in Jason's words | Medianville is fake, but built on real, public data and research. · A starting point for asking real people better questions about the financial products we create. / The newest tools can bring quantitative data to life. · Even in regulated industries, where writing publicly about sensitive data is often impractical. / It’s SimCity™, for thoughtful consumer fintech. · Feel free to let me know what you think! · medianville.jasonjames.works · Designed by Jason James · built with Claude |
+| 15 | `15a-why`, `15b-how`, `15c-impact`, `15d-end` | 26 s | Four cards, in Jason's words | Medianville is fake, but built on real, public data and research. · A starting point for asking real people better questions about the financial products we create. / The newest tools can bring quantitative data to life. · Even in regulated industries, where writing publicly about sensitive data is often impractical. / Environmental and societal impact · Building with AI has real costs. Medianville tries to count them. · 34 kWh energy · 13 kg CO₂ · 17 L water · Estimated where measured, logged session by session in the README. · It also credits the people who labeled the data these models learned from, whose hours and pay labs don’t publish. / It’s SimCity™, for thoughtful consumer fintech. · Feel free to let me know what you think! · medianville.jasonjames.works · Designed by Jason James · built with Claude |
 
 Shots crossfade over 0.25 s and captions fade over 0.3 s. There are no other effects. Exact times for a render are in `social/out/timeline.json` and `captions.srt`.
 
@@ -68,6 +68,7 @@ The script checks each of these before it renders.
 | At dusk, a drive to the store | R0168202 (big box store, by car, arriving 6:07 p.m.) |
 | 3:28 p.m. an $855 car repair they can't cover | R0141224 (car repair, $855.10, abandoned, `insufficient_funds`) |
 | 211,974 records | `data/runs/manifest.json` and `records.csv` |
+| About 34 kWh, 13 kg CO₂ and 17 L, where measured | The README's "Total (countable)" row, rounded (34.380 kWh, 13.271 kg CO₂, 17.190 L); sessions marked "not measured" aren't in it. The labeler note is the README's "The people who labeled the data" |
 | 3,686,761 records over 19 simulated days | The sum of `records` over the manifest's 19 v2 days (the March month download, from an earlier simulator, is not counted) |
 | More than one record in four | 62,354 public service and unpaid records of 211,974 (29.4%) |
 
