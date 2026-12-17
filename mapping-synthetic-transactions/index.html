@@ -2750,6 +2750,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     pinch = Object.assign(t, { d0: pinch.d0, zooming });
   }
   function twoPts() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
+  const wheelSt = { t: 0, k: null };
+  function wheelKind(e, st) { // 'pinch' (trackpad pinch: the browser sends it with ctrlKey), 'swipe' (two fingers on a trackpad) or 'wheel' (a mouse)
+    // decided at the start of each burst of events and kept for the burst, so a gesture never flips halfway
+    const now = performance.now(), gap = now - st.t; st.t = now;
+    if (e.ctrlKey) return (st.k = 'pinch');
+    if (gap < 220 && st.k && st.k !== 'pinch') return st.k;
+    const y = Math.abs(e.deltaY);
+    // a mouse scrolls by lines, or by whole notches (100 or more px, or Safari and Firefox on a Mac in steps of 4.000244140625); a trackpad starts small and smooth
+    st.k = e.deltaMode !== 0 ? 'wheel' : e.deltaX !== 0 ? 'swipe' : (y > 0 && y % 4.000244140625 === 0) ? 'wheel' : y < 50 ? 'swipe' : 'wheel';
+    return st.k;
+  }
   const CTRL_SEL = '.findwrap,.find-open,.scene-ctrls,.chooser,.scene-key,.sndwrap,.brctrls,.dtabs,.dchipwrap,.mapctl';
   function initScene() {
     const sc = scene();
@@ -2807,7 +2818,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (e.target.closest('.scene-key,.brctrls,.dlist')) return; // the key and the sound panel scroll themselves
       e.preventDefault(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
-      const [px, py] = pointerPos(e); active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
+      const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
+      if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
+      if (k === 'pinch') { active().zoomAt(Math.exp(-e.deltaY * 0.01), px, py); return; } // a trackpad pinch zooms smoothly with the fingers
+      active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
     }, { passive: false });
     sc.addEventListener('keydown', sceneKey);
   }

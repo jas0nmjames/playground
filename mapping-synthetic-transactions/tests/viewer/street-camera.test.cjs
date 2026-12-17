@@ -79,6 +79,21 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     await page.evaluate(() => FullView.setCam({ h: 2, pitch: 2 })); await page.mouse.move(box[0], box[1]);
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(100); }
     assert.ok((await cam(page)).h > 4, 'scrolling out rises');
+    // a trackpad: two fingers swiping pan, a pinch (ctrlKey) zooms, a mouse notch still zooms (Jason, Dec 17)
+    const wheel = (list) => page.evaluate(async (list) => {
+      FullView.setCam({ x: 598, z: 1202, h: 300, heading: 0, pitch: 42 }); await new Promise((r) => setTimeout(r, 400));
+      const sc = document.getElementById('scene'), b = sc.getBoundingClientRect(), a = FullView.getCam();
+      for (const w of list) { sc.dispatchEvent(new WheelEvent('wheel', { ...w, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, bubbles: true, cancelable: true })); await new Promise((r) => setTimeout(r, 16)); }
+      const c = FullView.getCam(); return { moved: Math.hypot(c.x - a.x, c.z - a.z), zoom: c.h / a.h };
+    }, list);
+    const swipe = await wheel(Array.from({ length: 12 }, () => ({ deltaY: 6, deltaX: 0 })));
+    assert.ok(swipe.moved > 5 && Math.abs(swipe.zoom - 1) < 1e-6, 'a trackpad swipe pans and does not zoom: ' + JSON.stringify(swipe));
+    const sideways = await wheel(Array.from({ length: 12 }, () => ({ deltaX: 8, deltaY: 1 })));
+    assert.ok(sideways.moved > 5 && Math.abs(sideways.zoom - 1) < 1e-6, 'and sideways too: ' + JSON.stringify(sideways));
+    const tpinch = await wheel(Array.from({ length: 12 }, () => ({ deltaY: -4, ctrlKey: true })));
+    assert.ok(tpinch.zoom < 0.9, 'a trackpad pinch zooms in: ' + JSON.stringify(tpinch));
+    const notch = await wheel([{ deltaY: 100 }]); assert.ok(notch.zoom > 1.05, 'a mouse notch zooms out: ' + JSON.stringify(notch));
+    const safari = await wheel([{ deltaY: -4.000244140625 }]); assert.ok(safari.zoom < 0.95, "Safari's mouse step zooms in: " + JSON.stringify(safari));
     // URL hash carries a low h
     await page.evaluate(() => { FullView.setCam({ h: 5, pitch: 3 }); App.writeHash(); });
     assert.ok(/cam=[^&]*,5,/.test(await page.evaluate(() => location.hash)), 'the address bar carries the street height');
