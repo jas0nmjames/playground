@@ -20,29 +20,37 @@ When the next version ships: run it, look at the contact sheet and play the vide
 
 ## The cut without words
 
-`medianville-features-no-text.mp4` is the same footage with the caption band cropped off (1080 × 810, about 85 s). It ends after beat 13: the archive comparison and the end card make little sense without words. The app's own labels stay. `captions.srt`, `alt-text.txt` and the thumbnail describe the captioned video, not this one.
+`medianville-features-no-text.mp4` is the same footage with the caption band cropped off (1080 × 810). It ends before beat 14: the archive comparison and the end card make little sense without words. The app's own labels stay. `captions.srt`, `alt-text.txt` and the thumbnail describe the captioned video, not this one.
+
+## The loops
+
+`gifs/` holds nine short loops cut from the clips, page only, 720 px wide: dusk in Full scale, tapping a trip, the district tabs, following the household's drive, its car repair, the lens, beyond money, Copy for AI and the step-down. They're for the README, a portfolio page or replies under a post.
+
+## What it's for
+
+Full scale leads: about half the running time. One household carries the middle of the video so each feature shows up because its day needs it. The household is a working family, not the hardest case in the data: the point is a median kind of day (school, a search for more work, a car repair they can't cover), with public services and unpaid work counted beside the purchases. The closing line says why: in the age of AI, it's not whether you can build, it's your intention.
 
 ## Shots
 
-Every shot but the end card has one layout: the caption in a dark band at the top, the page below it (1080 × 810), so a caption never covers the page's own text. Pages are scaled per shot (`dsf` in the script) so their text reads on a phone.
+Every shot but the end card has one layout: a full-width navy band at the top and the page below it (1080 × 810), so a caption never covers the page's own text. On the band, left-aligned at the 10% margin, a small uppercase section label holds for the whole shot (Full scale, One household, Systems lens…) and the caption sits under it in the system sans, 44 px semibold, with no box behind it. The end card uses the same margin and type. Pages are scaled per shot (`dsf` in the script) so their text reads on a phone. Full scale shots run on High with the automatic step-down off, except `13-smooth`.
 
-| Beat | Shot | At | Length | What happens | Captions |
-|---|---|---|---|---|---|
-| 1 | `01-miniature` | 0:00 | 8.6 s | The Miniature at noon, playing, turning slowly | One simulated day in an American city · About 100,000 people. No real people. · Built from public research. |
-| 2 | `02-household` | 0:08 | 8.4 s | Household H22924's sheet at phone width; pans from who they are to the day's rows | One household: lives alone, in poverty · 11:23 a.m. Card declined for gas. Pays cash. · 6:05 p.m. Gives up on groceries. |
-| 3 | `03-lens` | 0:16 | 6.6 s | Open in systems lens from the household; three layers lift | What shaped this household's day · Six layers, from today to history |
-| 4 | `04-flows` | 0:23 | 7.0 s | Name chips on stems and the grid, tilt-shift on; Flows, Money | Named places on a lettered grid · Money moving between districts |
-| 5 | `05-mover` | 0:29 | 6.0 s | Tap a moving car or walker; its record opens | Every walker and car is a real trip · Tap one to see why |
-| 6 | `06-beyond-money` | 0:35 | 6.0 s | The Activity chips switch off all but public services and unpaid work | Public services and unpaid work too · More than one record in four |
-| 7 | `07-playback` | 0:41 | 6.0 s | 5 then 20 minutes a second; drag the timeline into the night | 202,402 records in one day · Speed it up, or scrub to night |
-| 8 | `08-map` | 0:46 | 5.4 s | The map button opens the printed sheet; zoom and pan | Same city, as a printed map |
-| 9 | `09a-full-scale`, `09a2-street` | 0:52 | 6.4 s | Full scale on High: down from above the Satellite city to its homes, then a shop street in the outer suburbs | Full scale: every household in its own home · Storefronts, street lamps, parked cars |
-| 10 | `09b-find` | 0:58 | 7.8 s | Search a street, fly there, tap the Penny Pine Dollar where the household gave up | Search a street, tap a building · Its day, failures and why |
-| 11 | `10-day` | 1:05 | 5.7 s | The day menu; the winter storm day loads | Swap in another day of 2027 · Winter storm, heat wave, paydays |
-| 12 | `11-explorer` | 1:11 | 8.0 s | The data explorer: tick Didn't work, the CSV button, Group by | Every record, explorable · Filter, group, download as CSV |
-| 13 | `12a-agents`, `12b-copy` | 1:18 | 6.5 s | llms.txt, then Copy for AI on a record | Readable by people and AI agents |
-| 14 | `13a-night-map`, `13b-chosen` | 1:24 | 6.6 s | The first viewer (the night map), then the Miniature | Claude's first view. · The one I chose. |
-| 15 | `14-end` | 1:31 | 3.5 s | Static, dark | medianville.jasonjames.works · Designed by Jason James · built with Claude |
+| Beat | Shot | Length | What happens | Captions |
+|---|---|---|---|---|
+| 1 | `01-full-noon` | 6.2 s | Full scale, Downtown at noon from mid-height, pushing in | One simulated American city · About 100,000 people. None of them real. |
+| 2 | `02a-dusk-full`, `02b-dusk-mini` | 9.8 s | The Inner suburbs at 20 minutes a second from 5:25 p.m. into the night; then the Miniature over the same hours | From afternoon into night · The same hours on the Miniature |
+| 3 | `03-full-tap` | 6.4 s | Downtown traffic at 12:15; tap the nearest car or walker and its record opens | Every walker and car is a real trip · Tap one to see its record |
+| 4 | `04-districts` | 7.4 s | From the Satellite city, the district tabs fly to the Outer suburbs, then Downtown | Six districts, from towers to farms |
+| 5 | `05-household` | 8.2 s | Household H20525's sheet at phone width, at 12:40 p.m.: who they are, then its job applications and a school lunch | One household: a working family of four · Each record is a job they needed done |
+| 6 | `06-drive` | 7.4 s | Full scale at dusk: the camera follows their 6:07 p.m. drive from home, then rises over the neighbourhood | 6:07 p.m. A drive to the store · Home is in the Inner suburbs |
+| 7 | `07-failures` | 6.6 s | The sheet at 4:30 p.m., the car repair row outlined | 3:28 p.m. An $855 car repair · They can’t cover it, so it waits |
+| 8 | `08-lens` | 7.6 s | Open in systems lens from the household; What hurt, then What helped | What shapes days like theirs: what hurt · and what helped |
+| 9 | `09-beyond-money` | 6.0 s | The Activity chips switch off all but public services and unpaid work | Public services and unpaid work count too · More than one record in four |
+| 10 | `10-map` | 5.2 s | The map button opens the printed sheet; zoom and pan | The same city, as a printed map |
+| 11 | `11-explorer` | 7.6 s | The data explorer: tick Didn't work, the CSV button, Group by | 211,974 records, explorable · Filter, group, download as CSV |
+| 12 | `12a-agents`, `12b-copy` | 6.5 s | llms.txt, then Copy for AI on the car repair record | Readable by people and AI agents |
+| 13 | `13-smooth` | 5.4 s | Chrome's CPU is slowed six times on purpose; Full scale steps down from High and says so | On a slower computer, it steps down to stay smooth |
+| 14 | `14a-night-map`, `14b-chosen` | 6.6 s | The first viewer (the night map), then the Miniature | Claude’s first view. · The one I chose. |
+| 15 | `15-end` | 4.5 s | Static, dark | In the age of AI, it’s not whether you can build. It’s your intention. · medianville.jasonjames.works · Designed by Jason James · built with Claude |
 
 Shots crossfade over 0.25 s and captions fade over 0.3 s. There are no other effects. Exact times for a render are in `social/out/timeline.json` and `captions.srt`.
 
@@ -53,14 +61,14 @@ The script checks each of these before it renders.
 | Caption | Source |
 |---|---|
 | About 100,000 people | `persons.csv` has 99,743 rows; the About page says "about 100,000 people" |
-| No real people | The About page's chip: "Simulated city · no real people" |
-| 11:23 a.m. declined for gas, pays cash; 6:05 p.m. gives up on groceries | `records.csv`, household H22924: R0093156 (debit, declined), R0093554 (11:25, cash), R0160776 (18:05, abandoned) |
-| Lives alone, in poverty | `households.csv`, H22924: `alone`, `poverty` |
-| 202,402 records in one day | `data/runs/manifest.json`, `records.csv` and the viewer's header |
-| More than one record in four | 40,071 public service and 13,234 unpaid records of 202,402 (26.3%) |
-| Six layers | `docs/features.md`: today, economic, political, built and natural, social and cultural, historical |
-| Another day of 2027: winter storm, heat wave, paydays | The manifest's 19 v2 days are all in 2027, with `storm`, `heat` and `friday` among their classes |
+| None of them real | The About page's chip: "Simulated city · no real people" |
+| A working family of four, Inner suburbs | `households.csv`, H20525: `married_kids`, size 4, `alice` (above the poverty line, below what the area costs), D2, income all wages |
+| Job applications, school lunch | `records.csv`, H20525: R0080905 (9:41 a.m., job applications online), R0095650 and R0115516 (school lunches) |
+| 6:07 p.m. a drive to the store | R0168202 (big box store, by car) |
+| 3:28 p.m. an $855 car repair they can't cover | R0141224 (car repair, $855.10, abandoned, `insufficient_funds`) |
+| 211,974 records | `data/runs/manifest.json` and `records.csv` |
+| More than one record in four | 62,354 public service and unpaid records of 211,974 (29.4%) |
 
 ## Drawn for the camera only
 
-The cursor and click ring; outlines on the household rows; the day menu (Chrome can't capture a native `<select>` menu); larger type on `llms.txt`; and a stand-in clipboard, so Copy for AI shows its confirmation without overwriting yours. Nothing on the site changes.
+The cursor and click ring; outlines on the household rows; larger type on `llms.txt`; and a stand-in clipboard, so Copy for AI shows its confirmation without overwriting yours. In `13-smooth` Chrome's CPU is slowed (`SLOW=6` by default; raise it if the step-down doesn't come within 20 seconds), so the step-down is the site's real one on a deliberately slow machine. Nothing on the site changes.

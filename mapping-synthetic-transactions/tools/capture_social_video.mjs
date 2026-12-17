@@ -36,7 +36,10 @@ const FPS = 30, SIZE = 1080, HANDLE = 1, XFADE = 0.25, FADE = 0.3;
 const STAGE_TOP = 270, STAGE_H = SIZE - STAGE_TOP;   // the caption on top, the page below, so text never covers the page's own
 const NAVY = '0x0E1B2E';
 const RUN = 'v2-2027-03-03';
-const HH = 'H22924';
+const HH = 'H20525';      // the household the video follows: a working family of four in the Inner suburbs (ALICE, not in poverty)
+const DRIVE = 'R0168202'; // its 6:07 p.m. drive to the store, followed in Full scale
+const REPAIR = 'R0141224'; // its 3:28 p.m. car repair, put off for want of money
+const SLOW = Number(process.env.SLOW) || 6;   // how much 13-smooth slows Chrome's CPU to bring on the step-down
 const SITE = 'medianville.jasonjames.works';
 
 // ─── the figures the overlays state, checked against the run being filmed ─────────────────────────────────────────
@@ -73,14 +76,13 @@ function checkFacts() {
     ['the manifest and records.csv agree on the record count', run.records === records.length],
     ['about 100,000 people', Math.abs(persons.length - 100000) < 1000],
     ['"no real people" is on the About page', /no real people/i.test(about)],
-    [`${HH} lives alone, in poverty`, hh && hh.household_type === 'alone' && hh.alice_status === 'poverty'],
-    ['11:23 gas declined on debit', at('11:23')?.outcome === 'declined' && at('11:23').payment_method === 'debit' && /gas/.test(at('11:23').job_category)],
-    ['11:25 the same gas, paid in cash', at('11:25')?.outcome === 'completed' && at('11:25').payment_method === 'cash'],
-    ['6:05 p.m. groceries abandoned', at('18:05')?.outcome === 'abandoned' && /grocery/.test(at('18:05').job_category)],
+    [`${HH} is a working family of four in the Inner suburbs, ALICE (not in poverty), living on wages`, hh && hh.household_type === 'married_kids' && +hh.size === 4 && hh.alice_status === 'alice'
+      && hh.district === 'D2' && hh.income_source_mix === 'wages:1.00'],
+    ['job applications, school lunch and caregiving are among its records', ['job_applications', 'school_lunch', 'caregiving'].every((k) => mine.some((r) => r.job_category.includes(k)))],
+    ['3:28 p.m. an $855 car repair, put off for want of money', at('15:28')?.record_id === REPAIR && at('15:28').job_category === 'transportation.car_repair' && at('15:28').outcome === 'abandoned'
+      && Math.round(+at('15:28').amount_gross) === 855 && /insufficient_funds/.test(at('15:28').friction_tags)],
+    ['6:07 p.m. the drive the video follows', at('18:07')?.record_id === DRIVE && at('18:07').travel_mode === 'car'],
     ['more than one record in four is a public service or unpaid work', beyond / records.length > 0.25],
-    ['19 days of 2027', days === 19 && man.runs.filter((r) => r.version === 'v2').every((r) => r.date.startsWith('2027-'))],
-    ['a winter storm, a heat wave and paydays among the days', ['storm', 'heat', 'friday'].every((c) => man.runs.some((r) => r.class === c))],
-    ['the systems lens has six layers', /in six layers/.test(features)],
   ];
   const bad = claims.filter(([, ok]) => !ok);
   console.log(`figures: ${records.length.toLocaleString('en-US')} records, ${persons.length.toLocaleString('en-US')} people, ${households.length.toLocaleString('en-US')} household rows, ${beyond.toLocaleString('en-US')} service or unpaid records (${(100 * beyond / records.length).toFixed(1)}%), ${days} days`);
@@ -112,68 +114,74 @@ const clickTimes = async (p, id, n) => { for (let i = 0; i < n; i++) { await eva
 // Every shot but the end card is a page STAGE_H tall under its caption. dsf scales the page (css width = 1080 / dsf).
 // Caption times are seconds from the start of the shot.
 function shots(F) {
+  // High without saving it, and the automatic step-down off, so a busy moment can't change the level mid-shot
+  // (13-smooth is the one shot that wants the step-down)
+  const high = (p) => evaluate(p, "FullView.autoQuality = false; FullView.setQuality('high')");
+  // visit where a move ends first, so its detail has loaded before the camera gets there, then come back
+  const preload = async (p, ends, ms = 6000) => {
+    const start = await evaluate(p, 'FullView.getCam()');
+    for (const c of ends) { await evaluate(p, `FullView.setCam(${JSON.stringify(c)})`); await sleep(ms); }
+    await evaluate(p, `FullView.setCam(${JSON.stringify(start)})`); await sleep(3000);
+  };
+  const frame = (d, extra) => `Object.assign({}, FullView.districtFrame('${d}'), ${JSON.stringify(extra)})`;
+  const home = `MVPlan.partySite('${HH}')`;
+  // the household's sheet: outline a row (by the text in it) and point at it
+  const markRow = async (p, text, ms = 500) => {
+    const i = await evaluate(p, `(() => { const rows = [...document.querySelectorAll('#sheet button.row')], i = rows.findIndex((r) => r.textContent.toLowerCase().includes(${JSON.stringify(text.toLowerCase())}));
+      rows.forEach((r, n) => { r.style.boxShadow = n === i ? 'inset 0 0 0 3px #2F6BFF' : ''; r.style.borderRadius = '10px'; }); return i; })()`);
+    if (i < 0) throw new Error(`no row with "${text}" in the household's sheet`);
+    const r = await spot(p, '#sheet button.row', { pick: `.slice(${i})` }); await moveTo(p, r.left + 200, r.y + 6, ms);
+    return r;
+  };
+  const rowY = (p, text) => evaluate(p, `(() => { const r = [...document.querySelectorAll('#sheet button.row')].find((e) => e.textContent.toLowerCase().includes(${JSON.stringify(text.toLowerCase())})); return r.getBoundingClientRect().top * devicePixelRatio; })()`);
+
   return [
-    { id: '01-miniature', beat: 1, seconds: 8.6, url: '?intro=0#t=720',
-      captions: [['One simulated day in an American city', 0.2, 3.0], ['About 100,000 people. No real people.', 3.0, 5.8], ['Built from public research.', 5.8, 8.5]],
-      async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await hideCursor(p); await turnMini(p, 3.2); await sleep(1500); },
-      async run() {} },
-
-    { id: '02-household', beat: 2, dsf: SIZE / 380, css: [380, 940], seconds: 8.4, url: `?intro=0#household=${HH}`,
-      captions: [['One household: lives alone, in poverty', 0.2, 2.7], ['11:23 a.m. Card declined for gas. Pays cash.', 2.7, 5.7], ['6:05 p.m. Gives up on groceries.', 5.7, 8.3]],
+    // ── 1. the city ──
+    { id: '01-full-noon', beat: 1, seconds: 6.2, url: '?intro=0#view=full&t=720',
+      captions: [['One simulated American city', 0.2, 3.0], ['About 100,000 people. None of them real.', 3.0, 6.1]],
       async setup(p) {
-        await waitFor(p, `App.S.hhDay === '${HH}'`, 120000, 'the household day'); await ready(p, 1500);
-        // the sheet's rows, in screenshot pixels: where the camera pans to
-        this.rowsTop = await evaluate(p, "(document.querySelector('#sheet button.row').getBoundingClientRect().top - 3) * devicePixelRatio");
-        await place(p, 330, 200); await sleep(500);
+        await fullReady(p); await high(p);
+        await evaluate(p, `FullView.setCam(${frame('D1', { h: 420, pitch: 30 })})`);
+        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await hideCursor(p); await sleep(8000);
+        const c = await evaluate(p, 'FullView.getCam()'); await preload(p, [{ h: 230, pitch: 26, heading: c.heading + 0.25 }]);
       },
-      // [time, y of the crop window's top] in screenshot pixels: the header first, then the rows
-      pan() { return [[0, 40], [2.4, 40], [3.2, Math.round(this.rowsTop)]]; },
-      async run(p) {
-        const mark = (i) => evaluate(p, `[...document.querySelectorAll('#sheet button.row')].forEach((r, n) => { r.style.boxShadow = n === ${i} ? 'inset 0 0 0 3px #2F6BFF' : ''; r.style.borderRadius = '10px'; })`);
-        const row = async (i, ms) => { const r = await spot(p, '#sheet button.row', { pick: `.slice(${i})` }); await moveTo(p, r.left + 200, r.y + 6, ms); };
-        await sleep(3000); await mark(2); await row(2, 600); await sleep(900); await mark(1); await row(1, 500); await sleep(600);
-        await mark(0); await row(0, 600); await sleep(2000);
-      } },
+      async run(p) { const c = await evaluate(p, 'FullView.getCam()'); await tween(p, { h: 230, pitch: 26, heading: c.heading + 0.25 }, 6000); } },
 
-    { id: '03-lens', beat: 3, dsf: SIZE / 1280, seconds: 6.6, url: `?intro=0#household=${HH}`,
-      captions: [["What shaped this household's day", 0.3, 3.5], ['Six layers, from today to history', 3.5, 6.5]],
-      async setup(p) { await waitFor(p, `App.S.hhDay === '${HH}'`, 120000, 'the household day'); await ready(p, 1500); await place(p, 1000, 700); },
+    // ── 2. time of day, in both views ──
+    { id: '02a-dusk-full', beat: 2, seconds: 5.6, url: '?intro=0#view=full&t=1045',
+      captions: [['From afternoon into night', 0.2, 5.5]],
+      async setup(p) {
+        await fullReady(p); await high(p);
+        await evaluate(p, `FullView.setCam(${frame('D2', { h: 260, pitch: 28 })})`);
+        await hideCursor(p); await sleep(9000);
+      },
       async run(p) {
-        await sleep(300);
-        await go(p, '#sheet [data-lens]', 600, { scroll: true });
-        await waitFor(p, "document.getElementById('lens-frame')?.contentDocument?.querySelector('#platelist .pbtn')", 20000, 'the lens');
-        await sleep(1100);
-        const frame = await spot(p, '#lens-frame');
-        for (const name of ['Economic', 'Built & natural', 'Historical']) {
-          const r = await evaluate(p, `(() => { const d = document.getElementById('lens-frame').contentDocument;
-            const el = [...d.querySelectorAll('#platelist .pbtn')].find((e) => e.querySelector('b').textContent.startsWith(${JSON.stringify(name)}));
-            el.scrollIntoView({ block: 'nearest' }); const b = el.getBoundingClientRect(); return { x: b.left + Math.min(60, b.width / 2), y: b.top + b.height / 2 }; })()`);
-          await moveTo(p, frame.left + r.x, frame.top + r.y, 450);
-          await sleep(1100);
-        }
+        await evaluate(p, "document.getElementById('s20').click(); App.setPlaying(true)");
+        const c = await evaluate(p, 'FullView.getCam()'); await tween(p, { heading: c.heading + 0.3 }, 5400);
       } },
+    { id: '02b-dusk-mini', beat: 2, seconds: 4.2, url: '?intro=0#t=1060',
+      captions: [['The same hours on the Miniature', 0.1, 4.1]],
+      async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await hideCursor(p); await turnMini(p, 2.4); await sleep(1500); },
+      async run(p) { await evaluate(p, "document.getElementById('s20').click(); App.setPlaying(true)"); await sleep(4000); } },
 
-    { id: '04-flows', beat: 4, dsf: 1, seconds: 7, url: '?intro=0#t=735',
-      captions: [['Named places on a lettered grid', 0.2, 2.8], ['Money moving between districts', 2.8, 6.9]],
-      async setup(p) { await ready(p); await clickTimes(p, 'zout', 2); await place(p, 760, 560); await sleep(1500); },
+    // ── 3. records as movers ──
+    { id: '03-full-tap', beat: 3, seconds: 6.4, url: '?intro=0#view=full&t=735',
+      captions: [['Every walker and car is a real trip', 0.2, 3.2], ['Tap one to see its record', 3.2, 6.3]],
+      async setup(p) {
+        await fullReady(p); await high(p);
+        await evaluate(p, `FullView.setCam(${frame('D1', { h: 160, pitch: 38 })})`);
+        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await waitFor(p, '(FullView._movers() || []).length > 3', 120000, 'Full scale movers');
+        await place(p, 430, 520); await sleep(6000);
+      },
       async run(p) {
-        await turnMini(p, 1.6); await sleep(1700);
-        await go(p, '#fl-btn', 600); await sleep(300);
-        await go(p, 'label[for="flm-money"]', 500); await sleep(900);
-        await go(p, '#fl-btn', 450);
-        await moveTo(p, 520, 420, 800); await sleep(2000);
-      } },
-
-    { id: '05-mover', beat: 5, dsf: 1.2, seconds: 6, url: '?intro=0#t=725',
-      captions: [['Every walker and car is a real trip', 0.2, 2.9], ['Tap one to see why', 2.9, 5.9]],
-      async setup(p) { await ready(p); await clickTimes(p, 'zin', 1); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await place(p, 430, 520); await sleep(2500); },
-      async run(p) {
-        await sleep(600);
-        // the walker or car nearest a point left of centre, so its record sheet (on the right) doesn't cover it
-        const find = (id) => evaluate(p, `(() => { const s = MiniView.moverStats(), r = document.getElementById('scene').getBoundingClientRect(), cx = r.width * 0.38, cy = r.height * 0.5;
-          const all = [...s.walkers, ...s.cars].filter((m) => ${id ? `m.id === '${id}'` : 'true'}).map((m) => { const q = MiniView.project(m.x, 0.3, m.z); return { id: m.id, x: q[0] + r.left, y: q[1] + r.top, d: Math.hypot(q[0] - cx, q[1] - cy) }; });
+        // the car or walker nearest a point left of centre, so its record sheet (on the right) doesn't cover it
+        const find = (id) => evaluate(p, `(() => { const r = document.getElementById('scene').getBoundingClientRect(), [w, h] = FullView.size(), cx = w * 0.38, cy = h * 0.55;
+          const all = FullView._movers().filter((m) => !m.gone && ${id ? `m.id === '${id}'` : 'true'}).map((m) => { const q = FullView.project(m.x, 1, m.z); return { id: m.id, x: q[0] + r.left, y: q[1] + r.top, on: q[2] < 1 && q[0] > 40 && q[1] > 40 && q[0] < w - 40 && q[1] < h - 40, d: Math.hypot(q[0] - cx, q[1] - cy) }; }).filter((m) => m.on);
           return all.sort((a, b) => a.d - b.d)[0] || null; })()`);
-        let m = await find();
+        await sleep(1200);
+        let m = await find(); if (!m) throw new Error('no mover on screen to tap');
         await moveTo(p, m.x, m.y, 800);
         m = (await find(m.id)) || (await find());
         await place(p, m.x, m.y); await p.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m.x, y: m.y });
@@ -182,11 +190,89 @@ function shots(F) {
         const got = await evaluate(p, 'App.S.selId && H.recById.get(App.S.selId).travel_mode');
         if (!got) throw new Error('the tap did not open a trip');
         console.log(`    tapped ${await evaluate(p, 'App.S.selId')} (${got})`);
-        await sleep(500); await moveTo(p, 330, 250, 900); await sleep(2400);
+        await sleep(400); await moveTo(p, 330, 250, 900); await sleep(2200);
       } },
 
-    { id: '06-beyond-money', beat: 6, dsf: 1.2, seconds: 6, url: '?intro=0#t=505',
-      captions: [['Public services and unpaid work too', 0.2, 3.0], ['More than one record in four', 3.0, 5.9]],
+    // ── 4. neighbourhoods ──
+    { id: '04-districts', beat: 4, seconds: 7.4, url: '?intro=0#view=full&t=750',
+      captions: [['Six districts, from towers to farms', 0.2, 7.3]],
+      async setup(p) {
+        await fullReady(p); await high(p);
+        await evaluate(p, `FullView.setCam(${frame('D4', {})})`); await sleep(6000);
+        await preload(p, [await evaluate(p, "FullView.districtFrame('D3')"), await evaluate(p, "FullView.districtFrame('D1')")], 7000);
+        await place(p, 600, 380);
+      },
+      async run(p) {
+        const tab = (name) => `[...document.querySelectorAll('#dtabs button')].filter((b) => b.textContent.trim() === ${JSON.stringify(name)})`;
+        for (const name of ['Outer suburbs', 'Downtown']) {
+          const r = await evaluate(p, `(() => { const b = ${tab(name)}[0]; if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
+          if (!r) throw new Error(`no ${name} district tab`);
+          await moveTo(p, r.x, r.y, 600); await click(p); await sleep(350);
+          await moveTo(p, 640, 420, 700); await sleep(1900);
+        }
+      } },
+
+    // ── 5. one household's day ──
+    // the sheet lists the day so far, newest first: at 12:40 p.m. its top rows are school lunch and job applications
+    { id: '05-household', beat: 5, dsf: SIZE / 380, css: [380, 940], seconds: 8.2, url: `?intro=0#household=${HH}&t=760`,
+      captions: [['One household: a working family of four', 0.2, 3.0], ['Each record is a job they needed done', 3.0, 8.1]],
+      async setup(p) {
+        await waitFor(p, `App.S.hhDay === '${HH}'`, 120000, 'the household day'); await ready(p, 1500);
+        this.rowsTop = await evaluate(p, "(document.querySelector('#sheet button.row').getBoundingClientRect().top - 3) * devicePixelRatio");
+        await place(p, 330, 200); await sleep(500);
+      },
+      pan() { return [[0, 40], [2.6, 40], [3.4, Math.round(this.rowsTop)]]; },
+      async run(p) {
+        await sleep(3300);
+        for (const t of ['job applications', 'school lunch']) { await markRow(p, t, 550); await sleep(1500); }
+        await sleep(1000);
+      } },
+    { id: '06-drive', beat: 6, seconds: 7.4, url: '?intro=0#view=full&t=1085',
+      captions: [['6:07 p.m. A drive to the store', 0.2, 4.0], ['Home is in the Inner suburbs', 4.0, 7.3]],
+      async setup(p) {
+        await fullReady(p); await high(p);
+        await evaluate(p, `(() => { const s = ${home}; FullView.setCam({ x: s.x, z: s.z + 60, h: 70, pitch: 24, heading: 0 }); })()`);
+        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await hideCursor(p);
+        await waitFor(p, `FullView._movers().some((m) => m.id === '${DRIVE}' && !m.gone)`, 240000, `the drive ${DRIVE}`);
+        await sleep(1500);
+        const c = await evaluate(p, 'FullView.getCam()'); await preload(p, [{ h: 650, pitch: 40 }], 5000);
+        await evaluate(p, `FullView.setCam(${JSON.stringify(c)})`);
+        if (!(await evaluate(p, `FullView.followMover('${DRIVE}')`))) throw new Error('could not follow the drive');
+        await sleep(1500);
+      },
+      async run(p) {
+        await evaluate(p, `FullView.followMover('${DRIVE}')`); await sleep(3800);
+        await tween(p, { h: 650, pitch: 40 }, 3400);
+      } },
+    { id: '07-failures', beat: 7, dsf: SIZE / 380, css: [380, 940], seconds: 6.6, url: `?intro=0#household=${HH}&t=990`,
+      captions: [['3:28 p.m. An $855 car repair', 0.2, 3.3], ['They can’t cover it, so it waits', 3.3, 6.5]],
+      async setup(p) {
+        await waitFor(p, `App.S.hhDay === '${HH}'`, 120000, 'the household day'); await ready(p, 1500);
+        this.rowY = await rowY(p, 'car repair'); await place(p, 330, 300); await sleep(500);
+      },
+      pan() { return [[0, Math.max(0, Math.round(this.rowY - 300))]]; },
+      async run(p) { await sleep(300); await markRow(p, 'car repair'); await sleep(5600); } },
+    { id: '08-lens', beat: 8, dsf: SIZE / 1280, seconds: 7.6, url: `?intro=0#household=${HH}`,
+      captions: [['What shapes days like theirs: what hurt', 0.3, 4.0], ['and what helped', 4.0, 7.5]],
+      async setup(p) { await waitFor(p, `App.S.hhDay === '${HH}'`, 120000, 'the household day'); await ready(p, 1500); await place(p, 1000, 700); },
+      async run(p) {
+        await sleep(300);
+        await go(p, '#sheet [data-lens]', 600, { scroll: true });
+        await waitFor(p, "document.getElementById('lens-frame')?.contentDocument?.querySelector('#sideseg button')", 20000, 'the lens');
+        await sleep(900);
+        const frameBox = await spot(p, '#lens-frame');
+        for (const side of ['hurt', 'helped']) {
+          const r = await evaluate(p, `(() => { const el = document.getElementById('lens-frame').contentDocument.querySelector('#sideseg [data-side="${side}"]');
+            el.scrollIntoView({ block: 'nearest' }); const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+          await moveTo(p, frameBox.left + r.x, frameBox.top + r.y, 500); await click(p);
+          await sleep(2600);
+        }
+      } },
+
+    // ── 6. beyond money ──
+    { id: '09-beyond-money', beat: 9, dsf: 1.2, seconds: 6, url: '?intro=0#t=505',
+      captions: [['Public services and unpaid work count too', 0.2, 3.0], ['More than one record in four', 3.0, 5.9]],
       async setup(p) { await ready(p); await evaluate(p, "document.getElementById('s5').click(); App.setPlaying(true)"); await evaluate(p, "document.getElementById('drawer-btn').click()"); await sleep(900); await place(p, 450, 400); },
       async run(p) {
         for (const k of ['purchase', 'income', 'bill', 'fail']) { await go(p, `#filters button[data-k="${k}"]`, 380); await sleep(180); }
@@ -195,152 +281,75 @@ function shots(F) {
         await sleep(300); await moveTo(p, 300, 420, 900); await sleep(1300);
       } },
 
-    { id: '07-playback', beat: 7, dsf: 1.2, seconds: 6, url: '?intro=0#t=450',
-      captions: [[`${F.records} records in one day`, 0.2, 3.0], ['Speed it up, or scrub to night', 3.0, 5.9]],
-      async setup(p) { await ready(p); await place(p, 450, 480); await sleep(800); },
-      async run(p) {
-        await evaluate(p, 'App.setPlaying(true)');
-        await go(p, 'label[for="s5"]', 500); await sleep(900);
-        await go(p, 'label[for="s20"]', 400); await sleep(900);
-        const tl = await spot(p, '#tl'), at = (min) => tl.left + 8 + (tl.w - 16) * (min / 1439), t = await evaluate(p, 'App.S.t');
-        await moveTo(p, at(t), tl.y, 400); await drag(p, at(1215), tl.y, 1500);
-        await sleep(1500);
-      } },
-
-    { id: '08-map', beat: 8, dsf: 1.2, seconds: 5.4, url: '?intro=0#t=720',
-      captions: [['Same city, as a printed map', 0.2, 5.3]],
+    // ── 7. the map, the table, agents ──
+    { id: '10-map', beat: 10, dsf: 1.2, seconds: 5.2, url: '?intro=0#t=720',
+      captions: [['The same city, as a printed map', 0.2, 5.1]],
       async setup(p) { await ready(p); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await place(p, 560, 380); await sleep(800); },
       async run(p) {
         await go(p, '.mapctl .mv-mapbtn', 600); await sleep(800);
-        // zoom in until the street names come in
         for (let i = 0; i < 3; i++) { await p.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 450, y: 330, deltaX: 0, deltaY: -240 }); await sleep(450); }
         await moveTo(p, 330, 360, 400);
-        await drag(p, 520, 300, 1100); await sleep(700);
+        await drag(p, 520, 300, 1100); await sleep(500);
       } },
-
-    { id: '09a-full-scale', beat: 9, seconds: 3.5, url: '?intro=0#view=full&t=990',
-      captions: [['Full scale: every household in its own home', 0.2, 3.4]],
-      async setup(p) {
-        await fullReady(p);
-        // High as a saved choice, so the automatic step-down can't change the level mid-shot
-        await evaluate(p, "document.getElementById('vsq-high').click()");
-        await evaluate(p, "FullView.setCam(Object.assign({}, FullView.districtFrame('D4'), { h: 420, pitch: 34 }))");
-        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
-        await hideCursor(p); await sleep(9000);
-        // visit the end of the move first, so its detail is loaded before the camera gets there
-        const start = await evaluate(p, 'FullView.getCam()');
-        await evaluate(p, 'FullView.setCam({ h: 55, pitch: 15 })'); await sleep(6000);
-        await evaluate(p, `FullView.setCam(${JSON.stringify(start)})`); await sleep(4000);
-      },
-      async run(p) { await sleep(200); await tween(p, { h: 55, pitch: 15 }, 3200); } },
-    { id: '09a2-street', beat: 9, seconds: 3.1, url: '?intro=0#view=full&t=780',
-      captions: [['Storefronts, street lamps, parked cars', 0.1, 3.0]],
-      async setup(p) {
-        await fullReady(p); await evaluate(p, "document.getElementById('vsq-high').click()");
-        // the shops beside the household's gas station, from across the road
-        await evaluate(p, "(() => { const s = MVPlan.partySite('O0174'); FullView.setCam({ x: s.x - 40, z: s.z - 22, h: 40, pitch: 22, heading: 0 }); })()");
-        await hideCursor(p); await sleep(9000);
-      },
-      async run(p) { const c = await evaluate(p, 'FullView.getCam()'); await tween(p, { x: c.x + 18, heading: 0.35, pitch: 19 }, 3000); } },
-
-    // (a street result, not a place: choosing a place from search fails in the viewer, see the pull request)
-    { id: '09b-find', beat: 10, dsf: 1.2, seconds: 7.8, url: '?intro=0#view=full&t=900',
-      captions: [['Search a street, tap a building', 0.2, 4.8], ['Its day, failures and why', 4.8, 7.7]],
-      async setup(p) {
-        await fullReady(p); await evaluate(p, "document.getElementById('vsq-high').click()");
-        // load the destination once, then go back, so the flight lands on a drawn street
-        await sleep(4000); const start = await evaluate(p, 'FullView.getCam()');
-        await evaluate(p, "(() => { const s = MVPlan.partySite('O0041'); FullView.setCam({ x: s.x, z: s.z, h: 150, pitch: 34, heading: 0 }); })()"); await sleep(6000);
-        await evaluate(p, `FullView.setCam(${JSON.stringify(start)})`); await sleep(3000);
-        await place(p, 520, 360);
-      },
-      async run(p) {
-        await go(p, '#find-btn', 350); await sleep(100);
-        for (const ch of 'Larkin Av') { await p.s('Input.insertText', { text: ch }); await sleep(40); }
-        await sleep(300);
-        const street = await evaluate(p, "[...document.querySelectorAll('#find-list li')].findIndex((li) => li.querySelector('small').textContent.startsWith('Street'))");
-        await go(p, `#find-list li[data-i="${street}"]`, 350);
-        await sleep(300);
-        const to = await evaluate(p, "(() => { const s = MVPlan.partySite('O0041'); return { x: s.x, z: s.z, h: 150, pitch: 34, heading: 0 }; })()");
-        await tween(p, to, 1100);
-        const at = await evaluate(p, "(() => { const s = MVPlan.partySite('O0041'), q = FullView.project(s.x, 3, s.z), r = document.getElementById('scene').getBoundingClientRect(); return { x: q[0] + r.left, y: q[1] + r.top }; })()");
-        await moveTo(p, at.x, at.y, 400); await click(p);
-        await sleep(300);
-        const open = await evaluate(p, "document.getElementById('sheet').innerText");
-        if (!open.includes('Penny Pine Dollar')) throw new Error('the tap did not open the building');
-        await moveTo(p, at.x - 190, at.y + 90, 600); await sleep(1800);
-      } },
-
-    { id: '10-day', beat: 11, dsf: 1.2, seconds: 5.7, url: `?intro=0&run=${RUN}#t=605`,
-      captions: [['Swap in another day of 2027', 0.2, 2.8], ['Winter storm, heat wave, paydays', 2.8, 5.6]],
-      async setup(p) { await ready(p); await place(p, 600, 300); await sleep(600); },
-      async run(p) {
-        await go(p, '#menu-btn', 500); await sleep(250);
-        const dp = await spot(p, '.daypick'); await moveTo(p, dp.x, dp.y, 400);
-        const pick = await evaluate(p, `(() => {
-          const sel = document.getElementById('runpick'), at = document.querySelector('.daypick').getBoundingClientRect();
-          const m = document.createElement('div'); m.id = '__cap-menu';
-          m.style.cssText = 'position:fixed;right:' + (innerWidth - at.right) + 'px;top:' + (at.bottom + 4) + 'px;width:300px;z-index:2147483640;background:#fff;color:#0E1B2E;border-radius:8px;box-shadow:0 2px 6px rgba(14,27,46,.14),0 12px 32px rgba(14,27,46,.22);padding:5px 0;font:14px/1.2 Figtree,-apple-system,sans-serif';
-          let hit = null;
-          for (const g of sel.querySelectorAll('optgroup')) {
-            const h = document.createElement('div'); h.textContent = g.label; h.style.cssText = 'padding:4px 12px 2px;font-weight:600;color:#5B6676'; m.appendChild(h);
-            for (const o of g.querySelectorAll('option')) { const r = document.createElement('div'); r.textContent = (o.selected ? '✓ ' : '\\u2003') + o.textContent; r.dataset.v = o.value; r.style.cssText = 'padding:2px 10px;white-space:nowrap;border-radius:4px;margin:0 5px'; m.appendChild(r); if (o.value === 'v2-2027-01-19') hit = r; }
-          }
-          document.documentElement.appendChild(m);
-          const b = hit.getBoundingClientRect(); return { x: b.left + 90, y: b.top + b.height / 2 };
-        })()`);
-        await sleep(700);
-        await moveTo(p, pick.x, pick.y, 600);
-        await evaluate(p, "document.querySelector('#__cap-menu [data-v=\"v2-2027-01-19\"]').style.cssText += ';background:#2F6BFF;color:#fff'");
-        await sleep(500);
-        this.rec.cut();   // the storm day loads off camera
-        await evaluate(p, "document.getElementById('__cap-menu').remove(); const s = document.getElementById('runpick'); s.value = 'v2-2027-01-19'; s.dispatchEvent(new Event('change'))");
-        await waitFor(p, "location.search.includes('2027-01-19') && document.readyState !== 'loading'", 30000, 'the storm day to open');
-        await ready(p, 3000); await place(p, 600, 260); await evaluate(p, "document.getElementById('s5').click(); App.setPlaying(true)");
-        await this.rec.resume();
-        await go(p, '#menu-btn', 500);
-        await moveTo(p, 640, 330, 600); await sleep(1500);
-      } },
-
-    { id: '11-explorer', beat: 12, dsf: 1.5, seconds: 8, url: `explorer/?run=${RUN}`,
-      captions: [['Every record, explorable', 0.2, 3.4], ['Filter, group, download as CSV', 3.4, 7.9]],
+    { id: '11-explorer', beat: 11, dsf: 1.5, seconds: 7.6, url: `explorer/?run=${RUN}`,
+      captions: [[`${F.records} records, explorable`, 0.2, 3.4], ['Filter, group, download as CSV', 3.4, 7.5]],
       async setup(p) { await waitFor(p, "document.querySelector('.rows .rr')", 120000, 'the explorer'); await evaluate(p, 'document.fonts.ready.then(() => 1)'); await place(p, 480, 300); await sleep(1200); },
       async run(p) {
         await go(p, '#filters-btn, [aria-controls="filters"], .fbtn', 300); await sleep(150);
         const f = await spot(p, 'input[data-f="fail"]', { scroll: true }); await moveTo(p, f.x, f.y, 300); await click(p);
         await sleep(350); await press(p, 'Escape', 'Escape');
         await waitFor(p, "document.querySelector('[data-export]')", 10000, 'the CSV button');
-        // the CSV button is under the rows (there isn't one in the grouped view), so it comes first
         await evaluate(p, "document.querySelector('[data-export]').scrollIntoView({ block: 'center', behavior: 'smooth' })");
         await sleep(450);
         const x = await spot(p, '[data-export]'); await moveTo(p, x.x, x.y, 350);   // pointed at, not clicked: it would download a file
         await sleep(500);
         await evaluate(p, "document.querySelector('label[for=m-group]').scrollIntoView({ block: 'start', behavior: 'instant' })");
         await sleep(150);
-        await go(p, 'label[for="m-group"]', 350); await sleep(1100);
+        await go(p, 'label[for="m-group"]', 350); await sleep(1000);
       } },
-
-    { id: '12a-agents', beat: 13, dsf: 1.8, seconds: 3.2, url: 'llms.txt',
+    { id: '12a-agents', beat: 12, dsf: 1.8, seconds: 3.2, url: 'llms.txt',
       captions: [['Readable by people and AI agents', 0.2, 3.2]], joinNext: true,
       async setup(p) { await sleep(1000); await evaluate(p, "document.body.style.cssText += ';margin:18px;background:#fff'; const s = document.querySelector('pre'); if (s) s.style.cssText += ';font:15px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap'"); await hideCursor(p); await sleep(600); },
       async run(p) { await sleep(900); await evaluate(p, "window.scrollTo({ top: 260, behavior: 'smooth' })"); await sleep(2200); } },
-    { id: '12b-copy', beat: 13, dsf: 1.5, seconds: 3.3, url: `?intro=0&run=${RUN}#record=R0093156`,
+    { id: '12b-copy', beat: 12, dsf: 1.5, seconds: 3.3, url: `?intro=0&run=${RUN}#record=${REPAIR}`,
       captions: [['Readable by people and AI agents', 0, 3.1]], captionHeld: true,
       init: "Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.resolve() } });",
-      async setup(p) { await waitFor(p, "App.S.selId === 'R0093156'", 120000, 'the record'); await ready(p, 1200); await spot(p, '#sheet [data-copyai]', { scroll: true }); await place(p, 330, 250); await sleep(500); },
+      async setup(p) { await waitFor(p, `App.S.selId === '${REPAIR}'`, 120000, 'the record'); await ready(p, 1200); await spot(p, '#sheet [data-copyai]', { scroll: true }); await place(p, 330, 250); await sleep(500); },
       async run(p) { await sleep(300); await go(p, '#sheet [data-copyai]', 800); await sleep(2200); } },
 
-    { id: '13a-night-map', beat: 14, seconds: 3.2, url: 'archive/m1-night-map/',
-      captions: [["Claude's first view.", 0.2, 3.2]],
+    // ── 8. it stays smooth: Chrome's CPU is slowed for this shot (Emulation.setCPUThrottlingRate), so the real
+    //    automatic step-down happens on camera. The toast is the site's own. ──
+    { id: '13-smooth', beat: 13, seconds: 5.4, url: '?intro=0#view=full&t=720',
+      captions: [['On a slower computer, it steps down to stay smooth', 0.2, 5.3]],
+      async setup(p) {
+        await fullReady(p); await evaluate(p, "FullView.autoQuality = true; FullView.setQuality('high')");
+        await evaluate(p, `FullView.setCam(${frame('D1', { h: 300, pitch: 30 })})`);
+        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await hideCursor(p); await sleep(8000);
+        await p.s('Emulation.setCPUThrottlingRate', { rate: SLOW });
+        await sleep(2500);
+      },
+      async run(p) {
+        const c = await evaluate(p, 'FullView.getCam()');
+        const turn = tween(p, { heading: c.heading + 0.35 }, 9000);
+        await waitFor(p, "FullView.quality() !== 'high'", 20000, `the step-down (try a higher SLOW than ${SLOW})`);
+        await p.s('Emulation.setCPUThrottlingRate', { rate: 1 });
+        console.log(`    stepped down to ${await evaluate(p, 'FullView.quality()')}`);
+        await sleep(2600); await turn.catch(() => {});
+      } },
+
+    // ── 9. the designer's call ──
+    { id: '14a-night-map', beat: 14, seconds: 3.2, url: 'archive/m1-night-map/',
+      captions: [['Claude’s first view.', 0.2, 3.2]],
       async setup(p) { await waitFor(p, "/RECORDS SO FAR/i.test(document.body.innerText) && !/loading/i.test(document.body.innerText)", 120000, 'the night map'); await hideCursor(p); await sleep(6000); },
       async run() {} },
-    { id: '13b-chosen', beat: 14, seconds: 3.4, url: '?intro=0#t=482',
+    { id: '14b-chosen', beat: 14, seconds: 3.4, url: '?intro=0#t=482',
       captions: [['The one I chose.', 0.1, 3.3]],
       async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await hideCursor(p); await turnMini(p, 2.4); await sleep(1500); },
       async run() {} },
 
-    { id: '14-end', beat: 15, card: true, seconds: 3.5,
-      captions: [], text: [SITE, 'Designed by Jason James · built with Claude'] },
+    { id: '15-end', beat: 15, card: true, seconds: 4.5,
+      captions: [], text: ['In the age of AI, it’s not whether you can build. It’s your intention.', SITE, 'Designed by Jason James · built with Claude'] },
   ];
 }
 
@@ -431,13 +440,22 @@ async function capture(list) {
 // ─── text as PNGs, drawn by Chrome in the system sans ─────────────────────────────────────────────────────────────
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const SANS = "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
-// captions stay inside the central 80% (108–972), in the band above the page
-function captionHTML(text, size = 56) {
-  return `<div style="position:absolute;left:108px;right:108px;top:108px;height:${STAGE_TOP - 116}px;display:flex;justify-content:center;align-items:center">
-    <div style="background:rgba(0,0,0,.7);color:#fff;font:700 ${size}px/1.14 ${SANS};padding:12px 28px;border-radius:16px;text-align:center;text-wrap:balance">${esc(text)}</div></div>`;
+// Captions sit on the full-width band above the page, left-aligned inside the central 80% (108–972): a small section
+// label that holds for the whole shot, and under it the caption, in the system sans at a reading size, no box behind it.
+const TEXT = { x: 108, w: SIZE - 216, kickerTop: 104, top: 142 };
+function captionHTML(text, size = 44) {
+  return `<div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;top:${TEXT.top}px;color:#fff;font:600 ${size}px/1.2 ${SANS};letter-spacing:-0.012em;text-wrap:balance;-webkit-font-smoothing:antialiased">${esc(text)}</div>`;
 }
-const cardHTML = ([url, by]) => `<div style="position:absolute;inset:0;background:#0E1B2E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;color:#fff;font-family:${SANS};text-align:center">
-  <div style="font-weight:700;font-size:56px">${esc(url)}</div><div style="font-weight:700;font-size:54px;line-height:1.3;color:#C9D3E3">${esc(by).replace(' · ', ' ·<br>')}</div></div>`;
+function kickerHTML(text) {
+  return `<div style="position:absolute;left:${TEXT.x}px;top:${TEXT.kickerTop}px;color:#8FA2BE;font:600 21px/1 ${SANS};letter-spacing:0.09em;text-transform:uppercase;-webkit-font-smoothing:antialiased">${esc(text)}</div>`;
+}
+// the section label for each beat
+const KICKER = { 1: 'Full scale', 2: 'Time of day', 3: 'Every trip is a record', 4: 'Neighbourhoods', 5: 'One household', 6: 'One household', 7: 'One household',
+  8: 'Systems lens', 9: 'Beyond money', 10: 'The map', 11: 'The data', 12: 'For agents', 13: 'Performance', 14: 'Design' };
+// the end card: a closing line, then the address and the credit
+const cardHTML = ([line, url, by]) => `<div style="position:absolute;inset:0;background:#0E1B2E;color:#fff;font-family:${SANS};-webkit-font-smoothing:antialiased">
+  <div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;top:330px;font:600 56px/1.16 ${SANS};letter-spacing:-0.015em;text-wrap:balance">${esc(line)}</div>
+  <div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;bottom:150px;font:500 28px/1.5 ${SANS};color:#B4C1D4"><div style="color:#fff;font-weight:600">${esc(url)}</div>${esc(by)}</div></div>`;
 
 async function renderPNGs(jobs) {
   const cdp = await launchChrome({ headless: true, width: SIZE, height: SIZE });
@@ -482,12 +500,17 @@ function segment(sh, pngs) {
     }
   }
   let last = 'base';
+  if (pngs.kicker) {
+    args.push('-loop', '1', '-framerate', String(FPS), '-t', String(D), '-i', pngs.kicker);
+    chain += `;[1:v]format=rgba[k];[base][k]overlay=0:0:format=auto[kb]`; last = 'kb';
+  }
+  const off = pngs.kicker ? 2 : 1;
   sh.captions.forEach(([, a, b], i) => {
     args.push('-loop', '1', '-framerate', String(FPS), '-t', String(D), '-i', pngs.captions[i]);
     // a caption held across two shots fades only at its own ends
     const fin = sh.captionHeld ? '' : `,fade=t=in:st=${a}:d=${FADE}:alpha=1`;
     const fout = sh.joinNext ? '' : `,fade=t=out:st=${(b - FADE).toFixed(2)}:d=${FADE}:alpha=1`;
-    chain += `;[${i + 1}:v]format=rgba${fin}${fout}[c${i}];[${last}][c${i}]overlay=0:0:format=auto:enable='between(t,${a},${b})'[o${i}]`;
+    chain += `;[${i + off}:v]format=rgba${fin}${fout}[c${i}];[${last}][c${i}]overlay=0:0:format=auto:enable='between(t,${a},${b})'[o${i}]`;
     last = `o${i}`;
   });
   chain += `;[${last}]format=yuv420p[v]`;
@@ -502,11 +525,12 @@ async function compose(list) {
   for (const sh of list) {
     const set = { captions: sh.captions.map((_, i) => path.join(WORK, `${sh.id}-c${i}.png`)) };
     sh.captions.forEach(([text], i) => jobs.push([set.captions[i], captionHTML(text)]));
+    if (!sh.card && KICKER[sh.beat]) { set.kicker = path.join(WORK, `${sh.id}-kicker.png`); jobs.push([set.kicker, kickerHTML(KICKER[sh.beat])]); }
     if (sh.card) { set.card = path.join(WORK, 'card.png'); jobs.push([set.card, cardHTML(sh.text)]); }
     pngs.set(sh.id, set);
   }
   const title = path.join(WORK, 'title.png');
-  jobs.push([title, captionHTML('One day in Medianville', 66)]);
+  jobs.push([title, kickerHTML('Medianville') + captionHTML('One day in a simulated American city', 52)]);
   await renderPNGs(jobs);
 
   console.log('  segments…');
@@ -535,9 +559,9 @@ async function compose(list) {
   cues.push({ text: card.text.join('\n'), from: starts.at(-1) + XFADE, to: total });
   writeFileSync(path.join(OUT, 'captions.srt'), cues.map((c, i) => `${i + 1}\n${stamp(c.from)} --> ${stamp(c.to)}\n${c.text}\n`).join('\n'));
 
-  // the thumbnail: the Miniature from the first shot, with one short title
+  // the thumbnail: Full scale from the first shot, with one short title
   const thumb = path.join(OUT, 'thumbnail.jpg');
-  run('ffmpeg', ['-y', '-v', 'error', '-ss', String(HANDLE + 1), '-i', path.join(CLIPS, '01-miniature.mp4'), '-i', title,
+  run('ffmpeg', ['-y', '-v', 'error', '-ss', String(HANDLE + 1), '-i', path.join(CLIPS, `${list[0].id}.mp4`), '-i', title,
     '-filter_complex', `[0:v]scale=${SIZE}:${STAGE_H}:flags=lanczos,pad=${SIZE}:${SIZE}:0:${STAGE_TOP}:${NAVY}[b];[b][1:v]overlay=0:0`, '-frames:v', '1', '-q:v', '3', thumb]);
 
   // the contact sheet: a frame from the middle of every shot, in order
@@ -553,10 +577,18 @@ async function compose(list) {
 
   // the cut without words: the page only (no caption band), ending before the archive comparison, which needs its captions
   const plain = path.join(OUT, 'medianville-features-no-text.mp4');
-  const plainEnd = starts[list.findIndex((sh) => sh.id === '13a-night-map')];
+  const plainEnd = starts[list.findIndex((sh) => sh.id === '14a-night-map')];
   run('ffmpeg', ['-y', '-v', 'error', '-i', mp4, '-t', plainEnd.toFixed(2), '-vf', `crop=${SIZE}:${STAGE_H}:0:${STAGE_TOP}`,
     ...X264, '-crf', '18', '-preset', 'medium', '-c:a', 'copy', '-movflags', '+faststart', plain]);
 
+  // short loops of single features, page only, for the README, a portfolio page or replies: gifs/<shot>.gif
+  const GIFS = path.join(OUT, 'gifs'); mkdirSync(GIFS, { recursive: true });
+  for (const sh of list.filter((s) => GIF_SHOTS.includes(s.id))) {
+    // a tall phone page is cut to one window: where its pan ends
+    const meta = JSON.parse(readFileSync(path.join(CLIPS, `${sh.id}.json`), 'utf8')), y = meta.pan ? meta.pan.at(-1)[1] : 0;
+    run('ffmpeg', ['-y', '-v', 'error', '-ss', String(HANDLE), '-t', String(sh.seconds), '-i', path.join(CLIPS, `${sh.id}.mp4`), '-vf',
+      `crop=iw:min(ih\\,${STAGE_H}):0:${y},fps=15,scale=720:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a`, '-loop', '0', path.join(GIFS, `${sh.id}.gif`)]);
+  }
   writeFileSync(path.join(OUT, 'alt-text.txt'), ALT + '\n');
   writeFileSync(path.join(OUT, 'timeline.json'), JSON.stringify(list.map((sh, i) => ({ id: sh.id, beat: sh.beat, start: +starts[i].toFixed(2), seconds: sh.seconds, captions: sh.captions.map(([text, a, b]) => ({ text, from: +(starts[i] + a).toFixed(2), to: +(starts[i] + b).toFixed(2) })) })), null, 1));
   const probe = run('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,channels:format=duration,size', '-of', 'default=noprint_wrappers=1', mp4]);
@@ -564,24 +596,34 @@ async function compose(list) {
   console.log(`thumbnail ${(statSync(thumb).size / 1024).toFixed(0)} KB; everything is in ${path.relative(process.cwd(), OUT) || OUT}/`);
 }
 
+const GIF_SHOTS = ['02a-dusk-full', '03-full-tap', '04-districts', '06-drive', '07-failures', '08-lens', '09-beyond-money', '12b-copy', '13-smooth'];
+
 const ALT = 'A silent, captioned tour of Medianville, a simulated American city of about 100,000 people with no real people in it. '
-  + 'It opens on a miniature 3D model of the city slowly turning at noon, then zooms into one household that lives alone in poverty: at 11:23 a.m. its debit card is declined for gas and it pays cash, and at 6:05 p.m. it gives up on groceries. '
-  + 'The tour shows the layers of circumstances behind that day, ribbons of money moving between districts, a tapped car or walker opening its record, public services and unpaid work, playback running into the night, a printed-style map, a street-level full-scale city, a street search that leads to one store\u2019s day, a switch to a winter storm day, a searchable table of every record, a plain-text page and a copy button for AI agents, and the first night-map view beside the miniature that replaced it. '
-  + `It ends on ${SITE}, designed by Jason James and built with Claude.`;
+  + 'It opens on the full-scale 3D city at noon, then runs from afternoon into night with street lamps and windows lighting up, and the same hours on a miniature model of the city. '
+  + 'A tapped car opens the record of its trip, and the camera flies between districts. '
+  + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a 6:07 p.m. drive to the store, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
+  + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
+  + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
+  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and ends on a line: in the age of AI, it\u2019s not whether you can build, it\u2019s your intention. '
+  + `Then ${SITE}, designed by Jason James and built with Claude.`;
+
+export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, KICKER };
 
 // ─── main ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-const args = process.argv.slice(2);
-const facts = checkFacts();
-if (!args.includes('--check')) {
-  for (const d of [OUT, CLIPS, WORK]) mkdirSync(d, { recursive: true });
-  const list = shots(facts);
-  const wanted = args.filter((a) => !a.startsWith('--'));
-  if (!args.includes('--compose')) {
-    const todo = list.filter((s) => !wanted.length || wanted.some((w) => s.id.startsWith(w)));
-    const failed = await capture(todo);
-    if (failed.length) { console.log(`${failed.length} shot(s) failed; not composing:\n  ${failed.join('\n  ')}`); process.exit(1); }
+if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const facts = checkFacts();
+  if (!args.includes('--check')) {
+    for (const d of [OUT, CLIPS, WORK]) mkdirSync(d, { recursive: true });
+    const list = shots(facts);
+    const wanted = args.filter((a) => !a.startsWith('--'));
+    if (!args.includes('--compose')) {
+      const todo = list.filter((s) => !wanted.length || wanted.some((w) => s.id.startsWith(w)));
+      const failed = await capture(todo);
+      if (failed.length) { console.log(`${failed.length} shot(s) failed; not composing:\n  ${failed.join('\n  ')}`); process.exit(1); }
+    }
+    if (list.every((s) => s.card || existsSync(path.join(CLIPS, `${s.id}.mp4`)))) await compose(list);
+    else console.log('Not composing: some shots have no clip yet.');
   }
-  if (list.every((s) => s.card || existsSync(path.join(CLIPS, `${s.id}.mp4`)))) await compose(list);
-  else console.log('Not composing: some shots have no clip yet.');
+  process.exit(0);
 }
-process.exit(0);
