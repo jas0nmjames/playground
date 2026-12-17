@@ -17,9 +17,9 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 |---|---|---|
 | 0. Sweep | Done | [#189](https://github.com/jas0nmjames/playground/pull/189) |
 | 1.1 Fidelity 3, by district | Done | [#190](https://github.com/jas0nmjames/playground/pull/190)-[#195](https://github.com/jas0nmjames/playground/pull/195), merged and checked. iPhone preview: https://deploy-preview-195--medianville.netlify.app |
-| 1.1a Street lighting at dusk | In progress | PR [#198](https://github.com/jas0nmjames/playground/pull/198) open. Branch medianville-street-light: pools of light on roads and sidewalks in all six districts; Light quality unchanged |
-| 1.1b Street-level camera | In progress | Branch medianville-street-camera (pushed, no PR yet): about 2 m eye height in Full scale, with collision |
-| 1.1c Downtown walkers | Paused, needs Jason | See "Decision waiting" |
+| 1.1a Street lighting at dusk | Done | [#198](https://github.com/jas0nmjames/playground/pull/198), merged. Branch medianville-street-light: pools of light on roads and sidewalks in all six districts; Light quality unchanged |
+| 1.1b Street-level camera | Done | [#200](https://github.com/jas0nmjames/playground/pull/200), merged: about 2 m eye height in Full scale, with collision |
+| 1.1c Downtown walkers | Done, in review | Jason picked (Dec 16) a background crowd that can be turned off, in every district, with record walkers marked by a diamond in their record's colour (mockups in the project files, crowd never dimmed). Decision [3.68](../story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour); test tests/viewer/crowd.test.cjs. The missing real trips (b) stay for a later simulator run |
 | 1.1d Era detail on Light | Parked | Waits for iPhone frame-rate results |
 | 1.2 Era kits critique leftovers | Done | Fox Hollow's condition mix: [#192](https://github.com/jas0nmjames/playground/pull/192) (decision [3.62](../story/decisions.md#362-outer-suburbs-gets-the-fox-hollow-kits-fronts-garage-doors-and-entries-one-condition-mix), one shared mix, not Fox Hollow's own weights). Ashford's tarps: [#193](https://github.com/jas0nmjames/playground/pull/193) (decision [3.63](../story/decisions.md#363-satellite-city-gets-the-ashford-kits-porches-and-owner-colours-roof-wear-and-tarps-are-shared-by-every-district), bleached grey-blue, rare, never adjacent) |
 | 1.3 Car movement (M9, v7) | Parked | Turns, kerb starts, spacing |
@@ -54,7 +54,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Then U7: a fresh reader checks the 237 new hand-written records against their fields (as decision 2.12's second reader did), and the help records' generated text (notes for it in the run record).
 - Merge street lighting and the street-level camera once checked on the iPhone.
 
-### Decision waiting: sparse Downtown walkers
+### Decided Dec 16: sparse Downtown walkers (option a, see 1.1c)
 - Cause: decision [3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities) made every mover a record, and the simulator records only errand trips. About 36 walkers in Downtown at noon, against 100 on one lab block.
 - Options:
   - (a) A background crowd that can be turned off, using the era kits lab's looping movement and Full scale's figures. Partly reverses [3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities). Jason's current lean.
@@ -122,7 +122,7 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 ## Rules that hold
 - No change to published zips, records or hand-written text without a new run ([2.5](../story/decisions.md#25-freeze-the-simulator-before-hand-writing), [5.5](../story/decisions.md#55-the-typed-day-zips-go-in-the-repo-once)); the U5 re-run is a new run.
 - No real names, places or people ([2.4](../story/decisions.md#24-real-federal-names-invented-local-ones), [2.7](../story/decisions.md#27-keep-real-and-synthetic-apart)). History lives in the systems lens, never labelled on the land.
-- Movers are records in motion ([3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities)) unless Jason decides otherwise on the walkers.
+- Movers are records in motion ([3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities)); the one exception is Full scale's background crowd, labelled and switchable ([3.68](../story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)).
 - Failures are never sampled ([3.4](../story/decisions.md#34-failures-are-never-sampled)).
 - Wireframes before full renders for layout questions ([5.6](../story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
 - Derive city detail from plan data; Light quality stays light on phones; keep the phone guard.

@@ -394,6 +394,7 @@ a.go { text-decoration:none; }
 #scene-right > .mapctl { position:static; align-self:flex-end; }
 .vspop .vsrow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; font-size:13px; font-weight:600; }
 .vspop .vsrow .seg label { min-height:40px; padding:4px 11px; font-size:13px; }
+.vspop .vsnote { margin:4px 0 0; font-size:12px; font-weight:400; color:var(--muted, #5b6070); }
 .vspop .vstog { min-width:64px; min-height:44px; padding:0 14px; }
 .vspop .vstog[aria-checked="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
 .vspop .seg input:checked + label { background:var(--ink); color:#fff; }
@@ -597,6 +598,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
           </fieldset></div>
         <div class="vsrow"><span class="lbl" id="vst-l">Tilt-shift</span>
           <button type="button" class="sndtog vstog" id="vs-tilt" role="switch" aria-checked="false" aria-labelledby="vst-l">Off</button></div>
+        <div class="vsrow"><span class="lbl" id="vsc-l">Background crowd</span>
+          <button type="button" class="sndtog vstog" id="vs-crowd" role="switch" aria-checked="true" aria-labelledby="vsc-l" aria-describedby="vsc-d">On</button></div>
+        <p class="vsnote" id="vsc-d">People on the sidewalks who are not records, on Balanced and High. Record walkers carry a diamond in their record's colour.</p>
       </div>
     </div>
     <div class="sndwrap">
@@ -2786,7 +2790,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const hits = hitFlights(px, py);
       closeChooser();
       // a mover is a record in motion: tapping it opens that record (the household is one tap further), and the camera follows for a few seconds
-      const mover = active().pickMover && active().pickMover(px, py, e.pointerType !== 'mouse');
+      const mover = active().pickMover && active().pickMover(px, py, e.pointerType !== 'mouse', { crowd: true });
+      if (mover && mover.kind === 'crowd') { toast('Background crowd: added for life on the street, not a record. Turn it off in View settings.'); return; }
       if (mover) { selectRecord(mover.id, sc, { noPan: true }); active().followMover && active().followMover(mover.id); return; }
       if (hits.length === 1 || (hits.length > 1 && hits[0].head && !hits[1].head)) return selectRecord(hits[0].F.id, sc);
       if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
@@ -3120,7 +3125,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     crashed: (() => { try { return localStorage.getItem('medianville-full-loading') === '1'; } catch (e) { return false; } })(),
     cur() {
       const saved = this.read().full || {};
-      return { quality: saved.quality || (this.PHONE && this.crashed ? 'light' : 'high'), tilt: saved.tilt === true };
+      return { quality: saved.quality || (this.PHONE && this.crashed ? 'light' : 'high'), tilt: saved.tilt === true, crowd: saved.crowd !== false };
     },
     // set when Full scale starts to load, cleared after it has drawn for a while or on a normal exit (pagehide); a killed page never gets to
     arm() {
@@ -3134,13 +3139,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       // saved: what was just set, over what was saved before, never the level in force (an automatic drop could be riding in `shown`)
       if (!noSave) { try { const all = this.read(); all.full = Object.assign({}, all.full, patch); localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) { /* not remembered */ } }
       this.shown = c; this.paint(c);
-      const F = views.full; if (F) { patch.quality && F.setQuality && F.setQuality(c.quality); patch.tilt !== undefined && F.setTiltShift && F.setTiltShift(c.tilt); }
+      const F = views.full; if (F) { patch.quality && F.setQuality && F.setQuality(c.quality); patch.tilt !== undefined && F.setTiltShift && F.setTiltShift(c.tilt); patch.crowd !== undefined && F.setCrowd && F.setCrowd(c.crowd); }
       if (patch.quality && views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); // the Miniature's board collar: 1024² on Light
     },
-    apply() { const c = this.cur(); this.shown = c; this.paint(c); if (views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); const F = views.full; if (F) { F.setQuality && F.setQuality(c.quality); F.setTiltShift && F.setTiltShift(c.tilt); } },
+    apply() { const c = this.cur(); this.shown = c; this.paint(c); if (views.mini && views.mini.setQuality) views.mini.setQuality(c.quality); const F = views.full; if (F) { F.setQuality && F.setQuality(c.quality); F.setTiltShift && F.setTiltShift(c.tilt); F.setCrowd && F.setCrowd(c.crowd); } },
     paint(c) {
       $$('input[name="vsq"]').forEach((i) => (i.checked = i.value === c.quality));
       const t = $('#vs-tilt'); t.setAttribute('aria-checked', String(c.tilt)); t.textContent = c.tilt ? 'On' : 'Off';
+      const k = $('#vs-crowd'); k.setAttribute('aria-checked', String(c.crowd)); k.textContent = c.crowd ? 'On' : 'Off';
     },
   };
 
@@ -3459,6 +3465,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } e.stopPropagation(); });
     $$('input[name="vsq"]').forEach((i) => i.addEventListener('change', () => VS.set({ quality: i.value })));
     $('#vs-tilt').addEventListener('click', () => VS.set({ tilt: !(VS.shown || VS.cur()).tilt }));
+    $('#vs-crowd').addEventListener('click', () => VS.set({ crowd: !(VS.shown || VS.cur()).crowd }));
     VS.apply();
   }
 

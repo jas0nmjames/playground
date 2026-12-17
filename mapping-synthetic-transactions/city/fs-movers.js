@@ -92,6 +92,124 @@ export function makeMovers(scene, view, env) {
   const ringOf = (hex, order) => { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = order; m.visible = false; m.frustumCulled = false; scene.add(m); return m; };
   const ringSel = ringOf(0xff8a1f, 12), ringHov = ringOf(0xffffff, 12);
 
+  // a record walker carries a small diamond over the head in its record's colour (the legend's colours), so a walker who is a record can be
+  // told from the background crowd at a glance; the crowd is never dimmed (decision 3.68)
+  const tagMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  I.tag = mk(G.mark, tagMat, MAXPOP, 'mover-tag');
+
+  // ---- the background crowd (decision 3.68): people on the sidewalks who are not records ----
+  // Balanced and High only, never on Light, never with reduced motion, and the visitor can turn it off in View settings. Not tappable as a
+  // record: a tap on one says what it is. Figures walk up and down a block's sidewalk; how many depends on the district and the hour.
+  // Densities are a look, not data: they come from no source and nothing counts them.
+  const CROWD = {
+    on: true,
+    cap: { light: 0, balanced: 160, high: 300 }, capPhone: { light: 0, balanced: 50, high: 90 },
+    per100: { D1: 28, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
+    hour: [[0, 0.04], [5, 0.04], [6, 0.12], [7, 0.4], [9, 0.55], [11, 0.75], [12, 1], [13, 1], [14, 0.7], [16, 0.7], [17, 0.85], [18, 0.75], [19, 0.45], [21, 0.2], [23, 0.07], [24, 0.04]],
+    R: 360, H_MAX: 260, cell: 200,
+  };
+  CROWD.MAX = Math.max(...Object.values(CROWD.per100));
+  const crowdHour = (t) => { const h = (t / 60) % 24, L = CROWD.hour; for (let i = 1; i < L.length; i++) if (h <= L[i][0]) { const [h0, a] = L[i - 1], [h1, b] = L[i]; return a + ((b - a) * (h - h0)) / (h1 - h0); } return L[0][1]; };
+  const CI = {}; for (const k of ['torso', 'head']) CI[k] = mk(G[k], tintMat, 220, 'crowd-' + k);
+  const cLegGeo = G.leg.clone(), cLegPh = new THREE.InstancedBufferAttribute(new Float32Array(440 * 2), 2); cLegGeo.setAttribute('aPh', cLegPh);
+  CI.leg = mk(cLegGeo, legMat, 440, 'crowd-legs');
+  let CR = null; // the sidewalks: per road its polyline, lengths, half-width and figure slots; a grid of cells to find them near the camera
+  function crowdRoads() {
+    if (CR || !MVPlan.county || !MVPlan.districtAt) return CR;
+    const WALKS = new Set(['street', 'avenue', 'arterial', 'loop', 'section', 'court']), roads = [], grid = new Map(), mix = window.MVMovers.mix;
+    MVPlan.county.roads.forEach((r, ri) => {
+      if (!WALKS.has(r.kind) || r.viaduct || !r.pts || r.pts.length < 2) return;
+      const cum = [0]; for (let i = 1; i < r.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+      const L = cum[cum.length - 1]; if (L < 25) return;
+      // slots at the busiest district's density on every street; each 50 m piece keeps its own district, and a figure shows only
+      // where its piece's district and the hour want one (a long avenue that crosses districts thins out as it leaves Downtown)
+      const PIECE = 50, pd = []; for (let d = PIECE / 2; d < L + PIECE / 2; d += PIECE) { const q = along({ pts: r.pts, cum }, Math.min(d, L - 0.01), cpos); pd.push((CROWD.per100[MVPlan.districtAt(q.x, q.z) || 'D6'] || 0) / CROWD.MAX); }
+      if (Math.max(...pd) <= 0) return;
+      const road = { ri, pts: r.pts, cum, L, half: (r.width || 8) / 2, slots: null, pd, PIECE }; roads.push(road);
+      const seen = new Set();
+      for (let i = 0; i < r.pts.length; i++) for (const [x, z] of [r.pts[i], i ? [(r.pts[i][0] + r.pts[i - 1][0]) / 2, (r.pts[i][1] + r.pts[i - 1][1]) / 2] : r.pts[i]]) {
+        const key = Math.floor(x / CROWD.cell) + ',' + Math.floor(z / CROWD.cell); if (seen.has(key)) continue; seen.add(key);
+        (grid.get(key) || grid.set(key, []).get(key)).push(road);
+      }
+    });
+    // long straight segments cross cells without a vertex in them: add each road to every cell its segments pass through
+    for (const road of roads) for (let i = 1; i < road.pts.length; i++) {
+      const [ax, az] = road.pts[i - 1], [bx, bz] = road.pts[i], steps = Math.ceil(Math.hypot(bx - ax, bz - az) / (CROWD.cell / 2));
+      for (let k = 1; k < steps; k++) { const x = ax + ((bx - ax) * k) / steps, z = az + ((bz - az) * k) / steps, key = Math.floor(x / CROWD.cell) + ',' + Math.floor(z / CROWD.cell), l = grid.get(key) || grid.set(key, []).get(key); if (!l.includes(road)) l.push(road); }
+    }
+    CR = { roads, grid }; return CR;
+  }
+  // a street's figure slots, made the first time the camera comes near it: the busiest district's density along its whole length
+  function slotsOf(road) {
+    if (road.slots) return road.slots;
+    const mix = window.MVMovers.mix, L = road.L, ri = road.ri, want = (L / 100) * CROWD.MAX, n = Math.floor(want) + ((mix(ri, 11) % 1000) / 1000 < want % 1 ? 1 : 0), slots = [];
+    for (let k = 0; k < n; k++) {
+      const sd = mix(ri * 131 + k, 12);
+      slots.push({ sd, u: (mix(sd, 1) % 10000) / 10000, s0: ((mix(sd, 2) % 100000) / 100000) * 2 * L, side: mix(sd, 3) % 2 ? 1 : -1, lat: 0.35 + (mix(sd, 4) % 100) / 100 * 0.5,
+        speed: 1.05 + (mix(sd, 5) % 100) / 100 * 0.45, look: null });
+    }
+    return (road.slots = slots);
+  }
+  const along = (road, d, out) => { // the point and direction at distance d along the road's polyline
+    const c = road.cum, p = road.pts; let lo = 1, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < d) lo = m + 1; else hi = m; }
+    const a = p[lo - 1], b = p[lo], sl = c[lo] - c[lo - 1] || 1, t = (d - c[lo - 1]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.z = a[1] + (b[1] - a[1]) * t; out.dx = (b[0] - a[0]) / sl; out.dz = (b[1] - a[1]) / sl; return out;
+  };
+  const cpos = { x: 0, z: 0, dx: 1, dz: 0 }, bpos = { x: 0, z: 0, dx: 1, dz: 0 }, crowdLive = [], CD = { roads: 0, slots: 0, hour: 0, dist: 0, near: 0, clear: 0, own: 0, front: 0 };
+  function crowdSync(S, q, cam) {
+    crowdLive.length = 0; for (const k in CD) CD[k] = 0;
+    const cap = CROWD.on && !S.rm && S.view !== 'mini' && cam.h < CROWD.H_MAX ? (window.MVMovers.phone() ? CROWD.capPhone : CROWD.cap)[q] || 0 : 0;
+    let nT = 0, nL = 0;
+    if (cap && crowdRoads()) {
+      const E = env.eye ? env.eye() : { x: cam.x, z: cam.z }, ex = E.x, ez = E.z, segDist = dseg;
+      const f = crowdHour(S.t), sec = S.t * 60, W = env.W(), R = CROWD.R, c0x = Math.floor((cam.x - R) / CROWD.cell), c1x = Math.floor((cam.x + R) / CROWD.cell), c0z = Math.floor((cam.z - R) / CROWD.cell), c1z = Math.floor((cam.z + R) / CROWD.cell), seen = new Set();
+      for (let gx = c0x; gx <= c1x; gx++) for (let gz = c0z; gz <= c1z; gz++) {
+        const l = CR.grid.get(gx + ',' + gz); if (!l) continue;
+        for (const road of l) {
+          if (seen.has(road)) continue; seen.add(road); CD.roads++;
+          // the street the eye stands on comes first: from the street, figures on the streets behind the buildings would use the cap unseen
+          let near = 1e9; for (let i = 1; i < road.pts.length; i++) near = Math.min(near, segDist(ex, ez, road.pts[i - 1], road.pts[i]));
+          const own = near < road.half + 6 ? 1000 : 0;
+          for (const sl of slotsOf(road)) {
+            CD.slots++; if (sl.u >= f) continue;
+            const w = (sl.s0 + sl.speed * sec) % (2 * road.L), back = w > road.L, d = back ? 2 * road.L - w : w; // up the street and back again
+            CD.hour++; if (sl.u >= f * road.pd[Math.min(road.pd.length - 1, Math.floor(d / road.PIECE))]) continue;
+            along(road, Math.min(road.L - 0.01, Math.max(0.01, d)), cpos);
+            const off = road.half + sl.lat, x = cpos.x - cpos.dz * off * sl.side, z = cpos.z + cpos.dx * off * sl.side, dist = Math.hypot(x - cam.x, z - cam.z);
+            CD.dist++; if (dist > R) continue;
+            // no one walks through a building that stands on the sidewalk's line: each 10 m of each side is tested once, when its chunk is in
+            const bin = (sl.side > 0 ? 1 : 0) + 2 * Math.floor(d / 10), bl = road.blocked || (road.blocked = new Map());
+            let b = bl.get(bin);
+            if (b === undefined) {
+              // tested at the sidewalk's outer edge, at both ends and the middle of the 10 m: any building there closes it
+              b = false; const d0 = Math.floor(d / 10) * 10, oo = (road.half + 0.85) * sl.side;
+              for (const dd of [d0, d0 + 5, d0 + 10]) { if (b === true || !env.inBuilding) break; along(road, Math.min(road.L - 0.01, Math.max(0.01, dd)), bpos); const t = env.inBuilding(bpos.x - bpos.dz * oo, bpos.z + bpos.dx * oo, 0.15); if (t === true) b = true; else if (t === null) b = null; }
+              // nor stands in another street's carriageway where two streets cross
+              if (b === false) for (const o of l) { if (o === road) continue; for (let i = 1; i < o.pts.length && !b; i++) if (dseg(x, z, o.pts[i - 1], o.pts[i]) < o.half + 0.3) b = true; if (b) break; }
+              if (b !== null) bl.set(bin, b);
+            }
+            CD.near++; if (b === null) CD.unknown = (CD.unknown || 0) + 1; if (b !== false) continue; CD.clear++; // a building there, or not known yet: no one
+            const q = view.project(x, 1, z); if (q[2] > 1 || q[0] < -0.2 * W || q[0] > 1.2 * W) continue; // only figures in front of the camera use the cap
+            crowdLive.push({ key: Math.hypot(x - ex, z - ez) - own, x, z, ry: Math.atan2(-cpos.dz, cpos.dx) + (back ? Math.PI : 0), d, dist, look: sl.look || (sl.look = window.MVMovers.look({ seed: sl.sd, age: 18 + (sl.sd % 60), dis: 0, baby: false }, 1)) });
+          }
+        }
+      }
+      crowdLive.sort((a, b) => a.key - b.key); CD.own = crowdLive.filter((m) => m.key < 0).length; CD.front = crowdLive.length; if (crowdLive.length > cap) crowdLive.length = cap;
+      for (const m of crowdLive) {
+        const look = m.look, sx = look.h / 1.75, y0 = 0.16;
+        put(CI.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.CLOTH[look.cloth])); put(CI.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin])); nT++;
+        const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = ((m.d / STRIDE) % 1) * 2 * Math.PI;
+        for (let k = 0; k < 2; k++) {
+          const lz = (k ? 1 : -1) * 0.1 * sx; put(CI.leg, nL, m.x - Math.sin(m.ry) * lz, y0 + HIP * sx, m.z + Math.cos(m.ry) * lz, m.ry, sx, sx, sx, tc);
+          cLegPh.array[nL * 2] = (look.seed % 7) + k * Math.PI + sph; cLegPh.array[nL * 2 + 1] = 1; nL++;
+        }
+        m.h = 1.75 * sx;
+      }
+    }
+    CI.torso.count = CI.head.count = nT; CI.leg.count = nL;
+    for (const k in CI) { CI[k].visible = nT > 0; CI[k].instanceMatrix.needsUpdate = true; if (CI[k].instanceColor) CI[k].instanceColor.needsUpdate = true; }
+    cLegPh.needsUpdate = true; S0.crowd = nT;
+  }
+
   const S0 = { routes: 0, lastRoutes: -1, router: null, building: false, live: [], byId: new Map(), lastKey: '', lastReal: -1, hoverId: null, follow: null, builtMs: 0, routes: 0, noRoute: 0, scans: 0, marks: 0, moving: 0, visible: false };
   let cache = new Map(); // record → { a, b, key } | false
   const tripOf = (r) => {
@@ -163,6 +281,7 @@ export function makeMovers(scene, view, env) {
     const q = env.quality(), cap = window.MVMovers.fullCap(q), cam = env.cam, on = cap > 0 && cam.h < window.MVMovers.CAM_H_MAX && !!window.H && !!H.movers && !!MVPlan.addr && S.view !== 'mini';
     for (const k in I) I[k].visible = on && I[k].count >= 0;
     S0.visible = on; S0.cap = cap;
+    crowdSync(S, on ? q : 'light', cam); // the crowd needs no routes: it walks the sidewalks of the street it is on
     if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
     ensureRouter(); if (!S0.router) return;
     const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes].join('|');
@@ -172,7 +291,7 @@ export function makeMovers(scene, view, env) {
     }
     // draw
     const mpp = mPerPx(), moving = S.playing && !S.rm;
-    let nT = 0, nS = 0, nC = 0, nCa = 0, nSt = 0, nL = 0, nCar = 0, nMark = 0, mv = 0;
+    let nT = 0, nS = 0, nC = 0, nCa = 0, nSt = 0, nL = 0, nCar = 0, nMark = 0, mv = 0, nTag = 0;
     for (const m of S0.live) {
       const look = m.look;
       if (!S.rm) placeAt(m, S);
@@ -193,9 +312,11 @@ export function makeMovers(scene, view, env) {
           if (nSt >= 48) continue; // seated count limited with the chair mesh
           put(I.torsoSeat, nSt, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.headSeat, nSt, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
           put(I.chair, nSt, m.x, y0, m.z, m.ry, sx, sx, sx); nSt++;
+          if (nTag < MAXPOP) put(I.tag, nTag++, m.x, y0 + 1.32 * sx + 0.1 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
         } else {
           if (nT >= MAXPOP) continue;
           put(I.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
+          if (nTag < MAXPOP) put(I.tag, nTag++, m.x, y0 + 1.94 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
           nT++;
           const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = (m.d / STRIDE % 1) * 2 * Math.PI; m.sph = sph; // legs swing with the ground covered: one cycle per 1.4 m, so they slow and stop with the figure (paused included)
           for (let k = 0; k < 2; k++) {
@@ -217,7 +338,7 @@ export function makeMovers(scene, view, env) {
       }
     }
     // stroller instances share the chair's slot count; keep each mesh's count right
-    I.torso.count = nT; I.head.count = nT; I.torsoSeat.count = nSt; I.headSeat.count = nSt; I.chair.count = nSt; I.cane.count = nCa; I.stroller.count = nC; I.leg.count = nL; I.car.count = nCar; I.carTrim.count = nCar; I.mark.count = nMark;
+    I.torso.count = nT; I.head.count = nT; I.torsoSeat.count = nSt; I.headSeat.count = nSt; I.chair.count = nSt; I.cane.count = nCa; I.stroller.count = nC; I.leg.count = nL; I.car.count = nCar; I.carTrim.count = nCar; I.mark.count = nMark; I.tag.count = nTag;
     for (const k in I) { I[k].instanceMatrix.needsUpdate = true; if (I[k].instanceColor) I[k].instanceColor.needsUpdate = true; }
     legPh.needsUpdate = true;
     S0.marks = nMark; S0.moving = mv; S0.drawn = nT + nSt + nCar;
@@ -239,26 +360,35 @@ export function makeMovers(scene, view, env) {
   }
 
   // screen-space pick: the nearest live mover within the radius (22 px for a finger, 14 for a mouse)
-  function pick(px, py, touch) {
-    if (!S0.visible || !S0.live.length) return null;
+  function pick(px, py, touch, opts) {
+    if (!S0.visible) return null;
     const rad = window.MVMovers.pickRadius(touch); let best = null, bd = rad;
     for (const m of S0.live) {
       if (m.gone || m.x === undefined) continue;
       const hh = (m.h || 1.5) * 0.5, q = view.project(m.x, 0.16 + hh, m.z); if (q[2] > 1 || q[2] < -1) continue;
       const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = m; }
     }
-    return best ? { id: best.id, rec: best.r, x: best.x, z: best.z, kind: best.r._mk === 1 ? 'walker' : 'car' } : null;
+    if (best) return { id: best.id, rec: best.r, x: best.x, z: best.z, kind: best.r._mk === 1 ? 'walker' : 'car' };
+    // no record here: with opts.crowd, say whether a crowd figure is (a tap explains it; a hover shows nothing)
+    if (opts && opts.crowd) for (const m of crowdLive) {
+      const q = view.project(m.x, 0.16 + (m.h || 1.7) * 0.5, m.z); if (q[2] > 1 || q[2] < -1) continue;
+      if (Math.hypot(q[0] - px, q[1] - py) < rad) return { id: null, kind: 'crowd', x: m.x, z: m.z };
+    }
+    return null;
   }
   return {
     sync, pick,
+    setCrowd(on) { CROWD.on = !!on; },
+    crowdOn: () => CROWD.on,
+    crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
     setHover(id) { S0.hoverId = id || null; },
     follow(id, secs = 7) { if (!S0.byId.has(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },
     stopFollow() { const was = !!S0.follow; S0.follow = null; return was; },
     isFollowing: () => !!S0.follow,
-    stats() { return { live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
+    stats() { return { crowdDebug: { ...CD }, crowd: S0.crowd || 0, live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
     list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, kind: m.r._mk, d: m.d, sph: m.sph, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
-    debug() { return Object.fromEntries(Object.entries(I).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
-    meshes: Object.values(I).concat([ringSel, ringHov]), meshMap: I,
+    debug() { return Object.fromEntries(Object.entries({ ...I, ...Object.fromEntries(Object.entries(CI).map(([k, v]) => ['crowd-' + k, v])) }).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
+    meshes: Object.values(I).concat(Object.values(CI), [ringSel, ringHov]), meshMap: I, crowdMap: CI,
     reset() { cache = new Map(); S0.live = []; S0.byId.clear(); S0.lastKey = ''; },
   };
 }
