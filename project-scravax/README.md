@@ -3,7 +3,7 @@ published: 2026-03-10
 updated: 2026-03-12
 tags: generative
 url: https://project-scravax.netlify.app/
-summary: A browser drift-racing game: six laps against bots, or against a second player. Made with Claude in about an hour.
+summary: A browser drift-racing game: six laps against bots, or against a second player. Made with my elementary school-aged son, and Claude, in about an hour.
 status: done
 issue: 108
 ---

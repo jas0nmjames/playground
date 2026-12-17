@@ -5,7 +5,7 @@
  *
  *   README.md     the Directory and Generative Experiments tables
  *                 (between the <!-- BEGIN … --> / <!-- END … --> markers)
- *   index.html    the filter buttons, pinned cards, project cards and the
+ *   index.html    the filter buttons, the archived switch, pinned cards, project cards and the
  *                 "last updated" line (also between markers)
  *   projects.json the same list as data, for other sites to read
  *   mapping-synthetic-transactions/README.md and about/index.html
@@ -185,7 +185,7 @@ function renderCard(p, { pinned = false, eager = false } = {}) {
     : `<p class="project-links"><span class="hint">opens the read me on GitHub${ARROW}</span>${cta}</p>`;
   const cls = pinned ? 'project-card project-card--pinned' : 'project-card';
   return [
-    `<li class="project" data-tags="${esc(p.tags.join(' '))}">`,
+    `<li class="project" data-tags="${esc(p.tags.join(' '))}" data-status="${esc(p.status || '')}">`,
     // Media comes after the text in the source (so the title is read and
     // focused first) and is moved above it with CSS `order`.
     `  <article class="${cls}${leavesPlayground ? ' is-external' : ''}" aria-labelledby="${slug(p)}">`,
@@ -202,15 +202,26 @@ function renderCard(p, { pinned = false, eager = false } = {}) {
   ].filter(Boolean);
 }
 
+// The counts are for the default view, which leaves archived projects out;
+// playground.js recounts when the archived switch is turned on.
 function buildFilters(projects) {
+  const current = projects.filter(p => p.status !== 'archived');
   const counts = new Map();
-  for (const p of projects) for (const t of p.tags) counts.set(t, (counts.get(t) || 0) + 1);
-  const tags = [...counts.keys()].sort();
+  for (const p of current) for (const t of p.tags) counts.set(t, (counts.get(t) || 0) + 1);
+  const tags = [...new Set(projects.flatMap(p => p.tags))].sort();
   const button = (value, label, count, pressed) =>
     `<li><button type="button" data-filter="${esc(value)}" aria-pressed="${pressed}">${esc(label)} <span class="count">${count}<span class="visually-hidden"> projects</span></span></button></li>`;
   return [
-    button('all', 'everything', projects.length, true),
-    ...tags.map(t => button(t, t, counts.get(t), false)),
+    button('all', 'everything', current.length, true),
+    ...tags.map(t => button(t, t, counts.get(t) || 0, false)),
+  ];
+}
+
+/** The switch under the tag buttons that adds archived projects back in. Off by default. */
+function buildArchivedSwitch(projects) {
+  const count = projects.filter(p => p.status === 'archived').length;
+  return [
+    `<label class="archived-switch"><input type="checkbox" role="switch" data-show-archived> archived <span class="count">${count}<span class="visually-hidden"> projects</span></span></label>`,
   ];
 }
 
@@ -225,6 +236,7 @@ function buildIndex(projects) {
 
   let content = fs.readFileSync(file, 'utf8');
   content = replaceSection(content, 'FILTERS', buildFilters(projects), 'index.html');
+  content = replaceSection(content, 'ARCHIVED', buildArchivedSwitch(projects), 'index.html');
   content = replaceSection(content, 'PINNED', pinned.flatMap(p => renderCard(p, { pinned: true, eager: true })), 'index.html');
   content = replaceSection(content, 'PROJECTS', rest.flatMap((p, i) => renderCard(p, { eager: i < 2 && !pinned.length })), 'index.html');
   content = replaceSection(content, 'UPDATED', [`Latest project update: <time datetime="${latest}">${formatDay(latest)}</time>.`], 'index.html');
