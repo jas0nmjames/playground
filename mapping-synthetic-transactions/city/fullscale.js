@@ -83,7 +83,7 @@ function build() {
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
   V.atlas = { shop: new Atlas('shop'), street: new Atlas('street'), num: new Atlas('num') };
-  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), dist: () => V.dist || 1000, get fov() { return V.fov; }, W: () => V.W, H: () => V.H });
+  V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), inBuilding, eye: () => V.camera.position, dist: () => V.dist || 1000, get fov() { return V.fov; }, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
 function resize() {
@@ -308,6 +308,22 @@ function keepEyeOut() {
     }
     if (!moved) break;
   }
+}
+// whether a point on the ground is inside a building's footprint (plus a margin); null while its chunk has not loaded. The background crowd
+// (decision 3.68) asks this once per 10 m of sidewalk, so no one walks through a building that stands on the sidewalk's line
+function inBuilding(x, z, margin = 0.3) {
+  const cx = Math.floor(x / CH), cz = Math.floor(z / CH); let unknown = false;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if ((i && Math.abs(x - (cx + (i > 0 ? 1 : 0)) * CH) > 60) || (j && Math.abs(z - (cz + (j > 0 ? 1 : 0)) * CH) > 60)) continue; // a neighbour only near its edge
+    const ch = V.chunks.get(ckey(cx + i, cz + j)); if (!ch) { unknown = true; continue; } // a chunk not yet in: not known yet
+    for (const b of ch.list) {
+      if (!(b.h > 0)) continue;
+      const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > (b.w + b.d + 4) ** 2) continue;
+      const cs = Math.cos(b.ry), sn = Math.sin(b.ry), u = dx * cs - dz * sn, v = dx * sn + dz * cs;
+      if (Math.abs(u) < b.w / 2 + margin && Math.abs(v) < b.d / 2 + margin) return true;
+    }
+  }
+  return unknown ? null : false;
 }
 function groundHit(px, py) {
   RC.setFromCamera(new THREE.Vector2((px / V.W) * 2 - 1, -(py / V.H) * 2 + 1), V.camera);
@@ -544,12 +560,15 @@ const FullView = {
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
   // movers (decision 3.37): the nearest figure within a screen radius, hover, follow for a few seconds, and counts
-  pickMover: (px, py, touch) => (V.movers ? V.movers.pick(px, py, touch) : null),
+  pickMover: (px, py, touch, opts) => (V.movers ? V.movers.pick(px, py, touch, opts) : null),
+  setCrowd: (on) => V.movers && V.movers.setCrowd(on), // the background crowd (decision 3.68), from View settings
   setMoverHover: (id) => V.movers && V.movers.setHover(id),
   followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
   stopFollow: () => !!V.movers && V.movers.stopFollow(),
   moverStats: () => (V.movers ? V.movers.stats() : null),
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
+  _crowd: () => (V.movers ? V.movers.crowdList() : []),
+  _inBuilding: (x, z, m) => inBuilding(x, z, m),
   _movers: () => (V.movers ? V.movers.list() : []),
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
