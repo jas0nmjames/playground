@@ -61,7 +61,7 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 ![Full scale on High quality at noon, Downtown: the camera drops from above to a street between brick towers and rowhouses, lit by the sun, with failure flags on the places where attempts stopped, a car on the street and an activity path crossing the block.](../readme-media/08-full-scale.gif)
 
-**Moving around Full scale.** Drag to pan, scroll or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Zoom past 40 m for street level; Back up (or B) lifts you out. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](../story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
+**Moving around Full scale.** Drag (or swipe two fingers on a trackpad) to pan, scroll a mouse wheel or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Zoom past 40 m for street level; Back up (or B) lifts you out. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today's records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](../story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it's open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
@@ -99,6 +99,8 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](../readme-media/07-lens.gif)
 
+**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](../story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](../story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). In the Miniature, the selected record's or household's block is outlined on the board, or its district's cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](../story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
+
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
 ## For agents and LLMs {#agents about=none}
@@ -116,6 +118,8 @@ How it's built: [`llms.txt`](../llms.txt) is written by hand, with the provenanc
 - **Composite:** the systems lens blocks.
 
 Main limits:
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](../reference/medianville-help-jobs-design.md)). Money from family and friends after a shortfall is not.
+- The [source bias audit](../reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](../sources/bias_audit.csv)).
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
 - Race and ethnicity are drawn from each district's mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
@@ -126,7 +130,7 @@ Main limits:
 - On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 <!-- only:readme -->
-What the model can't see yet (help between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
+What the model can't see yet (money between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
 
 The full list is on the [About page](https://medianville.jasonjames.works/about/).
 <!-- /only -->
