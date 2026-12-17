@@ -89,12 +89,12 @@ function checkFacts() {
   if (bad.length) throw new Error(`the data no longer supports: ${bad.map(([n]) => n).join('; ')}`);
   // the README's countable energy and water totals, and its note on the people who labeled the data
   const readme = readFileSync(path.join(PROJECT, 'README.md'), 'utf8');
-  const total = readme.match(/\*\*Total \(countable\)\*\*[^\n]*?\*\*([\d.]+) kWh\*\*[^\n]*?\*\*([\d.]+) L\*\*/);
+  const total = readme.match(/\*\*Total \(countable\)\*\*[^\n]*?\*\*([\d.]+) kWh\*\*[^\n]*?\*\*([\d.]+) kg CO₂\*\*[^\n]*?\*\*([\d.]+) L\*\*/);
   if (!total) throw new Error('no countable total row in the README');
   if (!/### The people who labeled the data/.test(readme)) throw new Error('the README no longer has its note on the people who labeled the data');
-  const kwh = Math.round(+total[1]), litres = Math.round(+total[2]);
+  const kwh = Math.round(+total[1]), co2 = Math.round(+total[2]), litres = Math.round(+total[3]);
   const allRecords = man.runs.filter((r) => r.version === 'v2').reduce((n, r) => n + r.records, 0);
-  return { records: records.length.toLocaleString('en-US'), days, allRecords: allRecords.toLocaleString('en-US'), kwh, litres };
+  return { records: records.length.toLocaleString('en-US'), days, allRecords: allRecords.toLocaleString('en-US'), kwh, co2, litres };
 }
 
 // ─── page helpers ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -363,7 +363,10 @@ function shots(F) {
     // ── the close, in Jason's words ──
     { id: '15a-why', beat: 15, card: { kicker: 'Why', line: 'Medianville is fake, but built on real, public data and research.', sub: 'A starting point for asking real people better questions about the financial products we create.' }, seconds: 6.5, captions: [] },
     { id: '15b-how', beat: 15, card: { kicker: 'Why', line: 'The newest tools can bring quantitative data to life.', sub: 'Even in regulated industries, where writing publicly about sensitive data is often impractical.' }, seconds: 6, captions: [] },
-    { id: '15c-cost', beat: 15, card: { kicker: 'What it took', line: `Where measured, about ${F.kwh} kWh of energy and ${F.litres} litres of water.`, sub: 'And the people who labeled the data these models learned from, whose hours and pay labs don\u2019t publish. The README credits both.' }, seconds: 6.5, captions: [] },
+    { id: '15c-impact', beat: 15, seconds: 8.5, captions: [], card: { kicker: 'Environmental and societal impact',
+      line: 'Building with AI has real costs. Medianville tries to count them.',
+      stats: [[`${F.kwh} kWh`, 'energy'], [`${F.co2} kg`, 'CO\u2082'], [`${F.litres} L`, 'water']], statsNote: 'Estimated where measured, logged session by session in the README.',
+      sub: 'It also credits the people who labeled the data these models learned from, whose hours and pay labs don\u2019t publish.' } },
     { id: '15d-end', beat: 15, card: { line: 'It\u2019s SimCity\u2122, for thoughtful consumer fintech.', sub: 'Feel free to let me know what you think!', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
   ];
 }
@@ -469,12 +472,14 @@ const KICKER = { 1: 'Full scale', 2: 'Time of day', 3: 'Every trip is a record',
   8: 'Systems lens', 9: 'Beyond money', 10: 'The map', 11: 'The data', 12: 'For agents', 13: 'Performance', 14: 'Design' };
 // the end card: a closing line, then the address and the credit
 // a full-frame card: an optional label, a line, a smaller line under it, and an optional foot (address and credit)
-const cardText = (c) => [c.line, c.sub, ...(c.foot || [])].filter(Boolean).join('\n');
+const cardText = (c) => [c.kicker, c.line, c.stats && c.stats.map(([n, l]) => `${n} ${l}`).join(' · '), c.statsNote, c.sub, ...(c.foot || [])].filter(Boolean).join('\n');
 const cardHTML = (c) => `<div style="position:absolute;inset:0;background:#0E1B2E;color:#fff;font-family:${SANS};-webkit-font-smoothing:antialiased">
   <div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;top:0;bottom:${c.foot ? 120 : 0}px;display:flex;flex-direction:column;justify-content:center">
     ${c.kicker ? `<div style="color:#8FA2BE;font:600 21px/1 ${SANS};letter-spacing:0.09em;text-transform:uppercase;margin-bottom:30px">${esc(c.kicker)}</div>` : ''}
     <div style="font:600 52px/1.16 ${SANS};letter-spacing:-0.015em;text-wrap:balance">${esc(c.line)}</div>
-    ${c.sub ? `<div style="margin-top:28px;font:500 32px/1.35 ${SANS};color:#C3CEDF;text-wrap:pretty">${esc(c.sub)}</div>` : ''}
+    ${c.stats ? `<div style="margin-top:40px;display:flex;gap:64px">${c.stats.map(([n, l]) => `<div><div style="font:600 46px/1 ${SANS};letter-spacing:-0.01em">${esc(n)}</div><div style="margin-top:10px;font:500 24px/1 ${SANS};color:#8FA2BE">${esc(l)}</div></div>`).join('')}</div>
+      <div style="margin-top:18px;font:500 22px/1.4 ${SANS};color:#8FA2BE">${esc(c.statsNote || '')}</div>` : ''}
+    ${c.sub ? `<div style="margin-top:${c.stats ? 36 : 28}px;font:500 32px/1.35 ${SANS};color:#C3CEDF;text-wrap:pretty">${esc(c.sub)}</div>` : ''}
   </div>
   ${c.foot ? `<div style="position:absolute;left:${TEXT.x}px;width:${TEXT.w}px;bottom:150px;font:500 28px/1.5 ${SANS};color:#B4C1D4"><div style="color:#fff;font-weight:600">${esc(c.foot[0])}</div>${esc(c.foot[1])}</div>` : ''}</div>`;
 
@@ -626,7 +631,7 @@ const ALT = 'A silent, captioned tour of Medianville, a simulated American city 
   + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a drive to the store at dusk, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
   + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
   + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
-  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on four cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; where measured, the energy and water it took, and the people who labeled the data the models learned from, credited in the README; and it\u2019s SimCity, for thoughtful consumer fintech, and an invitation to say what you think. '
+  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on four cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; its environmental and societal impact, with the energy, carbon and water estimated where measured and a credit to the people who labeled the data the models learned from; and it\u2019s SimCity, for thoughtful consumer fintech, and an invitation to say what you think. '
   + `It ends on ${SITE}, designed by Jason James and built with Claude.`;
 
 export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, cardText, KICKER };
