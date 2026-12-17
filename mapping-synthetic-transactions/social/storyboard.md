@@ -36,7 +36,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 
 | Beat | Shot | Length | What happens | Captions |
 |---|---|---|---|---|
-| 0 | `00-open` | 5.5 s | Card | Medianville · Every transaction of a fake, representative American city of 100,000 people. · Simulated with Claude Fable 5.2 from public research and data. |
+| 0 | `00-open` | 5.5 s | Card | Medianville · Every transaction of a fake, representative American city of 100,000 people. · 3,686,761 records over 19 simulated days, from public research and data, made with Claude Fable 5.2. |
 | 1 | `01-full-noon` | 6.2 s | Full scale, Downtown at noon from mid-height, pushing in | One simulated American city · About 100,000 people. None of them real. |
 | 2 | `02a-dusk-full`, `02b-dusk-mini` | 9.8 s | The Inner suburbs at 20 minutes a second from 5:25 p.m. into the night; then the Miniature over the same hours | From afternoon into night · The same hours on the Miniature |
 | 3 | `03-full-tap` | 6.4 s | Downtown traffic at 12:15; tap the nearest car or walker and its record opens | Every walker and car is a real trip · Tap one to see its record |
@@ -51,7 +51,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 | 12 | `12a-agents`, `12b-copy` | 6.5 s | llms.txt, then Copy for AI on the car repair record | Readable by people and AI agents |
 | 13 | `13-smooth` | 5.4 s | Chrome's CPU is slowed six times on purpose; Full scale steps down from High and says so | On a slower computer, it steps down to stay smooth |
 | 14 | `14a-night-map`, `14b-chosen` | 6.6 s | The first viewer (the night map), then the Miniature | Claude’s first view. · The one I chose. |
-| 15 | `15a-why`, `15b-how`, `15c-end` | 17.5 s | Three cards, in Jason's words | Medianville is fake, but built on real, public data and research. · A starting point for asking real people better questions about the financial products we create. / The newest tools can bring quantitative data to life. · Even in regulated industries, where writing publicly about sensitive data is often impractical. / Like SimCity, for fintech. · I’d love your feedback. · medianville.jasonjames.works · Designed by Jason James · built with Claude |
+| 15 | `15a-why`, `15b-how`, `15c-end` | 17.5 s | Three cards, in Jason's words | Medianville is fake, but built on real, public data and research. · A starting point for asking real people better questions about the financial products we create. / The newest tools can bring quantitative data to life. · Even in regulated industries, where writing publicly about sensitive data is often impractical. / It’s SimCity™, for thoughtful consumer fintech. · I’d love your feedback. · medianville.jasonjames.works · Designed by Jason James · built with Claude |
 
 Shots crossfade over 0.25 s and captions fade over 0.3 s. There are no other effects. Exact times for a render are in `social/out/timeline.json` and `captions.srt`.
 
@@ -68,6 +68,7 @@ The script checks each of these before it renders.
 | At dusk, a drive to the store | R0168202 (big box store, by car, arriving 6:07 p.m.) |
 | 3:28 p.m. an $855 car repair they can't cover | R0141224 (car repair, $855.10, abandoned, `insufficient_funds`) |
 | 211,974 records | `data/runs/manifest.json` and `records.csv` |
+| 3,686,761 records over 19 simulated days | The sum of `records` over the manifest's 19 v2 days (the March month download, from an earlier simulator, is not counted) |
 | More than one record in four | 62,354 public service and unpaid records of 211,974 (29.4%) |
 
 ## Drawn for the camera only

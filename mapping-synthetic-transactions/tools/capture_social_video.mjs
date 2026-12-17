@@ -87,7 +87,8 @@ function checkFacts() {
   const bad = claims.filter(([, ok]) => !ok);
   console.log(`figures: ${records.length.toLocaleString('en-US')} records, ${persons.length.toLocaleString('en-US')} people, ${households.length.toLocaleString('en-US')} household rows, ${beyond.toLocaleString('en-US')} service or unpaid records (${(100 * beyond / records.length).toFixed(1)}%), ${days} days`);
   if (bad.length) throw new Error(`the data no longer supports: ${bad.map(([n]) => n).join('; ')}`);
-  return { records: records.length.toLocaleString('en-US'), days };
+  const allRecords = man.runs.filter((r) => r.version === 'v2').reduce((n, r) => n + r.records, 0);
+  return { records: records.length.toLocaleString('en-US'), days, allRecords: allRecords.toLocaleString('en-US') };
 }
 
 // ─── page helpers ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -137,7 +138,7 @@ function shots(F) {
 
   return [
     // ── 0. what this is, in Jason's words ──
-    { id: '00-open', beat: 0, card: { kicker: 'Medianville', line: 'Every transaction of a fake, representative American city of 100,000 people.', sub: 'Simulated with Claude Fable 5.2 from public research and data.' }, seconds: 5.5, captions: [] },
+    { id: '00-open', beat: 0, card: { kicker: 'Medianville', line: 'Every transaction of a fake, representative American city of 100,000 people.', sub: `${F.allRecords} records over ${F.days} simulated days, from public research and data, made with Claude Fable 5.2.` }, seconds: 5.5, captions: [] },
 
     // ── 1. the city ──
     { id: '01-full-noon', beat: 1, seconds: 6.2, url: '?intro=0#view=full&t=720',
@@ -356,7 +357,7 @@ function shots(F) {
     // ── the close, in Jason's words ──
     { id: '15a-why', beat: 15, card: { kicker: 'Why', line: 'Medianville is fake, but built on real, public data and research.', sub: 'A starting point for asking real people better questions about the financial products we create.' }, seconds: 6.5, captions: [] },
     { id: '15b-how', beat: 15, card: { kicker: 'Why', line: 'The newest tools can bring quantitative data to life.', sub: 'Even in regulated industries, where writing publicly about sensitive data is often impractical.' }, seconds: 6, captions: [] },
-    { id: '15c-end', beat: 15, card: { line: 'Like SimCity, for fintech.', sub: 'I\u2019d love your feedback.', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
+    { id: '15c-end', beat: 15, card: { line: 'It\u2019s SimCity\u2122, for thoughtful consumer fintech.', sub: 'I\u2019d love your feedback.', foot: [SITE, 'Designed by Jason James \u00b7 built with Claude'] }, seconds: 5, captions: [] },
   ];
 }
 
@@ -613,12 +614,12 @@ async function compose(list) {
 const GIF_SHOTS = ['02a-dusk-full', '03-full-tap', '04-districts', '06-drive', '07-failures', '08-lens', '09-beyond-money', '12b-copy', '13-smooth'];
 
 const ALT = 'A silent, captioned tour of Medianville, a simulated American city of about 100,000 people with no real people in it. '
-  + 'It opens on a card: every transaction of a fake, representative American city of 100,000 people, simulated with Claude Fable 5.2 from public research and data. Then the full-scale 3D city at noon, then runs from afternoon into night with street lamps and windows lighting up, and the same hours on a miniature model of the city. '
+  + 'It opens on a card: every transaction of a fake, representative American city of 100,000 people, millions of records over 19 simulated days, from public research and data, made with Claude Fable 5.2. Then the full-scale 3D city at noon, then runs from afternoon into night with street lamps and windows lighting up, and the same hours on a miniature model of the city. '
   + 'A tapped car opens the record of its trip, and the camera flies between districts. '
   + 'It follows one household, a working family of four in the suburbs: school buses and school lunches, job applications online, a drive to the store at dusk, and an $855 car repair at 3:28 p.m. that they can\u2019t cover, so it waits. '
   + 'The systems lens shows what hurts and what helps days like theirs. Public services and unpaid work are filtered out from purchases, more than one record in four. '
   + 'Then a printed-style map, a searchable table of every record, a plain-text page and a copy button for AI agents, and the city stepping down to a lighter quality to stay smooth (the computer was slowed on purpose to show it). '
-  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on three cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; and like SimCity, for fintech, with a request for feedback. '
+  + 'It shows Claude\u2019s first view beside the miniature that replaced it, and closes on three cards: Medianville is fake, but built on real, public data and research, a starting point for asking real people better questions about the financial products we create; the newest tools can bring quantitative data to life, even in regulated industries where writing publicly about sensitive data is often impractical; and it\u2019s SimCity, for thoughtful consumer fintech, with a request for feedback. '
   + `It ends on ${SITE}, designed by Jason James and built with Claude.`;
 
 export { shots, checkFacts, captionHTML, kickerHTML, cardHTML, cardText, KICKER };
