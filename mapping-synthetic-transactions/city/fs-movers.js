@@ -104,9 +104,9 @@ export function makeMovers(scene, view, env) {
   const CROWD = {
     on: true,
     cap: { light: 0, balanced: 160, high: 300 }, capPhone: { light: 0, balanced: 50, high: 90 },
-    per100: { D1: 28, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
+    per100: { D1: 45, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
     hour: [[0, 0.04], [5, 0.04], [6, 0.12], [7, 0.4], [9, 0.55], [11, 0.75], [12, 1], [13, 1], [14, 0.7], [16, 0.7], [17, 0.85], [18, 0.75], [19, 0.45], [21, 0.2], [23, 0.07], [24, 0.04]],
-    R: 360, H_MAX: 260, cell: 200,
+    R: 360, RMAX: 720, H_MAX: 600, cell: 200,
   };
   CROWD.MAX = Math.max(...Object.values(CROWD.per100));
   const crowdHour = (t) => { const h = (t / 60) % 24, L = CROWD.hour; for (let i = 1; i < L.length; i++) if (h <= L[i][0]) { const [h0, a] = L[i - 1], [h1, b] = L[i]; return a + ((b - a) * (h - h0)) / (h1 - h0); } return L[0][1]; };
@@ -161,7 +161,7 @@ export function makeMovers(scene, view, env) {
     let nT = 0, nL = 0;
     if (cap && crowdRoads()) {
       const E = env.eye ? env.eye() : { x: cam.x, z: cam.z }, ex = E.x, ez = E.z, segDist = dseg;
-      const f = crowdHour(S.t), sec = S.t * 60, W = env.W(), R = CROWD.R, c0x = Math.floor((cam.x - R) / CROWD.cell), c1x = Math.floor((cam.x + R) / CROWD.cell), c0z = Math.floor((cam.z - R) / CROWD.cell), c1z = Math.floor((cam.z + R) / CROWD.cell), seen = new Set();
+      const f = crowdHour(S.t), sec = S.t * 60, W = env.W(), Hh = env.H(), R = Math.min(CROWD.RMAX, Math.max(CROWD.R, cam.h * 2.6)), mpp = mPerPx(), c0x = Math.floor((cam.x - R) / CROWD.cell), c1x = Math.floor((cam.x + R) / CROWD.cell), c0z = Math.floor((cam.z - R) / CROWD.cell), c1z = Math.floor((cam.z + R) / CROWD.cell), seen = new Set();
       for (let gx = c0x; gx <= c1x; gx++) for (let gz = c0z; gz <= c1z; gz++) {
         const l = CR.grid.get(gx + ',' + gz); if (!l) continue;
         for (const road of l) {
@@ -188,14 +188,14 @@ export function makeMovers(scene, view, env) {
               if (b !== null) bl.set(bin, b);
             }
             CD.near++; if (b === null) CD.unknown = (CD.unknown || 0) + 1; if (b !== false) continue; CD.clear++; // a building there, or not known yet: no one
-            const q = view.project(x, 1, z); if (q[2] > 1 || q[0] < -0.2 * W || q[0] > 1.2 * W) continue; // only figures in front of the camera use the cap
-            crowdLive.push({ key: Math.hypot(x - ex, z - ez) - own, x, z, ry: Math.atan2(-cpos.dz, cpos.dx) + (back ? Math.PI : 0), d, dist, look: sl.look || (sl.look = window.MVMovers.look({ seed: sl.sd, age: 18 + (sl.sd % 60), dis: 0, baby: false }, 1)) });
+            const q = view.project(x, 1, z); if (q[2] > 1 || q[0] < -0.05 * W || q[0] > 1.05 * W || q[1] < -0.05 * Hh || q[1] > 1.05 * Hh) continue; // only figures on screen use the cap
+            crowdLive.push({ key: Math.hypot(x - ex, z - ez) * (0.4 + sl.u) - own, x, z, ry: Math.atan2(-cpos.dz, cpos.dx) + (back ? Math.PI : 0), d, dist, look: sl.look || (sl.look = window.MVMovers.look({ seed: sl.sd, age: 18 + (sl.sd % 60), dis: 0, baby: false }, 1)) });
           }
         }
       }
       crowdLive.sort((a, b) => a.key - b.key); CD.own = crowdLive.filter((m) => m.key < 0).length; CD.front = crowdLive.length; if (crowdLive.length > cap) crowdLive.length = cap;
       for (const m of crowdLive) {
-        const look = m.look, sx = look.h / 1.75, y0 = 0.16;
+        const look = m.look, sx = (look.h / 1.75) * Math.min(8, Math.max(1, (7 * mpp) / (look.h * 1.05))), y0 = 0.16; // at least ~7 px tall, as record walkers are
         put(CI.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.CLOTH[look.cloth])); put(CI.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin])); nT++;
         const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = ((m.d / STRIDE) % 1) * 2 * Math.PI;
         for (let k = 0; k < 2; k++) {
