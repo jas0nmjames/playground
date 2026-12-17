@@ -106,9 +106,9 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 ## Data explorer
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn't work* counts what the run's summary calls a failure, 6,168 on the baseline day: the 5,009 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel's Failures in the city count the same 6,168.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn't work* counts what the run's summary calls a failure, 6,840 on the baseline day: the 5,677 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,163 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel's Failures in the city count the same 6,840.
 
-![The data explorer on the baseline day. Ticking Didn't work narrows 202,402 records to 6,168, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
+![The data explorer on the baseline day. Ticking Didn't work narrows 211,974 records to 6,840, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 

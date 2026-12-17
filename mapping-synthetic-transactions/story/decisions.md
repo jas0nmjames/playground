@@ -908,6 +908,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The generated blocks can't be edited in place; the About page's table of contents is still written by hand, so a new section needs an entry there.
 - **Who:** Jason. **When:** 2026-12-09.
 
+### 6.10 A short social video and README GIFs that show the city's quality, with the cost of making it
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The release has a recorded video and looping GIFs (`tools/capture_social_video.mjs`, shot list in `social/storyboard.md`, README GIFs from `tools/capture_readme_gifs.mjs`). They follow one ordinary, working-class household through its day in Full scale and the systems lens, with a full-width caption band, an opening card (every transaction of a simulated US city of 100,000, made with Claude from public research), a closing "What it took" card (energy and water where measured, and the people who labeled the data) and an invitation to give feedback. Counts on the cards are read from the run's manifest when rendered, not typed.
+- **Why:** A visitor should see the work's quality and complexity in seconds, and the cost of making it belongs next to the result.
+- **Considered:** A tagline about the age of AI (Jason rejected it); a household in poverty (the story household is median-ish, not a hardship case); typed-in record counts (they went stale when the baseline changed).
+- **Cost:** The recordings run on Jason's Mac (Node 22+, Chrome, ffmpeg). Energy and water are estimates for measured sessions only; recent sessions are marked not measured.
+- **Who:** Jason. **When:** 2026-12-17.
+
 ## 7. Polish pass (2026-11-22)
 
 ### 7.1 The viewer opens in Live

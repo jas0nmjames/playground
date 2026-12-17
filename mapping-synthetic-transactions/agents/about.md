@@ -46,7 +46,7 @@ Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. decl
 
 ## Data explorer
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn’t work* counts what the run’s summary calls a failure, 6,168 on the baseline day: the 5,009 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,159 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 6,168.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn’t work* counts what the run’s summary calls a failure, 6,840 on the baseline day: the 5,677 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,163 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 6,840.
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 

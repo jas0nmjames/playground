@@ -2,7 +2,7 @@
 
 **Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work.
 
-Status as of Dec 17, 2026 (through PR 227). Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
+Status as of Dec 17, 2026 (through PR 229). Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
 
 ## Why (Jason)
 Built for himself first: to stay motivated in an uncertain period for design ("do what makes you come alive"). For design leaders, it shows building with AI and applying new capabilities beyond polished UI to shaping data itself. Sitting on a city's worth of synthetic transactions shows fluency in finance: transactions are the material product design works on. The humanities lens (history, dignity in how people and places are drawn, unpaid labour and public services counted) is what sets it apart.
