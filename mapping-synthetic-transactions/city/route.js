@@ -205,6 +205,132 @@
     return out;
   };
 
-  const API = { Router, CELL };
+  // ---- driving a line: lane, rounded corners and speed (plan 1.3, M9) ----
+  // A car used to follow the route's polyline itself: its heading turned at a corner in one frame and its lane offset flipped side there.
+  // Drive turns a polyline into the line a car drives. Each leg is moved sideways by its own offset (+ is the right of travel) and the
+  // pieces are joined end to end; the car then follows the running mean of that line over a window w metres each way. A mean over a window
+  // rounds every corner over about 2w, blends a change of lane into a smooth sideways drift, and irons out the metre-long pieces the plan's
+  // streets have at junctions, and its heading (the line from w behind to w ahead) turns continuously. It needs no resampling: the mean
+  // comes from the line's running integral, which is exact on a polyline. The speed is a profile over the route's own points: it starts
+  // and ends at rest, eases off for a corner (no more than `lat` sideways) and speeds up again at `a`. Where a car is follows from a time
+  // alone, as before. Both cities use it (Full scale in metres, the Miniature in tiles with its own numbers). No WebGL, no random numbers.
+  // pts [[x, z]…]; off: per leg; o: { wb: wheelbase (0: the body turns about its middle), w: window, v: cruise speed, a: acceleration, lat: sideways limit, v0, v1: speed at the ends }
+  function Drive(pts, off, o = {}) {
+    const V = o.v ?? 11, A = o.a ?? 2, LAT = o.lat ?? 2.5;
+    const P = [pts[0]], OF = []; for (let i = 1; i < pts.length; i++) { if (Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) < 1e-4) continue; P.push(pts[i]); OF.push(off[Math.min(i - 1, off.length - 1)] || 0); }
+    if (P.length < 2) P.push([P[0][0] + 1e-3, P[0][1]]), OF.push(0);
+    // the window: on each leg at least w0, and wider than the leg's offset so the inside of a turn never folds back on itself (an
+    // interstate's lane is far from its centre line, a side street's is not); the window used at a point is itself a mean over w0
+    const w0 = o.w ?? 6, WL = OF.map((f) => Math.max(w0, (o.wk ?? 2.2) * Math.abs(f))), w = Math.max(...WL);
+    // the centre line, its ends carried on straight for w so the mean starts and ends on the line itself
+    const n = P.length - 1, d0 = unit(P[0], P[1]), d1 = unit(P[n - 1], P[n]);
+    const X = [P[0][0] - d0[0] * 2 * w], Z = [P[0][1] - d0[1] * 2 * w], G = [OF[0]], GW = [WL[0]];
+    for (let i = 0; i <= n; i++) { X.push(P[i][0]); Z.push(P[i][1]); G.push(OF[Math.min(i, n - 1)]); GW.push(WL[Math.min(i, n - 1)]); }
+    X.push(P[n][0] + d1[0] * 2 * w); Z.push(P[n][1] + d1[1] * 2 * w);
+    // arc length c (from -2w), and the running integrals of x, z, the offset and the window (constant along each leg) at each point
+    const M = X.length, c = new Float64Array(M), FX = new Float64Array(M), FZ = new Float64Array(M), FG = new Float64Array(M), FG2 = new Float64Array(M), FW = new Float64Array(M); c[0] = -2 * w;
+    for (let j = 1; j < M; j++) { const l = Math.hypot(X[j] - X[j - 1], Z[j] - Z[j - 1]); c[j] = c[j - 1] + l; FX[j] = FX[j - 1] + l * (X[j] + X[j - 1]) / 2; FZ[j] = FZ[j - 1] + l * (Z[j] + Z[j - 1]) / 2; FG2[j] = FG2[j - 1] + l * FG[j - 1] + 0.5 * l * l * G[j - 1]; FG[j] = FG[j - 1] + l * G[j - 1]; FW[j] = FW[j - 1] + l * GW[j - 1]; }
+    const len = c[M - 1] - 2 * w;
+    const D = { X: Float64Array.from(X), Z: Float64Array.from(Z), G: Float64Array.from(G), GW: Float64Array.from(GW), c, FX, FZ, FG, FG2, FW, w0, len, V, A, wb: 0 }; // the wheelbase is set once the speeds are known (the speed limits read the line itself)
+    // speed limits: round each of the centre line's points, where the driven line can bend, how sharply it turns (its heading over a short
+    // stretch on either side), with the sideways limit giving the speed; straight stretches between are free
+    const S = [], VL = [], cand = [0, len], qa = {}, qb = {}, qc = {};
+    // (only where the line bends or its lane changes: a road's straight run has many points that bend it by nothing)
+    for (let j = 1; j < M - 1; j++) {
+      const ax = X[j] - X[j - 1], az = Z[j] - Z[j - 1], bx = X[j + 1] - X[j], bz = Z[j + 1] - Z[j], la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+      if (la > 0 && lb > 0 && (ax * bx + az * bz) / (la * lb) > 0.9986 && G[j - 1] === G[j]) continue; // under 3°, same lane
+      const wj = winAt(D, c[j]); for (const k of [-1, -0.5, -0.2, 0, 0.2, 0.5, 1]) { const s = c[j] + k * wj; if (s > 0 && s < len) cand.push(s); }
+    }
+    cand.sort((x, y) => x - y);
+    let last = -1;
+    for (const s of cand) {
+      if (s - last < 0.25 && s !== len) continue; last = s;
+      const e = Math.max(0.5, winAt(D, s) / 6), sa = Math.max(0, s - e), sb = Math.min(len, s + e);
+      Drive.atS(D, sa, qa); Drive.atS(D, sb, qb); Drive.atS(D, s, qc);
+      const th = Math.acos(Math.max(-1, Math.min(1, qa.dx * qb.dx + qa.dz * qb.dz))), dist = Math.hypot(qc.x - qa.x, qc.z - qa.z) + Math.hypot(qb.x - qc.x, qb.z - qc.z);
+      S.push(s); VL.push(th > 1e-3 ? Math.max(0.8, Math.sqrt((LAT * Math.max(dist, 0.05)) / th)) : Infinity);
+    }
+    if (S[S.length - 1] < len) { S.push(len); VL.push(Infinity); }
+    const N = S.length, Vv = new Float64Array(N), T = new Float64Array(N);
+    for (let i = 0; i < N; i++) Vv[i] = Math.min(V, VL[i]);
+    Vv[0] = Math.min(Vv[0], o.v0 ?? 0); Vv[N - 1] = Math.min(Vv[N - 1], o.v1 ?? 0);
+    for (let i = 1; i < N; i++) Vv[i] = Math.min(Vv[i], Math.sqrt(Vv[i - 1] * Vv[i - 1] + 2 * A * (S[i] - S[i - 1])));
+    for (let i = N - 2; i >= 0; i--) Vv[i] = Math.min(Vv[i], Math.sqrt(Vv[i + 1] * Vv[i + 1] + 2 * A * (S[i + 1] - S[i])));
+    for (let i = 1; i < N; i++) T[i] = T[i - 1] + segT(S[i] - S[i - 1], Vv[i - 1], Vv[i], V, A);
+    D.s = Float64Array.from(S); D.v = Vv; D.t = T; D.T = T[N - 1]; D.wb = o.wb || 0;
+    return D;
+  }
+  const unit = (a, b) => { const x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
+  // a segment of length l from speed v0 to v1, at most V, accelerating and braking at a: its peak speed and its time
+  function segPeak(l, v0, v1, V, a) { return Math.max(v0, v1, Math.min(V, Math.sqrt(Math.max(0, (2 * a * l + v0 * v0 + v1 * v1) / 2)))); }
+  function segT(l, v0, v1, V, a) {
+    if (l <= 0) return 0; const vp = segPeak(l, v0, v1, V, a), d1 = (vp * vp - v0 * v0) / (2 * a), d2 = (vp * vp - v1 * v1) / (2 * a), dc = Math.max(0, l - d1 - d2);
+    return (vp - v0) / a + (vp > 1e-6 ? dc / vp : 0) + (vp - v1) / a;
+  }
+  // distance into a segment after time tau
+  function segS(l, v0, v1, V, a, tau) {
+    const vp = segPeak(l, v0, v1, V, a), t1 = (vp - v0) / a, d1 = (vp * vp - v0 * v0) / (2 * a), d2 = (vp * vp - v1 * v1) / (2 * a), dc = Math.max(0, l - d1 - d2), tc = vp > 1e-6 ? dc / vp : 0;
+    if (tau <= t1) return Math.min(l, v0 * tau + 0.5 * a * tau * tau);
+    if (tau <= t1 + tc) return Math.min(l, d1 + vp * (tau - t1));
+    const td = tau - t1 - tc; return Math.min(l, d1 + dc + vp * td - 0.5 * a * td * td);
+  }
+  const bsearch = (arr, v) => { let lo = 0, hi = arr.length - 1; while (lo < hi - 1) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m; else hi = m; } return lo; };
+  // the running integrals of the centre line (x, z) and of the offset (g) up to arc length u (from -w)
+  const integ = (D, u, out) => {
+    const c = D.c, M = c.length; u = Math.max(c[0], Math.min(c[M - 1], u));
+    const j = Math.min(M - 2, bsearch(c, u)), l = c[j + 1] - c[j], h = u - c[j], f = l > 0 ? h / l : 0;
+    out[0] = D.FX[j] + h * (2 * D.X[j] + (D.X[j + 1] - D.X[j]) * f) / 2; out[1] = D.FZ[j] + h * (2 * D.Z[j] + (D.Z[j + 1] - D.Z[j]) * f) / 2; out[2] = D.FG2[j] + h * D.FG[j] + 0.5 * h * h * D.G[j]; out[3] = D.FW[j] + h * D.GW[j];
+    return out;
+  };
+  const pt = (D, u, out) => { const c = D.c, M = c.length; u = Math.max(c[0], Math.min(c[M - 1], u)); const j = Math.min(M - 2, bsearch(c, u)), l = c[j + 1] - c[j], f = l > 0 ? (u - c[j]) / l : 0; out[0] = D.X[j] + (D.X[j + 1] - D.X[j]) * f; out[1] = D.Z[j] + (D.Z[j + 1] - D.Z[j]) * f; return out; };
+  const IA = [0, 0, 0, 0], IB = [0, 0, 0, 0], IC = [0, 0, 0, 0], PA = [0, 0], PB = [0, 0], WA = [0, 0, 0, 0], WB = [0, 0, 0, 0];
+  // the window at s: the legs' windows averaged over w0 either way, so it changes smoothly from one street to the next
+  function winAt(D, s) { const h = D.w0 * 6; integ(D, s + h, WA); integ(D, s - h, WB); return (WA[3] - WB[3]) / (2 * h); }
+  // the centre line's heading at s: from w behind to w ahead (2w either way where that is a turn back on itself)
+  function chord(D, s, out, w) {
+    pt(D, s + w, PA); pt(D, s - w, PB); let hx = PA[0] - PB[0], hz = PA[1] - PB[1], hl = Math.hypot(hx, hz);
+    if (hl < 0.05 * w) { pt(D, s + 2 * w, PA); pt(D, s - 2 * w, PB); hx = PA[0] - PB[0]; hz = PA[1] - PB[1]; hl = Math.hypot(hx, hz) || 1; }
+    out[0] = hx / hl; out[1] = hz / hl; return out;
+  }
+  const H0 = [0, 0], E0 = {}, E1 = {};
+  // the point a distance s along: the centre line's mean over the window, moved to the right of the chord by the offset's mean
+  function place(D, s, out) {
+    const w = winAt(D, s); integ(D, s, IC); integ(D, s + w, IA); integ(D, s - w, IB);
+    // the offset is averaged twice over the window (a mean of a mean), so a change of lane starts and ends gently instead of with a kink
+    let f = (IA[2] - 2 * IC[2] + IB[2]) / (w * w);
+    // on the inside of a tight turn (a hairpin, or a turn back at a sharp fork) the offset is held under the curve's own radius, so the
+    // car swings round the turn instead of looping on the spot
+    if (f) { const dl = w / 3; chord(D, s - dl, H0, w); const ax = H0[0], az = H0[1]; chord(D, s + dl, H0, w); const cr = ax * H0[1] - az * H0[0], th = Math.acos(Math.max(-1, Math.min(1, ax * H0[0] + az * H0[1])));
+      if (cr * f > 0 && th > 1e-3) { const lim = (0.6 * 2 * dl) / th; if (Math.abs(f) > lim) f = Math.sign(f) * lim; } }
+    chord(D, s, H0, w);
+    out.x = (IA[0] - IB[0]) / (2 * w) - H0[1] * f; out.z = (IA[1] - IB[1]) / (2 * w) + H0[0] * f; out.off = f; return out;
+  }
+  // where the car is a distance s along the line: x, z, the heading (dx, dz), its offset from the centre line and s
+  Drive.atS = function (D, s, out = {}) {
+    s = Math.max(0, Math.min(D.len, s));
+    // a car turns about its wheels, not its middle: with a wheelbase, the rear and front axles each run on the line and the body lies
+    // between them, so it points along the chord from rear to front (it turns a beat later and cuts the curve a little, as a car does)
+    if (D.wb) { const h = D.wb / 2; place(D, s - h, E0); place(D, s + h, E1); let hx = E1.x - E0.x, hz = E1.z - E0.z, hl = Math.hypot(hx, hz);
+      out.x = (E0.x + E1.x) / 2; out.z = (E0.z + E1.z) / 2; out.off = (E0.off + E1.off) / 2;
+      if (hl < 1e-6) { chord(D, s, H0, winAt(D, s)); hx = H0[0]; hz = H0[1]; hl = 1; }
+      out.dx = hx / hl; out.dz = hz / hl; out.s = s; return out; }
+    place(D, s, out);
+    const e = Math.min(0.5, D.w0 / 8); place(D, Math.min(D.len, s + e), E1); place(D, Math.max(0, s - e), E0);
+    let hx = E1.x - E0.x, hz = E1.z - E0.z, hl = Math.hypot(hx, hz);
+    if (hl < 1e-6) { chord(D, s, H0, winAt(D, s)); hx = H0[0]; hz = H0[1]; hl = 1; }
+    out.dx = hx / hl; out.dz = hz / hl; out.s = s; return out;
+  };
+  // where the car is a time tau (s) after it set off; out.v is its speed then
+  Drive.at = function (D, tau, out = {}) {
+    const N = D.s.length; tau = Math.max(0, Math.min(D.T, tau));
+    const i = Math.min(N - 2, bsearch(D.t, tau)), l = D.s[i + 1] - D.s[i], v0 = D.v[i], v1 = D.v[i + 1];
+    const q = segS(l, v0, v1, D.V, D.A, tau - D.t[i]), s = D.s[i] + q;
+    Drive.atS(D, s, out);
+    const vp = segPeak(l, v0, v1, D.V, D.A), d1 = (vp * vp - v0 * v0) / (2 * D.A), d2 = (vp * vp - v1 * v1) / (2 * D.A);
+    out.v = q < d1 ? Math.sqrt(v0 * v0 + 2 * D.A * q) : q > l - d2 ? Math.sqrt(Math.max(0, v1 * v1 + 2 * D.A * (l - q))) : vp;
+    return out;
+  };
+
+  const API = { Router, CELL, Drive };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MVRoute = API;
 })(typeof window !== 'undefined' ? window : globalThis);
