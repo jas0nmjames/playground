@@ -480,8 +480,8 @@ def _day(sim, st):
         _family_money(sim, st)
 
 
-# ---- money from family and friends after a bill shortfall (design 3.5, PE-10; plan "U5 follow-ups"). Off unless the run asks
-# for it (FAMILY_MONEY, simulate.py --family-money), because it adds records: ids after them move, and the hand-written text must be remapped
+# ---- money from family and friends after a bill shortfall (design 3.5, PE-10; plan "U5 follow-ups").
+# Switch: FAMILY_MONEY, on from Dec 23 (simulate.py --no-family-money). It adds records: ids after them move, and the hand-written text must be remapped
 # (tools/remap_overrides.py). E107: 22% of households short on a bill in a month get money from family or friends, 27%
 # without a $500 cushion and 11% with one. Applied once a day to each household with a shortfall record. A short household
 # is short on about 2.8 days of a month, so the monthly shares, used as daily chances, gave 39.6% on the March 2027 month
@@ -555,7 +555,7 @@ def kin_by_household(sim):
 
 
 # ---- a sick child covered by a relative or neighbor, so the parent can work (design section 6; plan "U5 follow-ups").
-# With SICK_CHILD_COVER (simulate.py --sick-child-cover), day_c asks cover_sick_child before a parent stays home. COVER_SHARE is an estimate (no
+# With SICK_CHILD_COVER (on by default from Dec 23; simulate.py --no-sick-child-cover), day_c asks cover_sick_child before a parent stays home. COVER_SHARE is an estimate (no
 # source counts how often a grandparent or neighbor takes a sick child); the evidence run reports how far
 # stayed_home_with_sick_child and missed_shift_for_sick_child fall.
 COVER_SHARE = .30

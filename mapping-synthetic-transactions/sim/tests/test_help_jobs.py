@@ -24,6 +24,7 @@ def test_help_jobs_do_not_touch_any_other_record():
     from medianville_sim.config import PARAMS
     cfg = dict(PARAMS)
     cfg["N_HOUSEHOLDS"] = TEST_HOUSEHOLDS
+    cfg["SICK_CHILD_COVER"] = False    # the one part of help that changes other records on purpose (Jason, Dec 23); tested below
     quiet = lambda *a: None
     off = main.simulate(main.build(dict(cfg, HELP_JOBS=False), log=quiet), log=quiet)
     on = main.simulate(main.build(dict(cfg), log=quiet), log=quiet)
@@ -123,7 +124,7 @@ def _sim(**flags):
 
 def test_family_money_only_adds_records_after_the_rest():
     """--family-money: a p2p transfer answers some bill shortfalls; every other row is as before, so the hand-written text can be remapped."""
-    off, on = _sim(), _sim(FAMILY_MONEY=True)
+    off, on = _sim(FAMILY_MONEY=False), _sim(FAMILY_MONEY=True)
     assert on.rows[:len(off.rows)] == off.rows
     new = on.rows[len(off.rows):]
     assert new and all(r[3] == "money_services.p2p_transfer" and r[29] is not None for r in new)
@@ -134,7 +135,7 @@ def test_family_money_only_adds_records_after_the_rest():
 
 
 def test_sick_child_cover_lowers_stay_home_and_adds_the_helper():
-    off, on = _sim(), _sim(SICK_CHILD_COVER=True)
+    off, on = _sim(SICK_CHILD_COVER=False), _sim(SICK_CHILD_COVER=True)
     count = lambda s, k: sum(1 for r in s.rows if r[3].endswith(k))
     assert count(on, "stayed_home_with_sick_child") + count(on, "missed_shift_for_sick_child") < count(off, "stayed_home_with_sick_child") + count(off, "missed_shift_for_sick_child")
     assert any("was sick, so" in r[30] for r in on.rows)

@@ -119,16 +119,16 @@ def cli():
     ap.add_argument("--blocks", default=blocks.find_blocks(HERE + "/medianville_sim/x"), help="the systems lens's mapped blocks (blocks.json); tags records with block_id, block_pattern and context_ids")
     ap.add_argument("--block-households", default="auto", help="fixed block households (systems-lens/block-households.csv): 'auto' uses it for the full 41,400-household city on the default seed when the file exists, 'none' selects from the day, or a path")
     ap.add_argument("--no-blocks", action="store_true", help="leave the block columns out")
-    ap.add_argument("--family-money", action="store_true", help="trial: family or friends send money after some bill shortfalls (plan, U5 follow-ups); adds records at the end, so ids move but no other field does")
-    ap.add_argument("--sick-child-cover", action="store_true", help="trial: a relative or neighbor takes some sick children so the parent works (plan, U5 follow-ups); changes the parents' days and so most of the run")
+    ap.add_argument("--no-family-money", action="store_true", help="leave out money from family or friends after a bill shortfall (plan, U5 follow-ups); it adds records at the end, so ids move but no other field does")
+    ap.add_argument("--no-sick-child-cover", action="store_true", help="leave out sick children covered by a relative or neighbor (plan, U5 follow-ups); it changes the parents' days and so most of the run")
     ap.add_argument("--no-legs", action="store_true", help="leave out legs.csv, the trips the records imply (medianville_sim/trips.py)")
     ap.add_argument("--overrides", default=os.path.join(HERE, "detailed_overrides.csv"), help="hand-written text for sampled records")
     a = ap.parse_args()
     cfg = dict(PARAMS)
     cfg.update(RANDOM_SEED=a.seed, N_HOUSEHOLDS=a.households, WEATHER=a.weather, GAS_PRICE=a.gas_price, GROCERY_PRICE_MULT=a.grocery_price_mult)
     cfg["TRIP_LEGS"] = not a.no_legs
-    cfg["FAMILY_MONEY"] = a.family_money
-    cfg["SICK_CHILD_COVER"] = a.sick_child_cover
+    cfg["FAMILY_MONEY"] = not a.no_family_money
+    cfg["SICK_CHILD_COVER"] = not a.no_sick_child_cover
     cfg["BENEFITS_PORTAL_OUTAGE"] = (-1, -1) if a.portal_outage == "none" else tuple(int(x) for x in a.portal_outage.split("-"))
     bh = a.block_households
     if bh == "auto":

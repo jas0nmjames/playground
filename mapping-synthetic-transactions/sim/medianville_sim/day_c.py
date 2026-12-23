@@ -128,7 +128,7 @@ def pre_day(sim):
             sim.jury[p.pid] = (seated, end, lost)
     sim.stayhome = {}
     # with SICK_CHILD_COVER a relative or neighbor may take the sick child (help_jobs.cover_sick_child), on a stream of its own
-    cover = side_rng(sim.cfg["RANDOM_SEED"], "help", "cover", sim.cal["iso"]) if sim.cfg.get("SICK_CHILD_COVER") and getattr(sim, "help", None) else None
+    cover = side_rng(sim.cfg["RANDOM_SEED"], "help", "cover", sim.cal["iso"]) if sim.cfg.get("SICK_CHILD_COVER") and sim.cfg.get("HELP_JOBS", True) and getattr(sim, "help", None) else None
     for H in sim.households:
         sick = [k for k in H.members if k.absent and k.age < 13]
         if not sick:
