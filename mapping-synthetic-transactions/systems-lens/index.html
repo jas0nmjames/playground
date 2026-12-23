@@ -375,6 +375,14 @@ function h(tag, attrs, parent){
 // subtree, which left every swatch, plate tint and legend dot blank. The CSS stays the single source.
 const ROOT_VARS = (() => { const m = {}; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === ':root') for (const p of r.style) if (p.startsWith('--')) m[p] = r.style.getPropertyValue(p).trim(); } return m; })();
 const css = n => ROOT_VARS[n] || getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* text on a colour fill: white or ink, whichever has more contrast (decision 4.7 review: the mid-tier layers, Economic, Built & natural and Cultural, take ink, 4.6:1, where white was 3.75:1) */
+const INK = "#0E1B2E";
+function textOn(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()); if(!m) return "#FFFFFF";
+  const lum = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  const L = .2126 * lum[0] + .7152 * lum[1] + .0722 * lum[2], Lk = .0108; // relative luminance of INK
+  return (1.05) / (L + .05) >= (L + .05) / (Lk + .05) ? "#FFFFFF" : INK;
+}
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function label(g, x, y, text, opt){
   opt = opt || {};
@@ -540,9 +548,9 @@ svgP.setAttribute("aria-label", `Exploded view of ${BLOCK.name} as six aligned l
 document.title = `Medianville Systems Lens · ${BLOCK.name}`;
 (function(){
   const sel = document.getElementById("blocksel");
-  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
+  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.districtName ? b.districtName.split(" and ")[0] : b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
   sel.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("block", sel.value); q.delete("rec"); location.search = q.toString(); });
-  document.getElementById("place").textContent = `${BLOCK.district} ${BLOCK.districtName} · Wed, Mar 3, 2027`;
+  document.getElementById("place").textContent = `${BLOCK.districtName} · Wed, Mar 3, 2027`;
   document.getElementById("blockname").textContent = BLOCK.name;
   document.getElementById("blocksum").textContent = BLOCK.summary;
   overCity();
@@ -650,8 +658,9 @@ function drawFeat(g, f){
   else if(f.t === "icon"){ const [x, y] = lp(f.c, f.r); (ICON[f.kind] || ICON.sign)(g, x, y, f); }
   else if(f.t === "badge"){
     const [bx, by] = lp(f.c, f.r);
-    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:colr(f.fill || "--c-pol"), class:"focusring"}, g);
-    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:"#FFFFFF"});
+    const bf = colr(f.fill || "--c-pol");
+    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:bf, class:"focusring"}, g);
+    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:textOn(bf)});
   }
   else if(f.t === "box") box(g, f.c0, f.r0, f.c1, f.r1, f.h, KIT[f.k] || KIT.house);
 }
@@ -716,7 +725,7 @@ CONTEXT.forEach(c => {
   reg(c.id, g, c.plate);
 });
 
-const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:13, fill:"#5B6676", cls:"ui"});
+const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:16, fill:"#5B6676", cls:"ui"});
 FOOTNOTE.classList.add("pdesk");
 
 /* ---------------- layout and motion */
@@ -968,6 +977,7 @@ function icon(id){
   const sp = document.createElement("span");
   sp.className = "ic" + (it.kindOf === "context" ? " sq" : "") + (it.kindOf === "context" && it.side === "helped" ? " helped" : "");
   sp.style.background = swatchFor(id);
+  if(!sp.classList.contains("helped")) sp.style.color = textOn(swatchFor(id));
   sp.textContent = it.kindOf === "record" ? String(it.n) : it.side === "helped" ? "+" : TYPES[it.types[0]].name[0];
   sp.setAttribute("aria-hidden", "true");
   return sp;
@@ -1134,7 +1144,7 @@ function renderDetail(){
     h("h3", {class:"title", text:it.title}, sh);
     const st = h("div", {class:"status"}, sh);
     h("span", {class:"pill " + (city ? "city" : "helped"), text: city ? "Helped across Medianville" : "Helped"}, st);
-    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); });
+    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     h("p", {class:"why", text:it.body}, sh);
     h("h3", {text:"Who was left out"}, sh);
     h("p", {class:"left", text:it.left}, sh);
@@ -1150,7 +1160,7 @@ function renderDetail(){
     if(it.side === "helped") h("span", {class:"pill helped", text:"Helped"}, st);
     if(it.side === "mixed") h("span", {class:"pill mixed", text:"Hurt and helped"}, st);
     if(dist) h("span", {class:"pill dist", text:`Across ${DNAME}`}, st);
-    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); });
+    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     if(dist) h("span", {class:"pill neutral", text:"Composite"}, st);
     h("p", {class:"why", text:it.body}, sh);
     kv(sh, [["When", it.year === "today" ? "Now" : it.year], ["Layer", PLATES[it.plate].name], ["Pace", PLATES[it.plate].pace.replace(/^./, c => c.toUpperCase())]].concat(dist ? [["Holds across", DNAME]] : []));

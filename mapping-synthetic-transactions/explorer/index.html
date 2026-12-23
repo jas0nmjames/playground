@@ -285,7 +285,7 @@ html.embed .ext { display:none; }
     <a href="#organizations" data-v="organizations">Organizations</a>
     <a href="#summary" data-v="summary">Summary</a>
   </nav>
-  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">Open the animation ↗</a>
+  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
   <a class="ext" href="../about/">About</a>
   <a class="ext" href="../llms.txt">For agents</a>
   <div id="progress" aria-hidden="true"><i></i></div>
@@ -383,15 +383,15 @@ html.embed .ext { display:none; }
     for (const [a, b] of JOIN) t = t.replace(new RegExp('\\b' + a + '\\b', 'gi'), b); // same compounds as the viewer
     return t.charAt(0).toUpperCase() + t.slice(1);
   };
-  const DNAME = { D1: 'Downtown and core', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country', outside: 'Outside Medianville' };
+  const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country', outside: 'Outside Medianville' };
   const dname = (d) => (DNAME[d] ? DNAME[d] : human(d));
-  const TYPE_L = { purchase: 'Purchase', public_service_encounter: 'Public service', bill_payment: 'Bill payment', non_monetary_job: 'Unpaid job', transfer: 'Transfer', income: 'Income',
+  const TYPE_L = { purchase: 'Purchase', public_service_encounter: 'Public service', bill_payment: 'Bill payment', non_monetary_job: 'Unpaid work', transfer: 'Transfer', income: 'Income',
     failed_attempt: 'Failed attempt', insurance_claim: 'Insurance claim', tax: 'Tax', benefit_issuance: 'Benefit issued', b2b: 'Business to business', benefit_redemption: 'Benefit spent' };
   const OUT_L = { completed: 'Completed', declined: 'Declined', failed: 'Failed', partial: 'Partial', abandoned: 'Abandoned', rescheduled: 'Rescheduled' };
   const DOM_L = { food: 'Food', discretionary: 'Discretionary', transportation: 'Transportation', children_education: 'Children and education', income: 'Income', health: 'Health', money_services: 'Money services',
     care_and_household: 'Care and household', utilities: 'Utilities', housing: 'Housing', business: 'Business', giving_faith: 'Giving and faith', work: 'Work', civic_legal: 'Civic and legal', public_services: 'Public services' };
   const TIERS = ['poverty', 'alice', 'above'];
-  const TIER_L = ['In poverty', 'ALICE', 'Above ALICE', 'No household'];
+  const TIER_L = ['Below the poverty line', 'ALICE', 'Above ALICE', 'No household'];
   const jobLab = (cat) => human(String(cat).split('.').pop());
   const domOf = (cat) => String(cat).split('.')[0];
   const BAD = new Set(['declined', 'abandoned', 'failed', 'rescheduled']);
