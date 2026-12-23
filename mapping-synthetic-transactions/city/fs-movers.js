@@ -236,6 +236,66 @@ export function makeMovers(scene, view, env) {
   const dseg = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz, t = L2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / L2)) : 0; return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t); };
   const lowerBound = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]._t < t) lo = m + 1; else hi = m; } return lo; };
 
+  // ---- the walks a record's journey implies (legs.csv, read by real-day.js into H.legs) ----
+  // Each walk is drawn as its record's person on foot over a stretch of the record's own route between home and place: the way home
+  // is the whole route walked back; a walk to or from a bus stop or a parked car is the stretch of the route next to its door, as long as
+  // the leg's distance (the stop or the car is on the way). So a walk shares its record's route, its look and its tap (it opens that
+  // record), and adds no person and no trip. A walk is the record's in every way the city reads: kind, colour, filters, id.
+  const LEG_SHORT_MIN = 20; // the longest walk at a stop or a parked car: 0.6 mi at a slow 1 m/s is 16 minutes
+  function legRoute(R, rev, atEnd, len) {
+    // the stretch of R (reversed when rev) that is `len` metres long, from its start or ending at its end; pts and per-leg half widths as
+    // the router gives them. A cut end gets a 1 cm first or last step, so placeAt keeps a walker on the sidewalk up to it, as it does
+    // between a route's door steps.
+    const n = R.pts.length, pts = rev ? R.pts.slice().reverse() : R.pts, half = rev ? R.half.slice(0, n - 1).reverse() : R.half;
+    if (len >= R.len - 1) return { pts, half, len: R.len };
+    const s0 = atEnd ? R.len - len : 0, s1 = s0 + len, q = [], hh = [];
+    let acc = 0;
+    for (let i = 0; i + 1 < n; i++) {
+      const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!l) continue;
+      if (acc + l > s0 && acc < s1) {
+        const ta = Math.max(0, (s0 - acc) / l), tb = Math.min(1, (s1 - acc) / l), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
+        if (!q.length) { const p = [a[0] + (b[0] - a[0]) * ta, a[1] + (b[1] - a[1]) * ta]; q.push(p); if (ta > 0) { q.push([p[0] + dx * 0.01, p[1] + dz * 0.01]); hh.push(half[i]); } }
+        const p = [a[0] + (b[0] - a[0]) * tb, a[1] + (b[1] - a[1]) * tb];
+        if (tb < 1) { q.push([p[0] - dx * 0.01, p[1] - dz * 0.01]); hh.push(half[i]); }
+        q.push(p); hh.push(half[i]);
+      }
+      acc += l;
+    }
+    return q.length > 1 ? { pts: q, half: hh, len } : null;
+  }
+  function legScan(S, cam, viewR, out, pending) {
+    const t0 = performance.now(); legScanIn(S, cam, viewR, out, pending); S0.legMs = (S0.legMs || 0) * 0.95 + (performance.now() - t0) * 0.05;
+  }
+  function legScanIn(S, cam, viewR, out, pending) {
+    const L = window.H && H.legs; if (!L || S.rm) return; // with reduced motion a record shows its end mark only, and a walk shows nothing
+    const MV = window.MVMovers;
+    for (const [list, win] of [[L.short, LEG_SHORT_MIN], [L.ret, MV.MAX_WALK_MIN]]) {
+      let lo = 0, hi = list.length; const t1 = S.t - win; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m].t0 < t1) lo = m + 1; else hi = m; }
+      for (let i = lo; i < list.length && list[i].t0 <= S.t; i++) {
+        const g = list[i], r = g.rec; if (!S.filters.has(r._vk)) continue;
+        if (g.R === null) continue;
+        const tr = tripOf(r); if (!tr || tr.bad) continue;
+        // the record's way from home to place; a walk away from its door goes that way from the home and back from the place
+        const rev = g.kind === 5 ? true : (g.kind === 1 || g.kind === 4) === !g.home, atEnd = g.kind === 2 || g.kind === 3;
+        if (tr.R === undefined) { // not routed yet: a walk at a door stays within its length of it
+          const door = atEnd === rev ? tr.a : tr.b, d = g.kind === 5 ? dseg(cam.x, cam.z, tr.a, tr.b) : Math.max(0, Math.hypot(door[0] - cam.x, door[1] - cam.z) - g.m);
+          if (d <= viewR * 1.4 + 500) pending.push([d, tr]); continue;
+        }
+        if (g.R === undefined) {
+          g.R = legRoute(tr.R, rev, atEnd, g.kind === 5 ? tr.R.len : g.m); if (!g.R) continue;
+          g.look = MV.look(r._who, 1); g.dur = g.R.len / g.look.speed / 60;
+          // the walk as its record: the record's kind, colour, id and text, as a walker whose trip ends when the walk does
+          g.r = Object.create(r, { _mk: { value: 1 }, _t: { value: g.t0 + g.dur }, _look: { value: g.look }, _leg: { value: g.kind } });
+          g.tr = { a: g.R.pts[0], b: g.R.pts[g.R.pts.length - 1] }; // its own ends (a car's driven line stays the car's)
+        }
+        if (S.t > g.t0 + g.dur) continue;
+        MVRoute.Router.at(g.R, (S.t - g.t0) * 60 * g.look.speed, pos0);
+        const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;
+        out.push({ d, r: g.r, id: r.record_id, tr: g.tr, R: g.R, look: g.look, durMin: g.dur, leg: g });
+      }
+    }
+  }
+
   function ensureRouter() {
     if (S0.router || S0.building || !MVPlan.county || !window.MVRoute) return;
     S0.building = true; const R = new MVRoute.Router(MVPlan.county.roads), t0 = performance.now();
@@ -273,10 +333,11 @@ export function makeMovers(scene, view, env) {
       for (const [, tr, r, look] of needLine) { if (performance.now() - t1 > budget) { S0.unbuilt = true; break; } tr.L = MV.carLine(tr.R, MV.mix(r._who ? r._who.seed >>> 0 : 0, r.record_id.length), look.speed) || null; }
       S0.lines = (S0.lines || 0) + 1;
     }
+    legScan(S, cam, viewR, out, pending);
     // routes not yet searched: the nearest first, a few milliseconds' worth a frame (about 0.5 ms each)
     if (pending.length) {
       pending.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), ms = Math.max(4, Math.min(40, env.dt() * 300));
-      for (const [, tr] of pending) { if (performance.now() - t0 > ms) break; tr.R = router.route(tr.a[0], tr.a[1], tr.b[0], tr.b[1]); if (tr.R === null) { tr.bad = true; S0.noRoute++; } else S0.routes++; }
+      for (const [, tr] of pending) { if (performance.now() - t0 > ms) break; if (tr.R !== undefined) continue; tr.R = router.route(tr.a[0], tr.a[1], tr.b[0], tr.b[1]); if (tr.R === null) { tr.bad = true; S0.noRoute++; } else S0.routes++; }
     }
     out.sort((p, q) => p.d - q.d);
     if (out.length <= cap) return out;
@@ -359,7 +420,7 @@ export function makeMovers(scene, view, env) {
     crowdSync(S, on ? q : 'light', cam); // the crowd needs no routes: it walks the sidewalks of the street it is on
     if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
     ensureRouter(); if (!S0.router) return;
-    const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes].join('|');
+    const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes, window.H && H.legs ? H.legs.n : 0].join('|');
     if (key !== S0.lastKey || S0.routes !== S0.lastRoutes || S0.unbuilt) { // (unbuilt: cars whose lines wait for the next frame's budget)
       S0.lastKey = key; S0.lastRoutes = S0.routes;
       S0.live = scan(S, cap, cam, viewR); S0.byId = new Map(S0.live.map((m) => [m.id, m]));
@@ -463,7 +524,10 @@ export function makeMovers(scene, view, env) {
     return null;
   }
   return {
-    sync, pick,
+    // the movers' work each frame (scan, routes, placing, instance updates), a running mean in ms; legs: the walks' share of the scan
+    sync(S) { const t0 = performance.now(); sync(S); S0.syncMs = S0.syncMs === undefined ? performance.now() - t0 : S0.syncMs * 0.95 + (performance.now() - t0) * 0.05; },
+    timing: () => ({ syncMs: S0.syncMs || 0, legMs: S0.legMs || 0 }),
+    pick,
     setCrowd(on) { CROWD.on = !!on; },
     crowdOn: () => CROWD.on,
     crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),

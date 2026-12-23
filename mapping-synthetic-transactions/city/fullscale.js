@@ -392,7 +392,7 @@ function frame(S, dtA, dt = dtA) {
   updateSun();
   updateHighlights();
   V.records.sync(S, V.cam.h);
-  V.dtLast = Math.min(dt, 0.1); { const t0 = performance.now(); V.movers.sync(S); const ms = performance.now() - t0; V.moverMs = V.moverMs === undefined ? ms : V.moverMs * 0.9 + ms * 0.1; V.moverMsMax = Math.max(V.moverMsMax || 0, ms); }
+  V.dtLast = Math.min(dt, 0.1); V.movers.sync(S);
   render(S, L);
 }
 function render(S, L) {
@@ -575,8 +575,8 @@ const FullView = {
   setMoverHover: (id) => V.movers && V.movers.setHover(id),
   followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
   stopFollow: () => !!V.movers && V.movers.stopFollow(),
-  moverStats: () => (V.movers ? { ...V.movers.stats(), syncMs: V.moverMs, syncMsMax: V.moverMsMax } : null),
-  _resetMoverMs: () => { V.moverMs = undefined; V.moverMsMax = 0; },
+  moverStats: () => (V.movers ? V.movers.stats() : null),
+  _moverTiming: () => (V.movers ? V.movers.timing() : null), // ms a frame: all the movers' work, and the walks' (legs.csv) share
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),

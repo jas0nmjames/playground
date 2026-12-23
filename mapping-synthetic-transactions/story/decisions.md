@@ -714,6 +714,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Code only; nothing is saved, requested or drawn that was not before.
 - **Who:** Jason picked A from the wireframes. **When:** 2026-12-23.
 
+### 3.73 A ✕ closes the side panel from any depth, Back names where it goes, and the trail doesn't loop
+- **Milestone:** After 3.71, which made the trails between records, people and households longer
+- **Decided:** The side panel's top bar has a ✕ beside Back. It closes the whole trail at once; on a phone it also shuts the Activity drawer, back to the city. Back now names the sheet it goes to ("‹ Parking fee", "‹ Household H00639", "‹ Activity" at the first sheet), and its spoken label says "Back to …". Opening a sheet that is already in the trail goes back to that step instead of stacking it again, so person → household → the same person can't grow the trail without end. A new sheet starts at its top, and Back lands where you had scrolled. Esc still steps back one sheet.
+- **Why:** Jason (Dec 23): after household → person → another person → a record, you had to tap Back again and again to close the panel. A real trail on the baseline day was five sheets deep, with Back as the only control, and on a phone the sheet covers the drawer's own Close, so getting back to the city took five taps.
+- **Considered:** Wireframes for four options (project files, sheet-close/): A, the ✕ and a named Back; B, a list of the trail behind Back to jump to any step; C, breadcrumbs under the top bar (a line of height on a phone); D, the no-loop rule, which goes with any of them. Jason chose A + D. B stays an option if long trails still feel lost.
+- **Cost:** A button and a few lines in the sheet's stack. No new files or requests. Test: tests/viewer/sheet-trail.test.cjs.
+- **Who:** Jason (the problem and the pick); built by Claude. **When:** 2026-12-23.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
