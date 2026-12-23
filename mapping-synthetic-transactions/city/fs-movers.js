@@ -296,7 +296,7 @@ export function makeMovers(scene, view, env) {
   // up behind another in its lane, going its way, is held back along its own line to keep a gap. How far it is held back is kept per car and
   // lets go only as the day runs (at a third of the distance driven), so a car never jumps forward when the one ahead turns off or arrives,
   // and a paused day stands still. This only changes where a car is drawn: its record, its time and its route are untouched.
-  const GAP = 2.5, lagOf = new Map(), spot = {};
+  const GAP = 2.5, lagOf = new Map(), spacedLast = new Set(), spot = {};
   let lastSimT = null;
   function spaceCars(list, S) {
     const run = lastSimT === null ? 0 : Math.abs(S.t - lastSimT) * 60 * 11; lastSimT = S.t;
@@ -320,12 +320,16 @@ export function makeMovers(scene, view, env) {
       }
       if (!moved) break;
     }
-    // held back no less than before, less only as the day runs
+    // held back no less than before, less only as the day runs; and held back more only as fast as the day runs (at worst the car stops), so
+    // a car that another cuts in front of brakes rather than jumping back. A car just come into the set takes its place at once, and so
+    // does every car while the day is paused (after a seek, or as routes come in).
+    const grow = run > 0 ? run + 0.3 : Infinity;
     for (const f of cars) {
-      const was = lagOf.get(f.id) || 0, want = Math.max(f.lag, Math.min(30, was) - run * 0.33);
-      if (want > f.lag + 0.01) { MVRoute.Drive.atS(f.tr.L.D, Math.max(0, f.d - (want - f.lag)), spot); f.x = spot.x; f.z = spot.z; f.ry = Math.atan2(-spot.dz, spot.dx); f.d = spot.s; }
+      const was = lagOf.get(f.id) || 0, g = spacedLast.has(f.id) ? grow : Infinity, d0 = f.d + f.lag, want = Math.max(0, Math.min(f.lag, was + g), was - run * 0.33);
+      if (Math.abs(want - f.lag) > 0.01) { MVRoute.Drive.atS(f.tr.L.D, Math.max(0, d0 - want), spot); f.x = spot.x; f.z = spot.z; f.ry = Math.atan2(-spot.dz, spot.dx); f.d = spot.s; }
       f.lag = want; if (want > 0.01) lagOf.set(f.id, want); else lagOf.delete(f.id);
     }
+    spacedLast.clear(); for (const f of cars) spacedLast.add(f.id);
     if (lagOf.size > 4 * cars.length + 50) { const live = new Set(cars.map((m) => m.id)); for (const id of lagOf.keys()) if (!live.has(id)) lagOf.delete(id); }
     S0.held = cars.filter((m) => m.lag > 0.01).length;
   }
@@ -454,7 +458,7 @@ export function makeMovers(scene, view, env) {
     setCrowd(on) { CROWD.on = !!on; },
     crowdOn: () => CROWD.on,
     crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
-    _spacing(on) { S0.noSpacing = !on; lagOf.clear(); },
+    _spacing(on) { S0.noSpacing = !on; lagOf.clear(); spacedLast.clear(); },
     setHover(id) { S0.hoverId = id || null; },
     follow(id, secs = 7) { if (!S0.byId.has(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },
     stopFollow() { const was = !!S0.follow; S0.follow = null; return was; },

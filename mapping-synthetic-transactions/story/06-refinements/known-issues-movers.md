@@ -1,4 +1,4 @@
-# Known issues: car movement (noted Dec 8, not fixed)
+# Known issues: car movement (noted Dec 8; fixed Dec 23, plan 1.3)
 
 Reported after wave 3v, in both the Miniature and Full scale, on live view:
 
@@ -14,3 +14,13 @@ Reported after wave 3v, in both the Miniature and Full scale, on live view:
 - Verification is slow (software WebGL, and the movers test takes about 3 minutes).
 
 Roughly 2 to 3 days in all: too big to fold into the wrap-up, so it is left for later. Tests that would need updating: `tests/viewer/movers.test.cjs` (pace, no-repeat) and any that read car positions.
+
+## Fixed (Dec 23, plan 1.3, M9)
+
+1. **Turns.** A car no longer follows the route's polyline. `MVRoute.Drive` (city/route.js) builds the line it drives: each leg's lane offset, with the centre line and the offset both taken as a running mean over a window (6 m in town, wider where the lane is far from the centre, as on the interstate). Corners round over about two windows, a change of lane is a smooth drift, and the metre-long pieces at junctions no longer fold the lane back on itself. The heading comes from the line, so it turns continuously. The no-browser harness (`tests/viewer/car-drive.test.cjs`, 160 trips on the real county, sampled every quarter second): the old polyline turned more than 45° in one step 2,069 times; the driven line turns more than 30° in a quarter second 16 times in 976,000 samples, all at hairpins where a route turns back at a sharp fork.
+2. **Speed.** A speed profile over the line: at rest at both ends, 2 m/s² up and down, no more than 2.5 m/s² sideways, so every town corner is taken well under the cruise speed. The trip's time comes from that profile, so trips are a little longer than the old length over 11 m/s.
+3. **Pop-ins.** A car starts parked at the kerb on its home's side, pulls out into its lane on the right, and pulls in to the kerb on the place's side; where along the kerb is spread by the record's seed. A car that comes into the live set grows to size over 0.3 s, and one that leaves (it arrives, goes out of range or over the cap) shrinks away where it was. A car already on screen keeps its place against the cap a little longer than a newcomer.
+4. **Spacing.** Reproduced first: Pelham at 8 AM, 10 pairs of cars closer than their lengths in one lane among 44 cars. A car that comes up behind another in its lane, going its way, is held back along its own line to keep 2.5 m; the hold lets go at a third of the distance driven and grows no faster than the car's own travel (it brakes rather than jumping back). Only where a car is drawn changes, never its record or time. With it on: 0 pairs among 170 cars over five district-hours.
+5. **The Miniature.** Its cars moved tile centre to tile centre and turned in one frame. They now drive the same kind of line in tile units, kerb to kerb, in the time the trip took before. Found on the way: a seek cleared the board but not the trips map, so no car showed until the trips under way had ended.
+
+Not done: walkers keep the old polyline (their corners are on the sidewalk and slow); a hairpin at a sharp fork still swings fast; cars at a junction where many routes merge can queue a long way back.
