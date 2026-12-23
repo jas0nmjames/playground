@@ -811,7 +811,7 @@ body.mv-page #scene { cursor:default; }
     const ds = Object.values(MVPlan.districts).map((d) => b('d', d.id, d.name));
     const ns = []; for (const d of Object.values(MVPlan.districts)) for (const n of d.neighbourhoods) if (n.name !== 'Open country') ns.push(b('n', d.id + '|' + n.name, `${n.name}, ${d.name}`));
     const ls = C.landmarks.map((l) => b('l', l.landmark_id, `${l.name}, ${l.neighbourhood}`));
-    nav.innerHTML = sect('Districts', ds) + sect('Neighbourhoods', ns) + sect('Landmarks', ls);
+    nav.innerHTML = sect('Districts', ds) + sect('Neighborhoods', ns) + sect('Landmarks', ls);
     nav.addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return; const kd = t.dataset.k, id = t.dataset.id; let r, x, z;
       if (kd === 'd') { r = { t: 'dist', d: id }; [x, z] = (MVPlan.districts[id].centre || DC[id]); }
