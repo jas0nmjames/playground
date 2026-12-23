@@ -11,11 +11,11 @@ SCHOOL_COST = [103.6, 97.9, 108.4]          # imputed cost per pupil per school 
 CARE_AT_HOME_DAILY = .76                     # chance a household care link produces care on a given day
 CARE_AT_HOME_CARING_SHARE = .39              # of those, physical care and looking after (ATUS 0304) rather than help (0305); .44 until U5, .39 from the TUFNWGTP-weighted doers (2.18% / (2.18% + 3.40%))
 CARING_TASKS = ["meals and medications", "bathing and dressing", "keeping company and supervising"]
-HELPING_TASKS = ["a ride and an errand", "sorting pills and paying bills", "housework and laundry"]
+HELPING_TASKS = ["an errand and the mail", "sorting pills and paying bills", "housework and laundry"]
 # v2 phase 5: what care looks like for a child (the close reading found a 5-year-old helped with "sorting pills and paying
 # bills"); the same lengths as the adult lists, so the draws line up
 CHILD_CARING_TASKS = ["meals and medicine", "bathing and dressing", "keeping watch through a bad day"]
-CHILD_HELPING_TASKS = ["a ride to an appointment", "therapy exercises at home", "homework and getting ready for bed"]
+CHILD_HELPING_TASKS = ["getting ready for an appointment", "therapy exercises at home", "homework and getting ready for bed"]
 LUNCH_COST, BFAST_COST = 4.95, 2.85
 PAY_K12 = "%s general fund (state aid, local property tax, federal Title I and IDEA)"
 
