@@ -22,7 +22,7 @@ The real-world research read beside Medianville. Nothing here goes into a record
 
 Dec 16 additions (equity audit step I1, [reference/medianville-equity-audit.md](../reference/medianville-equity-audit.md)):
 
-- lens tags **`race_ethnicity`**, **`gender`** and **`immigration`** (the last covers nativity, citizenship, limited English proficiency and guest-worker status), on evidence files only; none is on a record, and `sim/tests/test_checks.py` doesn't list them. Set on 11, 4 and 4 findings where the finding itself speaks to the group.
+- lens tags **`race_ethnicity`**, **`gender`** and **`immigration`** (the last covers nativity, citizenship, limited English proficiency and guest-worker status), on evidence files only; none is on a record. `sim/tests/test_checks.py` allows them in `evidence.csv` only (`EVIDENCE_ONLY_TAGS`); records are still checked against the record vocabulary. Set on 11, 4 and 4 findings where the finding itself speaks to the group.
 - `evidence.csv` column **`who_described_missing`**: who the finding describes, which group splits it states, and who the source misses. Derived from the recorded fields and the audit in [`../sources/bias_audit.csv`](../sources/bias_audit.csv); sources were not re-read.
 - `quotes.csv` columns **`speaker_race_ethnicity`** and **`speaker_gender`**: filled only where the source states it, never from a name. All 25 say "not stated in the record" until the articles are reread.
 
