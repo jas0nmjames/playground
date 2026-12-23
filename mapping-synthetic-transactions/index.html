@@ -3660,10 +3660,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (smallScreen()) openDrawer(true);
       }
     } else if (hp.org) {
-      // an organization: its own sheet (its latest records), paused on its last record, and the camera on its building when it has one
+      // an organization: its own sheet (its latest records), paused at the end of its busiest hour (its last record in that
+      // hour; the last record is often a midnight settlement), and the camera on its building when it has one
       const p = H.party.get(hp.org);
       if (isRealOrg(p)) {
-        let last = null; for (const r of H.records) if (r._from === p || r._to === p) last = r;
+        const n = new Int32Array(24), lastIn = []; for (const r of H.records) if (r._from === p || r._to === p) { const h = Math.floor(r._t / 60); n[h]++; lastIn[h] = r; }
+        let bh = 0; for (let h = 1; h < 24; h++) if (n[h] > n[bh]) bh = h;
+        const last = lastIn[bh] || null;
         setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
         try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet still opens */ }
         const site = MVPlan.partySite(p.id);

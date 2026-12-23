@@ -1,6 +1,6 @@
 // "See it in the city" for people and organizations (after #122). The viewer opens #person=<id> on that person's day (the
 // household's day sheet kept to their records, paused on their last one) and #org=<id> on the organization's own sheet,
-// paused on its last record with the camera on its building. Inside the Data overlay the explorer's links open them in place.
+// paused at the end of its busiest hour with the camera on its building. Inside the Data overlay the explorer's links open them in place.
 // MV_SHOTS=<dir> also saves screenshots at 1440 and 390 px.
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
@@ -16,8 +16,9 @@ const SHOTS = process.env.MV_SHOTS;
       await MVPlan.loadAddresses();
       const r = H.records.find((x) => x._t > 900 && /^P/.test(x.actor_person_id) && x.household_id);
       const o = H.records.find((x) => x._t > 600 && x._to.type === 'org' && !x._to.outside && !String(x._to.id).startsWith('ORG-') && (MVPlan.partySite(x._to.id) || {}).b);
-      let lastP = 0, lastO = 0;
-      for (const q of H.records) { const pid = r.actor_person_id; if ((q.household_id === r.household_id || q._from === r._hh || q._to === r._hh) && [q.actor_person_id, q.beneficiary_person_id, q.from_party_id, q.to_party_id].includes(pid)) lastP = q._t; if (q._from === o._to || q._to === o._to) lastO = q._t; }
+      let lastP = 0, lastO = 0; const nH = new Array(24).fill(0), lastH = [];
+      for (const q of H.records) { const pid = r.actor_person_id; if ((q.household_id === r.household_id || q._from === r._hh || q._to === r._hh) && [q.actor_person_id, q.beneficiary_person_id, q.from_party_id, q.to_party_id].includes(pid)) lastP = q._t; if (q._from === o._to || q._to === o._to) { const h = Math.floor(q._t / 60); nH[h]++; lastH[h] = q._t; } }
+      let bh = 0; for (let h = 1; h < 24; h++) if (nH[h] > nH[bh]) bh = h; lastO = lastH[bh];
       return { person: r.actor_person_id, hh: r.household_id, lastP, org: o._to.id, orgName: o._to.name, lastO };
     });
     console.log('pick', pick);
@@ -62,7 +63,7 @@ const SHOTS = process.env.MV_SHOTS;
     console.log('after org link', st2);
     assert.strictEqual(st2.nr, marker, 'no reload');
     assert.strictEqual(st2.type, 'party'); assert.strictEqual(st2.id, pick.org); assert.strictEqual(st2.title, pick.orgName);
-    assert.ok(Math.abs(st2.t - pick.lastO) < 1, 'paused on its last record');
+    assert.ok(Math.abs(st2.t - pick.lastO) < 1, 'paused at the end of its busiest hour');
     await page.evaluate(() => App.writeHash());
     assert.ok((await page.evaluate(() => location.hash)).includes('org=' + pick.org), 'the address keeps org=');
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/org-mini-1440.png` });
