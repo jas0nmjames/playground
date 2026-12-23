@@ -1,4 +1,4 @@
-// Movement rules (decision 3.70, Jason's pick Dec 23): the Miniature zooms toward the cursor and stops at its closest view (no zooming through into
+// Movement rules (decision 3.72, Jason's pick Dec 23): the Miniature zooms toward the cursor and stops at its closest view (no zooming through into
 // Full scale), one finger at street level looks around without moving the eye, and a flick glides on.
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');

@@ -621,7 +621,7 @@ const FullView = {
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  // decision 3.70: at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
+  // decision 3.72: at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
   look(dx, dy) {
     V.fly = null; if (V.movers) V.movers.stopFollow();
     const fv = V.fov * DEG, fh = 2 * Math.atan(Math.tan(fv / 2) * V.W / V.H);

@@ -2745,7 +2745,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // two fingers move one at a time (a pointermove each), so a drag with both read as a pinch and back again on every step, and the zoom's
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
-  // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.70): both cities zoom toward the
+  // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.72): both cities zoom toward the
   // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
   // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
   // a flick keeps the map gliding, slowing over about a third of a second
@@ -5302,7 +5302,7 @@ window.MiniView = {
   },
   zoomAt(f, px, py) {
     const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
-    // the point under the fingers or cursor stays under them, as in Full scale (decision 3.70); with no point given (keys, buttons) the zoom is about the middle
+    // the point under the fingers or cursor stays under them, as in Full scale (decision 3.72); with no point given (keys, buttons) the zoom is about the middle
     const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
     App.cam.zoom = z1;
     if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }

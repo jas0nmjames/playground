@@ -20,7 +20,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
       for (let k = 1; k <= 8; k++) { ev('pointermove', 11, k * 8, k * 5, true); await tick(); }
       ev('pointerup', 11, 64, 40, true); await tick(); out.one = [a, snap()];
       // two fingers: twist (about 30 degrees) and spread (1.5x), midpoint fixed at the screen's centre (a zoom goes toward the fingers,
-      // decision 3.70, so a midpoint anywhere else rightly moves the board's centre)
+      // decision 3.72, so a midpoint anywhere else rightly moves the board's centre)
       const yc = -b.height * 0.05;
       a = snap(); ev('pointerdown', 21, -50, yc, true); ev('pointerdown', 22, 50, yc, false); await tick();
       for (let k = 1; k <= 8; k++) {
