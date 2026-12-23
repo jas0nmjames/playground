@@ -120,7 +120,7 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 - [ ] Car movement fixed in both cities; movers tests updated.
 - [ ] iPhone 14 performance ([#123](https://github.com/jas0nmjames/playground/issues/123)).
 - [ ] README GIFs all on A5.
-- [ ] A first-visitor and humanities review, and its cheap fixes.
+- [x] A first-visitor and humanities review, and its cheap fixes. Dec 23: [first-visitor-review.md](first-visitor-review.md), eight cheap fixes in the same PR; nine larger findings ranked there for Jason.
 - [ ] Milestone script (dry run first). Jason promotes (CLAUDE.md).
 
 ## Rules that hold
