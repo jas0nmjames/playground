@@ -124,6 +124,11 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .sheet { position:absolute; inset:0; background:var(--surface); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; z-index:3; }
 .sheet.open { transform:none; }
 .sheet-top { display:flex; align-items:center; gap:8px; padding:12px 12px 0; }
+#sheet-back { min-width:0; max-width:calc(100% - 56px); }
+#sheet-back svg { flex:none; }
+#sheet-back-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#sheet-close { margin-left:auto; flex:none; width:44px; min-height:44px; padding:0; justify-content:center; border-radius:999px; background:var(--page); }
+#sheet-close:hover { background:var(--ctrl); }
 #sheet-body { overflow:auto; padding:6px 20px 28px; }
 #sheet-title:focus { outline:none; }
 #sheet-title:focus-visible { outline:2px solid var(--blue); }
@@ -421,6 +426,10 @@ body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a
 .hh-list button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 4px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
 .hh-list button:hover { background:var(--page); }
 .hh-list small { color:var(--ink2); font-size:12.5px; }
+.hh-list button > span:first-child small { display:block; }
+/* a person named on a record's sheet: opens their day */
+.kv button.who { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:right; }
+@media (pointer: coarse) { .kv button.who { min-height:44px; } }
 .stands { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink2); }
 /* printed map sheet */
 svg.quad text { font-family:var(--ui); }
@@ -637,7 +646,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <p class="credit">Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="about/">About</a> · <a href="llms.txt">For agents</a> · <a href="explorer/">Data</a> · <a href="archive/">Archive</a> · <a href="systems-lens/" data-lens-open>Systems lens</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions#claude">Environmental impact</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">Code and data on GitHub</a></p>
     </div>
     <section id="sheet" class="sheet" hidden aria-labelledby="sheet-title">
-      <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></div>
+      <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sheet-back-l">Back</span></button><button class="btn ghost" id="sheet-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div id="sheet-body"></div>
     </section>
   </aside>
@@ -2198,15 +2207,33 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb']);
   const Sheet = {
     stack: [], opener: null,
-    open(view, opener) { if (!this.stack.length) this.opener = opener || document.activeElement; this.stack.push(view); this.render(); },
+    // a sheet already in the trail is gone back to, not stacked again, so loops (person → household → the same person…) can't grow it (decision 3.73)
+    // where each sheet in the trail was scrolled to, so Back lands where you left it and a new sheet starts at its top
+    keepScroll() { const t = this.stack[this.stack.length - 1]; if (t) t.scroll = $('#sheet-body').scrollTop; },
+    open(view, opener) {
+      if (!this.stack.length) this.opener = opener || document.activeElement;
+      this.keepScroll();
+      const at = this.stack.findIndex((v) => sameSheet(v, view));
+      if (at < 0) { this.stack.push(view); return this.render(); }
+      while (this.stack.length > at + 1) this.drop(this.stack.pop());
+      this.render();
+    },
     replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
-    back() {
-      const top = this.stack.pop();
+    drop(top) {
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
       if (top && top.type === 'hhday') unpinHousehold();
       if (top && top.type === 'pin') S.selPin = null;
+    },
+    back() {
+      this.drop(this.stack.pop());
       if (!this.stack.length) return this.close();
       this.render();
+    },
+    // the ✕: out of the whole trail at once; on a phone, the drawer shuts too, back to the city
+    closeAll() {
+      const phone = smallScreen();
+      this.close(phone);
+      if (phone) { openDrawer(false); $('#drawer-btn').focus(); }
     },
     close(noFocus) {
       for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
@@ -2228,12 +2255,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         body.innerHTML = '<p class="eyebrow"><span>Details</span></p><h2 id="sheet-title" tabindex="-1" class="title">Loading…</h2><p class="dim">Fetching the plan’s addresses.</p>';
         MVPlan.loadAddresses().then(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) Sheet.render(true); }).catch(() => { body.innerHTML = '<h2 id="sheet-title" tabindex="-1" class="title">The plan’s addresses didn’t load</h2>'; });
       } else body.innerHTML = bodyOf(v);
-      $('#sheet-back').setAttribute('aria-label', this.stack.length > 1 ? 'Back' : 'Close and return to activity');
+      if (v.type === 'hhday' && S.hhDay !== v.id) { unpinHousehold(); S.hhDay = v.id; pinHousehold(v.id); } // back onto a household's day keeps its paths drawn
+      const t0 = $('#sheet-title'); if (t0 && !(NEEDS_ADDR.has(v.type) && !MVPlan.addr)) v.label = sheetLabel(v, t0);
+      // Back names where it goes (decision 3.73)
+      const prev = this.stack[this.stack.length - 2], to = prev ? prev.label || 'Back' : 'Activity';
+      $('#sheet-back-l').textContent = to;
+      $('#sheet-back').setAttribute('aria-label', prev ? `Back to ${to}` : 'Close and return to activity');
+      $('#sheet-close').setAttribute('aria-label', smallScreen() ? 'Close and go back to the city' : 'Close');
+      if (!noFocus) body.scrollTop = v.scroll || 0;
       if (noFocus) { body.scrollTop = keep; if (hadTitle) { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); } } else { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); }
       S.place = v.type === 'place' ? v.b || (placeModel(v) || {}).b || null : null;
       applyHighlight(); syncChrome();
     },
   };
+  function sameSheet(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    for (const k of ['id', 'person', 'b', 'mini', 'key', 'd', 'nb', 'name', 'home', 'v3', 'kind']) if ((a[k] || '') !== (b[k] || '')) return false;
+    return true;
+  }
+  // the short name Back shows: a record by its category, anything else by its title
+  function sheetLabel(v, h) {
+    if (v.type === 'record') { const r = H.recById.get(v.id); if (r) return H.catLabel(r); }
+    return h.textContent.replace(/\s+/g, ' ').trim();
+  }
   function bodyOf(v) {
     switch (v.type) {
       case 'record': return recordHTML(H.recById.get(v.id));
@@ -2243,7 +2287,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'group': return groupHTML(v);
       case 'district': case 'nb': return areaHTML(v);
       case 'scenery': return sceneryHTML(v);
-      default: return hhDayHTML(v.id);
+      default: return hhDayHTML(v.id, v.person);
     }
   }
   // ring on the Miniature's building, or in Full scale the ring and the tint (item 4)
@@ -2286,13 +2330,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     parse() {
       const q = new URLSearchParams(location.hash.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
       const cam = q.get('cam');
-      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
+      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
     build() {
       const top = Sheet.stack[Sheet.stack.length - 1], p = [];
       p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
-      else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'hhday') p.push(top.person ? 'person=' + encodeURIComponent(top.person) : 'household=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'party' && isRealOrg(H.party.get(top.id))) p.push('org=' + encodeURIComponent(top.id));
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b), 'plan=' + MVPlan.PLAN); }
       else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b), 'plan=' + MVPlan.PLAN); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
@@ -2349,7 +2394,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const a = building ? miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]) : null;
       if (a) App.camTo(a[0], a[a.length > 2 ? 2 : 1], 1.6); else { const m = MVPlan.planToMini(pt.x, pt.z); App.camTo(m[0], m[1], building ? 1.6 : 1.1); }
     }
-    if (o.noSheet) { say(`${sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''}.`); return true; }
+    if (o.noSheet) { const w = sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''; if (w) say(`${w}.`); return true; }
     say(`${sheet ? (sheet.name || (sheet.type === 'nb' ? sheet.name : MVPlan.DNAME[sheet.d])) : (placeModel(Sheet.stack[Sheet.stack.length - 1]) || {}).name || 'Place'} open.`);
     return true;
   };
@@ -2370,6 +2415,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const type = HHTYPE[i.type] || String(i.type || '').replace(/_/g, ' ').replace(/^group_quarters:/, 'Group quarters: ');
     return [type, i.size ? `${i.size} ${i.size === 1 ? 'person' : 'people'}` : '', i.income ? `${H.fmtMoney(i.income).replace(/\.00$/, '')} a year` : '', i.alice === 'alice' ? 'ALICE (working, short of basic costs)' : i.alice === 'poverty' ? 'below the poverty line' : '', i.bank && i.bank !== 'banked' ? i.bank : ''].filter(Boolean).join(' · ');
   }
+  // a record's person (who did it; who it was for, when someone else): their name opens their day
+  function recWho(r, col, label) {
+    if (!r._real || !H.personHH) return null;
+    const pid = r[col]; if (!pid || (col === 'beneficiary_person_id' && pid === r.actor_person_id)) return null;
+    const h = H.personHH.get(pid); return h ? [label, whoBtn(pid, h.id)] : null;
+  }
   function recordHTML(r) {
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
     const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
@@ -2381,7 +2432,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<p class="eyebrow">${iconSVG(vk, 24)}<span>${REC[vk].label}</span></p>
       <h2 id="sheet-title" tabindex="-1" class="big ${a.cls}">${a.txt}</h2>
       <p class="status">${status}${fail ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
-      ${kv([['From', partyLine(r._from)], ['To', to], ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
+      ${kv([['From', partyLine(r._from)], ['To', to], recWho(r, 'actor_person_id', 'Who'), recWho(r, 'beneficiary_person_id', 'For'), ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
       <h3>Breakdown</h3>${bd}
       <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
       ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
@@ -2444,7 +2495,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}
       <div class="closer" style="margin-top:12px">${lensRow(p.recs[0] ? p.recs[0].district : 'D1', null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
   }
-  function hhDayHTML(id) {
+  // a person's day (#person=, the explorer's "See their day in the city"): the household's day sheet, kept to the records where
+  // they act, benefit, pay or are paid. Their household's paths stay drawn, as for the household's day.
+  const isRealOrg = (p) => !!(p && p.type === 'org' && H.realLoaded && !String(p.id).startsWith('ORG-'));
+  function personRecords(pid, hh) {
+    const p = H.party.get(hh), mine = (r) => r.actor_person_id === pid || r.beneficiary_person_id === pid || r.from_party_id === pid || r.to_party_id === pid;
+    return H.records.filter((r) => (r.household_id === hh || r._from === p || r._to === p) && mine(r));
+  }
+  function hhDayHTML(id, person) {
+    if (person) return personDayHTML(id, person);
     const p = H.party.get(id), all = H.records.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
     const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
     const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
@@ -2453,7 +2512,30 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
       ${standsLine(p)}
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
+      ${membersHTML(id)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
+      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
+  }
+  const personName = (pid) => (H.personLabel ? H.personLabel(pid) : 'Person ' + pid);
+  const whoBtn = (pid, hid) => `<button type="button" class="who" data-person="${esc(pid)}" data-hh="${esc(hid)}">${esc(personName(pid))}</button>`;
+  // the household's people, each opening their own day (the city's way into #person=)
+  function membersHTML(id, except) {
+    const ids = H.membersOf ? H.membersOf(id).filter((q) => q !== except) : []; if (!ids.length) return '';
+    return `<h3>${except ? 'Lives with' : 'Who lives here'}</h3><ul class="hh-list">${ids.map((q) => `<li><button type="button" data-person="${esc(q)}" data-hh="${esc(id)}"><span>${esc(personName(q))}<small>${esc([H.personRel ? H.personRel(q) : '', q].filter(Boolean).join(' · '))}</small></span><small>Their day ›</small></button></li>`).join('')}</ul>`;
+  }
+  function personDayHTML(id, pid) {
+    const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
+    const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
+    const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
+    const db = !p.block && Lens.districtBlock(p.dist);
+    return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(personName(pid))}</h2><p class="dim">${esc([H.personRel ? H.personRel(pid) : '', whereOf(p)].filter(Boolean).join(' · '))} · so far, to ${H.fmt(S.t)}</p>
+      <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
+      ${standsLine(p)}
+      <ul class="hh-list" style="margin-top:10px"><li><button type="button" data-hhday="${esc(id)}"><span>Lives in ${esc(p.name)}${p.info ? `<small>${esc(hhInfo(p))}</small>` : ''}</span><small>Everyone’s day ›</small></button></li></ul>
+      <p class="dim small">Their household’s paths stay drawn on the city while this is open.</p>
+      ${membersHTML(id, pid)}
+      <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${explorerGo('person', pid, `${esc(pid)}: who they are and every record`)}</div>
       <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
       ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
   }
@@ -2471,9 +2553,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
     return '';
   }
-  function openHouseholdDay(id) {
+  function openHouseholdDay(id, person) {
     unpinHousehold(); S.hhDay = id; pinHousehold(id);
-    Sheet.open({ type: 'hhday', id });
+    Sheet.open(person ? { type: 'hhday', id, person } : { type: 'hhday', id });
   }
   function unpinHousehold() {
     if (!S.hhDay) return;
@@ -2747,6 +2829,23 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // two fingers move one at a time (a pointermove each), so a drag with both read as a pinch and back again on every step, and the zoom's
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
+  // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.72): both cities zoom toward the
+  // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
+  // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
+  // a flick keeps the map gliding, slowing over about a third of a second
+  let glide = null;
+  function stopGlide() { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } }
+  function startGlide(vx, vy) {
+    stopGlide(); const sp = Math.hypot(vx, vy); if (sp < 0.25) return; // px per ms
+    const k = Math.min(1, 3 / sp); glide = { vx: vx * k, vy: vy * k, t: performance.now(), raf: 0 };
+    const step = (now) => {
+      if (!glide) return; const dt = Math.min(50, now - glide.t); glide.t = now;
+      active().panPx(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
+      if (Math.hypot(glide.vx, glide.vy) < 0.02) { glide = null; return; }
+      glide.raf = requestAnimationFrame(step);
+    };
+    glide.raf = requestAnimationFrame(step);
+  }
   let twoReq = 0;
   function twoStep() {
     twoReq = 0; if (!drag || !drag.two || ptrs.size < 2 || !pinch) return;
@@ -2773,7 +2872,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     sc.addEventListener('contextmenu', (e) => { if (!e.target.closest(CTRL_SEL)) e.preventDefault(); });
     sc.addEventListener('pointerdown', (e) => {
       if (e.target.closest(CTRL_SEL)) return;
-      camTw = null;
+      camTw = null; stopGlide();
       // a new gesture starts clean: iOS can end a touch without a pointerup, and a stale second pointer would turn a one-finger drag into a pinch
       if (e.isPrimary) { ptrs.clear(); pinch = null; drag = null; }
       ptrs.set(e.pointerId, [e.clientX, e.clientY]); try { sc.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
@@ -2788,7 +2887,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
         if (drag.moved) {
           const m = mini();
-          if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); } else active().panPx(dx, dy);
+          if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); }
+          else if (S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
+          else {
+            active().panPx(dx, dy);
+            { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
+          }
           drag.x = e.clientX; drag.y = e.clientY; hideChip();
         }
         return;
@@ -2803,6 +2907,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
+      if (d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
       if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
@@ -2823,7 +2928,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     sc.addEventListener('wheel', (e) => {
       if (e.target.closest('.scene-key,.brctrls,.dlist')) return; // the key and the sound panel scroll themselves
-      e.preventDefault(); const m = mini();
+      e.preventDefault(); stopGlide(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
       if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
@@ -2884,7 +2989,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
     if (k === 'ArrowLeft') v.panPx(step, 0); else if (k === 'ArrowRight') v.panPx(-step, 0); else if (k === 'ArrowUp') v.panPx(0, step); else if (k === 'ArrowDown') v.panPx(0, -step);
-    else if (k === '+' || k === '=') v.zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') v.zoomAt(1 / 1.2);
+    else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
     else if (k === '[' || k === ']') {
       const list = activeFlights(); if (!list.length) { say('No records in flight right now.'); e.preventDefault(); return; }
@@ -2955,7 +3060,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function selectionPhrase() {
     const t = Sheet.stack[Sheet.stack.length - 1]; if (!t) return '';
     if (t.type === 'record') return `Record ${t.id} open.`;
-    if (t.type === 'hhday') return `Household ${t.id} open.`;
+    if (t.type === 'hhday') return t.person ? `Person ${t.person}'s day open.` : `Household ${t.id} open.`;
     if (t.type === 'place') { const m = placeModel(t); return m ? `${m.name} open.` : ''; }
     if (t.type === 'district') return `${MVPlan.DNAME[t.d]} details open.`;
     if (t.type === 'nb') return `${t.name} details open.`;
@@ -3229,6 +3334,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
+    $('#sheet-close').addEventListener('click', () => Sheet.closeAll());
     $('#lens-btn').addEventListener('click', (e) => Lens.toggle(e.currentTarget));
     Find.init();
     $('#data-btn').addEventListener('click', (e) => Data.toggle(e.currentTarget));
@@ -3249,7 +3355,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // link would (#record= / #household=, openFromHash), without reloading the day. The link replaces the overlay's #data entry.
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data || e.data.source !== 'medianville-explorer' || e.data.type !== 'city') return;
-      const h = String(e.data.hash || ''); if (!/^(record|household)=[^&#]+$/.test(h)) return;
+      const h = String(e.data.hash || ''); if (!/^(record|household|person|org)=[^&#]+$/.test(h)) return;
       if (Data.on) Data.close(true);
       try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (err) { /* a sandboxed frame */ }
       Hash.ready = false; Hash.last = null; openFromHash();
@@ -3270,6 +3376,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     document.addEventListener('click', (e) => {
       const row = e.target.closest('button.row, #chooser button[data-id]');
       if (row) { closeChooser(); selectRecord(row.dataset.id, row.closest('#chooser') ? scene() : row); return; }
+      const pe = e.target.closest('[data-person]'); if (pe) { openHouseholdDay(pe.dataset.hh, pe.dataset.person); return; }
       const hd = e.target.closest('[data-hhday]'); if (hd) { openHouseholdDay(hd.dataset.hhday); return; }
       const cp = e.target.closest('[data-copyplace]'); if (cp) { copyText(aiNow, cp).then((ok) => toast(ok ? 'Copied for AI' : 'Couldn’t copy here')); return; }
       const nbk = e.target.closest('[data-nb]'); if (nbk) { const [d0, ...nm] = nbk.dataset.nb.split('/'); App.openNeighbourhood(d0, nm.join('/'), nbk); return; }
@@ -3627,6 +3734,30 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         let last = null; for (const r of H.records) if (r.household_id === hp.household) last = r;
         setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
         openHouseholdDay(hp.household);
+        if (smallScreen()) openDrawer(true);
+      }
+    } else if (hp.person) {
+      // a person's day: paused on their last record, as a household's day is, in the household's day sheet kept to them
+      const hh = H.personHH && H.personHH.get(hp.person);
+      if (hh) {
+        const all = personRecords(hp.person, hh.id), last = all[all.length - 1];
+        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
+        openHouseholdDay(hh.id, hp.person);
+        if (smallScreen()) openDrawer(true);
+      }
+    } else if (hp.org) {
+      // an organization: its own sheet (its latest records), paused at the end of its busiest hour (its last record in that
+      // hour; the last record is often a midnight settlement), and the camera on its building when it has one
+      const p = H.party.get(hp.org);
+      if (isRealOrg(p)) {
+        const n = new Int32Array(24), lastIn = []; for (const r of H.records) if (r._from === p || r._to === p) { const h = Math.floor(r._t / 60); n[h]++; lastIn[h] = r; }
+        let bh = 0; for (let h = 1; h < 24; h++) if (n[h] > n[bh]) bh = h;
+        const last = lastIn[bh] || null;
+        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
+        try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet still opens */ }
+        const site = MVPlan.partySite(p.id);
+        if (site && !site.outside && site.b && !hp.cam4 && !hp.cam3) await App.flyToPlace({ building: site.b }, { noSheet: true }).catch(() => {});
+        Sheet.stack.length ? Sheet.replace({ type: 'party', id: p.id }) : Sheet.open({ type: 'party', id: p.id }, scene());
         if (smallScreen()) openDrawer(true);
       }
     }
@@ -5242,6 +5373,11 @@ function resize() {
   renderer.setSize(W, Hh, false);
 }
 const ray = new THREE.Raycaster();
+function miniGround(px, py) { // where a screen point meets the board's ground (y = 0), with the camera as it stands now
+  ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
+  const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null;
+  const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
+}
 function pickPlace(px, py, S) {
   const fp = flagAt(px, py, S); if (fp) return { type: 'pin', pin: fp };
   ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
@@ -5274,7 +5410,14 @@ window.MiniView = {
     App.cam.x += -dx * k * Math.cos(hd) - dy * k * v * Math.sin(hd);
     App.cam.z += dx * k * Math.sin(hd) - dy * k * v * Math.cos(hd);
   },
-  zoomAt(f) { App.cam.zoom = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f)); },
+  zoomAt(f, px, py) {
+    const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
+    // the point under the fingers or cursor stays under them, as in Full scale (decision 3.72); with no point given (keys, buttons) the zoom is about the middle
+    const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
+    App.cam.zoom = z1;
+    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }
+  },
+  groundAt: (px, py) => miniGround(px, py),
   // turn: positive turns the board clockwise on screen. direct: follow a drag without easing
   turn(rad, direct) { VIEW.headingT += rad; if (direct) VIEW.heading = VIEW.headingT; },
   tilt(deg, direct) { VIEW.pitchT = Math.max(PITCH_MIN, Math.min(PITCH_MAX, VIEW.pitchT + deg)); if (direct) VIEW.pitch = VIEW.pitchT; },

@@ -207,11 +207,23 @@
     await tick();
     const PER = new Map();
     // who a mover is: age and the disability field, by person id (decision 3.37); skin tone and clothes are not in the run
+    const PW = new Map(), WORK = new Map(), WORKS = [], REL = ['head', 'spouse', 'unmarried_partner', 'child', 'adult_child', 'grandchild', 'child_in_law', 'parent', 'sibling', 'other_relative', 'roommate', 'resident'],
+      REL_L = ['Head of household', 'Spouse', 'Partner', 'Child', 'Adult child', 'Grandchild', 'Child-in-law', 'Parent', 'Sibling', 'Other relative', 'Roommate', 'Resident'], EMP_SHORT = { child: 'child', retired: 'retiree', student: 'student', not_in_labor_force: 'resident', unemployed: 'job seeker', employed_full_time: 'worker', employed_part_time: 'part-time worker', self_employed: 'self-employed worker' };
     const PI = new Map(), DIS = ['none', 'ambulatory', 'multiple', 'self_care', 'independent_living', 'cognitive', 'hearing', 'vision'];
     if (b.persons) eachRow(b.persons, (R, Hd) => {
       const pid = R.str(Hd.person_id), h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(pid, h);
       if (Hd.age != null) { const di = Hd.disability != null ? DIS.indexOf(R.str(Hd.disability)) : 0; PI.set(pid, (Math.max(0, Math.min(120, Math.round(R.num(Hd.age)))) << 4) | (di < 0 ? 0 : di)); }
+      // what a person's link (#person=) calls them, as the explorer does: "34-year-old teacher" (its occupation, else its work status)
+      const occ = Hd.occupation != null ? R.str(Hd.occupation) : '', emp = Hd.employment_status != null ? R.str(Hd.employment_status) : '';
+      const w = occ || EMP_SHORT[emp] || 'resident'; let wi = WORK.get(w); if (wi === undefined) { wi = WORKS.length; WORKS.push(w); WORK.set(w, wi); } const rl = Hd.relationship_to_head != null ? REL.indexOf(R.str(Hd.relationship_to_head)) : -1; PW.set(pid, wi | ((rl + 1) << 16));
     });
+    H.personHH = PER;
+    // how they're related to the household's head, as the run says ("Spouse", "Child"), or ''
+    H.personRel = (pid) => { const v = PW.get(pid); return v === undefined ? '' : REL_L[(v >> 16) - 1] || ''; };
+    // the people of a household, in the persons table's order (built on first use: the city's "Who lives here")
+    let MEM = null;
+    H.membersOf = (hid) => { if (!MEM) { MEM = new Map(); for (const [pid, h] of PER) (MEM.get(h.id) || MEM.set(h.id, []).get(h.id)).push(pid); } return MEM.get(hid) || []; };
+    H.personLabel = (pid) => { const a = PI.get(pid), w = WORKS[(PW.get(pid) || 0) & 0xffff]; if (a === undefined) return 'Person ' + pid; const age = a >> 4; return age < 1 ? 'Baby' : `${age}-year-old ${w || 'resident'}`; };
     b.persons = null;
     await tick();
 
@@ -253,8 +265,8 @@
       const hhP = cHH < 0 ? null : HHM.get(R.str(cHH)) || null;
       D.hid[i] = hhP ? hhP.hi : -1;
       if (cTm >= 0) {
-        const mk = MK[R.str(cTm)] || 0;
-        if (mk) {
+        const tmv = R.str(cTm), mk = MK[tmv] || 0;
+        if (mk || tmv === 'transit') { // a bus rider is no mover, but walks to and from the stop (legs.csv), so they get a look too
           D.mk[i] = mk; const aid = cAct < 0 ? '' : R.str(cAct), bid = cBen < 0 ? '' : R.str(cBen), a = PI.get(aid), bn = PI.get(bid);
           if (a !== undefined) { D.age[i] = a >> 4; D.dis[i] = a & 15; }
           D.baby[i] = mk === 1 && a !== undefined && bn !== undefined && (a >> 4) >= 14 && (bn >> 4) < 3 ? 1 : 0;
@@ -328,6 +340,38 @@
     };
   }
 
+  // ---------- the walks each record's journey implies (legs.csv, written by the simulator beside records.csv) ----------
+  // The run records the errand, not the journey: legs.csv adds the way home, the walk to and from a bus stop and the walk from a
+  // parked car Downtown, each keyed by the record whose journey it completes (sim/medianville_sim/trips.py). Full scale draws the
+  // walking ones as that record's person on foot; nothing here is a new person or a new trip. The file is a sidecar beside the day's
+  // zip (the manifest's run.legs, data/runs/v2/legs/<date>.csv.gz, made from the zip whose sha256 is run.legs_for), fetched after the day has loaded, so the city opens
+  // as fast as before. Gzipped (.gz) or plain.
+  //   H.legs = { short: [...], ret: [...], n } in start order; each { rec, t0 (minutes), kind, home (the walk's door is the home), m (metres) }
+  //   short: the walks at a stop or a parked car, a few minutes long; ret: walks home after a walk out, as long as a walking trip.
+  const LEG_KIND = { walk_to_stop: 1, walk_from_stop: 2, walk_from_parking: 3, walk_to_parking: 4, return_home: 5 };
+  async function loadLegs(sel, day) {
+    const run = sel && sel.run;
+    if (!run || !run.legs || (run.legs_for && run.legs_for !== run.sha256)) return null;
+    const t0 = performance.now(), res = await fetch(sel.base + run.legs); if (!res.ok) throw new Error('legs: the server answered ' + res.status);
+    let bytes = new Uint8Array(await res.arrayBuffer()); const t1 = performance.now();
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = fflate.gunzipSync(bytes); // a .gz the server did not unwrap itself
+    // legs.csv holds ids, times, numbers and words, never a comma or a quote inside a field, so plain splits read it (five times the
+    // general reader's speed: about 0.1 s for a day's 190,000 legs in a test)
+    const lines = TD.decode(bytes).split('\n'), head = lines[0].replace(/^\ufeff/, '').trim().split(','), col = (k) => head.indexOf(k), out = { short: [], ret: [], n: 0 };
+    const cR = col('record_id'), cL = col('leg'), cS = col('start_local'), cMi = col('miles'), cMo = col('mode'), cE = col('end');
+    if ([cR, cL, cS, cMi, cMo, cE].some((c) => c < 0)) throw new Error('legs.csv is missing its columns');
+    let k = 0, last = performance.now(), work = last - t1; // work: the time spent reading, without the pauses that let the page draw
+    for (let i = 1; i < lines.length; i++) {
+      const f = lines[i].split(','); if (f.length < head.length || f[cMo] !== 'walk') continue; // the walks only: a drive or a bus ride home is not drawn here
+      const kind = LEG_KIND[f[cL]], rec = kind && day.recById.get(f[cR]); if (!rec) continue;
+      const ts = f[cS], t0 = +ts.slice(11, 13) * 60 + +ts.slice(14, 16) + ((k * 0.618034) % 1); // whole minutes, spread across the minute
+      (kind === 5 ? out.ret : out.short).push({ rec, t0, kind, home: f[cE].trim() === 'home', m: +f[cMi] * 1609.344 }); k++;
+      if ((i & 16383) === 0 && performance.now() - last > 20) { work += performance.now() - last; await tick(); last = performance.now(); }
+    }
+    for (const l of [out.short, out.ret]) l.sort((a, b) => a.t0 - b.t0);
+    out.n = k; out.ms = { fetch: Math.round(t1 - t0), read: Math.round(work + performance.now() - last) }; return out;
+  }
+
   // ---------- words for real records ----------
   // 'grocery_snap_purchase' → 'Grocery SNAP purchase', 'over_the_counter_medicine' → 'Over-the-counter medicine'.
   // The acronyms match the data explorer's; the joins are the compounds that the run's 383 categories use.
@@ -377,6 +421,7 @@
       H.RATE.purchase = day.purchaseRate;
       App.useDay();
       status({ state: 'real', n: day.records.length, date: day.date });
+      loadLegs(sel, day).then((L) => { if (L) H.legs = L; }, (e) => console.warn('legs.csv did not load; Full scale shows the records alone', e));
     } catch (e) {
       console.error(e);
       status({ state: 'failed', msg: String(e.message || e) });

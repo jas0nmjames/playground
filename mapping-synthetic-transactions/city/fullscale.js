@@ -19,7 +19,7 @@ import { fieldsHi } from './fs-fields.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
-const DEG = Math.PI / 180, CH = 300, FOV = 30;
+const DEG = Math.PI / 180, CH = 300, FOV = 30, LOOK_SIGN = 1;
 // Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
 // below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
 let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
@@ -576,6 +576,7 @@ const FullView = {
   followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
   stopFollow: () => !!V.movers && V.movers.stopFollow(),
   moverStats: () => (V.movers ? V.movers.stats() : null),
+  _moverTiming: () => (V.movers ? V.movers.timing() : null), // ms a frame: all the movers' work, and the walks' (legs.csv) share
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),
@@ -590,18 +591,42 @@ const FullView = {
     const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
-    V.fly = null; const before = groundHit(px, py), e0 = V.cam.h < HLOW ? eyeXZ() : null;
-    const h0 = V.cam.h; V.cam.h = clamp(h0 / f, HMIN, HMAX);
-    if (e0) pinEye(e0); // low down the eye goes straight down or up where it stands; a step along the street is a one-finger drag
-    if (Math.min(h0, V.cam.h) < HLOW && V.cam.h !== h0) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
+    V.fly = null; placeCamera(); const before = groundHit(px, py), h0 = V.cam.h, h1 = clamp(h0 / f, HMIN, HMAX);
+    if (h1 === h0) return;
+    const low = Math.min(h0, h1) < HLOW;
+    let e1 = null;
+    if (low) {
+      // below 40 m the eye glides toward the ground spot under the cursor (Jason's pick, Dec 23: option A in project files street-zoom/): each
+      // step moves the eye along the line to that spot by the same share as the height, so you land a few metres short of it, facing it, and
+      // zooming out retraces the path. Near the horizon a few pixels are tens of metres, so the spot is taken no further than 6 heights (60 m
+      // at least) along the cursor's line; a far aim arrives in stages and the eye never flings down the street
+      // The spot is held for the rest of a wheel or pinch burst while the cursor stays put: the pitch lifting toward the horizon moves the
+      // ground under a still cursor further out, and taking it afresh each step carried the eye on past the spot along the street
+      const e0 = eyeXZ(), cap = Math.max(h0 * 6, 60), now = performance.now(), z = V.zoomSpot, inward = h1 < h0;
+      const held = z && now - z.t < 1500 && z.inward === inward && Math.abs(px - z.px) + Math.abs(py - z.py) < 24 ? z.pt : null;
+      const spot = held || before;
+      V.zoomSpot = spot ? { pt: spot, px, py, inward, t: now } : null;
+      let dx, dz, L;
+      if (spot) { dx = spot[0] - e0[0]; dz = spot[1] - e0[1]; L = Math.hypot(dx, dz); } else { const d = RC.ray.direction; dx = d.x; dz = d.z; L = Infinity; }
+      if (L > cap) { const n = Math.hypot(dx, dz); if (n < 1e-9) { dx = -Math.sin(V.cam.heading); dz = -Math.cos(V.cam.heading); } else { dx /= n; dz /= n; } dx *= cap; dz *= cap; }
+      const k = h1 / h0; e1 = [e0[0] + dx * (1 - k), e0[1] + dz * (1 - k)];
+    }
+    V.cam.h = h1;
+    if (low) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
       // any tilt the visitor added on top, so the small zoom jitter of a two-finger tilt no longer snaps the tilt back down
       V.pitchT = clamp(V.pitchT + streetPitch(V.cam.h) - streetPitch(h0), pitchMin(V.cam.h), PMAX);
+      pinEye(e1);
     }
     placeCamera();
+    // above 40 m the ground point under the fingers stays under them
     const after = groundHit(px, py);
-    // above 40 m the ground point under the fingers stays under them; low down that point is near the horizon, where a few pixels of finger
-    // drift are tens of metres, so the eye keeps its place instead
-    if (before && after && Math.min(h0, V.cam.h) >= HLOW) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+    if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+  },
+  // decision 3.72: at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
+  look(dx, dy) {
+    V.fly = null; if (V.movers) V.movers.stopFollow();
+    const fv = V.fov * DEG, fh = 2 * Math.atan(Math.tan(fv / 2) * V.W / V.H);
+    FullView.turn(LOOK_SIGN * dx * fh / V.W, true); FullView.tilt(-dy * V.fov / V.H, true);
   },
   turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
   tilt(deg, direct) {

@@ -168,6 +168,8 @@ Whether the appraisal maps themselves *caused* later decline is debated among ec
 
 ## 6. Gaps and cautions
 
+*Follow-ups, Dec 23, 2026:* the right-of-center sources, the secondhand checks and the two thin areas below are taken up in [research-pass-e-follow-ups.md](research-pass-e-follow-ups.md) (S152–S160, E172–E183).
+
 - **Lens balance is poor for this topic.** Of 74 sources: 36 government, 19 nonpartisan, 10 industry, 7 advocacy, 1 right (Heritage) and 1 center (Niskanen). AEI's Survey Center, the Manhattan Institute and Mercatus were not read. The AEI chart on religious attendance and volunteering was an image with no readable values. The pass does include several right-of-center arguments from neutral sources: improper EITC payments, the CRA critique, and the revised redlining history.
 - **ATUS and CEV disagree** by about 2× on volunteer hours. Keep the range until the ATUS microdata (already a tier-1 download) gives a weekday figure.
 - **No weekday or time-of-day split** was read for help or volunteering. The plan expects evenings, weekends and after storms.

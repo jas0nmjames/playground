@@ -19,13 +19,15 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
       let a = snap(); ev('pointerdown', 11, 0, 0, true); await tick();
       for (let k = 1; k <= 8; k++) { ev('pointermove', 11, k * 8, k * 5, true); await tick(); }
       ev('pointerup', 11, 64, 40, true); await tick(); out.one = [a, snap()];
-      // two fingers: twist (about 30 degrees) and spread (1.5x), midpoint fixed
-      a = snap(); ev('pointerdown', 21, -50, 0, true); ev('pointerdown', 22, 50, 0, false); await tick();
+      // two fingers: twist (about 30 degrees) and spread (1.5x), midpoint fixed at the screen's centre (a zoom goes toward the fingers,
+      // decision 3.72, so a midpoint anywhere else rightly moves the board's centre)
+      const yc = -b.height * 0.05;
+      a = snap(); ev('pointerdown', 21, -50, yc, true); ev('pointerdown', 22, 50, yc, false); await tick();
       for (let k = 1; k <= 8; k++) {
         const t = (k / 8) * 0.5, s = 1 + (k / 8) * 0.5, dx = Math.cos(t) * 50 * s, dy = Math.sin(t) * 50 * s;
-        ev('pointermove', 21, -dx, -dy, true); ev('pointermove', 22, dx, dy, false); await tick();
+        ev('pointermove', 21, -dx, yc - dy, true); ev('pointermove', 22, dx, yc + dy, false); await tick();
       }
-      ev('pointerup', 22, 0, 0, false); ev('pointerup', 21, 0, 0, true); await tick(); out.two = [a, snap()];
+      ev('pointerup', 22, 0, yc, false); ev('pointerup', 21, 0, yc, true); await tick(); out.two = [a, snap()];
       // a pinch whose second finger never lifts, then a fresh one-finger drag
       ev('pointerdown', 31, -40, 0, true); ev('pointerdown', 32, 40, 0, false); await tick(); ev('pointerup', 31, -40, 0, true); await tick();
       a = snap(); ev('pointerdown', 33, 0, 0, true); await tick();

@@ -344,7 +344,7 @@ html.embed .ext { display:none; }
   const inRepo = /\/explorer\/(index\.html)?$/.test(location.pathname);
   $('#anim-link').href = inRepo ? '../' : PAGES;
   // a link into the animated city: the viewer opens #record=<id> paused on its minute with its sheet, #household=<id> on the
-  // household's day (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
+  // household's day, #person=<id> on that person's day and #org=<id> on the organization's sheet at its building (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
   // closes the overlay and opens it in place instead of reloading (its 'medianville-explorer' message).
   const EMBED = /[?&]embed=1/.test(location.search);
   function cityHref(hash) {
@@ -1301,7 +1301,7 @@ html.embed .ext { display:none; }
       ${emp ? partyBtn(emp, D.partyLabel(emp), 'Employer · ' + emp) : ''}
       ${care && care !== 'none' ? care.split(';').map((c) => partyBtn(c, D.partyLabel(c), 'Cares for · ' + c)).join('') : ''}
       <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="person-${esc(id)}">Show these in Records</button></div>
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="person-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('person=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
       ${recList(recs)}`;
   }
   function orgHTML(id) {
@@ -1313,7 +1313,7 @@ html.embed .ext { display:none; }
       ${kv([['Employees', Number.isFinite(O.v('size_employees', o)) ? fmt(O.v('size_employees', o)) : '—'], ['Hours', esc(s('hours'))], ['Accepts', esc(s('accepts').split(';').filter(Boolean).map(human).join(', '))], ['Notes', esc(s('notes'))]])}
       <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
       ${kv([['Records received', fmt(O.nin[o])], ['Money received', usd0(O.ain[o])], ['Records paid out', fmt(O.nout[o])], ['Money paid out', usd0(O.aout[o])], ["Didn't work here", fmt(O.nfail[o])]])}
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="org-${esc(id)}">Show these in Records</button></div>
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="org-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('org=' + encodeURIComponent(id), 'See it in the city') : ''}</div>
       ${recList(shown)}`;
   }
 

@@ -75,7 +75,9 @@ def fit(kind, c, who, hh):
         return None, ["Picked up a child (age {age}) from {school} when a parent could not make it.", "School pickup at {school} for a child aged {age}, so a parent could stay where they were."]
     if kind == "caregiving_visit" and c.get("friend"):
         return (["When a friend of mine lives alone and needs help, I want to stop by, so I can make sure they are all right."],
-                ["Drove over to help a friend ({age}) with {tasks}.", "Visit to a friend for {tasks}."])
+                ["{went} to help a friend ({age}) with {tasks}.", "Visit to a friend for {tasks}."])
+    if kind == "neighbor_help" and c.get("who", "").startswith("a friend"):
+        return [T["neighbor_help"][1][2]], None
     if who is not None:
         if who.emp == "self_employed" and kind in SELF_EMP:
             return SELF_EMP[kind], None
@@ -120,9 +122,16 @@ def want_to(js):
     return "%s, I want to have %s, so %s" % (head, mot, tail)
 
 
-def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None):
+# how the helper got there, for "Drove over" (the U7 review found it on transit trips and on rides from someone else)
+WENT = {"car": "Drove over", "walk": "Walked over", "bike": "Biked over", "transit": "Took the bus over", "ride_from_family_or_friend": "Got a ride over"}
+# the no-transit tail by how the trip was made (it said "took a ride" on bike and walk trips); one draw either way
+NO_TRANSIT = {"walk": " No bus goes there, so it was on foot.", "bike": " No bus goes there, so it was by bike."}
+
+
+def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mode=""):
     spec = T.get(kind)
     c = _D(ctx)
+    c["went"] = WENT.get(mode, "Went over")
     if c.get("occ"):
         c["an_occ"] = ("an " if c["occ"][:1].lower() in "aeiou" else "a ") + c["occ"]
     if isinstance(c.get("n"), int) and kind in ("school_dropoff", "school_pickup", "pickup_arranged_with_someone_else"):
@@ -199,6 +208,6 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None):
     if len(tails) < 2 and kind not in OWN_FAIL:
         for t in F:
             if t in TAIL and rng.random() < .6:
-                tails.append(TAIL[t])
+                tails.append(NO_TRANSIT.get(mode, TAIL[t]) if t == "no_transit" else TAIL[t])
                 break
     return want_to(js), narr + "".join(tails[:2])
