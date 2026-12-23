@@ -421,6 +421,10 @@ body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a
 .hh-list button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 4px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
 .hh-list button:hover { background:var(--page); }
 .hh-list small { color:var(--ink2); font-size:12.5px; }
+.hh-list button > span:first-child small { display:block; }
+/* a person named on a record's sheet: opens their day */
+.kv button.who { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:right; }
+@media (pointer: coarse) { .kv button.who { min-height:44px; } }
 .stands { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink2); }
 /* printed map sheet */
 svg.quad text { font-family:var(--ui); }
@@ -2369,6 +2373,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const type = HHTYPE[i.type] || String(i.type || '').replace(/_/g, ' ').replace(/^group_quarters:/, 'Group quarters: ');
     return [type, i.size ? `${i.size} ${i.size === 1 ? 'person' : 'people'}` : '', i.income ? `${H.fmtMoney(i.income).replace(/\.00$/, '')} a year` : '', i.alice === 'alice' ? 'ALICE' : i.alice === 'poverty' ? 'in poverty' : '', i.bank && i.bank !== 'banked' ? i.bank : ''].filter(Boolean).join(' · ');
   }
+  // a record's person (who did it; who it was for, when someone else): their name opens their day
+  function recWho(r, col, label) {
+    if (!r._real || !H.personHH) return null;
+    const pid = r[col]; if (!pid || (col === 'beneficiary_person_id' && pid === r.actor_person_id)) return null;
+    const h = H.personHH.get(pid); return h ? [label, whoBtn(pid, h.id)] : null;
+  }
   function recordHTML(r) {
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
     const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
@@ -2380,7 +2390,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<p class="eyebrow">${iconSVG(vk, 24)}<span>${REC[vk].label}</span></p>
       <h2 id="sheet-title" tabindex="-1" class="big ${a.cls}">${a.txt}</h2>
       <p class="status">${status}${fail ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
-      ${kv([['From', partyLine(r._from)], ['To', to], ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
+      ${kv([['From', partyLine(r._from)], ['To', to], recWho(r, 'actor_person_id', 'Who'), recWho(r, 'beneficiary_person_id', 'For'), ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
       <h3>Breakdown</h3>${bd}
       <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
       ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
@@ -2460,20 +2470,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
       ${standsLine(p)}
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
+      ${membersHTML(id)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
       <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
       ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
+  }
+  const personName = (pid) => (H.personLabel ? H.personLabel(pid) : 'Person ' + pid);
+  const whoBtn = (pid, hid) => `<button type="button" class="who" data-person="${esc(pid)}" data-hh="${esc(hid)}">${esc(personName(pid))}</button>`;
+  // the household's people, each opening their own day (the city's way into #person=)
+  function membersHTML(id, except) {
+    const ids = H.membersOf ? H.membersOf(id).filter((q) => q !== except) : []; if (!ids.length) return '';
+    return `<h3>${except ? 'Lives with' : 'Who lives here'}</h3><ul class="hh-list">${ids.map((q) => `<li><button type="button" data-person="${esc(q)}" data-hh="${esc(id)}"><span>${esc(personName(q))}<small>${esc([H.personRel ? H.personRel(q) : '', q].filter(Boolean).join(' · '))}</small></span><small>Their day ›</small></button></li>`).join('')}</ul>`;
   }
   function personDayHTML(id, pid) {
     const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
     const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
     const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
     const db = !p.block && Lens.districtBlock(p.dist);
-    return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(H.personLabel ? H.personLabel(pid) : 'Person ' + pid)}</h2><p class="dim">In ${esc(p.name)}${p.info ? ` · ${esc(hhInfo(p))}` : ''}</p><p class="dim">${esc(whereOf(p))} · so far, to ${H.fmt(S.t)}</p>
+    return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(personName(pid))}</h2><p class="dim">${esc([H.personRel ? H.personRel(pid) : '', whereOf(p)].filter(Boolean).join(' · '))} · so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
       ${standsLine(p)}
-      <button class="btn wide" data-hhday="${esc(id)}">See the whole household’s day</button>
+      <ul class="hh-list" style="margin-top:10px"><li><button type="button" data-hhday="${esc(id)}"><span>Lives in ${esc(p.name)}${p.info ? `<small>${esc(hhInfo(p))}</small>` : ''}</span><small>Everyone’s day ›</small></button></li></ul>
       <p class="dim small">Their household’s paths stay drawn on the city while this is open.</p>
+      ${membersHTML(id, pid)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${explorerGo('person', pid, `${esc(pid)}: who they are and every record`)}</div>
       <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
       ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
@@ -3291,6 +3310,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     document.addEventListener('click', (e) => {
       const row = e.target.closest('button.row, #chooser button[data-id]');
       if (row) { closeChooser(); selectRecord(row.dataset.id, row.closest('#chooser') ? scene() : row); return; }
+      const pe = e.target.closest('[data-person]'); if (pe) { openHouseholdDay(pe.dataset.hh, pe.dataset.person); return; }
       const hd = e.target.closest('[data-hhday]'); if (hd) { openHouseholdDay(hd.dataset.hhday); return; }
       const cp = e.target.closest('[data-copyplace]'); if (cp) { copyText(aiNow, cp).then((ok) => toast(ok ? 'Copied for AI' : 'Couldn’t copy here')); return; }
       const nbk = e.target.closest('[data-nb]'); if (nbk) { const [d0, ...nm] = nbk.dataset.nb.split('/'); App.openNeighbourhood(d0, nm.join('/'), nbk); return; }

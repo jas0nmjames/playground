@@ -19,7 +19,7 @@ const SHOTS = process.env.MV_SHOTS;
       let lastP = 0, lastO = 0; const nH = new Array(24).fill(0), lastH = [];
       for (const q of H.records) { const pid = r.actor_person_id; if ((q.household_id === r.household_id || q._from === r._hh || q._to === r._hh) && [q.actor_person_id, q.beneficiary_person_id, q.from_party_id, q.to_party_id].includes(pid)) lastP = q._t; if (q._from === o._to || q._to === o._to) { const h = Math.floor(q._t / 60); nH[h]++; lastH[h] = q._t; } }
       let bh = 0; for (let h = 1; h < 24; h++) if (nH[h] > nH[bh]) bh = h; lastO = lastH[bh];
-      return { person: r.actor_person_id, hh: r.household_id, lastP, org: o._to.id, orgName: o._to.name, lastO };
+      return { person: r.actor_person_id, rec: r.record_id, hh: r.household_id, lastP, org: o._to.id, orgName: o._to.name, lastO };
     });
     console.log('pick', pick);
     const marker = await page.evaluate(() => (window.__noReload = 1));
@@ -46,9 +46,22 @@ const SHOTS = process.env.MV_SHOTS;
     await page.evaluate(() => App.writeHash());
     assert.ok((await page.evaluate(() => location.hash)).includes('person=' + pick.person), 'the address keeps person=');
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/person-1440.png` });
-    // the whole household from there
+    // the relationship to the head, and the others under "Lives with"
+    const pd = await page.evaluate(() => ({ dim: document.querySelector('#sheet-body p.dim').textContent, lw: [...document.querySelectorAll('#sheet-body h3')].some((h) => h.textContent === 'Lives with') }));
+    console.log('person sheet', pd);
+    assert.ok(/^(Head of household|Spouse|Partner|Child|Adult child|Grandchild|Child-in-law|Parent|Sibling|Other relative|Roommate|Resident) · /.test(pd.dim), 'the relationship leads the line');
+    // the whole household from there ("Lives in …"), and back into the person from its "Who lives here"
     await page.click('#sheet-body [data-hhday]');
     assert.strictEqual(await page.evaluate(() => { const t = App.Sheet.stack[App.Sheet.stack.length - 1]; return t.type + ':' + (t.person || ''); }), 'hhday:', 'the whole household');
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/household-who-1440.png` });
+    await page.click(`#sheet-body .hh-list [data-person="${pick.person}"]`);
+    assert.strictEqual(await page.evaluate(() => App.Sheet.stack[App.Sheet.stack.length - 1].person), pick.person, 'Who lives here opens the person');
+    // from the city: a record's sheet names who did it, and the name opens their day
+    await page.evaluate((id) => { App.Sheet.close(true); App.select(id); }, pick.rec);
+    const who = await page.waitForSelector(`#sheet-body .kv button.who[data-person="${pick.person}"]`, { timeout: 5000 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/record-who-1440.png` });
+    await who.click();
+    assert.strictEqual(await page.evaluate(() => App.Sheet.stack[App.Sheet.stack.length - 1].person), pick.person, "the record's Who opens the person");
 
     // the organization, the same way
     await page.click('#data-btn');
