@@ -18,7 +18,7 @@ import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
-const DEG = Math.PI / 180, CH = 300, FOV = 30;
+const DEG = Math.PI / 180, CH = 300, FOV = 30, LOOK_SIGN = 1;
 // Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
 // below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
 let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
@@ -610,6 +610,12 @@ const FullView = {
     // above 40 m the ground point under the fingers stays under them
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+  },
+  // the movement trial (?move=2): at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
+  look(dx, dy) {
+    V.fly = null; if (V.movers) V.movers.stopFollow();
+    const fv = V.fov * DEG, fh = 2 * Math.atan(Math.tan(fv / 2) * V.W / V.H);
+    FullView.turn(LOOK_SIGN * dx * fh / V.W, true); FullView.tilt(-dy * V.fov / V.H, true);
   },
   turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
   tilt(deg, direct) {
