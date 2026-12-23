@@ -121,6 +121,12 @@ aside.rail{background:var(--surface);border-left:1px solid var(--line);display:f
 /* the district tier: a stack swatch (every layer), a dark "Across <district>" pill, the record it was opened from, the block collapsed */
 .pbtn .sw.dist,.ic.dist{background:linear-gradient(180deg,var(--c-econ) 0 20%,var(--c-pol) 20% 40%,var(--c-env) 40% 60%,var(--c-soc) 60% 80%,var(--c-hist) 80% 100%)}
 .tools .distlist{margin-top:10px}
+/* where the block stands on the Miniature (decision 4.11): the whole 24 × 18 board with the block's tiles, and those tiles with a ring of neighbours */
+.where{margin:10px 8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.where svg{display:block;flex:none}
+.where figcaption{flex:1 1 100%;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.where figcaption b{color:var(--ink);font-weight:600}
+@media (min-width:1100px) and (max-height:720px){.where svg.close{display:none}}
 .pill.dist{background:var(--ink);color:#fff}
 .from{display:flex;flex-direction:column;gap:2px;margin:2px 0 12px;padding:10px 12px;background:var(--page);border-left:3px solid var(--ink);border-radius:0 10px 10px 0}
 .from .lab{font-size:12.5px;font-weight:600;color:var(--ink2)}
@@ -312,6 +318,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
       <section>
         <h2 id="blockname">Block</h2>
         <p class="hint" id="blocksum"></p>
+        <figure class="where" id="where" hidden></figure>
       </section>
       <section>
         <h2>Show</h2>
@@ -354,6 +361,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
   <footer class="bar" id="legend"></footer>
 </div>
 
+<script src="../data/plan/v2/miniature.js"></script>
 <script>
 (async function(){
 "use strict";
@@ -409,6 +417,9 @@ let DOC;
 try { const res = await fetch("blocks.json"); if(!res.ok) throw new Error("the server answered " + res.status); DOC = await res.json(); }
 catch(err){ document.getElementById("detail").textContent = "The mapped blocks could not load (" + err.message + "). Open this page from a web server."; return; }
 const BLOCK = DOC.blocks.find(b => b.id === QS.get("block")) || DOC.blocks.find(b => b.id === "larkin") || DOC.blocks[0];
+/* where the block stands on the Miniature: its tiles, from the same file the board outlines (decision 4.11). Without it the lens draws as before. */
+let FOOT = null;
+try { const res = await fetch("../data/plan/v2/lens-footprints.json"); if(res.ok) FOOT = ((await res.json()).blocks || {})[BLOCK.id] || null; } catch(err){ FOOT = null; }
 const CONTEXT = BLOCK.contexts.map(c => Object.assign({}, c));
 /* what helped in every block: the 'citywide' list, set beside this block's own circumstances */
 (DOC.citywide || []).forEach(c => CONTEXT.push(Object.assign({}, c, {scope:"city", beside:(c.beside || {})[BLOCK.id] || []})));
@@ -555,7 +566,60 @@ document.title = `Medianville Systems Lens · ${BLOCK.name}`;
   document.getElementById("blocksum").textContent = BLOCK.summary;
   overCity();
 })();
-function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; }
+function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; drawWhere(); }
+/* where the block stands on the Miniature (decision 4.11), drawn from the board's own tiles (MV_BOARD) and the same footprints
+   the board outlines, in the block's section of the tools (the sheet on phones), never over the stack (Jason, Dec 23: the
+   stack's corner was too crowded): a locator, the whole 24 × 18 board with the block's tiles blue inside one outline, and
+   those tiles close up with a ring of neighbours, with how many households live on them. Off the block (the district tier)
+   the district's cells are shaded. No street name and no number on the land. */
+function drawWhere(){
+  const fig = document.getElementById("where"), B = window.MV_BOARD;
+  if(!fig) return;
+  if(!FOOT || !B || !B.tiles || !FOOT.tiles.length){ fig.hidden = true; return; }
+  fig.hidden = false; fig.textContent = "";
+  const NXb = B.nx, NYb = B.ny, AX = "ABCDEFGHIJKLMNOPQRSTUVWX", dist = state.district;
+  const FILL = {road:"#CFCBC2", lot:"#EEE8DA", farm:"#E7ECD9", field:"#E7ECD9", water:"#BFD3E0", park:"#D2E2C8", rail:"#B8B3A9"};
+  const tileAt = (x, y) => B.tiles[y * NXb + x] || {};
+  const inDistrict = (x, y) => { const c = B.cells.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); return !!c && c.district === FOOT.district; };
+  const has = new Set(FOOT.tiles.map(([x, y]) => x + "," + y));
+  // the outline of a set of tiles: only the edges no other tile in the set shares; (bx, by) is the tile drawn at (ox, oy)
+  function ring(g, ox, oy, t, sw, bx, by){
+    let d = "";
+    FOOT.tiles.forEach(([x, y]) => {
+      const X = ox + (x - bx) * t, Y = oy + (y - by) * t;
+      if(!has.has(x + "," + (y - 1))) d += `M${X} ${Y}h${t}`;
+      if(!has.has(x + "," + (y + 1))) d += `M${X} ${Y + t}h${t}`;
+      if(!has.has((x - 1) + "," + y)) d += `M${X} ${Y}v${t}`;
+      if(!has.has((x + 1) + "," + y)) d += `M${X + t} ${Y}v${t}`;
+    });
+    s("path", {d, fill:"none", stroke:"#FFFFFF", "stroke-width":sw + 2, "stroke-linecap":"square"}, g);
+    s("path", {d, fill:"none", stroke:"#0E1B2E", "stroke-width":sw, "stroke-linecap":"square"}, g);
+  }
+  // the locator: the whole board, in the block's section (the sheet on phones), never over the stack
+  const xs = FOOT.tiles.map(t => t[0]), ys = FOOT.tiles.map(t => t[1]);
+  const x0 = Math.max(0, Math.min(...xs) - 1), x1 = Math.min(NXb - 1, Math.max(...xs) + 1), y0 = Math.max(0, Math.min(...ys) - 1), y1 = Math.min(NYb - 1, Math.max(...ys) + 1);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, span = `${AX[x0]}\u2013${AX[x1]} ${y0 + 1}\u2013${y1 + 1}`;
+  const PT = 4.5;
+  const pm = s("svg", {id:"whereMini", class:"loc", viewBox:`-2 -2 ${NXb * PT + 4} ${NYb * PT + 4}`, width:NXb * PT + 4, height:NYb * PT + 4, role:"img", "aria-label":`Locator: ${BLOCK.name} on the Miniature's 24 by 18 board, ${FOOT.ref}`}, fig);
+  for(let y = 0; y < NYb; y++) for(let x = 0; x < NXb; x++)
+    s("rect", {x:x * PT, y:y * PT, width:PT, height:PT, fill:dist && inDistrict(x, y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, pm);
+  s("rect", {x:0, y:0, width:NXb * PT, height:NYb * PT, fill:"none", stroke:"#7D8797", "stroke-width":1}, pm);
+  FOOT.tiles.forEach(([x, y]) => s("rect", {x:x * PT, y:y * PT, width:PT, height:PT, fill:"#1F5AF0"}, pm));
+  ring(pm, 0, 0, PT, 1.4, 0, 0);
+  // close up, in the block's section
+  const CT = Math.min(16, Math.floor(81 / ch), Math.floor(84 / cw));
+  const svg = s("svg", {class:"close", viewBox:`-2 -2 ${cw * CT + 4} ${ch * CT + 4}`, width:cw * CT + 4, height:ch * CT + 4, role:"img",
+    "aria-label":`${BLOCK.name}'s tiles on the Miniature, ${FOOT.ref}, with their neighbours, ${span}`}, fig);
+  for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+    const X = (x - x0) * CT, Y = (y - y0) * CT, a = {x:X + .5, y:Y + .5, width:CT - 1, height:CT - 1, rx:1.5};
+    s("rect", Object.assign({fill:dist && inDistrict(x, y) && !has.has(x + "," + y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, a), svg);
+    if(has.has(x + "," + y)) s("rect", Object.assign({fill:"#1F5AF0", opacity:.3}, a), svg);
+  }
+  ring(svg, 0, 0, CT, 1.6, x0, y0);
+  const cap = h("figcaption", null, fig);
+  h("b", {text:`On the Miniature: ${FOOT.ref}.`}, cap);
+  h("span", {text:dist ? " The district\u2019s cells are shaded on the locator." : ` ${FOOT.on_tiles} of its ${FOOT.households} households live here.`}, cap);
+}
 const stack = s("g", null, svgP);
 const overlay = s("g", {"pointer-events":"none"}, svgP);
 const calloutLayer = s("g", {id:"calloutLayer"}, svgP);
