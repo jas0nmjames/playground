@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environmental and societal impact · Medianville</title>
+<meta name="description" content="What making Medianville with Claude drew on: energy, carbon and water, the people who labeled the data, the open work it rests on, and the computing used, milestone by milestone.">
+<link rel="canonical" href="https://medianville.jasonjames.works/impact/">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
+<meta property="og:title" content="Environmental and societal impact · Medianville">
+<meta property="og:description" content="What making Medianville with Claude drew on: sourced where a figure exists, labeled where it is an estimate, and undisclosed where no one publishes it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Sources: energy from the README's Claude table (its countable total) with ranges from reference/medianville-impacts-energy-research.md (I3);
+     usage from reference/medianville-impacts-usage.md (I4), rounded, in impact/milestones.csv; credits from reference/medianville-credits.md (I5);
+     the labeler text is the README's "The people who labeled the data". When a milestone is added, add its row to milestones.csv and to the table here. -->
+<style>
+/* Environmental and societal impact: the About page's design system, wider for the tables. No JavaScript. */
+:root { --page:#F3F5F8; --surface:#FFFFFF; --ink:#0E1B2E; --ink2:#5B6676; --line:#DDE2EA; --ctrl:#7D8797; --blue:#1F5AF0; --r:12px;
+  --shadow:0 1px 2px rgba(14,27,46,.06), 0 6px 20px rgba(14,27,46,.08); --ui: Figtree, "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:16px; }
+body { margin:0; font-family:var(--ui); color:var(--ink); background:var(--page); font-variant-numeric:tabular-nums lining-nums; -webkit-font-smoothing:antialiased; line-height:1.6; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+a { color:var(--blue); text-underline-offset:2px; }
+.skip { position:absolute; left:-999px; top:8px; background:var(--surface); padding:8px 12px; border-radius:8px; z-index:5; }
+.skip:focus { left:8px; }
+header.top { display:flex; align-items:center; gap:10px 18px; padding:10px 20px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-right:auto; }
+.brand b { font-size:18px; font-weight:700; letter-spacing:-.01em; }
+.chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; line-height:1.3; }
+nav.site { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight:600; font-size:14px; color:var(--ink2); display:flex; align-items:center; text-decoration:none; line-height:1.3; }
+nav.site a:hover { background:var(--page); color:var(--ink); }
+nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
+main { padding:32px 16px 56px; }
+article { max-width:60rem; margin:0 auto; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:36px 44px 40px; }
+article > * { max-width:68ch; }
+h1 { font-size:36px; line-height:1.1; letter-spacing:-.02em; margin:14px 0 14px; }
+.lede { font-size:18px; color:var(--ink); }
+h2 { font-size:22px; line-height:1.25; letter-spacing:-.01em; margin:40px 0 10px; padding-top:24px; border-top:1px solid var(--line); }
+h3 { font-size:16px; margin:22px 0 6px; }
+p, li { font-size:16px; }
+p { margin:0 0 14px; }
+ul, ol { padding-left:22px; margin:0 0 14px; }
+li { margin:0 0 6px; }
+li::marker { color:var(--ink2); }
+.toc { background:var(--page); border-radius:10px; padding:14px 18px 10px; margin:22px 0 0; }
+.toc h2 { font-size:13px; font-weight:700; color:var(--ink2); text-transform:none; margin:0 0 6px; padding:0; border:0; letter-spacing:0; }
+.toc ol { columns:2; column-gap:28px; margin:0; }
+.toc li { margin:0 0 6px; font-size:15px; break-inside:avoid; }
+.note { font-size:14.5px; color:var(--ink2); }
+.feat-img { margin:14px 0; }
+.feat-img img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--line); }
+p.group { margin:14px 0 4px; }
+dl.who { margin:0 0 14px; }
+dl.who dt { font-weight:700; margin-top:14px; }
+dl.who dd { margin:4px 0 0; }
+.links li { font-size:15.5px; }
+.links .dim, .dim { color:var(--ink2); }
+footer { max-width:60rem; margin:18px auto 0; padding:0 4px; font-size:13px; color:var(--ink2); }
+footer a { color:var(--ink2); }
+.kicker { font-size:13px; font-weight:700; color:var(--ink2); text-decoration:none; }
+.kicker:hover { color:var(--blue); }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:22px 0 4px; max-width:none; }
+.tile { background:var(--page); border-radius:10px; padding:14px 14px 12px; text-decoration:none; color:var(--ink); display:block; }
+.tile:hover { box-shadow:inset 0 0 0 1px var(--ctrl); }
+.tile .k { font-size:13px; font-weight:700; color:var(--ink2); line-height:1.35; }
+.tile .v { font-size:24px; font-weight:700; letter-spacing:-.01em; margin:6px 0 2px; line-height:1.25; }
+.tile .s { font-size:13px; color:var(--ink2); line-height:1.4; }
+.tablewrap { max-width:none; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; margin:10px 0 8px; }
+th { text-align:left; font-size:12.5px; color:var(--ink2); font-weight:700; border-bottom:1.5px solid var(--ink); padding:6px 8px; vertical-align:bottom; line-height:1.3; }
+td { border-bottom:1px solid var(--line); padding:9px 8px; vertical-align:top; line-height:1.45; }
+td.n, th.n { text-align:right; white-space:nowrap; }
+tr.gap td { background:repeating-linear-gradient(135deg,#fff 0 6px,var(--page) 6px 12px); }
+tr.tot td { font-weight:700; border-top:1.5px solid var(--ink); }
+.mname { font-weight:600; }
+.sub { font-size:13px; color:var(--ink2); font-style:italic; }
+.nr { font-size:13.5px; color:var(--ink2); font-style:italic; font-weight:400; }
+.rng { display:inline-flex; flex-direction:column; gap:3px; }
+.rng .m { font-weight:700; white-space:nowrap; }
+.rng .lh { font-size:12.5px; color:var(--ink2); white-space:nowrap; }
+.bar { position:relative; height:8px; background:var(--line); border-radius:4px; width:140px; }
+.bar i { position:absolute; top:0; bottom:0; background:#9DB4F5; border-radius:4px; }
+.bar u { position:absolute; top:-3px; width:2px; height:14px; background:var(--ink); }
+.est { font-size:11px; font-weight:700; color:var(--ink2); border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-left:6px; vertical-align:1px; letter-spacing:.02em; }
+.und { display:inline-block; font-size:13px; font-weight:700; color:var(--ink2); border:1.5px dashed var(--ctrl); border-radius:999px; padding:1px 10px; white-space:nowrap; line-height:1.5; }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13px; color:var(--ink2); margin:6px 0 14px; align-items:center; max-width:none; }
+.sw { display:inline-block; width:22px; height:12px; vertical-align:-1px; margin-right:5px; border:1px solid var(--line); background:repeating-linear-gradient(135deg,#fff 0 4px,#E3E7EE 4px 8px); }
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 22px; margin:10px 0 14px; max-width:none; }
+.three h3 { margin:0 0 4px; }
+.three p { font-size:15px; margin:0; }
+@media (max-width:640px) {
+  header.top { padding:10px 16px; }
+  main { padding:16px 0 40px; }
+  article { border-radius:0; box-shadow:none; padding:24px 16px 28px; }
+  h1 { font-size:30px; }
+  .lede { font-size:17px; }
+  .toc ol { columns:1; }
+  footer { padding:0 16px; }
+  .tiles { grid-template-columns:1fr 1fr; gap:8px; }
+  .tile .v { font-size:20px; }
+  .three { grid-template-columns:1fr; }
+  table.env thead, table.ms thead { display:none; }
+  table.env tr { display:grid; grid-template-columns:1fr auto; gap:2px 12px; border-bottom:1px solid var(--line); padding:10px 0; }
+  table.env td { border:0; padding:2px 0; }
+  table.env td:last-child { grid-column:1 / -1; }
+  table.ms tr { display:block; border-bottom:1px solid var(--line); padding:10px 0; }
+  table.ms td { display:block; border:0; padding:1px 0; }
+  table.ms td.n { display:flex; justify-content:space-between; gap:12px; }
+  table.ms td.n::before { content:attr(data-l); color:var(--ink2); font-weight:400; }
+  table.ms tr.gap { padding:10px 8px; }
+  table.ms tr.gap td { background:none; }
+  table.ms tr.gap { background:repeating-linear-gradient(135deg,#fff 0 6px,var(--page) 6px 12px); }
+  table.ms tr.tot { border-top:1.5px solid var(--ink); }
+  table.ms tr.tot td { border:0; }
+}
+</style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+  <div class="brand">
+    <b>Medianville</b>
+    <span class="chip">Simulated city · no real people</span>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">The city</a>
+    <a href="../explorer/">Data</a>
+    <a href="../about/">About</a>
+  </nav>
+</header>
+
+<main id="content">
+<article>
+  <a class="kicker" href="../about/">About Medianville</a>
+  <h1>Environmental and societal impact</h1>
+  <p class="lede">What making Medianville drew on: power and water, the people behind the models, other people’s open work, and the computing itself. Figures are sourced where they exist, labeled where they are estimates, and marked “undisclosed” where no one publishes them.</p>
+
+  <div class="tiles">
+    <a class="tile" href="#environment"><div class="k">Energy, carbon, water</div><div class="v">≈34 kWh</div><div class="s">estimate, 10 to 48 kWh, for the requests counted so far</div></a>
+    <a class="tile" href="#people"><div class="k">People who labeled the data</div><div class="v"><span class="und">undisclosed</span></div><div class="s">credited, with what is on record</div></a>
+    <a class="tile" href="#open"><div class="k">Open work it rests on</div><div class="v">42 datasets</div><div class="s">plus three.js, fflate and open fonts</div></a>
+    <a class="tile" href="#usage"><div class="k">Computing used</div><div class="v">2.26B tokens</div><div class="s">72 recorded sessions, $795 at API list price</div></a>
+  </div>
+
+  <h2 id="environment">Energy, carbon and water</h2>
+  <p>Every model request runs on chips in a data centre that draws power and water. Anthropic publishes no energy, carbon or water figure for Claude, so these are estimates from public research, shown with their ranges.</p>
+  <div class="tablewrap"><table class="env">
+    <thead><tr><th>For the 1,910 requests counted so far</th><th>Estimate and range</th><th>Based on</th></tr></thead>
+    <tbody>
+      <tr><td>Energy</td><td><span class="rng"><span><span class="m">34.4 kWh</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:19.2%;width:76.4%"></i><u style="left:68.8%"></u></span><span class="lh">range 9.6 to 47.8 kWh</span></span></td><td class="note">18 Wh per Claude Code request, the playground’s working figure. The one published reconstruction of heavy Claude Code use puts a request at about 5 to 25 Wh.</td></tr>
+      <tr><td>Carbon</td><td><span class="rng"><span><span class="m">13.3 kg CO₂</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:18.5%;width:73.5%"></i><u style="left:66.5%"></u></span><span class="lh">range 3.7 to 18.4 kg CO₂</span></span></td><td class="note">0.386 kg CO₂ per kWh, the US grid average (EPA eGRID2021), from the grid’s actual mix</td></tr>
+      <tr><td>Water at the data centre</td><td><span class="rng"><span><span class="m">17.2 L</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:19.2%;width:76.4%"></i><u style="left:68.8%"></u></span><span class="lh">range 4.8 to 23.9 L</span></span></td><td class="note">0.5 L per kWh, water used on site only</td></tr>
+      <tr><td>Water behind the electricity</td><td><span class="und">not included</span></td><td class="note">Power plants use water too: about 4.5 L per kWh at the US average, several times the on-site figure</td></tr>
+      <tr><td>Making the chips</td><td><span class="und">not included</span></td><td class="note">Published hardware studies put manufacturing at roughly 10 to 40% of lifetime emissions</td></tr>
+      <tr><td>Training the model</td><td><span class="und">undisclosed</span></td><td class="note">Anthropic does not publish it</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The count covers the sessions whose requests could be counted, from November 16 to December 9, 2026. The work since then is in the record by tokens, not by requests, so its energy is <em>not recorded</em> rather than guessed. Method and sources: the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-impacts-energy-research.md">energy, carbon and water research</a> and the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/README.md#claude">README’s session table</a>.</p>
+
+  <h2 id="people">The people who labeled the data</h2>
+  <p>The models that built Medianville were shaped by workers who labeled, ranked and moderated text, and they deserve credit.</p>
+  <p>How many people did this work for current Claude models, for how long and at what pay: <span class="und">undisclosed</span>. Labs don’t publish it, and this page won’t fill the gap with an old number.</p>
+  <p>What is on record from earlier years:</p>
+  <ul>
+    <li>Workers in Kenya, employed through Sama, labeled toxic text for OpenAI for about $1.32 to $2 an hour (<a href="https://time.com/6247678/openai-chatgpt-kenya-workers/">TIME, Billy Perrigo, January 18, 2023</a>).</li>
+    <li>Annotation is done by an opaque, global workforce (<a href="https://nymag.com/intelligencer/article/ai-artificial-intelligence-humans-technology-business-factory.html">New York magazine with The Verge, Josh Dzieza, “AI Is a Lot of Work”, June 20, 2023</a>).</li>
+    <li>Karya, a nonprofit in India, pays above-minimum wages and shares royalties when the data is resold, so a better model exists (<a href="https://time.com/6297403/the-workers-behind-ai-rarely-see-its-rewards-this-indian-startup-wants-to-fix-that/">TIME, Billy Perrigo, July 27, 2023</a>).</li>
+  </ul>
+  <p>What you can do: read workers’ own reports, zines and films at the <a href="https://data-workers.org">Data Workers’ Inquiry</a>, and look up how data-work employers rate at <a href="https://fair.work">Fairwork</a>.</p>
+
+  <h2 id="open">Open work it rests on</h2>
+  <p>Medianville is built on other people’s public work. Its rates come from public datasets, most of them published by federal agencies, and its pages run on open-source code and open fonts.</p>
+  <div class="three">
+    <div><h3>Data</h3><p>42 public datasets, from the Bureau of Labor Statistics, the Federal Reserve, the Social Security Administration and others, each with its licence and what it set.</p></div>
+    <div><h3>Code</h3><p>three.js and fflate in the pages (both MIT); NumPy for the simulators; Playwright, Chromium, Node.js and FFmpeg for tests and media.</p></div>
+    <div><h3>Fonts</h3><p>Figtree, Source Serif 4, Barlow Condensed and others from Google Fonts, under the SIL Open Font License.</p></div>
+  </div>
+  <p><a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-credits.md">Every credit, with its licence, version and use →</a></p>
+
+  <h2 id="usage">Usage, milestone by milestone</h2>
+  <p>Tokens are the units of text a model reads and writes. Each Claude Code session keeps a record of its own, and this table adds them up by milestone. The value is the API list price of those tokens, a way to compare the work. It isn’t what was paid: the work ran on a Claude subscription.</p>
+  <div class="tablewrap"><table class="ms">
+    <thead><tr><th>Milestone</th><th class="n">Sessions recorded</th><th class="n">Tokens</th><th class="n">List-price value</th><th class="n">Energy</th></tr></thead>
+    <tbody>
+      <tr class="gap"><td><div class="mname">M0 The idea</div></td><td colspan="4"><span class="nr">Not recorded.</span> <span class="note">All of it: the thinking and planning chats in the Claude app.</span></td></tr>
+      <tr><td><div class="mname">M1–M2 One day, Miniature and Map</div><div class="sub">Not in the record: the first day, generated in the Claude app with Fable 5.2 on Nov 16; the research, city design and visual prototypes in the Claude app</div></td><td class="n" data-l="Sessions recorded">1</td><td class="n" data-l="Tokens">30.6M</td><td class="n" data-l="List-price value">$12.78</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr><td><div class="mname">M3 Grounding in evidence</div><div class="sub">Not in the record: evidence research in the Claude app; phase 2 home downloads on the Mac (Nov 19)</div></td><td class="n" data-l="Sessions recorded">1</td><td class="n" data-l="Tokens">37.3M</td><td class="n" data-l="List-price value">$17.56</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr><td><div class="mname">M4 The refined city</div><div class="sub">Not in the record: systems lens and data explorer (Claude app); tagging records with the lens blocks; intro and About page (Mac)</div></td><td class="n" data-l="Sessions recorded">1</td><td class="n" data-l="Tokens">3.0M</td><td class="n" data-l="List-price value">$1.40</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr class="gap"><td><div class="mname">M5 More time</div></td><td colspan="4"><span class="nr">Not recorded.</span> <span class="note">All of it: phases 3 to 6 ran in Claude Code on Jason's Mac (the README counts about 240M tokens for phases 4 to 6 from transcripts).</span></td></tr>
+      <tr><td><div class="mname">M6 Refinements</div><div class="sub">Not in the record: sources and docs review; the Nov 23 direct pushes; Nov 30 labs import and era kits lab (Mac); labs and the project plan in the Claude app</div></td><td class="n" data-l="Sessions recorded">17</td><td class="n" data-l="Tokens">603.5M</td><td class="n" data-l="List-price value">$217.86</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr><td><div class="mname">M7 Open to agents</div></td><td class="n" data-l="Sessions recorded">1</td><td class="n" data-l="Tokens">67.4M</td><td class="n" data-l="List-price value">$27.67</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr><td><div class="mname">M8 The realistic city, to v6</div><div class="sub">Not in the record: v6 docs pass (Mac, Dec 9)</div></td><td class="n" data-l="Sessions recorded">7</td><td class="n" data-l="Tokens">552.2M</td><td class="n" data-l="List-price value">$172.97</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr><td><div class="mname">M8 The realistic city, v6 to v7</div><div class="sub">Not in the record: social video and total transactions (Mac, Dec 10); the claude.ai planning chats</div></td><td class="n" data-l="Sessions recorded">38</td><td class="n" data-l="Tokens">888.8M</td><td class="n" data-l="List-price value">$310.26</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr><td><div class="mname">After v7 Polish and the project plan</div><div class="sub">Not in the record: threads started on Dec 22 were still running when counted; two counted ones are partial</div></td><td class="n" data-l="Sessions recorded">6</td><td class="n" data-l="Tokens">75.7M</td><td class="n" data-l="List-price value">$34.56</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+      <tr class="tot"><td>All recorded</td><td class="n" data-l="Sessions recorded">72</td><td class="n" data-l="Tokens">2.26B</td><td class="n" data-l="List-price value">$795.06</td><td class="n" data-l="Energy"><span class="nr">not recorded</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="legend"><span><span class="sw"></span>no usage record</span><span><span class="est">ESTIMATE</span> worked out, not measured</span><span><span class="und">undisclosed</span> not published by the company</span></div>
+  <p class="note">97% of the tokens are cache reads: the same project context read again on every step. Output, the text and code Claude wrote, is 8.4 million tokens. Work in the Claude app and on Jason’s Mac leaves no record here, so it is marked <em>not recorded</em> rather than estimated. Figures are rounded, and each new milestone adds a row.</p>
+  <p class="note"><a href="milestones.csv">Download the table (CSV)</a> · <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-impacts-usage.md">Method, gaps and the biggest sessions</a></p>
+</article>
+<footer>
+  <p>Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="../">The city</a> · <a href="../explorer/">Data</a> · <a href="../about/">About</a> · <a href="../llms.txt">For agents</a></p>
+  <p>Privacy-friendly analytics by <a href="https://plausible.io/">Plausible</a></p>
+</footer>
+</main>
+</body>
+</html>
