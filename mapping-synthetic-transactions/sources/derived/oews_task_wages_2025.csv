@@ -1,0 +1,7 @@
+help_task,occupation,soc,employment,mean_hourly,median_hourly,mean_annual,used_for
+school pickups; minding a child; watching a sick child,Childcare workers,39-9011,518910,16.84,16.82,35030,community.help_other_household and community.neighbor_help child tasks
+rides to work; the store; an appointment; the pharmacy,Shuttle drivers and chauffeurs,53-3053,248530,19.17,17.93,39880,ride tasks
+eldercare: meals and medications; sorting pills; an errand,Home health and personal care aides,31-1120,4305810,17.36,17.21,36120,care_and_household.caregiving_visit and eldercare tasks
+home repairs (if added),"Maintenance and repair workers, general",49-9071,1529700,25.86,23.84,53780,not used by a current task
+yard work (if added),Landscaping and groundskeeping workers,37-3011,952640,20.33,18.82,42290,not used by a current task
+comparison,All occupations,00-0000,155495730,33.54,24.51,69770,comparison only
