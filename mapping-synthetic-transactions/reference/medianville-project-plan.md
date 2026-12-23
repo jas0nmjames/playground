@@ -126,7 +126,7 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 - [ ] Car movement fixed in both cities; movers tests updated.
 - [ ] iPhone 14 performance ([#123](https://github.com/jas0nmjames/playground/issues/123)).
 - [ ] README GIFs all on A5.
-- [x] A first-visitor and humanities review, and its cheap fixes. Dec 23: [first-visitor-review.md](first-visitor-review.md), eight cheap fixes in the same PR; nine larger findings ranked there for Jason. Dec 23: finding 2 and finding Full scale built (decision 3.74: opens at 7:30 AM; "See this street in Full scale" with a way back); the welcome card's wording (finding 3) is still open.
+- [x] A first-visitor and humanities review, and its cheap fixes. Dec 23: [first-visitor-review.md](first-visitor-review.md), eight cheap fixes in the same PR; nine larger findings ranked there for Jason. Dec 23: finding 2 and finding Full scale built (decision 3.74: opens at 7:30 AM; "See this street in Full scale" with a way back); finding 3 built too (decision 3.75: the welcome card shows the key and one household's real records).
 - [ ] Milestone script (dry run first). Jason promotes (CLAUDE.md).
 
 ## Rules that hold
