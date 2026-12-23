@@ -10,7 +10,7 @@ The latest passes made Full scale as rich as the era kits lab in every district,
 
 Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
 
-- Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
+- Car movement, next: turns at corners, cars that start at the curb or fade in, and spacing between them, in both cities.
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
 - The systems lens’s Today plate made of the Miniature’s tiles, with a locator on the board.
 - A triple bottom line overlay: people, planet, profit.

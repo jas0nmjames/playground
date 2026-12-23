@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (211,974 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
+Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (212,215 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
 
 ## The files in a run
 
@@ -57,7 +57,7 @@ Every published run, v1 included, has exactly these columns in each table.
 
 ## records.csv
 
-211,974 rows on the baseline day, 34 columns.
+212,215 rows on the baseline day, 34 columns.
 
 | Column | Meaning | Source |
 |---|---|---|
@@ -96,27 +96,27 @@ Every published run, v1 included, has exactly these columns in each table.
 | `block_pattern` | The first pattern in that block the record matches, or empty. | blocks.py |
 | `context_ids` | The circumstances that pattern links to, separated by `;`. | blocks.py |
 
-**`record_type` values:** `purchase` 78,938, `public_service_encounter` 40,072, `bill_payment` 30,801, `non_monetary_job` 22,282, `transfer` 8,566, `income` 6,646, `failed_attempt` 5,677, `tax` 5,546, `insurance_claim` 5,419, `benefit_issuance` 3,646, `b2b` 3,131, `benefit_redemption` 1,250.
+**`record_type` values:** `purchase` 79,038, `public_service_encounter` 40,219, `bill_payment` 30,822, `non_monetary_job` 22,210, `transfer` 8,636, `income` 6,654, `failed_attempt` 5,713, `tax` 5,531, `insurance_claim` 5,386, `benefit_issuance` 3,649, `b2b` 3,163, `benefit_redemption` 1,194.
 
-**`outcome` values:** `completed` 203,267, `partial` 2,074, `failed` 2,008, `declined` 1,871, `abandoned` 1,612, `rescheduled` 1,142.
+**`outcome` values:** `completed` 203,520, `partial` 2,062, `failed` 2,016, `declined` 1,870, `abandoned` 1,671, `rescheduled` 1,076.
 
-**`friction_tags` values:** (empty) 178,516, `fee` 9,989, `distance` 8,089, `wait` 3,911, `insufficient_funds` 3,683, `caregiving_conflict` 2,651, `no_transit` 2,538, `other` 1,453, `schedule_volatility` 1,297, `digital_barrier` 668, `price_spike` 514, `out_of_stock` 475, `pending_hold` 430, `scam_attempt` 408, `disability_access` 358, `repeat_trip` 314, `paperwork` 269, `hours_mismatch` 199, `outage` 112, `language` 101, `missing_document` 66, `eligibility_confusion` 30, `benefits_cliff` 7.
+**`friction_tags` values:** (empty) 178,547, `fee` 9,986, `distance` 8,192, `wait` 3,865, `insufficient_funds` 3,764, `caregiving_conflict` 2,654, `no_transit` 2,536, `other` 1,458, `schedule_volatility` 1,300, `digital_barrier` 688, `price_spike` 533, `pending_hold` 481, `out_of_stock` 474, `disability_access` 370, `scam_attempt` 360, `repeat_trip` 308, `paperwork` 267, `hours_mismatch` 175, `outage` 129, `language` 98, `missing_document` 53, `eligibility_confusion` 28, `benefits_cliff` 7.
 
-**`lens_tags` values:** (empty) 77,891, `public_finance` 57,691, `aging` 22,827, `consumer_finance` 21,981, `land_use` 19,162, `family_care` 19,129, `labor` 17,342, `education` 16,903, `disability` 16,510, `rural` 12,646, `community` 9,468, `health_cost` 9,382, `housing` 6,534, `small_business` 3,627, `digital_access` 2,972, `farmworker` 461.
+**`lens_tags` values:** (empty) 77,934, `public_finance` 57,821, `aging` 22,950, `consumer_finance` 22,015, `land_use` 19,320, `family_care` 19,162, `labor` 17,413, `education` 16,937, `disability` 16,544, `rural` 12,582, `community` 9,708, `health_cost` 9,330, `housing` 6,505, `small_business` 3,671, `digital_access` 3,029, `farmworker` 477.
 
-**`channel` values:** `in_person` 144,070, `automatic` 40,982, `online` 13,913, `app` 8,798, `phone` 2,887, `mail` 1,324.
+**`channel` values:** `in_person` 144,277, `automatic` 40,995, `online` 13,874, `app` 8,836, `phone` 2,931, `mail` 1,302.
 
-**`payment_method` values:** `none` 58,441, `credit` 41,710, `debit` 40,675, `ach` 22,818, `cash` 18,165, `prepaid` 11,425, `payroll_deduction` 7,433, `p2p_app` 3,961, `insurance` 2,901, `check` 2,541, `ebt_snap` 1,453, `wic` 174, `ebt_cash` 114, `paycard` 69, `money_order` 56, `bnpl` 38.
+**`payment_method` values:** `none` 58,413, `credit` 41,463, `debit` 40,742, `ach` 22,801, `cash` 18,437, `prepaid` 11,646, `payroll_deduction` 7,425, `p2p_app` 4,002, `insurance` 2,875, `check` 2,558, `ebt_snap` 1,398, `wic` 178, `ebt_cash` 114, `paycard` 74, `money_order` 57, `bnpl` 32.
 
-**`funding_level` values:** (empty) 158,582, `mixed` 29,882, `federal` 18,795, `private` 2,521, `local` 1,005, `state` 707, `philanthropic` 482.
+**`funding_level` values:** (empty) 158,807, `mixed` 30,035, `federal` 18,708, `private` 2,413, `local` 1,033, `state` 714, `philanthropic` 505.
 
-**`travel_mode` values:** (empty) 98,750, `car` 84,508, `transit` 12,665, `school_bus` 7,287, `walk` 5,336, `ride_from_family_or_friend` 3,024, `bike` 163, `carpool` 134, `ambulance` 62, `paratransit` 45.
+**`travel_mode` values:** (empty) 98,843, `car` 84,626, `transit` 12,623, `school_bus` 7,295, `walk` 5,416, `ride_from_family_or_friend` 3,021, `bike` 160, `carpool` 128, `ambulance` 58, `paratransit` 45.
 
-**`job_category` categories (the part before the dot):** `food` 61,600, `discretionary` 27,106, `transportation` 22,476, `children_education` 16,900, `income` 14,958, `health` 13,745, `care_and_household` 11,734, `money_services` 11,732, `community` 8,560, `utilities` 7,223, `housing` 6,457, `business` 3,971, `giving_faith` 2,127, `work` 1,651, `civic_legal` 935, `public_services` 799.
+**`job_category` categories (the part before the dot):** `food` 61,714, `discretionary` 27,078, `transportation` 22,602, `children_education` 16,934, `income` 14,972, `health` 13,682, `money_services` 11,734, `care_and_household` 11,564, `community` 8,708, `utilities` 7,226, `housing` 6,439, `business` 4,009, `giving_faith` 2,103, `work` 1,641, `civic_legal` 983, `public_services` 826.
 
-**`district` values:** `D1` 68,890, `D3` 42,958, `D2` 42,701, `D4` 30,131, `D5` 16,005, `D6` 11,289.
+**`district` values:** `D1` 68,969, `D3` 43,101, `D2` 42,792, `D4` 30,090, `D5` 16,145, `D6` 11,118.
 
-**`block_id` values:** (empty) 197,834, `foxhollow` 3,590, `pelham` 2,927, `larkin` 2,264, `crossroads` 2,140, `dunmore` 1,750, `ashford` 1,469.
+**`block_id` values:** (empty) 198,423, `foxhollow` 3,429, `pelham` 2,774, `larkin` 2,251, `crossroads` 2,080, `dunmore` 1,780, `ashford` 1,478.
 
 ## households.csv
 
@@ -151,7 +151,7 @@ Every published run, v1 included, has exactly these columns in each table.
 
 **`internet_at_home` values:** `yes` 35,632, `mobile_only` 4,676, `no` 3,191.
 
-**`vehicles` values:** `1` 17,491, `2` 13,476, `0` 6,125, `3` 5,238, `4` 1,147, `5` 22.
+**`vehicles` values:** `1` 17,490, `2` 13,477, `0` 6,125, `3` 5,238, `4` 1,147, `5` 22.
 
 **`primary_language` values:** `English` 36,306, `Spanish` 4,179, `Korean` 238, `Nepali` 234, `Hindi` 233, `Chinese` 227, `Tagalog` 226, `Vietnamese` 225, `Gujarati` 217, `Arabic` 170, `Russian` 161, `Portuguese` 147, `Polish` 146, `Bosnian` 138, `Ukrainian` 130, `Somali` 98, `French` 97, `Amharic` 85, `Haitian Creole` 73, `Swahili` 72, `Marshallese` 50, `Karen` 47.
 

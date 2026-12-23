@@ -2829,6 +2829,23 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // two fingers move one at a time (a pointermove each), so a drag with both read as a pinch and back again on every step, and the zoom's
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
+  // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.72): both cities zoom toward the
+  // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
+  // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
+  // a flick keeps the map gliding, slowing over about a third of a second
+  let glide = null;
+  function stopGlide() { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } }
+  function startGlide(vx, vy) {
+    stopGlide(); const sp = Math.hypot(vx, vy); if (sp < 0.25) return; // px per ms
+    const k = Math.min(1, 3 / sp); glide = { vx: vx * k, vy: vy * k, t: performance.now(), raf: 0 };
+    const step = (now) => {
+      if (!glide) return; const dt = Math.min(50, now - glide.t); glide.t = now;
+      active().panPx(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
+      if (Math.hypot(glide.vx, glide.vy) < 0.02) { glide = null; return; }
+      glide.raf = requestAnimationFrame(step);
+    };
+    glide.raf = requestAnimationFrame(step);
+  }
   let twoReq = 0;
   function twoStep() {
     twoReq = 0; if (!drag || !drag.two || ptrs.size < 2 || !pinch) return;
@@ -2855,7 +2872,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     sc.addEventListener('contextmenu', (e) => { if (!e.target.closest(CTRL_SEL)) e.preventDefault(); });
     sc.addEventListener('pointerdown', (e) => {
       if (e.target.closest(CTRL_SEL)) return;
-      camTw = null;
+      camTw = null; stopGlide();
       // a new gesture starts clean: iOS can end a touch without a pointerup, and a stale second pointer would turn a one-finger drag into a pinch
       if (e.isPrimary) { ptrs.clear(); pinch = null; drag = null; }
       ptrs.set(e.pointerId, [e.clientX, e.clientY]); try { sc.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
@@ -2870,7 +2887,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
         if (drag.moved) {
           const m = mini();
-          if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); } else active().panPx(dx, dy);
+          if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); }
+          else if (S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
+          else {
+            active().panPx(dx, dy);
+            { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
+          }
           drag.x = e.clientX; drag.y = e.clientY; hideChip();
         }
         return;
@@ -2885,6 +2907,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
+      if (d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
       if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
@@ -2905,7 +2928,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     sc.addEventListener('wheel', (e) => {
       if (e.target.closest('.scene-key,.brctrls,.dlist')) return; // the key and the sound panel scroll themselves
-      e.preventDefault(); const m = mini();
+      e.preventDefault(); stopGlide(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
       if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
@@ -2966,7 +2989,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
     if (k === 'ArrowLeft') v.panPx(step, 0); else if (k === 'ArrowRight') v.panPx(-step, 0); else if (k === 'ArrowUp') v.panPx(0, step); else if (k === 'ArrowDown') v.panPx(0, -step);
-    else if (k === '+' || k === '=') v.zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') v.zoomAt(1 / 1.2);
+    else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
     else if (k === '[' || k === ']') {
       const list = activeFlights(); if (!list.length) { say('No records in flight right now.'); e.preventDefault(); return; }
@@ -5350,6 +5373,11 @@ function resize() {
   renderer.setSize(W, Hh, false);
 }
 const ray = new THREE.Raycaster();
+function miniGround(px, py) { // where a screen point meets the board's ground (y = 0), with the camera as it stands now
+  ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
+  const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null;
+  const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
+}
 function pickPlace(px, py, S) {
   const fp = flagAt(px, py, S); if (fp) return { type: 'pin', pin: fp };
   ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
@@ -5382,7 +5410,14 @@ window.MiniView = {
     App.cam.x += -dx * k * Math.cos(hd) - dy * k * v * Math.sin(hd);
     App.cam.z += dx * k * Math.sin(hd) - dy * k * v * Math.cos(hd);
   },
-  zoomAt(f) { App.cam.zoom = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f)); },
+  zoomAt(f, px, py) {
+    const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
+    // the point under the fingers or cursor stays under them, as in Full scale (decision 3.72); with no point given (keys, buttons) the zoom is about the middle
+    const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
+    App.cam.zoom = z1;
+    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }
+  },
+  groundAt: (px, py) => miniGround(px, py),
   // turn: positive turns the board clockwise on screen. direct: follow a drag without easing
   turn(rad, direct) { VIEW.headingT += rad; if (direct) VIEW.heading = VIEW.headingT; },
   tilt(deg, direct) { VIEW.pitchT = Math.max(PITCH_MIN, Math.min(PITCH_MAX, VIEW.pitchT + deg)); if (direct) VIEW.pitch = VIEW.pitchT; },
