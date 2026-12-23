@@ -124,6 +124,11 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .sheet { position:absolute; inset:0; background:var(--surface); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; z-index:3; }
 .sheet.open { transform:none; }
 .sheet-top { display:flex; align-items:center; gap:8px; padding:12px 12px 0; }
+#sheet-back { min-width:0; max-width:calc(100% - 56px); }
+#sheet-back svg { flex:none; }
+#sheet-back-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#sheet-close { margin-left:auto; flex:none; width:44px; min-height:44px; padding:0; justify-content:center; border-radius:999px; background:var(--page); }
+#sheet-close:hover { background:var(--ctrl); }
 #sheet-body { overflow:auto; padding:6px 20px 28px; }
 #sheet-title:focus { outline:none; }
 #sheet-title:focus-visible { outline:2px solid var(--blue); }
@@ -641,7 +646,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <p class="credit">Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="about/">About</a> · <a href="llms.txt">For agents</a> · <a href="explorer/">Data</a> · <a href="archive/">Archive</a> · <a href="systems-lens/" data-lens-open>Systems lens</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions#claude">Environmental impact</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">Code and data on GitHub</a></p>
     </div>
     <section id="sheet" class="sheet" hidden aria-labelledby="sheet-title">
-      <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></div>
+      <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sheet-back-l">Back</span></button><button class="btn ghost" id="sheet-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div id="sheet-body"></div>
     </section>
   </aside>
@@ -2202,15 +2207,33 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb']);
   const Sheet = {
     stack: [], opener: null,
-    open(view, opener) { if (!this.stack.length) this.opener = opener || document.activeElement; this.stack.push(view); this.render(); },
+    // a sheet already in the trail is gone back to, not stacked again, so loops (person → household → the same person…) can't grow it (decision 3.73)
+    // where each sheet in the trail was scrolled to, so Back lands where you left it and a new sheet starts at its top
+    keepScroll() { const t = this.stack[this.stack.length - 1]; if (t) t.scroll = $('#sheet-body').scrollTop; },
+    open(view, opener) {
+      if (!this.stack.length) this.opener = opener || document.activeElement;
+      this.keepScroll();
+      const at = this.stack.findIndex((v) => sameSheet(v, view));
+      if (at < 0) { this.stack.push(view); return this.render(); }
+      while (this.stack.length > at + 1) this.drop(this.stack.pop());
+      this.render();
+    },
     replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
-    back() {
-      const top = this.stack.pop();
+    drop(top) {
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
       if (top && top.type === 'hhday') unpinHousehold();
       if (top && top.type === 'pin') S.selPin = null;
+    },
+    back() {
+      this.drop(this.stack.pop());
       if (!this.stack.length) return this.close();
       this.render();
+    },
+    // the ✕: out of the whole trail at once; on a phone, the drawer shuts too, back to the city
+    closeAll() {
+      const phone = smallScreen();
+      this.close(phone);
+      if (phone) { openDrawer(false); $('#drawer-btn').focus(); }
     },
     close(noFocus) {
       for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
@@ -2232,12 +2255,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         body.innerHTML = '<p class="eyebrow"><span>Details</span></p><h2 id="sheet-title" tabindex="-1" class="title">Loading…</h2><p class="dim">Fetching the plan’s addresses.</p>';
         MVPlan.loadAddresses().then(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) Sheet.render(true); }).catch(() => { body.innerHTML = '<h2 id="sheet-title" tabindex="-1" class="title">The plan’s addresses didn’t load</h2>'; });
       } else body.innerHTML = bodyOf(v);
-      $('#sheet-back').setAttribute('aria-label', this.stack.length > 1 ? 'Back' : 'Close and return to activity');
+      if (v.type === 'hhday' && S.hhDay !== v.id) { unpinHousehold(); S.hhDay = v.id; pinHousehold(v.id); } // back onto a household's day keeps its paths drawn
+      const t0 = $('#sheet-title'); if (t0 && !(NEEDS_ADDR.has(v.type) && !MVPlan.addr)) v.label = sheetLabel(v, t0);
+      // Back names where it goes (decision 3.73)
+      const prev = this.stack[this.stack.length - 2], to = prev ? prev.label || 'Back' : 'Activity';
+      $('#sheet-back-l').textContent = to;
+      $('#sheet-back').setAttribute('aria-label', prev ? `Back to ${to}` : 'Close and return to activity');
+      $('#sheet-close').setAttribute('aria-label', smallScreen() ? 'Close and go back to the city' : 'Close');
+      if (!noFocus) body.scrollTop = v.scroll || 0;
       if (noFocus) { body.scrollTop = keep; if (hadTitle) { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); } } else { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); }
       S.place = v.type === 'place' ? v.b || (placeModel(v) || {}).b || null : null;
       applyHighlight(); syncChrome();
     },
   };
+  function sameSheet(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    for (const k of ['id', 'person', 'b', 'mini', 'key', 'd', 'nb', 'name', 'home', 'v3', 'kind']) if ((a[k] || '') !== (b[k] || '')) return false;
+    return true;
+  }
+  // the short name Back shows: a record by its category, anything else by its title
+  function sheetLabel(v, h) {
+    if (v.type === 'record') { const r = H.recById.get(v.id); if (r) return H.catLabel(r); }
+    return h.textContent.replace(/\s+/g, ' ').trim();
+  }
   function bodyOf(v) {
     switch (v.type) {
       case 'record': return recordHTML(H.recById.get(v.id));
@@ -3271,6 +3311,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
+    $('#sheet-close').addEventListener('click', () => Sheet.closeAll());
     $('#lens-btn').addEventListener('click', (e) => Lens.toggle(e.currentTarget));
     Find.init();
     $('#data-btn').addEventListener('click', (e) => Data.toggle(e.currentTarget));
