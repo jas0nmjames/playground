@@ -4,17 +4,28 @@ Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain 
 
 Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
+## What Medianville can’t see yet
+
+Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
+
+- **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.
+- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
+- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
+- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
+- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
+- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
+- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+
 ## What’s next
 
-The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Car movement is the known issue: cars don’t turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Since then, cars turn at their corners, start and park at the curb and keep their distance, and Full scale draws the walks home and to the bus.
 
-Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
+This is what Jason would like to do with it next, in no particular order:
 
-- Car movement, next: turns at corners, cars that start at the curb or fade in, and spacing between them, in both cities.
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
-- The systems lens’s Today plate made of the Miniature’s tiles, with a locator on the board.
 - A triple bottom line overlay: people, planet, profit.
-- Money between households, and the swaps (a relative’s ride, a grandparent’s day) that change existing records, in the next simulator run.
+- A ride from a relative or neighbor that saves an appointment missed after a broken car or a cancelled bus, in a later simulator run.
 - Evals of how realistic the records are.
 - Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 

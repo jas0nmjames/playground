@@ -78,11 +78,11 @@ Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. decl
 
 **Names on the Miniature.** Districts, communities and landmarks are named on chips pinned to the board by thin stems. The chips scale with the board, from 6 to 40 px, and the lower-ranked names give way where they would overlap ([3.57](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#357-miniature-labels-scale-with-the-board-clamped-640-px-lower-ranks-give-way), [3.58](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#358-miniature-labels-pinned-chips)).
 
-**People and cars are real trips.** Every walker, car and paratransit van is a record with a travel mode, routed along the plan’s streets, and no other car or van moves: there is no filler traffic in either city. Tap one to open its record; it shows the person’s age, and strollers, canes and wheelchairs appear only where the data calls for them. In Full scale on Balanced and High the camera follows the one you tap for a few seconds, and walking legs are drawn ([3.37](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#337-movers-are-records-in-motion-in-both-cities)). The one exception is Full scale’s **background crowd** on Balanced and High: people on the sidewalks who are not records, there so the streets don’t read as empty, as many as a district and hour suggest (a look, not data). Record walkers carry a small diamond in their record’s color, a tap on a crowd figure says what it is, and View settings turns the crowd off ([3.68](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)).
+**People and cars are real trips.** Every walker, car and paratransit van is a record with a travel mode, routed along the plan’s streets, and no other car or van moves: there is no filler traffic in either city. Tap one to open its record; it shows the person’s age, and strollers, canes and wheelchairs appear only where the data calls for them. In Full scale on Balanced and High the camera follows the one you tap for a few seconds, and walking legs are drawn ([3.37](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#337-movers-are-records-in-motion-in-both-cities)). Full scale also draws the walks a record implies but doesn’t list (the way home, the walk to and from a bus stop, the walk from a Downtown parking space), each as that record’s own person, so a tap opens the record and no one is invented ([#255](https://github.com/jas0nmjames/playground/pull/255)). Cars drive from the curb beside the home to the curb beside the place, round their corners, turn about their wheels and keep their distance; a driver who parks and walks parks first ([3.70](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#370-cars-drive-a-line-of-their-own-and-turn-about-their-wheels)). The one exception is Full scale’s **background crowd** on Balanced and High: people on the sidewalks who are not records, there so the streets don’t read as empty, as many as a district and hour suggest (a look, not data). Record walkers carry a small diamond in their record’s color, a tap on a crowd figure says what it is, and View settings turns the crowd off ([3.68](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)).
 
 **Full scale’s light and detail.** The sky follows the camera and lights the city with the sun: sky and hemisphere light, exposure and a grade on every quality level, the same look as the era kits lab, and cameras that keep the sun behind or beside you ([3.46](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.47](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). On Balanced and High, yard trees are the lab’s lobed trees ([3.48](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high)), shops and places carry lettered signs, streets have name blades, cars come in seven kinds, parking lots are about half full, windows have sills and muntins, porches have their own forms, and wires run between the poles ([3.36](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)). About half of Fox Hollow’s houses show owner changes (porches, sheds, fences, solar panels, new door colors) ([3.31](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). Era kit detail on Balanced and High: Downtown’s fronts, storefronts, street trees and warmer night windows; Open country’s farmsteads, barns and fence lines; Fox Hollow’s fronts and garage doors; Ashford Mills’ porches, owner colors and roof wear; Dunmore’s porches, garages and gardens; Larkin Avenue’s dormers, fences and back yards; street light pools at dusk ([3.60 to 3.66](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#360-downtown-frames-the-courthouse-era-kit-detail-per-district-starting-with-downtown)).
 
-**Moving around Full scale.** Drag (or swipe two fingers on a trackpad) to pan, scroll a mouse wheel or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Zoom past 40 m for street level; Back up (or B) lifts you out. The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today’s records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
+**Moving around Full scale.** Drag (or swipe two fingers on a trackpad) to pan, scroll a mouse wheel or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Both cities zoom toward your fingers or cursor. Zoom past 40 m for street level: the zoom glides toward the spot you aim at, and there one finger or a mouse drag looks around, as in a street view, instead of moving the map. Back up (or B) lifts you out ([3.72](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)). The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today’s records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it’s open. Tap a place for Fly here; Esc or Back returns you to where you were. Without WebGL, the map sheet is the page.
 
@@ -160,7 +160,7 @@ The first run was calibrated to these:
 - [Current Employment Statistics](https://www.bls.gov/ces/) (BLS): the industry mix of jobs
 - [Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve): about 43 payments per adult a month, 14% of them in cash
 - [Survey of Household Economics and Decisionmaking](https://www.federalreserve.gov/consumerscommunities/shed.htm) (Federal Reserve): 63% of adults could cover a $400 emergency
-- [United For ALICE](https://www.unitedforalice.org/): about 4 in 10 households below the ALICE threshold
+- [United For ALICE](https://www.unitedforalice.org/): about 4 in 10 households below the ALICE threshold. ALICE stands for Asset Limited, Income Constrained, Employed: households that earn above the poverty line but less than the cost of basics where they live
 - [Consumer Expenditure Survey](https://www.bls.gov/cex/) (BLS): the order of spending, housing first, then transportation, then food
 - 2027 program figures from [Social Security](https://www.ssa.gov/cola/), [SNAP](https://www.fns.usda.gov/snap) and [Medicare](https://www.medicare.gov/basics/costs/medicare-costs)
 
@@ -241,7 +241,7 @@ Households in both versions are built by rule to match national shares. They are
 
 Main limits:
 
-- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Money from family and friends after a shortfall is not.
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day ([5.14](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)).
 - The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
@@ -249,7 +249,7 @@ Main limits:
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.
-- Car movement is rough in places: cars turn without easing, some start at the curb or fade in, and they can bunch up.
+- The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
 - On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 ### From the close reading
@@ -262,19 +262,6 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 - Overdraft fees fall on fewer accounts than in life.
 - Some 2027 figures, such as the Medicare Part B premium, are projections.
 
-## What Medianville can’t see yet
-
-Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
-
-- **Money between households.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), but money from family and friends after a shortfall isn’t, and neither is a grandparent covering a sick child’s day.
-- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
-- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
-- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
-- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
-- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
-- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
-- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
-
 ---
 
 <!-- https://medianville.jasonjames.works/agents/about/part-2.md -->
@@ -283,17 +270,28 @@ Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain 
 
 Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
+## What Medianville can’t see yet
+
+Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
+
+- **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.
+- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
+- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
+- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
+- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
+- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
+- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+
 ## What’s next
 
-The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Car movement is the known issue: cars don’t turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Since then, cars turn at their corners, start and park at the curb and keep their distance, and Full scale draws the walks home and to the bus.
 
-Medianville is finished for now. This is what Jason would like to do with it next, in no particular order:
+This is what Jason would like to do with it next, in no particular order:
 
-- Car movement, next: turns at corners, cars that start at the curb or fade in, and spacing between them, in both cities.
 - A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
-- The systems lens’s Today plate made of the Miniature’s tiles, with a locator on the board.
 - A triple bottom line overlay: people, planet, profit.
-- Money between households, and the swaps (a relative’s ride, a grandparent’s day) that change existing records, in the next simulator run.
+- A ride from a relative or neighbor that saves an appointment missed after a broken car or a cancelled bus, in a later simulator run.
 - Evals of how realistic the records are.
 - Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
 
@@ -834,7 +832,7 @@ A record from the block's households that matches a pattern (the first that matc
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `larkin`, on Larkin Ave. Red-rated in 1938, split by the interstate spur in 1961, and left with check cashers when the branches closed.
+Block id `larkin`, on Larkin Ave. Marked red, the riskiest grade for lenders, on a 1938 federal map; split by the interstate spur in 1961; and left with check cashers when the branches closed.
 
 The simulator puts 420 of the district's households on this block (`block_id = larkin` in households.csv and records.csv).
 
@@ -907,7 +905,7 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red in 1938, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
+- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
   - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending. Evidence: E139, E141. Source: HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47).
 - **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.

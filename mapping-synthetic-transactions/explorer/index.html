@@ -392,6 +392,7 @@ html.embed .ext { display:none; }
     care_and_household: 'Care and household', utilities: 'Utilities', housing: 'Housing', business: 'Business', giving_faith: 'Giving and faith', work: 'Work', civic_legal: 'Civic and legal', public_services: 'Public services' };
   const TIERS = ['poverty', 'alice', 'above'];
   const TIER_L = ['Below the poverty line', 'ALICE', 'Above ALICE', 'No household'];
+  const TIER_SUB = ['', 'working, short of basic costs', 'covers basic costs', '']; // the city's gloss (first-visitor review 5)
   const jobLab = (cat) => human(String(cat).split('.').pop());
   const domOf = (cat) => String(cat).split('.')[0];
   const BAD = new Set(['declined', 'abandoned', 'failed', 'rescheduled']);
@@ -632,7 +633,7 @@ html.embed .ext { display:none; }
       catFacet(R, 'outcome', 'outcome', 'Outcome', { lab: (v) => OUT_L[v] || human(v) }),
       arrFacet(R.dom, R.doms.map((x) => DOM_L[x] || human(x)), 'area', 'Area of life'),
       catFacet(R, 'job_category', 'job', 'Job', { lab: jobLab, sub: (v) => DOM_L[domOf(v)] || human(domOf(v)), extra: { filterable: true } }),
-      arrFacet(R.tier, TIER_L, 'tier', 'Household income tier', { fixed: true, open: true }),
+      arrFacet(R.tier, TIER_L, 'tier', 'Household income tier', { fixed: true, open: true, subs: TIER_SUB }),
       catFacet(R, 'district', 'district', 'District', { lab: dname, extra: { fixed: true, byValue: true } }),
       tagFacet(R.fric, 'friction', 'Friction'),
       catFacet(R, 'fee_type', 'fee', 'Fee charged', { extra: { filterable: true } }),
@@ -702,7 +703,7 @@ html.embed .ext { display:none; }
     if (L) { const cc = L.cols.could_cover_400_emergency; for (let i = 0; i < HH.n; i++) { const l = HH.led[i]; if (l >= 0) cover[i] = L.s('could_cover_400_emergency', l) === 'yes' ? 0 : 1; } }
     const noteClean = (t) => { t = t.trim(); if (!t || /=/.test(t)) return ''; if (t.startsWith('facility:')) return 'group_quarters_facility'; return t; };
     const hhF = [
-      arrFacet(HH.tier, TIER_L.slice(0, 3), 'tier', 'Income tier', { fixed: true, open: true }),
+      arrFacet(HH.tier, TIER_L.slice(0, 3), 'tier', 'Income tier', { fixed: true, open: true, subs: TIER_SUB }),
       arrFacet(todayArr, todayTags, 'today', 'Today', { multi: true, of: todayOf, fixed: true, open: true }),
       catFacet(HH, 'district', 'district', 'District', { lab: dname, extra: { fixed: true, byValue: true } }),
       catFacet(HH, 'household_type', 'type', 'Household type', { lab: hhType }),
@@ -750,7 +751,7 @@ html.embed .ext { display:none; }
     const perF = [
       arrFacet(ageArr, ageBands.map((b) => b[2]), 'age', 'Age', { fixed: true, open: true }),
       catFacet(P, 'employment_status', 'emp', 'Work', { extra: { open: true } }),
-      arrFacet(P.tier, TIER_L.slice(0, 3), 'tier', 'Household income tier', { fixed: true }),
+      arrFacet(P.tier, TIER_L.slice(0, 3), 'tier', 'Household income tier', { fixed: true, subs: TIER_SUB }),
       arrFacet(P.dist, pDistLab, 'district', 'District', { fixed: true, byValue: true, raw: HH.cols.district.d }),
       arrFacet(pFailArr, ["Something didn't work", 'Everything worked', 'No records today'], 'today', 'Today', { fixed: true }),
       catFacet(P, 'health_coverage', 'cov', 'Health coverage'),
@@ -1111,7 +1112,7 @@ html.embed .ext { display:none; }
         <div class="tile"><span class="lbl">Unpaid work</span><span class="val">${hrs(unpaidMin)}</span></div>
       </div>
       <div class="cards">
-        <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out).</p>
+        <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out). ALICE (Asset Limited, Income Constrained, Employed) is United For ALICE’s name for households that earn above the poverty line but less than the basic cost of living.</p>
           ${bars([0, 1, 2], (t) => tierFail[t] / tierHH[t], (t) => TIER_L[t], (t) => `${pct(tierFail[t], tierHH[t])}<small>${fmt(tierFail[t])}</small>`, (t) => 'hhfail:' + t, true)}</div>
         <div class="card"><h3>Fees by income tier</h3><p class="cap">Fees charged on records of households in each tier, and the fee type that cost them most.</p>
           <table class="mini"><thead><tr><th>Tier</th><th>Fees</th><th>Per household</th><th>Largest fee</th></tr></thead><tbody>

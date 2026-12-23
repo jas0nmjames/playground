@@ -1470,14 +1470,14 @@
    "district": "D2",
    "districtName": "Inner suburbs",
    "street": "Larkin Ave",
-   "summary": "Red-rated in 1938, split by the interstate spur in 1961, and left with check cashers when the branches closed.",
+   "summary": "Marked red, the riskiest grade for lenders, on a 1938 federal map; split by the interstate spur in 1961; and left with check cashers when the branches closed.",
    "plateSubs": [
     "the day’s records",
     "jobs, banks, prices",
     "routes, zoning, state law",
     "highway, air, floodplain",
     "languages, congregations",
-    "1938 grades, 1961, 1983"
+    "1938 loan map, 1961, 1983"
    ],
    "select": {
     "n": 420,
@@ -1712,7 +1712,7 @@
       "these blocks “hazardous”"
      ],
      "title": "Rated “hazardous” on the 1938 appraisal map",
-     "body": "A federal appraisal map graded the Larkin Avenue blocks red in 1938, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.",
+     "body": "In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.",
      "draw": {
       "5": [
        {
