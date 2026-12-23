@@ -2241,7 +2241,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'group': return groupHTML(v);
       case 'district': case 'nb': return areaHTML(v);
       case 'scenery': return sceneryHTML(v);
-      default: return hhDayHTML(v.id);
+      default: return hhDayHTML(v.id, v.person);
     }
   }
   // ring on the Miniature's building, or in Full scale the ring and the tint (item 4)
@@ -2284,13 +2284,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     parse() {
       const q = new URLSearchParams(location.hash.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
       const cam = q.get('cam');
-      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
+      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
     build() {
       const top = Sheet.stack[Sheet.stack.length - 1], p = [];
       p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
-      else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'hhday') p.push(top.person ? 'person=' + encodeURIComponent(top.person) : 'household=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'party' && isRealOrg(H.party.get(top.id))) p.push('org=' + encodeURIComponent(top.id));
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b), 'plan=' + MVPlan.PLAN); }
       else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b), 'plan=' + MVPlan.PLAN); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
@@ -2347,7 +2348,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const a = building ? miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]) : null;
       if (a) App.camTo(a[0], a[a.length > 2 ? 2 : 1], 1.6); else { const m = MVPlan.planToMini(pt.x, pt.z); App.camTo(m[0], m[1], building ? 1.6 : 1.1); }
     }
-    if (o.noSheet) { say(`${sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''}.`); return true; }
+    if (o.noSheet) { const w = sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''; if (w) say(`${w}.`); return true; }
     say(`${sheet ? (sheet.name || (sheet.type === 'nb' ? sheet.name : MVPlan.DNAME[sheet.d])) : (placeModel(Sheet.stack[Sheet.stack.length - 1]) || {}).name || 'Place'} open.`);
     return true;
   };
@@ -2442,7 +2443,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}
       <div class="closer" style="margin-top:12px">${lensRow(p.recs[0] ? p.recs[0].district : 'D1', null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
   }
-  function hhDayHTML(id) {
+  // a person's day (#person=, the explorer's "See their day in the city"): the household's day sheet, kept to the records where
+  // they act, benefit, pay or are paid. Their household's paths stay drawn, as for the household's day.
+  const isRealOrg = (p) => !!(p && p.type === 'org' && H.realLoaded && !String(p.id).startsWith('ORG-'));
+  function personRecords(pid, hh) {
+    const p = H.party.get(hh), mine = (r) => r.actor_person_id === pid || r.beneficiary_person_id === pid || r.from_party_id === pid || r.to_party_id === pid;
+    return H.records.filter((r) => (r.household_id === hh || r._from === p || r._to === p) && mine(r));
+  }
+  function hhDayHTML(id, person) {
+    if (person) return personDayHTML(id, person);
     const p = H.party.get(id), all = H.records.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
     const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
     const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
@@ -2452,6 +2461,20 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       ${standsLine(p)}
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
+      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
+  }
+  function personDayHTML(id, pid) {
+    const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
+    const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
+    const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
+    const db = !p.block && Lens.districtBlock(p.dist);
+    return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(H.personLabel ? H.personLabel(pid) : 'Person ' + pid)}</h2><p class="dim">In ${esc(p.name)}${p.info ? ` · ${esc(hhInfo(p))}` : ''}</p><p class="dim">${esc(whereOf(p))} · so far, to ${H.fmt(S.t)}</p>
+      <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
+      ${standsLine(p)}
+      <button class="btn wide" data-hhday="${esc(id)}">See the whole household’s day</button>
+      <p class="dim small">Their household’s paths stay drawn on the city while this is open.</p>
+      <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${explorerGo('person', pid, `${esc(pid)}: who they are and every record`)}</div>
       <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
       ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
   }
@@ -2469,9 +2492,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
     return '';
   }
-  function openHouseholdDay(id) {
+  function openHouseholdDay(id, person) {
     unpinHousehold(); S.hhDay = id; pinHousehold(id);
-    Sheet.open({ type: 'hhday', id });
+    Sheet.open(person ? { type: 'hhday', id, person } : { type: 'hhday', id });
   }
   function unpinHousehold() {
     if (!S.hhDay) return;
@@ -2953,7 +2976,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function selectionPhrase() {
     const t = Sheet.stack[Sheet.stack.length - 1]; if (!t) return '';
     if (t.type === 'record') return `Record ${t.id} open.`;
-    if (t.type === 'hhday') return `Household ${t.id} open.`;
+    if (t.type === 'hhday') return t.person ? `Person ${t.person}'s day open.` : `Household ${t.id} open.`;
     if (t.type === 'place') { const m = placeModel(t); return m ? `${m.name} open.` : ''; }
     if (t.type === 'district') return `${MVPlan.DNAME[t.d]} details open.`;
     if (t.type === 'nb') return `${t.name} details open.`;
@@ -3247,7 +3270,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // link would (#record= / #household=, openFromHash), without reloading the day. The link replaces the overlay's #data entry.
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data || e.data.source !== 'medianville-explorer' || e.data.type !== 'city') return;
-      const h = String(e.data.hash || ''); if (!/^(record|household)=[^&#]+$/.test(h)) return;
+      const h = String(e.data.hash || ''); if (!/^(record|household|person|org)=[^&#]+$/.test(h)) return;
       if (Data.on) Data.close(true);
       try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (err) { /* a sandboxed frame */ }
       Hash.ready = false; Hash.last = null; openFromHash();
@@ -3625,6 +3648,27 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         let last = null; for (const r of H.records) if (r.household_id === hp.household) last = r;
         setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
         openHouseholdDay(hp.household);
+        if (smallScreen()) openDrawer(true);
+      }
+    } else if (hp.person) {
+      // a person's day: paused on their last record, as a household's day is, in the household's day sheet kept to them
+      const hh = H.personHH && H.personHH.get(hp.person);
+      if (hh) {
+        const all = personRecords(hp.person, hh.id), last = all[all.length - 1];
+        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
+        openHouseholdDay(hh.id, hp.person);
+        if (smallScreen()) openDrawer(true);
+      }
+    } else if (hp.org) {
+      // an organization: its own sheet (its latest records), paused on its last record, and the camera on its building when it has one
+      const p = H.party.get(hp.org);
+      if (isRealOrg(p)) {
+        let last = null; for (const r of H.records) if (r._from === p || r._to === p) last = r;
+        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
+        try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet still opens */ }
+        const site = MVPlan.partySite(p.id);
+        if (site && !site.outside && site.b && !hp.cam4 && !hp.cam3) await App.flyToPlace({ building: site.b }, { noSheet: true }).catch(() => {});
+        Sheet.stack.length ? Sheet.replace({ type: 'party', id: p.id }) : Sheet.open({ type: 'party', id: p.id }, scene());
         if (smallScreen()) openDrawer(true);
       }
     }
