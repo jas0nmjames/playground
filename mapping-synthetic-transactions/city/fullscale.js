@@ -576,6 +576,7 @@ const FullView = {
   followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
   stopFollow: () => !!V.movers && V.movers.stopFollow(),
   moverStats: () => (V.movers ? V.movers.stats() : null),
+  _moverTiming: () => (V.movers ? V.movers.timing() : null), // ms a frame: all the movers' work, and the walks' (legs.csv) share
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),

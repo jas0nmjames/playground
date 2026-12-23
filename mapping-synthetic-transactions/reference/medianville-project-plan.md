@@ -67,7 +67,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - Cause: decision [3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities) made every mover a record, and the simulator records only errand trips. About 36 walkers in Downtown at noon, against 100 on one lab block.
 - Options:
   - (a) A background crowd that can be turned off, using the era kits lab's looping movement and Full scale's figures. Partly reverses [3.37](../story/decisions.md#337-movers-are-records-in-motion-in-both-cities). Jason's current lean.
-  - (b) Add the missing trips (walks home, park-and-walk). Simulator half built (2.4, `legs.csv`); the viewer half is not.
+  - (b) Add the missing trips (walks home, park-and-walk). Simulator half in 2.4 (`legs.csv`, PR [#249](https://github.com/jas0nmjames/playground/pull/249)). Viewer half in review (Dec 23, branch `claude/project-thread-bkx6er`): Full scale draws each walk in `data/runs/v2/legs/<date>.csv.gz` as its record's person on a stretch of the record's own route (tap opens the record; no new people). Downtown at noon from 500 m: 10-15 walkers in view without, 138-173 with (High). Walks cost about 2 ms of the movers' frame work in a headless test; the file is 2.5 MB a day and about 0.3 s to read, after the day has opened. The 19 days' files go in once the rebuilt days are in. Test: tests/viewer/legs.test.cjs.
   - (c) People linger at their destinations for the record's time_minutes.
 - Suggested: (c) now, (b) with U5's re-run, (a) only if Downtown still feels empty. Jason decides.
 
