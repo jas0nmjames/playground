@@ -2745,29 +2745,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // two fingers move one at a time (a pointermove each), so a drag with both read as a pinch and back again on every step, and the zoom's
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
-  // Movement trial (Jason, Dec 23): ?move=2 tries one set of movement rules for both cities: the Miniature zooms toward the fingers, a
-  // one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. &through=1 adds zooming
-  // through: past the Miniature's closest zoom into Full scale at that spot, and past Full scale's widest back to the Miniature. Without
-  // the flags, movement is as it was, so the two can be compared on the same preview
-  const QS = new URLSearchParams(location.search), MOVE2 = QS.get('move') === '2', THROUGH = MOVE2 && QS.get('through') === '1';
-  App.move2 = MOVE2;
-  const through = { over: 1, t: 0, lock: 0 };
-  function zoomScene(f, px, py) {
-    const v = active(); if (!THROUGH) return v.zoomAt(f, px, py);
-    const now = performance.now();
-    if (now < through.lock) { through.lock = Math.max(through.lock, now + 300); return; } // the rest of the pinch that went through
-    const full = S.view === 'full', val = () => (full ? (v.getCam ? v.getCam().h : 0) : App.cam.zoom), before = val();
-    v.zoomAt(f, px, py);
-    const stuck = Math.abs(val() - before) < 1e-9 * Math.max(1, before), want = full ? f < 1 && before > 1000 : S.view === 'mini' && f > 1;
-    if (now - through.t > 900) through.over = 1;
-    through.t = now;
-    if (!stuck || !want) { through.over = 1; return; }
-    if (through.over === 1) toast(full ? 'Keep zooming out to go back to the Miniature.' : 'Keep zooming in to go into Full scale here.');
-    through.over *= full ? 1 / f : f;
-    if (through.over < 1.6) return;
-    through.over = 1; through.lock = now + 1200;
-    if (!full) { const g = v.groundAt && px != null ? v.groundAt(px, py) : null; if (g) { App.cam.x = g[0]; App.cam.z = g[1]; } setView('full'); } else setView('mini');
-  }
+  // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.70): both cities zoom toward the
+  // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
+  // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
   // a flick keeps the map gliding, slowing over about a third of a second
   let glide = null;
   function stopGlide() { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } }
@@ -2786,7 +2766,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function twoStep() {
     twoReq = 0; if (!drag || !drag.two || ptrs.size < 2 || !pinch) return;
     const t = twoPts(), r = scene().getBoundingClientRect(), m = mini(), zooming = pinch.zooming || (pinch.d0 > 0 && t.d > 0 && Math.abs(Math.log(t.d / pinch.d0)) > 0.06);
-    if (zooming && t.d > 0) { const from = pinch.zooming ? pinch.d : pinch.d0; if (from > 0) zoomScene(t.d / from, t.mx - r.left, t.my - r.top); }
+    if (zooming && t.d > 0) { const from = pinch.zooming ? pinch.d : pinch.d0; if (from > 0) active().zoomAt(t.d / from, t.mx - r.left, t.my - r.top); }
     if (m) { m.turn(Math.atan2(Math.sin(t.ang - pinch.ang), Math.cos(t.ang - pinch.ang)), true); m.tilt((t.my - pinch.my) * 0.18, true); }
     pinch = Object.assign(t, { d0: pinch.d0, zooming });
   }
@@ -2824,10 +2804,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (drag.moved) {
           const m = mini();
           if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); }
-          else if (MOVE2 && S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
+          else if (S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
           else {
             active().panPx(dx, dy);
-            if (MOVE2) { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
+            { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
           }
           drag.x = e.clientX; drag.y = e.clientY; hideChip();
         }
@@ -2843,7 +2823,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
-      if (MOVE2 && d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
+      if (d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
       if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
@@ -2868,8 +2848,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
       if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
-      if (k === 'pinch') { zoomScene(Math.exp(-e.deltaY * 0.01), px, py); return; } // a trackpad pinch zooms smoothly with the fingers
-      zoomScene(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
+      if (k === 'pinch') { active().zoomAt(Math.exp(-e.deltaY * 0.01), px, py); return; } // a trackpad pinch zooms smoothly with the fingers
+      active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
     }, { passive: false });
     sc.addEventListener('keydown', sceneKey);
   }
@@ -2925,7 +2905,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
     if (k === 'ArrowLeft') v.panPx(step, 0); else if (k === 'ArrowRight') v.panPx(-step, 0); else if (k === 'ArrowUp') v.panPx(0, step); else if (k === 'ArrowDown') v.panPx(0, -step);
-    else if (k === '+' || k === '=') zoomScene(1.2); else if (k === '-' || k === '_' || k === '−') zoomScene(1 / 1.2);
+    else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
     else if (k === '[' || k === ']') {
       const list = activeFlights(); if (!list.length) { say('No records in flight right now.'); e.preventDefault(); return; }
@@ -3263,7 +3243,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       else S.speed = +i.value;
     }));
     $('#play').addEventListener('click', () => setPlaying(!S.playing));
-    $('#zin').addEventListener('click', () => zoomScene(1.25)); $('#zout').addEventListener('click', () => zoomScene(1 / 1.25));
+    $('#zin').addEventListener('click', () => active().zoomAt(1.25)); $('#zout').addEventListener('click', () => active().zoomAt(1 / 1.25));
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
     $('#rise').addEventListener('click', backUp);
@@ -5322,8 +5302,8 @@ window.MiniView = {
   },
   zoomAt(f, px, py) {
     const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
-    // the movement trial (?move=2): the point under the fingers or cursor stays under them, as in Full scale; without it the zoom is about the middle
-    const a = App.move2 && px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
+    // the point under the fingers or cursor stays under them, as in Full scale (decision 3.70); with no point given (keys, buttons) the zoom is about the middle
+    const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
     App.cam.zoom = z1;
     if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }
   },

@@ -1,11 +1,11 @@
-// Movement trial (?move=2&through=1, Jason, Dec 23): the Miniature zooms toward the cursor, zooming past its closest view goes into Full scale and
-// past Full scale's widest back to the Miniature, one finger at street level looks around without moving the eye, and a flick glides on.
+// Movement rules (decision 3.70, Jason's pick Dec 23): the Miniature zooms toward the cursor and stops at its closest view (no zooming through into
+// Full scale), one finger at street level looks around without moving the eye, and a flick glides on.
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
 (async () => {
   const { srv, url } = await serve(); const browser = await chromium.launch();
   const { page, log } = await open(url, browser, { width: 1440, height: 900 });
-  await page.goto(url + '?intro=0&move=2&through=1', { timeout: 180000 }); await waitDay(page);
+  await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
   // Miniature: zoom toward cursor
   const mini = await page.evaluate(async () => {
     App.setPlaying(false); const v = App.views.mini, sc = document.getElementById('scene').getBoundingClientRect();
@@ -15,13 +15,15 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
   });
   console.log('mini anchor', JSON.stringify(mini));
   assert.ok(Math.hypot(mini.a[0] - mini.b[0], mini.a[1] - mini.b[1]) < 1e-3, 'the Miniature keeps the point under the cursor');
-  // through: wheel in at the limit
+  // pinch in past the limit
   const sc = await page.evaluate(() => { const b = document.getElementById('scene').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
   await page.mouse.move(sc[0], sc[1]);
   const pinchIn = (dy) => page.evaluate(async (dy) => { const sc = document.getElementById('scene'), b = sc.getBoundingClientRect();
     for (let i = 0; i < 60; i++) { sc.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, ctrlKey: true, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, bubbles: true, cancelable: true })); } }, dy);
   await pinchIn(-8); await page.waitForTimeout(1500);
-  assert.strictEqual(await page.evaluate(() => App.S.view), 'full', 'zooming in past the Miniature goes into Full scale');
+  assert.strictEqual(await page.evaluate(() => App.S.view), 'mini', 'zooming in past the Miniature stays in the Miniature');
+  assert.ok(await page.evaluate(() => Math.abs(App.cam.zoom - App.ZMAX) < 1e-9), 'at its closest view');
+  await page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; v.setQuality('light'); });
   await page.waitForFunction(() => window.FullView && FullView._state && FullView._state().chunks >= 4, null, { timeout: 180000, polling: 500 });
   // look at street level
   const look = await page.evaluate(async () => {
@@ -54,11 +56,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
   })();
   console.log('glide moved after release (m)', fl.after.toFixed(1));
   assert.ok(fl.after > 1, 'a flick glides on');
-  // zoom out past the county: back to the Miniature
-  await page.evaluate(() => FullView.setCam({ h: 40000 })); await page.waitForTimeout(300);
-  await pinchIn(8); await page.waitForTimeout(3000);
-  assert.strictEqual(await page.evaluate(() => App.S.view), 'mini', 'zooming out past the county goes back to the Miniature');
   assert.deepStrictEqual(log.errors.filter((e) => !/WebGL/.test(e)), [], 'no page errors');
-  console.log('move-trial: ok');
+  console.log('move-rules: ok');
   await browser.close(); srv.close();
 })().catch(e=>{console.error(e);process.exit(1)});
