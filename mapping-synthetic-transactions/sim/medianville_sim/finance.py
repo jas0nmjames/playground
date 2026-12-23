@@ -419,6 +419,13 @@ def build_bills(sim):
                 H.flags.add("propane")
                 if rng.random() < .4:
                     add("propane_budget_plan", propane, rng.uniform(110, 190))
+        # Water and trash by district (gap F-m, read Dec 23, 2026; design choices, not counts from a source):
+        # D6 (open country) has no water utility in orgs.py: homes there are taken to be on private wells and
+        # septic, so no water bill, and 70% pay the private hauler (GreenBin, D3-D6); the rest are taken to haul
+        # their own to a county drop-off, which leaves no record. D1 and D2 get city water and sewer but no trash
+        # bill: city pickup is taken to be paid through property taxes and rents, as in many cities. D3-D5 get
+        # both. Renters get these bills only when utilities are not included (35%). Changing any of this is a
+        # run change; none is planned.
         if H.tenure != "renter" or (not H.util_incl and rng.random() < .35):
             if d == "D6":
                 if rng.random() < .7:

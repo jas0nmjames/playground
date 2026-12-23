@@ -102,7 +102,7 @@ Tap a walker or car to see the record it's carrying out, with that household's d
 
 ### H6. A one-to-one city (added 2026-11-26)
 
-Make the Miniature big enough that each household has its own dwelling and each organization its own building. The run has 43,450 households (41,400 plus 2,050 group-quarters units), 99,694 people and 1,672 organizations; the board has 225 homes and 101 business buildings.
+Make the Miniature big enough that each household has its own dwelling and each organization its own building. The v2 baseline has 43,499 households.csv rows (41,400 households plus 2,099 one-person group-quarters units), 99,743 people and 1,820 organizations (1,741 local); v1 had 43,450, 99,694 and 1,672 (updated Dec 23, 2026, gap F-n); the board has 225 homes and 101 business buildings.
 
 1. Drawing it. Probably 15,000 to 25,000 buildings, since apartments hold many households. Split the city into chunks with levels of detail: full look 4 near the camera, simple boxes in the middle distance, flat colour far away (it reads like the Map when zoomed out). Generate the layout from the seed on the device, so it adds almost nothing to the download.
 2. Placing the data. Assign each household a dwelling and each organization a building in its district, as a step after the simulation (like `blocks.json` tagging, drawing no random numbers from the simulator), so frozen runs stay valid. Every tap then lands on one household or business, and every mover can be one real trip (H5).
