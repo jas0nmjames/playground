@@ -1,0 +1,23 @@
+{
+ "by_job": {
+  "care_and_household.caregiving_visit": 2064,
+  "community.help_other_household": 2223,
+  "community.neighbor_help": 1580,
+  "community.volunteering": 4201
+ },
+ "help_records_completed": 10068,
+ "seams": {
+  "drove_over_on_a_ride": 30,
+  "evening_before_4pm": 99,
+  "neighbor_over_5_miles": 134,
+  "no_bus_took_a_ride_on_a_bike": 45,
+  "practice_before_230pm": 108,
+  "ride_by_transit": 60,
+  "ride_given_with_vision_disability": 10,
+  "ride_on_a_record_with_no_trip": 773,
+  "ride_on_a_walk": 368,
+  "school_for_child_under_5": 274,
+  "school_pickup_outside_2_to_630pm": 313,
+  "them_for_one_named_relative": 934
+ }
+}
