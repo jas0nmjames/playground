@@ -27,8 +27,10 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
       await page.evaluate(([t, d]) => { const c = MVPlan.districts[d].centre; App.seek(t); App.setPlaying(false); FullView.flyTo({ x: c[0], z: c[1], h: 500, heading: 0, pitch: 55 }, { instant: true }); }, [t, d]);
       await wait(page, () => { const s = FullView.moverStats(); return s && s.graph && FullView._movers().filter((m) => m.kind !== 1).length > 10; }, null, 300000);
       await page.waitForTimeout(4000);
+      await wait(page, () => !FullView.moverStats().unbuilt, null, 400000); // every drawn car's line is built (a few a frame)
       await page.evaluate(() => FullView._moverSpacing(false)); await page.waitForTimeout(1500); const a = await overlaps();
       await page.evaluate(() => FullView._moverSpacing(true)); await page.waitForTimeout(1500); if (process.env.DBG) await page.evaluate(() => (window.__dbg = 1)); const b = await overlaps(); await page.evaluate(() => (window.__dbg = 0));
+      if (process.env.DBG4) console.log('STATS', JSON.stringify(await page.evaluate(() => { const s = FullView.moverStats(), l = FullView._movers(); return { live: s.live, cap: s.cap, walk: l.filter((m) => m.kind === 1).length, car: l.filter((m) => m.kind !== 1).length, done: l.filter((m) => m.done).length, unbuilt: s.unbuilt }; })));
       console.log('at', t, d, 'spacing off', JSON.stringify(a), 'on', JSON.stringify(b));
       res.off.cars += a.cars; res.off.n += a.n; res.on.cars += b.cars; res.on.n += b.n;
     }

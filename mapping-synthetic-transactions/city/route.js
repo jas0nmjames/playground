@@ -231,11 +231,16 @@
     const M = X.length, c = new Float64Array(M), FX = new Float64Array(M), FZ = new Float64Array(M), FG = new Float64Array(M), FG2 = new Float64Array(M), FW = new Float64Array(M); c[0] = -2 * w;
     for (let j = 1; j < M; j++) { const l = Math.hypot(X[j] - X[j - 1], Z[j] - Z[j - 1]); c[j] = c[j - 1] + l; FX[j] = FX[j - 1] + l * (X[j] + X[j - 1]) / 2; FZ[j] = FZ[j - 1] + l * (Z[j] + Z[j - 1]) / 2; FG2[j] = FG2[j - 1] + l * FG[j - 1] + 0.5 * l * l * G[j - 1]; FG[j] = FG[j - 1] + l * G[j - 1]; FW[j] = FW[j - 1] + l * GW[j - 1]; }
     const len = c[M - 1] - 2 * w;
-    const D = { X: Float64Array.from(X), Z: Float64Array.from(Z), G: Float64Array.from(G), GW: Float64Array.from(GW), c, FX, FZ, FG, FG2, FW, w0, len, V, A, wb: o.wb || 0 };
+    const D = { X: Float64Array.from(X), Z: Float64Array.from(Z), G: Float64Array.from(G), GW: Float64Array.from(GW), c, FX, FZ, FG, FG2, FW, w0, len, V, A, wb: 0 }; // the wheelbase is set once the speeds are known (the speed limits read the line itself)
     // speed limits: round each of the centre line's points, where the driven line can bend, how sharply it turns (its heading over a short
     // stretch on either side), with the sideways limit giving the speed; straight stretches between are free
     const S = [], VL = [], cand = [0, len], qa = {}, qb = {}, qc = {};
-    for (let j = 1; j < M - 1; j++) { const wj = winAt(D, c[j]); for (const k of [-1, -0.5, -0.2, 0, 0.2, 0.5, 1]) { const s = c[j] + k * wj; if (s > 0 && s < len) cand.push(s); } }
+    // (only where the line bends or its lane changes: a road's straight run has many points that bend it by nothing)
+    for (let j = 1; j < M - 1; j++) {
+      const ax = X[j] - X[j - 1], az = Z[j] - Z[j - 1], bx = X[j + 1] - X[j], bz = Z[j + 1] - Z[j], la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+      if (la > 0 && lb > 0 && (ax * bx + az * bz) / (la * lb) > 0.9986 && G[j - 1] === G[j]) continue; // under 3°, same lane
+      const wj = winAt(D, c[j]); for (const k of [-1, -0.5, -0.2, 0, 0.2, 0.5, 1]) { const s = c[j] + k * wj; if (s > 0 && s < len) cand.push(s); }
+    }
     cand.sort((x, y) => x - y);
     let last = -1;
     for (const s of cand) {
@@ -252,7 +257,7 @@
     for (let i = 1; i < N; i++) Vv[i] = Math.min(Vv[i], Math.sqrt(Vv[i - 1] * Vv[i - 1] + 2 * A * (S[i] - S[i - 1])));
     for (let i = N - 2; i >= 0; i--) Vv[i] = Math.min(Vv[i], Math.sqrt(Vv[i + 1] * Vv[i + 1] + 2 * A * (S[i + 1] - S[i])));
     for (let i = 1; i < N; i++) T[i] = T[i - 1] + segT(S[i] - S[i - 1], Vv[i - 1], Vv[i], V, A);
-    D.s = Float64Array.from(S); D.v = Vv; D.t = T; D.T = T[N - 1];
+    D.s = Float64Array.from(S); D.v = Vv; D.t = T; D.T = T[N - 1]; D.wb = o.wb || 0;
     return D;
   }
   const unit = (a, b) => { const x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
