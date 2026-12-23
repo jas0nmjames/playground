@@ -1,20 +1,20 @@
-R0035561|my heart pill runs out|have the refill mailed to the house|not drive to town for a $2 copay|A 65-year-old on SSI paid a $2.00 copay for a generic refill mailed from ScriptPost; her Medicare drug plan paid the other $2.32.
+R0035561|my prescription runs out|have the refill mailed to the house|skip the drive to town for a $2 copay|A 65-year-old on SSI paid a $2.00 copay for a refill mailed from ScriptPost; her Medicare drug plan paid the other $2.32.
 R0035987|my paycheck from the plant posts|have Social Security and Medicare taken out|keep building my record for retirement|$129.27 in Social Security and Medicare tax came out of a 33-year-old machine operator's paycheck.
 R0037072|the mortgage drafts|have the property tax set aside in escrow|keep the house on a fixed income|$88.17 of an 81-year-old's mortgage payment went into escrow for county property tax; she lives alone on about $14,000 a year.
-R0037547|my paycheck from the theater posts|have federal and state tax withheld|not owe when I file|$42.01 in income tax came out of a 53-year-old cinema worker's pay, $15.91 federal and $26.10 state; his six-person household rents and gets SNAP.
+R0037547|my paycheck from the theater posts|have federal and state tax withheld|avoid owing when I file|$42.01 in income tax came out of a 53-year-old cinema worker's pay, $15.91 federal and $26.10 state; his six-person household rents and gets SNAP.
 R0037735|my paycheck as a social worker posts|have the payroll tax taken out|keep earning Social Security credits|$91.67 in Social Security and Medicare tax came out of a 38-year-old social worker's pay; he has no health coverage.
-R0038852|I sell food from my cart|buy my food and packaging in bulk|keep my prices low enough to sell|A 46-year-old food vendor with no bank account paid $370.94 in cash for food and packaging at Stackhouse Wholesale Club.
+R0038852|I sell food|buy my food and packaging in bulk|keep my prices low enough to sell|A 46-year-old food vendor with no bank account paid $370.94 in cash for food and packaging at Stackhouse Wholesale Club.
 R0040461|the mortgage drafts|have the property tax share go into escrow|avoid one big bill in the fall|$133.82 of a family of four's mortgage payment went into escrow for county property tax.
 R0041350|I bought something on a payment plan|have the installment come out of my debit card|pay it off a piece at a time|A 61-year-old who lives alone on about $6,000 a year paid a $62.50 installment to LaterLeaf.
-R0041779|my neighbor's son needs a way home from practice|walk him back with me|keep him safe while his family is at work|A 19-year-old student walked a 7-year-old neighbor home from practice, a 0.4-mile walk and almost two hours of his morning.
-R0042393|my child's refill is due|have it mailed to our apartment|not miss a dose|A $3.47 mail-order refill did not go through for a 26-year-old mother with no income; nothing on hand or on any card covered it.
+R0041779|my neighbor's son needs someone to walk with him|walk him back with me|help a family that looks out for mine|A 19-year-old student walked a 7-year-old neighbor home from practice, a 0.4-mile walk and almost two hours of his morning.
+R0042393|my refill is due|have it mailed to our apartment|stay on my medicine|A $3.47 mail-order refill did not go through for a 26-year-old mother with no income; nothing on hand or on any card covered it.
 R0042764|my neighbor comes home with her groceries|carry the bags in for her|be a neighbor she can call on|An 81-year-old veteran walked over and carried in groceries for a 26-year-old neighbor; it took 36 minutes.
 R0043042|my relative is home alone most of the day|stop by and see how she is doing|keep her company and catch any trouble early|A 46-year-old laundry worker drove 3.4 miles to spend half an hour with a 70-year-old relative.
 R0046142|my homeowner's insurance is due|pay it online|keep the house covered|A 59-year-old retail supervisor who owns her house outright paid $195.66 for this month's homeowners insurance.
 R0048930|my son woke up sick|stay home with him|take care of him because no one else can|A 33-year-old nursing assistant missed 8.5 hours of work to stay with her sick 12-year-old, about $94.98 in unpaid wages.
 R0050597|it is a school day|ride the bus to the high school|keep up in tenth grade|A 15-year-old rode the school bus 2 miles to Northside High School for a day of grade 10.
 R0052891|my granddaughter has a form to fill out|take the bus over and help her with it|be useful to my family while I can|An 80-year-old veteran rode the bus 3.7 miles to help his 31-year-old granddaughter fill out a form.
-R0052892|the high school needs people for the concession stand|help out for the afternoon|give something back to my old school|A 19-year-old got a ride 11.1 miles to run the concession stand at Sycamore High School for almost two and a half hours.
+R0052892|the high school needs people for the concession stand|help out this morning|give something back to my old school|A 19-year-old got a ride 11.1 miles to run the concession stand at Sycamore High School for almost two and a half hours.
 R0053761|I head to work in the morning|drop my daughter at school on the way|get to work on time|A 50-year-old parks worker dropped her 10-year-old at Prairie Crossing Elementary School on the way to work, with an 8-minute wait in the line.
 R0057172|it is a school day|ride the bus to the middle school|keep up in seventh grade|A 12-year-old with no health coverage rode the bus to Eastgate Middle School for a day of grade 7; her family of four has no income this year.
 R0062096|I head to work in the morning|drop my son at school first|start my shift on time|A 37-year-old fast food worker drove his 7-year-old 4.3 miles to Fox Hollow Elementary School.
@@ -26,17 +26,17 @@ R0071385|it is a school day|ride the bus to school|keep up in fourth grade|A 9-y
 R0071687|it is a school day|get a ride to school|keep up in third grade|An 8-year-old was driven 1.7 miles to Prairie Crossing Elementary School for a day of grade 3.
 R0072391|it is a school day|ride the bus in from the country|keep up in third grade|An 8-year-old rode the school bus 9.1 miles to Mill Street Elementary School in Crossroads for a day of grade 3.
 R0072512|it is a school day|ride the bus to school|learn to read in first grade|A 6-year-old rode the school bus 8.6 miles to Mill Street Elementary School for a day of grade 1.
-R0073912|I sell food from my cart|stock up on food and packaging|have enough to sell through the week|A 55-year-old food vendor spent $363.26 on food and packaging at Stackhouse Wholesale Club.
-R0073918|my granddaughter gets out of school|watch her until her parents get home|help the family keep working|A 77-year-old with low vision drove 4.3 miles and spent about two hours with her 13-year-old granddaughter after school.
+R0073912|I sell food|stock up on food and packaging|have enough to sell through the week|A 55-year-old food vendor spent $363.26 on food and packaging at Stackhouse Wholesale Club.
+R0073918|my granddaughter needs someone with her|be the one who comes|help the family keep working|A 77-year-old with low vision went 4.3 miles by car and spent about two hours with her 13-year-old granddaughter.
 R0076053|I clean houses|buy my supplies at the dollar store|keep my costs low|An 18-year-old house cleaner spent $42.49 on supplies at Penny Pine Dollar.
 R0076066|my relative needs help with meals and medications|go over and set them up for him|keep him safe at home|A 45-year-old welder raising four children drove 5 miles to help an 81-year-old relative with meals and medications.
 R0078836|my brand-name prescription is ready|pick it up at the counter|keep taking it every day|A 77-year-old who lives alone paid $35.00 for a brand-name prescription; his Medicare drug plan paid the other $441.66.
-R0079536|my son lives in another household|watch him after school|stay close to him|A 51-year-old temp laborer drove 3 miles to watch her 8-year-old son after school, almost three hours.
-R0081098|I need new glasses|get a ride to the eye doctor|see well enough to read my mail|A 49-year-old got a ride 27.4 miles each way for an eye exam and glasses; Medicaid paid the $218.69, and no bus goes there.
+R0079536|my son, who lives in another household, needs watching|be the one who comes|stay close to him|A 51-year-old temp laborer drove 3 miles to watch her 8-year-old son, almost three hours.
+R0081098|I need new glasses|get a ride to the eye doctor|see well enough to read my mail|A 49-year-old got a ride 27.4 miles for an eye exam and glasses; Medicaid paid the $218.69, and no bus goes there.
 R0081804|checking is running low|move some money over from savings|cover this week's bills|A 71-year-old retiree moved $200 from savings to checking in the bank's app.
 R0082478|my tank is almost empty|put in what cash I have|get to the store and back|A 60-year-old with no income this year paid $10.00 cash for 3 gallons of gas.
 R0082705|the rent is due|send my share to my roommate|keep our lease in good standing|A 26-year-old restaurant manager's $538.50 share of the rent did not go through: the account was short.
-R0083037|my neighbor needs his medicine|drive him to the pharmacy|make sure he does not go without|A 63-year-old drove her 85-year-old neighbor to the pharmacy and back, about an hour of her morning.
+R0083037|my neighbor needs his medicine|walk with him to the pharmacy|make sure he does not go without|A 63-year-old walked her 85-year-old neighbor 0.6 miles to the pharmacy, about an hour of her morning.
 R0084103|the shirt I bought did not fit|take it back to the store|have the money back for something we need|An 18-year-old got a ride 6.1 miles to return an item at Threadline Outlet and got $96.29 back; no bus goes there.
 R0086805|my church needs someone on the sound board|run it for the morning|give my time where I worship|A 63-year-old painter drove 5.9 miles to run the sound board at Garfield Park Church of Christ, almost two hours.
 R0086985|we need groceries|drive to the discount grocery|make the SNAP last the month|A single mother drove 25 miles to Pennywell Discount Grocery and spent $73.86 in SNAP; $808.49 was left on the card.
@@ -44,17 +44,17 @@ R0088341|my manager called me in on my day off|say no because no one could watch
 R0090342|we need a few groceries|pay with the EBT card|keep food on the table|A 22-year-old mother spent $9.16 in SNAP at Marlow's Market; $146.09 was left on the card.
 R0090429|my relative needs a ride and an errand|drive her and run it with her|make sure she gets what she needs|A 33-year-old airport security officer drove 7.1 miles to take a 66-year-old relative on an errand, almost two hours.
 R0090962|it is lunchtime at school|get a free lunch|eat without the family paying|An 11-year-old got a free lunch at Eastgate Middle School; federal school meal programs paid the $4.95.
-R0091371|I sell food from my cart|stock up on food and packaging|keep the cart running this week|A 48-year-old food vendor spent $120.90 at Stackhouse Wholesale Club.
-R0092487|my neighbor lives alone|look in on her|be sure she is all right|A 78-year-old walked over to look in on his 68-year-old neighbor and stayed almost two hours.
+R0091371|I sell food|stock up on food and packaging|keep selling this week|A 48-year-old food vendor spent $120.90 at Stackhouse Wholesale Club.
+R0092487|my neighbor could use some company|look in on her|be sure she is all right|A 78-year-old walked over to look in on his 68-year-old neighbor and stayed almost two hours.
 R0096910|my sister needs to get to the store|drive out and take her|help her even though she lives far away|A 47-year-old nursing assistant drove 67.7 miles to take her 46-year-old sister to the store.
-R0097642|my neighbor has a doctor's appointment|drive him there|help him the way he would help me|A 37-year-old police officer gave her 44-year-old neighbor a ride to an appointment, about an hour.
+R0097642|my neighbor has a doctor's appointment|walk with him there|help him the way he would help me|A 37-year-old police officer walked her 44-year-old neighbor 0.8 miles to an appointment, about an hour.
 R0098697|I owed a friend for lunch|send it back through the app|keep things square between us|A 26-year-old cashier sent $17.00 through Pennypass to pay a friend back.
 R0098798|I served on a jury|get paid for the day|have something for the time I gave|A 59-year-old received a $30 juror check for the day at the county courthouse.
 R0099712|my truck needs diesel|fill up with my fuel card|make my run on schedule|A 52-year-old truck owner-operator bought $639.42 in diesel and paid a $22.38 fuel card fee.
-R0099718|a student is learning to read English|tutor her for the morning|help newcomers get settled|A 75-year-old drove 11.4 miles to tutor a reading student at New Arrivals Welcome Center, almost two hours.
+R0099718|a student is learning to read English|tutor a student for a couple of hours|help newcomers get settled|A 75-year-old drove 11.4 miles to tutor a reading student at New Arrivals Welcome Center, almost two hours.
 R0101195|my landscaping jobs need fuel and line|stop at the gas station|finish my yards today|A 46-year-old landscaper spent $73.72 on fuel and trimmer line at Lantern Fuel & Go.
-R0103453|we need groceries|ride with someone to the store|spend what is left of the SNAP|A 92-year-old got a ride 5.4 miles and spent the last $19.87 of her SNAP at Ashford Corner Grocery; no bus goes there.
+R0103453|I need groceries|ride with someone to the store|spend what is left of the SNAP|A 92-year-old got a ride 5.4 miles and spent the last $19.87 of her SNAP at Ashford Corner Grocery; no bus goes there.
 R0103952|the school district finally pays its invoices|deposit the check|keep my crew paid|Tolliver County Schools paid Halloran Heating & Air $265.81, 55 days after the invoice.
 R0104916|we wanted to eat out|have lunch at the restaurant|celebrate something small|A 19-year-old mother could not pay for a $74.14 lunch at The Crooked Acorn: there was not enough money on hand or on any card.
 R0105280|my doctor ordered tests|get them done at the hospital|find out what is wrong|A 21-year-old student paid $294.55 for tests at Medianville Regional after her first card was declined; her health plan paid $1,178.18.
-R0106956|I do hair from my home|buy color and supplies|keep my clients coming|A 49-year-old hair stylist spent $44.45 on color and supplies at Wellspring Pharmacy.
+R0106956|I do hair|buy color and supplies|keep my clients coming|A 49-year-old hair stylist spent $44.45 on color and supplies at Wellspring Pharmacy.
