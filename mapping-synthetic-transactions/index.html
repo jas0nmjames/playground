@@ -321,6 +321,10 @@ a.go { text-decoration:none; }
 #find-list li small { font-weight:400; color:var(--ink2); font-size:12.5px; }
 #find-list li[aria-selected="true"], #find-list li:hover { background:var(--page); outline:2px solid var(--blue); outline-offset:-2px; }
 .find-note { margin:6px 4px 2px; }
+/* the way between the cities at street level: the same bottom-centre slot as find-open, one button */
+.find-open.hop { padding:5px; gap:0; }
+.find-open.hop .btn { border-radius:999px; white-space:nowrap; }
+.find-open.hop { bottom:calc(122px + env(safe-area-inset-bottom, 0px)); } /* clear of the key strip (desktop) and the "one home stands for" line (phones) */
 .find-open { position:absolute; z-index:7; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:12px; padding:6px 6px 6px 14px; background:var(--surface); border-radius:999px; box-shadow:0 10px 30px rgba(14,27,46,.22); font-size:14px; max-width:calc(100% - 24px); }
 @media (max-width:1279px) { .findwrap { top:calc(var(--slb, 58px) + 8px); } .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 58px); } .find-l { display:none; } .find-btn { width:44px; min-height:44px; padding:0; justify-content:center; } }
 /* the key: a strip along the bottom of the city; where that won't fit (phones, short windows), a Key button opens it as
@@ -550,6 +554,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <p class="find-note dim small" id="find-note" role="status"></p>
       </div>
     </div>
+    <div class="find-open hop" id="hop-go" hidden><button type="button" class="btn primary" id="hop-go-b">See this street in Full scale <span aria-hidden="true">→</span></button></div>
+    <div class="find-open hop" id="hop-back" hidden><button type="button" class="btn" id="hop-back-b"><span aria-hidden="true">←</span> Back to the Miniature</button></div>
     <div class="find-open" id="find-open" hidden><span id="find-open-l"></span><button type="button" class="btn" id="find-open-b">Open in Full scale</button></div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
@@ -1723,6 +1729,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // Live: the simulated day runs at the visitor's own time of day, one minute a minute
   const LIVE = 1 / 60;
   const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+  // where a visit with no time in its link opens (Jason, Dec 23): 7:30 AM, in daylight with the school walks and buses under way, playing
+  // at 1 min/s; Live (the visitor's own clock at real speed) is one tap away in the speed menu. OPEN_DARK_ONLY = true would keep Live
+  // for daytime visitors and open at 7:30 AM only when their clock is in the dark (H.dark > 0.5, about 6:30 PM to 6:30 AM).
+  const OPEN_AT = 7.5 * 60, OPEN_DARK_ONLY = false;
+  const openLive = OPEN_DARK_ONLY && H.dark(nowMinutes()) <= 0.5;
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
   // simulated minutes, so Live shows where the last few minutes of the city's activity went; the marks can be clicked,
   // and hovering one draws its path again. At 5 or 20 min/s a mark is gone in a blink. A failure raises a red flag at
@@ -1731,7 +1742,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const MARK_MIN = 3, FAIL_HOLD = 8, FAIL_HOLD_SEC = 4, FLAG_DOWN_SEC = 0.7;
 
   const S = {
-    t: nowMinutes(), playing: !rmQuery.matches, speed: LIVE, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
+    t: openLive ? nowMinutes() : OPEN_AT, playing: !rmQuery.matches, speed: openLive ? LIVE : 1, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
     filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
@@ -3105,6 +3116,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
+    if (!opts.street) Hop.back = null; // a switch by hand (or a link) ends the way back
     const from = S.view, seq = ++viewSeq;
     const mapWas = !opts.keepMap && window.MapSheet && S.mapOpen;
     if (mapWas) { try { MapSheet.close({ keepHistory: true, noFocus: true }); } catch (e) { /* a missing sheet just stays shut */ } S.mapOpen = false; }
@@ -3146,13 +3158,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (opts.cam) { v === 'full' ? views.full.setCam(opts.cam) : Object.assign(App.cam, opts.cam); }
     else if (v === 'full') {
       const top = Sheet.stack[Sheet.stack.length - 1];
-      let tx = aim && aim.x, tz = aim && aim.z, h = 900;
+      let tx = aim && aim.x, tz = aim && aim.z, h = opts.street ? HOP_H : 900;
       if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
       else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
       // the first frame of Full scale, with nothing carried over: framed low and oblique inside the full-detail range (Downtown: Courthouse Square and its towers)
       const first = tx != null && !fullFlown && h === 900 && views.full.firstFrame ? views.full.firstFrame(tx, tz) : null;
       if (first) { tx = first.x; tz = first.z; }
-      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }, { instant: !fullFlown });
+      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t), ...(opts.street ? { pitch: HOP_PITCH } : {}) }, { instant: !fullFlown });
+      if (opts.street && tx != null) { Hop.spot = { x: tx, z: tz }; Hop.near = false; }
       fullFlown = true; spot = tx != null ? { x: tx, z: tz } : null;
     } else if (aim) {
       let wx = aim.wx, wz = aim.wz; const a = miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]);
@@ -3289,6 +3302,34 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function turnBy(deg) { const m = mini(); if (!m) return; m.turn((deg * Math.PI) / 180); announceAngle(); }
   // street level (decision 3.67): the Back up control shows below about 40 m in Full scale; B and the button fly the camera back up over where it stood
   function backUp() { const v = views.full; if (S.view !== 'full' || !v || !v.backUp) return; v.backUp(); say('Back up to the city view.'); const s = scene(); if (document.activeElement === $('#rise')) s.focus({ preventScroll: true }); }
+  // ---------- the way between the cities up close (Jason, Dec 23): at the Miniature's closest zoom, "See this street in Full scale"
+  // flies Full scale to the street in the middle of the view, low and oblique; there "Back to the Miniature" returns to the exact
+  // Miniature view left behind. A tap each way, not a zoom-through (dropped in 3.72: jarring, and no way back out on a phone).
+  // The way back goes once the camera is well away from that street, or on any other switch between the cities. ----------
+  const HOP_H = 70, HOP_PITCH = 24, HOP_AWAY = 900; // metres above the street, degrees below the horizon, metres before the way back goes
+  const Hop = { back: null, spot: null, near: false }; // near: the camera has reached the street (a fly from far off starts away)
+  function showOnly(id, on) { const c = $('#' + id); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
+  function syncHop() {
+    const free = !Lens.on && !Data.on && !S.mapOpen;
+    showOnly('hop-go', free && S.view === 'mini' && !!views.mini && App.cam.zoom >= App.ZMAX * 0.98 && $('#find-open').hidden && !noGL);
+    if (S.view === 'full' && Hop.back && Hop.spot && views.full) {
+      const [x, z] = views.full.target(), d = Math.hypot(x - Hop.spot.x, z - Hop.spot.z);
+      if (d < HOP_AWAY / 2) Hop.near = true; else if (Hop.near && d > HOP_AWAY) Hop.back = null;
+    }
+    showOnly('hop-back', free && S.view === 'full' && !!Hop.back);
+  }
+  async function hopToStreet() {
+    const back = { x: App.cam.x, z: App.cam.z, zoom: App.cam.zoom };
+    const ok = await setView('full', { street: true });
+    if (ok === false || S.view !== 'full') return;
+    Hop.back = back; say('Full scale, at street height. Back to the Miniature returns to where you were.');
+  }
+  async function hopBack() {
+    const c = Hop.back; Hop.back = null; if (!c) return;
+    const ok = await setView('mini');
+    if (ok === false || S.view !== 'mini') return;
+    Object.assign(App.cam, c); camTw = null; say('Back in the Miniature, where you were.');
+  }
   function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
   function northUp() { const m = mini(); if (!m) return; m.northUp(); setTimeout(() => say('North up.'), 30); }
   function smallScreen() { return window.innerWidth < 1280; }
@@ -3331,6 +3372,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
     $('#rise').addEventListener('click', backUp);
+    $('#hop-go-b').addEventListener('click', hopToStreet); $('#hop-back-b').addEventListener('click', hopBack);
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
@@ -3601,7 +3643,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let tickAt = 0, tickN = 0, refreshAt = 0;
   function chromeTick(now) {
     if (now - tickAt < 250) return; tickAt = now; tickN++;
-    syncRise();
+    syncRise(); syncHop();
     let d = null;
     if (S.view === 'full' && views.full && views.full.getCam) {
       App.camFull = views.full.getCam();

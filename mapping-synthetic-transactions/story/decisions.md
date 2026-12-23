@@ -713,6 +713,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A button and a few lines in the sheet's stack. No new files or requests. Test: tests/viewer/sheet-trail.test.cjs.
 - **Who:** Jason (the problem and the pick); built by Claude. **When:** 2026-12-23.
 
+### 3.74 A tap each way between the cities up close, and the day opens at 7:30 AM
+- **Milestone:** After the first-visitor review ([first-visitor-review.md](../reference/first-visitor-review.md), finding 2) and 3.72, which left finding Full scale open
+- **Decided (finding Full scale):** When the Miniature is zoomed in as far as it goes, a "See this street in Full scale →" button rises above the key. A tap flies Full scale to the street in the middle of the view, 70 m up and looking down about 24 degrees. There a "← Back to the Miniature" button sits in the same place and returns to the exact Miniature view that was left. The way back goes once the camera has moved about 900 m from that street, or on any other switch between the cities.
+- **Decided (the first frame):** A visit with no time in its link opens at 7:30 AM, playing at 1 min/s, in daylight with the school walks and buses under way. It used to open on Live, at the visitor's own clock at real speed, so a visit at night opened on a dark city and a feed of overnight autopays (the review's 4:30 AM). Live is still in the speed menu. A link with `t=`, a record, a person, a household or an organization keeps its own time. One switch in the code, `OPEN_DARK_ONLY`, would keep Live for daytime visitors and open at 7:30 AM only when their clock is in the dark.
+- **Why:** A tester didn't notice Full scale was there. Zooming through from the Miniature (3.72) helped with that but was jarring, with no easy way back on a phone. A button that appears where someone wants more detail, with an equally plain way back, keeps the switch deliberate.
+- **Considered:** Captions on the view switch for a first visit ("1 home ≈ 150 households", "every household"); naming both cities as two doors on the welcome card; choosing the start time on the welcome card; opening at 7:30 AM only at night. Wireframes: project files first-minute/. The welcome card's wording (finding 3) is still open.
+- **Cost:** Two buttons and a few lines in the view switch. No new files or requests. Test: tests/viewer/first-minute.test.cjs.
+- **Who:** Jason picked both from the wireframes; the coordinator chose "always 7:30 AM" over "only when it's dark" from his words, easy to change. Built by Claude. **When:** 2026-12-23.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
