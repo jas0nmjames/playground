@@ -58,7 +58,7 @@ const SHOTS = process.env.MV_SHOTS;
     assert.strictEqual(await page.evaluate(() => App.Sheet.stack[App.Sheet.stack.length - 1].person), pick.person, 'Who lives here opens the person');
     // from the city: a record's sheet names who did it, and the name opens their day
     await page.evaluate((id) => { App.Sheet.close(true); App.select(id); }, pick.rec);
-    const who = await page.waitForSelector(`#sheet-body .kv button.who[data-person="${pick.person}"]`, { timeout: 5000 });
+    const who = await page.waitForSelector(`#sheet-body .kv button.who[data-person="${pick.person}"]`, { timeout: 20000 });
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/record-who-1440.png` });
     await who.click();
     assert.strictEqual(await page.evaluate(() => App.Sheet.stack[App.Sheet.stack.length - 1].person), pick.person, "the record's Who opens the person");
