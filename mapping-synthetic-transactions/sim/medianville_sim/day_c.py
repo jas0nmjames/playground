@@ -3,7 +3,8 @@ import math
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, MORN, AFT
 from .day_a import push, subtract
 from .day_b import errand, online, bus_ride, inc
-from .config import SALES_TAX
+from .config import SALES_TAX, side_rng
+from . import help_jobs
 from .carry import can_notice, notice_sent, payday_opened, payday_start_ok, repossessed, title_taken
 
 SCHOOL_COST = [103.6, 97.9, 108.4]          # imputed cost per pupil per school day, by district (see assumptions)
@@ -126,6 +127,8 @@ def pre_day(sim):
             sim.jury = getattr(sim, "jury", {})
             sim.jury[p.pid] = (seated, end, lost)
     sim.stayhome = {}
+    # with SICK_CHILD_COVER a relative or neighbor may take the sick child (help_jobs.cover_sick_child), on a stream of its own
+    cover = side_rng(sim.cfg["RANDOM_SEED"], "help", "cover", sim.cal["iso"]) if sim.cfg.get("SICK_CHILD_COVER") and getattr(sim, "help", None) else None
     for H in sim.households:
         sick = [k for k in H.members if k.absent and k.age < 13]
         if not sick:
@@ -134,6 +137,8 @@ def pre_day(sim):
         if not ad or any((not a.works) or a.wfh for a in ad):
             continue
         a = min(ad, key=lambda x: (x.ft, x.wage))
+        if cover is not None and help_jobs.cover_sick_child(sim, H, sick[0], cover) is not None:
+            continue        # a relative or neighbor watches the child; the parent works as planned (SICK_CHILD_COVER)
         unpaid = not a.psl   # NCS March 2026 access by wage (population.assign_sick_leave); the self-employed have none
         hrs = min(10.0, sum(e - s for s, e in a.shift) / 60.0) if a.shift else 8.0
         lost = round(hrs * a.wage / 2080.0, 2) if (unpaid and rng.random() < .7) else 0.0

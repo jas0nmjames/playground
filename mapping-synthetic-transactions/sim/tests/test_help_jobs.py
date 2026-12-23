@@ -110,3 +110,40 @@ def test_failed_attempts_use_the_existing_tags(records):
     f = [r for r in records if r["record_type"] == "failed_attempt" and r["job_category"].startswith("community.")]
     assert f
     assert all("caregiving_conflict" in r["friction_tags"] for r in f)
+
+
+# ---------------------------------------------------------------- next run (plan "U5 follow-ups", U7's text seams)
+def _sim(**flags):
+    from medianville_sim import main
+    from medianville_sim.config import PARAMS
+    cfg = dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, **flags)
+    quiet = lambda *a: None
+    return main.simulate(main.build(cfg, log=quiet), log=quiet)
+
+
+def test_family_money_only_adds_records_after_the_rest():
+    """--family-money: a p2p transfer answers some bill shortfalls; every other row is as before, so the hand-written text can be remapped."""
+    off, on = _sim(), _sim(FAMILY_MONEY=True)
+    assert on.rows[:len(off.rows)] == off.rows
+    new = on.rows[len(off.rows):]
+    assert new and all(r[3] == "money_services.p2p_transfer" and r[29] is not None for r in new)
+    for r in new:
+        short = on.rows[r[29]]
+        assert "insufficient_funds" in short[27] and short[6]
+        assert r[1] >= 450        # an overnight autopay shortfall is answered after breakfast
+
+
+def test_sick_child_cover_lowers_stay_home_and_adds_the_helper():
+    off, on = _sim(), _sim(SICK_CHILD_COVER=True)
+    count = lambda s, k: sum(1 for r in s.rows if r[3].endswith(k))
+    assert count(on, "stayed_home_with_sick_child") + count(on, "missed_shift_for_sick_child") < count(off, "stayed_home_with_sick_child") + count(off, "missed_shift_for_sick_child")
+    assert any("was sick, so" in r[30] for r in on.rows)
+
+
+def test_help_text_fits_time_mode_and_age(run10, records):
+    import sys
+    tools = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools")
+    sys.path.insert(0, tools)
+    import help_text_seams
+    seams = help_text_seams.count(run10[1])["seams"]
+    assert all(v == 0 for v in seams.values()), seams

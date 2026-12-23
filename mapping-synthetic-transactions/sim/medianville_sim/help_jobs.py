@@ -474,6 +474,124 @@ def _day(sim, st):
             continue
         _elder(sim, st, h, c, kin, prof_key)
 
+    if sim.cfg.get("SICK_CHILD_COVER"):
+        _covers(sim, st)
+    if sim.cfg.get("FAMILY_MONEY"):
+        _family_money(sim, st)
+
+
+# ---- money from family and friends after a bill shortfall (design 3.5, PE-10; plan "U5 follow-ups"). Off unless the run asks
+# for it (FAMILY_MONEY, simulate.py --family-money), because it adds records: ids after them move, and the hand-written text must be remapped
+# (tools/remap_overrides.py). E107: 22% of households short on a bill in a month get money from family or friends, 27%
+# without a $500 cushion and 11% with one. Applied once a day to each household with a shortfall record; the month
+# run's PE-10 check says whether once a day overshoots the monthly share (a household short on several days of a month).
+FAMILY_MONEY = {"no_cushion": .27, "cushion": .11}
+BILL_TOPS = ("housing.", "utilities.")
+FAMILY_MONEY_AMT = (.5, 1.0)   # share of the unpaid part that comes back: an estimate
+
+
+def _shortfalls(sim):
+    """(row index, household, unpaid dollars) for each household's first bill shortfall of the day."""
+    seen, out = set(), []
+    for i, r in enumerate(sim.rows):
+        if "insufficient_funds" not in r[27].split(";"):
+            continue
+        bill = r[2] == "bill_payment" and r[26] == "partial" or r[2] == "failed_attempt" and r[3].startswith(BILL_TOPS)
+        if not bill or not r[6] or r[6] in seen:
+            continue
+        seen.add(r[6])
+        unpaid = max(0.0, r[13] - r[14] - r[15])
+        out.append((i, r[6], unpaid))
+    return out
+
+
+def _family_money(sim, st):
+    rng = sim.rng
+    hmap = {H.hid: H for H in sim.households}
+    kin_rev = kin_by_household(sim)
+    n = 0
+    for i, hid, unpaid in _shortfalls(sim):
+        H = hmap.get(hid)
+        if H is None or unpaid < 5:
+            continue
+        liquid = sum((W.bank or 0.0) + W.savings + W.cash for W in H.wallets)
+        if rng.random() >= FAMILY_MONEY["cushion" if liquid >= 500 else "no_cushion"]:
+            continue
+        givers = [q for q in kin_rev.get(hid, ()) if q.age >= 18 and not q.inpatient and q.wallet is not None and (q.wallet.bank or 0) > 50]
+        fam = bool(givers)
+        if not givers:
+            givers = [q for q in st.nbr_rev.get(hid, ()) if q.age >= 18 and not q.inpatient and q.wallet is not None and (q.wallet.bank or 0) > 50]
+        if not givers:
+            continue
+        g = rng.choice(givers)
+        r = next((m for m in H.adults if not m.inpatient), None)
+        if r is None:
+            continue
+        amt = round(min(g.wallet.bank * .5, max(20.0, unpaid * rng.uniform(*FAMILY_MONEY_AMT))) / 5) * 5
+        if amt < 10:
+            continue
+        t = min(1380, max(sim.rows[i][1], 450) + rng.randint(20, 300))     # an overnight autopay shortfall is answered after breakfast
+        g.wallet.take("p2p_app", amt)
+        sim.credit(r.wallet, amt, "bank")
+        why = "help with a bill my %s came up short on" % ("relative" if fam else "friend")
+        sim.emit(t, "transfer", "money_services", "p2p_transfer", g, g.hh, g, r, ben=r, channel="app", method="p2p_app", gross=amt, user=amt, tmin=2,
+                 lens=("community", "family_care") if fam else ("community",), related=i, ctx=dict(why=why, amt="%.2f" % amt, org="a payment app"))
+        n += 1
+    st.last_family_money = n
+    return n
+
+
+def kin_by_household(sim):
+    """hid -> the people in other households who count someone there among their relatives."""
+    st = sim.help
+    if getattr(st, "kin_rev", None) is None:
+        st.kin_rev = {}
+        pmap = {p.pid: p for p in sim.persons}
+        for pid, lst in st.kin.items():
+            for q, word in lst:
+                st.kin_rev.setdefault(q.hh.hid, []).append(pmap[pid])
+    return st.kin_rev
+
+
+# ---- a sick child covered by a relative or neighbor, so the parent can work (design section 6; plan "U5 follow-ups").
+# With SICK_CHILD_COVER (simulate.py --sick-child-cover), day_c asks cover_sick_child before a parent stays home. COVER_SHARE is an estimate (no
+# source counts how often a grandparent or neighbor takes a sick child); the evidence run reports how far
+# stayed_home_with_sick_child and missed_shift_for_sick_child fall.
+COVER_SHARE = .30
+
+
+def cover_sick_child(sim, H, kid, r):
+    """A relative or neighbor who is free today to watch a sick child in household H, or None. r: the cover stream."""
+    st = getattr(sim, "help", None)
+    if st is None:
+        return None
+    kin = [q for q in kin_by_household(sim).get(H.hid, ()) if q.age >= 35 and not q.works and not q.inpatient and q.dis == "none" and not q.hh.gq]
+    nb = [q for q in st.nbr_rev.get(H.hid, ()) if q.age >= 18 and not q.works and not q.inpatient and q.dis == "none"]
+    if not (kin or nb) or r.random() >= COVER_SHARE:
+        return None
+    use_kin = bool(kin) and (not nb or r.random() < .75)
+    q = r.choice(kin if use_kin else nb)
+    if q.pid in getattr(sim, "covering", {}):
+        return None
+    sim.covering = getattr(sim, "covering", {})
+    sim.covering[q.pid] = (kid, use_kin, H)
+    return q
+
+
+def _covers(sim, st):
+    rng = sim.rng
+    for pid, (kid, kin, H) in sorted(getattr(sim, "covering", {}).items()):
+        q = next(p for p in sim.persons if p.pid == pid)
+        dur = rng.randint(300, 540)
+        miles, mode, mins, tfr = _trip(sim, q, q.hh, H.district, near_walk=(not kin and q.hh.district == H.district))
+        t = sim.slot(q, dur + min(mins, 50), ((420, 540, 1.0),))
+        if t is None:
+            continue
+        tasks = _pro(kid, "watching {o} at home while {s} was sick, so {p} parent could go to work")
+        sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "help_other_household" if kin else "neighbor_help", q, q.hh, q, kid, ben=kid, tmin=dur,
+                 miles=miles, mode=mode, fr=tfr, lens=("community", "family_care"),
+                 ctx=dict(who=("a relative's child" if kin else "a neighbor's child" if miles <= NBR_MILES else "a friend's child"), tasks=tasks, age=kid.age))
+
 
 def _kinword_to(c, rel):
     return "my " + rel
