@@ -1,7 +1,8 @@
 // Full scale fidelity 3, Open country (the Route 9 kit), without a browser: a few real plan chunks with farmsteads and county roads are built through
 // buildBuilding + buildFine + the era hooks. Barn and silo detail, yards, lanes, bins, windbreaks, fence lines, pole lines, mailboxes and yard
 // lights exist, only in the `fine` mesh (Light's layers do not change), the same each time, with no Math.random, nothing in a building's
-// footprint or on a road, and no lettering.
+// footprint or on a road, and no lettering. After the recheck: paddocks, round bales and farm ponds, and the fields Balanced and High draw
+// (fs-fields.js: one look per crop, set in from the plan's edges, rows both ways).
 const assert = require('assert'), fs = require('fs'), path = require('path');
 (async () => {
   const root = path.join(__dirname, '..', '..'), cityDir = process.env.R9_CITY || path.join(root, 'city'), K = await import(path.join(cityDir, 'fs-kits.js')), F = await import(path.join(cityDir, 'fs-fine.js')), E = await import(path.join(cityDir, 'fs-era.js'));
@@ -81,5 +82,37 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
   assert.ok(tot.yard > 0, 'yards and lanes are drawn'); assert.ok(tot.bins >= 2, 'grain bins: ' + tot.bins); assert.ok(tot.conifer >= 8 * 72, 'a windbreak of conifers: ' + tot.conifer);
   assert.ok(tot.post > 100, 'fence posts along the roads: ' + tot.post); assert.ok(tot.pole > 0, 'a pole line: ' + tot.pole); assert.ok(tot.lamp > 0, 'a yard light (the lamp material): ' + tot.lamp); assert.ok(tot.mailbox > 0, 'mailboxes: ' + tot.mailbox);
   assert.ok(tot.margin > 0, 'grass margins on field edges: ' + tot.margin);
+
+  // ---- after the recheck: paddocks, round bales and farm ponds, out of buildings and roads ----
+  const life = { bale: 0, rail: 0, pond: 0 }; let lifeChunks = 0;
+  for (let i = 0; i < keys.length && lifeChunks < 60; i += 7) {
+    const l = load(keys[i]); if (!l.some((b) => b.era_kit === 'route9' && b.kind === 'barn')) continue; lifeChunks++;
+    const A = buildChunk(keys[i], true), base = buildChunk(keys[i], false), g = A.fine, ob = obbs(A.list), bales = [], water = [];
+    for (let v = 0; v < g.n; v++) {
+      const key = g.pk[v * 2], col = [g.col[v * 3], g.col[v * 3 + 1], g.col[v * 3 + 2]].map((c) => c.toString(16).padStart(2, '0')).join(''), x = g.pos[v * 3], y = g.pos[v * 3 + 1], z = g.pos[v * 3 + 2];
+      if (key === 9) water.push([x, z]); else if (key === 4 && y > 0.3) bales.push([x, z]); else if (key === 14 && ['e8e4da', '8a7b66', '7a6c58'].includes(col)) life.rail++;
+    }
+    life.bale += bales.length; life.pond += water.length;
+    for (const [x, z] of bales) { assert.ok(!ob.some((o) => inside(o, x, z, 0)), keys[i] + ': a bale stands in a building'); assert.ok(!F.nearRoad(county, x, z, 0), keys[i] + ': a bale in a street'); }
+    for (const [x, z] of water) { assert.ok(!ob.some((o) => inside(o, x, z, 0)), keys[i] + ': a pond under a building'); assert.ok(!F.nearRoad(county, x, z, 1), keys[i] + ': a pond reaches a road'); }
+    assert.ok(base.fine.n <= A.fine.n);
+  }
+  console.log('route9 farm life over ' + lifeChunks + ' chunks with barns:', JSON.stringify(life));
+  assert.ok(lifeChunks >= 30 && life.bale > 0 && life.rail > 0 && life.pond > 0, 'bales, paddock fences and ponds exist');
+
+  // ---- the fields Balanced and High draw (fs-fields.js): one look per crop, inset from the plan's edges, rows turning at the ends ----
+  const FF = await import(path.join(cityDir, 'fs-fields.js')), fg = new K.Geo(); FF.fieldsHi(fg, county.fields, 0.02);
+  const kinds = new Set(); for (let v = 0; v < fg.n; v++) kinds.add(fg.pk[v * 2]);
+  for (const kk of kinds) assert.ok(kk >= 19 && kk <= 24, 'field surface kinds are 19 to 24: ' + kk);
+  for (const crop of ['corn', 'soy', 'wheat', 'stubble', 'fallow', 'hay', 'pasture']) assert.ok(FF.FIELD_HI[crop], 'a look for ' + crop);
+  assert.ok(fg.n >= county.fields.length * 4, 'every field is drawn');
+  let dirs = [0, 0]; for (let v = 0; v < fg.n; v += 4) dirs[fg.pk[v * 2 + 1] & 1]++;
+  assert.ok(dirs[0] > fg.n / 16 && dirs[1] > fg.n / 16, 'rows run both ways: ' + dirs);
+  // every vertex lies inside its plan field, at least 3.5 m in from its edge (a grass headland between neighbours)
+  for (let v = 0; v < fg.n; v += 4) {
+    const xs = [0, 1, 2, 3].map((j) => fg.pos[(v + j) * 3]), zs = [0, 1, 2, 3].map((j) => fg.pos[(v + j) * 3 + 2]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const f = county.fields.find((f) => Math.abs(cx - f.x) < f.w / 2 && Math.abs(cz - f.z) < f.d / 2); assert.ok(f, 'a field quad lies in a plan field');
+    assert.ok(Math.min(...xs) >= f.x - f.w / 2 + 3.49 && Math.max(...xs) <= f.x + f.w / 2 - 3.49 && Math.min(...zs) >= f.z - f.d / 2 + 3.49 && Math.max(...zs) <= f.z + f.d / 2 - 3.49, 'a field stands in from its edges');
+  }
   console.log('fidelity3-route9 ok');
 })().catch((e) => { console.error(e); process.exit(1); });

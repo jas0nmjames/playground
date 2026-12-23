@@ -2,7 +2,8 @@
 // Open country, ported from the era kits lab's Route 9 scene (sceneRoute9, farmstead, barn, silo, bins, poleLine, fenceLine). Everything
 // here goes into the chunk's `fine` mesh (never `solid`, the flat layers or the builder's own stream, so Light is unchanged):
 //   building(): a barn's board-and-batten, sliding doors, hay hood, roof ribs, white trim; a silo's stave bands, dome and ladder
-//   chunk():    farmsteads (yard, lane, bins, shed, crib, garden, propane, windbreak, shade trees, mailbox, yard light), fence lines and a
+//   chunk():    farmsteads (yard, lane, bins, shed, crib, garden, propane, windbreak, shade trees, mailbox, yard light, and after the
+//               recheck a paddock, round bales and sometimes a farm pond), fence lines and a
 //               pole line along county, section and route roads, grass margins and hedgerows along field edges
 // Every choice is a seeded stream (mulberry32 of a hash of plan ids), every place comes from the plan's buildings, roads and fields; no
 // lettering, no names, no Math.random. Things are kept out of buildings, roads, each other and (by centre) other chunks.
@@ -22,9 +23,10 @@ const along = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1e
 const strip = (g, ax, az, bx, bz, wid, y, c, k, ph) => { const s = along(ax, az, bx, bz); plate(g, s.mx, s.mz, s.L, wid, s.ry, y, c, k, ph); };
 // a thin box from a to b
 const bar = (g, ax, az, bx, bz, y0, wid, h, c, k, ph = 0, o = {}) => { const s = along(ax, az, bx, bz); box(g, frameOf({ x: s.mx, z: s.mz, ry: s.ry }), 0, 0, y0, s.L, wid, h, c, k, ph, o); };
+// wound so each face (and its normal) looks outward (it was inside out until the recheck: bin roofs did not show from above, windbreak cones were lit from within)
 const cone = (g, cx, cz, y0, r, h, c, k, ph, n = 8) => {
   const p = (i) => [cx + Math.cos((i / n) * TAU) * r, y0, cz + Math.sin((i / n) * TAU) * r], apex = [cx, y0 + h, cz];
-  for (let i = 0; i < n; i++) g.tri3(p(i), p(i + 1), apex, c, k, ph);
+  for (let i = 0; i < n; i++) g.tri3(p(i + 1), p(i), apex, c, k, ph);
 };
 // a three-sided post (12 vertices): enough to read as a post from any side
 const post3 = (g, x, z, h, r, c, k, ph) => { const p = (i) => [x + Math.cos((i / 3) * TAU + 0.5) * r, 0, z + Math.sin((i / 3) * TAU + 0.5) * r]; for (let i = 0; i < 3; i++) { const a = p(i), b = p((i + 1) % 3), am = ((i + 0.5) / 3) * TAU + 0.5; g.quad(a, b, [b[0], h, b[2]], [a[0], h, a[2]], [Math.cos(am), 0, Math.sin(am)], c, k, ph); } };
@@ -72,10 +74,18 @@ function barnDetail(g, b, rec) {
   }
   // --- roof: ribs up the slope and a ridge cap (tin) ---
   const rc = m === 'shed' ? '#7a7d80' : '#6a6d70', rib = rgb(mix(rc, '#ffffff', 0.22)), y0 = wallH, ov = 0.3;
+  // a gambrel's true profile on Balanced and High (the builder's own roof, which Light draws, is a low gable that this one encloses):
+  // a steep lower slope to a knee, a shallow upper one to the ridge. `prof` is the half section, eave to ridge, [u, height above the wall]
+  const W0 = w / 2 + ov, prof = m === 'gambrel' ? [[W0, 0], [W0 * 0.62, Math.min(4.6, w * 0.21)], [0, Math.min(6.3, w * 0.29)]] : [[W0, 0], [0, rise]];
+  const top = prof[prof.length - 1][1], htAt = (u) => { const a = Math.abs(u); for (let i = 1; i < prof.length; i++) { const [ua, ya] = prof[i - 1], [ub, yb] = prof[i]; if (a >= ub) return ya + ((yb - ya) * (ua - a)) / (ua - ub || 1); } return top; };
   if (gabled) {
-    const W = w / 2 + ov, D = d / 2 + ov;
-    for (const sd of [-1, 1]) for (let v = -D + 0.7; v < D - 0.3; v += 1.4) g.quad(WU(T, sd * W, v - 0.05, y0 + 0.05), WU(T, sd * W, v + 0.05, y0 + 0.05), WU(T, 0, v + 0.05, y0 + rise + 0.05), WU(T, 0, v - 0.05, y0 + rise + 0.05), [0, 1, 0], rib, 12, ph);
-    box(g, T, 0, 0, y0 + rise - 0.04, 0.5, d + 0.7, 0.2, rgb(shade(rc, 0.8)), 12, ph);
+    const W = W0, D = d / 2 + ov;
+    if (m === 'gambrel') for (const sd of [-1, 1]) for (let i = 1; i < prof.length; i++) { // the roof's own faces
+      const [ua, ya] = prof[i - 1], [ub, yb] = prof[i], nu = (yb - ya), ny = (ua - ub), L = Math.hypot(nu, ny), N = NU(T, sd * nu / L, 0); N[1] = ny / L;
+      g.quad(WU(T, sd * ua, -D, y0 + ya), WU(T, sd * ua, D, y0 + ya), WU(T, sd * ub, D, y0 + yb), WU(T, sd * ub, -D, y0 + yb), N, rgb(rc), 12, ph);
+    }
+    for (const sd of [-1, 1]) for (let v = -D + 0.7; v < D - 0.3; v += 1.4) for (let i = 1; i < prof.length; i++) { const [ua, ya] = prof[i - 1], [ub, yb] = prof[i]; g.quad(WU(T, sd * ua, v - 0.05, y0 + ya + 0.05), WU(T, sd * ua, v + 0.05, y0 + ya + 0.05), WU(T, sd * ub, v + 0.05, y0 + yb + 0.05), WU(T, sd * ub, v - 0.05, y0 + yb + 0.05), [0, 1, 0], rib, 12, ph); }
+    box(g, T, 0, 0, y0 + top - 0.04, 0.5, d + 0.7, 0.2, rgb(shade(rc, 0.8)), 12, ph);
   } else {
     const W = w / 2 + ov, D = d / 2 + ov;
     for (let u = -W + 0.7; u < W - 0.3; u += 1.3) g.quad(WU(T, u - 0.05, -D, y0 + 0.05), WU(T, u + 0.05, -D, y0 + 0.05), WU(T, u + 0.05, D, y0 + rise + 0.05), WU(T, u - 0.05, D, y0 + rise + 0.05), [0, 1, 0], rib, 12, ph);
@@ -84,9 +94,13 @@ function barnDetail(g, b, rec) {
   if (gabled) {
     const Wd = w / 2 + 0.3, fz = d / 2 + 0.33, hl = rgb(red ? '#f2efe8' : shade(paint, 0.6));
     for (const sd of [-1, 1]) {
-      g.tri(WU(T, -Wd, sd * fz, y0), WU(T, Wd, sd * fz, y0), WU(T, 0, sd * fz, y0 + rise), NU(T, 0, sd), rgb(paint), 14, ph);
-      for (let u = -Wd + 0.8; u < Wd - 0.5; u += 0.9) { const ht = rise * (1 - Math.abs(u) / Wd) - 0.15; if (ht > 0.2) g.quad(WU(T, u - 0.05, sd * (fz + 0.03), y0), WU(T, u + 0.05, sd * (fz + 0.03), y0), WU(T, u + 0.05, sd * (fz + 0.03), y0 + ht), WU(T, u - 0.05, sd * (fz + 0.03), y0 + ht), NU(T, 0, sd), dark, 14, ph); }
-      if (red) for (const s2 of [-1, 1]) g.quad(WU(T, s2 * Wd, sd * (fz + 0.05), y0), WU(T, s2 * (Wd - 0.35), sd * (fz + 0.05), y0), WU(T, 0, sd * (fz + 0.05), y0 + rise - 0.3), WU(T, 0, sd * (fz + 0.05), y0 + rise), NU(T, 0, sd), hl, 0, 128);
+      const ring = [...prof.map(([u, y]) => [u * Wd / W0, y]), ...prof.slice(0, -1).reverse().map(([u, y]) => [-u * Wd / W0, y])]; // the end's outline, eave round to eave
+      for (let i = 0; i < ring.length - 1; i++) g.tri(WU(T, 0, sd * fz, y0), WU(T, ring[i][0], sd * fz, y0 + ring[i][1]), WU(T, ring[i + 1][0], sd * fz, y0 + ring[i + 1][1]), NU(T, 0, sd), rgb(paint), 14, ph);
+      for (let u = -Wd + 0.8; u < Wd - 0.5; u += 0.9) { const ht = htAt(u * W0 / Wd) - 0.15; if (ht > 0.2) g.quad(WU(T, u - 0.05, sd * (fz + 0.03), y0), WU(T, u + 0.05, sd * (fz + 0.03), y0), WU(T, u + 0.05, sd * (fz + 0.03), y0 + ht), WU(T, u - 0.05, sd * (fz + 0.03), y0 + ht), NU(T, 0, sd), dark, 14, ph); }
+      if (red) for (const s2 of [-1, 1]) for (let i = 1; i < prof.length; i++) { // the white rake trim along the end's outline
+        const [ua, ya] = prof[i - 1], [ub, yb] = prof[i], k = Wd / W0;
+        g.quad(WU(T, s2 * ua * k, sd * (fz + 0.05), y0 + ya), WU(T, s2 * (ua * k - 0.35), sd * (fz + 0.05), y0 + ya - 0.0), WU(T, s2 * Math.max(0, ub * k - 0.35), sd * (fz + 0.05), y0 + yb - 0.3), WU(T, s2 * ub * k, sd * (fz + 0.05), y0 + yb), NU(T, 0, sd), hl, 0, 128);
+      }
     }
   }
   // --- big sliding doors on the front, on a track ---
@@ -101,7 +115,7 @@ function barnDetail(g, b, rec) {
   box(g, T, 0, -d / 2 - 0.2, dh + 0.3, dw + 1.4, 0.12, 0.14, rgb('#55595d'), 12, 0); // the track
   // --- hay hood and loft door on a gambrel ---
   if (m === 'gambrel') {
-    const fz = -(d / 2 + 0.33), hy = wallH + 0.15, q = (u0, u1, ya, yb, off, c, k) => g.quad(WU(T, u0, fz - off, ya), WU(T, u1, fz - off, ya), WU(T, u1, fz - off, yb), WU(T, u0, fz - off, yb), NU(T, 0, -1), c, k, 128);
+    const fz = -(d / 2 + 0.33), hy = wallH + top - 2.6, q = (u0, u1, ya, yb, off, c, k) => g.quad(WU(T, u0, fz - off, ya), WU(T, u1, fz - off, ya), WU(T, u1, fz - off, yb), WU(T, u0, fz - off, yb), NU(T, 0, -1), c, k, 128);
     q(-0.85, 0.85, hy, hy + 1.45, 0.1, frame, 0); q(-0.6, 0.6, hy + 0.1, hy + 1.3, 0.12, rgb('#1d1a18'), 14); // the loft door
     box(g, T, 0, fz - 0.9, hy + 1.5, 0.12, 1.5, 0.12, rgb('#55595d'), 12, 0); // the hood's beam
     gableRoof(g, T, 0, fz - 0.8, hy + 1.55, 2.0, 1.7, 0.6, rgb('#6a6d70'), 12, ph, { ridge: 'v', endC: rgb(paint), endK: 12, ov: 0.1 });
@@ -167,11 +181,12 @@ export function chunk(fine, cars, list, cx, cz, county) {
   const I = roadIndex(county), x0 = cx * CH, z0 = cz * CH, inChunk = (x, z) => x >= x0 && x < x0 + CH && z >= z0 && z < z0 + CH;
   const obbs = list.filter((b) => b.w && b.d).map((b) => ({ o: obbOf(b), farm: FARM.has(b.kind) })), placed = [];
   const hit = (x, z, r) => obbs.some((q) => inObb(q.o, x, z, r + 1.2));
-  const spot = (x, z, r) => inChunk(x, z) && !hit(x, z, r) && roadGap(I, x, z) > r + 1.5 && !placed.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r + 0.8);
+  const free = (x, z, r) => !hit(x, z, r) && roadGap(I, x, z) > r + 1.5 && !placed.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r + 0.8);
+  const spot = (x, z, r) => inChunk(x, z) && free(x, z, r);
   const claim = (x, z, r) => placed.push({ x, z, r });
   const g = fine;
   const lanes = []; // a farm lane's mouth on the road and its end at the house: fences and poles stop for it
-  if (items.length) farmsteads(g, items, I, spot, claim, hit, inChunk, lanes);
+  if (items.length) farmsteads(g, items, I, spot, claim, hit, inChunk, lanes, free);
   const near = (x, z, r) => list.some((b) => b.w && !FARM.has(b.kind) && Math.hypot(b.x - x, b.z - z) < r); // shops, the church, the hamlet's buildings
   const nearLane = (x, z, r) => lanes.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * t - x, az + dz * t - z) < r; });
   roadSides(g, I, county, cx, cz, x0, z0, hit, (x, z, r) => near(x, z, r), nearLane);
@@ -188,7 +203,7 @@ function groupsOf(items) {
   return [...gr, ...lone];
 }
 
-function farmsteads(g, items, I, spot, claim, hit, inChunk, lanes) {
+function farmsteads(g, items, I, spot, claim, hit, inChunk, lanes, free) {
   for (const q of groupsOf(items)) {
     const a = q.anchor, R = mulberry(h32(a.building_id + '#r9yard')), T = frameOf(a), loc = (x, z) => [(x - a.x) * T.c - (z - a.z) * T.s, (x - a.x) * T.s + (z - a.z) * T.c];
     const at = (u, v) => { const p = WU(T, u, v, 0); return [p[0], p[2]]; }, w = a.w, d = a.d;
@@ -278,6 +293,81 @@ function farmsteads(g, items, I, spot, claim, hit, inChunk, lanes) {
       box(g, F, 0, 0, 0, 3.4, 12, 4.2, rgb('#a08a6a'), 14, ph, { noTop: true }); gableRoof(g, F, 0, 0, 4.2, 3.4, 12, 1.4, rgb('#7c8186'), 12, ph, { ridge: 'v', endC: rgb('#a08a6a'), endK: 14, ov: 0.3 });
       for (const face of ['l', 'r']) for (let y = 0.4; y < 4.0; y += 0.4) patch(g, F, M, face, 0, y, 11.4, 0.08, 0.04, rgb('#5f4d38'), 14, ph);
     } }
+    farmLife(g, q, free, claim, hit, I, inChunk);
+  }
+}
+
+// ---------- round bales, a paddock against the barn, a farm pond (after the recheck, fidelity-3-recheck.md) ----------
+// Their own stream (so nothing placed above moves), placed after everything else, kept out of buildings, roads and each other by `spot`.
+const BALE = ['#b9a66b', '#a8996a', '#9d8f6a', '#c2ae74'];
+// a round bale lying on its side: centre (x, z), its axis at angle `ang` in the ground plane, radius r, length L
+function bale(g, x, z, ang, r, L, c, ph) {
+  const n = 10, ax = Math.cos(ang), az = Math.sin(ang), px = -az, pz = ax, end = rgb(shade(c, 0.86)), cc = rgb(c);
+  const pt = (i, s) => { const t = (i / n) * TAU, cr = Math.cos(t) * r, sr = Math.sin(t) * r; return [x + px * cr + ax * s, r + sr, z + pz * cr + az * s]; };
+  for (let i = 0; i < n; i++) { const tm = ((i + 0.5) / n) * TAU; g.quad(pt(i, -L / 2), pt(i + 1, -L / 2), pt(i + 1, L / 2), pt(i, L / 2), [px * Math.cos(tm), Math.sin(tm), pz * Math.cos(tm)], cc, 4, ph); }
+  for (const s of [-1, 1]) for (let i = 0; i < n; i++) g.tri([x + ax * s * L / 2, r, z + az * s * L / 2], pt(i, s * L / 2), pt(i + 1, s * L / 2), [ax * s, 0, az * s], end, 11, ph);
+}
+// `free` is `spot` without the chunk test: a farmstead's own things go with its barn, built by the chunk that holds the barn's centre
+function farmLife(g, q, free, claim, hit, I, inChunk) {
+  const barn = q.outs.find((o) => o.kind === 'barn'); if (!barn || !inChunk(barn.x, barn.z)) return;
+  const spot = free, R = mulberry(h32(barn.building_id + '#r9life')), T = frameOf(barn), at = (u, v) => { const p = WU(T, u, v, 0); return [p[0], p[2]]; }, { w, d } = barn;
+  const toHouse = q.h ? (q.h.x - barn.x) * T.c - (q.h.z - barn.z) * T.s : 1, away = toHouse >= 0 ? -1 : 1; // the barn's side away from the house (in u)
+  const clear = (u0, u1, v0, v1, pad) => { for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { const [x, z] = at(u0 + ((u1 - u0) * i) / 6, v0 + ((v1 - v0) * j) / 6); if (!spot(x, z, pad)) return false; } return true; };
+  // a paddock against the barn: on its side away from the house, else behind it; board fence on the three sides the barn does not close,
+  // trodden ground inside. Each candidate is checked from 3 m off the barn's wall (which `spot` would refuse).
+  if (R() < 0.7) {
+    const PW = 18 + R() * 10, PD = Math.min(d - 2, 22 + R() * 10), cv = (R() - 0.5) * 4, bk = R() < 0.5 ? 1 : -1, n0 = w / 2 + 0.6, m0 = d / 2 + 0.6;
+    const cands = [ // [u0, u1, v0, v1, the edge against the barn ('u' or 'v'), the sample box]
+      away > 0 ? [n0, n0 + PW, cv - PD / 2, cv + PD / 2, 'u0', [n0 + 3, n0 + PW, cv - PD / 2, cv + PD / 2]] : [-n0 - PW, -n0, cv - PD / 2, cv + PD / 2, 'u1', [-n0 - PW, -n0 - 3, cv - PD / 2, cv + PD / 2]],
+      bk > 0 ? [-w / 2 + 1, w / 2 - 1, m0, m0 + PW, 'v0', [-w / 2 + 1, w / 2 - 1, m0 + 3, m0 + PW]] : [-w / 2 + 1, w / 2 - 1, -m0 - PW, -m0, 'v1', [-w / 2 + 1, w / 2 - 1, -m0 - PW, -m0 - 3]],
+    ];
+    const c = cands.find((k) => clear(...k[5], 1.2));
+    if (c) {
+      const [u0, u1, v0, v1, open] = c, white = R() < 0.4, rail = rgb(white ? '#e8e4da' : pickOf(R, ['#8a7b66', '#7a6c58'])), ph = Math.floor(R() * 255);
+      for (let i = 0; i <= 3; i++) for (let j = 0; j <= 3; j++) { const [x, z] = at(u0 + ((u1 - u0) * i) / 3, v0 + ((v1 - v0) * j) / 3); claim(x, z, 4); }
+      const [mx, mz] = at((u0 + u1) / 2, (v0 + v1) / 2);
+      plate(g, mx, mz, u1 - u0, v1 - v0, barn.ry, 0.112, rgb(mix('#7f7a56', '#8a7d62', R())), 11, ph);
+      const edges = { u0: [[u0, v0], [u0, v1]], u1: [[u1, v0], [u1, v1]], v0: [[u0, v0], [u1, v0]], v1: [[u0, v1], [u1, v1]] };
+      for (const [e, [[a0, b0], [a1, b1]]] of Object.entries(edges)) {
+        if (e === open) continue;
+        const L = Math.hypot(a1 - a0, b1 - b0), n = Math.max(1, Math.round(L / 2.4));
+        for (let k = 0; k <= n; k++) { const [x, z] = at(a0 + ((a1 - a0) * k) / n, b0 + ((b1 - b0) * k) / n); box(g, T0, x, z, 0, 0.14, 0.14, 1.4, rail, 14, ph, { noTop: true }); }
+        const [ax, az] = at(a0, b0), [bx, bz] = at(a1, b1);
+        for (const y of [0.55, 0.95, 1.3]) bar(g, ax, az, bx, bz, y, 0.05, 0.14, rail, 14, ph);
+      }
+    }
+  }
+  // round bales in a line along a wall of the barn (its house side, else its back, else its far side), end to end
+  if (R() < 0.75) {
+    const n = 3 + Math.floor(R() * 5), r = 0.85, L = 1.5, c = pickOf(R, BALE), ph = Math.floor(R() * 255), off = 2.6;
+    const lines = [[-away * (w / 2 + off), null, d], [null, d / 2 + off, w], [null, -(d / 2 + off), w], [away * (w / 2 + off), null, d]]; // fixed u (runs along v) or fixed v (runs along u), and the wall's length
+    for (const [fu, fv, len] of lines) {
+      const pts = [];
+      for (let t = -len / 2 + 2; t < len / 2 - 1 && pts.length < n; t += L + 0.25) { const [x, z] = fu !== null ? at(fu, t) : at(t, fv); if (spot(x, z, 1.1)) pts.push([x, z]); else if (pts.length) break; }
+      if (pts.length < 2) continue;
+      const ang = fu !== null ? Math.atan2(T.c, T.s) : Math.atan2(-T.s, T.c);
+      for (const [x, z] of pts) { claim(x, z, 1.1); bale(g, x, z, ang, r, L, mix(c, '#8f8466', R() * 0.3), ph); }
+      break;
+    }
+  }
+  // a farm pond out in the field: an uneven ring of water, a muddy bank, a few trees on one side
+  if (q.h && R() < 0.35) {
+    for (let t = 0; t < 12; t++) {
+      const a = R() * TAU, dist = 70 + R() * 50, rr = 9 + R() * 7, x = q.h.x + Math.cos(a) * dist, z = q.h.z + Math.sin(a) * dist;
+      if (!spot(x, z, rr + 5) || hit(x, z, rr + 12)) continue;
+      const ok = [0, 1, 2, 3, 4, 5, 6, 7].every((i) => roadGap(I, x + Math.cos(i * TAU / 8) * (rr + 6), z + Math.sin(i * TAU / 8) * (rr + 6)) > 4); if (!ok) continue;
+      claim(x, z, rr + 5);
+      const n = 16, k = [...Array(n)].map(() => 0.82 + R() * 0.3), P = (i, s) => { const j = i % n, th = (i / n) * TAU; return [x + Math.cos(th) * rr * k[j] * s, z + Math.sin(th) * rr * k[j] * s * 0.8]; };
+      const bank = rgb(mix('#7a6a55', '#6e6a4a', R())), water = rgb('#4c6a62'), ph = Math.floor(R() * 255);
+      for (let i = 0; i < n; i++) {
+        const [a0x, a0z] = P(i, 1), [a1x, a1z] = P(i + 1, 1), [b0x, b0z] = P(i, 1.28), [b1x, b1z] = P(i + 1, 1.28);
+        g.quad([a0x, 0.122, a0z], [a1x, 0.122, a1z], [b1x, 0.122, b1z], [b0x, 0.122, b0z], [0, 1, 0], bank, 11, ph);
+        g.tri([x, 0.13, z], [a0x, 0.13, a0z], [a1x, 0.13, a1z], [0, 1, 0], water, 9, ph);
+      }
+      const ta = R() * TAU, nt = 3 + Math.floor(R() * 4);
+      for (let i = 0; i < nt; i++) { const th = ta + (i - nt / 2) * 0.35, tx = x + Math.cos(th) * (rr * 1.3 + 9.5), tz = z + Math.sin(th) * (rr * 1.04 + 9.5), tph = Math.floor(R() * 255); if (spot(tx, tz, 3)) { claim(tx, tz, 3); lobedTree(g, T0, tx, tz, 0.9 + R() * 0.4, 1, LAB_LEAF[tph % LAB_LEAF.length], tph); } }
+      break;
+    }
   }
 }
 // a point (cx, cz) shifted `dv` along the frame's v axis, `du` along u: returned as [x, z, w, d]-ready args for plate()
