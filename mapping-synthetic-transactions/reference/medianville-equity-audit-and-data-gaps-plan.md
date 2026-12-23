@@ -86,6 +86,9 @@ So the "close now" PR covers F-1, F-3, F-5a and F-5e, alongside section 4's six.
 
 **Dec 16:** F-1, F-3, F-5a and F-5e closed in one PR (reads, downloads, two derived tables, evidence S147-S151 and E168-E171, two code comments; no record changes). What each would change in the next run: late-payment rates by loan type (F-1), deaths 2.52 to 2.48 a day and the birth age weights (F-3), the 35% abandonment rate for households that are not fragile (F-5a, optional), Direct Express call and failure rates (F-5e). Section 4's six (F-c, F-d, F-g, F-h, F-m, F-n) are not in that PR.
 
+
+**Dec 23:** section 4's six done as far as this session can take them. F-g, F-h, F-m and F-n closed (reads, regrades, a code comment and doc fixes; no record changes). F-c and F-d have their script, tested on a made-up fixture only: the ATUS raw files are not in git and bls.gov refuses cloud sessions, so it runs on Jason's Mac, where `sources/raw/atus_microdata/` holds them: `python3 -I sources/tools/atus_help_by_household.py`, then commit the two derived tables.
+
 ---
 
 ## 4. Other gaps found on the way (pass E and the audits)
@@ -96,18 +99,18 @@ Kept from the first version of this plan, because they aren't in the bucket: pas
 |---|---|---|---|
 | F-a | ATUS and CEV disagree about 2× on volunteer hours | **Done** in U3 (D2) | — |
 | F-b | No weekday or time-of-day split for help | **Done** in U3 (section 2) | — |
-| F-c | Help by household type | **Close now** (F1), then U5 | ATUS respondent and roster files already in `sources/`, cut by household type as U3 cut by age |
-| F-d | Kin and non-kin split of help; relatives in town (U3 D6 is an estimate) | **Close now** (F1) | The ATUS who-with file (`atuswho`), one more file beside the respondent, activity and roster files already in `sources/` |
+| F-c | Help by household type | **Script ready Dec 23; run waits on the raw files** (F1) | [`sources/tools/atus_help_by_household.py`](../sources/tools/atus_help_by_household.py) cuts the 2023-2025 ATUS summary file by Medianville's nine household types from the roster, for all days and non-holiday weekdays, 15+, 18-64 and 65+. Writes `sources/derived/atus_help_by_household.csv` |
+| F-d | Kin and non-kin split of help; relatives in town (U3 D6 is an estimate) | **Script ready Dec 23; run waits on the raw files** (F1). Relatives in town: no ATUS field; stays an estimate | The same script classes each help episode by who from outside the household was there (kin, non-kin, both, nobody) and writes `sources/derived/atus_help_who.csv`; with `atusrostec-2025.zip` it also lists eldercare recipients' relationship codes. ATUS records who was present, not whom the help was for |
 | F-e | Mutual aid prevalence | Name it | No A or B source (E108, grade D) |
 | F-f | Counterparts for schedule volatility and title loans | Pass E follow-up | A read |
-| F-g | A current national ACH return rate (PE-13 is B) | **Close now** (F1) | Nacha's annual figures |
-| F-h | Secondhand figures: 2025 CEV, AARP's 11%, IQVIA, College Board, the Nature FHA/VA study, GAO crop insurance | **Close now** (F1) for those that set a rate (PE-09, PE-26) | Read at the source; regrade |
+| F-g | A current national ACH return rate (PE-13 is B) | **Closed Dec 23: no public source.** PE-13 stays B | Nacha's 2025 return-rate infographic now needs a member sign-in, and no newer public network-wide overall or administrative rate exists; the 2013 figures (S83) stand. A Nacha account in Jason's name could reopen it |
+| F-h | Secondhand figures: 2025 CEV, AARP's 11%, IQVIA, College Board, the Nature FHA/VA study, GAO crop insurance | **Closed Dec 23** for the two that set a rate. PE-09 now A; PE-26 stays B. The other four set no rate and stay as they are | PE-09: the AARP/NAC report read at the source confirms 11% (figure 3, n = 6,549) and adds 8% for caregivers aged 50-64, 16% at 65+ (E096 now cites S28, grade A). PE-26: IQVIA's own blog (S150, Sep 10, 2026) read at the source confirms about 10% brand abandonment at $0 rising toward 60% above $250 (E170, stays B: proprietary claims, a chart, no table); the 9% generic and 22% brand figures behind PE-26 (E126) are only in IQVIA's gated report, so B |
 | F-i | Lens balance: one right and one center source in pass E | Pass E follow-up | AEI, Manhattan Institute, Mercatus |
 | F-j | Volunteering by kind of organization | U5 | CEV tables by organization type |
 | F-k | Storm and heat days for help | Name it | ATUS has too few storm days |
 | F-l | Heat, flood zone, air near the spur | **v3** (F2) | Block fields in plan data, after the triple bottom line framing |
-| F-m | No water bills in D6; no trash bills in D1 or D2 | **Close now** (F1): a code read and a note, no run change | `day_a.gen_bills` |
-| F-n | The spec says 41,400 households, the run 43,499 (plus group quarters: the bucket's H6 counts 43,450) | **Close now** (F1): a spec note | Fix the spec text |
+| F-m | No water bills in D6; no trash bills in D1 or D2 | **Closed Dec 23**: by design, no run change | The bills are set in `finance.py`, not `day_a.gen_bills`. D6 has no water utility (wells and septic) and 70% pay the private hauler; D1 and D2 have city water and sewer and no trash bill (pickup through taxes and rents). Now said in a comment there |
+| F-n | The spec says 41,400 households, the run 43,499 (plus group quarters: the bucket's H6 counts 43,450) | **Closed Dec 23**: no mismatch | 43,499 rows = 41,400 households + 2,099 one-person group-quarters units, and the spec already names both. The bucket's H6 had v1's counts; updated to v2's, and the coverage audit's note marked resolved |
 | F-o | Overdraft fees fall on too few accounts | v3 (data plan decision 6, option c) | — |
 | F-p to F-r | Household structure, trip lengths, income swings | v3 (group G) | ACS PUMS, NHTS, SIPP or JPMC |
 
@@ -119,7 +122,7 @@ Kept from the first version of this plan, because they aren't in the bucket: pas
    - I1a to I1d, then I2a and I2b on v2, then H1's bias audit can start.
    - One "close now" PR: section 4's six (F-c, F-d, F-g, F-h, F-m, F-n) and group F's F-1, F-3, F-5a, F-5e, as reads, downloads and derived tables. F-c and F-d help U5 only if they land before its run.
    - I3's decision entry and I5(b)'s sentence in About.
-2. **With U5's run or the next:** I2c (the disparity table in `summary.md`), F-1 and F-3's new rates, and I2b again with help given and received.
+2. **With U5's run or the next:** I2c (the disparity table in `summary.md`), F-1 and F-3's new rates, and I2b again with help given and received. F-c and F-d's tables, once run, set help rates by household type and the kin split for the next run.
 3. **v3 (group G):** I4's mechanisms, F-4, F-l, F-o to F-r.
 4. **Waiting on sources:** F-2 (RECS, spring 2027), F-5b to F-5d.
 
