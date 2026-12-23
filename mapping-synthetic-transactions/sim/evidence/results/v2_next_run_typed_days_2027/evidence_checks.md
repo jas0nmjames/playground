@@ -1,0 +1,107 @@
+# Evidence checks: the typed-day set
+
+Simulator: the next published run (rebuilt Dec 23). 18 simulated days stand for 2027; each day's weight is the number of 2027 days in its class (`sim/evidence/typed_days.py`). Annual figures are weighted averages per day, or pooled shares. Targets are from `sim/evidence_targets.csv`; ranges and tolerances there are drafts until the evidence report's ids and grades are filled in.
+
+## Targets against the weighted year
+
+| Target | Item | Year (weighted) | Mar 3 | Target | Verdict | Status |
+|---|---|---|---|---|---|---|
+| T01 | Overdraft fees | 137.3 | 169.0 | 120 to 180 fees per day | in range | firm |
+| T02 | New payday loans | 18.3 | 20.0 | 10 to 25 loans per day | in range | firm |
+| T03 | Auto title loan payments | 7.7 | 7.0 | 5 to 10 payments per day | in range | firm |
+| T04 | Title-loan repossessions | 0.8 | 0.0 | present (> 0) | present | firm |
+| T05 | Utility disconnections | 11.8 | 7.0 | 11 to 12 disconnections per day | in range | firm |
+| T16 | Utility disconnect notices | 45.9 | 47.0 | 40 to 55 notices per day | in range | firm |
+| T06 | Medical care delayed by debt | 2.4 | 1.0 | present (> 0) | present | firm |
+| T07 | Unpaid caregiving at home | 3,310 | 3,277 | 2900 to 4360 hours per day | in range | firm |
+| T15 | Unpaid caregiving on visits | 2,665 | 2,714 | 1070 to 5160 hours per day | in range | provisional |
+| T08 | Aide visits not completed | 7.1% | 7.3% | report only | reported | firm |
+| T09 | Scam losses | 0.9% | 2.1% | report only | reported | provisional |
+| T10 | Benefits-cliff job | 0.9 | 1.0 | present (> 0) | present | firm |
+| T11 | Rural cash share | 18.6% | 17.9% | 19% (within 2 points) | in range | firm |
+| T12 | Paid tax preparation | 56.3% | 52.2% | 0.49 to 0.59 share of returns filed | in range | firm |
+| T13 | Pawn, check cashing, money orders | 99.6 | 111.0 | report only | reported | firm |
+| T14 | Truly absent jobs | 131.4 | 116.0 | present (> 0) | present | firm |
+| PE-01 | Help to other households, hands-on plus travel | 0.143 | 0.148 | 0.13 to 0.15 hours per person 15+, weekday | in range | provisional |
+| PE-02 | People helping another household | 7.1% | 7.4% | 0.066 to 0.077 share of people 15+, weekday | in range | provisional |
+| PE-03 | Hours per helper | 2.01 | 2.01 | 1.8 to 2.2 hours | in range | provisional |
+| PE-04 | Organizational volunteering, no travel | 0.108 | 0.107 | 0.09 to 0.12 hours per person 15+, weekday | in range | provisional |
+| PE-05 | People volunteering | 5.3% | 5.3% | 0.048 to 0.059 share of people 15+, weekday | in range | provisional |
+| PE-06 | Residents 16+ flagged as volunteers this year | 30.1% | 30.1% | 0.28 to 0.31 share of people 16+ | in range | provisional |
+| PE-07 | Residents 16+ flagged as neighbor helpers this year | 53.0% | 53.0% | 0.52 to 0.54 share of people 16+ | in range | provisional |
+| PE-08 | Eldercare providers whose care crosses households | 79.1% | 79.1% | 0.79 to 0.81 share of providers | in range | provisional |
+| PE-09 | Eldercare ties to a non-relative | 10.2% | 10.2% | 0.09 to 0.13 share of added ties | in range | provisional |
+| PE-12 | Volunteering by age is U-shaped, weekday | yes | yes | U-shaped (15-19 and 65+ above 0.15 h; 25-34 below 0.07 h) | in range | provisional |
+
+## Help between households
+
+Help to other households counts caregiving visits, help to relatives and help between friends and neighbors (hands-on time plus travel); volunteering counts hands-on time only. Weekday means the typed weekdays (not weekends or holidays). The 7-day year weights every typed day, and should land in the ATUS 7-day ranges (help 0.14-0.16 h, volunteering 0.11-0.12 h) if the day-type factors are right.
+
+| Figure | Weekday | 7-day year | Mar 3 | Design |
+|---|---|---|---|---|
+| Help, hours per person 15+ | 0.143 | 0.154 | 0.148 | 0.142 weekday, 0.14-0.16 over 7 days |
+| Help, share of people 15+ | 7.14% | 7.55% | 7.38% | 7.15% weekday |
+| Help, hours per helper | 2.01 | 2.04 | 2.01 | 1.99 |
+| Volunteering, hours per person 15+ | 0.108 | 0.122 | 0.107 | 0.108 weekday, 0.11-0.12 over 7 days |
+| Volunteering, share of people 15+ | 5.32% | 5.96% | 5.26% | 5.34% weekday |
+| Volunteering, hours per volunteer | 2.02 | 2.04 | 2.04 | 2.03 |
+
+- help records a day (weekday): 8,601; answering another record (counterpart): 352
+- replacement value of the hands-on help and volunteering time, weekday (an estimate at $36.14 an hour, E106): $603,703
+
+## Each day
+
+| Date | Class | Weather | Weight | overdraft fees | payday loans new | title loans new | utility shutoff notices | utility disconnections | caregiving hours home | aide visits missed | scam losses | paid tax prep | free tax prep | records |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2027-03-03 | Mar 3 baseline (not weighted) | ordinary | 0.0 | 169 | 20 | 4 | 47 | 7 | 3,277.1 | 53 | 7 | 206 | 54 | 212,215 |
+| 2027-07-05 | holiday_major | ordinary | 7.0 | 148 | 0 | 0 | 49 | 9 | 3,337.1 | 40 | 2 | 0 | 0 | 131,244 |
+| 2027-10-11 | holiday_minor | ordinary | 5.0 | 154 | 16 | 2 | 40 | 12 | 3,275.1 | 42 | 5 | 0 | 0 | 167,666 |
+| 2027-10-09 | saturday | ordinary | 52.0 | 127 | 27 | 1 | 41 | 15 | 3,346.2 | 0 | 6 | 0 | 0 | 139,796 |
+| 2027-10-10 | sunday | ordinary | 52.0 | 139 | 0 | 0 | 46 | 12 | 3,393.6 | 0 | 6 | 0 | 0 | 150,125 |
+| 2027-03-02 | eitc_wave | ordinary | 6.0 | 125 | 27 | 2 | 47 | 14 | 3,168.3 | 42 | 4 | 210 | 43 | 187,253 |
+| 2027-09-01 | ssi_first | ordinary | 11.0 | 233 | 20 | 0 | 46 | 12 | 3,310.9 | 50 | 2 | 0 | 0 | 250,410 |
+| 2027-11-03 | ss_third | ordinary | 9.0 | 161 | 21 | 1 | 49 | 13 | 3,279.9 | 59 | 4 | 0 | 0 | 209,260 |
+| 2027-10-13 | ss_wednesday | ordinary | 12.0 | 115 | 13 | 1 | 42 | 9 | 3,244.5 | 60 | 1 | 0 | 0 | 210,110 |
+| 2027-10-20 | ss_wednesday | ordinary | 12.0 | 136 | 18 | 0 | 45 | 7 | 3,274.1 | 53 | 3 | 0 | 0 | 215,862 |
+| 2027-10-27 | ss_wednesday | ordinary | 12.0 | 154 | 16 | 4 | 56 | 14 | 3,256.5 | 46 | 2 | 0 | 0 | 208,492 |
+| 2027-10-08 | friday | ordinary | 20.0 | 120 | 23 | 1 | 37 | 7 | 3,304.7 | 42 | 4 | 0 | 0 | 257,721 |
+| 2027-10-15 | friday | ordinary | 20.0 | 158 | 21 | 3 | 48 | 15 | 3,407.8 | 36 | 5 | 0 | 0 | 281,814 |
+| 2027-03-16 | tax_season_weekday | ordinary | 34.0 | 110 | 19 | 2 | 45 | 13 | 3,240.4 | 51 | 3 | 269 | 53 | 191,937 |
+| 2027-10-05 | weekday_early | ordinary | 31.8 | 165 | 24 | 1 | 73 | 8 | 3,331.9 | 57 | 1 | 0 | 0 | 193,662 |
+| 2027-10-14 | weekday_mid | ordinary | 32.8 | 137 | 15 | 2 | 37 | 8 | 3,265.3 | 39 | 1 | 0 | 0 | 197,611 |
+| 2027-10-26 | weekday_late | ordinary | 38.8 | 116 | 27 | 2 | 38 | 16 | 3,267.8 | 50 | 1 | 0 | 0 | 181,943 |
+| 2027-01-19 | storm | storm | 1.4 | 104 | 20 | 4 | 45 | 13 | 3,323.8 | 118 | 1 | 0 | 0 | 147,151 |
+| 2027-07-22 | heat | heat | 8.3 | 142 | 23 | 1 | 52 | 8 | 3,261.8 | 50 | 0 | 0 | 0 | 154,492 |
+
+## Supporting figures (weighted year, per day)
+
+- overdraft fee dollars: 3,839
+- payday rollovers: 9.0
+- payday repayments: 29.7
+- title loans new: 1.3
+- utility shutoff notices: 45.9
+- utility reconnections: 12.0
+- medical payment plans: 113.3
+- caregiving hours visits: 2,665
+- caregiving zero dollar records: 6,166
+- aide visits: 489.8
+- aide misses with linked record: 19.4
+- scam attempts: 364.3
+- scam loss dollars: 8,183
+- benefits cliff tagged: 7.3
+- pawn: 25.6
+- check cashing: 44.4
+- money orders: 29.6
+- absent car disabled by lender: 1.5
+- absent direct express failure: 2.3
+- absent called in on day off: 52.9
+- absent snap interview call: 6.8
+- absent h2a households: 67.8
+- largest single scam loss on any typed day: $22,844
+
+## Limits
+
+- Each day is simulated from the same opening balances; nothing carries between days (option A). Chains such as notice to shutoff, and the concentration of overdraft fees, need the month run (option B).
+- Most classes are represented by October days. Heating-season (Nov-Mar) and cooling-season (Jun-Sep) effects are only in the days that fall in those months.
+- Storm (1.36) and heat (8.27) weekdays a year are 2015-2025 averages for Medianville's counties (`sources/derived/weather_days.csv`); afternoon thunderstorms are not modeled.
+- Wages are boosted on purpose: every worker is paid 1.23 times the national pay for their occupation (about 14% above real 2027 pay) to make up for Medianville's smaller households. Household money is closer to right this way; pay for a single job is not. Kept for v2, dropped in v3 (see WAGE_SCALE in `sim/medianville_sim/config.py`).
