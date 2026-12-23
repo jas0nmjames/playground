@@ -1,6 +1,6 @@
 # Medianville run record: v2, the published days
 
-**Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
+**Baseline day repacked 2026-12-23** with U7's fixes to 47 hand-written records; see "The U7 fresh review" at the end. **Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
 
 Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase5`, as the [data update plan](../03-grounding-in-evidence/medianville-data-update-plan.md)'s phase 5. Nineteen one-day runs of the same city: the baseline day, Wednesday, March 3, 2027, with 300 hand-written records, and the 18 typed days that stand for 2027 (`sim/evidence/typed_days.py`). Seed 20270303, full city (41,400 households plus group quarters, 99,743 residents), records tagged with the systems lens's mapped blocks. Each day is its own run: nothing carries from one to the next (the carried month is the [month run record](medianville-2027-03-month-run-record.md)).
 
@@ -10,7 +10,7 @@ Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 211,974 | 18.2 MB | `409176d51a31…` |
+| Wed, Mar 3 | Baseline day | ordinary | — | 211,974 | 18.2 MB | `dbc3ff37ec96…` (U7; was `409176d51a31…`) |
 | Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,164 | 14.0 MB | `3127ef2660e1…` |
 | Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,342 | 15.4 MB | `718c3778b9ff…` |
 | Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,753 | 14.4 MB | `9d2b795031ce…` |
@@ -93,3 +93,41 @@ python3 ../tools/pack_runs.py RUNS_DIR --commit "4c4cfc44 (U6: help between hous
 python3 ../tools/retag_blocks.py
 python3 ../tools/build_agent_pages.py
 ```
+
+## The U7 fresh review (2026-12-23)
+
+As [decision 2.12](../decisions.md#212-two-readers-and-a-second-reader-for-the-hand-written-text) did for the first 300, a separate Claude agent that saw only the cards (no code, no repository, no web) checked the 237 records written for U6 against their own fields. Its report is [medianville-v2-u7-fresh-reader.md](medianville-v2-u7-fresh-reader.md): 19 must-fix items, 26 should-fix, 27 on the help records and 22 record problems. Then Claude Code, which had seen the code, reran the baseline day without the hand-written text to see the simulator's own line for each record, and checked each finding against it and against `persons.csv` and `households.csv`.
+
+**Kept.** Like 2.12's reader, this one saw only the hand-written narrative, so details that come from the simulator's own line read to it as invented: refundable credits on a refund, a SNAP balance after a purchase, a school's name, an invoice's age, a payroll's staff count, gallons of gas, net pay after withholding, "eaten in the car", "the bus never came", "the check includes the tip", "a long drive each way", and every relationship on the help records ("my granddaughter (13)"). These are kept. The spouses' sexes it questioned match `persons.csv`, and the 11-year-old in card 186 is the carer's own child, with an ambulatory disability the card didn't show.
+
+**Fixed: 47 records, 71 edits** (`sim/detail_parts/part2.txt` to `part5.txt`):
+- contradictions with the record: a nursing-home resident's statement in a child's voice; a hospital worker paid "from the nursing home"; "gas" for a student with no car; "we need groceries" for three women who live alone; a part-time assembler "after retiring from the line"; "my child's refill" for a mother's own prescription; TANF counted twice; "lot rent" not on the record; a full-time worker "between jobs"; an unemployed man going over "after work"; "a friend" on a neighbor-help record;
+- help records that drove on a walk (two "rides" to the pharmacy and a doctor, 0.6 and 0.8 miles on foot), a woman with low vision who "drove", and "after school" or "for the afternoon" at 7:38 a.m., 8:31 a.m., 9:23 a.m., 1:18 p.m. and 8:06 p.m.;
+- details no field and no generated line supports: "dementia", "heart pill", "generic", "the truck", "the warehouse" for a packaging plant, "a long month" and "the restaurant on the lake", "from my cart" (four food vendors) and "from my home" (a stylist), "each way" on four trips the simulator gives one distance for, "four-generation" for a household of four;
+- "so I can not ...", which reads as "cannot", on 11 statements.
+
+The fixed text was merged (`tools/merge_detailed.py`), the baseline day rerun with it, and only the baseline zip repacked (`pack_runs.pack_day`, the same zlib 1.3 and Python 3.13.18 as U6). Checks: repacking the published run with the old text reproduced the published zip byte for byte (`409176d5…`); the new run differs from it only in `job_statement` and `narrative`, on exactly the 47 records; every other table is identical; the stable-block sidecar is still header-only; `sim/tests/test_handwritten.py --run-slow` passes. The 18 typed days have no hand-written text and are not touched.
+
+**Help records' generated text, across the whole day.** The seams the U6 notes listed are measured here on the baseline day's 10,751 help records (4,364 volunteering, 2,527 help to another household, 2,191 caregiving visits, 1,669 neighbor help). They come from the simulator's text, so they can be fixed only with the simulator, and stay as v2's known limits:
+
+| Seam | Records |
+|---|---|
+| "them"/"their" for one named relative ("my son (8): watching them after school") | 934 |
+| "a ride" or "drove" on a walk | 365 |
+| a school pickup or "after school" outside 2 to 6:30 p.m. | 313 |
+| school, homework or practice for a child under 5 ("my son (0): picking them up from school") | 199 |
+| a neighbor more than 5 miles away (inner suburbs up to 8.4 mi, outer suburbs 12.5, satellite city 6.9, open country 25.5) | 182 |
+| "practice" before 2:30 p.m. | 109 |
+| "for the evening" before 4 p.m. | 99 |
+| "a ride" or "drove" by transit | 67 |
+| "Drove over" when the helper got a ride from someone | 35 |
+| "a ride" given by a helper with a vision disability | 11 |
+| "no bus goes there, so it took a ride" on a bike trip | 8 |
+
+The ages behind the relationships now hold: every child is at least 20 years younger than a parent, every grandchild at least 40 years younger, and siblings are within 8 years, so the U6 notes' "43-year-old mother" and "25-year-old granddaughter" no longer occur. The care-at-home job also describes "a ride and an errand" on records with no trip (card 198 keeps it).
+
+**Record problems the reading surfaced, listed as limits rather than hidden** (section 4 of the report): times too short for the distance (45.2 miles in 8 minutes; `time_minutes` still leaves out travel, as 2.12 found); help and caregiving at hours that clash with the school day; SSI, full Medicaid and free school meals at incomes that rule them out; property-tax escrow paid by no one; full-time health workers with no coverage; an 18-year-old with a veteran's benefit.
+
+**Patterns.** As in 2.12, the text is samey within a record type: 76 of 237 statements end "so I can keep", nine school-day statements share one template, and "almost two hours" appears 15 times. The help records are framed without charity or stereotype, but reciprocity is said outright on only a few; varying both is left for the next hand-written sample.
+
+To rebuild the baseline day: `python3 tools/merge_detailed.py`, `python3 sim/simulate.py --out RUN/medianville_2027-03-03`, `python3 tools/merge_detailed.py --sample RUN/medianville_2027-03-03`, then pack only that day with `tools/pack_runs.py`'s `pack_day` and the commit string `4c4cfc44 (U6: help between households and a new hand-written sample); hand-written text revised in U7`, and run `tools/retag_blocks.py` and `tools/build_agent_pages.py`.

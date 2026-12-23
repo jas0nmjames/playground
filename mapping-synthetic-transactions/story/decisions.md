@@ -858,6 +858,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** v6's frozen copy reads the live `data/`, so it plays the rebuilt published days (U6), not the days v6 shipped with; v7 stays the archive's moving target until v8 ships.
 - **Who:** Jason. **When:** 2026-12-17.
 
+### 5.13 The baseline day is repacked with U7's text fixes (Dec 23, 2026)
+- **Milestone:** [M5 More time](05-more-time/)
+- **Decided:** After U7's fresh reader, 47 of the 237 records written for U6 get corrected text, and only the baseline day's zip is repacked with it. The records, ids and every other table are unchanged; the 18 typed days, which have no hand-written text, are not touched.
+- **Why:** About 30 lines contradicted their own records (rides on walks, "after school" in the morning, a resident's statement in a child's voice), and 2.12 fixed every contradiction its reader found. Text-only changes don't redraw the simulator's random numbers, so the freeze ([2.5](#25-freeze-the-simulator-before-hand-writing)) holds.
+- **Considered:** Leaving the zip as published and listing the fixes for the next run.
+- **Cost:** A third copy of the baseline zip in the history, about 18 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)).
+- **Who:** Jason, on a proposal. **When:** 2026-12-23. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-u7-fresh-review-2026-12-23).
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
