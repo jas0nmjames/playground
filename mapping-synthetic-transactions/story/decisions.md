@@ -895,6 +895,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A third copy of the baseline zip in the history, about 18 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)).
 - **Who:** Jason, on a proposal. **When:** 2026-12-23. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-u7-fresh-review-2026-12-23).
 
+### 5.14 The published days are rebuilt with the next simulator run (Dec 23, 2026)
+- **Milestone:** [M5 More time](05-more-time/)
+- **Decided:** All 19 published days are rebuilt on the simulator from plan 2.4: help text that fits its record, money from family after a bill shortfall, and sick children covered by a relative or neighbor. The baseline day's hand-written sample is redone (74 carried over, 226 new, read fresh and 55 corrected). The trip legs (`legs.csv`) stay out of the zips until the viewer draws them.
+- **Why:** The help text seams U7 counted (3,148 on the baseline day) were in every published day, and the two new kinds of help change who goes to work and who pays a bill, so the days and the evidence should show them.
+- **Considered:** Putting `legs.csv` inside the zips (about 360 MB more history instead of about 320), or holding the rebuild until more fixes were ready (the vision-driving fix, weekend volunteering, the shop-hours refit), which would save one copy of the zips.
+- **Cost:** A third full copy of the zips in the history, about 321 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)); record ids renumber.
+- **Who:** Jason. **When:** 2026-12-23. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-dec-23-rebuild-plan-24).
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
