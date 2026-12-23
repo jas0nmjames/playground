@@ -10,6 +10,7 @@ const TAU = Math.PI * 2;
 export const LAYERS = {
   ground: { y: 0, order: 0, mat: 'ground' },
   fields: { y: 0.02, order: 1, mat: 'flat' },
+  fieldsHi: { y: 0.02, order: 1, mat: 'flat' }, // Balanced and High draw these fields instead (fs-fields.js, built by fullscale.js on first use); Light keeps `fields`
   woods: { y: 0.03, order: 2, mat: 'flat' },
   park: { y: 0.04, order: 2.2, mat: 'flat' },
   bank: { y: 0.05, order: 3, mat: 'ribbon' },
