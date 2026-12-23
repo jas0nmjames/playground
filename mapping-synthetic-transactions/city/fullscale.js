@@ -582,6 +582,7 @@ const FullView = {
   _inBuilding: (x, z, m) => inBuilding(x, z, m),
   _movers: () => (V.movers ? V.movers.list() : []),
   _moverSpacing: (on) => V.movers && V.movers._spacing(on),
+  _parkDebug: () => (V.movers ? V.movers.parkDebug() : []),
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
     if (V.fly) V.fly = null; if (V.movers) V.movers.stopFollow();

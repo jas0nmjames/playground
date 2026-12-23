@@ -263,6 +263,15 @@ export function makeMovers(scene, view, env) {
     }
     return q.length > 1 ? { pts: q, half: hh, len } : null;
   }
+  // a car record's walks at a parked car: `to` the walk from where it parks to the place's door (it parks there, then), `from` a walk
+  // from the home's door to the car before it sets off
+  const legsN = () => (window.H && H.legs ? H.legs.n : 0);
+  let parkMap = null, parkN = -1;
+  function parkOf(r) {
+    const n = legsN(); if (!n) return null;
+    if (parkN !== n) { parkN = n; parkMap = new Map(); for (const g of H.legs.short) { if (g.kind === 3 && !g.home) (parkMap.get(g.rec) || parkMap.set(g.rec, {}).get(g.rec)).to = g; else if (g.kind === 4 && g.home) (parkMap.get(g.rec) || parkMap.set(g.rec, {}).get(g.rec)).from = g; } }
+    return parkMap.get(r) || null;
+  }
   function legScan(S, cam, viewR, out, pending) {
     const t0 = performance.now(); legScanIn(S, cam, viewR, out, pending); S0.legMs = (S0.legMs || 0) * 0.95 + (performance.now() - t0) * 0.05;
   }
@@ -318,9 +327,10 @@ export function makeMovers(scene, view, env) {
         const R = tr.R, car = r._mk !== 1;
         // a car drives its own line (plan 1.3), whose time decides when it sets off. Building one takes about a millisecond, so a trip near
         // the camera gets its line a few milliseconds' worth a frame (below), as routes do, and is placed once it has one
+        if (car && tr.L !== undefined && tr.legsN !== legsN()) tr.L = undefined; // the walks (legs.csv) came after the line: build it again
         if (car && tr.L === undefined) { if (S.t < r._t - (R.len / look.speed / 60) * 2 - 1) continue; const dd = dseg(cam.x, cam.z, tr.a, tr.b); if (dd <= viewR * 1.25) needLine.push([dd, tr, r, look]); continue; } // (a line's time is never twice the plain one: only trips that may be under way)
-        const dur = car && tr.L ? tr.L.D.T / 60 : R.len / look.speed / 60; if (S.t < r._t - dur || S.t > r._t) continue;
-        if (car && tr.L) MVRoute.Drive.at(tr.L.D, (S.t - r._t + dur) * 60, pos0); else MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
+        const dur = car && tr.L ? tr.L.D.T / 60 : R.len / look.speed / 60, tEnd = car && tr.L ? tr.tEnd : r._t; if (S.t < tEnd - dur || S.t > tEnd) continue;
+        if (car && tr.L) MVRoute.Drive.at(tr.L.D, (S.t - tEnd + dur) * 60, pos0); else MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
         // a car already on screen keeps its place against the cap a little longer than a newcomer, so the set does not flicker at its edge
         const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;
         out.push({ d: S0.byId.has(r.record_id) ? d * 0.8 : d, r, id: r.record_id, tr, R, look, durMin: dur });
@@ -330,7 +340,14 @@ export function makeMovers(scene, view, env) {
     S0.needLine = needLine.length;
     if (needLine.length) {
       needLine.sort((p, q) => p[0] - q[0]); const t1 = performance.now(), budget = Math.max(2, Math.min(8, env.dt() * 120));
-      for (const [, tr, r, look] of needLine) { if (performance.now() - t1 > budget) { S0.unbuilt = true; break; } tr.L = MV.carLine(tr.R, MV.mix(r._who ? r._who.seed >>> 0 : 0, r.record_id.length), look.speed) || null; }
+      for (const [, tr, r, look] of needLine) {
+        if (performance.now() - t1 > budget) { S0.unbuilt = true; break; }
+        // a driver who parks short of the door and walks the rest (legs.csv) parks where that walk starts, when it starts; one who walked
+        // to the car first sets off from where that walk ends
+        const pk = parkOf(r), cut1 = pk && pk.to ? pk.to.m : 0, cut0 = pk && pk.from ? pk.from.m : 0;
+        tr.L = MV.carLine(tr.R, MV.mix(r._who ? r._who.seed >>> 0 : 0, r.record_id.length), look.speed, cut0, cut1) || null;
+        tr.tEnd = pk && pk.to ? Math.min(r._t, pk.to.t0) : r._t; tr.legsN = legsN();
+      }
       S0.lines = (S0.lines || 0) + 1;
     }
     legScan(S, cam, viewR, out, pending);
@@ -351,7 +368,7 @@ export function makeMovers(scene, view, env) {
   const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function placeAt(m, S) {
     if (m.tr.L) { // a car on its driven line
-      const D = m.tr.L.D, tau = (S.t - m.r._t + m.durMin) * 60; MVRoute.Drive.at(D, tau, pos);
+      const D = m.tr.L.D, tau = (S.t - m.tr.tEnd + m.durMin) * 60; MVRoute.Drive.at(D, tau, pos);
       m.x = pos.x; m.z = pos.z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = tau >= D.T; m.d = pos.s; m.v = pos.v; return;
     }
     const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t + m.durMin) * 60 * look.speed);
@@ -531,6 +548,17 @@ export function makeMovers(scene, view, env) {
     setCrowd(on) { CROWD.on = !!on; },
     crowdOn: () => CROWD.on,
     crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
+    // for each car whose line is built and that parks short of its door: how far its parked spot is from where its walk starts (m), and
+    // when it parks against when the walk starts (minutes)
+    parkDebug() {
+      const out = [], q = {};
+      for (const [r, tr] of cache) {
+        if (!tr || !tr.L || !tr.R) continue; const pk = parkOf(r); if (!pk || !pk.to) continue;
+        const W = legRoute(tr.R, false, true, pk.to.m); if (!W) continue;
+        MVRoute.Drive.at(tr.L.D, tr.L.D.T, q); out.push({ id: r.record_id, gap: Math.hypot(q.x - W.pts[0][0], q.z - W.pts[0][1]), dt: tr.tEnd - pk.to.t0, m: pk.to.m });
+      }
+      return out;
+    },
     _spacing(on) { S0.noSpacing = !on; lagOf.clear(); spacedLast.clear(); },
     setHover(id) { S0.hoverId = id || null; },
     follow(id, secs = 7) { if (!S0.byId.has(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },

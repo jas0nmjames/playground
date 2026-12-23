@@ -38,6 +38,16 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
     if (!process.env.DBG2) assert.ok(res.off.cars > 100, 'enough cars to look at');
     if (!process.env.DBG2) assert.ok(res.on.n <= Math.max(1, res.off.n * 0.2), 'the spacing pass separates cars that would stand on one spot: ' + JSON.stringify(res));
 
+    // a driver who parks short of the door and walks the rest (legs.csv) parks where that walk starts, when it starts: the walk never
+    // sets off before the car has parked
+    await page.evaluate(() => { const c = MVPlan.districts.D1.centre; App.seek(540); App.setPlaying(false); FullView.flyTo({ x: c[0], z: c[1], h: 500, heading: 0, pitch: 55 }, { instant: true }); });
+    await wait(page, () => !!(window.H && H.legs) && FullView._parkDebug().length > 5, null, 400000);
+    const pk = await page.evaluate(() => FullView._parkDebug());
+    const gaps = pk.map((p) => p.gap).sort((a, b) => a - b);
+    console.log('parked cars with a walk', pk.length, 'gap median', gaps[gaps.length >> 1].toFixed(1), 'max', gaps[gaps.length - 1].toFixed(1), 'time off', Math.max(...pk.map((p) => Math.abs(p.dt))).toFixed(3));
+    assert.ok(pk.every((p) => Math.abs(p.dt) < 1e-6), 'each such car parks when its walk starts');
+    assert.ok(gaps[gaps.length >> 1] < 7 && gaps[gaps.length - 1] < 15, 'and where it starts: at the kerb beside it'); // the walk starts on the route's centre line, the car at the kerb, up to an avenue's half width (about 14 m) away
+
     // a car's heading from one moment to the next: paused, the day stepped half a second at a time; no car turns more than 30° in a step
     // (before M9 every corner was a 90° turn in one step). Spacing off: paused, it settles a queue at once, which is a jump of its own.
     await page.evaluate(() => { FullView._moverSpacing(false); const c = MVPlan.districts.D1.centre; App.seek(500); App.setPlaying(false); FullView.flyTo({ x: c[0], z: c[1], h: 500, heading: 0, pitch: 55 }, { instant: true }); });
