@@ -56,6 +56,8 @@ llms.txt, the About page, the data dictionary, the runs, the districts and the b
 
 The About page of https://medianville.jasonjames.works/about/ as plain Markdown, written from about/index.html by tools/build_agent_pages.py. Links into the repository point at its main branch.
 
+Part 1 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
+
 # One day in Medianville
 
 Medianville is a model of an ordinary day in an ordinary American city, made so that the jobs people do, and the systems around them, can be seen together.
@@ -272,6 +274,14 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 - **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
 - **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
 - **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+
+---
+
+<!-- https://medianville.jasonjames.works/agents/about/part-2.md -->
+
+Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain Markdown; part 1 is https://medianville.jasonjames.works/agents/about.md.
+
+Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
 ## What’s next
 

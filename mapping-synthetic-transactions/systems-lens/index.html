@@ -548,9 +548,9 @@ svgP.setAttribute("aria-label", `Exploded view of ${BLOCK.name} as six aligned l
 document.title = `Medianville Systems Lens · ${BLOCK.name}`;
 (function(){
   const sel = document.getElementById("blocksel");
-  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
+  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.districtName ? b.districtName.split(" and ")[0] : b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
   sel.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("block", sel.value); q.delete("rec"); location.search = q.toString(); });
-  document.getElementById("place").textContent = `${BLOCK.district} ${BLOCK.districtName} · Wed, Mar 3, 2027`;
+  document.getElementById("place").textContent = `${BLOCK.districtName} · Wed, Mar 3, 2027`;
   document.getElementById("blockname").textContent = BLOCK.name;
   document.getElementById("blocksum").textContent = BLOCK.summary;
   overCity();
@@ -725,7 +725,7 @@ CONTEXT.forEach(c => {
   reg(c.id, g, c.plate);
 });
 
-const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:13, fill:"#5B6676", cls:"ui"});
+const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:16, fill:"#5B6676", cls:"ui"});
 FOOTNOTE.classList.add("pdesk");
 
 /* ---------------- layout and motion */
