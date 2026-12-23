@@ -207,11 +207,23 @@
     await tick();
     const PER = new Map();
     // who a mover is: age and the disability field, by person id (decision 3.37); skin tone and clothes are not in the run
+    const PW = new Map(), WORK = new Map(), WORKS = [], REL = ['head', 'spouse', 'unmarried_partner', 'child', 'adult_child', 'grandchild', 'child_in_law', 'parent', 'sibling', 'other_relative', 'roommate', 'resident'],
+      REL_L = ['Head of household', 'Spouse', 'Partner', 'Child', 'Adult child', 'Grandchild', 'Child-in-law', 'Parent', 'Sibling', 'Other relative', 'Roommate', 'Resident'], EMP_SHORT = { child: 'child', retired: 'retiree', student: 'student', not_in_labor_force: 'resident', unemployed: 'job seeker', employed_full_time: 'worker', employed_part_time: 'part-time worker', self_employed: 'self-employed worker' };
     const PI = new Map(), DIS = ['none', 'ambulatory', 'multiple', 'self_care', 'independent_living', 'cognitive', 'hearing', 'vision'];
     if (b.persons) eachRow(b.persons, (R, Hd) => {
       const pid = R.str(Hd.person_id), h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(pid, h);
       if (Hd.age != null) { const di = Hd.disability != null ? DIS.indexOf(R.str(Hd.disability)) : 0; PI.set(pid, (Math.max(0, Math.min(120, Math.round(R.num(Hd.age)))) << 4) | (di < 0 ? 0 : di)); }
+      // what a person's link (#person=) calls them, as the explorer does: "34-year-old teacher" (its occupation, else its work status)
+      const occ = Hd.occupation != null ? R.str(Hd.occupation) : '', emp = Hd.employment_status != null ? R.str(Hd.employment_status) : '';
+      const w = occ || EMP_SHORT[emp] || 'resident'; let wi = WORK.get(w); if (wi === undefined) { wi = WORKS.length; WORKS.push(w); WORK.set(w, wi); } const rl = Hd.relationship_to_head != null ? REL.indexOf(R.str(Hd.relationship_to_head)) : -1; PW.set(pid, wi | ((rl + 1) << 16));
     });
+    H.personHH = PER;
+    // how they're related to the household's head, as the run says ("Spouse", "Child"), or ''
+    H.personRel = (pid) => { const v = PW.get(pid); return v === undefined ? '' : REL_L[(v >> 16) - 1] || ''; };
+    // the people of a household, in the persons table's order (built on first use: the city's "Who lives here")
+    let MEM = null;
+    H.membersOf = (hid) => { if (!MEM) { MEM = new Map(); for (const [pid, h] of PER) (MEM.get(h.id) || MEM.set(h.id, []).get(h.id)).push(pid); } return MEM.get(hid) || []; };
+    H.personLabel = (pid) => { const a = PI.get(pid), w = WORKS[(PW.get(pid) || 0) & 0xffff]; if (a === undefined) return 'Person ' + pid; const age = a >> 4; return age < 1 ? 'Baby' : `${age}-year-old ${w || 'resident'}`; };
     b.persons = null;
     await tick();
 

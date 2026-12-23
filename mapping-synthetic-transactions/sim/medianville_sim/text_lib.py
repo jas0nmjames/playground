@@ -536,7 +536,7 @@ T["caregiving_at_home"] = k("care for a family member", ["When someone in my hom
                             ["Helped my {rel} ({age}) with {tasks}.", "Unpaid care at home: {tasks}."])
 T["caregiving_visit"] = k("check on a relative", ["When my relative lives alone and needs help, I want to stop by, so I can make sure they are all right.",
                                                 "When I am the one family member nearby, I want to visit after work, so I can handle what they cannot."],
-                          ["Drove over to help my relative ({age}) with {tasks}.", "Visit for {tasks}."])
+                          ["{went} to help my relative ({age}) with {tasks}.", "Visit for {tasks}."])
 T["escort_to_appointment"] = k("take a family member to an appointment", "When my relative cannot get to the doctor alone, I want to take them, so I can hear what the doctor says.",
                                ["Took my {rel} to {org}.", "Drove and waited at {org}."])
 T["hospital_bedside_time"] = k("be at the hospital with family", "When someone I love is admitted, I want to be at the bedside, so I can speak for them.", "At {org} with my {rel}.")
