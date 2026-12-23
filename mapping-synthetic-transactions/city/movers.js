@@ -89,7 +89,7 @@
     const e = st[st.length - 1];
     pts.push([e[0] - bx * (j1 + m1), e[1] - bz * (j1 + m1)]); off.push(carLane(half[half.length - 1]));
     pts.push([e[0] - bx * j1, e[1] - bz * j1]); off.push(k1);
-    return { D: Drive(pts, off, { w: 6, v: speed, a: 2, lat: 2.5, v0: 0, v1: 0 }), kerb0: k0, kerb1: k1 };
+    return { D: Drive(pts, off, { w: 6, wb: 2.8, v: speed, a: 2, lat: 3.2, v0: 0, v1: 0 }), kerb0: k0, kerb1: k1 };
   }
 
   const API = { carLane, carLine, SKIN, CLOTH, TROUSERS, CAR_COLORS, CAR_KINDS, DIS, mix, heightOf, look, destParty, phone, CAPS, fullCap, miniCap, pickRadius, SPEED_CAR: 11, MAX_WALK_MIN: 200, MAX_CAR_MIN: 75, MARK_MIN: 10, CAM_H_MAX: 1500 };

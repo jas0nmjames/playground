@@ -214,7 +214,7 @@
   // comes from the line's running integral, which is exact on a polyline. The speed is a profile over the route's own points: it starts
   // and ends at rest, eases off for a corner (no more than `lat` sideways) and speeds up again at `a`. Where a car is follows from a time
   // alone, as before. Both cities use it (Full scale in metres, the Miniature in tiles with its own numbers). No WebGL, no random numbers.
-  // pts [[x, z]…]; off: per leg; o: { w: window, v: cruise speed, a: acceleration, lat: sideways limit, v0, v1: speed at the ends }
+  // pts [[x, z]…]; off: per leg; o: { wb: wheelbase (0: the body turns about its middle), w: window, v: cruise speed, a: acceleration, lat: sideways limit, v0, v1: speed at the ends }
   function Drive(pts, off, o = {}) {
     const V = o.v ?? 11, A = o.a ?? 2, LAT = o.lat ?? 2.5;
     const P = [pts[0]], OF = []; for (let i = 1; i < pts.length; i++) { if (Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) < 1e-4) continue; P.push(pts[i]); OF.push(off[Math.min(i - 1, off.length - 1)] || 0); }
@@ -231,7 +231,7 @@
     const M = X.length, c = new Float64Array(M), FX = new Float64Array(M), FZ = new Float64Array(M), FG = new Float64Array(M), FG2 = new Float64Array(M), FW = new Float64Array(M); c[0] = -2 * w;
     for (let j = 1; j < M; j++) { const l = Math.hypot(X[j] - X[j - 1], Z[j] - Z[j - 1]); c[j] = c[j - 1] + l; FX[j] = FX[j - 1] + l * (X[j] + X[j - 1]) / 2; FZ[j] = FZ[j - 1] + l * (Z[j] + Z[j - 1]) / 2; FG2[j] = FG2[j - 1] + l * FG[j - 1] + 0.5 * l * l * G[j - 1]; FG[j] = FG[j - 1] + l * G[j - 1]; FW[j] = FW[j - 1] + l * GW[j - 1]; }
     const len = c[M - 1] - 2 * w;
-    const D = { X: Float64Array.from(X), Z: Float64Array.from(Z), G: Float64Array.from(G), GW: Float64Array.from(GW), c, FX, FZ, FG, FG2, FW, w0, len, V, A };
+    const D = { X: Float64Array.from(X), Z: Float64Array.from(Z), G: Float64Array.from(G), GW: Float64Array.from(GW), c, FX, FZ, FG, FG2, FW, w0, len, V, A, wb: o.wb || 0 };
     // speed limits: round each of the centre line's points, where the driven line can bend, how sharply it turns (its heading over a short
     // stretch on either side), with the sideways limit giving the speed; straight stretches between are free
     const S = [], VL = [], cand = [0, len], qa = {}, qb = {}, qc = {};
@@ -302,7 +302,14 @@
   }
   // where the car is a distance s along the line: x, z, the heading (dx, dz), its offset from the centre line and s
   Drive.atS = function (D, s, out = {}) {
-    s = Math.max(0, Math.min(D.len, s)); place(D, s, out);
+    s = Math.max(0, Math.min(D.len, s));
+    // a car turns about its wheels, not its middle: with a wheelbase, the rear and front axles each run on the line and the body lies
+    // between them, so it points along the chord from rear to front (it turns a beat later and cuts the curve a little, as a car does)
+    if (D.wb) { const h = D.wb / 2; place(D, s - h, E0); place(D, s + h, E1); let hx = E1.x - E0.x, hz = E1.z - E0.z, hl = Math.hypot(hx, hz);
+      out.x = (E0.x + E1.x) / 2; out.z = (E0.z + E1.z) / 2; out.off = (E0.off + E1.off) / 2;
+      if (hl < 1e-6) { chord(D, s, H0, winAt(D, s)); hx = H0[0]; hz = H0[1]; hl = 1; }
+      out.dx = hx / hl; out.dz = hz / hl; out.s = s; return out; }
+    place(D, s, out);
     const e = Math.min(0.5, D.w0 / 8); place(D, Math.min(D.len, s + e), E1); place(D, Math.max(0, s - e), E0);
     let hx = E1.x - E0.x, hz = E1.z - E0.z, hl = Math.hypot(hx, hz);
     if (hl < 1e-6) { chord(D, s, H0, winAt(D, s)); hx = H0[0]; hz = H0[1]; hl = 1; }

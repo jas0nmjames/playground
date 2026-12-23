@@ -4842,7 +4842,7 @@ function carDrive(r, path) {
   for (let i = 1; i < n - 1; i++) { pts.push(P[i]); off.push(LANE); }
   if (n > 2) { pts.push(mid(P[n - 2], P[n - 1])); off.push(LANE); } else { pts.push(mid(pts[1], P[1])); off.push(LANE); }
   pts.push(P[n - 1]); off.push(k1);
-  return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 });
+  return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, wb: 0.1, v: 1, a: 0.6, lat: 1.6, v0: 0, v1: 0 });
 }
 function syncTrips(S) {
   if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
