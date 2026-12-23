@@ -1,6 +1,6 @@
 # Pass E follow-ups: figures checked at the source, right-of-center sources, help by household type
 
-December 23, 2026. This is the plan's "Optional pass E follow-ups" and the two source gaps under "U5 follow-ups" in [reference/medianville-project-plan.md](../reference/medianville-project-plan.md). It adds sources S152–S160 and findings E172–E183 to [sources.csv](sources.csv) and [evidence.csv](evidence.csv), nine rows to [../sources/bias_audit.csv](../sources/bias_audit.csv), and two derived tables made by [../sources/tools/cev_help.py](../sources/tools/cev_help.py).
+December 23, 2026. This is the plan's "Optional pass E follow-ups" and the two source gaps under "U5 follow-ups" in [reference/medianville-project-plan.md](../reference/medianville-project-plan.md). It adds sources S152–S161 and findings E172–E184 to [sources.csv](sources.csv) and [evidence.csv](evidence.csv), nine rows to [../sources/bias_audit.csv](../sources/bias_audit.csv), and two derived tables made by [../sources/tools/cev_help.py](../sources/tools/cev_help.py).
 
 **Nothing in the simulator or the published days changed.** The days were being rebuilt in "Prepare the next simulator run" while this pass ran. Section 6 lists the rates a later run could change. Grades follow pass E: **A** read at the source or tabulated from official microdata; **B** sound but read through a summary or with methods not shown; **C** twice removed; **D** don't set a rate from it.
 
@@ -90,24 +90,22 @@ The CEV last asked which kinds of organization a volunteer served in 2017 ([`../
 
 The simulator's split, an estimate until now, sits within four points of the people split and between the people and hours splits for religious organizations. No change is needed; the comment in `help_jobs.py` can now cite E176 instead of "an estimate to be checked".
 
-### OEWS task wages for replacement value: still blocked
+### OEWS task wages for replacement value: sourced
 
-Every help hour is valued at Independent Sector's $36.14 (E106). The design (section 4, D7) asks for task wages where the task is clear. The OEWS May 2025 national file is listed in `sources/manifest.csv` (`oews`) but its raw file is not in git, and this session could not read it again:
+Every help hour is valued at Independent Sector's $36.14 (E106). The design (section 4, D7) asks for task wages where the task is clear. bls.gov refuses cloud sessions and api.bls.gov's keyless quota was spent, so Jason downloaded the BLS release *Occupational Employment and Wages, May 2025* (USDL-26-0725) at home and shared it; its table 1 gives national wages for every occupation (S161, E184, A). The table is in [`../sources/derived/oews_task_wages_2025.csv`](../sources/derived/oews_task_wages_2025.csv).
 
-- www.bls.gov refuses cloud sessions, and auto mode blocks working around that refusal.
-- api.bls.gov answered, but its keyless daily quota for this network was already used up ("daily threshold ... reached").
+| Help task in `help_jobs.py` | Occupation (SOC) | Median hourly | Mean hourly |
+|---|---|---|---|
+| School pickups, minding, watching a sick child | Childcare workers (39-9011) | $16.82 | $16.84 |
+| Rides to work, the store, an appointment, the pharmacy | Shuttle drivers and chauffeurs (53-3053) | $17.93 | $19.17 |
+| Eldercare: meals and medications, sorting pills, an errand | Home health and personal care aides (31-1120) | $17.21 | $17.36 |
+| Comparison: all occupations | (00-0000) | $24.51 | $33.54 |
 
-So no wage figure was written. When the OEWS file is open (on the Mac, or through api.bls.gov with a free registration key), these are the series to read, national, all industries, hourly median (`08`) and mean (`03`):
+Home repairs ($23.84) and yard work ($18.82) are in the file too, for tasks the help jobs don't have yet. OEWS combines home health aides and personal care aides into one line, so eldercare gets one wage.
 
-| Help task in `help_jobs.py` | Occupation (SOC) | Series, hourly median |
-|---|---|---|
-| School pickups, minding, watching a sick child | Childcare workers (39-9011) | OEUN000000000000039901108 |
-| Rides to work, the store, an appointment, the pharmacy | Shuttle drivers and chauffeurs (53-3053) | OEUN000000000000053305308 |
-| Eldercare: meals and medications, sorting pills, an errand | Personal care aides (31-1122) | OEUN000000000000031112208 |
-| Eldercare with health tasks, if separated | Home health aides (31-1121) | OEUN000000000000031112108 |
-| Comparison: all occupations | (00-0000) | OEUN000000000000000000008 |
+Organizational volunteering keeps $36.14: by construction it is an average replacement cost, and volunteer tasks are too varied for one occupation.
 
-Organizational volunteering keeps $36.14: by construction it is an average replacement cost, and volunteer tasks are too varied for one occupation. Task wages would mostly lower the help value, since care and driving occupations pay below the all-occupation average; that is an expectation, not a measured figure.
+**What it would do.** The task wages are about half of $36.14 (the medians are 47–50% of it). Hands-on help to other households would be valued at roughly half its current figure: an estimate from the ratio, not a run. Two cautions: these are wages for paid work, not what the help is worth to the people helped, and OEWS leaves out self-employed and household-paid workers, who do much of this work for pay.
 
 ---
 
@@ -119,7 +117,7 @@ Organizational volunteering keeps $36.14: by construction it is an average repla
 | Who helps neighbors in a year (`NBR_FLAG`) | 53% for everyone | 37% (roommates) to 62% (married); 61% at 55+ against 50% younger | E175, E173 |
 | Kinds of organization (`VOL_KIND`) | .33/.25/.15/.07/.20 | Within four points; keep | E176 |
 | Kin and neighbor ties for people living alone under 50 | Drawn like everyone else's | Thinner: 18% have no one to turn to | E179 |
-| Replacement value per task (`REPLACEMENT_RATE`) | $36.14 for every task | Task wages pending OEWS | E106; section 5 |
+| Replacement value per task (`REPLACEMENT_RATE`) | $36.14 for every task | Childcare $16.82, eldercare $17.21, rides $17.93 (medians); volunteering stays $36.14 | E184; section 5 |
 | PE-06 and PE-07 targets | 31% (B) and 54% | 30.6% and 54.3%, both A | E172, E173 |
 
 A household-type factor on `VOL_FLAG` and `NBR_FLAG`, scaled to keep the overall 31% and 54%, would be the smallest change. It would not add any race or language multiplier (the equity audit's ask of U5 stands). It belongs with the next full run, after Jason's go-ahead.
@@ -130,8 +128,8 @@ A household-type factor on `VOL_FLAG` and `NBR_FLAG`, scaled to keep the overall
 
 | Host | Needed for | Status |
 |---|---|---|
-| www.bls.gov | OEWS wages; BLS's 2015 "main organization" table | Refuses cloud sessions; auto mode blocks workarounds |
-| api.bls.gov | OEWS series | Allowed, but keyless quota spent; a free key would fix it |
+| www.bls.gov | BLS's 2015 "main organization" table (OEWS came from Jason's download) | Refuses cloud sessions; auto mode blocks workarounds |
+| api.bls.gov | Not needed now | Allowed, but keyless quota spent |
 | www.gao.gov | GAO-24-106086 (E156) | Access Denied to cloud sessions |
 | idp.nature.com | Nature FHA/VA paper (E139) | Sign-in redirect not allowed |
 | www.americorps.gov, americansurveycenter.org | Press release; ASCS methods | Bot checks; the same documents came from data.americorps.gov and aei.org |
