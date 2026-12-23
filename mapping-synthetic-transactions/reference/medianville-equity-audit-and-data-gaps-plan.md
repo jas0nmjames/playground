@@ -129,3 +129,5 @@ Kept from the first version of this plan, because they aren't in the bucket: pas
 ## 6. Status
 
 Planned Dec 15, rewritten Dec 16 against the bucket doc. All decisions are made except E4 and E5, which proceed as recommended unless Jason says otherwise. I1 done Dec 16 ([medianville-equity-audit.md](medianville-equity-audit.md)). I2a and I2b done Dec 16 (section 5 of the audit doc). Next: the section 4 "close now" items, I5(b), and I2c with the next run. Dec 16: group F's four "close now" gaps (F-1, F-3, F-5a, F-5e) are done (section 3); section 4's six are still to do.
+
+Dec 23 (plan 2.5, trial, not published): I2c built (`sim/medianville_sim/disparity.py`, `summary.md` gains "Outcomes by group"); F-3's deaths, F-5e's Direct Express rates and F-c/F-d's help rates built behind switches and proposed for the next run; F-3's birth ages and F-1's loan late fees built and left out (see the [scorecard](../sim/evidence/results/v2_evidence_run_trial_typed_days_2027/scorecard.md)); F-5a not built (no refill figure).

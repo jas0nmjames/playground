@@ -23,7 +23,23 @@ PARAMS = dict(
     # money after some bill shortfalls, and a relative or neighbor takes some sick children so the parent can work
     FAMILY_MONEY=True,
     SICK_CHILD_COVER=True,
+    # the next run's evidence (plan 2.5, Dec 23): all off here, so this simulator still makes the published days byte for
+    # byte; NEXT_RUN below is the set proposed for the next published run (simulate.py --next-run, checks.py --flag NEXT_RUN).
+    # Each is costed on its own in sim/evidence/results/v2_evidence_run_trial_typed_days_2027/scorecard.md.
+    HELP_BY_HOUSEHOLD=False,     # volunteering and neighbor help by household type (CEV 2025), daily help to relatives by household type (ATUS)
+    HELP_KIN_SPLIT=False,        # relatives' share of help: 83% for children, 62% for adults (ATUS who was there)
+    ELDER_NONKIN=0.11,           # added eldercare ties to a non-relative: 0.11 is AARP's main recipient; 0.24 (ATUS, all recipients) on trial
+    DEATHS_2024=False,           # NCHS 2024 deaths, 2.48 a day (gap F-3)
+    BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day
+    DIRECT_EXPRESS_CFPB=False,   # Direct Express calls and failures from the CFPB complaint (gap F-5e)
+    LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
+    SUMMARY_DISPARITY=False,     # the disparity table in summary.md (equity audit I2c); output only
 )
+
+# Proposed for the next published run (plan 2.5). Costs to the 300 hand-written records on Mar 3: 4 of 300 for the help
+# switches together, 0 for the rest. BIRTH_AGES_2024 (133 of 300) and LATE_BY_LOAN (a floor, not a rate) are left out.
+NEXT_RUN = dict(HELP_BY_HOUSEHOLD=True, HELP_KIN_SPLIT=True, ELDER_NONKIN=0.24, DEATHS_2024=True, DIRECT_EXPRESS_CFPB=True,
+                SUMMARY_DISPARITY=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt
