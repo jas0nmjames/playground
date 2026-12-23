@@ -10,9 +10,10 @@ from medianville_sim.carry import LINK_COLS, Carry
 # typed-day year is checked the same way at full scale. Phase 4 pinned it at development 7013a0f; phase 5's fixes from
 # the v2 close reading (reference/medianville-v2-close-reading.md) re-pin it, one commit per fix. U5 (Dec 2026) re-pins it
 # again: the help jobs add records, and CARE_AT_HOME_CARING_SHARE, SHOP_HOURS and GAS_HOURS move. U6 re-pins records.csv: six
-# organizations renamed and a helped pattern added to every block (text and block columns only).
+# organizations renamed and a helped pattern added to every block (text and block columns only). The next-run prep (Dec 23)
+# re-pins records.csv: the help records' text fits their time, mode and age (narrative and job_statement only).
 ONE_DAY_SHA256 = {
-    "records.csv": "5c249ac48127e796e3c27d0f707db96c3961144469498d7d59a18d64688ea25c",
+    "records.csv": "040b18baa7d01c65a1bbfb39b3d1d70ab98ca9b7a0e1f76565634265261ecae4",
     "household_ledger.csv": "e74d41a824ca40fabe5bb8623b4515d654a206eeaaca89dbc877e2f9d2b38908",
     "summary.md": "eb897e36e0640c970dcf27c1d222f2cd0337789152b3dcac70cc216edc98969e",
 }

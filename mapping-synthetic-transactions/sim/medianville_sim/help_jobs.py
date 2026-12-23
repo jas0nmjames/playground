@@ -483,9 +483,10 @@ def _day(sim, st):
 # ---- money from family and friends after a bill shortfall (design 3.5, PE-10; plan "U5 follow-ups"). Off unless the run asks
 # for it (FAMILY_MONEY, simulate.py --family-money), because it adds records: ids after them move, and the hand-written text must be remapped
 # (tools/remap_overrides.py). E107: 22% of households short on a bill in a month get money from family or friends, 27%
-# without a $500 cushion and 11% with one. Applied once a day to each household with a shortfall record; the month
-# run's PE-10 check says whether once a day overshoots the monthly share (a household short on several days of a month).
-FAMILY_MONEY = {"no_cushion": .27, "cushion": .11}
+# without a $500 cushion and 11% with one. Applied once a day to each household with a shortfall record. A short household
+# is short on about 2.8 days of a month, so the monthly shares, used as daily chances, gave 39.6% on the March 2027 month
+# run; the daily chances are the monthly ones times .485, fitted on that run to bring the month back to 22%.
+FAMILY_MONEY = {"no_cushion": .27 * .485, "cushion": .11 * .485}
 BILL_TOPS = ("housing.", "utilities.")
 FAMILY_MONEY_AMT = (.5, 1.0)   # share of the unpaid part that comes back: an estimate
 
