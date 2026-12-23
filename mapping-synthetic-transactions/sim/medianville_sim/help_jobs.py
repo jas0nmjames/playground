@@ -116,13 +116,63 @@ KIN_WEIGHTS = [(25, [("parent", .30), ("sibling", .30), ("grandparent", .25), ("
 KIN_WORD = {"parent": ("mother", "father"), "child": ("daughter", "son"), "sibling": ("sister", "brother"), "grandparent": ("grandmother", "grandfather"),
             "grandchild": ("granddaughter", "grandson"), "nibling": ("niece", "nephew"), "aunt_uncle": ("aunt", "uncle")}
 
-HOH_CHILD_TASKS = ["picking them up from school and keeping them until their parent got home", "watching them after school", "watching them for the evening",
-                   "taking them to practice", "getting them fed and into homework"]
-HOH_ADULT_TASKS = ["a ride to work", "a ride to the store", "moving furniture", "a car problem", "filling in a form",
-                   "cooking a meal", "grocery shopping", "a repair"]
-NBR_CHILD_TASKS = ["a school pickup", "an hour of minding", "a ride home from practice", "dinner and a ride"]
-NBR_ADULT_TASKS = ["a ride to an appointment", "a ride to the pharmacy", "carrying groceries in", "yard work", "looking in on them", "a phone problem",
-                   "a form to fill in", "a small repair"]
+# Each task is (text, test). The draw picks from the list exactly as before, so the help streams and every record's fields
+# stay where they were; the test then checks the task against the record's own time, travel mode, age and day, and a task
+# that does not fit is swapped for one that does (_fit_task, no draw). The text names one person with "her" or "him",
+# not "them" (the U7 review counted 934 records with "them" for one named child, 365 rides on walks, 313 school
+# pickups outside the afternoon; v2 run record).
+_SCHOOLKID = lambda x: x["school"] and x["age"] >= 5
+_DRIVES = lambda x: x["mode"] == "car" and not x["vision"]
+HOH_CHILD_TASKS = [("picking {o} up from school and keeping {o} until {p} parent got home", lambda x: _SCHOOLKID(x) and 840 <= x["rt"] <= 1050),
+                   ("watching {o} after school", lambda x: _SCHOOLKID(x) and 840 <= x["rt"] <= 1080),
+                   ("watching {o} for the evening", lambda x: 960 <= x["rt"] <= 1320),
+                   ("taking {o} to practice", lambda x: x["age"] >= 5 and 870 <= x["rt"] <= 1170),
+                   ("getting {o} fed and into homework", lambda x: x["age"] >= 5 and x["school_night"] and 900 <= x["rt"] <= 1230)]
+HOH_CHILD_ANY = [("watching {o} for the morning", lambda x: x["rt"] < 720), ("watching {o} for the afternoon", lambda x: 720 <= x["rt"] < 1020),
+                 ("watching {o} for the evening", lambda x: x["rt"] >= 960), ("watching {o} for a few hours", lambda x: True)]
+HOH_ADULT_TASKS = [("a ride to work", lambda x: _DRIVES(x) and x["q_works"]), ("a ride to the store", lambda x: _DRIVES(x) and 420 <= x["rt"] <= 1260),
+                   ("moving furniture", lambda x: 480 <= x["rt"] <= 1200), ("a car problem", lambda x: x["q_car"]), ("filling in a form", lambda x: True),
+                   ("cooking a meal", lambda x: True), ("grocery shopping", lambda x: 420 <= x["rt"] <= 1260), ("a repair", lambda x: 420 <= x["rt"] <= 1260)]
+HOH_ADULT_ANY = [("help around the house", lambda x: True), ("filling in a form", lambda x: True), ("cooking a meal", lambda x: True)]
+NBR_CHILD_TASKS = [("a school pickup", lambda x: _SCHOOLKID(x) and 840 <= x["rt"] <= 1080), ("an hour of minding", lambda x: True),
+                   ("a ride home from practice", lambda x: _DRIVES(x) and x["age"] >= 5 and 900 <= x["rt"] <= 1230),
+                   ("dinner and a ride", lambda x: _DRIVES(x) and 990 <= x["rt"] <= 1260)]
+NBR_CHILD_ANY = [("an hour of minding", lambda x: True)]
+NBR_ADULT_TASKS = [("a ride to an appointment", lambda x: _DRIVES(x) and 450 <= x["rt"] <= 1050), ("a ride to the pharmacy", lambda x: _DRIVES(x) and 480 <= x["rt"] <= 1260),
+                   ("carrying groceries in", lambda x: True), ("yard work", lambda x: 420 <= x["rt"] <= 1140), ("looking in on {o}", lambda x: True),
+                   ("a phone problem", lambda x: True), ("a form to fill in", lambda x: True), ("a small repair", lambda x: 420 <= x["rt"] <= 1260)]
+NBR_ADULT_ANY = [("looking in on {o}", lambda x: True), ("a phone problem", lambda x: True), ("a form to fill in", lambda x: True)]
+ELDER_TASKS = [("meals and medications", lambda x: True), ("a ride and an errand", _DRIVES), ("sorting pills and paying bills", lambda x: True),
+               ("housework and laundry", lambda x: True), ("keeping company and a check on how {s} is doing", lambda x: True)]
+ELDER_ANY = [("an errand", lambda x: True), ("meals and medications", lambda x: True)]
+# a "neighbor" more than this many miles there and back is called a friend: the run has no street map, so a tie drawn from the
+# rest of the district can be miles away (U7: inner suburbs up to 8.4 miles), and ATUS counts friends and neighbors together
+NBR_MILES = 5.0
+
+
+def _pro(q, text):
+    f = getattr(q, "sex", "") == "F"
+    return text.format(o="her" if f else "him", p="her" if f else "his", s="she" if f else "he")
+
+
+def _facts(sim, p, q, rt, mode):
+    cal = sim.cal
+    return {"rt": rt, "mode": mode, "vision": p.dis == "vision", "age": q.age, "school": bool(cal.get("school_day")) and cal["weekday"] and not cal["holiday"],
+            "school_night": cal["dow"] in (0, 1, 2, 3, 6) and not cal["holiday"], "q_works": bool(getattr(q, "works", False)), "q_car": q.hh.vehicles > 0}
+
+
+def _fit_task(task, alts, x, q):
+    """The drawn task if it fits the record, else the first alternative that does, starting from a place the record fixes (no draw)."""
+    text, ok = task
+    if ok(x):
+        return _pro(q, text)
+    n = len(alts)
+    k = (x["rt"] + x["age"]) % n
+    for i in range(n):
+        text, ok = alts[(k + i) % n]
+        if ok(x):
+            return _pro(q, text)
+    return _pro(q, alts[-1][0])
 
 
 def _band(age, table):
@@ -395,7 +445,7 @@ def _day(sim, st):
         kind = "help_other_household" if use_kin else "neighbor_help"
         idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", kind, q, q.hh, q, a, ben=kid, tmin=dur, miles=miles, mode=mode, fr=tfr,
                        lens=("community", "family_care"), related=i,
-                       ctx=dict(who=("a relative's child" if use_kin else "a neighbor's child"), tasks="a school pickup that a parent could not make", age=kid.age,
+                       ctx=dict(who=("a relative's child" if use_kin else "a neighbor's child" if miles <= NBR_MILES else "a friend's child"), tasks="a school pickup that a parent could not make", age=kid.age,
                                 school=oid_name.get(school, "the school")))
         n_link += 1
         link_hoh += use_kin
@@ -424,6 +474,125 @@ def _day(sim, st):
             continue
         _elder(sim, st, h, c, kin, prof_key)
 
+    if sim.cfg.get("SICK_CHILD_COVER"):
+        _covers(sim, st)
+    if sim.cfg.get("FAMILY_MONEY"):
+        _family_money(sim, st)
+
+
+# ---- money from family and friends after a bill shortfall (design 3.5, PE-10; plan "U5 follow-ups").
+# Switch: FAMILY_MONEY, on from Dec 23 (simulate.py --no-family-money). It adds records: ids after them move, and the hand-written text must be remapped
+# (tools/remap_overrides.py). E107: 22% of households short on a bill in a month get money from family or friends, 27%
+# without a $500 cushion and 11% with one. Applied once a day to each household with a shortfall record. A short household
+# is short on about 2.8 days of a month, so the monthly shares, used as daily chances, gave 39.6% on the March 2027 month
+# run; the daily chances are the monthly ones times .485, fitted on that run to bring the month back to 22%.
+FAMILY_MONEY = {"no_cushion": .27 * .485, "cushion": .11 * .485}
+BILL_TOPS = ("housing.", "utilities.")
+FAMILY_MONEY_AMT = (.5, 1.0)   # share of the unpaid part that comes back: an estimate
+
+
+def _shortfalls(sim):
+    """(row index, household, unpaid dollars) for each household's first bill shortfall of the day."""
+    seen, out = set(), []
+    for i, r in enumerate(sim.rows):
+        if "insufficient_funds" not in r[27].split(";"):
+            continue
+        bill = r[2] == "bill_payment" and r[26] == "partial" or r[2] == "failed_attempt" and r[3].startswith(BILL_TOPS)
+        if not bill or not r[6] or r[6] in seen:
+            continue
+        seen.add(r[6])
+        unpaid = max(0.0, r[13] - r[14] - r[15])
+        out.append((i, r[6], unpaid))
+    return out
+
+
+def _family_money(sim, st):
+    rng = sim.rng
+    hmap = {H.hid: H for H in sim.households}
+    kin_rev = kin_by_household(sim)
+    n = 0
+    for i, hid, unpaid in _shortfalls(sim):
+        H = hmap.get(hid)
+        if H is None or unpaid < 5:
+            continue
+        liquid = sum((W.bank or 0.0) + W.savings + W.cash for W in H.wallets)
+        if rng.random() >= FAMILY_MONEY["cushion" if liquid >= 500 else "no_cushion"]:
+            continue
+        givers = [q for q in kin_rev.get(hid, ()) if q.age >= 18 and not q.inpatient and q.wallet is not None and (q.wallet.bank or 0) > 50]
+        fam = bool(givers)
+        if not givers:
+            givers = [q for q in st.nbr_rev.get(hid, ()) if q.age >= 18 and not q.inpatient and q.wallet is not None and (q.wallet.bank or 0) > 50]
+        if not givers:
+            continue
+        g = rng.choice(givers)
+        r = next((m for m in H.adults if not m.inpatient), None)
+        if r is None:
+            continue
+        amt = round(min(g.wallet.bank * .5, max(20.0, unpaid * rng.uniform(*FAMILY_MONEY_AMT))) / 5) * 5
+        if amt < 10:
+            continue
+        t = min(1380, max(sim.rows[i][1], 450) + rng.randint(20, 300))     # an overnight autopay shortfall is answered after breakfast
+        g.wallet.take("p2p_app", amt)
+        sim.credit(r.wallet, amt, "bank")
+        why = "help with a bill my %s came up short on" % ("relative" if fam else "friend")
+        sim.emit(t, "transfer", "money_services", "p2p_transfer", g, g.hh, g, r, ben=r, channel="app", method="p2p_app", gross=amt, user=amt, tmin=2,
+                 lens=("community", "family_care") if fam else ("community",), related=i, ctx=dict(why=why, amt="%.2f" % amt, org="a payment app"))
+        n += 1
+    st.last_family_money = n
+    return n
+
+
+def kin_by_household(sim):
+    """hid -> the people in other households who count someone there among their relatives."""
+    st = sim.help
+    if getattr(st, "kin_rev", None) is None:
+        st.kin_rev = {}
+        pmap = {p.pid: p for p in sim.persons}
+        for pid, lst in st.kin.items():
+            for q, word in lst:
+                st.kin_rev.setdefault(q.hh.hid, []).append(pmap[pid])
+    return st.kin_rev
+
+
+# ---- a sick child covered by a relative or neighbor, so the parent can work (design section 6; plan "U5 follow-ups").
+# With SICK_CHILD_COVER (on by default from Dec 23; simulate.py --no-sick-child-cover), day_c asks cover_sick_child before a parent stays home. COVER_SHARE is an estimate (no
+# source counts how often a grandparent or neighbor takes a sick child); the evidence run reports how far
+# stayed_home_with_sick_child and missed_shift_for_sick_child fall.
+COVER_SHARE = .30
+
+
+def cover_sick_child(sim, H, kid, r):
+    """A relative or neighbor who is free today to watch a sick child in household H, or None. r: the cover stream."""
+    st = getattr(sim, "help", None)
+    if st is None:
+        return None
+    kin = [q for q in kin_by_household(sim).get(H.hid, ()) if q.age >= 35 and not q.works and not q.inpatient and q.dis == "none" and not q.hh.gq]
+    nb = [q for q in st.nbr_rev.get(H.hid, ()) if q.age >= 18 and not q.works and not q.inpatient and q.dis == "none"]
+    if not (kin or nb) or r.random() >= COVER_SHARE:
+        return None
+    use_kin = bool(kin) and (not nb or r.random() < .75)
+    q = r.choice(kin if use_kin else nb)
+    if q.pid in getattr(sim, "covering", {}):
+        return None
+    sim.covering = getattr(sim, "covering", {})
+    sim.covering[q.pid] = (kid, use_kin, H)
+    return q
+
+
+def _covers(sim, st):
+    rng = sim.rng
+    for pid, (kid, kin, H) in sorted(getattr(sim, "covering", {}).items()):
+        q = next(p for p in sim.persons if p.pid == pid)
+        dur = rng.randint(300, 540)
+        miles, mode, mins, tfr = _trip(sim, q, q.hh, H.district, near_walk=(not kin and q.hh.district == H.district))
+        t = sim.slot(q, dur + min(mins, 50), ((420, 540, 1.0),))
+        if t is None:
+            continue
+        tasks = _pro(kid, "watching {o} at home while {s} was sick, so {p} parent could go to work")
+        sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "help_other_household" if kin else "neighbor_help", q, q.hh, q, kid, ben=kid, tmin=dur,
+                 miles=miles, mode=mode, fr=tfr, lens=("community", "family_care"),
+                 ctx=dict(who=("a relative's child" if kin else "a neighbor's child" if miles <= NBR_MILES else "a friend's child"), tasks=tasks, age=kid.age))
+
 
 def _kinword_to(c, rel):
     return "my " + rel
@@ -437,7 +606,8 @@ def _hoh(sim, st, p, H, prof_key, school_day, fail):
     if q.inpatient:
         return
     child = q.age < 16
-    tasks = rng.choice(HOH_CHILD_TASKS if child else HOH_ADULT_TASKS)
+    task = rng.choice(HOH_CHILD_TASKS if child else HOH_ADULT_TASKS)
+    tasks = _pro(q, task[0])
     dur = _dur(rng, DUR_MEAN["hoh_child" if child else "hoh_adult"], .5, 20, 360)
     if p.works and rng.random() < fail:
         return _failed(sim, p, H, q, "help_other_household", q, tasks)
@@ -445,6 +615,7 @@ def _hoh(sim, st, p, H, prof_key, school_day, fail):
     t = sim.slot(p, dur + min(mins, 50), _prefs(HELP_START[prof_key], child and school_day and prof_key == "weekday"))
     if t is None:
         return _failed(sim, p, H, q, "help_other_household", q, tasks)
+    tasks = _fit_task(task, HOH_CHILD_ANY if child else HOH_ADULT_ANY, _facts(sim, p, q, t + min(mins, 50) // 2, mode), q)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "help_other_household", p, H, p, q, ben=q, tmin=dur, miles=miles, mode=mode,
                    fr=tfr, lens=("community", "family_care") + (("aging",) if q.age >= 65 else ()), ctx=dict(who="my " + rel, tasks=tasks, age=q.age))
 
@@ -461,7 +632,8 @@ def _nbr(sim, st, p, H, prof_key, fail):
         q, child = rng.choice(adults), False
     else:
         return
-    tasks = rng.choice(NBR_CHILD_TASKS if child else NBR_ADULT_TASKS)
+    task = rng.choice(NBR_CHILD_TASKS if child else NBR_ADULT_TASKS)
+    tasks = _pro(q, task[0])
     dur = _dur(rng, DUR_MEAN["nbr_child" if child else "nbr_adult"], .55, 10, 300)
     if p.works and rng.random() < fail:
         return _failed(sim, p, H, q, "neighbor_help", q, tasks)
@@ -470,9 +642,11 @@ def _nbr(sim, st, p, H, prof_key, fail):
     t = sim.slot(p, dur + min(mins, 50), _prefs(HELP_START[prof_key]))
     if t is None:
         return _failed(sim, p, H, q, "neighbor_help", q, tasks)
+    tasks = _fit_task(task, NBR_CHILD_ANY if child else NBR_ADULT_ANY, _facts(sim, p, q, t + min(mins, 50) // 2, mode), q)
+    who = "a neighbor" if miles <= NBR_MILES else "a friend"
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "neighbor_help", p, H, p, q, ben=q, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("community",) + (("family_care",) if child else ()) + (("aging",) if q.age >= 65 else ()),
-                   ctx=dict(who=("a neighbor's child" if child else "a neighbor"), tasks=tasks, age=q.age))
+                   ctx=dict(who=(who + "'s child" if child else who), tasks=tasks, age=q.age))
 
 
 def _pick_vol_org(sim, p, H, prof_key):
@@ -523,6 +697,8 @@ def _vol(sim, st, p, H, prof_key, fail):
             break
     else:
         return        # no free time that fits an open organization today: no shift (nothing is recorded)
+    if role.startswith("driving") and (mode != "car" or p.dis == "vision"):
+        role = "packing" + role[len("driving"):]          # a volunteer who came on foot or by bus packs the meals instead (no draw)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", "volunteering", p, H, p, org, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("community",), ctx=dict(org=org.name, role=role))
 
@@ -530,7 +706,8 @@ def _vol(sim, st, p, H, prof_key, fail):
 def _elder(sim, st, p, c, kin, prof_key):
     rng = sim.rng
     H = p.hh
-    tasks = rng.choice(["meals and medications", "a ride and an errand", "sorting pills and paying bills", "housework and laundry", "keeping company and a check on how they are doing"])
+    task = rng.choice(ELDER_TASKS)
+    tasks = _pro(c, task[0])
     dur = _dur(rng, DUR_MEAN["elder"], .45, 25, 200)
     cd = c.hh.district
     miles, mode, mins, tfr = _trip(sim, p, H, cd)
@@ -541,6 +718,7 @@ def _elder(sim, st, p, c, kin, prof_key):
                  outcome="rescheduled", fr=("caregiving_conflict", "schedule_volatility") if p.works else ("caregiving_conflict",), lens=("family_care",),
                  ctx=dict(tasks=tasks, rel=rel, age=c.age, friend="" if kin else "1", reason="work ran long and there was no time left to get there"))
         return
+    tasks = _fit_task(task, ELDER_ANY, _facts(sim, p, c, t + min(mins, 50) // 2, mode), c)
     idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "care_and_household", "caregiving_visit", p, H, p, c, ben=c, tmin=dur, miles=miles, mode=mode, fr=tfr,
                    lens=("family_care", "community") + (("aging",) if c.age >= 65 else ()), ctx=dict(tasks=tasks, rel=rel, age=c.age, friend="" if kin else "1"))
 

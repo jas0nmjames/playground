@@ -1,4 +1,4 @@
-// Street level (decision 3.67): Full scale's camera comes down to about 2 m with the pitch easing toward the horizon; it never passes through a
+// Street level (decision 3.67): Full scale's camera comes down to about 2 m, toward the spot under the cursor, with the pitch easing toward the horizon; it never passes through a
 // building or the ground; a Back up button (44 px, named), the B key, scroll-out and pinch-out bring it back; pinch-in and the wheel go down;
 // reduced motion cuts instead of flying. Software WebGL: nothing here times a frame.
 const assert = require('assert');
@@ -31,6 +31,9 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     assert.ok(c.h >= 2 - 1e-9 && c.h < 2.05, 'the wheel takes the camera down to about 2 m: ' + c.h);
     assert.ok(c.pitch < 12, 'the pitch eased toward the horizon: ' + c.pitch);
     assert.ok(Math.abs(c.eye[1] - 2) < 0.01, 'the eye is 2 m up');
+    // glide in (Jason's pick A, Dec 23): below 40 m the eye keeps heading for the spot under the cursor and lands just short of it. The cursor
+    // sits a little left of the screen's middle, over the look point (598, 1202); dropping straight down at 40 m left the eye about 48 m short
+    { const d = Math.hypot(c.eye[0] - 598, c.eye[2] - 1202); assert.ok(d < 25, 'the eye landed near the spot it was zoomed toward: ' + d.toFixed(1) + ' m'); }
     const rise = await page.$('#rise'); assert.ok(rise && await rise.isVisible(), 'Back up shows at street level');
     const bb = await rise.boundingBox(); assert.ok(bb.height >= 44 && bb.width >= 44, 'a 44 px target ' + JSON.stringify(bb));
     assert.ok(/Back up/.test(await rise.innerText()) && !(await rise.getAttribute('tabindex')), 'named by its text, reachable by keyboard');

@@ -121,6 +121,12 @@ aside.rail{background:var(--surface);border-left:1px solid var(--line);display:f
 /* the district tier: a stack swatch (every layer), a dark "Across <district>" pill, the record it was opened from, the block collapsed */
 .pbtn .sw.dist,.ic.dist{background:linear-gradient(180deg,var(--c-econ) 0 20%,var(--c-pol) 20% 40%,var(--c-env) 40% 60%,var(--c-soc) 60% 80%,var(--c-hist) 80% 100%)}
 .tools .distlist{margin-top:10px}
+/* where the block stands on the Miniature (decision 4.11): the whole 24 × 18 board with the block's tiles, and those tiles with a ring of neighbours */
+.where{margin:10px 8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.where svg{display:block;flex:none}
+.where figcaption{flex:1 1 100%;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.where figcaption b{color:var(--ink);font-weight:600}
+@media (min-width:1100px) and (max-height:720px){.where svg.close{display:none}}
 .pill.dist{background:var(--ink);color:#fff}
 .from{display:flex;flex-direction:column;gap:2px;margin:2px 0 12px;padding:10px 12px;background:var(--page);border-left:3px solid var(--ink);border-radius:0 10px 10px 0}
 .from .lab{font-size:12.5px;font-weight:600;color:var(--ink2)}
@@ -312,6 +318,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
       <section>
         <h2 id="blockname">Block</h2>
         <p class="hint" id="blocksum"></p>
+        <figure class="where" id="where" hidden></figure>
       </section>
       <section>
         <h2>Show</h2>
@@ -354,6 +361,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
   <footer class="bar" id="legend"></footer>
 </div>
 
+<script src="../data/plan/v2/miniature.js"></script>
 <script>
 (async function(){
 "use strict";
@@ -375,6 +383,14 @@ function h(tag, attrs, parent){
 // subtree, which left every swatch, plate tint and legend dot blank. The CSS stays the single source.
 const ROOT_VARS = (() => { const m = {}; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === ':root') for (const p of r.style) if (p.startsWith('--')) m[p] = r.style.getPropertyValue(p).trim(); } return m; })();
 const css = n => ROOT_VARS[n] || getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* text on a colour fill: white or ink, whichever has more contrast (decision 4.7 review: the mid-tier layers, Economic, Built & natural and Cultural, take ink, 4.6:1, where white was 3.75:1) */
+const INK = "#0E1B2E";
+function textOn(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()); if(!m) return "#FFFFFF";
+  const lum = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  const L = .2126 * lum[0] + .7152 * lum[1] + .0722 * lum[2], Lk = .0108; // relative luminance of INK
+  return (1.05) / (L + .05) >= (L + .05) / (Lk + .05) ? "#FFFFFF" : INK;
+}
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function label(g, x, y, text, opt){
   opt = opt || {};
@@ -401,6 +417,9 @@ let DOC;
 try { const res = await fetch("blocks.json"); if(!res.ok) throw new Error("the server answered " + res.status); DOC = await res.json(); }
 catch(err){ document.getElementById("detail").textContent = "The mapped blocks could not load (" + err.message + "). Open this page from a web server."; return; }
 const BLOCK = DOC.blocks.find(b => b.id === QS.get("block")) || DOC.blocks.find(b => b.id === "larkin") || DOC.blocks[0];
+/* where the block stands on the Miniature: its tiles, from the same file the board outlines (decision 4.11). Without it the lens draws as before. */
+let FOOT = null;
+try { const res = await fetch("../data/plan/v2/lens-footprints.json"); if(res.ok) FOOT = ((await res.json()).blocks || {})[BLOCK.id] || null; } catch(err){ FOOT = null; }
 const CONTEXT = BLOCK.contexts.map(c => Object.assign({}, c));
 /* what helped in every block: the 'citywide' list, set beside this block's own circumstances */
 (DOC.citywide || []).forEach(c => CONTEXT.push(Object.assign({}, c, {scope:"city", beside:(c.beside || {})[BLOCK.id] || []})));
@@ -540,14 +559,67 @@ svgP.setAttribute("aria-label", `Exploded view of ${BLOCK.name} as six aligned l
 document.title = `Medianville Systems Lens · ${BLOCK.name}`;
 (function(){
   const sel = document.getElementById("blocksel");
-  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
+  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.districtName ? b.districtName.split(" and ")[0] : b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
   sel.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("block", sel.value); q.delete("rec"); location.search = q.toString(); });
-  document.getElementById("place").textContent = `${BLOCK.district} ${BLOCK.districtName} · Wed, Mar 3, 2027`;
+  document.getElementById("place").textContent = `${BLOCK.districtName} · Wed, Mar 3, 2027`;
   document.getElementById("blockname").textContent = BLOCK.name;
   document.getElementById("blocksum").textContent = BLOCK.summary;
   overCity();
 })();
-function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; }
+function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; drawWhere(); }
+/* where the block stands on the Miniature (decision 4.11), drawn from the board's own tiles (MV_BOARD) and the same footprints
+   the board outlines, in the block's section of the tools (the sheet on phones), never over the stack (Jason, Dec 23: the
+   stack's corner was too crowded): a locator, the whole 24 × 18 board with the block's tiles blue inside one outline, and
+   those tiles close up with a ring of neighbours, with how many households live on them. Off the block (the district tier)
+   the district's cells are shaded. No street name and no number on the land. */
+function drawWhere(){
+  const fig = document.getElementById("where"), B = window.MV_BOARD;
+  if(!fig) return;
+  if(!FOOT || !B || !B.tiles || !FOOT.tiles.length){ fig.hidden = true; return; }
+  fig.hidden = false; fig.textContent = "";
+  const NXb = B.nx, NYb = B.ny, AX = "ABCDEFGHIJKLMNOPQRSTUVWX", dist = state.district;
+  const FILL = {road:"#CFCBC2", lot:"#EEE8DA", farm:"#E7ECD9", field:"#E7ECD9", water:"#BFD3E0", park:"#D2E2C8", rail:"#B8B3A9"};
+  const tileAt = (x, y) => B.tiles[y * NXb + x] || {};
+  const inDistrict = (x, y) => { const c = B.cells.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); return !!c && c.district === FOOT.district; };
+  const has = new Set(FOOT.tiles.map(([x, y]) => x + "," + y));
+  // the outline of a set of tiles: only the edges no other tile in the set shares; (bx, by) is the tile drawn at (ox, oy)
+  function ring(g, ox, oy, t, sw, bx, by){
+    let d = "";
+    FOOT.tiles.forEach(([x, y]) => {
+      const X = ox + (x - bx) * t, Y = oy + (y - by) * t;
+      if(!has.has(x + "," + (y - 1))) d += `M${X} ${Y}h${t}`;
+      if(!has.has(x + "," + (y + 1))) d += `M${X} ${Y + t}h${t}`;
+      if(!has.has((x - 1) + "," + y)) d += `M${X} ${Y}v${t}`;
+      if(!has.has((x + 1) + "," + y)) d += `M${X + t} ${Y}v${t}`;
+    });
+    s("path", {d, fill:"none", stroke:"#FFFFFF", "stroke-width":sw + 2, "stroke-linecap":"square"}, g);
+    s("path", {d, fill:"none", stroke:"#0E1B2E", "stroke-width":sw, "stroke-linecap":"square"}, g);
+  }
+  // the locator: the whole board, in the block's section (the sheet on phones), never over the stack
+  const xs = FOOT.tiles.map(t => t[0]), ys = FOOT.tiles.map(t => t[1]);
+  const x0 = Math.max(0, Math.min(...xs) - 1), x1 = Math.min(NXb - 1, Math.max(...xs) + 1), y0 = Math.max(0, Math.min(...ys) - 1), y1 = Math.min(NYb - 1, Math.max(...ys) + 1);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, span = `${AX[x0]}\u2013${AX[x1]} ${y0 + 1}\u2013${y1 + 1}`;
+  const PT = 4.5;
+  const pm = s("svg", {id:"whereMini", class:"loc", viewBox:`-2 -2 ${NXb * PT + 4} ${NYb * PT + 4}`, width:NXb * PT + 4, height:NYb * PT + 4, role:"img", "aria-label":`Locator: ${BLOCK.name} on the Miniature's 24 by 18 board, ${FOOT.ref}`}, fig);
+  for(let y = 0; y < NYb; y++) for(let x = 0; x < NXb; x++)
+    s("rect", {x:x * PT, y:y * PT, width:PT, height:PT, fill:dist && inDistrict(x, y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, pm);
+  s("rect", {x:0, y:0, width:NXb * PT, height:NYb * PT, fill:"none", stroke:"#7D8797", "stroke-width":1}, pm);
+  FOOT.tiles.forEach(([x, y]) => s("rect", {x:x * PT, y:y * PT, width:PT, height:PT, fill:"#1F5AF0"}, pm));
+  ring(pm, 0, 0, PT, 1.4, 0, 0);
+  // close up, in the block's section
+  const CT = Math.min(16, Math.floor(81 / ch), Math.floor(84 / cw));
+  const svg = s("svg", {class:"close", viewBox:`-2 -2 ${cw * CT + 4} ${ch * CT + 4}`, width:cw * CT + 4, height:ch * CT + 4, role:"img",
+    "aria-label":`${BLOCK.name}'s tiles on the Miniature, ${FOOT.ref}, with their neighbours, ${span}`}, fig);
+  for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+    const X = (x - x0) * CT, Y = (y - y0) * CT, a = {x:X + .5, y:Y + .5, width:CT - 1, height:CT - 1, rx:1.5};
+    s("rect", Object.assign({fill:dist && inDistrict(x, y) && !has.has(x + "," + y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, a), svg);
+    if(has.has(x + "," + y)) s("rect", Object.assign({fill:"#1F5AF0", opacity:.3}, a), svg);
+  }
+  ring(svg, 0, 0, CT, 1.6, x0, y0);
+  const cap = h("figcaption", null, fig);
+  h("b", {text:`On the Miniature: ${FOOT.ref}.`}, cap);
+  h("span", {text:dist ? " The district\u2019s cells are shaded on the locator." : ` ${FOOT.on_tiles} of its ${FOOT.households} households live here.`}, cap);
+}
 const stack = s("g", null, svgP);
 const overlay = s("g", {"pointer-events":"none"}, svgP);
 const calloutLayer = s("g", {id:"calloutLayer"}, svgP);
@@ -650,8 +722,9 @@ function drawFeat(g, f){
   else if(f.t === "icon"){ const [x, y] = lp(f.c, f.r); (ICON[f.kind] || ICON.sign)(g, x, y, f); }
   else if(f.t === "badge"){
     const [bx, by] = lp(f.c, f.r);
-    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:colr(f.fill || "--c-pol"), class:"focusring"}, g);
-    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:"#FFFFFF"});
+    const bf = colr(f.fill || "--c-pol");
+    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:bf, class:"focusring"}, g);
+    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:textOn(bf)});
   }
   else if(f.t === "box") box(g, f.c0, f.r0, f.c1, f.r1, f.h, KIT[f.k] || KIT.house);
 }
@@ -716,7 +789,7 @@ CONTEXT.forEach(c => {
   reg(c.id, g, c.plate);
 });
 
-const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:13, fill:"#5B6676", cls:"ui"});
+const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:16, fill:"#5B6676", cls:"ui"});
 FOOTNOTE.classList.add("pdesk");
 
 /* ---------------- layout and motion */
@@ -968,6 +1041,7 @@ function icon(id){
   const sp = document.createElement("span");
   sp.className = "ic" + (it.kindOf === "context" ? " sq" : "") + (it.kindOf === "context" && it.side === "helped" ? " helped" : "");
   sp.style.background = swatchFor(id);
+  if(!sp.classList.contains("helped")) sp.style.color = textOn(swatchFor(id));
   sp.textContent = it.kindOf === "record" ? String(it.n) : it.side === "helped" ? "+" : TYPES[it.types[0]].name[0];
   sp.setAttribute("aria-hidden", "true");
   return sp;
@@ -1134,7 +1208,7 @@ function renderDetail(){
     h("h3", {class:"title", text:it.title}, sh);
     const st = h("div", {class:"status"}, sh);
     h("span", {class:"pill " + (city ? "city" : "helped"), text: city ? "Helped across Medianville" : "Helped"}, st);
-    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); });
+    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     h("p", {class:"why", text:it.body}, sh);
     h("h3", {text:"Who was left out"}, sh);
     h("p", {class:"left", text:it.left}, sh);
@@ -1150,7 +1224,7 @@ function renderDetail(){
     if(it.side === "helped") h("span", {class:"pill helped", text:"Helped"}, st);
     if(it.side === "mixed") h("span", {class:"pill mixed", text:"Hurt and helped"}, st);
     if(dist) h("span", {class:"pill dist", text:`Across ${DNAME}`}, st);
-    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); });
+    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     if(dist) h("span", {class:"pill neutral", text:"Composite"}, st);
     h("p", {class:"why", text:it.body}, sh);
     kv(sh, [["When", it.year === "today" ? "Now" : it.year], ["Layer", PLATES[it.plate].name], ["Pace", PLATES[it.plate].pace.replace(/^./, c => c.toUpperCase())]].concat(dist ? [["Holds across", DNAME]] : []));

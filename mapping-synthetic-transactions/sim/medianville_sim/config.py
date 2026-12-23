@@ -19,6 +19,10 @@ PARAMS = dict(
     BENEFITS_PORTAL_OUTAGE=(640, 805),      # 10:40-13:25 state benefits portal down
     CARD_READER_OUTAGE=(1025, 1070),        # 17:05-17:50 at one grocery store
     BUS_BREAKDOWN=(435, 500),               # 07:15-08:20 one trunk route short a bus
+    # help as counterpart (plan "U5 follow-ups", 2.4; on for the next published run, Jason, Dec 23): family or friends send
+    # money after some bill shortfalls, and a relative or neighbor takes some sick children so the parent can work
+    FAMILY_MONEY=True,
+    SICK_CHILD_COVER=True,
 )
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0

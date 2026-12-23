@@ -364,7 +364,7 @@ def help_section(days, baseline=None):
     return L
 
 
-def run(out, households=None, keep=False, label="v2 in progress (`sim/`)"):
+def run(out, households=None, keep=False, label="v2 in progress (`sim/`)", flags=()):
     import simulate
     from medianville_sim.config import PARAMS
     os.makedirs(out, exist_ok=True)
@@ -377,6 +377,9 @@ def run(out, households=None, keep=False, label="v2 in progress (`sim/`)"):
         cfg["WEATHER"] = row["weather"]
         if households:
             cfg["N_HOUSEHOLDS"] = households
+        for k in flags:          # trial switches, e.g. FAMILY_MONEY, SICK_CHILD_COVER (simulate.py --family-money, --sick-child-cover)
+            cfg[k] = True
+        cfg.setdefault("TRIP_LEGS", False)
         d_out = os.path.join(out, row["date"] + ("" if row["weather"] == "ordinary" else "_" + row["weather"]))
         sim, S = simulate.run_day(cfg, d_out, overrides=None, log=lambda *a: None)
         m = measure_dir(d_out, S)
@@ -409,7 +412,8 @@ def main(argv):
     elif argv[:1] == ["run"]:
         hh = int(argv[argv.index("--households") + 1]) if "--households" in argv else None
         label = argv[argv.index("--label") + 1] if "--label" in argv else "v2 in progress (`sim/`)"
-        run(argv[1], hh, "--keep" in argv, label)
+        flags = [argv[i + 1] for i, x in enumerate(argv) if x == "--flag"]
+        run(argv[1], hh, "--keep" in argv, label, flags)
     else:
         print(__doc__)
 
