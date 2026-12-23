@@ -306,7 +306,7 @@ export function makeMovers(scene, view, env) {
   // and its route, so this runs each frame (a few thousand cheap tests); new routes are searched a few at a time.
   const pos0 = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function scan(S, cap, cam, viewR) {
-    const MV = window.MVMovers, H_ = window.H, router = S0.router, out = [], pending = [];
+    const MV = window.MVMovers, H_ = window.H, router = S0.router, out = [], pending = [], needLine = [];
     for (const [list, win] of [[H_.movers.walk, MV.MAX_WALK_MIN], [H_.movers.car, MV.MAX_CAR_MIN]]) {
       // a trip ends at its record's time (it leaves `dur` before): in motion are the records due within `win`; end marks are those just past
       for (let i = lowerBound(list, S.t - (S.rm ? MV.MARK_MIN : 0)); i < list.length && list[i]._t <= S.t + (S.rm ? 0 : win); i++) {
@@ -315,11 +315,23 @@ export function makeMovers(scene, view, env) {
         const look = r._look || (r._look = MV.look(r._who, r._mk));
         if (S.rm) { const d = Math.hypot(tr.b[0] - cam.x, tr.b[1] - cam.z); if (S.t >= r._t && S.t <= r._t + MV.MARK_MIN && d < viewR * 1.25) out.push({ d, r, id: r.record_id, tr, R: null, look }); continue; }
         if (tr.R === undefined) { const d = dseg(cam.x, cam.z, tr.a, tr.b); if (d <= viewR * 1.4 + 500) pending.push([d, tr]); continue; } // a straight line is never longer than the street route
-        const R = tr.R, dur = R.len / look.speed / 60; if (S.t < r._t - dur || S.t > r._t) continue;
-        MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
+        const R = tr.R, car = r._mk !== 1;
+        // a car drives its own line (plan 1.3), whose time decides when it sets off. Building one takes about a millisecond, so a trip near
+        // the camera gets its line a few milliseconds' worth a frame (below), as routes do, and is placed once it has one
+        if (car && tr.L === undefined) { if (S.t < r._t - (R.len / look.speed / 60) * 2 - 1) continue; const dd = dseg(cam.x, cam.z, tr.a, tr.b); if (dd <= viewR * 1.25) needLine.push([dd, tr, r, look]); continue; } // (a line's time is never twice the plain one: only trips that may be under way)
+        const dur = car && tr.L ? tr.L.D.T / 60 : R.len / look.speed / 60; if (S.t < r._t - dur || S.t > r._t) continue;
+        if (car && tr.L) MVRoute.Drive.at(tr.L.D, (S.t - r._t + dur) * 60, pos0); else MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
+        // a car already on screen keeps its place against the cap a little longer than a newcomer, so the set does not flicker at its edge
         const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;
-        out.push({ d, r, id: r.record_id, tr, R, look, durMin: dur });
+        out.push({ d: S0.byId.has(r.record_id) ? d * 0.8 : d, r, id: r.record_id, tr, R, look, durMin: dur });
       }
+    }
+    S0.unbuilt = false;
+    S0.needLine = needLine.length;
+    if (needLine.length) {
+      needLine.sort((p, q) => p[0] - q[0]); const t1 = performance.now(), budget = Math.max(2, Math.min(8, env.dt() * 120));
+      for (const [, tr, r, look] of needLine) { if (performance.now() - t1 > budget) { S0.unbuilt = true; break; } tr.L = MV.carLine(tr.R, MV.mix(r._who ? r._who.seed >>> 0 : 0, r.record_id.length), look.speed) || null; }
+      S0.lines = (S0.lines || 0) + 1;
     }
     legScan(S, cam, viewR, out, pending);
     // routes not yet searched: the nearest first, a few milliseconds' worth a frame (about 0.5 ms each)
@@ -335,18 +347,67 @@ export function makeMovers(scene, view, env) {
   }
 
   const STRIDE = 1.4; // metres per leg cycle
-  // A moving car's line from the centre line: half the half-width, as before, except where that leaves no room for a car parked at the kerb
-  // (its inner side is about 2.2 m in from the edge). On streets 9-12 m wide it keeps 3.4 m clear of the edge, never nearer the centre than
-  // 1.2 m, so cars going opposite ways still pass. Avenues (half-width 7 and up) and the 7 m country roads are unchanged. (M8 review)
-  const carLane = (half) => (half >= 4.5 ? Math.min(half * 0.5, Math.max(1.2, half - 3.4)) : half * 0.5);
+  const carLane = window.MVMovers.carLane; // a moving car's line from the centre line (city/movers.js)
   const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function placeAt(m, S) {
+    if (m.tr.L) { // a car on its driven line
+      const D = m.tr.L.D, tau = (S.t - m.r._t + m.durMin) * 60; MVRoute.Drive.at(D, tau, pos);
+      m.x = pos.x; m.z = pos.z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = tau >= D.T; m.d = pos.s; m.v = pos.v; return;
+    }
     const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t + m.durMin) * 60 * look.speed);
     MVRoute.Router.at(R, Math.min(d, R.len), pos);
     let x = pos.x, z = pos.z; const inner = pos.leg > 0 && pos.leg < R.pts.length - 2;
     if (inner) { const off = m.r._mk === 1 ? pos.half + 0.6 : carLane(pos.half); x += -pos.dz * off; z += pos.dx * off; }
     m.x = x; m.z = z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = d >= R.len; m.d = d;
   }
+
+  // ---- spacing (plan 1.3, C4): each car is its own trip and knows nothing of the others, so two can stand on one spot. A car that comes
+  // up behind another in its lane, going its way, is held back along its own line to keep a gap. How far it is held back is kept per car and
+  // lets go only as the day runs (at a third of the distance driven), so a car never jumps forward when the one ahead turns off or arrives,
+  // and a paused day stands still. This only changes where a car is drawn: its record, its time and its route are untouched.
+  const GAP = 2.5, lagOf = new Map(), spacedLast = new Set(), spot = {};
+  let lastSimT = null;
+  function spaceCars(list, S) {
+    const run = lastSimT === null ? 0 : Math.abs(S.t - lastSimT) * 60 * 11; lastSimT = S.t;
+    const cars = [], cell = 14, grid = new Map(), KINDS = window.MVMovers.CAR_KINDS;
+    for (const m of list) if (m.tr && m.tr.L && !m.done) { m.lag = 0; m.len = KINDS[m.look.kind].l; cars.push(m); const k = (m.gk = Math.floor(m.x / cell) * 100003 + Math.floor(m.z / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
+    for (let it = 0; it < 80; it++) { // a queue settles one car further back each pass, so a long queue takes as many passes
+      let moved = false;
+      for (const f of cars) {
+        const fx = Math.cos(f.ry), fz = -Math.sin(f.ry), gx = Math.floor(f.x / cell), gz = Math.floor(f.z / cell); let push = 0;
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+          const l = grid.get((gx + a) * 100003 + gz + b); if (!l) continue;
+          for (const ld of l) {
+            if (ld === f) continue;
+            const vx = ld.x - f.x, vz = ld.z - f.z, along = vx * fx + vz * fz, side = Math.abs(vx * fz - vz * fx), need = (f.len + ld.len) / 2 + GAP;
+            if (along < -0.01 || along >= need || side > 1.5 || Math.cos(ld.ry - f.ry) < 0.6) continue;
+            if (along <= 0.01 && f.id < ld.id) continue; // two on one spot (one household's cars, one route): the later id waits
+            push = Math.max(push, need - along);
+          }
+        }
+        if (push > 0.01 && f.d > 0) { f.lag += push; MVRoute.Drive.atS(f.tr.L.D, Math.max(0, f.d - push), spot); f.x = spot.x; f.z = spot.z; f.ry = Math.atan2(-spot.dz, spot.dx); f.d = spot.s; moved = true; }
+      }
+      if (!moved) break;
+      for (const f of cars) { const k = Math.floor(f.x / cell) * 100003 + Math.floor(f.z / cell); if (k !== f.gk) { const o = grid.get(f.gk); if (o) o.splice(o.indexOf(f), 1); (grid.get(k) || grid.set(k, []).get(k)).push(f); f.gk = k; } }
+    }
+    // held back no less than before, less only as the day runs; and held back more only as fast as the day runs (at worst the car stops), so
+    // a car that another cuts in front of brakes rather than jumping back. A car just come into the set takes its place at once, and so
+    // does every car while the day is paused (after a seek, or as routes come in).
+    const grow = run > 0 ? run + 0.3 : Infinity;
+    for (const f of cars) {
+      const was = lagOf.get(f.id) || 0, g = spacedLast.has(f.id) ? grow : Infinity, d0 = f.d + f.lag, want = Math.max(0, Math.min(f.lag, was + g), was - run * 0.33);
+      if (Math.abs(want - f.lag) > 0.01) { MVRoute.Drive.atS(f.tr.L.D, Math.max(0, d0 - want), spot); f.x = spot.x; f.z = spot.z; f.ry = Math.atan2(-spot.dz, spot.dx); f.d = spot.s; }
+      f.lag = want; if (want > 0.01) lagOf.set(f.id, want); else lagOf.delete(f.id);
+    }
+    spacedLast.clear(); for (const f of cars) spacedLast.add(f.id);
+    if (lagOf.size > 4 * cars.length + 50) { const live = new Set(cars.map((m) => m.id)); for (const id of lagOf.keys()) if (!live.has(id)) lagOf.delete(id); }
+    S0.held = cars.filter((m) => m.lag > 0.01).length;
+  }
+  // ---- easing (plan 1.3, C3): a car that comes into the live set (its trip starts, the camera brings it in range, or the cap lets it in)
+  // grows to its size over a moment, and one that leaves (it arrives, or goes out of range or over the cap) shrinks away where it was,
+  // instead of appearing or vanishing in one frame. Real time, not the day's clock: at any playback speed it reads as an ease.
+  const EASE_MS = 300, bornAt = new Map(), lastPose = new Map(), ghosts = [];
+  const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
   const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
   const put = (im, n, x, y, z, ry, sx, sy, sz, color) => { Q.setFromAxisAngle(UPV, ry); im.setMatrixAt(n, Mx.compose(P.set(x, y, z), Q, Sc.set(sx, sy, sz))); if (color) im.setColorAt(n, color); };
@@ -360,16 +421,16 @@ export function makeMovers(scene, view, env) {
     if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
     ensureRouter(); if (!S0.router) return;
     const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes, window.H && H.legs ? H.legs.n : 0].join('|');
-    if (key !== S0.lastKey || S0.routes !== S0.lastRoutes) {
+    if (key !== S0.lastKey || S0.routes !== S0.lastRoutes || S0.unbuilt) { // (unbuilt: cars whose lines wait for the next frame's budget)
       S0.lastKey = key; S0.lastRoutes = S0.routes;
       S0.live = scan(S, cap, cam, viewR); S0.byId = new Map(S0.live.map((m) => [m.id, m]));
     }
     // draw
-    const mpp = mPerPx(), moving = S.playing && !S.rm;
+    const mpp = mPerPx(), moving = S.playing && !S.rm, now = performance.now(), drawnCars = new Set();
+    if (!S.rm) { for (const m of S0.live) placeAt(m, S); if (!S0.noSpacing) spaceCars(S0.live, S); }
     let nT = 0, nS = 0, nC = 0, nCa = 0, nSt = 0, nL = 0, nCar = 0, nMark = 0, mv = 0, nTag = 0;
     for (const m of S0.live) {
       const look = m.look;
-      if (!S.rm) placeAt(m, S);
       if (S.rm) { // an end mark only: where the trip ends, still
         if (nMark >= MAXPOP) continue;
         const dd = Math.max(1, 12 * mpp), c = C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff');
@@ -408,10 +469,21 @@ export function makeMovers(scene, view, env) {
         const kd = window.MVMovers.CAR_KINDS[look.kind], sc = Math.min(8, Math.max(1, (9 * mpp) / kd.l));
         if (nCar >= MAXPOP) continue;
         const cy = 0.16 + (env.deck ? env.deck(m.x, m.z) : 0); // on the interstate's deck, not under it
-        put(I.car, nCar, m.x, cy, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc, C.set(window.MVMovers.CAR_COLORS[look.car])); put(I.carTrim, nCar, m.x, cy, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc); nCar++; m.h = kd.h * sc; m.scale = sc; m.y = cy;
+        if (!bornAt.has(m.id)) bornAt.set(m.id, now);
+        const e = ease((now - bornAt.get(m.id)) / EASE_MS), ps = { x: m.x, cy, z: m.z, ry: m.ry, sx: kd.l * sc, sy: kd.h * sc * 0.72, sz: kd.w * sc, car: look.car };
+        put(I.car, nCar, m.x, cy, m.z, m.ry, ps.sx * e, ps.sy * e, ps.sz * e, C.set(window.MVMovers.CAR_COLORS[look.car])); put(I.carTrim, nCar, m.x, cy, m.z, m.ry, ps.sx * e, ps.sy * e, ps.sz * e); nCar++; m.h = kd.h * sc; m.scale = sc; m.y = cy;
+        lastPose.set(m.id, ps); drawnCars.add(m.id);
         if (moving) mv++;
       }
     }
+    // cars that left the live set this frame shrink away where they were last drawn
+    for (const id of lastPose.keys()) if (!drawnCars.has(id)) { if (!S.rm) ghosts.push({ ...lastPose.get(id), born: now }); lastPose.delete(id); bornAt.delete(id); }
+    for (let i = ghosts.length - 1; i >= 0; i--) {
+      const g = ghosts[i], e = 1 - ease((now - g.born) / EASE_MS);
+      if (e <= 0 || S.rm || nCar >= MAXPOP) { ghosts.splice(i, 1); continue; }
+      put(I.car, nCar, g.x, g.cy, g.z, g.ry, g.sx * e, g.sy * e, g.sz * e, C.set(window.MVMovers.CAR_COLORS[g.car])); put(I.carTrim, nCar, g.x, g.cy, g.z, g.ry, g.sx * e, g.sy * e, g.sz * e); nCar++;
+    }
+    S0.ghosts = ghosts.length;
     // stroller instances share the chair's slot count; keep each mesh's count right
     I.torso.count = nT; I.head.count = nT; I.torsoSeat.count = nSt; I.headSeat.count = nSt; I.chair.count = nSt; I.cane.count = nCa; I.stroller.count = nC; I.leg.count = nL; I.car.count = nCar; I.carTrim.count = nCar; I.mark.count = nMark; I.tag.count = nTag;
     for (const k in I) { I[k].instanceMatrix.needsUpdate = true; if (I[k].instanceColor) I[k].instanceColor.needsUpdate = true; }
@@ -459,12 +531,13 @@ export function makeMovers(scene, view, env) {
     setCrowd(on) { CROWD.on = !!on; },
     crowdOn: () => CROWD.on,
     crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
+    _spacing(on) { S0.noSpacing = !on; lagOf.clear(); spacedLast.clear(); },
     setHover(id) { S0.hoverId = id || null; },
     follow(id, secs = 7) { if (!S0.byId.has(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },
     stopFollow() { const was = !!S0.follow; S0.follow = null; return was; },
     isFollowing: () => !!S0.follow,
-    stats() { return { crowdDebug: { ...CD }, crowd: S0.crowd || 0, live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
-    list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, kind: m.r._mk, d: m.d, sph: m.sph, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
+    stats() { return { unbuilt: !!S0.unbuilt, needLine: S0.needLine || 0, held: S0.held || 0, ghosts: S0.ghosts || 0, crowdDebug: { ...CD }, crowd: S0.crowd || 0, live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
+    list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, ry: m.ry, v: m.v, lag: m.lag || 0, kl: m.r._mk !== 1 ? window.MVMovers.CAR_KINDS[m.look.kind].l : 0, done: !!m.done, kind: m.r._mk, d: m.d, sph: m.sph, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
     debug() { return Object.fromEntries(Object.entries({ ...I, ...Object.fromEntries(Object.entries(CI).map(([k, v]) => ['crowd-' + k, v])) }).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
     meshes: Object.values(I).concat(Object.values(CI), [ringSel, ringHov]), meshMap: I, crowdMap: CI,
     reset() { cache = new Map(); S0.live = []; S0.byId.clear(); S0.lastKey = ''; },
