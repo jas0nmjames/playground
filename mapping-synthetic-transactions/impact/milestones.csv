@@ -1,12 +1,12 @@
 milestone,name,sessions_recorded,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,total_tokens,list_price_usd,cost_by_model,energy_kwh,carbon_kg_co2,water_l_on_site,not_in_the_record
 M0,The idea,0,,,,,,,,not recorded,not recorded,not recorded,All of it: the thinking and planning chats in the Claude app
-M1–M2,One day; Miniature and Map,1,210,570000,29900000,112000,30600000,12.78,Opus 100%,not recorded,not recorded,not recorded,"The first day, generated in the Claude app with Fable 5.2 on Nov 16; the research, city design and visual prototypes in the Claude app"
+M1–M2,One day; Miniature and Map,1,210,570000,29900000,112000,30600000,12.78,Opus 100%,1.818 (estimate),0.702 (estimate),0.909 (estimate),"The first day, generated in the Claude app with Fable 5.2 on Nov 16; the research, city design and visual prototypes in the Claude app"
 M3,Grounding in evidence,1,74000,986000,36200000,123000,37300000,17.56,"Opus 100%, Haiku <1%",not recorded,not recorded,not recorded,Evidence research in the Claude app; phase 2 home downloads on the Mac (Nov 19)
-M4,The refined city,1,4000,58000,2900000,17000,3000000,1.40,Opus 100%,not recorded,not recorded,not recorded,"Systems lens and data explorer (Claude app); tagging records with the lens blocks; intro and About page (Mac)"
-M5,More time,0,,,,,,,,not recorded,not recorded,not recorded,All of it: phases 3 to 6 ran in Claude Code on Jason's Mac (the README counts about 240M tokens for phases 4 to 6 from transcripts)
-M6,Refinements,17,437000,16100000,584600000,2400000,603500000,217.86,"Opus 78%, Sonnet 22%, Haiku 1%",not recorded,not recorded,not recorded,"Sources and docs review; the Nov 23 direct pushes; Nov 30 labs import and era kits lab (Mac); labs and the project plan in the Claude app"
-M7,Open to agents,1,7000,1300000,65900000,186000,67400000,27.67,Opus 100%,not recorded,not recorded,not recorded,Nothing known
+M4,The refined city,1,4000,58000,2900000,17000,3000000,1.40,Opus 100%,7.614 (estimate),2.939 (estimate),3.807 (estimate),Systems lens and data explorer (Claude app); tagging records with the lens blocks; intro and About page (Mac)
+M5,More time,0,,,,,,,,12.528 (estimate),4.836 (estimate),6.264 (estimate),All of it: phases 3 to 6 ran in Claude Code on Jason's Mac (the README counts about 240M tokens for phases 4 to 6 from transcripts)
+M6,Refinements,17,437000,16100000,584600000,2400000,603500000,217.86,"Opus 78%, Sonnet 22%, Haiku 1%",9.450 (estimate),3.648 (estimate),4.725 (estimate),Sources and docs review; the Nov 23 direct pushes; Nov 30 labs import and era kits lab (Mac); labs and the project plan in the Claude app
+M7,Open to agents,1,7000,1300000,65900000,186000,67400000,27.67,Opus 100%,2.970 (estimate),1.146 (estimate),1.485 (estimate),Nothing known
 M8 to v6,"The realistic city, to v6",7,702000,13400000,535600000,2500000,552200000,172.97,"Opus 69%, Sonnet 30%, Haiku 1%",not recorded,not recorded,not recorded,"v6 docs pass (Mac, Dec 9)"
 M8 v6 to v7,"The realistic city, v6 to v7",38,1200000,22200000,862600000,2800000,888800000,310.26,"Opus 84%, Sonnet 15%, Haiku <1%",not recorded,not recorded,not recorded,"Social video and total transactions (Mac, Dec 10); the claude.ai planning chats"
-After v7,Polish and the project plan,6,536000,1800000,73000000,320000,75700000,34.56,Opus 100%,not recorded,not recorded,not recorded,"Threads started on Dec 22 were still running when counted; two counted ones are partial"
-All recorded,,72,3000000,56500000,2190700000,8400000,2258600000,795.06,"Opus 81%, Sonnet 19%, Haiku 1%",not recorded,not recorded,not recorded,
+After v7,Polish and the project plan,6,536000,1800000,73000000,320000,75700000,34.56,Opus 100%,not recorded,not recorded,not recorded,Threads started on Dec 22 were still running when counted; two counted ones are partial
+All recorded,,72,3000000,56500000,2190700000,8400000,2258600000,795.06,"Opus 81%, Sonnet 19%, Haiku 1%",34.380 (estimate),13.271 (estimate),17.190 (estimate),
