@@ -14,7 +14,7 @@ Two read-only audits of the v2 run and the simulator, made on 2026-12-07 to prep
 
 - No heat, flood-zone, air or distance-to-highway field, so the lens's heat (Pelham), floodplain and highway-air (Larkin) claims can't be checked against the run; the `land_use` tag sits on trips and shopping, not on land.
 - Lens coverage is thin outside D1 and D2: heat only in D1, flood and air only in D2, none of the three in D4 to D6.
-- Coverage artifacts to check against the generator: no water bills in D6 and no trash bills in D1 or D2; the spec's Detailed city says 41,400 households where the run has 43,499.
+- Coverage artifacts to check against the generator: no water bills in D6 and no trash bills in D1 or D2; the spec's Detailed city says 41,400 households where the run has 43,499. *Checked Dec 23, 2026 (gaps F-m, F-n): both are by design. D6 is on wells and septic and D1-D2 trash is paid through taxes and rents (comment in `finance.py`, where the bills are set); 43,499 = 41,400 households + 2,099 group-quarters units.*
 
 ---
 
@@ -162,5 +162,5 @@ Lens coverage of the spec's environment district-tier items: `pelham/DE1`, `lark
    - `larkin/DW2` ("one household in six is behind on utility bills") is national. The run has `utilities.shutoff_notice_received` and `utilities.service_disconnected_for_nonpayment` records, but I did not count them by district in this audit.
 
 Other notes
-- The spec's "Detailed city" paragraph (after the Schema note, around line 37) says 41,400 households. The run's `households.csv` has 43,499. This is not an environment finding but it should be reconciled before the Detailed city view is built.
+- The spec's "Detailed city" paragraph (after the Schema note, around line 37) says 41,400 households. The run's `households.csv` has 43,499. This is not an environment finding but it should be reconciled before the Detailed city view is built. *Resolved Dec 23, 2026 (gap F-n): no mismatch. 43,499 rows are 41,400 households plus 2,099 one-person group-quarters units, and the spec's paragraph names both.*
 - Household district mapping: `households.csv` column `district` (the run's own mapping). Record `district` agrees with it for every record with a household, so no re-mapping is needed.

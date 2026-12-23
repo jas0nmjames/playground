@@ -15,6 +15,7 @@ import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
 import { lampPools, POOL_ORDER } from './fs-lights.js';
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
+import { fieldsHi } from './fs-fields.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
@@ -113,8 +114,16 @@ async function buildWorld() {
   V.plaza = W.plaza; V.deck = W.deck;
   for (const [name, geo] of Object.entries(W.layers)) { if (name === 'deckMark') continue; const m = addLayer(name, geo, name === 'ground' ? { cull: false } : name === 'solid' ? { key: 'county-solid' } : {}); if (m && name === 'marking') V.markMesh = m; }
   V.meshes.get('ground').material = V.mats.ground;
+  showFields();
   // rivers and parks and the like are scenery for picking
   V.scenery = { water: county.water, parks: county.parks, landmarks: county.landmarks.filter((l) => l.org === 'scenery') };
+}
+
+// Balanced and High draw the fields as they look on the day (fs-fields.js), built the first time one of them is on, so Light never holds them
+function showFields() {
+  if (!V.county) return;
+  if (V.q !== 'light' && !V.meshes.get('fieldsHi')) { const g = new Geo(); fieldsHi(g, V.county.fields, LAYERS.fieldsHi.y); addLayer('fieldsHi', g); }
+  for (const [n, light] of [['fields', true], ['fieldsHi', false]]) { const m = V.meshes.get(n); if (m) m.visible = (V.q === 'light') === light; }
 }
 
 // ---------- chunk streaming ----------
@@ -351,6 +360,7 @@ function applyQuality() {
   const q = QUAL[V.q]; resize();
   V.renderer.shadowMap.enabled = q.shadow > 0;
   if (q.shadow) { V.sun.castShadow = true; if (V.sun.shadow.mapSize.x !== q.shadow) { V.sun.shadow.mapSize.set(q.shadow, q.shadow); if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } } } else V.sun.castShadow = false;
+  showFields();
   for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high'; else if (m.userData && m.userData.layer === 'detail-own') m.visible = V.q !== 'light'; else if (m.userData && m.userData.tier) m.visible = TIER[V.q] >= m.userData.tier[0] && TIER[V.q] <= m.userData.tier[1];
   V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
 }

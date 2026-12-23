@@ -678,7 +678,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Three instanced meshes and one more for the diamonds; a few hundred position updates a frame near the camera; no data, no requests. Light is unchanged (light-unchanged hash).
 - **Who:** Jason, from mockups. **When:** 2026-12-16.
 
-### 3.69 Zooming below 40 m glides toward the spot under the cursor
+### 3.69 Open country catches up: fields as on the day, paddocks, bales, ponds and true gambrels
+- **Milestone:** [M8 The realistic city](08-realistic-city/)
+- **Decided:** The recheck ([reference/fidelity-3-recheck.md](../reference/fidelity-3-recheck.md)) left Open country the one district behind the era kits lab: flat striped fields and thin farmsteads. On Balanced and High only: (1) the fields (`city/fs-fields.js`, layer `fieldsHi`, built the first time Balanced or High is on) look as the plan's crop does on 3 March, the day of both the city and the lab: corn and soybean fields are last year's stubble in 30- and 15-inch rows, wheat is winter wheat greening in drilled rows with tramlines, `stubble` is cut small grain in combine swaths, `fallow` is plowed, hay and pasture are dormant grass with tussocks (surface kinds 19 to 24 in `city/fs-look.js`). Each field stands 3.5 m in from the plan's edges, so a grass headland runs between neighbours; its rows run along or across by a hash of its place and turn in a 12 m strip at each end. (2) `city/fs-era-route9.js`: a paddock with a board fence against the barn's side away from the house (or its back) on about 6 in 10 barns, a line of round bales along a barn wall on about 7 in 10, and a farm pond with a muddy bank and a few trees out in the field at about a third of farmsteads; gambrel barns get their two-slope roof (the builder's low gable stays inside it for Light), with the hay hood moved up under the ridge. (3) The kit's cones were wound inside out, so grain bin roofs did not show from above and windbreak cones were lit from within; fixed.
+- **Why:** Jason asked for the open plan items to move; the recheck named Open country's two gaps, farmstead groups and field variety. The barns, silos and sheds were there all along (the recheck's frames looked along County Rd 12, the hamlet road, where most homes are rural houses without outbuildings), so the farmstead work adds what the lab's farms have and Full scale's lacked.
+- **Considered:** Splitting the plan's 780 m fields into smaller ones with other crops (the plan gives one crop per field, and detail comes from plan data); the lab's crossroads hamlet (the plan names no such places); tractors and pickups in the yards (cars are left to M9); changing the old `fields` layer (Light must not change).
+- **Cost:** About +15 KB of fine mesh on an average farm chunk (158 to 173 KB over 200 farm chunks; the largest 345 to 375 KB); the fields layer is about 14,000 vertices (under 0.5 MB), built once and never on Light. The phone guard's caps are unchanged. A pond sits in whatever field is there, crop or pasture. Frame times only in a software renderer.
+- **Who:** Jason, on a brief to move the plan's open items. **When:** 2026-12-23.
+
+### 3.70 Zooming below 40 m glides toward the spot under the cursor
 - **Milestone:** [M8 The realistic city](08-realistic-city/)
 - **Decided:** In Full scale, a scroll, pinch or zoom key below 40 m now moves the eye toward the ground spot under the cursor (or the fingers, or the screen's middle), instead of dropping straight down where it stood. Each step moves the eye along the line to the spot by the same share as the height falls, so it lands at 2 m a few metres short of the spot, facing it, and zooming out retraces the path. The spot is held for the rest of a wheel or pinch burst while the cursor stays within 24 px (1.5 s between steps at most), because the pitch lifting toward the horizon moves the ground under a still cursor further out; and it is taken no further than six camera heights (60 m at least) along the cursor's line, so an aim near the horizon arrives in stages. The pitch still eases toward the horizon as in [3.67](#367-full-scales-camera-comes-down-to-street-level); above 40 m, Back up, collision and every gesture are unchanged (`city/fullscale.js`, `zoomAt`).
 - **Why:** Jason, Dec 17: at 40 m the zoom stopped steering and lifted the view instead, which read as a mode change and left the visitor standing far from what they aimed at (about 48 m short in the street-camera test, now about 10 m from the look point and a few metres from the spot). Google Earth's auto-tilt and most game cameras keep heading for the cursor while tilting up.
@@ -865,6 +873,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** A new milestone, M9, for the polish and impact work; it would need its own story chapter for work that continues M8.
 - **Cost:** v6's frozen copy reads the live `data/`, so it plays the rebuilt published days (U6), not the days v6 shipped with; v7 stays the archive's moving target until v8 ships.
 - **Who:** Jason. **When:** 2026-12-17.
+
+### 5.13 The baseline day is repacked with U7's text fixes (Dec 23, 2026)
+- **Milestone:** [M5 More time](05-more-time/)
+- **Decided:** After U7's fresh reader, 47 of the 237 records written for U6 get corrected text, and only the baseline day's zip is repacked with it. The records, ids and every other table are unchanged; the 18 typed days, which have no hand-written text, are not touched.
+- **Why:** About 30 lines contradicted their own records (rides on walks, "after school" in the morning, a resident's statement in a child's voice), and 2.12 fixed every contradiction its reader found. Text-only changes don't redraw the simulator's random numbers, so the freeze ([2.5](#25-freeze-the-simulator-before-hand-writing)) holds.
+- **Considered:** Leaving the zip as published and listing the fixes for the next run.
+- **Cost:** A third copy of the baseline zip in the history, about 18 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)).
+- **Who:** Jason, on a proposal. **When:** 2026-12-23. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-u7-fresh-review-2026-12-23).
 
 ## 6. Explaining the project (2026-11-20)
 

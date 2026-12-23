@@ -208,7 +208,7 @@ Help also has its own frictions, as caregiving visits already do: a helper whose
 | PE-06 | residents 16+ flagged as volunteers this year | share | 28% | 31% | persons.csv | E098, E101 |
 | PE-07 | residents 16+ flagged as neighbor helpers this year | share | 52% | 54% | persons.csv | E097 |
 | PE-08 | eldercare providers whose care crosses households | share | 79% | 81% | persons.csv | E094 |
-| PE-09 | caregivers caring for a non-relative | share | 9% | 13% | persons.csv | E096 (B) |
+| PE-09 | caregivers caring for a non-relative | share | 9% | 13% | persons.csv | E096 (A since Dec 23, 2026: read at the source) |
 | PE-10 | households short on a bill that get money from family or friends | share per month | 11% | 27% | month run | E107 |
 | PE-12 | volunteering by age, weekday | hours per person | U-shape: 15–19 and 65+ above 0.15; 25–34 below 0.07 | | shape | E092; section 2 |
 

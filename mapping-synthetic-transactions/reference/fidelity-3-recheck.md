@@ -64,6 +64,10 @@ Caveats: the lab and Full scale do not stand at the same place. The lab is a han
 
 Known and left alone on purpose: Downtown walkers and cars (paused, needs Jason), Light quality (unchanged by design). Walkers at street level apply to every district and come from the same decision (3.37).
 
+## Follow-up: Open country (Dec 23)
+
+Decision [3.69](../story/decisions.md#369-open-country-catches-up-fields-as-on-the-day-paddocks-bales-ponds-and-true-gambrels) closes the two gaps above. The barns, silos and machine sheds were already drawn: the scope camera looks along County Rd 12, the hamlet road, where most homes are rural houses with no outbuildings, so this recheck's frames missed them. A farmstead seen from 55 m over it (`screenshots/open-country/`) shows house, gambrel barn, silo, bins and shed as a group, now with a paddock, round bales and sometimes a pond. Fields now read by crop on Balanced and High, with grass headlands between them. Still not in Full scale: the crossroads hamlet (the plan names none), tractors and pickups (cars wait for M9).
+
 ## For the social recordings
 
 Strongest looks: dusk at 40 to 100 m in Outer suburbs and Inner suburbs (street lamp pools plus lit windows); Downtown mid noon along East College Hill Avenue. Avoid: Open country low views, and any 2 m shot that needs people on the sidewalk.
