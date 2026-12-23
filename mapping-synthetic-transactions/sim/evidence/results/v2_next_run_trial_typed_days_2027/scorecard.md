@@ -4,14 +4,16 @@ December 23, 2026. Project plan: "U5 follow-ups", the help text seams the U7 rev
 
 Model / effort / fan-out: Opus 5.5, one session, no subagents.
 
-The work is in three parts that can be taken separately, because they cost different amounts of the published run:
+**Decision (Jason, Dec 23): all of it goes into the next published run.** Both switches are now on by default (`config.PARAMS`; `--no-family-money` and `--no-sick-child-cover` turn them off). Because the sick-child cover redraws the day, the hand-written sample was redone: 74 of the 300 records carry their text over under new ids (`tools/remap_overrides.py`), and 226 new records were drawn (`tools/sample_records.py`, salt 700, a quarter from kinds that moved) and written in `sim/detail_parts/part6.txt`. All 300 apply on the baseline day. A fresh reading of the 226, as U7 did, comes before the published days are rebuilt.
+
+The work is in parts that were weighed separately, because they cost different amounts of the published run:
 
 | Part | Switch | What it changes in a run | Hand-written records kept |
 |---|---|---|---|
 | A. Help text fits its record | always on | `narrative` and `job_statement` only, on help records and about 200 no-transit tails | 300 of 300 (same ids) |
 | B. The missing trips (`legs.csv`) | on; `--no-legs` leaves it out | a new sidecar file; no table changes | 300 of 300 |
-| C1. Money from family after a bill shortfall | `--family-money` | adds about 180 transfer records a day at the end of the run; every other field the same, ids move | 300 of 300 with `tools/remap_overrides.py` |
-| C2. A sick child covered by a relative or neighbor | `--sick-child-cover` | the covered parents go to work, so their day and every record drawn after it moves | 74 of 300; 226 need new text and a new reading |
+| C1. Money from family after a bill shortfall | on (was `--family-money`) | adds about 180 transfer records a day at the end of the run; every other field the same, ids move | 300 of 300 with `tools/remap_overrides.py` |
+| C2. A sick child covered by a relative or neighbor | on (was `--sick-child-cover`) | the covered parents go to work, so their day and every record drawn after it moves | 74 of 300; 226 need new text and a new reading |
 
 ## A. Help text: seams on the Mar 3 baseline day
 
