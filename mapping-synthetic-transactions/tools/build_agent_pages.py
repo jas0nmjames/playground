@@ -8,7 +8,7 @@ Standard library only. Run it locally and commit what it writes; Netlify serves 
 with no build step. llms.txt is written by hand and is not touched here (llms-full.txt starts with it).
 
 What it reads, all from this folder:
-- about/index.html                          -> agents/about.md
+- about/index.html                          -> agents/about.md (and agents/about/part-N.md when it runs long)
 - the generator prompt, the run READMEs, the simulator's output code and the baseline day's tables
                                             -> agents/data-dictionary.md (descriptions written below, each with its source)
 - data/runs/manifest.json                   -> agents/runs.md
@@ -215,7 +215,27 @@ def about_md():
     body = re.sub(r"(github\.com/jas0nmjames/playground/(?:blob|tree))/development/", r"\1/main/", "\n".join(lines))
     intro = ("The About page of https://medianville.jasonjames.works/about/ as plain Markdown, written from about/index.html "
              "by tools/build_agent_pages.py. Links into the repository point at its main branch.\n\n")
-    return page(intro + body)
+    whole = page(intro + body)
+    if len(whole) <= LIMIT:
+        return {"agents/about.md": whole}
+    # too long for one page: split between its ## sections, filling each page in order, the first at agents/about.md
+    head, *rest = re.split(r"\n(?=## )", body)
+    sections = [head] + rest
+    room = LIMIT - 1000  # for the header and the lines saying which part a page is
+    parts = [[]]
+    for sec in sections:
+        if parts[-1] and len("\n".join(parts[-1] + [sec])) > room:
+            parts.append([])
+        parts[-1].append(sec)
+    urls = ["%sagents/about.md" % SITE] + ["%sagents/about/part-%d.md" % (SITE, i) for i in range(2, len(parts) + 1)]
+    pages = {}
+    for i, secs in enumerate(parts):
+        n = i + 1
+        lead = intro if n == 1 else "Part %d of the About page (https://medianville.jasonjames.works/about/) as plain Markdown; part 1 is %s.\n\n" % (n, urls[0])
+        lead += "Part %d of %d, split to keep each page under about 8,000 tokens: %s\n\n" % (n, len(parts), ", ".join(urls))
+        key = "agents/about.md" if n == 1 else "agents/about/part-%d.md" % n
+        pages[key] = page(lead + "\n".join(secs))
+    return pages
 
 
 # ─── the run's tables ──────────────────────────────────────────────────────────────────────────────────────────
@@ -844,7 +864,8 @@ def build():
     """Every generated file: {path relative to this folder: text}."""
     m = manifest()
     pages = {}
-    pages["agents/about.md"] = about_md()
+    about = about_md()
+    pages.update(about)
     pages["agents/data-dictionary.md"] = data_dictionary(m)
     files = {r["id"]: run_files(r) for r in m["runs"]}
     pages["agents/runs.md"] = runs_md(m, files)
@@ -859,7 +880,7 @@ def build():
 
     # llms-full.txt: llms.txt, then about, the data dictionary, runs, districts and the baseline day's summary
     parts = [read("llms.txt").strip("\n")]
-    order = ["agents/about.md", "agents/data-dictionary.md", "agents/runs.md"] + list(districts)  # the index, then D1 to D6
+    order = list(about) + ["agents/data-dictionary.md", "agents/runs.md"] + list(districts)  # the index, then D1 to D6
     for k in order:
         parts.append("<!-- %s%s -->\n\n%s" % (SITE, k, strip_header(pages[k]).strip("\n")))
     _, base_summary = files[m["default"]]
