@@ -510,19 +510,30 @@ body.mv-page #scene { cursor:default; }
     drawn.push({ F, pts, end: endXY });
     return true;
   }
+  let busPath = null;
+  function pinCount(c, p, x, y) {
+    c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
+    const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x, y); c.fillStyle = PIN; c.fillText(t, x, y);
+  }
   function drawPin(c, p) {
     const held = p.key === heldPin, vis = held ? 1 : p.vis; // a pin picked from the list stays up while it's picked
     if (!(vis > 0)) return;
     const x = sx(p.x), y = sy(p.z); if (x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
     const small = V.k < 0.06, s = small ? 0.6 : 1;
     c.globalAlpha = vis;
-    if (held) { for (const [w, col] of [[6, PAPER], [3, ORANGE]]) { c.beginPath(); c.arc(x, y - 1, 15, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
+    if (held) { for (const [w, col] of [[6, PAPER], [3, ORANGE]]) { c.beginPath(); c.arc(x, y - 1, p.stop ? 18 : 15, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
+    if (p.stop) { // a missed bus: the bus sign, at its stop
+      c.save(); c.translate(x, y - 1); c.scale(s, s);
+      for (const [r, col] of [[12, PAPER], [10, PIN]]) { c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(-r, -r, 2 * r, 2 * r, r / 2) : c.rect(-r, -r, 2 * r, 2 * r); c.fill(); }
+      c.fillStyle = PAPER; c.fill(busPath || (busPath = new Path2D(MVPlan.BUS_PATH))); c.restore();
+      if (!small) pinCount(c, p, x + 14, y);
+      c.globalAlpha = 1; return;
+    }
     c.fillStyle = PAPER; c.beginPath(); c.moveTo(x, y - 11 * s); c.lineTo(x + 9 * s, y + 6 * s); c.lineTo(x - 9 * s, y + 6 * s); c.closePath(); c.fill();
     c.fillStyle = PIN; c.beginPath(); c.moveTo(x, y - 8 * s); c.lineTo(x + 7 * s, y + 4.5 * s); c.lineTo(x - 7 * s, y + 4.5 * s); c.closePath(); c.fill();
     if (!small) {
       c.fillStyle = PAPER; c.beginPath(); c.arc(x, y + 0.5, 1.6, 0, 7); c.fill();
-      c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
-      const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x + 9, y - 2); c.fillStyle = PIN; c.fillText(t, x + 9, y - 2);
+      pinCount(c, p, x + 9, y - 2);
     }
     c.globalAlpha = 1;
   }
@@ -636,6 +647,10 @@ body.mv-page #scene { cursor:default; }
     if (r.t === 'lm') { const l = r.lm; return { title: l.name, lines: [`Landmark · ${l.neighbourhood}, ${dname(l.district)}` + sq(l)] }; }
     if (r.t === 'nb') return { title: r.nb, lines: [`Neighborhood in ${dname(r.d)}`] };
     if (r.t === 'dist') return { title: dname(r.d), lines: ['District'] };
+    if (r.t === 'pin' && r.pin.stop) {
+      const n = r.pin.recs.length, s = r.pin.stop;
+      return { title: s.name, lines: [`${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today`, `${s.nb ? s.nb + ', ' : ''}${dname(s.d)}` + sq(s), MVPlan.STOP_NOTE] };
+    }
     if (r.t === 'pin') {
       const n = r.pin.recs.length, b = r.pin.key !== 'OUT' && MVPlan.buildingInfo(r.pin.key);
       const place = b ? ((b.orgs && b.orgs[0] && orgName(b.orgs[0])) || b.address) : 'Out of town';
@@ -654,14 +669,14 @@ body.mv-page #scene { cursor:default; }
     card.innerHTML = `<h3>${esc(d.title)}</h3>${d.lines.filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')}<div class="row"></div><button type="button" class="mv-btn x" aria-label="Close card">×</button>`;
     const row = card.querySelector('.row');
     const btn = (label, fn, pri) => { const b = el('button', 'mv-btn' + (pri ? ' pri' : ''), esc(label)); b.type = 'button'; b.addEventListener('click', fn); row.appendChild(b); return b; };
-    const ref = r.t === 'pin' ? (r.pin.key !== 'OUT' ? { building: r.pin.key } : null) : refOf(r);
+    const ref = r.t === 'pin' ? (r.pin.stop ? { stop: r.pin.key } : r.pin.key !== 'OUT' ? { building: r.pin.key } : null) : refOf(r);
     if (r.t === 'rec') {
       const id = r.F.id;
       btn('Show in Activity', () => { a.showInActivity && a.showInActivity(id); closeCard(); }, true);
       btn('Open record', () => { a.select && a.select(id, root); closeCard(); });
     } else if (ref && pageMode) {
       btn('Show details', () => {
-        if (ref.building) a.openPlace && a.openPlace(ref.building, root);
+        if (ref.building || ref.stop) a.openPlace && a.openPlace(ref.building || ref.stop, root);
         else if (ref.landmark) { const l = r.lm, b0 = l.building_ids && l.building_ids[0]; if (b0 && a.openPlace) a.openPlace(b0, root); else a.openNeighbourhood && a.openNeighbourhood(l.district, l.neighbourhood, root); }
         else if (ref.neighbourhood) a.openNeighbourhood && a.openNeighbourhood(ref.neighbourhood[0], ref.neighbourhood[1], root);
         else if (ref.district) a.openDistrict && a.openDistrict(ref.district, root);
@@ -712,7 +727,7 @@ body.mv-page #scene { cursor:default; }
   ];
   function keyHTML() {
     const Hn = H(), recs = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'].map((k) => `<div>${Hn.keyLine(k, 'map')}<span>${esc(Hn.REC[k].label)}</span></div>`).join('');
-    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place</span></div>`;
+    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
     return `<h3>The day’s records</h3>${recs}${pin}<h3>The map</h3>${SYM_ROWS.map((r) => `<div>${r[1]}<span>${r[2]}</span></div>`).join('')}`;
   }
   function build() {
@@ -822,8 +837,8 @@ body.mv-page #scene { cursor:default; }
     const had = new Map([...ul.querySelectorAll('button')].map((b) => [b.dataset.id, b.parentNode])), want = up.map((p) => {
       let li = had.get(p.key);
       if (!li) { li = el('li'); const b = el('button'); b.type = 'button'; b.dataset.k = 'p'; b.dataset.id = p.key; li.appendChild(b); }
-      const d = describe({ t: 'pin', pin: p }), i = p.key !== 'OUT' && MVPlan.buildingInfo(p.key), n = p.recs.length;
-      const t = `${d.title.replace(/, Medianville$/, '')}${i ? `, ${dname(i.d)}` : ''}: ${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} today`;
+      const d = describe({ t: 'pin', pin: p }), i = p.stop || (p.key !== 'OUT' && MVPlan.buildingInfo(p.key)), n = p.recs.length;
+      const t = `${d.title.replace(/, Medianville$/, '')}${i ? `, ${dname(i.d)}` : ''}: ${n.toLocaleString('en-US')} ${p.stop ? (n === 1 ? 'missed bus' : 'missed buses') : n === 1 ? 'failure' : 'failures'} today`;
       if (li.firstChild.textContent !== t) li.firstChild.textContent = t;
       return li;
     });

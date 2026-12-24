@@ -54,6 +54,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#270](https://github.com/jas0nmjames/playground/pull/270) | The crime, fraud and trust brief's evidence gaps researched and its sources checked ([write-up](../../evidence/research-v9-trust-gaps.md)) |
 | 2026-12-24 | [#271](https://github.com/jas0nmjames/playground/pull/271) | Find looks up transactions and people, not only places ([3.76](../decisions.md#376-find-looks-up-transactions-and-people-not-only-places)) |
 | 2026-12-24 | [#272](https://github.com/jas0nmjames/playground/pull/272) | A district's details say how it compares with the others, by reason ([3.77](../decisions.md#377-a-districts-details-say-how-it-compares-by-reason)) |
+| 2026-12-24 | [#278](https://github.com/jas0nmjames/playground/pull/278) | The map sheet's failure pins open from the keyboard, and a missed bus is marked at a stop on the nearest main street ([3.78](../decisions.md#378-a-missed-bus-is-marked-at-a-stop-on-the-nearest-main-street)) |
 | 2026-12-24 | [#273](https://github.com/jas0nmjames/playground/pull/273) | One big release instead of v8 and then v9 ([5.16](../decisions.md#516-one-big-release-instead-of-v8-and-then-v9)) |
 
 ## Who did what

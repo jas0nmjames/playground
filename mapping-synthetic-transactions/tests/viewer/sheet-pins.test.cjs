@@ -18,7 +18,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     await page.waitForTimeout(1500);
     const a = await list(); console.log(a.keys.length, 'pins:', a.text.join(' | '));
     assert.ok(a.keys.length > 3); assert.deepStrictEqual(a.keys, a.up, 'every pin standing now, nearest the middle of the map first');
-    assert.match(a.text[0], /: [\d,]+ failures? today$/);
+    assert.match(a.text[0], /: [\d,]+ (failures?|missed bus(es)?) today$/);
 
     // Tab from the map, past its buttons, reaches the pins first; nothing in the list moves while focus is in it
     await page.evaluate(() => document.querySelector('.mv-surface').focus());
@@ -34,7 +34,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     await page.keyboard.press('Enter'); await page.waitForTimeout(300);
     const card = await page.evaluate((id) => { const p = MVPlan.pins.get(id), v = MapSheet._view(), c = document.querySelector('.mv-card'); return { near: Math.hypot(p.x - v.cx, p.z - v.cz), n: p.recs.length, text: c && c.textContent, focus: document.activeElement.textContent }; }, second);
     console.log(JSON.stringify(card));
-    assert.ok(card.near < 1, 'the map moves to the pin'); assert.ok(card.text.includes(`${card.n} failure`)); assert.strictEqual(card.focus, 'Fly here');
+    assert.ok(card.near < 1, 'the map moves to the pin'); assert.ok(new RegExp(`${card.n} (failure|missed bus)`).test(card.text)); assert.strictEqual(card.focus, 'Fly here');
     if (process.env.MV_SHOT) await page.screenshot({ path: process.env.MV_SHOT + '-card.png' });
     await page.keyboard.press('Escape');
     assert.strictEqual(await page.evaluate(() => !document.querySelector('.mv-card') && document.activeElement.dataset.id), second, 'focus returns to the pin in the list');
