@@ -748,6 +748,16 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new files or downloads. The first time Find opens, the page reads the day's 212,215 records into a word index in short slices, so the city keeps moving. That took about 0.9 s of work in a test container, and a search after that 1 to 3 ms. The index takes about 10 to 20 MB of memory, only for visitors who open Find. Matching is by whole words with light endings ("missed" finds "missing"); it doesn't know misspellings. The everyday job names are a short hand-written list (JOB_SAY in city/search.js), so a new occupation in the simulator may need a line there. Test: tests/viewer/find-transactions.test.cjs.
 - **Who:** Jason, on Claude's mockups. Built by Claude. **When:** 2026-12-24.
 
+### 3.77 A district's details say how it compares, by reason
+- **Milestone:** After M9, with 3.76
+- **Decided:** A district's details (3.19) gain "Compared with the other districts", under the counts. It says how many in 100 transactions have gone through, here and elsewhere, and then lists the reasons for failure that stand out: up to three that are more common than in the other districts and one that is less common, each with its count so far. "Compare all six districts" opens the data explorer with records grouped by district over the same whole hours, and a line there says which hours those are.
+- **Why reasons, not rates:** On the baseline day to 4 p.m. the share that fails is 2.8% to 3.1% in every district, so ranking districts by failures would say almost nothing. The reasons differ: in Open country "too far" is about four times as common as elsewhere and "closed when they got there" about three times, while long waits are about half as common.
+- **The bar for being listed:** at least half again as common on 10 or more failures here, or at most 0.6 times as common, and in both cases a gap of at least 2.5 standard errors on the log of the ratio. A reason that doesn't clear it isn't shown, "other" never is, and before a district has 500 records and 20 failures the section says it's too early to compare. These are patterns in a simulated day, not findings about real places.
+- **Considered:** A separate view, or a full-screen board of districts by hour; both would mostly repeat the explorer's table. Mockups: project files search-and-activity/find-and-districts/.
+- **Also changed:** A district's counts now go by each record's own district, as the explorer's do, so the two agree (Open country at 4 p.m. read 7,624 here and 7,680 there; records with no household were left out). Links from the city's sheets to the data explorer now keep the day that is open; on any day but the default they used to open the default day.
+- **Cost:** No new files or downloads; five bytes a record in memory. Test: tests/viewer/district-compare.test.cjs.
+- **Who:** Jason suggested the district's details and a summary in the data table with links from the city; Claude proposed joining the two and comparing reasons. Built by Claude. **When:** 2026-12-24.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

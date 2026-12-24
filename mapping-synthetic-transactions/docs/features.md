@@ -83,6 +83,8 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 **Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](../story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
 
+**Compare the districts.** A district's details say which reasons for failure are more or less common there than elsewhere, and open the data explorer grouped by district over the same hours ([3.77](../story/decisions.md#377-a-districts-details-say-how-it-compares-by-reason)).
+
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day.
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)

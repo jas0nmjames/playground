@@ -329,6 +329,12 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
+/* a district beside the others (decision 3.77) */
+.cmp-lead { margin:4px 0 6px; }
+.cmp { list-style:none; margin:0 0 8px; padding:0; }
+.cmp li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.cmp small { display:block; color:var(--ink2); font-size:12.5px; }
+.cmp b { font-weight:600; text-align:right; flex:0 0 auto; max-width:52%; }
 /* search and fly-to (decision 3.23) */
 .findwrap { position:absolute; left:12px; top:12px; z-index:6; max-width:calc(100% - 24px); }
 .findwrap[data-v="full"] { top:60px; }
@@ -2600,7 +2606,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const CLOCK_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const TABLE_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   // the explorer's own addresses: #record-<id> and #household-<id>
-  const explorerGo = (kind, id, sub) => `<a class="go" href="explorer/#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  // the data explorer, on the day that is open here (its ?run=, when that is not the default day)
+  const explorerAt = () => { const run = new URL(Data.href, location.href).searchParams.get('run'); return 'explorer/' + (run ? '?run=' + encodeURIComponent(run) : ''); };
+  const explorerGo = (kind, id, sub) => `<a class="go" href="${explorerAt()}#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const LAYERS_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   // the block's circumstances by layer, as one line under "Open in systems lens" (decision 4.11): what the lens holds, in counts
@@ -2732,7 +2740,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     extendDist() {
       if (!H.realLoaded) return;
       for (; this.dn < S.idx; this.dn++) {
-        const r = H.records[this.dn], d = (r._hh && r._hh.dist) || ''; if (!d) continue;
+        const r = H.records[this.dn], d = r._dc || (r._hh && r._hh.dist) || ''; if (!d) continue; // the record's own district, so the counts match the data explorer's
         (this.dist[d] || (this.dist[d] = [])).push(this.dn);
         if (r._vk === 'fail') (this.distF[d] || (this.distF[d] = [])).push(this.dn);
       }
@@ -2770,7 +2778,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (vk === 'fail') { o.fails++; o.hf[hr]++; const w = H.reason(r); o.reasons.set(w, (o.reasons.get(w) || 0) + 1); }
       const d = r._hh && r._hh.dist; if (d) o.from.set(d, (o.from.get(d) || 0) + 1);
       const j = H.catLabel(r); o.jobs.set(j, (o.jobs.get(j) || 0) + 1);
-      if (r._hh) o.hh.add(r._hh.id);
+      if (r._hh && r._hh.type === 'household') o.hh.add(r._hh.id);
     }
     return o;
   }
@@ -2821,7 +2829,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
 
   // ---------- the two rows every details sheet ends with: Open in systems lens, Open in data explorer ----------
-  const explorerRoot = (sub) => `<a class="go" href="explorer/"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  const explorerRoot = (sub) => `<a class="go" href="${explorerAt()}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   function lensRow(d, pt, extra = '') {
     // a place on a mapped block opens that block; anything else opens its district's tier (4.6)
     let blk = null;
@@ -2880,6 +2888,37 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<p class="eyebrow"><span>${v.note ? 'Place' : 'Landmark'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(v.name)}</h2><p class="dim">${esc(v.note || 'Scenery: no organization is based here, so there are no records.')}</p>${v.note ? '' : hist || '<p class="hist-note">No history from the Systems lens is attached to this place.</p>'}${rows}`;
   }
 
+  // ---------- how a district compares (decision 3.77) ----------
+  // Failures are about as common in every district; the reasons are what differ. A reason is listed only when the gap is wide (half as
+  // many again, or 40% fewer) and too big for chance on counts this small: the ratio's log is at least 2.5 standard errors from zero.
+  const Compare = {
+    of(d) {
+      const D = Object.keys(MVPlan.DNAME || {}), W = H.WHYS || [], T = {};
+      for (const k of D) { const t = (T[k] = { n: Idx.upto(Idx.dist[k]), f: 0, why: new Array(W.length).fill(0) }); for (const i of Idx.list(Idx.distF[k])) { t.f++; const b = H.records[i]._whys; for (let q = 0; b >>> q; q++) if ((b >>> q) & 1) t.why[q]++; } }
+      const me = T[d], o = { n: 0, f: 0, why: new Array(W.length).fill(0) }; if (!me) return null;
+      for (const k of D) if (k !== d) { o.n += T[k].n; o.f += T[k].f; T[k].why.forEach((c, q) => (o.why[q] += c)); }
+      const out = { here: me.n ? 1 - me.f / me.n : null, else: o.n ? 1 - o.f / o.n : null, enough: me.n >= 500 && me.f >= 20 && o.f >= 100, more: [], less: [] };
+      if (!out.enough) return out;
+      W.forEach((w, q) => {
+        const a = me.why[q], b = o.why[q]; if (w.id === 'other' || !a || !b) return;
+        const x = (a / me.n) / (b / o.n), sure = Math.abs(Math.log(x)) / Math.sqrt(1 / a + 1 / b) >= 2.5;
+        if (sure && x >= 1.5 && a >= 10) out.more.push({ w: w.label, n: a, x }); else if (sure && x <= 0.6) out.less.push({ w: w.label, n: a, x });
+      });
+      out.more = out.more.sort((p, q) => q.x - p.x).slice(0, 3); out.less = out.less.sort((p, q) => p.x - q.x).slice(0, 1);
+      return out;
+    },
+    times: (x) => (x >= 1.75 ? `About ${x >= 2.75 ? Math.round(x) : Math.round(x * 2) / 2}× as common` : x >= 1 ? 'About 1.5× as common' : x > 0.4 ? 'About half as common' : 'Less than half as common'),
+    html(d) {
+      const c = this.of(d); if (!c || c.here == null) return '';
+      const p = (v) => Math.round(v * 100), rows = [...c.more, ...c.less];
+      const lead = !c.enough ? 'Too early in the day to compare.' : `${p(c.here)} in 100 transactions here have gone through, ${p(c.here) === p(c.else) || Math.abs(c.here - c.else) < 0.01 ? 'about the same as' : `against ${p(c.else)} in 100`} in the other districts. ${rows.length ? 'What differs is why the rest didn’t.' : 'No reason for the rest stands out.'}`;
+      const hr = Math.floor(S.t / 60), sub = hr < 1 ? 'In the data explorer, the first hour of the day' : `In the data explorer, ${hourName(0)} to ${hourName(hr)}`;
+      return `<h3>Compared with the other districts</h3><p class="dim cmp-lead">${lead}</p>${rows.length ? `<ul class="cmp">${rows.map((r) => `<li><span>${esc(r.w)}<small>${num(r.n)} so far</small></span><b>${this.times(r.x)}</b></li>`).join('')}</ul>` : ''}
+        <div class="closer"><a class="go" href="${explorerAt()}#by-district-${Math.floor(S.t)}"><span class="gi">${TABLE_ICON}</span><span><b>Compare all six districts</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a></div>`;
+    },
+  };
+  const hourName = (h) => (h % 24 === 0 ? '12 a.m.' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
+
   // ---------- district and neighbourhood details ----------
   function areaHTML(v) {
     Idx.extendDist(); Idx.extendPlan();
@@ -2893,6 +2932,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
     return `<p class="eyebrow"><span>${nb ? 'Neighborhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
+      ${nb || !H.realLoaded ? '' : Compare.html(d)}
       ${reasonsHTML(st)}
       ${jobs.length ? `<h3>The top jobs</h3>${jobs.map(([j, n]) => `<div class="bar-row"><span>${esc(j)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : ''}
       ${nbs}

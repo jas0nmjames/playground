@@ -9,6 +9,8 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     const { page, log } = await open(url, browser);
     await page.goto(url + '?intro=0'); await waitDay(page);
     await page.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 30000 });
+    // software WebGL can hold a click for over 30 s behind frame after frame, so from here the page draws one frame every 1.5 s
+    await page.evaluate(() => { window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 1500); });
     // a household record in the afternoon, and a household with records
     const pick = await page.evaluate(() => { const r = H.records.find((x) => x._t > 900 && x.household_id && /^H/.test(x.household_id)); return { id: r.record_id, t: r._t, hh: r.household_id }; });
     console.log('record', pick);
