@@ -31,7 +31,7 @@ const SHOTS = process.env.SHOTS;
     }
     assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
   };
-  const lens = async (w, h, mob) => { // "See what shaped it", the story's last line, opens the lens on the household's district, and Back returns to the city
+  const lens = async (w, h, mob) => { // "Open the Systems lens", under the story, opens the lens on the household's district, and Back returns to the city
     const { page, log } = await open(url, browser, { width: w, height: h, isMobile: mob, hasTouch: mob, deviceScaleFactor: SHOTS ? 2 : 1 });
     await page.goto(url, { timeout: 180000 }); await shown(page); await waitDay(page);
     if (SHOTS) { await page.waitForTimeout(2000); await page.evaluate(() => document.getElementById('intro-lens').scrollIntoView({ block: 'center' })); await page.screenshot({ path: `${SHOTS}/lensline-${w}.jpg`, quality: 88 }); }
@@ -49,7 +49,7 @@ const SHOTS = process.env.SHOTS;
     const { page, log } = await open(url, browser, { width: 1440, height: 900 });
     await page.goto(url + '?run=v2-2027-03-02', { timeout: 180000 }); await shown(page); await waitDay(page);
     const c = await card(page); console.log('other day', JSON.stringify(c));
-    assert.ok(c.key === 6 && !c.story && !c.follow && c.about, 'another day shows no story and no Follow link, and still links to About');
+    assert.ok(c.key === 6 && !c.story && !c.follow && c.about, 'another day shows no story and no Follow button, and still links to About');
     assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
   };
   const only = process.argv[2]; // 'card' or 'lens' runs half
