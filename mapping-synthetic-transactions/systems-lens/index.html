@@ -223,8 +223,6 @@ body.lap #blockname{margin-right:44px}
 body.lap .drawerx{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:8px;top:6px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
 body.lap .drawerx:hover{background:var(--page)}
 body.lap .drawerx:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-/* the open drawer lists the names, so only their color bars stay beside the stack */
-body.lap.drawer #plates .pname text,body.lap.drawer #plates .namehit{display:none}
 body.lap .stagetop{position:absolute;left:12px;top:10px;z-index:4;display:flex;align-items:center;gap:10px}
 body.lap .drawerbtn{display:inline-flex;min-height:44px;gap:9px;padding:6px 14px;border-radius:12px}
 body.lap .drawerbtn:hover{background:var(--page)}
@@ -236,7 +234,8 @@ body.lap .stageside .sideseg{pointer-events:auto;background:var(--surface);margi
 body.lap.embed .stageside{width:300px}
 body.lap .caption{display:block;font-size:13px;line-height:1.4;color:var(--ink2)}
 body.lap .caption b{display:block;font-size:15px;color:var(--ink)}
-body.lap.drawer .caption,body.lap.embed .caption,body.lap .caption.off{display:none}
+body.lap.drawer .caption{visibility:hidden}
+body.lap.embed .caption,body.lap .caption.off{display:none}
 body.lap .ctxbar .place{display:none}
 body.lap .ctxbar .sideseg{width:330px;margin:0 0 0 auto}
 body.lap .ctxbar .sideseg button{min-height:32px;white-space:nowrap}
@@ -1589,18 +1588,16 @@ window.addEventListener("message", e => {
 
 /* ================================================================ laptops
    From 1,100 to 1,599px the tools column becomes a drawer behind a Layers button (decision 4.13), so the stack is drawn as
-   large as the stage allows. Opening the drawer moves the stack into the room that is left, so the drawer covers only the
-   layer names, which it lists itself; their color bars stay in view. No type in the stack goes under 11px: sizes grow as the scale shrinks, and the
-   callout cards grow with them. */
+   large as the stage allows. The open drawer lies over the stack, which keeps its size and place. No type in the stack goes
+   under 11px: sizes grow as the scale shrinks, and the callout cards grow with them. */
 (function(){
   const mq = window.matchMedia("(min-width: 1100px) and (max-width: 1599px)");
-  const DRAWER = 280, NAMES = OX + lp(0, ROWS)[0] - 42, PLATE = OX + lp(0, ROWS)[0], HT = 936;
+  const DRAWER = 280, NAMES = OX + lp(0, ROWS)[0] - 42, HT = 936;
   const stage = document.querySelector(".stage"), side = document.getElementById("stageside"), cap = document.getElementById("caption"), main = document.querySelector("main.body");
   const seg = document.getElementById("sideseg"), segHome = seg.closest(".showsec") || document.querySelector(".showsec"), ctx = document.querySelector(".ctxbar");
   const btn = document.getElementById("drawerbtn"), x = document.getElementById("drawerx"), tools = document.getElementById("tools");
   const FULLNOTE = FOOTNOTE.textContent, SHORTNOTE = "Composite circumstances on invented blocks. Loops are hypotheses, not findings.";
   cap.firstChild.textContent = BLOCK.name; cap.lastChild.textContent = BLOCK.summary;
-  let vb = null, token = 0;
   const KEEP = "lens-drawer", kept = () => { try { return sessionStorage.getItem(KEEP) === "1"; } catch(e){ return false; } };
   // every label drawn once keeps its own size, and is raised to the smallest type when that is larger
   function type(){
@@ -1638,42 +1635,38 @@ window.addEventListener("message", e => {
     });
   }
   const paceLen = () => Math.max(...plateEls.map(({g}) => { const e = g.querySelector(".pace"), z = +e.getAttribute("font-size"); return (e.getComputedTextLength() || 160) / z; }));
-  function view(tween){
+  // the open drawer would cut the footnote's first words, so a shorter one starts beside it
+  function note(){
+    const [vx, , vw] = svgP.getAttribute("viewBox").split(" ").map(Number);
+    FOOTNOTE.textContent = LAP.open ? SHORTNOTE : FULLNOTE;
+    FOOTNOTE.setAttribute("x", LAP.open ? vx + (DRAWER + 16) * vw / (stage.clientWidth || vw) : 24);
+  }
+  function view(){
     const W = stage.clientWidth, H = stage.clientHeight; if(!W || !H) return;
-    const open = LAP.open, room = W - (open ? DRAWER : 0) - 20, pace = paceLen();
-    let k = Math.min(room / 1150, H / HT), left = 0, gap = 0, edge = PLATE - 38;
-    for(let i = 0; i < 12; i++){
-      // with the drawer open, a place name that reaches left of the layers keeps clear of it
-      if(i === 6 && open){ type(); edge = Math.min(edge, OX - 8 + Math.min(...[...stack.querySelectorAll(".plate > g:not(.pname) text")].map(e => e.getBBox().x))); }
+    const room = W - 20, pace = paceLen();
+    let k = Math.min(room / 1150, H / HT), left = 0, gap = 0;
+    for(let i = 0; i < 8; i++){
       LAP.MIN = 11.1 / k; CW = CW0 * Math.max(1, LAP.MIN / 13);
       gap = 8 * Math.max(0, LAP.MIN - 14); // larger labels reach further right of the stack
-      left = open ? edge : NAMES - Math.max(13.5, LAP.MIN) * pace - 6;
+      left = NAMES - Math.max(13.5, LAP.MIN) * pace - 6;
       k = Math.min(room / (CX0 + gap + CW + 6 - left), H / HT);
     }
     // spare width goes between the stack and the callouts first, then to both sides
     const spare = room / k - (CX0 + gap + CW + 6 - left);
     CX = CX0 + gap + Math.min(70, Math.max(0, spare));
     const rest = Math.max(0, spare - (CX - CX0 - gap)) / 2;
-    const to = [left - rest - ((open ? DRAWER : 0) + 10) / k, -3, W / k, H / k];
-    LB = open ? PLATE : NAMES + 24; RB = CX - 12; BOTTOM = 900 + Math.max(0, H / k - HT); // a tall stage spreads the layers
+    const to = [left - rest - 10 / k, -3, W / k, H / k];
+    LB = NAMES + 24; RB = CX - 12; BOTTOM = 900 + Math.max(0, H / k - HT); // a tall stage spreads the layers
     BG.setAttribute("x", -3000); BG.setAttribute("y", -3000); BG.setAttribute("width", 8000); BG.setAttribute("height", 8000);
-    FOOTNOTE.textContent = open ? SHORTNOTE : FULLNOTE; FOOTNOTE.setAttribute("x", open ? PLATE : 24); FOOTNOTE.setAttribute("y", BOTTOM + 22);
+    svgP.setAttribute("viewBox", to.map(n => n.toFixed(2)).join(" "));
+    FOOTNOTE.setAttribute("y", BOTTOM + 22); note();
     type(); part();
     // where the callouts may start: under the switch in the city's overlay, and under the caption when both fit
     const at = el => (el.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 10) / k + to[1];
     cap.classList.remove("off");
     LAP.floor = EMBED ? at(seg) : 14;
     LAP.top = cap.offsetHeight ? at(cap) : LAP.floor;
-    const mine = ++token, from = vb, t0 = performance.now();
-    const put = v => { vb = v; svgP.setAttribute("viewBox", v.map(n => n.toFixed(2)).join(" ")); };
     relayout();
-    if(!tween || !from || reduced){ put(to); return; }
-    (function step(now){
-      if(mine !== token) return;
-      const u = Math.min(1, Math.max(0, (now - t0) / 280)), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      put(to.map((v, i) => from[i] + (v - from[i]) * e));
-      if(u < 1) requestAnimationFrame(step);
-    })(t0);
   }
   function paint(){
     document.body.classList.toggle("drawer", LAP.on && LAP.open);
@@ -1684,7 +1677,7 @@ window.addEventListener("message", e => {
     LAP.open = open; paint(); syncTools();
     try { sessionStorage.setItem(KEEP, open ? "1" : "0"); } catch(e){}
     if(open) x.focus({preventScroll:true}); else btn.focus({preventScroll:true});
-    view(true);
+    note();
   };
   LAP.sync = function(){
     const on = mq.matches && !PHONE.on, was = LAP.on;
@@ -1693,9 +1686,9 @@ window.addEventListener("message", e => {
       if(!was) LAP.open = kept();
       paint(); if(EMBED) side.insertBefore(seg, side.firstChild); else ctx.appendChild(seg);
       main.style.setProperty("--topbars", (EMBED ? 0 : main.offsetTop) + "px");
-      view(false);
+      view();
     } else if(was){
-      LAP.open = false; LAP.MIN = 0; LAP.top = 14; CX = CX0; CW = CW0; token++; vb = null; paint(); type(); part();
+      LAP.open = false; LAP.MIN = 0; LAP.top = 14; CX = CX0; CW = CW0; paint(); type(); part();
       FOOTNOTE.textContent = FULLNOTE; FOOTNOTE.setAttribute("x", 24); FOOTNOTE.setAttribute("y", 922); BOTTOM = 900; cap.classList.remove("off");
       if(!PHONE.on){ segHome.appendChild(seg); svgP.setAttribute("viewBox", "0 0 1158 930"); LB = 20; RB = CX - 12; relayout(); }
     }
@@ -1703,7 +1696,7 @@ window.addEventListener("message", e => {
   btn.addEventListener("click", () => LAP.set(true)); x.addEventListener("click", () => LAP.set(false));
   mq.addEventListener("change", () => LAP.sync());
   new ResizeObserver(() => { if(LAP.on) LAP.sync(); }).observe(stage);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(LAP.on) view(false); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(LAP.on) view(); });
   LAP.sync();
 })();
 

@@ -1,19 +1,18 @@
 // The systems lens on laptops (decision 4.13): from 1,100 to 1,599px the tools ride in a drawer behind a Layers button, the
-// names beside the stack are buttons, opening the drawer moves the stack out of its way, and no type in the stack is under
+// names beside the stack are buttons, the open drawer lies over the stack, which keeps its size, and no type in the stack is under
 // 11px on any block. Tablets and wide windows keep the tools in the page.
 const assert = require('assert');
 const { chromium, serve, open } = require('./helper.cjs');
 const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroads'];
 
-// the smallest type on screen, and any label or callout outside the stage or under the drawer (the layer names may be)
+// the smallest type on screen, and any label or callout outside the stage (the drawer lies over the stack's left side)
 const measure = () => {
   const svg = document.getElementById('plates'), k = svg.getScreenCTM().a, st = document.querySelector('.stage').getBoundingClientRect();
-  const left = document.body.classList.contains('drawer') ? document.getElementById('tools').getBoundingClientRect().right : st.left;
   let min = 99; const out = [];
   svg.querySelectorAll('text').forEach((t) => {
     const r = t.getBoundingClientRect(); if (!r.width || getComputedStyle(t).display === 'none') return;
     min = Math.min(min, t.getAttribute('font-size') * k);
-    if (r.right > st.right + 1 || r.top < st.top - 1 || r.bottom > st.bottom + 1 || (r.left < left - 1 && !(t.closest('.pname') && left > st.left))) out.push(t.textContent);
+    if (r.right > st.right + 1 || r.top < st.top - 1 || r.bottom > st.bottom + 1 || r.left < st.left - 1) out.push(t.textContent);
   });
   return { min, out, k };
 };
@@ -27,12 +26,14 @@ const measure = () => {
         await page.goto(`${url}systems-lens/?${embed ? 'embed=1&' : ''}block=${b}`);
         await page.waitForSelector('body.lap #drawerbtn', { timeout: 30000 });
         await page.evaluate(() => document.fonts.ready);
+        const box = () => page.$eval('#plates', (s) => s.getAttribute('viewBox')), closed = await box();
         for (const drawer of [false, true]) {
           if (drawer) await page.click('#drawerbtn');
           const m = await page.evaluate(measure), at = `${b} at ${width}×${height}${drawer ? ', drawer open' : ''}`;
           assert.ok(m.min >= 11, `${at}: no type under 11px (${m.min.toFixed(1)})`);
           assert.deepStrictEqual(m.out, [], `${at}: every label is inside the stage`);
         }
+        assert.strictEqual(await box(), closed, `${b}: the open drawer leaves the stack as it was`);
         await page.click('#drawerx');
       }
       assert.deepStrictEqual(log.errors, [], 'console clean');
