@@ -34,8 +34,10 @@ MVPlan.buildingInfo(id)     → {x, z, d, nb, address, households, orgs} | null 
 MVPlan.districtAt(x, z)     → 'D1'…'D6'                 MVPlan.neighbourhoodAt(x, z) → {district, name, centre, …}
 MVPlan.partySite(party|id)  → {b, x, z, d, nb, address} | {outside: true, x, z} | null
 MVPlan.partyXZ(party)       → [x, z]  (outside / unknown → MVPlan.OUT)
-MVPlan.recordEnds(r)        → {a: [x, z], b: [x, z], at: null|'place'|'home'|'stop', place: building id|null}   cached on r._pe
-MVPlan.syncPins(S)          → Map(building id|'OUT' → {key, x, z, recs[], last, born, vis})   call once a frame; every failure counted
+MVPlan.recordEnds(r)        → {a: [x, z], b: [x, z], at: null|'place'|'home'|'stop', place: building id|stop key|null}   cached on r._pe
+MVPlan.stopFor(x, z)        → {key, x, z, street, name, d, nb}   the stop a missed bus from a home at x, z is marked at (placed, not recorded: decision 3.78)
+MVPlan.stopInfo(key)        → the same, for a stop already in use | null
+MVPlan.syncPins(S)          → Map(building id|stop key|'OUT' → {key, stop: stopInfo|null, x, z, recs[], last, born, vis})   call once a frame; every failure counted
 MVPlan.failureTotal()       → number of failures in the flags (equals H.cum.fails[S.idx])
 MVPlan.miniToPlan(wx, wz)   → {district, neighbourhood, x, z, rep?}   MVPlan.planToMini(x, z) → [wx, wz]
 MVPlan.miniOfRep(rep)       → the Miniature party (v3 home or building) that shows a representative
