@@ -81,7 +81,7 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 [Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
-**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse"), or a place, street or address, across the whole day. People have no names here ([3.76](../story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
+**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](../story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
 
 **Compare the districts.** A district's details say which reasons for failure are more or less common there than elsewhere, and open the data explorer grouped by district over the same hours ([3.77](../story/decisions.md#377-a-districts-details-say-how-it-compares-by-reason)).
 

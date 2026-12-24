@@ -12,6 +12,11 @@ assert.deepStrictEqual(ix.find('nurs'), [2, 3], 'half a word finds what it start
 const works = ['registered nurse', 'nursing assistant', 'teacher'];
 assert.deepStrictEqual([...S.peopleQuery(works, 'nurses').works], [0]); assert.strictEqual(S.peopleQuery(works, '34 nurse').age, 34);
 assert.strictEqual(S.peopleQuery(works, 'bus'), null); assert.strictEqual(S.peopleQuery(works, '34'), null, 'an age alone is not a search');
+// everyday names for a job find what the records call it
+const jobs = ['attorney', 'physician', 'police officer', 'paralegal', 'mail carrier'];
+for (const [q, i] of [['lawyer', 0], ['lawyers', 0], ['lawy', 0], ['attorney', 0], ['doctor', 1], ['cop', 2], ['police', 2], ['mailman', 4]]) assert.deepStrictEqual([...S.peopleQuery(jobs, q).works], [i], q);
+const law = S.textIndex(); for (const t of ['Legal aid consultation', 'Retainer at Reyes Law Office', 'Notarized a power of attorney', 'Pay as a physician']) law.add(t); law.done();
+assert.deepStrictEqual(law.find('lawyer'), [0, 1], 'a lawyer is legal aid and law offices, not a power of attorney'); assert.deepStrictEqual(law.find('doctor'), [3]);
 assert.deepStrictEqual(S.idQuery('p012345'), { kind: 'person', name: 'P012345', ref: 'P012345' });
 
 // ---- the page ----
@@ -26,6 +31,13 @@ async function pass(url, browser, size) {
   const click = (re) => page.evaluate((src) => { const o = [...document.querySelectorAll('#find-list [role=option]')].find((x) => new RegExp(src).test(x.innerText)); o.click(); }, re.source);
   const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 120000, polling: 200 });
   const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${size.width}-${n}.png` }); };
+  // the button becomes the field, in the same place, and offers something to try; the close button brings the button back
+  const box = (id) => page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width }; }, id);
+  const b0 = await box('find-btn'); await page.evaluate(() => document.getElementById('find-btn').click());
+  const p0 = await box('find-pop'); assert.ok(Math.abs(p0.x - b0.x) < 1 && Math.abs(p0.y - b0.y) < 1, 'the field opens where the button was'); assert.strictEqual((await box('find-btn')).w, 0, 'one search control at a time');
+  assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'find-in');
+  assert.deepStrictEqual((await view()).groups, ['Try searching for']); await shot('empty');
+  await page.evaluate(() => document.getElementById('find-x').click()); assert.ok(!(await view()).open); assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'find-btn');
   const t0 = Date.now(); await type('missed bus');
   await until(() => document.querySelectorAll('#find-list .row').length > 0);
   console.log(size.width, 'day read in', Date.now() - t0, 'ms');
@@ -45,14 +57,17 @@ async function pass(url, browser, size) {
   await until(() => App.S.t > 960 && App.S.selId); assert.ok(!(await view()).open);
   assert.ok(await page.evaluate(() => /bus/i.test(H.searchText(H.recById.get(App.S.selId)))));
   // people by what they do, and all three kinds at once
-  const search = async (q) => { await page.evaluate(() => { Array.from(document.querySelectorAll('#find-list li')).forEach((x) => x.remove()); }); await type(q); await until(() => document.querySelector('#find-list [role=option]') || /No match/.test(document.getElementById('find-note').textContent)); return view(); };
+  const search = async (q) => { await page.evaluate(() => { Array.from(document.querySelectorAll('#find-list li')).forEach((x) => x.remove()); }); await type(q); await until(() => document.querySelector('#find-list [role=option]') || /Nothing in this day/.test(document.getElementById('find-note').textContent)); return view(); };
   v = await search('nurse'); console.log(v.groups); await shot('nurse');
   assert.ok(/^People, /.test(v.groups[0]), 'a job typed in full comes before a place that only starts with it'); assert.ok(v.opts.some((o) => /-year-old .*nurse/.test(o))); assert.ok(!v.opts.some((o) => /-year-old nursing/.test(o)));
   await click(/-year-old .*nurse/);
   await until(() => App.Sheet.stack.length && App.Sheet.stack[App.Sheet.stack.length - 1].person);
   assert.ok(/nurse/.test(await page.evaluate(() => document.getElementById('sheet-title').textContent)), 'choosing a person opens their day'); await page.waitForTimeout(4000); await shot('person');
+  v = await search('lawyer'); console.log(v.groups, v.opts.slice(0, 1)); await shot('lawyer');
+  assert.ok(/^People, /.test(v.groups[0]) && /attorney/.test(v.opts[0]), 'a lawyer is an attorney in the records');
   v = await search('library'); console.log(v.groups); await shot('library'); assert.strictEqual(v.groups.length, 3, 'places, people and transactions');
-  v = await search('zzzzqqq'); assert.ok(/No match/.test(v.note)); assert.strictEqual(v.opts.length, 0);
+  v = await search('zzzzqqq'); assert.ok(/Nothing in this day/.test(v.note)); assert.deepStrictEqual(v.groups, ['Try searching for'], 'nothing found offers something to try'); await shot('none');
+  await click(/^missed bus/); await until(() => document.querySelector('#find-list .row')); assert.ok((await view()).open, 'a suggestion fills the field');
   assert.deepStrictEqual(log.errors, [], 'no page errors');
   await page.close();
 }

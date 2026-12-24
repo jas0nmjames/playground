@@ -61,6 +61,20 @@
   }
   const STOP = new Set('a an and are at be did do does for from had has have how i in is it me of on or show that the their them they to was were what when where who whose with'.split(' '));
   const terms = (text) => [...new Set(norm(text).split(' ').filter((w) => w && !STOP.has(w)).map(stem))];
+  // What people call a job, beside what the day's records call it (decision 3.76): the everyday words are added to the occupation's own when it
+  // is looked up, so "lawyer" finds the attorneys. Only words that mean the job itself: no specialties the records don't name.
+  const JOB_SAY = {
+    attorney: 'lawyer', physician: 'doctor', 'police officer': 'cop policeman policewoman', firefighter: 'fireman', paramedic: 'emt ambulance', clergy: 'pastor priest minister rabbi imam',
+    'public school teacher': 'schoolteacher', 'private school teacher': 'schoolteacher', 'college professor': 'lecturer', 'teaching assistant': "teacher's aide", 'school principal': 'headteacher',
+    janitor: 'cleaner custodian', 'school custodian': 'janitor cleaner', 'house cleaner': 'maid housekeeper', 'hotel housekeeper': 'maid cleaner', 'hospital housekeeper': 'cleaner',
+    'line cook': 'chef', server: 'waiter waitress', bartender: 'barman barmaid', 'fast food worker': 'restaurant', dishwasher: 'restaurant', cashier: 'checkout clerk',
+    hairdresser: 'barber beautician stylist', 'hair stylist': 'barber beautician hairdresser', 'nail technician': 'manicurist', nanny: 'babysitter', 'child care worker': 'daycare childcare', 'home child care provider': 'daycare childcare babysitter',
+    'home health aide': 'caregiver carer', 'nursing assistant': 'cna', 'licensed practical nurse': 'lpn', 'registered nurse': 'rn', 'physical therapist': 'physiotherapist',
+    'mail carrier': 'mailman postman postal', 'parcel delivery driver': 'courier', 'truck driver': 'trucker', 'truck owner-operator': 'trucker driver', 'transit bus operator': 'driver', 'rideshare and delivery driver': 'taxi cab courier',
+    'auto mechanic': 'car', 'software developer': 'programmer coder', 'web developer': 'programmer coder', 'IT support specialist': 'tech computer', 'bank teller': 'banker', reporter: 'journalist', 'real estate agent': 'realtor', 'real estate broker': 'realtor',
+    'active-duty service member': 'soldier military', 'corrections officer': 'prison jail guard', veterinarian: 'vet', 'electrical lineworker': 'lineman', landscaper: 'gardener', 'landscaping worker': 'gardener', 'construction laborer': 'builder',
+    'retail salesperson': 'shop store sales assistant', 'car salesperson': 'salesman dealer', 'fitness trainer': 'personal gym', 'HR specialist': 'human resources', 'job seeker': 'unemployed', retiree: 'retired',
+  };
   // which words of a vocabulary (word → id) a typed term means: the word itself, or, while it is still being typed, every word it starts
   function meant(vocab, term) {
     const id = vocab.get(term); if (id !== undefined) return [id];
@@ -68,6 +82,9 @@
     return out;
   }
 
+  // the same for the transactions' own words: a law office or legal aid is a lawyer's, a physician is a doctor. Not "attorney": most of
+  // those are a power of attorney stamped at a bank.
+  const ALSO = { law: 'lawyer', legal: 'lawyer', physician: 'doctor' };
   // An inverted index over numbered texts, added in order: add(text) for 0, 1, 2 …, then done(), then find(typed) → the numbers of the
   // texts that have every typed word, ascending. Flat typed arrays: a day's 212,000 transactions take about 20 MB, not one array per word.
   function textIndex() {
@@ -75,7 +92,7 @@
     let flat = new Uint32Array(1 << 16), ends = new Uint32Array(1 << 14), m = 0, n = 0, start = null, post = null;
     const grow = (a) => { const b = new Uint32Array(a.length * 2); b.set(a); return b; };
     const idsOf = (w) => { // a word as written → its stems' ids (an accent or apostrophe can split it)
-      const ids = terms(w).map((t) => { let k = vocab.get(t); if (k === undefined) { k = vocab.size; vocab.set(t, k); seen.push(-1); count.push(0); } return k; });
+      const ids = terms(w).flatMap((t) => (ALSO[t] ? [t, ALSO[t]] : [t])).map((t) => { let k = vocab.get(t); if (k === undefined) { k = vocab.size; vocab.set(t, k); seen.push(-1); count.push(0); } return k; });
       raw.set(w, ids); return ids;
     };
     return {
@@ -113,12 +130,12 @@
   function peopleQuery(works, typed) {
     const ts = terms(typed), ages = ts.filter((t) => /^\d{1,3}$/.test(t)), ws = ts.filter((t) => !/^\d{1,3}$/.test(t));
     if (!ws.length || ages.length > 1 || (ws.length === 1 && ws[0].length < 2)) return null;
-    const vocab = new Map(), has = works.map((w) => new Set(terms(w).map((t) => { if (!vocab.has(t)) vocab.set(t, vocab.size); return vocab.get(t); })));
+    const vocab = new Map(), has = works.map((w) => new Set(terms(JOB_SAY[w] ? w + ' ' + JOB_SAY[w] : w).map((t) => { if (!vocab.has(t)) vocab.set(t, vocab.size); return vocab.get(t); })));
     const want = ws.map((t) => meant(vocab, t)), out = new Set();
     has.forEach((set, i) => { if (want.every((ks) => ks.some((k) => set.has(k)))) out.add(i); });
     return out.size ? { works: out, age: ages.length ? +ages[0] : null, whole: ws.every((t) => vocab.has(t)) } : null;
   }
 
-  const api = { build, query, norm, idQuery, sub, stem, terms, textIndex, peopleQuery };
+  const api = { build, query, norm, idQuery, sub, stem, terms, textIndex, peopleQuery, JOB_SAY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MVSearch = api;
 })(typeof window !== 'undefined' ? window : globalThis);
