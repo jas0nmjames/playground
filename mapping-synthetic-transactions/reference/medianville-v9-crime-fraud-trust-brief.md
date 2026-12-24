@@ -1,6 +1,6 @@
 # Medianville v9 brief: crime, fraud and trust (Dec 23, 2026)
 
-**Status:** draft for Jason. Nothing here is decided until he answers section 8.
+**Status:** section 8 answered by Jason on Dec 24, 2026; see [decision 5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers), which wins where this brief differs. The rest is kept as written on Dec 23; corrections to its figures are in [the evidence write-up](../evidence/research-v9-trust-gaps.md#7-what-this-changes-in-the-brief-for-jason-the-brief-itself-is-left-as-written) and [#266](https://github.com/jas0nmjames/playground/pull/266).
 
 **Built from:** `medianville-crime-fraud-and-trust-plan.md` (Dec 6), Jason's Dec 23 update, the repo's `development` branch at `dab8a67`, all 19 published days, and web research on Dec 23.
 
