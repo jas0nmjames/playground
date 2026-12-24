@@ -1908,7 +1908,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const out = r.amount_paid_by_user > 0 ? r.amount_paid_by_user : r.amount_gross;
     return { txt: H.fmtMoney(-out, true), cls: '', sr: `minus ${H.fmtMoney(out)}` };
   }
-  const cpName = (r) => (r._stop ? `Medianville Transit · ${H.STOP_NAME(r._stop)}` : H.counterparty(r).name);
+  // a missed bus's stop by name. The Miniature's board has stops of its own; Full scale and the map sheet place one on the
+  // main street nearest the home, so each names the stop it marks
+  const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.street : H.STOP_NAME(r._stop); };
+  const cpName = (r) => (r._stop ? `Medianville Transit · ${stopName(r)}` : H.counterparty(r).name);
   // a row's second line: what and how; for a failure, why (its badge already says Declined, Abandoned and so on).
   // The time sits under the amount, where a long line can't cut it off.
   function subLine(r) {
@@ -2453,6 +2456,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'place': return placeHTML(v);
       case 'group': return groupHTML(v);
       case 'district': case 'nb': return areaHTML(v);
+      case 'stop': return stopHTML(v);
       case 'scenery': return sceneryHTML(v);
       default: return hhDayHTML(v.id, v.person);
     }
@@ -2526,6 +2530,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   async function openPlace(b, opener) {
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
     if (!MVPlan.buildingInfo(b)) {
+      if (MVPlan.stopInfo(b)) { pushSheet({ type: 'stop', key: b }, opener); return; }
       if (b === 'OUT') { pushSheet({ type: 'scenery', name: 'Out of town', note: 'Organizations outside Medianville: federal agencies, card networks, online services. Their failures are counted here.' }, opener); return; }
       const lm = MVPlan.county && MVPlan.county.landmarks.find((l) => (l.building_ids || []).includes(b));
       if (lm) App.openScenery(lm.name, lm.landmark_id, opener); else toast('Nothing is recorded at this building.');
@@ -2551,7 +2556,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (lm.building_ids && lm.building_ids[0] && MVPlan.buildingInfo(lm.building_ids[0])) ref = { building: lm.building_ids[0] };
       else { pt = { x: lm.x, z: lm.z }; h = 380; sheet = { type: 'scenery', name: lm.name, landmark: lm.landmark_id }; }
     }
-    if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
+    if (ref.stop) { const s = MVPlan.stopInfo(ref.stop); if (!s) return false; pt = { x: s.x, z: s.z }; h = 260; sheet = { type: 'stop', key: s.key }; }
+    else if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
     else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; if (view === 'full' && views.full && views.full.districtFrame) { fr = views.full.districtFrame(ref.district); if (fr) { pt = { x: fr.x, z: fr.z }; h = fr.h; } } }
     else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
     if (!pt) return false;
@@ -2591,7 +2597,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function recordHTML(r) {
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
     const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
-    const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(H.STOP_NAME(r._stop))} stop</span>` : partyLine(r._to);
+    const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(stopName(r))} stop</span>` : partyLine(r._to);
     const money = (v) => H.fmtMoney(v);
     const bd = vk === 'unpaid' ? kv([['Time spent', `${r.time_minutes} min`], ['Getting there', r.travel_mode ? `${r.travel_mode[0].toUpperCase() + r.travel_mode.slice(1)}${r.travel_miles ? `, ${r.travel_miles} mi` : ''}` : '']])
       : r.record_type === 'failed_attempt' && !r.amount_gross ? kv([['Time waiting', `${r.wait_minutes} min`], ['Time lost in all', `${r.time_minutes} min`]])
@@ -2665,6 +2671,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Failures at a place</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(p.name)}</h2><p class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here so far today${st > 1 ? ` · this building stands for ${st} places in the data` : ''}</p>
       <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}
       <div class="closer" style="margin-top:12px">${lensRow(p.recs[0] ? p.recs[0].district : 'D1', null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
+  }
+  // a missed bus's stop on the plan (Full scale and the map sheet): the stop is placed for the record, and says so
+  function stopHTML(v) {
+    const s = MVPlan.stopInfo(v.key); if (!s) return '<h2 id="sheet-title" tabindex="-1">No missed buses here</h2>';
+    Idx.extendPlan(); const recs = Idx.list(Idx.b.get(s.key)).map((i) => H.records[i]), n = recs.length;
+    return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Missed buses at a stop</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(s.name)}</h2><p class="dim">${esc(s.nb ? `${s.nb}, ` : '')}${esc(MVPlan.DNAME[s.d] || '')} · ${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today</p><p class="dim small">${esc(MVPlan.STOP_NOTE)}</p>
+      <ul class="feed inline">${recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>
+      <div class="closer" style="margin-top:12px">${lensRow(s.d, null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
   }
   // a person's day (#person=, the explorer's "See their day in the city"): the household's day sheet, kept to the records where
   // they act, benefit, pay or are paid. Their household's paths stay drawn, as for the household's day.
@@ -3166,7 +3180,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   function showChip(r, px, py, n) {
     const c = $('#hoverchip'), a = amountOf(r);
-    const fromN = r._from.type === 'household' ? r._from.name : r._from.name, toN = r._stop ? `${H.STOP_NAME(r._stop)} stop` : r._to.name;
+    const fromN = r._from.type === 'household' ? r._from.name : r._from.name, toN = r._stop ? `${stopName(r)} stop` : r._to.name;
     c.innerHTML = `${iconSVG(r._vk, 20)}<span><b>${REC[r._vk].label}</b> · <span class="${a.cls}">${a.txt}</span>${r._vk === 'fail' ? ` · ${H.outcomeWord(r)}` : ''}<br><span class="dim">${esc(fromN)} → ${esc(toN)}</span>${n > 1 ? `<br><span class="dim">${n} records here · click to choose</span>` : ''}</span>`;
     placeChip(c, px, py);
   }
@@ -3176,7 +3190,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     c.innerHTML = `${iconSVG('fail', 20)}<span><b>${esc(pinName(p))}</b><br><span class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here today · latest ${H.fmt(last._t)}</span></span>`;
     placeChip(c, px, py);
   }
-  function pinName(p) { if (p.name) return p.name; const bi = MVPlan.buildingInfo(p.key), o = bi && bi.orgs[0] && H.party.get(bi.orgs[0]); return o ? o.name : bi ? bi.address : 'Out of town'; }
+  function pinName(p) { if (p.name) return p.name; if (p.stop) return p.stop.name; const bi = MVPlan.buildingInfo(p.key), o = bi && bi.orgs[0] && H.party.get(bi.orgs[0]); return o ? o.name : bi ? bi.address : 'Out of town'; }
   function hideChip() { $('#hoverchip').hidden = true; }
   function openChooser(hits, px, py) {
     const c = $('#chooser');
@@ -3850,7 +3864,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // open place, district and neighbourhood details count the day so far: refresh them while it plays, unless a control in them has focus
     if (S.playing && now - refreshAt > 8000) {
       refreshAt = now; const v = Sheet.stack[Sheet.stack.length - 1], body = $('#sheet-body');
-      if (v && (v.type === 'place' || v.type === 'district' || v.type === 'nb') && MVPlan.addr && (!body.contains(document.activeElement) || document.activeElement.id === 'sheet-title')) Sheet.render(true);
+      if (v && (v.type === 'place' || v.type === 'stop' || v.type === 'district' || v.type === 'nb') && MVPlan.addr && (!body.contains(document.activeElement) || document.activeElement.id === 'sheet-title')) Sheet.render(true);
     }
   }
 

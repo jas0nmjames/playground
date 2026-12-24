@@ -117,37 +117,42 @@ void main(){
 // flags: screen-sized, instanced. Parts: 0 pole, 1 cloth, 2 foot
 const flagVS = `
 attribute vec2 aLoc; attribute vec2 aUv; attribute float aPart;
-attribute vec3 iPos; attribute vec4 iFlag; // vis, count cell, hoist, hover
-uniform vec2 uRes; uniform float uScale;
-varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov;
+attribute vec3 iPos; attribute vec4 iFlag; // vis, count cell (+ 100 at a bus stop), hoist, hover
+uniform vec2 uRes; uniform float uScale; uniform float uNum;
+varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide;
 void main(){
   vec4 c = projectionMatrix * viewMatrix * vec4(iPos, 1.0);
   float k = uScale * (1.0 + 0.25 * iFlag.w);
-  vec2 loc = aLoc * k;
+  vBus = step(99.5, iFlag.y); vWide = 1.0 + 0.5 * vBus * uNum; // a missed bus's cloth is longer when it carries the bus and the count
+  vec2 loc = aLoc; if (aPart == 1.0) loc.x = 1.0 + (loc.x - 1.0) * vWide;
+  loc *= k;
   float lift = 1.0 - iFlag.x; // a flag that is going down sinks into the ground
   loc.y -= lift * 30.0 * k;
   if (aPart == 1.0) loc.y -= (1.0 - iFlag.z) * 9.0 * k; // the cloth runs back up the pole at each further failure
   c.xy += loc * 2.0 / uRes * c.w;
   if (c.w < 0.01) c.xy = vec2(9e3);
-  vUv = aUv; vPart = aPart; vVis = iFlag.x; vCell = iFlag.y; vHov = iFlag.w;
+  vUv = aUv; vPart = aPart; vVis = iFlag.x; vCell = iFlag.y - 100.0 * vBus; vHov = iFlag.w;
   gl_Position = c;
 }`;
 const flagFS = `
-uniform sampler2D tNum; uniform float uNum; uniform vec3 uRed;
-varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov;
+uniform sampler2D tNum; uniform sampler2D tBus; uniform float uNum; uniform vec3 uRed;
+varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide;
 void main(){
   vec4 o = vec4(0.0);
   if (vPart < 0.5) o = vec4(0.81, 0.82, 0.84, 1.0);
   else if (vPart < 1.5) {
-    if (vUv.x > 0.83 + abs(vUv.y - 0.5) * 0.34) discard;
+    float x = vUv.x * vWide; // in lengths of the usual cloth
+    if (x > vWide - 0.17 + abs(vUv.y - 0.5) * 0.34) discard;
     o = vec4(uRed, 1.0);
-    if (vUv.x < 0.08) o.rgb *= 0.82;
-    if (uNum > 0.5) {
+    if (x < 0.08) o.rgb *= 0.82;
+    if (vBus > 0.5) { vec2 b = vec2((x - 0.12) * 26.0 / 16.0, vUv.y); if (b.x > 0.0 && b.x < 1.0) o.rgb = mix(o.rgb, vec3(1.0), texture2D(tBus, vec2(b.x, 1.0 - b.y)).a); }
+    float nx = x - 0.58 * vBus;
+    if (uNum > 0.5 && nx > 0.0) {
       vec2 cell = vec2(mod(vCell, 10.0), floor(vCell / 10.0));
-      vec2 uv = (cell + vec2(clamp(vUv.x * 1.15, 0.0, 1.0), vUv.y)) / 10.0; // the cloth's v is 0 at its top edge, as the atlas row's top
+      vec2 uv = (cell + vec2(clamp(nx * 1.15, 0.0, 1.0), vUv.y)) / 10.0; // the cloth's v is 0 at its top edge, as the atlas row's top
       float a = texture2D(tNum, vec2(uv.x, 1.0 - uv.y)).a; o.rgb = mix(o.rgb, vec3(1.0), a);
     }
-    if (vUv.x < 0.04 || vUv.y < 0.06 || vUv.y > 0.94) o.rgb = vec3(0.055, 0.106, 0.18);
+    if (x < 0.04 || vUv.y < 0.06 || vUv.y > 0.94) o.rgb = vec3(0.055, 0.106, 0.18);
   } else { o = vec4(0.055, 0.106, 0.18, 0.55); }
   o.a *= smoothstep(0.0, 0.25, vVis);
   if (o.a < 0.02) discard;
@@ -227,7 +232,10 @@ export function makeRecords(scene, view) {
   const drawAtlas = () => { cx.clearRect(0, 0, 640, 640); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; for (let n = 0; n < 100; n++) { const s = n === 0 ? '99+' : String(n); cx.font = `700 ${s.length > 2 ? 30 : 40}px Figtree, system-ui, sans-serif`; cx.fillText(s, (n % 10) * 64 + 28, Math.floor(n / 10) * 64 + 34); } };
   drawAtlas(); const numTex = new THREE.CanvasTexture(cv); numTex.minFilter = THREE.LinearFilter; numTex.generateMipmaps = false;
   if (document.fonts) document.fonts.ready.then(() => { drawAtlas(); numTex.needsUpdate = true; });
-  const fu = { uRes: uni.uRes, uScale: { value: 1 }, tNum: { value: numTex }, uNum: { value: 0 }, uRed: { value: col(H.REC.fail.mini) } };
+  // the bus on a missed bus's flag
+  const bc = document.createElement('canvas'); bc.width = bc.height = 64; const bx = bc.getContext('2d'); bx.translate(32, 34); bx.scale(3.2, 3.2); bx.fillStyle = '#fff'; bx.fill(new Path2D(MVPlan.BUS_PATH));
+  const busTex = new THREE.CanvasTexture(bc); busTex.minFilter = THREE.LinearFilter; busTex.generateMipmaps = false;
+  const fu = { uRes: uni.uRes, uScale: { value: 1 }, tNum: { value: numTex }, tBus: { value: busTex }, uNum: { value: 0 }, uRed: { value: col(H.REC.fail.mini) } };
   const flagMesh = new THREE.Mesh(flagGeo, new THREE.ShaderMaterial({ uniforms: fu, vertexShader: flagVS, fragmentShader: flagFS, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
   flagMesh.frustumCulled = false; flagMesh.layers.set(1); flagMesh.renderOrder = 32; scene.add(flagMesh);
   let shown = [], hoverPin = null;
@@ -239,7 +247,7 @@ export function makeRecords(scene, view) {
       const hoist = S.rm || S.animNow - p.born > 0.45 ? 1 : (S.animNow - p.born) / 0.45;
       fi.iPos.setXYZ(n, p.x, 4, p.z);
       const c = p.recs.length;
-      fi.iFlag.setXYZW(n, p.vis * (S.rm ? 1 : Math.min(1, (S.animNow - p.born + 0.6) / 0.5)), c > 99 ? 0 : c, hoist, hoverPin === p ? 1 : 0);
+      fi.iFlag.setXYZW(n, p.vis * (S.rm ? 1 : Math.min(1, (S.animNow - p.born + 0.6) / 0.5)), (c > 99 ? 0 : c) + (p.stop ? 100 : 0), hoist, hoverPin === p ? 1 : 0);
       shown.push(p); n++;
     }
     flagGeo.instanceCount = n; fi.iPos.needsUpdate = fi.iFlag.needsUpdate = true;
@@ -252,7 +260,7 @@ export function makeRecords(scene, view) {
       if (p.vis < 0.5) continue;
       const q = view.project(p.x, 4, p.z); if (q[2] > 1) continue;
       const dx = px - q[0], dy = py - q[1] + 20; // the box round pole and cloth
-      if (dx > -10 && dx < 32 && dy > -26 && dy < 26) { const d = Math.hypot(dx - 10, dy); if (d < bd) { bd = d; best = p; } }
+      if (dx > -10 && dx < (p.stop ? 48 : 32) && dy > -26 && dy < 26) { const d = Math.hypot(dx - 10, dy); if (d < bd) { bd = d; best = p; } }
     }
     return best;
   }
