@@ -34,12 +34,13 @@ PARAMS = dict(
     DIRECT_EXPRESS_CFPB=False,   # Direct Express calls and failures from the CFPB complaint (gap F-5e)
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
     SUMMARY_DISPARITY=False,     # the disparity table in summary.md (equity audit I2c); output only
+    WORKED_TAGS=False,           # the worked_tags column in records.csv: what worked, beside friction_tags (worked.py); output only
 )
 
 # For the next published run (plan 2.5; Jason, Dec 23: eldercare 0.24, rebuild with the next release). Costs to the 300 hand-written records on Mar 3: 4 of 300 for the help
 # switches together, 0 for the rest. BIRTH_AGES_2024 (133 of 300) and LATE_BY_LOAN (a floor, not a rate) are left out.
 NEXT_RUN = dict(HELP_BY_HOUSEHOLD=True, HELP_KIN_SPLIT=True, ELDER_NONKIN=0.24, DEATHS_2024=True, DIRECT_EXPRESS_CFPB=True,
-                SUMMARY_DISPARITY=True)
+                SUMMARY_DISPARITY=True, WORKED_TAGS=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt
