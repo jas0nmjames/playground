@@ -329,19 +329,36 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
+/* a district beside the others (decision 3.77) */
+.cmp-lead { margin:4px 0 6px; }
+.cmp { list-style:none; margin:0 0 8px; padding:0; }
+.cmp li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.cmp small { display:block; color:var(--ink2); font-size:12.5px; }
+.cmp b { font-weight:600; text-align:right; flex:0 0 auto; max-width:52%; }
 /* search and fly-to (decision 3.23) */
 .findwrap { position:absolute; left:12px; top:12px; z-index:6; max-width:calc(100% - 24px); }
 .findwrap[data-v="full"] { top:60px; }
 .find-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
 .find-btn:hover { background:var(--page); }
 .find-btn svg { color:var(--ink2); flex:none; }
-.find-pop { margin-top:6px; width:min(380px, calc(100vw - 24px)); background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:8px; }
-.find-pop input { width:100%; box-sizing:border-box; min-height:44px; border:1px solid var(--ctrl); border-radius:10px; padding:0 12px; font:16px var(--ui); color:var(--ink); background:#fff; }
-#find-list { list-style:none; margin:6px 0 0; padding:0; max-height:min(46vh, 360px); overflow:auto; }
-#find-list li { display:flex; flex-direction:column; padding:8px 10px; min-height:44px; box-sizing:border-box; justify-content:center; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
-#find-list li small { font-weight:400; color:var(--ink2); font-size:12.5px; }
-#find-list li[aria-selected="true"], #find-list li:hover { background:var(--page); outline:2px solid var(--blue); outline-offset:-2px; }
-.find-note { margin:6px 4px 2px; }
+.findwrap.open .find-btn { display:none; } /* the button becomes the field: one thing in one place */
+.find-pop { width:min(380px, calc(100vw - 24px)); background:var(--surface); border-radius:20px; box-shadow:0 10px 30px rgba(14,27,46,.22); overflow:hidden; display:flex; flex-direction:column; } .find-pop[hidden] { display:none; }
+.find-pop.none .find-note { order:1; } .find-pop.none #find-list { order:2; border-top:0; padding-top:0; } /* nothing matched: say so first, then offer something to try */
+.find-f { display:flex; align-items:center; gap:8px; padding:0 4px 0 14px; min-height:48px; }
+.find-f > svg { color:var(--ink2); flex:none; }
+.find-f input { flex:1; min-width:0; min-height:44px; border:0; padding:0; font:16px var(--ui); color:var(--ink); background:none; outline:none; } /* the blinking caret and the open card show where typing goes */
+.find-x { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:var(--ink2); cursor:pointer; } .find-x:hover { background:var(--page); color:var(--ink); }
+#find-list { list-style:none; margin:0; padding:4px 8px 8px; border-top:1px solid var(--line); max-height:min(46vh, 360px); overflow:auto; overscroll-behavior:contain; }
+.find-g { display:flex; justify-content:space-between; gap:12px; padding:10px 10px 2px; font-size:12.5px; font-weight:600; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.find-o { display:flex; flex-direction:column; padding:8px 10px; min-height:44px; box-sizing:border-box; justify-content:center; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
+.find-o small { font-weight:400; color:var(--ink2); font-size:12.5px; }
+.find-o .row { padding:0; min-height:0; font-weight:400; } .find-o .row, .find-o .row:hover { background:none; }
+.find-act { color:var(--blue); }
+.find-o:hover { background:var(--page); } .find-o[aria-selected="true"] { background:var(--page); box-shadow:inset 3px 0 0 var(--blue); }
+@media (forced-colors:active) { .find-o[aria-selected="true"] { outline:2px solid Highlight; outline-offset:-2px; } }
+.find-try { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+#find-list:empty { display:none; }
+.find-note { margin:0; padding:10px 18px; border-top:1px solid var(--line); } .find-note:empty { display:none; }
 /* the way between the cities at street level: the same bottom-centre slot as find-open, one button */
 .find-open.hop { padding:5px; gap:0; }
 .find-open.hop .btn { border-radius:999px; white-space:nowrap; }
@@ -566,11 +583,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <button type="button" class="dchip" id="dchip" aria-haspopup="true" aria-expanded="false" aria-controls="dlist" aria-label="District: Downtown. Choose a district"><span id="dchip-l">Downtown</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="dlist" id="dlist" role="group" aria-label="Districts" hidden></div>
     </div>
-    <!-- Find a place, street or address: both cities (decision 3.23) -->
+    <!-- Find a transaction, person or place: both cities (decision 3.23) -->
     <div class="findwrap" id="findwrap" data-v="mini">
-      <button type="button" class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find-pop" aria-keyshortcuts="/" aria-label="Find a place, street or address" title="Find a place, street or address (/)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="find-l">Find a place, street or address</span></button>
+      <button type="button" class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find-pop" aria-keyshortcuts="/" aria-label="Find a transaction, person or place" title="Find a transaction, person or place (/)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="find-l">Find a transaction, person or place</span></button>
       <div class="find-pop" id="find-pop" hidden>
-        <input type="text" id="find-in" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" aria-label="Find a place, street or address" placeholder="Find a place, street or address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <div class="find-f"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="text" id="find-in" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" aria-label="Find a transaction, person or place" placeholder="Find a transaction, person or place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="find-x" id="find-x" aria-label="Close search"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
         <ul id="find-list" role="listbox" aria-label="Results"></ul>
         <p class="find-note dim small" id="find-note" role="status"></p>
       </div>
@@ -2136,7 +2153,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
   };
 
-  // ---------- find a place, street or address (decision 3.23; the lookup is city/search.js) ----------
+  // ---------- find a transaction, person or place (decisions 3.23 and 3.76; the lookup is city/search.js) ----------
+  const PAGE_FIND = 50;
+  const FIND_TRY = [['missed bus', 'what happened'], ['lawyer', 'what someone does'], ['library', 'a place or service']]; // offered before anything is typed, and when nothing matches
   const Find = {
     idx: null, loading: null, res: [], cur: -1, opener: null,
     load() {
@@ -2145,23 +2164,113 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     open(v) {
       const pop = $('#find-pop'); if (v === !pop.hidden) return;
-      pop.hidden = !v; $('#find-btn').setAttribute('aria-expanded', String(v));
-      if (v) { $('#find-in').focus(); this.load().catch(() => { $('#find-note').textContent = 'The search index didn’t load.'; }); this.draw(); }
+      pop.hidden = !v; $('#findwrap').classList.toggle('open', v); $('#find-btn').setAttribute('aria-expanded', String(v));
+      if (v) { $('#find-open').hidden = true; $('#find-in').focus(); $('#find-in').select(); if (!this.found) this.list(); this.load().catch(() => { $('#find-note').textContent = 'The list of places didn’t load.'; }); this.read(); this.fit(); }
       else { $('#find-in').setAttribute('aria-expanded', 'false'); }
     },
+    // ---- the day's transactions, by their words: the index is built the first time Find opens, a few milliseconds at a time ----
+    reading: null,
+    read() {
+      if (!H.realLoaded || this.reading) return;
+      const recs = H.records, ix = MVSearch.textIndex(), job = (this.reading = { ix, recs, n: 0, ready: false });
+      const step = () => {
+        const end = performance.now() + 10;
+        while (job.n < recs.length && performance.now() < end) for (let k = 0; k < 40 && job.n < recs.length; k++) ix.add(H.searchText(recs[job.n++]));
+        if (job.n < recs.length) { setTimeout(step); return; }
+        ix.done(); job.ready = true; if (!$('#find-pop').hidden) this.search();
+      };
+      step();
+    },
+    q: '', all: null, lim: 0, found: null, groups: [], turn: 0,
     async search() {
-      const t = $('#find-in').value; let idx;
-      try { idx = await this.load(); } catch (e) { return; }
-      this.res = MVSearch.query(idx, t, 8); this.cur = this.res.length ? 0 : -1; this.draw(t);
+      const t = $('#find-in').value, turn = ++this.turn; let idx = null;
+      if (t !== this.q) { this.q = t; this.all = null; }
+      if (t.trim().length >= 2 && this.res[0] && this.res[0].kind === 'try') { this.groups = []; this.res = []; this.cur = -1; this.draw(); } // the suggestions go as soon as there is something to look up
+      this.read();
+      try { idx = await this.load(); } catch (e) { /* the note says so; the day's own words still work */ }
+      if (turn !== this.turn) return;
+      const one = MVSearch.idQuery(t), who = !one && H.realLoaded && H.works ? MVSearch.peopleQuery(H.works, t) : null;
+      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [] };
+      // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
+      const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
+      this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
+      // a job typed in full comes before places that only start with it ("nurse" before a nursery)
+      const top = this.found.place[0], names = top && MVSearch.terms(top.name);
+      this.found.order = who && who.whole && top && !MVSearch.terms(t).every((w) => names.includes(w)) ? ['person', 'record', 'place'] : ['place', 'person', 'record'];
+      this.cur = this.q.trim().length < 2 ? -1 : 0; this.list();
     },
-    draw(t) {
-      const ul = $('#find-list'), dn = MVPlan.DNAME || {};
-      ul.innerHTML = this.res.map((r, i) => `<li role="option" id="find-o${i}" data-i="${i}" aria-selected="${i === this.cur}">${esc(r.name)}<small>${esc(MVSearch.sub(r, dn))}</small></li>`).join('');
+    // the options in view: a few of each kind, or everything of one kind ("Show all"), a page at a time
+    list() {
+      const F = this.found || { place: [], person: [], record: [] }, G = [], num = (n) => n.toLocaleString('en-US');
+      const opt = { place: (r) => r, person: (pid) => ({ kind: 'person', ref: pid }), record: (i) => ({ kind: 'record', ref: this.reading.recs[i].record_id, rec: this.reading.recs[i] }) };
+      const NAME = { place: ['Places and streets', 'places and streets'], person: ['People', 'people'], record: ['Transactions', 'transactions'] };
+      if (F.one) G.push({ head: '', opts: [F.one] });
+      else if (this.all) {
+        const k = this.all, L = F[k], shown = Math.min(this.lim, L.length), back = { head: '', opts: [{ kind: 'back', name: '‹ All results' }] };
+        G.push(back);
+        const cut = k === 'record' ? Math.min(F.soFar, shown) : shown;
+        if (cut) G.push({ head: k === 'record' ? 'Transactions so far' : NAME[k][0], n: num(k === 'record' ? F.soFar : L.length), opts: L.slice(0, cut).map(opt[k]) });
+        if (shown > cut) G.push({ head: 'Later today', n: num(L.length - F.soFar), opts: L.slice(cut, shown).map(opt[k]) });
+        if (shown < L.length) G.push({ head: '', opts: [{ kind: 'more', name: `Show ${num(Math.min(PAGE_FIND, L.length - shown))} more` }] });
+      } else for (const k of F.order || []) {
+        const L = F[k]; if (!L.length) continue;
+        const few = ['place', 'person', 'record'].filter((q) => F[q].length).length > 1 ? 3 : 6;
+        const capped = k === 'place' && L.length >= 200, opts = L.slice(0, few).map(opt[k]);
+        if (L.length > few) opts.push({ kind: 'all', of: k, name: capped ? 'Show more places and streets' : `Show all ${num(L.length)} ${NAME[k][1]}` });
+        G.push({ head: NAME[k][0], n: capped ? '200+' : num(L.length) + (k === 'record' ? ' in the whole day' : ''), opts });
+      }
+      if (!G.length && (this.q.trim().length < 2 || (H.realLoaded && this.reading && this.reading.ready))) G.push({ head: 'Try searching for', n: '', opts: FIND_TRY.map(([name, what]) => ({ kind: 'try', name, what })) });
+      this.groups = G; this.res = G.flatMap((g) => g.opts); if (this.cur >= this.res.length) this.cur = this.res.length - 1;
+      this.draw();
+    },
+    optHTML(r) {
+      if (r.kind === 'all' || r.kind === 'back' || r.kind === 'more') return `<span class="find-act">${esc(r.name)}</span>`;
+      if (r.kind === 'try') return `<span class="find-try"><span>${esc(r.name)}</span><small>${esc(r.what)}</small></span>`;
+      if (r.rec) {
+        const q = r.rec, a = amountOf(q);
+        return `<span class="row">${iconSVG(q._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(q))}</span>${q._vk === 'fail' ? `<span class="pill fail">${H.outcomeWord(q)}</span>` : ''}</span><span class="sub">${esc(subLine(q))}</span></span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(q._t)}</span></span></span>`;
+      }
+      if (r.kind === 'person' && !r.name) {
+        const hh = H.personHH && H.personHH.get(r.ref), rel = H.personRel ? H.personRel(r.ref) : '';
+        return `${esc(personName(r.ref))}<small>${esc([hh ? (MVPlan.DNAME || {})[hh.dist] || hh.where : '', rel && hh ? `${rel} in ${hh.id}` : r.ref].filter(Boolean).join(' · '))}</small>`;
+      }
+      return `${esc(r.name)}<small>${esc(MVSearch.sub(r, MVPlan.DNAME || {}))}</small>`;
+    },
+    draw() {
+      const ul = $('#find-list'); let i = 0;
+      ul.innerHTML = this.groups.map((g) => `<li role="group"${g.head ? ` aria-label="${esc(g.head)}${g.n ? ', ' + g.n : ''}"` : ''}>${g.head ? `<div class="find-g" aria-hidden="true"><span>${esc(g.head)}</span><span>${g.n}</span></div>` : ''}${g.opts.map((r) => `<div role="option" class="find-o" id="find-o${i}" data-i="${i}" aria-selected="${i++ === this.cur}">${this.optHTML(r)}</div>`).join('')}</li>`).join('');
+      this.mark(); this.note(); this.fit();
+    },
+    mark() {
       const inp = $('#find-in'); inp.setAttribute('aria-expanded', String(this.res.length > 0));
+      for (const o of document.querySelectorAll('#find-list [role=option]')) o.setAttribute('aria-selected', String(+o.dataset.i === this.cur));
       if (this.cur >= 0) inp.setAttribute('aria-activedescendant', 'find-o' + this.cur); else inp.removeAttribute('aria-activedescendant');
-      $('#find-note').textContent = t && t.trim().length >= 2 && !this.res.length ? 'No match. Try a street, a place, a neighborhood or an address.' : '';
     },
-    move(d) { if (!this.res.length) return; this.cur = (this.cur + d + this.res.length) % this.res.length; this.draw(); const o = $('#find-o' + this.cur); o && o.scrollIntoView({ block: 'nearest' }); },
+    note() {
+      const t = $('#find-in').value.trim(), n = $('#find-note'), W = this.reading; let m = '';
+      if (t.length >= 2 && !(this.found && this.found.one)) {
+        if (!H.realLoaded) m = 'Transactions and people can be found once the day has loaded.';
+        else if (W && !W.ready) m = 'Reading the day’s transactions…';
+        else if (this.groups[0] && this.groups[0].opts[0].kind === 'try') m = `Nothing in this day matches “${t}”.`;
+      }
+      $('#find-pop').classList.toggle('none', m.startsWith('Nothing'));
+      if (n.textContent !== m) n.textContent = m;
+    },
+    // the list ends above the timeline and, on a phone, above the keyboard
+    fit() {
+      const ul = $('#find-list'), box = $('#findwrap').offsetParent, vv = window.visualViewport; if ($('#find-pop').hidden || !box) return;
+      const low = Math.min(box.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight);
+      ul.style.maxHeight = Math.max(140, Math.min(560, low - ul.getBoundingClientRect().top - ($('#find-note').textContent ? 56 : 24))) + 'px';
+    },
+    move(d) { if (!this.res.length) return; this.cur = (this.cur + d + this.res.length) % this.res.length; this.mark(); const o = $('#find-o' + this.cur); o && o.scrollIntoView({ block: 'nearest' }); },
+    pick(r) {
+      if (!r) return;
+      if (r.kind === 'try') { const i = $('#find-in'); i.value = r.name; i.focus(); this.search(); }
+      else if (r.kind === 'all') { this.all = r.of; this.lim = PAGE_FIND; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; }
+      else if (r.kind === 'back') { this.all = null; this.cur = 0; this.list(); $('#find-list').scrollTop = 0; }
+      else if (r.kind === 'more') { const ul = $('#find-list'), y = ul.scrollTop; this.lim += PAGE_FIND; this.list(); ul.scrollTop = y; }
+      else this.choose(r);
+    },
     async choose(r) {
       if (!r) return;
       this.open(false); $('#find-btn').focus({ preventScroll: true }); $('#find-open').hidden = true;
@@ -2175,6 +2284,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (p && p.type === 'household') openHouseholdDay(r.ref);
         if (smallScreen() && p) openDrawer(true);
         ok = ok || !!p;
+      } else if (r.kind === 'person') {
+        const p = H.personHH && H.personHH.get(r.ref); if (!p) { toast(`${r.ref} isn’t in this day.`); return; }
+        const a = A && A.hh && A.hh[p.id]; if (a) { await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
+        openHouseholdDay(p.id, r.ref); if (smallScreen()) openDrawer(true);
+        r = { ...r, name: `${personName(r.ref)}’s home` }; ok = true;
       } else if (r.kind === 'record') {
         const rec = H.recById.get(r.ref); if (!rec) { toast(`${r.ref} isn’t in this day.`); return; }
         setPlaying(false); if (rec._t > S.t) seek(rec._t + 0.01); selectRecord(r.ref, opener); ok = true;
@@ -2197,15 +2311,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     init() {
       const inp = $('#find-in');
-      $('#find-btn').addEventListener('click', () => this.open($('#find-pop').hidden));
+      $('#find-btn').addEventListener('click', () => this.open(true));
+      $('#find-x').addEventListener('click', () => { this.open(false); $('#find-btn').focus(); });
       inp.addEventListener('input', () => this.search());
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
-        else if (e.key === 'Enter') { e.preventDefault(); this.choose(this.res[this.cur]); }
+        else if (e.key === 'Enter') { e.preventDefault(); this.pick(this.res[this.cur]); }
         else if (e.key === 'Escape') { e.stopPropagation(); this.open(false); $('#find-btn').focus(); }
         else e.stopPropagation();
       });
-      $('#find-list').addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) this.choose(this.res[+li.dataset.i]); });
+      $('#find-list').addEventListener('click', (e) => { const o = e.target.closest('[role=option]'); if (o) { this.pick(this.res[+o.dataset.i]); e.stopPropagation(); } }); // a "Show all" redraws the list, so the click must not reach the page as one outside it
+      if (window.visualViewport) visualViewport.addEventListener('resize', () => this.fit());
       document.addEventListener('click', (e) => { if (!$('#find-pop').hidden && !$('#findwrap').contains(e.target)) this.open(false); });
       $('#findwrap').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#find-pop').hidden) { this.open(false); $('#find-btn').focus(); e.stopPropagation(); } });
       $('#find-open-b').addEventListener('click', async () => {
@@ -2490,7 +2606,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const CLOCK_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const TABLE_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   // the explorer's own addresses: #record-<id> and #household-<id>
-  const explorerGo = (kind, id, sub) => `<a class="go" href="explorer/#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  // the data explorer, on the day that is open here (its ?run=, when that is not the default day)
+  const explorerAt = () => { const run = new URL(Data.href, location.href).searchParams.get('run'); return 'explorer/' + (run ? '?run=' + encodeURIComponent(run) : ''); };
+  const explorerGo = (kind, id, sub) => `<a class="go" href="${explorerAt()}#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const LAYERS_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   // the block's circumstances by layer, as one line under "Open in systems lens" (decision 4.11): what the lens holds, in counts
@@ -2622,7 +2740,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     extendDist() {
       if (!H.realLoaded) return;
       for (; this.dn < S.idx; this.dn++) {
-        const r = H.records[this.dn], d = (r._hh && r._hh.dist) || ''; if (!d) continue;
+        const r = H.records[this.dn], d = r._dc || (r._hh && r._hh.dist) || ''; if (!d) continue; // the record's own district, so the counts match the data explorer's
         (this.dist[d] || (this.dist[d] = [])).push(this.dn);
         if (r._vk === 'fail') (this.distF[d] || (this.distF[d] = [])).push(this.dn);
       }
@@ -2660,7 +2778,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (vk === 'fail') { o.fails++; o.hf[hr]++; const w = H.reason(r); o.reasons.set(w, (o.reasons.get(w) || 0) + 1); }
       const d = r._hh && r._hh.dist; if (d) o.from.set(d, (o.from.get(d) || 0) + 1);
       const j = H.catLabel(r); o.jobs.set(j, (o.jobs.get(j) || 0) + 1);
-      if (r._hh) o.hh.add(r._hh.id);
+      if (r._hh && r._hh.type === 'household') o.hh.add(r._hh.id);
     }
     return o;
   }
@@ -2711,7 +2829,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
 
   // ---------- the two rows every details sheet ends with: Open in systems lens, Open in data explorer ----------
-  const explorerRoot = (sub) => `<a class="go" href="explorer/"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  const explorerRoot = (sub) => `<a class="go" href="${explorerAt()}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   function lensRow(d, pt, extra = '') {
     // a place on a mapped block opens that block; anything else opens its district's tier (4.6)
     let blk = null;
@@ -2770,6 +2888,37 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<p class="eyebrow"><span>${v.note ? 'Place' : 'Landmark'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(v.name)}</h2><p class="dim">${esc(v.note || 'Scenery: no organization is based here, so there are no records.')}</p>${v.note ? '' : hist || '<p class="hist-note">No history from the Systems lens is attached to this place.</p>'}${rows}`;
   }
 
+  // ---------- how a district compares (decision 3.77) ----------
+  // Failures are about as common in every district; the reasons are what differ. A reason is listed only when the gap is wide (half as
+  // many again, or 40% fewer) and too big for chance on counts this small: the ratio's log is at least 2.5 standard errors from zero.
+  const Compare = {
+    of(d) {
+      const D = Object.keys(MVPlan.DNAME || {}), W = H.WHYS || [], T = {};
+      for (const k of D) { const t = (T[k] = { n: Idx.upto(Idx.dist[k]), f: 0, why: new Array(W.length).fill(0) }); for (const i of Idx.list(Idx.distF[k])) { t.f++; const b = H.records[i]._whys; for (let q = 0; b >>> q; q++) if ((b >>> q) & 1) t.why[q]++; } }
+      const me = T[d], o = { n: 0, f: 0, why: new Array(W.length).fill(0) }; if (!me) return null;
+      for (const k of D) if (k !== d) { o.n += T[k].n; o.f += T[k].f; T[k].why.forEach((c, q) => (o.why[q] += c)); }
+      const out = { here: me.n ? 1 - me.f / me.n : null, else: o.n ? 1 - o.f / o.n : null, enough: me.n >= 500 && me.f >= 20 && o.f >= 100, more: [], less: [] };
+      if (!out.enough) return out;
+      W.forEach((w, q) => {
+        const a = me.why[q], b = o.why[q]; if (w.id === 'other' || !a || !b) return;
+        const x = (a / me.n) / (b / o.n), sure = Math.abs(Math.log(x)) / Math.sqrt(1 / a + 1 / b) >= 2.5;
+        if (sure && x >= 1.5 && a >= 10) out.more.push({ w: w.label, n: a, x }); else if (sure && x <= 0.6) out.less.push({ w: w.label, n: a, x });
+      });
+      out.more = out.more.sort((p, q) => q.x - p.x).slice(0, 3); out.less = out.less.sort((p, q) => p.x - q.x).slice(0, 1);
+      return out;
+    },
+    times: (x) => (x >= 1.75 ? `About ${x >= 2.75 ? Math.round(x) : Math.round(x * 2) / 2}× as common` : x >= 1 ? 'About 1.5× as common' : x > 0.4 ? 'About half as common' : 'Less than half as common'),
+    html(d) {
+      const c = this.of(d); if (!c || c.here == null) return '';
+      const p = (v) => Math.round(v * 100), rows = [...c.more, ...c.less];
+      const lead = !c.enough ? 'Too early in the day to compare.' : `${p(c.here)} in 100 transactions here have gone through, ${p(c.here) === p(c.else) || Math.abs(c.here - c.else) < 0.01 ? 'about the same as' : `against ${p(c.else)} in 100`} in the other districts. ${rows.length ? 'What differs is why the rest didn’t.' : 'No reason for the rest stands out.'}`;
+      const hr = Math.floor(S.t / 60), sub = hr < 1 ? 'In the data explorer, the first hour of the day' : `In the data explorer, ${hourName(0)} to ${hourName(hr)}`;
+      return `<h3>Compared with the other districts</h3><p class="dim cmp-lead">${lead}</p>${rows.length ? `<ul class="cmp">${rows.map((r) => `<li><span>${esc(r.w)}<small>${num(r.n)} so far</small></span><b>${this.times(r.x)}</b></li>`).join('')}</ul>` : ''}
+        <div class="closer"><a class="go" href="${explorerAt()}#by-district-${Math.floor(S.t)}"><span class="gi">${TABLE_ICON}</span><span><b>Compare all six districts</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a></div>`;
+    },
+  };
+  const hourName = (h) => (h % 24 === 0 ? '12 a.m.' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
+
   // ---------- district and neighbourhood details ----------
   function areaHTML(v) {
     Idx.extendDist(); Idx.extendPlan();
@@ -2783,6 +2932,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
     return `<p class="eyebrow"><span>${nb ? 'Neighborhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
+      ${nb || !H.realLoaded ? '' : Compare.html(d)}
       ${reasonsHTML(st)}
       ${jobs.length ? `<h3>The top jobs</h3>${jobs.map(([j, n]) => `<div class="bar-row"><span>${esc(j)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : ''}
       ${nbs}

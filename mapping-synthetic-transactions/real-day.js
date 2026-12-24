@@ -114,6 +114,7 @@
   const isFail = (ty, oc) => ty === 11 || oc === 2 || oc === 3 || oc === 4 || oc === 5;
   const vkOf = (ty, oc) => isFail(ty, oc) ? 'fail' : ty === 10 ? 'unpaid' : ty === 2 || ty === 3 ? 'income' : ty === 1 || ty === 6 || ty === 9 ? 'bill' : ty === 8 ? 'service' : 'purchase';
   const FRICTION = { wait: 'long wait', distance: 'too far', no_transit: 'no transit', hours_mismatch: 'closed when they got there', missing_document: 'missing document', language: 'language barrier', disability_access: 'not accessible', digital_barrier: 'online barrier', fee: 'fee', insufficient_funds: 'not enough money', pending_hold: 'money on hold', benefits_cliff: 'benefits cliff', eligibility_confusion: 'eligibility confusion', out_of_stock: 'out of stock', outage: 'outage', caregiving_conflict: 'caregiving conflict', schedule_volatility: 'schedule changed', scam_attempt: 'scam attempt', price_spike: 'price spike', paperwork: 'paperwork', repeat_trip: 'repeat trip', other: 'other' };
+  const WHY = Object.keys(FRICTION), DIST = ['', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']; // under 32 reasons, so a record's fit in one number
   const NUM = new Set(['amount_gross', 'amount_paid_by_user', 'amount_paid_by_third_party', 'imputed_public_cost', 'sales_tax', 'fee_amount', 'time_minutes', 'wait_minutes', 'travel_miles']);
   const COLS = ['record_id', 'timestamp_local', 'record_type', 'job_category', 'job_statement', 'actor_person_id', 'household_id', 'from_party_id', 'to_party_id', 'beneficiary_person_id', 'district', 'channel', 'payment_method', 'amount_gross', 'amount_paid_by_user', 'amount_paid_by_third_party', 'third_party_payer', 'funding_level', 'imputed_public_cost', 'sales_tax', 'fee_type', 'fee_amount', 'time_minutes', 'wait_minutes', 'travel_miles', 'travel_mode', 'outcome', 'friction_tags', 'lens_tags', 'related_record_id', 'narrative', 'block_id', 'block_pattern', 'context_ids'];
 
@@ -143,6 +144,8 @@
     time_minutes: { get() { return Math.round(D.mins[this._i]); } },
     wait_minutes: { get() { return Math.round(this._row().wait_minutes || 0); } },
     narrative: { get() { return (this._row().narrative || '').replace(/^\[detailed\]\s*/, ''); } },
+    _dc: { get() { return DIST[D.dc[this._i]]; } }, // the record's own district, as the data explorer groups it
+    _whys: { get() { return D.why[this._i]; } }, // a failure's reasons, one bit each (H.WHYS)
     _handWritten: { get() { return D.hand[this._i] === 1; } },
     // a record in motion (decision 3.37): 0 none, 1 walker, 2 car, 3 paratransit van; who it is, from the run's persons table
     _mk: { get() { return D.mk[this._i]; } },
@@ -224,6 +227,9 @@
     let MEM = null;
     H.membersOf = (hid) => { if (!MEM) { MEM = new Map(); for (const [pid, h] of PER) (MEM.get(h.id) || MEM.set(h.id, []).get(h.id)).push(pid); } return MEM.get(hid) || []; };
     H.personLabel = (pid) => { const a = PI.get(pid), w = WORKS[(PW.get(pid) || 0) & 0xffff]; if (a === undefined) return 'Person ' + pid; const age = a >> 4; return age < 1 ? 'Baby' : `${age}-year-old ${w || 'resident'}`; };
+    // Find's people: the day's occupations, and the ids of the people with one of them (a Set of indices), at an age if one is given
+    H.works = WORKS;
+    H.peopleWho = (set, age) => { const out = []; for (const [pid, v] of PW) if (set.has(v & 0xffff) && PI.has(pid) && (age == null || PI.get(pid) >> 4 === age)) out.push(pid); return out; };
     b.persons = null;
     await tick();
 
@@ -231,8 +237,8 @@
     const bytes = b.records; let cap = 2; for (let i = 0; i < bytes.length; i++) if (bytes[i] === 10) cap++;
     const R = new Reader(bytes), N = bytes.length, Hd = header(R), c = (k) => (Hd[k] == null ? -1 : Hd[k]);
     if (c('timestamp_local') < 0 || c('record_type') < 0) throw new Error('records.csv is missing its columns');
-    const cT = c('timestamp_local'), cTy = c('record_type'), cCat = c('job_category'), cHH = c('household_id'), cFr = c('from_party_id'), cTo = c('to_party_id'), cG = c('amount_gross'), cU = c('amount_paid_by_user'), c3 = c('amount_paid_by_third_party'), cMin = c('time_minutes'), cOut = c('outcome'), cNar = c('narrative'), cId = c('record_id');
-    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
+    const cT = c('timestamp_local'), cTy = c('record_type'), cCat = c('job_category'), cHH = c('household_id'), cFr = c('from_party_id'), cTo = c('to_party_id'), cG = c('amount_gross'), cU = c('amount_paid_by_user'), c3 = c('amount_paid_by_third_party'), cMin = c('time_minutes'), cOut = c('outcome'), cNar = c('narrative'), cId = c('record_id'), cDist = c('district'), cFri = c('friction_tags');
+    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), dc: new Uint8Array(cap), why: new Uint32Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
     const cBlk = c('block_id'), cPat = c('block_pattern'), cAct = c('actor_person_id'), cBen = c('beneficiary_person_id');
     const MK = { walk: 1, car: 2, carpool: 2, ride_from_family_or_friend: 2, paratransit: 3 }; // movers: walkers, cars, paratransit vans (buses, bikes and ambulances are not drawn)
     // per-minute counts the sound uses for traffic, buses, people walking and people out in person
@@ -264,6 +270,8 @@
       if (cId >= 0) { if (!i) firstId = R.str(cId); lastId = R.str(cId); }
       const hhP = cHH < 0 ? null : HHM.get(R.str(cHH)) || null;
       D.hid[i] = hhP ? hhP.hi : -1;
+      D.dc[i] = Math.max(0, DIST.indexOf(cDist < 0 ? (hhP ? hhP.dist : '') : R.str(cDist)));
+      if (cFri >= 0 && isFail(ty, oc)) for (const t of R.str(cFri).split(';')) { const b = WHY.indexOf(t); if (b >= 0) D.why[i] |= 1 << b; }
       if (cTm >= 0) {
         const tmv = R.str(cTm), mk = MK[tmv] || 0;
         if (mk || tmv === 'transit') { // a bus rider is no mover, but walks to and from the stop (legs.csv), so they get a look too
@@ -399,7 +407,19 @@
       return tags.length ? `${head} · ${tags.join(', ')}` : head;
     };
     const M = { ebt_cash: 'EBT cash', wic: 'WIC', check: 'Check', bnpl: 'Buy now, pay later', money_order: 'Money order', paycard: 'Paycard', payroll_deduction: 'Payroll deduction', insurance: 'Insurance' };
+    H.WHYS = WHY.map((k) => ({ id: k, label: FRICTION[k].charAt(0).toUpperCase() + FRICTION[k].slice(1) }));
     H.methodLabel = (r) => (r._real && M[r.payment_method] ? M[r.payment_method] : meth(r));
+    // The words Find reads for a transaction: its narrative, what it was for, who it was with and, for a failure, why. Read straight
+    // from the CSV bytes, so going through the whole day does not leave every record's full row in memory.
+    const RD = new Reader(D.bytes), cN = D.H.narrative, cF = D.H.friction_tags, CAT = new Map();
+    H.searchText = (r) => {
+      RD.p = D.off[r._i]; RD.row();
+      const c = r.job_category, out = [cN == null ? '' : RD.str(cN).replace(/^\[detailed\]/, ''), CAT.get(c) || CAT.set(c, nice(c)).get(c)];
+      for (const p of [r._from, r._to]) if (p.type === 'org') out.push(p.name);
+      if (r._stop) out.push(H.STOP_NAME(r._stop));
+      if (r._vk === 'fail') { out.push(H.outcomeWord(r)); if (cF != null) for (const t of RD.str(cF).split(';')) if (t && t !== 'other') out.push(FRICTION[t] || t.replace(/_/g, ' ')); }
+      return out.join(' ');
+    };
   }
 
   // ---------- run ----------
