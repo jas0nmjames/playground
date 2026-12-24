@@ -52,6 +52,8 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#268](https://github.com/jas0nmjames/playground/pull/268) | Release texts brought up to date, and a street zoom that holds its spot when you pause |
 | 2026-12-24 | [#269](https://github.com/jas0nmjames/playground/pull/269) | The equity audit rerun before and after the rebuilds ([audit](../../reference/medianville-equity-audit.md)) |
 | 2026-12-24 | [#270](https://github.com/jas0nmjames/playground/pull/270) | The crime, fraud and trust brief's evidence gaps researched and its sources checked ([write-up](../../evidence/research-v9-trust-gaps.md)) |
+| 2026-12-24 | [#271](https://github.com/jas0nmjames/playground/pull/271) | Find looks up transactions and people, not only places ([3.76](../decisions.md#376-find-looks-up-transactions-and-people-not-only-places)) |
+| 2026-12-24 | [#272](https://github.com/jas0nmjames/playground/pull/272) | A district's details say how it compares with the others, by reason ([3.77](../decisions.md#377-a-districts-details-say-how-it-compares-by-reason)) |
 
 ## Who did what
 
