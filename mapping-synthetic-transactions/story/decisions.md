@@ -758,6 +758,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new files or downloads; five bytes a record in memory. Test: tests/viewer/district-compare.test.cjs.
 - **Who:** Jason suggested the district's details and a summary in the data table with links from the city; Claude proposed joining the two and comparing reasons. Built by Claude. **When:** 2026-12-24.
 
+### 3.78 A missed bus is marked at a stop on the nearest main street
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** On the map sheet and in Full scale, a missed bus's × and marker sit at a bus stop instead of at the person's home (they waited at home until "wave 3b", 3.3 as revised). The marker carries a bus sign: a rounded badge on the map sheet, a bus on the flag in Full scale. The records don't say which stop, so the stop is placed: on the main street (arterial, avenue, boulevard, or a state or county road) nearest the home, one about every 250 m, on the home's side, clear of crossings and water. The stop's card and details say "Placed on the nearest main street. The record doesn't name a stop."
+- **Numbers:** On the baseline day 265 missed buses land at 159 stops, half within 91 m of the home and the farthest 294 m. On the January storm day, 911 land at 324 stops, half within 94 m and the farthest 774 m.
+- **Considered:** The same place with the usual failure marker (nothing says "bus" until it is opened), and the nearest of the three stops the plan maps (half the homes are more than 900 m away). Mockups: project files missed-bus/.
+- **Cost:** The Miniature keeps its own board stops (3.3), so it names a different stop for the same record than the map sheet and Full scale do.
+- **Who:** Jason picked from three sketches; built by Claude. **When:** 2026-12-24.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -1057,6 +1065,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** A tagline about the age of AI (Jason rejected it); a household in poverty (the story household is median-ish, not a hardship case); typed-in record counts (they went stale when the baseline changed).
 - **Cost:** The recordings run on Jason's Mac (Node 22+, Chrome, ffmpeg). Energy and water are estimates for measured sessions only; recent sessions are marked not measured.
 - **Who:** Jason. **When:** 2026-12-17.
+
+### 6.11 Feedback opens over the city, and has its own page
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** **Feedback** sits beside About in the header, inside the menu below 1,280 px, and each record ends with "Something look off?", which attaches the record's id and day; the form shows that line and can remove it. The form opens over the city, and the same form is a page at `/feedback/` for About, the data explorer, the impact page, new tabs and browsers without JavaScript. It asks for a message, and optionally what kind it is and an email for a reply. It says how the message is used: only to improve Medianville and to reply, never published, stored by Netlify with the sender's IP address and browser type, checked for spam by Akismet.
+- **How it's sent:** Netlify Forms, with a field hidden from people that catches bots. There is one copy of the form, in `feedback/index.html`, which Netlify reads when it deploys; `feedback/feedback.js` lifts it from there into the dialog, and nothing of it loads until someone opens it. A message that fails to send stays in the form.
+- **Why:** People can say what looks wrong while they are looking at it, without losing their place or loading the day again, and nothing is added on top of the city, which is already full on a phone.
+- **Considered:** Only a page of its own (simpler, but visitors leave the city to write); a button on the city itself. Sketches: project files feedback-form/.
+- **Cost:** Netlify's older plans include 100 messages a month, so a flood of spam could cost money. Renaming a field hides older messages' values in Netlify's list.
+- **Who:** Jason asked for it and chose this version from sketches, on a proposal. **When:** 2026-12-24.
 
 ## 7. Polish pass (2026-11-22)
 
