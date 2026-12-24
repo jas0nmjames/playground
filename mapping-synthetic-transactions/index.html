@@ -275,7 +275,23 @@ a.go { text-decoration:none; }
 #intro-go.loading { background:var(--ink); border-color:var(--ink); }
 #intro-go .bar { position:absolute; left:0; bottom:0; height:3px; width:0; background:#8FB0FF; transition:width .3s; }
 #intro-go:not(.loading) .bar { display:none; }
-.intro-more { font-weight:600; font-size:15px; color:var(--blue); text-decoration:none; padding:10px 4px; }
+.intro-key { display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:6px 10px; font-size:13.5px; font-weight:600; }
+.intro-key span { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.intro-hh { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
+.intro-hh[hidden] { display:none; }
+.intro-story { background:var(--page); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px 6px; margin:0; }
+.intro-card .intro-story .who { font-weight:600; font-size:15px; line-height:1.35; margin:0 0 8px; }
+.intro-story ol { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.4; }
+.intro-story li { display:grid; grid-template-columns:26px 78px 1fr; gap:6px; padding:5px 0; }
+.intro-story li i { display:flex; align-items:center; height:1.4em; color:var(--blue); }
+.intro-story .btn { min-height:44px; padding:10px 18px; font-size:15px; margin-top:12px; }
+.intro-why { border-top:1px solid var(--line); margin:14px -14px 0; padding:12px 14px 0; } /* the lens, under a rule across the box, after the household's own button */
+.intro-card .intro-why p { font-size:14px; line-height:1.4; margin:0; }
+.intro-story time { color:var(--ink2); }
+.intro-story .bad { color:var(--fail); font-weight:600; }
+.intro-link { font:inherit; font-size:15px; font-weight:600; color:var(--blue); background:none; border:0; padding:0; min-height:44px; text-align:left; cursor:pointer; white-space:nowrap; }
+.intro-link:hover { text-decoration:underline; }
+.intro-more { font-weight:600; color:var(--blue); text-decoration:none; padding:10px 0; white-space:nowrap; }
 .intro-more:hover { text-decoration:underline; }
 .intro-card p.intro-agents { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--ink2); }
 .intro-agents a { color:var(--ink2); font-weight:600; }
@@ -284,7 +300,12 @@ a.go { text-decoration:none; }
   .intro-card { width:100%; max-height:88vh; border-radius:var(--r) var(--r) 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); animation-name:intro-up; }
   .intro-card h2 { font-size:24px; margin-right:40px; }
   .intro-card p { font-size:15px; }
-  .intro-acts .btn { flex:1 1 auto; justify-content:center; }
+  .intro-acts .btn { flex:1 1 auto; justify-content:center; padding:10px 12px; white-space:nowrap; }
+  .intro-acts #intro-go { min-width:150px; }
+  .intro-key { grid-template-columns:1fr 1fr; justify-content:stretch; }
+  .intro-story { padding-left:12px; padding-right:12px; }
+  .intro-why { margin-left:-12px; margin-right:-12px; padding-left:12px; padding-right:12px; }
+  .intro-story .btn { width:100%; }
 }
 @keyframes intro-up { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .intro-card { animation:none; } #intro-go .bar { transition:none; } }
@@ -321,6 +342,10 @@ a.go { text-decoration:none; }
 #find-list li small { font-weight:400; color:var(--ink2); font-size:12.5px; }
 #find-list li[aria-selected="true"], #find-list li:hover { background:var(--page); outline:2px solid var(--blue); outline-offset:-2px; }
 .find-note { margin:6px 4px 2px; }
+/* the way between the cities at street level: the same bottom-centre slot as find-open, one button */
+.find-open.hop { padding:5px; gap:0; }
+.find-open.hop .btn { border-radius:999px; white-space:nowrap; }
+.find-open.hop { bottom:calc(122px + env(safe-area-inset-bottom, 0px)); } /* clear of the key strip (desktop) and the "one home stands for" line (phones) */
 .find-open { position:absolute; z-index:7; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:12px; padding:6px 6px 6px 14px; background:var(--surface); border-radius:999px; box-shadow:0 10px 30px rgba(14,27,46,.22); font-size:14px; max-width:calc(100% - 24px); }
 @media (max-width:1279px) { .findwrap { top:calc(var(--slb, 58px) + 8px); } .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 58px); } .find-l { display:none; } .find-btn { width:44px; min-height:44px; padding:0; justify-content:center; } }
 /* the key: a strip along the bottom of the city; where that won't fit (phones, short windows), a Key button opens it as
@@ -550,6 +575,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <p class="find-note dim small" id="find-note" role="status"></p>
       </div>
     </div>
+    <div class="find-open hop" id="hop-go" hidden><button type="button" class="btn primary" id="hop-go-b">See this street in Full scale <span aria-hidden="true">→</span></button></div>
+    <div class="find-open hop" id="hop-back" hidden><button type="button" class="btn" id="hop-back-b"><span aria-hidden="true">←</span> Back to the Miniature</button></div>
     <div class="find-open" id="find-open" hidden><span id="find-open-l"></span><button type="button" class="btn" id="find-open-b">Open in Full scale</button></div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
@@ -699,15 +726,32 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <div class="intro-dim" data-intro-close></div>
   <section class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-h" aria-describedby="intro-d">
     <button type="button" class="iconbtn intro-x" data-intro-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <span class="chip">Simulated city · no real people</span>
+    <span class="chip">Simulated transactions · no real people</span>
     <h2 id="intro-h" tabindex="-1">One day in Medianville</h2>
-    <p id="intro-d">Medianville is a fictitious American city of about 100,000 people. Built with publicly available research, it simulates representative days of financial life and beyond, including government services and unpaid work. It shows the human goal behind each transaction and maps the surrounding societal contexts.</p>
+    <p id="intro-d">A made-up American city of about 100,000 people, built from public research. Each line in the city is a transaction:</p>
+    <div class="intro-key" id="intro-key" role="group" aria-label="Key"></div>
     <div class="intro-acts">
       <button type="button" class="btn primary loading" id="intro-go" data-intro-close><span id="intro-go-l">Loading the day…</span><span class="bar" aria-hidden="true"></span></button>
       <a class="btn" id="intro-data" data-intro-close href="explorer/">Explore the data</a>
-      <a class="intro-more" href="about/">About the project →</a>
     </div>
-    <p class="intro-cred">By Jason James, built with Claude.</p>
+    <!-- one household's real records from the baseline day (decision 3.75). The intro script checks them against the loaded day and
+         hides the story on any other day, or if a rebuilt run no longer holds them -->
+    <div class="intro-hh" id="intro-hh">
+      <p>Or start with one household:</p>
+      <div class="intro-story">
+        <p class="who">A 32-year-old packaging operator with two children, 5 and 3</p>
+        <ol>
+          <li><i data-key="bill"></i><time datetime="02:15">2:15 a.m.</time><span>Child care tuition drafts, $717.05</span></li>
+          <li><i data-key="fail"></i><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+        </ol>
+        <button type="button" class="btn" id="intro-follow">Follow their day</button>
+        <div class="intro-why">
+          <p>See how people’s choices can be shaped by layers of history, policy, money and place.</p>
+          <button type="button" class="intro-link" id="intro-lens">Open the Systems lens →</button>
+        </div>
+      </div>
+    </div>
+    <p class="intro-cred">By Jason James, built with Claude. <a class="intro-more" href="about/">About the project →</a></p>
     <p class="intro-agents">An AI agent or LLM? Start at <a href="llms.txt">llms.txt</a>: what to read first, the data dictionary, every day’s summary and how to cite it.</p>
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
@@ -1723,6 +1767,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // Live: the simulated day runs at the visitor's own time of day, one minute a minute
   const LIVE = 1 / 60;
   const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+  // where a visit with no time in its link opens (Jason, Dec 23): 7:30 AM, in daylight with the school walks and buses under way, playing
+  // at 1 min/s; Live (the visitor's own clock at real speed) is one tap away in the speed menu. OPEN_DARK_ONLY = true would keep Live
+  // for daytime visitors and open at 7:30 AM only when their clock is in the dark (H.dark > 0.5, about 6:30 PM to 6:30 AM).
+  const OPEN_AT = 7.5 * 60, OPEN_DARK_ONLY = false;
+  const openLive = OPEN_DARK_ONLY && H.dark(nowMinutes()) <= 0.5;
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
   // simulated minutes, so Live shows where the last few minutes of the city's activity went; the marks can be clicked,
   // and hovering one draws its path again. At 5 or 20 min/s a mark is gone in a blink. A failure raises a red flag at
@@ -1731,7 +1780,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const MARK_MIN = 3, FAIL_HOLD = 8, FAIL_HOLD_SEC = 4, FLAG_DOWN_SEC = 0.7;
 
   const S = {
-    t: nowMinutes(), playing: !rmQuery.matches, speed: LIVE, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
+    t: openLive ? nowMinutes() : OPEN_AT, playing: !rmQuery.matches, speed: openLive ? LIVE : 1, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
     filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
@@ -3105,6 +3154,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
+    if (!opts.street) Hop.back = null; // a switch by hand (or a link) ends the way back
     const from = S.view, seq = ++viewSeq;
     const mapWas = !opts.keepMap && window.MapSheet && S.mapOpen;
     if (mapWas) { try { MapSheet.close({ keepHistory: true, noFocus: true }); } catch (e) { /* a missing sheet just stays shut */ } S.mapOpen = false; }
@@ -3146,13 +3196,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (opts.cam) { v === 'full' ? views.full.setCam(opts.cam) : Object.assign(App.cam, opts.cam); }
     else if (v === 'full') {
       const top = Sheet.stack[Sheet.stack.length - 1];
-      let tx = aim && aim.x, tz = aim && aim.z, h = 900;
+      let tx = aim && aim.x, tz = aim && aim.z, h = opts.street ? HOP_H : 900;
       if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
       else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
       // the first frame of Full scale, with nothing carried over: framed low and oblique inside the full-detail range (Downtown: Courthouse Square and its towers)
       const first = tx != null && !fullFlown && h === 900 && views.full.firstFrame ? views.full.firstFrame(tx, tz) : null;
       if (first) { tx = first.x; tz = first.z; }
-      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }, { instant: !fullFlown });
+      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t), ...(opts.street ? { pitch: HOP_PITCH } : {}) }, { instant: !fullFlown });
+      if (opts.street && tx != null) { Hop.spot = { x: tx, z: tz }; Hop.near = false; }
       fullFlown = true; spot = tx != null ? { x: tx, z: tz } : null;
     } else if (aim) {
       let wx = aim.wx, wz = aim.wz; const a = miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]);
@@ -3289,6 +3340,34 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function turnBy(deg) { const m = mini(); if (!m) return; m.turn((deg * Math.PI) / 180); announceAngle(); }
   // street level (decision 3.67): the Back up control shows below about 40 m in Full scale; B and the button fly the camera back up over where it stood
   function backUp() { const v = views.full; if (S.view !== 'full' || !v || !v.backUp) return; v.backUp(); say('Back up to the city view.'); const s = scene(); if (document.activeElement === $('#rise')) s.focus({ preventScroll: true }); }
+  // ---------- the way between the cities up close (Jason, Dec 23): at the Miniature's closest zoom, "See this street in Full scale"
+  // flies Full scale to the street in the middle of the view, low and oblique; there "Back to the Miniature" returns to the exact
+  // Miniature view left behind. A tap each way, not a zoom-through (dropped in 3.72: jarring, and no way back out on a phone).
+  // The way back goes once the camera is well away from that street, or on any other switch between the cities. ----------
+  const HOP_H = 70, HOP_PITCH = 24, HOP_AWAY = 900; // metres above the street, degrees below the horizon, metres before the way back goes
+  const Hop = { back: null, spot: null, near: false }; // near: the camera has reached the street (a fly from far off starts away)
+  function showOnly(id, on) { const c = $('#' + id); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
+  function syncHop() {
+    const free = !Lens.on && !Data.on && !S.mapOpen;
+    showOnly('hop-go', free && S.view === 'mini' && !!views.mini && App.cam.zoom >= App.ZMAX * 0.98 && $('#find-open').hidden && !noGL);
+    if (S.view === 'full' && Hop.back && Hop.spot && views.full) {
+      const [x, z] = views.full.target(), d = Math.hypot(x - Hop.spot.x, z - Hop.spot.z);
+      if (d < HOP_AWAY / 2) Hop.near = true; else if (Hop.near && d > HOP_AWAY) Hop.back = null;
+    }
+    showOnly('hop-back', free && S.view === 'full' && !!Hop.back);
+  }
+  async function hopToStreet() {
+    const back = { x: App.cam.x, z: App.cam.z, zoom: App.cam.zoom };
+    const ok = await setView('full', { street: true });
+    if (ok === false || S.view !== 'full') return;
+    Hop.back = back; say('Full scale, at street height. Back to the Miniature returns to where you were.');
+  }
+  async function hopBack() {
+    const c = Hop.back; Hop.back = null; if (!c) return;
+    const ok = await setView('mini');
+    if (ok === false || S.view !== 'mini') return;
+    Object.assign(App.cam, c); camTw = null; say('Back in the Miniature, where you were.');
+  }
   function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
   function northUp() { const m = mini(); if (!m) return; m.northUp(); setTimeout(() => say('North up.'), 30); }
   function smallScreen() { return window.innerWidth < 1280; }
@@ -3331,6 +3410,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
     $('#rise').addEventListener('click', backUp);
+    $('#hop-go-b').addEventListener('click', hopToStreet); $('#hop-back-b').addEventListener('click', hopBack);
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
@@ -3601,7 +3681,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let tickAt = 0, tickN = 0, refreshAt = 0;
   function chromeTick(now) {
     if (now - tickAt < 250) return; tickAt = now; tickN++;
-    syncRise();
+    syncRise(); syncHop();
     let d = null;
     if (S.view === 'full' && views.full && views.full.getCam) {
       App.camFull = views.full.getCam();
@@ -3718,6 +3798,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     seek(S.t); updateSceneLabel(true); // the label still counted the sample day until the minute changed
     if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) { Lens.fromHash(true); Hash.ready = true; } else { Lens.refresh(); openFromHash(); }
   };
+  // a household's day, paused just after its last record so the sheet lists the whole day (keepTime: a link's own t= stands)
+  function followHousehold(id, keepTime) {
+    let last = null; for (const r of H.records) if (r.household_id === id) last = r;
+    setPlaying(false); if (last && !keepTime) seek(last._t + 0.01);
+    openHouseholdDay(id);
+    if (smallScreen()) openDrawer(true);
+  }
+  App.followHousehold = followHousehold;
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
   // day, paused just after its last record; #place=<building id>&plan=v2 opens the place (without plan=, a plan-v1 id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
@@ -3731,10 +3819,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     } else if (hp.household) {
       const p = H.party.get(hp.household);
       if (p && p.type === 'household') {
-        let last = null; for (const r of H.records) if (r.household_id === hp.household) last = r;
-        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
-        openHouseholdDay(hp.household);
-        if (smallScreen()) openDrawer(true);
+        followHousehold(hp.household, hp.t != null);
       }
     } else if (hp.person) {
       // a person's day: paused on their last record, as a household's day is, in the household's day sheet kept to them
@@ -3790,6 +3875,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   document.getElementById('filters').innerHTML = order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
+  document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key
+  document.querySelectorAll('.intro-story [data-key]').forEach((i) => { i.innerHTML = line(i.dataset.key); }); // and its marks beside the two records
   document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
@@ -3857,12 +3944,27 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }, true);
   window.addEventListener('keyup', (e) => { if (!root.hidden) e.stopImmediatePropagation(); }, true);
 
+  // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
+  // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
+  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149057', 986, 58.81, 'declined']] };
+  const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
+  const showStory = (on) => { story.hidden = !on; };
+  const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
+  let wantFollow = false;
+  const followNow = () => { wantFollow = false; close(); App.followHousehold(STORY.hh); };
+  follow.addEventListener('click', () => { if (H.realLoaded) followNow(); else { wantFollow = true; follow.textContent = 'Loading their day…'; } });
+  // the lens on what holds across this household's district, as the household's own sheet opens it; Back to the city closes it
+  document.getElementById('intro-lens').addEventListener('click', () => { wantFollow = false; close(); App.Lens.open(STORY.district, null, null, null, STORY.hh, true); });
+  const onRuns = App.onRuns;
+  App.onRuns = (sel) => { onRuns(sel); if (!sel || sel.run.id !== STORY.run) showStory(false); };
   // the primary button follows the real day's download
   const prev = App.status;
   App.status = (st) => {
     prev(st);
     if (st.state === 'loading') { bar.style.width = Math.round(st.p * 100) + '%'; goL.textContent = 'Loading the day…'; return; }
     if (ready) return; ready = true;
+    follow.textContent = 'Follow their day';
+    if (st.state !== 'real' || !holds()) showStory(false); else if (wantFollow && !root.hidden) followNow();
     go.classList.remove('loading'); goL.textContent = 'Enter the city';
     if (!root.hidden) document.getElementById('intro-live').textContent = 'The day has loaded.';
   };

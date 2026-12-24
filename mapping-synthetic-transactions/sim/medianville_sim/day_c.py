@@ -110,8 +110,18 @@ def pre_day(sim):
         return (.5 if a < 18 else 1 if a < 45 else 2.2 if a < 65 else 5 if a < 75 else 9) * (1.6 if p.dis != "none" else 1)
 
     ev = sim.ev = {}
-    ev["births"] = draw(rround(rng, 2.93 * sc), lambda p: (1.0 if 25 <= p.age <= 34 else .5) if (p.sex == "F" and 17 <= p.age <= 43 and not p.hh.gq) else 0.0)
-    ev["deaths"] = draw(rround(rng, 2.52 * sc), mort)
+    # BIRTH_AGES_2024 and DEATHS_2024 (plan 2.5, gap F-3): NCHS 2024 final (sources/derived/nchs_vital_rates_2024.csv, S147, S148). Deaths 2.48 a day
+    # (9.06 per 1,000 on 100,000 residents, against 2.52); births weighted by the age-specific rates over the 25-34 rate
+    # (91.6 per 1,000): 15-19 .14, 20-24 .61, 35-39 .59, 40-44 .14, where v2 used .5 for every age outside 25-34.
+    # Two switches, because they cost the published sample very different amounts: BIRTH_AGES_2024 changes who gives birth,
+    # so her day and everything drawn after it; DEATHS_2024 only moves the count on the odd day the rounding lands between.
+    if sim.cfg.get("BIRTH_AGES_2024"):
+        bw = lambda a: 1.0 if 25 <= a <= 34 else .14 if a < 20 else .61 if a < 25 else .59 if a < 40 else .14
+    else:
+        bw = lambda a: 1.0 if 25 <= a <= 34 else .5
+    n_deaths = 2.48 if sim.cfg.get("DEATHS_2024") else 2.52
+    ev["births"] = draw(rround(rng, 2.93 * sc), lambda p: bw(p.age) if (p.sex == "F" and 17 <= p.age <= 43 and not p.hh.gq) else 0.0)
+    ev["deaths"] = draw(rround(rng, n_deaths * sc), mort)
     ev["admits"] = draw(pois(rng, 24 * sc), adm)
     ev["census"] = draw(pois(rng, 100 * sc), adm)
     if sim.cal["weekday"]:

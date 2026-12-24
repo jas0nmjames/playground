@@ -122,6 +122,8 @@ Organizational volunteering keeps $36.14: by construction it is an average repla
 
 A household-type factor on `VOL_FLAG` and `NBR_FLAG`, scaled to keep the overall 31% and 54%, would be the smallest change. It would not add any race or language multiplier (the equity audit's ask of U5 stands). It belongs with the next full run, after Jason's go-ahead.
 
+**Dec 23 (plan 2.5):** built as switches for the next run (`HELP_BY_HOUSEHOLD`, task wages in `sim/evidence/checks.py`), scaled within CEV's age groups so the age gap holds too; `VOL_KIND`'s comment now cites E176. Not published until the days are rebuilt. See the [scorecard](../sim/evidence/results/v2_evidence_run_trial_typed_days_2027/scorecard.md).
+
 ---
 
 ## 7. Still blocked from this session
