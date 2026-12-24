@@ -603,9 +603,11 @@ const FullView = {
       // zooming out retraces the path. Near the horizon a few pixels are tens of metres, so the spot is taken no further than 6 heights (60 m
       // at least) along the cursor's line; a far aim arrives in stages and the eye never flings down the street
       // The spot is held for the rest of a wheel or pinch burst while the cursor stays put: the pitch lifting toward the horizon moves the
-      // ground under a still cursor further out, and taking it afresh each step carried the eye on past the spot along the street
+      // ground under a still cursor further out, and taking it afresh each step carried the eye on past the spot along the street. A pause
+      // between steps keeps the spot too, as long as nothing but the zoom has moved the camera since
       const e0 = eyeXZ(), cap = Math.max(h0 * 6, 60), now = performance.now(), z = V.zoomSpot, inward = h1 < h0;
-      const held = z && now - z.t < 1500 && z.inward === inward && Math.abs(px - z.px) + Math.abs(py - z.py) < 24 ? z.pt : null;
+      const still = z && z.eye && Math.hypot(e0[0] - z.eye[0], e0[1] - z.eye[1]) < 15 && Math.abs(V.headingT - z.heading) < 0.02 && Math.abs(V.pitchT - z.pitch) < 0.5;
+      const held = z && (now - z.t < 1500 || still) && z.inward === inward && Math.abs(px - z.px) + Math.abs(py - z.py) < 24 ? z.pt : null;
       const spot = held || before;
       V.zoomSpot = spot ? { pt: spot, px, py, inward, t: now } : null;
       let dx, dz, L;
@@ -620,6 +622,7 @@ const FullView = {
       pinEye(e1);
     }
     placeCamera();
+    if (low && V.zoomSpot) { V.zoomSpot.eye = eyeXZ(); V.zoomSpot.heading = V.headingT; V.zoomSpot.pitch = V.pitchT; }
     // above 40 m the ground point under the fingers stays under them
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
