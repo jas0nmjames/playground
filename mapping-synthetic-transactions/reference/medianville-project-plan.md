@@ -149,11 +149,11 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 2. Then I1 (audit) and I5 (credits) (Haiku, low), and the rest of the impacts plan as time allows.
 
 ## Later, beyond this week
-- 3b remainder: Activity as the hub (search went to the city's Find instead, 1.4s; Latest, Places and Money flows are open), lens blocks in Full scale, the missed bus's × at its stop, keyboard access to the map sheet's pins, coarse massing and prefetch. All but Activity as the hub are now placed in a release; see "The next release".
+- 3b remainder: lens blocks in Full scale, the missed bus's × at its stop, keyboard access to the map sheet's pins, coarse massing and prefetch. All are now placed in a release; see "The next release".
 - Lens "what helped" content ([enabling contexts](medianville-lens-enabling-contexts-plan.md)), triple bottom line overlay ([F1-F10](medianville-lens-future-layer-plan.md), framing first), crime, fraud and trust ([V1-V7](medianville-crime-fraud-and-trust-plan.md), now the [v9 brief](medianville-v9-crime-fraud-trust-brief.md)), research landscape (R1-R6; R1 and R6 before the case study).
 - Next simulator phase: crime and fraud (V5-V6, now v9; see "v9: crime, fraud and trust") with any further help-job changes.
 - A 1965-90 growth era (now the second release, see "The next release") and inner suburbs that fit their ground (logged with A5).
-- H1 evals and across days in Data (second release), H3 feedback form (first release); see "The next release". H2 design.
+- H1 evals and across days in Data (second release), H3 feedback form (first release); see "The next release".
 - Mining for projects (people's work): rank the frictions, recheck the project leads, field visits.
 
 ## Before promoting to main as viewer v7
