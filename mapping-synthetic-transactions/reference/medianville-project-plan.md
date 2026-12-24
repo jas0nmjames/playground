@@ -2,7 +2,7 @@
 
 **Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work.
 
-Status as of Dec 23, 2026 (through PR 261). Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
+Status as of Dec 23, 2026 (through PR 261); the v9 draft brief was added Dec 24. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
 
 ## Why (Jason)
 Built for himself first: to stay motivated in an uncertain period for design ("do what makes you come alive"). For design leaders, it shows building with AI and applying new capabilities beyond polished UI to shaping data itself. Sitting on a city's worth of synthetic transactions shows fluency in finance: transactions are the material product design works on. The humanities lens (history, dignity in how people and places are drawn, unpaid labour and public services counted) is what sets it apart.
@@ -50,6 +50,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 3.3 Impacts I3 (energy, carbon, water research) | Done | [reference/medianville-impacts-energy-research.md](medianville-impacts-energy-research.md) (Dec 23): Anthropic publishes no energy, carbon or water figure; 18 Wh per model request sits inside the published 5-25 Wh range for Claude Code calls; 0.386 kg/kWh is eGRID2021 (eGRID2023 is 0.348); 0.5 L/kWh is on-site water only (electricity adds about 4.5 L/kWh). Five proposals for Jason; README tables unchanged |
 | 3.4 Impacts I4 (usage and cost per milestone) | Done | [reference/medianville-impacts-usage.md](medianville-impacts-usage.md) and [its CSV](medianville-impacts-usage-sessions.csv) (Dec 23): 98 sessions counted, about 3.47 billion tokens (about 98% cache reads): 72 with a server record ($795 at API list prices, not what was paid) and 26 run on the Mac, counted from its local logs with Jason's go-ahead (tokens and 3,693 requests, no cost). Per milestone with model mix. Not recorded: Claude app and claude.ai chats. README energy table unchanged |
 | 3.5 Impacts I6 and I7 (the impact page) | Done ([#250](https://github.com/jas0nmjames/playground/pull/250); I8 review [#252](https://github.com/jas0nmjames/playground/pull/252), both merged Dec 23) | Jason picked option A of three wireframes (Dec 23): its own page, [impact/index.html](../impact/index.html), "Environmental and societal impact", linked from About, the README and llms.txt. Four sections (energy, carbon and water with ranges; the labeler note; open work; tokens per milestone) and the table's data in [impact/milestones.csv](../impact/milestones.csv). Energy shows as the README's countable total (1,910 requests, about 34 kWh, 10 to 48 kWh), and per milestone where its rows fall. Merged in #250. I8 (Dec 23): a fresh review fixed four wording errors (the counted dates are Nov 17 to 25, not Nov 16 to Dec 9; hardware is 10 to 30% of lifetime emissions, not 10 to 40%; the electricity's water is about nine times the on-site figure; 18 Wh is per model request), and now shows the README's energy estimate per milestone (M1–M2, M4 to M7; later rows "not recorded"). The I3 proposals stay with Jason |
+| 4. v9: crime, fraud and trust | Draft brief, waiting on Jason (Dec 23) | [medianville-v9-crime-fraud-trust-brief.md](medianville-v9-crime-fraud-trust-brief.md). Section 8's eight questions wait on Jason's answers; nothing for v9 is built until then, and v8 ships first. See "v9: crime, fraud and trust" below |
 
 ### Waiting for the next rebuild (Jason, Dec 23: rebuild the published days only with a release, all at once)
 
@@ -59,6 +60,12 @@ The published days are rebuilt only alongside a viewer release, with everything 
 - **Only if that rebuild redraws the hand-written sample anyway:** births by mother's age (`BIRTH_AGES_2024`, redraws 133 of 300) and people with a vision disability riding instead of driving (tried in 2.4, moves 927 records' worth of the day). Otherwise they wait for v3.
 - **After any rebuild:** re-pin `sim/tests/test_carry.py`; check the welcome card's household story (it is written for run v2-2027-03-03 and hides itself if those records change); retake the capture GIFs that name record ids; rerun `tools/equity_audit.py`.
 - Not proposed: loan late fees from the NY Fed's 30+ day flow (`LATE_BY_LOAN`, a floor for late fees, not their rate).
+
+### v9: crime, fraud and trust (draft, Dec 23)
+
+- **Brief (draft):** [medianville-v9-crime-fraud-trust-brief.md](medianville-v9-crime-fraud-trust-brief.md), written in claude.ai on Dec 23 against `development` at `dab8a67`. **Section 8 is waiting on Jason's answers**; nothing in it is decided, and nothing for v9 is built or rebuilt until he answers and v8 has shipped. The brief's simulator and published-day claims were checked against the repo on Dec 24 (corrections in the PR that added it).
+- **The older plans it builds on** (claude.ai, Dec 1-6), added for reference: [crime, fraud and trust](medianville-crime-fraud-and-trust-plan.md) (Dec 6, V1-V7), [help between households and blind spots](medianville-community-help-and-blind-spots-plan.md) (Dec 2), [lens: the circumstances that helped](medianville-lens-enabling-contexts-plan.md) (Dec 1) and [the triple bottom line overlay](medianville-lens-future-layer-plan.md) (Dec 1). They are kept as written. **Where an older plan disagrees with this plan, this plan wins**: much of what they propose has since been built, decided differently or rescheduled (the brief's section 2 lists what changed for the crime plan).
+- If v9 is one rebuild, as the brief recommends (question 1), its simulator work joins "Waiting for the next rebuild" above.
 
 ### What landed (Dec 15)
 - Research pass E ([#196](https://github.com/jas0nmjames/playground/pull/196)): sources S70-S143 and findings E090-E164 (143 sources, 151 findings), [evidence/research-pass-e.md](../evidence/research-pass-e.md). New values: relation_to_sim "counterpart" and the lens tag "community" (not yet in [sim/tests/test_checks.py](../sim/tests/test_checks.py)). Larkin H1 gets the FHA context (E139, E141) as decision [4.9](../story/decisions.md#49-larkins-1938-map-keeps-its-grading-and-gains-the-fha-as-context-dec-14-2026). archive/ and directions.html left alone.
@@ -127,8 +134,8 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 
 ## Later, beyond this week
 - 3b remainder: Activity as the hub (search; Latest, Places, Money flows), lens blocks in Full scale, the missed bus's × at its stop, keyboard access to the map sheet's pins, coarse massing and prefetch.
-- Lens "what helped" content (enabling contexts), triple bottom line overlay (F1-F10, framing first), crime, fraud and trust (V1-V7), research landscape (R1-R6; R1 and R6 before the case study).
-- Next simulator phase: crime and fraud (V5-V6) with any further help-job changes.
+- Lens "what helped" content ([enabling contexts](medianville-lens-enabling-contexts-plan.md)), triple bottom line overlay ([F1-F10](medianville-lens-future-layer-plan.md), framing first), crime, fraud and trust ([V1-V7](medianville-crime-fraud-and-trust-plan.md), now the [v9 brief](medianville-v9-crime-fraud-trust-brief.md)), research landscape (R1-R6; R1 and R6 before the case study).
+- Next simulator phase: crime and fraud (V5-V6, now v9; see "v9: crime, fraud and trust") with any further help-job changes.
 - A 1965-90 growth era and inner suburbs that fit their ground (logged with A5).
 - H1 evals, H3 feedback form, H2 design, across days in Data.
 - Mining for projects (people's work): rank the frictions, recheck the project leads, field visits.
