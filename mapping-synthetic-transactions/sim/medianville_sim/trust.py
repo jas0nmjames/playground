@@ -221,6 +221,8 @@ class _Day:
     # ---------------------------------------------------------------- existing records whose words or tags change
     def fix_disputes(self):
         for r in self.sim.rows:
+            if r[3] == "money_services.scam_attempt_handled":
+                _lens(r)                  # a scam spotted: trust that held
             if r[3] != "money_services.card_charge_dispute":
                 continue
             fraud = "a store never visited" in r[30]

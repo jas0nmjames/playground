@@ -288,7 +288,8 @@ def summarize(sim):
     failed_h = set()
     nfail = 0
     for r in rows:
-        if r[RT] == "failed_attempt" or r[OUT] in ("declined", "abandoned", "failed", "rescheduled"):
+        # with TRUST, a scam loss counts as a failure too, as the viewer and the explorer count it (trust.js): the payment went through, the job didn't
+        if r[RT] == "failed_attempt" or r[OUT] in ("declined", "abandoned", "failed", "rescheduled") or (sim.cfg.get("TRUST") and r[JC] == "money_services.scam_loss"):
             nfail += 1
             if r[HID]:
                 failed_h.add(r[HID])

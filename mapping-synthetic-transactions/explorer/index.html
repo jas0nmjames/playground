@@ -138,6 +138,7 @@ details.facet > summary .n { margin-left:auto; background:var(--blue); color:#ff
 .k-purchase { background:#1F5AF0; } .k-income { background:#0A7A4B; } .k-bill { background:#A86200; }
 .k-service { background:#4A3198; border-radius:50%; } .k-unpaid { background:#0E7C86; transform:rotate(45deg) scale(.85); } .k-fail { background:var(--fail); border-radius:50% 50% 2px 50%; }
 .g-rec { grid-template-columns:78px 132px minmax(0,1.6fr) minmax(0,1.3fr) 100px 92px; }
+.g-tru { grid-template-columns:78px minmax(0,1fr) 100px 100px 168px; } .m-lab { display:none; font-weight:400; color:var(--ink2); }
 .g-hh { grid-template-columns:82px minmax(0,1.1fr) minmax(0,1.2fr) 96px 100px 72px 72px 84px; }
 .g-per { grid-template-columns:86px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 100px 72px; }
 .g-org { grid-template-columns:minmax(0,1.8fr) minmax(0,1.2fr) 110px 84px 84px 110px; }
@@ -253,6 +254,9 @@ a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink);
   .g-rec .c-t { grid-area:t; } .g-rec .c-k { grid-area:k; } .g-rec .c-a { grid-area:a; } .g-rec .c-w { grid-area:w; } .g-rec .c-p { grid-area:p; } .g-rec .c-o { grid-area:o; text-align:right; }
   .g-hh, .g-per, .g-org { grid-template-columns:minmax(0,1fr) auto; row-gap:2px; }
   .g-hh > span:nth-child(n+2), .g-per > span:nth-child(n+2), .g-org > span:nth-child(n+2) { display:none; }
+  .g-tru { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"w w o" "t l b"; row-gap:4px; }
+  .g-tru .c-t { grid-area:t; } .g-tru .c-w { grid-area:w; } .g-tru .c-l { grid-area:l; } .g-tru .c-b { grid-area:b; } .g-tru .c-o { grid-area:o; text-align:right; }
+  .rr.g-tru .num { text-align:left; } .rr.g-tru .c-b { text-align:right; } .g-tru .m-lab { display:inline; }
   .rr small.m-only { display:block; }
   .g-hh > span.m-show, .g-per > span.m-show, .g-org > span.m-show { display:block; }
   .g-grp { grid-template-columns:minmax(0,1fr) 72px 92px; }
@@ -367,7 +371,7 @@ html.embed .ext { display:none; }
   fetch((inRepo ? '../' : PAGES) + 'systems-lens/blocks.json').then((r) => (r.ok ? r.json() : null)).then((d) => { LENS = d; }).catch(() => { /* links fall back to ids */ });
   // which day: data/runs/manifest.json through runs.js (the default run, or ?run=<id>); without it, v1's zip
   let RUNS = ['../data/medianville_2027-03-03.zip', 'data/medianville_2027-03-03.zip'], RUN_BYTES = 16182979, DAY = '2027-03-03';
-  const FFLATE = ['../fflate.js', 'fflate.js'], RUNSJS = ['../runs.js', 'runs.js'];
+  const FFLATE = ['../fflate.js', 'fflate.js'], RUNSJS = ['../runs.js', 'runs.js'], TRUSTJS = ['../trust.js', 'trust.js'];
   const dayLong = (weekday = true) => (window.MedianvilleRuns ? MedianvilleRuns.dateLabel(DAY, { year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) }) : (weekday ? 'Wednesday, ' : '') + 'March 3, 2027');
   let framed = true; try { framed = window.self !== window.top; } catch (e) { framed = true; }
 
@@ -401,8 +405,9 @@ html.embed .ext { display:none; }
   const BAD = new Set(['declined', 'abandoned', 'failed', 'rescheduled']);
   // "Didn't work" counts two things: the records whose kind is Failed attempt (what the data dictionary and the run's table call failed attempts), and
   // records of other kinds (a public service that didn't happen, a job rescheduled) whose outcome is declined, abandoned, failed or rescheduled. The viewers' Failures count the same.
-  const FAIL_WORDS = 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled';
-  const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled`;
+  let LOSS = ''; // on a day with the trust records, a scam loss counts too (derive sets it)
+  const FAIL_WORDS = () => 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled' + LOSS;
+  const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled${LOSS}`;
   const vkind = (type, outcome) => BAD.has(outcome) || type === 'failed_attempt' ? 'fail'
     : type === 'non_monetary_job' ? 'unpaid' : type === 'income' || type === 'benefit_issuance' ? 'income'
     : type === 'bill_payment' || type === 'tax' || type === 'insurance_claim' ? 'bill' : type === 'public_service_encounter' ? 'service' : 'purchase';
@@ -542,6 +547,17 @@ html.embed .ext { display:none; }
     const rt = R.cols.record_type, isFA = rt.d.indexOf('failed_attempt');
     R.fail = new Uint8Array(n); R.failF = new Int32Array(n);
     for (let i = 0; i < n; i++) { R.fail[i] = ocBad[oc.c[i]] || rt.c[i] === isFA ? 1 : 0; R.failF[i] = R.fail[i] ? 0 : -1; }
+    // when trust breaks, and who repairs it (trust.js): only days with the trust records have any. A scam loss joins "Didn't work", as in the city:
+    // the payment went through, the job didn't. R.moved is each record's money that changed hands today (a stolen bike's value, or an earlier loss, didn't).
+    const lt = R.cols.lens_tags, hasT = lt ? Uint8Array.from(lt.d, (s) => (String(s).split(';').includes('trust') ? 1 : 0)) : [];
+    R.trust = new Int32Array(n).fill(-1); R.trustN = 0; R.moved = R.cols.amount_gross.v;
+    if (window.MVTrust && hasT.includes(1)) {
+      R.moved = R.moved.slice(); LOSS = ', or went to a scam';
+      for (let i = 0; i < n; i++) if (hasT[lt.c[i]]) {
+        const r = trustRec(R, i); R.trust[i] = MVTrust.part(r); R.trustN++; R.moved[i] = MVTrust.moved(r);
+        if (MVTrust.isLoss(r)) { R.fail[i] = 1; R.failF[i] = 0; }
+      }
+    }
     const nar = R.cols.narrative, narHW = Uint8Array.from(nar.d, (s) => (s.startsWith('[detailed]') ? 1 : 0));
     R.hw = new Int32Array(n); for (let i = 0; i < n; i++) R.hw[i] = narHW[nar.c[i]] ? 0 : -1;
     // party labels per dictionary code
@@ -599,6 +615,10 @@ html.embed .ext { display:none; }
     return d;
   }
 
+  // one record as trust.js reads it
+  const trustRec = (R, i) => ({ job_category: R.s('job_category', i), outcome: R.s('outcome', i), friction_tags: R.s('friction_tags', i), lens_tags: R.s('lens_tags', i), related_record_id: R.s('related_record_id', i),
+    narrative: R.s('narrative', i), amount_gross: R.v('amount_gross', i), amount_paid_by_third_party: R.v('amount_paid_by_third_party', i) });
+
   // ---------- facets ----------
   // A facet is a list of values with a code per row: arr[i] (single) or of[arr[i]] (multi).
   function facet(o) {
@@ -632,7 +652,8 @@ html.embed .ext { display:none; }
     // ===== records =====
     const recF = [
       catFacet(R, 'record_type', 'kind', 'Kind of record', { lab: (v) => TYPE_L[v] || human(v), extra: { open: true } }),
-      arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true, subs: [FAIL_WORDS] }),
+      arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true, subs: [FAIL_WORDS()] }),
+      R.trustN ? arrFacet(R.trust, MVTrust.PARTS, 'trust', 'Trust', { open: true, fixed: true, subs: MVTrust.PART_SUB }) : null,
       catFacet(R, 'outcome', 'outcome', 'Outcome', { lab: (v) => OUT_L[v] || human(v) }),
       arrFacet(R.dom, R.doms.map((x) => DOM_L[x] || human(x)), 'area', 'Area of life'),
       catFacet(R, 'job_category', 'job', 'Job', { lab: jobLab, sub: (v) => DOM_L[domOf(v)] || human(domOf(v)), extra: { filterable: true } }),
@@ -647,7 +668,7 @@ html.embed .ext { display:none; }
       catFacet(R, 'funding_level', 'funding', 'Public funding level'),
       tagFacet(R.lens, 'lens', 'Lens tags'),
       arrFacet(R.hw, ['Hand-written narrative'], 'hw', 'Hand-written records'),
-    ];
+    ].filter(Boolean);
     // district in fixed D1..D6 order
     const recSearch = searcher(R.n, [
       { d: R.cols.narrative.d, c: R.cols.narrative.c }, { d: R.cols.job_statement.d, c: R.cols.job_statement.c },
@@ -677,6 +698,17 @@ html.embed .ext { display:none; }
           <span class="c-a num"><b>${showAmt}</b></span>
           <span class="c-o ${R.fail[i] ? 'bad' : 'muted'}">${esc(OUT_L[outc] || human(outc))}</span>`;
       },
+      // with the Trust filter on, the table answers its questions instead: what was lost, what came back, how it ended
+      alt: () => (recF.some((f) => f.id === 'trust' && f.sel.size) ? {
+        grid: 'g-tru', head: '<span>Time</span><span>Job and narrative</span><span class="num">Lost</span><span class="num">Came back</span><span>How it ended</span>',
+        row: (i) => {
+          const r = trustRec(R, i), lost = MVTrust.lost(r), back = MVTrust.back(r), [end, tone] = MVTrust.ended(r), m = (v) => (v == null ? '—' : v ? usd(v) : 'Nothing');
+          return `<span class="c-t muted">${clock(R.tmin[i])}</span>
+          <span class="c-w"><b class="one">${esc(jobLab(r.job_category))}</b><small>${esc(r.narrative.replace(/^\[detailed\]\s*/, ''))}</small></span>
+          <span class="c-l num"><i class="m-lab">Lost </i><b>${m(lost)}</b></span><span class="c-b num"><i class="m-lab">Came back </i><b>${m(back)}</b></span>
+          <span class="c-o ${tone === 'bad' ? 'bad' : tone === 'ok' ? 'good' : ''}">${esc(end)}</span>`;
+        },
+      } : null),
       open: (i) => openEntity('record', R.s('record_id', i)),
       extra: (i, v) => {
         if (v.time[0] > 0 || v.time[1] < 24) { const h = R.tmin[i] / 60; if (h < v.time[0] || h >= v.time[1]) return false; }
@@ -685,7 +717,7 @@ html.embed .ext { display:none; }
       },
       tiles: (idx) => {
         let a = 0, f = 0, fa = 0, fe = 0, t = 0, w = 0; const fl = R.fail, rtc = R.cols.record_type, isFA = rtc.d.indexOf('failed_attempt');
-        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += amt[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
+        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += R.moved[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
         return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these: ' + failSub(f, fa), 'bad'],
           ['Fees', usdC(fe), ''], ['Time spent', hrs(t), ''], ['Waiting', hrs(w), '']];
       },
@@ -996,11 +1028,12 @@ html.embed .ext { display:none; }
     const n = v.idx.length, pages = Math.max(1, Math.ceil(n / PAGE)); v.page = Math.max(0, Math.min(v.page, pages - 1));
     const a = v.page * PAGE, b = Math.min(n, a + PAGE);
     if (!n) { host.innerHTML = `<div class="rows"><div class="empty">Nothing matches these filters. Remove one above to widen the search.</div></div>`; return; }
-    let rows = ''; for (let k = a; k < b; k++) { const i = v.idx[k]; rows += `<button class="rr ${v.grid}" data-i="${i}">${v.row(i)}</button>`; }
+    const look = (v.alt && v.alt()) || v; // what each row shows, which one filter can change
+    let rows = ''; for (let k = a; k < b; k++) { const i = v.idx[k]; rows += `<button class="rr ${look.grid}" data-i="${i}">${look.row(i)}</button>`; }
     const exp = v.exportable ? (framed
       ? `<button class="btn" data-export="1" ${n > 5000 ? 'disabled' : ''}>Copy as CSV</button>${n > 5000 ? '<span class="muted">Narrow to 5,000 rows or fewer to copy</span>' : ''}`
       : `<button class="btn" data-export="1">Download ${fmt(n)} as CSV</button>`) : '';
-    host.innerHTML = `<div class="rows"><div class="rhead ${v.grid}" aria-hidden="true">${v.head}</div>${rows}</div>
+    host.innerHTML = `<div class="rows"><div class="rhead ${look.grid}" aria-hidden="true">${look.head}</div>${rows}</div>
       <div class="pager"><span class="muted">${fmt(a + 1)}–${fmt(b)} of ${fmt(n)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${exp}
       <button class="btn" data-page="-1" ${v.page === 0 ? 'disabled' : ''}>‹ Previous</button><button class="btn" data-page="1" ${v.page >= pages - 1 ? 'disabled' : ''}>Next ›</button></span></div>`;
   }
@@ -1010,7 +1043,7 @@ html.embed .ext { display:none; }
     const arr = f ? f.arr : dim.arr, size = f ? f.values.length : dim.labels.length;
     const G = { n: new Float64Array(size), amt: new Float64Array(size), fee: new Float64Array(size), min: new Float64Array(size), wait: new Float64Array(size), fail: new Float64Array(size) };
     const amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v;
-    const addTo = (k, i) => { G.n[k]++; G.amt[k] += amt[i] || 0; G.fee[k] += fee[i] || 0; G.min[k] += tm[i] || 0; G.wait[k] += wt[i] || 0; G.fail[k] += R.fail[i]; };
+    const addTo = (k, i) => { G.n[k]++; G.amt[k] += R.moved[i] || 0; G.fee[k] += fee[i] || 0; G.min[k] += tm[i] || 0; G.wait[k] += wt[i] || 0; G.fail[k] += R.fail[i]; };
     for (const i of v.idx) { const k = arr[i]; if (k < 0) continue; if (f && f.multi) for (const t of f.of[k]) addTo(t, i); else addTo(k, i); }
     const label = (k) => (f ? f.values[k].label : dim.labels[k]);
     let keys = []; for (let k = 0; k < size; k++) if (G.n[k] > 0 && label(k) != null) keys.push(k);
@@ -1079,7 +1112,7 @@ html.embed .ext { display:none; }
     const R = D.rec, HH = D.hh, n = R.n, amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v, third = R.cols.amount_paid_by_third_party.v;
     const rt = R.cols.record_type, unpaid = rt.d.indexOf('non_monetary_job');
     let money = 0, fees = 0, unpaidMin = 0, failN = 0, failA = 0; const isFA = rt.d.indexOf('failed_attempt');
-    for (let i = 0; i < n; i++) { money += amt[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
+    for (let i = 0; i < n; i++) { money += R.moved[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
     // households by tier
     const tierHH = [0, 0, 0], tierFail = [0, 0, 0], tierFee = [0, 0, 0], tierFeeType = [new Map(), new Map(), new Map()];
     for (let h = 0; h < HH.n; h++) { const t = HH.tier[h]; if (t > 2 || HH.s('household_type', h).startsWith('group_quarters')) continue; tierHH[t]++; if (HH.nfail[h]) tierFail[t]++; tierFee[t] += HH.fees[h]; }
@@ -1359,6 +1392,7 @@ html.embed .ext { display:none; }
     $('#retry').hidden = true; $('#status').classList.remove('err');
     try {
       await loadScript(FFLATE);
+      await loadScript(TRUSTJS, () => !!window.MVTrust, 'the words for trust records').catch(() => {}); // without it, the Trust filter stays away
       await pickRun();
       $('#load-h').textContent = 'Loading ' + dayLong();
       $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";

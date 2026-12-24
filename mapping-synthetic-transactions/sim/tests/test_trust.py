@@ -14,7 +14,7 @@ from test_checks import CHANNELS, FRICTION_TAGS, FUNDING_LEVELS, JOB_STATEMENT, 
 
 # existing records the stage may change, and in which columns (4 job statement, 27 frictions, 28 lens, 29 related, 30 narrative)
 MAY_CHANGE = {"money_services.card_charge_dispute": {27, 28}, "money_services.scam_loss": {28, 30},
-              "community.neighbor_help": {4, 28, 29, 30}, "food.snap_benefits_stolen": {28}}
+              "community.neighbor_help": {4, 28, 29, 30}, "food.snap_benefits_stolen": {28}, "money_services.scam_attempt_handled": {28}}
 THEFTS = {"theft_from_home", "break_in", "car_stolen"}
 
 
