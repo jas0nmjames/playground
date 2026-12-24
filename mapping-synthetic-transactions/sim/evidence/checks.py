@@ -47,6 +47,24 @@ def money(s):
 
 
 REPLACEMENT_RATE = 36.14   # dollars an hour for volunteer and help time (E106); an estimate, reported after the hours (D7)
+# Task wages where the task is clear (plan 2.5; OEWS May 2025 medians, sources/derived/oews_task_wages_2025.csv, E184, A):
+# help with a child is childcare workers' wage, a ride is shuttle drivers and chauffeurs', care of an older adult on a visit
+# is home health and personal care aides'. Other help to adults and organizational volunteering keep $36.14, an average
+# replacement cost by construction. These are wages for paid work, not what the help is worth to the people helped.
+TASK_WAGE = {"child": 16.82, "ride": 17.93, "eldercare": 17.21}
+
+
+def task_rate(r, age):
+    """Dollars an hour for one completed help or volunteering record, by task (TASK_WAGE), else REPLACEMENT_RATE."""
+    kd = kind(r)
+    if kd == "caregiving_visit":
+        return TASK_WAGE["eldercare"]
+    if kd in ("help_other_household", "neighbor_help"):
+        if age.get(r["beneficiary_person_id"], 99) < 16:
+            return TASK_WAGE["child"]
+        if "a ride to" in r["narrative"]:
+            return TASK_WAGE["ride"]
+    return REPLACEMENT_RATE
 HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help")   # the jobs that count as help to another household
 VOL_BANDS = ((15, 19), (20, 24), (25, 34), (35, 44), (45, 54), (55, 64), (65, 200))
 WEEKEND_CLASSES = ("holiday_major", "holiday_minor", "saturday", "sunday")
@@ -134,6 +152,13 @@ def measure_help(records, persons):
     m["help_counterpart_records"] = sum(1 for r in records if r["job_category"].startswith("community.") and r["related_record_id"])
     m["help_replacement_value"] = round(sum(money(r["time_minutes"]) for r in records if r["record_type"] == "non_monetary_job"
                                             and r["outcome"] == "completed" and (kind(r) in HELP_JOBS or kind(r) == "volunteering")) / 60.0 * REPLACEMENT_RATE, 0)
+    m["help_replacement_value_task"] = round(sum(money(r["time_minutes"]) / 60.0 * task_rate(r, age) for r in records if r["record_type"] == "non_monetary_job"
+                                                 and r["outcome"] == "completed" and (kind(r) in HELP_JOBS or kind(r) == "volunteering")), 0)
+    # every eldercare pair (care_for to someone 65+ plus the added ties), and the share to a non-relative: the older care_for
+    # ties carry no kinship and are counted as relatives, so this is the city's floor (plan 2.5, eldercare 11% or 24%)
+    pairs = sum(1 for p in persons for t in ([] if p["caregiver_for"] == "none" else p["caregiver_for"].split(";")) if age.get(t, 0) >= 65) + new_n
+    m["eldercare_pairs"] = pairs
+    m["eldercare_nonrelative_share_all"] = round(new_friend / pairs, 4) if pairs else 0
     return m
 
 
@@ -361,6 +386,9 @@ def help_section(days, baseline=None):
         sum(d["weight"] * d["m"].get("help_counterpart_records", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk)))]
     L.append("- replacement value of the hands-on help and volunteering time, weekday (an estimate at ${:,.2f} an hour, E106): ${:,.0f}".format(
         REPLACEMENT_RATE, sum(d["weight"] * d["m"].get("help_replacement_value", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk))))
+    L.append("- the same at task wages where the task is clear (OEWS May 2025 medians, E184: childcare ${:.2f}, rides ${:.2f}, eldercare ${:.2f}; other help and volunteering ${:.2f}): ${:,.0f}".format(
+        TASK_WAGE["child"], TASK_WAGE["ride"], TASK_WAGE["eldercare"], REPLACEMENT_RATE,
+        sum(d["weight"] * d["m"].get("help_replacement_value_task", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk))))
     return L
 
 
@@ -377,8 +405,15 @@ def run(out, households=None, keep=False, label="v2 in progress (`sim/`)", flags
         cfg["WEATHER"] = row["weather"]
         if households:
             cfg["N_HOUSEHOLDS"] = households
-        for k in flags:          # trial switches, e.g. FAMILY_MONEY, SICK_CHILD_COVER (simulate.py --family-money, --sick-child-cover)
-            cfg[k] = True
+        for k in flags:          # trial switches, e.g. FAMILY_MONEY, SICK_CHILD_COVER; KEY=VALUE sets a value (ELDER_NONKIN=0.11, DEATHS_2024=false)
+            if k == "NEXT_RUN":
+                from medianville_sim.config import NEXT_RUN
+                cfg.update(NEXT_RUN)
+            elif "=" in k:
+                k, v = k.split("=", 1)
+                cfg[k] = json.loads(v)
+            else:
+                cfg[k] = True
         cfg.setdefault("TRIP_LEGS", False)
         d_out = os.path.join(out, row["date"] + ("" if row["weather"] == "ordinary" else "_" + row["weather"]))
         sim, S = simulate.run_day(cfg, d_out, overrides=None, log=lambda *a: None)

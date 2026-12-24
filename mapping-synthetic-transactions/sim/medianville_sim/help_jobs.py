@@ -26,7 +26,7 @@ import os
 
 from .config import DISTRICTS, DSHARE, draw_table, side_rng
 
-REPLACEMENT_RATE = 36.14        # dollars per hour (E106); no OEWS task-wage table is in sources/, so every task uses this rate
+REPLACEMENT_RATE = 36.14        # dollars per hour (E106); the checks also value help at OEWS task wages where the task is clear (E184, evidence/checks.py TASK_WAGE)
 JOBS = ("care_and_household.caregiving_visit", "community.help_other_household", "community.neighbor_help", "community.volunteering")
 
 # ---- yearly flags (design section 5; D9). Targets: PE-06 28-31%, PE-07 52-54% of residents 16+. Set inside the ranges.
@@ -41,7 +41,36 @@ NBR_SHARE = .0215            # friends and neighbors: about 1,590
 VOL_SHARE = .0630            # volunteering: D2 is 5.34% of people 15+; the draw rate is higher because about 15% of draws find no open organization that fits free time
 ELDER_TIES = 6500            # new cross-household eldercare ties at scale 1.0 (D5)
 ELDER_DAILY = .15            # daily visit chance on a new tie
-ELDER_NONKIN = .11           # of the new ties, to a non-relative (PE-09)
+ELDER_NONKIN = .11           # of the new ties, to a non-relative (PE-09, AARP's main-recipient 11%); config ELDER_NONKIN overrides it
+
+# ---- the next run's evidence (plan 2.5; evidence/research-pass-e-follow-ups.md sections 5 and 6; equity audit plan, gaps F-c and F-d).
+# Each is a switch in config.PARAMS so its cost to the published days can be weighed on its own.
+# HELP_BY_HOUSEHOLD: who volunteers and who helps neighbors in a year varies by household type (CEV 2025 microdata,
+# sources/derived/cev_help_by_household_2025.csv, E174 and E175, grade A). The factor is the type's rate over the national
+# rate; the flags are then scaled within each age group (16-54, 55+) to CEV's shares by age, so the city keeps about the
+# national 30.6% and 54.3% (E172, E173) and the survey's age gap, and the household factor only moves people within an age group.
+CEV_VOL = {"married_kids": 44.2, "married_nokids": 32.0, "single_parent": 29.7, "alone": 25.3, "cohab_kids": 22.9,
+           "roommates": 20.7, "multigen": 20.4, "adult_child": 21.4, "other_family": 14.7}
+CEV_NBR = {"married_kids": 61.8, "married_nokids": 60.6, "single_parent": 46.8, "alone": 51.3, "cohab_kids": 46.8,
+           "roommates": 36.5, "multigen": 45.1, "adult_child": 38.0, "other_family": 38.6}
+CEV_ALL = (30.6, 54.3)
+CEV_AGE = {"young": (31.7, 50.2), "old": (28.8, 61.0)}     # 16-54 and 55+: volunteering, neighbor help (E172, E173)
+# The daily chance of helping relatives by household type (ATUS 2023-2025, all days, share doing any help to other
+# households, sources/derived/atus_help_by_household.csv, gap F-c): the type's share over its age group's share, 18-64
+# for people under 65 and 65+ above it. Cells with fewer than 200 respondents take 1. The day's calibration keeps the
+# city's total, so this only moves which households the help comes from.
+ATUS_HELP_TYPE = {
+    "young": {"alone": .0927, "married_nokids": .0885, "married_kids": .0524, "cohab_kids": .0623, "single_parent": .0795,
+              "adult_child": .0803, "multigen": .0817, "other_family": .1010, "roommates": .0914, "_all": .0773},
+    "old": {"alone": .1110, "married_nokids": .1012, "adult_child": .0742, "multigen": .0656, "_all": .0998},
+}
+# HELP_KIN_SPLIT: of help time with someone from outside the household there, ATUS finds kin in 83% for children and
+# 62% for adults (sources/derived/atus_help_who.csv, gap F-d; D6's estimates were 75% and 60%). ATUS records who was
+# present, not whom the help was for, so this is the nearest measure, not an exact one. Fit on the Mar 3 baseline day:
+# fewer neighbor visits go to a child, more pickups a parent arranged go to a relative, and some neighbor help moves to
+# relatives so the city's hours hold.
+# Mar 3 with every switch on: children 82% kin, adults 63% (U5: 73% and 59%).
+KIN_SPLIT = dict(nbr_child_pick=.60, nbr_kid_household=3.0, hoh_share=.0345, nbr_share=.0175, link_kin=.70)
 
 # ---- day-type factors against the Monday-Friday figure (D10 gives them against the 7-day mean: help .94 / 1.25 / .95,
 # volunteering .94 / 1.20 / 1.12; dividing by the weekday .94 makes the weekday the base). A weekday holiday takes
@@ -79,7 +108,8 @@ ELDER_START = {   # physical care of adults in other households
     "weekend": {6: .077, 7: .060, 8: .121, 9: .052, 10: .054, 11: .041, 12: .048, 13: .031, 14: .036, 15: .019, 16: .053, 17: .077, 18: .086,
                 19: .103, 20: .066, 21: .014, 22: .01}}
 
-# ---- volunteering: kinds of organization, by main kind (design 3.4; the split is an estimate to be checked)
+# ---- volunteering: kinds of organization, by main kind (design 3.4). Checked against CEV 2017 (E176): within four points of the
+# one-kind volunteers' split (religious 29%, education or youth 26%, social service 16%, health 5%, other 24%), so kept
 VOL_KIND = [("religious", .33), ("education_youth", .25), ("social_service", .15), ("health_seniors", .07), ("civic_other", .20)]
 VOL_ORGS = {   # category -> [(org kind, weight, what the volunteer does)]
     "religious": [("church", 1.0, ["teaching a class", "setting up for the midweek meal", "singing with the choir", "running the sound board", "helping in the kitchen"])],
@@ -216,13 +246,42 @@ def build_ties(sim):
 
     # ---------- yearly flags
     r = side_rng(seed, "help", "flags")
+    by_type = sim.cfg.get("HELP_BY_HOUSEHOLD")
+    fv = fn = cv = cn = lambda p: 1.0
+    if by_type:
+        fv = lambda p: CEV_VOL.get(p.hh.htype, CEV_ALL[0]) / CEV_ALL[0]
+        fn = lambda p: CEV_NBR.get(p.hh.htype, CEV_ALL[1]) / CEV_ALL[1]
+        # scale within each age group to CEV 2025's shares by age (volunteering 31.7% at 16-54 and 28.8% at 55+, neighbor help
+        # 50.2% and 61.0%), so the household factor moves people within an age group and the age gap stays the survey's.
+        # No draw is used, so the stream is unchanged.
+        young = [p for p in sim.persons if 16 <= p.age < 55]
+        old = [p for p in sim.persons if p.age >= 55]
+        sv = {k: CEV_AGE[k][0] / 100 * len(g) / max(1e-9, sum((VOL_FLAG[k]) * fv(p) for p in g)) for k, g in (("young", young), ("old", old))}
+        sn = {k: CEV_AGE[k][1] / 100 * len(g) / max(1e-9, sum(NBR_FLAG * fn(p) for p in g)) for k, g in (("young", young), ("old", old))}
+        cv = lambda p: sv["young" if p.age < 55 else "old"]
+        cn = lambda p: sn["young" if p.age < 55 else "old"]
+    # The household factors reuse each person's draw, so the stream is the same as U5's. The neighbor ties are still built for
+    # the people U5 flagged (tie_set) and are what a sick child's cover and money from friends look to; people the factor adds
+    # get ties of their own from a separate stream, used only by the day's neighbor help. That keeps the factor from moving the
+    # sick-child cover, which runs before the day and would redraw it (and the hand-written sample with it).
+    r_extra = side_rng(seed, "help", "flags", "household")
+    tie_set, extra = set(), []
     for p in sim.persons:
         if p.age < 16:
             continue
-        if r.random() < (VOL_FLAG["young"] if p.age < 55 else VOL_FLAG["old"]):
+        if r.random() < min(.95, (VOL_FLAG["young"] if p.age < 55 else VOL_FLAG["old"]) * fv(p) * cv(p)):
             st.vol.add(p.pid)
-        if r.random() < NBR_FLAG:
-            st.nbr[p.pid] = "frequent" if r.random() < NBR_FREQUENT else "yes"
+        u = r.random()
+        if u < NBR_FLAG:
+            tie_set.add(p.pid)
+            freq = r.random() < NBR_FREQUENT
+        else:
+            freq = None
+        if u < min(.95, NBR_FLAG * fn(p) * cn(p)):
+            if freq is None:
+                freq = r_extra.random() < NBR_FREQUENT
+                extra.append(p)
+            st.nbr[p.pid] = "frequent" if freq else "yes"
 
     # ---------- relatives in other households
     r = side_rng(seed, "help", "kin")
@@ -262,12 +321,10 @@ def build_ties(sim):
     for d, lst in hh_by_d.items():
         for i, H in enumerate(lst):
             pos[H.hid] = i
-    for p in sim.persons:
-        if p.pid not in st.nbr or p.hh.gq:
-            continue
+    def ties(p, r, rev):
         lst = hh_by_d.get(p.hh.district)
         if not lst or len(lst) < 8:
-            continue
+            return
         n = _pick_weighted(r, [(2, .3), (3, .3), (4, .25), (5, .15)])
         c0 = (pos[p.hh.hid] // 40) * 40
         got = []
@@ -279,10 +336,19 @@ def build_ties(sim):
                 continue
             got.append(H)
         if len(got) < 2:
-            continue
+            return
         st.nbr_hh[p.pid] = got
-        for H in got:
-            st.nbr_rev.setdefault(H.hid, []).append(p)
+        if rev:
+            for H in got:
+                st.nbr_rev.setdefault(H.hid, []).append(p)
+
+    for p in sim.persons:
+        if p.pid in tie_set and not p.hh.gq:
+            ties(p, r, True)
+    r = side_rng(seed, "help", "neighbors", "household")
+    for p in extra:
+        if not p.hh.gq:
+            ties(p, r, False)
 
     # ---------- new cross-household eldercare ties (D5)
     r = side_rng(seed, "help", "elder")
@@ -304,7 +370,7 @@ def build_ties(sim):
         i += 1
         if per_parent.get(c.pid, 0) >= 2 or (i > len(parents) and per_parent.get(c.pid, 0) >= 1 and r.random() < .5):
             continue
-        kin = r.random() >= ELDER_NONKIN
+        kin = r.random() >= sim.cfg.get("ELDER_NONKIN", ELDER_NONKIN)
         d = c.hh.district if r.random() < (.6 if kin else .8) else _pick_weighted(r, dist_w)
         lo, hi = (max(45, c.age - 45), min(70, c.age - 20)) if kin else (30, 79)
         if lo > hi:
@@ -341,7 +407,12 @@ def prepare(sim):
             w.append((p, 0.0, 0.0, 0.0))
             continue
         ha = _band(p.age, HELP_AGE)
-        wh = ha * (0.7 if p.dis != "none" else 1.0) * (CHILD_TIE_PEOPLE if any(q.age < 16 for q, _ in st.kin[p.pid]) else 1.0) if p.pid in st.kin else 0.0
+        if sim.cfg.get("HELP_BY_HOUSEHOLD"):
+            t = ATUS_HELP_TYPE["young" if p.age < 65 else "old"]
+            hf = t.get(p.hh.htype, t["_all"]) / t["_all"]
+        else:
+            hf = 1.0
+        wh = ha * hf * (0.7 if p.dis != "none" else 1.0) * (CHILD_TIE_PEOPLE if any(q.age < 16 for q, _ in st.kin[p.pid]) else 1.0) if p.pid in st.kin else 0.0
         fl = st.nbr.get(p.pid)
         wn = ha * (FREQUENT_RELATIVE_RATE if fl == "frequent" else 1.0) if (fl and p.pid in st.nbr_hh) else 0.0
         wv = _band(p.age, VOL_AGE) if p.pid in st.vol else 0.0
@@ -432,7 +503,7 @@ def _day(sim, st):
             nb += [m for m in H2.members if m.age >= 18 and m.age <= 75 and not m.inpatient]
         if not kin and not nb:
             continue
-        use_kin = bool(kin) and (not nb or rng.random() < .45)
+        use_kin = bool(kin) and (not nb or rng.random() < _ks(sim, "link_kin", .45))
         q = rng.choice(kin if use_kin else nb)
         s, e = kid.shift[0] if kid.shift else (480, 900)
         dur = rng.randint(15, 40)
@@ -453,8 +524,8 @@ def _day(sim, st):
     st.last_links = (link_hoh, link_nbr)
 
     # ---- people who help relatives, help neighbors or volunteer
-    k_hoh = HOH_SHARE * n15 / sh if sh else 0.0
-    k_nbr = max(0.0, NBR_SHARE * n15 - link_nbr) / sn if sn else 0.0
+    k_hoh = _ks(sim, "hoh_share", HOH_SHARE) * n15 / sh if sh else 0.0
+    k_nbr = max(0.0, _ks(sim, "nbr_share", NBR_SHARE) * n15 - link_nbr) / sn if sn else 0.0
     k_vol = VOL_SHARE * n15 / sv if sv else 0.0
     fail_ran_long = .07      # a worker whose shift runs long loses the help (failed_attempt: caregiving_conflict, schedule_volatility)
     for p, wh, wn, wv in st.w:
@@ -594,6 +665,11 @@ def _covers(sim, st):
                  ctx=dict(who=("a relative's child" if kin else "a neighbor's child" if miles <= NBR_MILES else "a friend's child"), tasks=tasks, age=kid.age))
 
 
+def _ks(sim, key, default):
+    """A HELP_KIN_SPLIT setting when the switch is on, else the U5 value."""
+    return KIN_SPLIT[key] if sim.cfg.get("HELP_KIN_SPLIT") else default
+
+
 def _kinword_to(c, rel):
     return "my " + rel
 
@@ -623,10 +699,10 @@ def _hoh(sim, st, p, H, prof_key, school_day, fail):
 def _nbr(sim, st, p, H, prof_key, fail):
     rng = sim.rng
     hhs = st.nbr_hh[p.pid]
-    hh = rng.choices(hhs, [NBR_KID_HOUSEHOLD if any(m.age < 16 for m in x.members) else 1.0 for x in hhs])[0]
+    hh = rng.choices(hhs, [_ks(sim, "nbr_kid_household", NBR_KID_HOUSEHOLD) if any(m.age < 16 for m in x.members) else 1.0 for x in hhs])[0]
     kids = [m for m in hh.members if m.age < 16]
     adults = [m for m in hh.members if m.age >= 16 and not m.inpatient]
-    if kids and (not adults or rng.random() < .7):
+    if kids and (not adults or rng.random() < _ks(sim, "nbr_child_pick", .7)):
         q, child = rng.choice(kids), True
     elif adults:
         q, child = rng.choice(adults), False

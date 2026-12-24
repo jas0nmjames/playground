@@ -164,7 +164,7 @@ def assumption_rows(sim, S=None):
       "allowed amounts; billed charges are not modeled separately", "estimate")
     a("prescriptions", "generic cash price median $28, brand $520; plans pay on 45% / 82% of cash price; copays by coverage", "amount_gross shows the cash price, with copay and plan payment beside it", "estimate")
     a("health care use", "doctor visits 1.8 to 7.5 a year by age; emergency visits 0.42 per person a year; about 24 admissions a day", "national ambulatory and hospital use rates", "estimate")
-    a("vital and moving rates", "births 10.7 and deaths 9.2 per 1,000 a year; marriages about 6 and divorces 2.4 per 1,000; 9 household moves and 4.4 eviction filings a day", "national rates applied to 100,000 residents; counts rounded at random to the nearest whole event", "estimate")
+    a("vital and moving rates", "births 10.7 and deaths %s per 1,000 a year; marriages about 6 and divorces 2.4 per 1,000; 9 household moves and 4.4 eviction filings a day" % ("9.1 (NCHS 2024 final)" if sim.cfg.get("DEATHS_2024") else "9.2"), "national rates applied to 100,000 residents; counts rounded at random to the nearest whole event", "estimate")
     a("overdraft", "13% / 5% of non-affluent / affluent accounts opted in; fee $25 to $34; returned-payment fee $15 to $35", "sets how short accounts fail", "estimate")
     a("ATM fees", "22% of withdrawals out of network (47% rural, 57% online-bank customers); $5.50 to $7.00 combined", "bank deserts raise out-of-network use", "estimate")
     a("small-dollar credit", "payday loans $200 to $500 at $15 to $17.50 per $100; title loans 25% a month; pawn 22% a month; earned-wage advances $40 to $150 for $2.99 to $5.99", "typical storefront terms", "estimate")

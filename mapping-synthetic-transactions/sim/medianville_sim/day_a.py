@@ -1,7 +1,7 @@
 """Household day, part A: daily schedules, income and benefits arriving, recurring bills."""
 import heapq
 import itertools
-from .config import DIST, INTRA, PART_B_PREMIUM, STATE_INCOME_TAX
+from .config import DIST, INTRA, PART_B_PREMIUM, STATE_INCOME_TAX, side_rng
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, LUNCH, MORN
 from .finance import BILL_CAT
 from .carry import bill_missed
@@ -406,15 +406,29 @@ def gen_income(sim, H, q):
         # never ruled on; the case was dropped) counts about 46 million calls reaching the main vendor's queue from April 2019
         # to June 2023, roughly 3.5 a year per cardholder with repeat calls, and 54% of them dropped. Both are above the rule
         # here; changing it waits for the next run, and the program's new bank from late 2026 may change the picture.
-        if (p.ss > 0 or p.ssi > 0) and W is not None and W.bank is None and rng.random() < 1 / 550.0:
-            def rund(p=p):
-                bad = rng.random() < .4
-                why = rng.choice(["the hold ran past an hour and the call dropped", "the card was locked after a fraud flag and the line could not unlock it",
-                                  "the automated line did not recognize the card number"])
-                sim.emit(rng.randint(540, 1020), "failed_attempt" if bad else "non_monetary_job", "money_services", "direct_express_call", p, H, p, X["x_treasury"],
-                         channel="phone", tmin=rng.randint(45, 110) if bad else rng.randint(15, 40), outcome="failed" if bad else "completed",
-                         fr=(("wait", "outage") if bad else ("wait",)), lens=("aging", "public_finance"), ctx=dict(reason=why if bad else ""))
-            push(q, 200, rund)
+        # DIRECT_EXPRESS_CFPB (plan 2.5) moves the rule to the complaint's figures: a call every 104 days (3.5 a year) and 54%
+        # failing. The calls the old rule made keep their draws (only the share failing moves); the added calls come from a
+        # stream of their own, so nothing else in the day moves.
+        dx = sim.cfg.get("DIRECT_EXPRESS_CFPB")
+        if (p.ss > 0 or p.ssi > 0) and W is not None and W.bank is None:
+            calls = []
+            if rng.random() < 1 / 550.0:
+                calls.append(rng)
+            if dx:
+                xr = getattr(sim, "dx_rng", None)
+                if xr is None:
+                    xr = sim.dx_rng = side_rng(sim.cfg["RANDOM_SEED"], "direct_express", cal["iso"])
+                if xr.random() < (1 / 104.0 - 1 / 550.0) / (1 - 1 / 550.0):
+                    calls.append(xr)
+            for cr in calls:
+                def rund(p=p, cr=cr):
+                    bad = cr.random() < (.54 if dx else .4)
+                    why = cr.choice(["the hold ran past an hour and the call dropped", "the card was locked after a fraud flag and the line could not unlock it",
+                                     "the automated line did not recognize the card number"])
+                    sim.emit(cr.randint(540, 1020), "failed_attempt" if bad else "non_monetary_job", "money_services", "direct_express_call", p, H, p, X["x_treasury"],
+                             channel="phone", tmin=cr.randint(45, 110) if bad else cr.randint(15, 40), outcome="failed" if bad else "completed",
+                             fr=(("wait", "outage") if bad else ("wait",)), lens=("aging", "public_finance"), ctx=dict(reason=why if bad else ""))
+                push(q, 200, rund)
         if p.ssi > 0 and cal["ssi_today"]:
             def run(p=p, W=W):
                 sim.credit(W, p.ssi, "bank")
@@ -556,6 +570,20 @@ LATE_FEE = {"rent": (50, 100), "electric_bill": (5, 18), "gas_bill": (5, 15), "w
             "phone_bill": (5, 10), "car_payment": (25, 39), "credit_card_payment": (30, 41), "auto_insurance": (10, 25), "mortgage": (45, 110)}
 
 
+# Late fees on manual payments: 4.5% of them, every kind (an estimate). LATE_BY_LOAN (plan 2.5, gap F-1) sets the loan kinds
+# from the New York Fed's yearly share of accounts newly 30+ days late, as a monthly chance
+# (sources/derived/late_payments_by_loan_2026.csv, E168, E169): mortgages .285% (sourced per account), cards .363% (an
+# estimate from balances), car loans .663% (balances only). A loan that is 30 days late has long since drawn its late fee
+# (most charge one after 10 to 15 days), so these are floors for a late fee, not the rate itself. Bills keep 4.5%.
+LATE_BY_LOAN = {"mortgage": .00285, "credit_card_payment": .00363, "car_payment": .00663}
+
+
+def late_chance(sim, kind):
+    if sim.cfg.get("LATE_BY_LOAN") and kind in LATE_BY_LOAN:
+        return LATE_BY_LOAN[kind]
+    return .045
+
+
 def gen_bills(sim, H, q):
     rng, cal, X = sim.rng, sim.cal, sim.X
     head = H.head
@@ -612,9 +640,13 @@ def gen_bills(sim, H, q):
                 lf = round(rng.uniform(*LATE_FEE["rent"]), 0)
                 ctx["late"] = "%.0f" % lf
         fee = None
-        if method in ("online", "phone", "in_person", "check_mail") and kind in LATE_FEE and rng.random() < .045 and kind != "rent":
-            fee = ("late_fee", float(rng.randint(*LATE_FEE[kind])))
-            ctx["late"] = "%.0f" % fee[1]
+        if method in ("online", "phone", "in_person", "check_mail") and kind in LATE_FEE:
+            u = rng.random()      # drawn for rent too, as before
+            if u < .045 and kind != "rent":
+                lf_amt = float(rng.randint(*LATE_FEE[kind]))      # drawn whenever the old rule drew it, so the stream does not move
+                if u < late_chance(sim, kind):
+                    fee = ("late_fee", lf_amt)
+                    ctx["late"] = "%.0f" % fee[1]
         if kind == "rent" and dom > 5:
             fee = ("late_fee", float(ctx["late"]))
 
