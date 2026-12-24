@@ -42,6 +42,13 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-23 | [#251](https://github.com/jas0nmjames/playground/pull/251), [#258](https://github.com/jas0nmjames/playground/pull/258) | Cars turn smoothly, keep a gap, and start and stop at the kerb; drivers park where their walk starts (plan 1.3, [3.70](../decisions.md#370-cars-drive-a-line-of-their-own-and-turn-about-their-wheels)) |
 | 2026-12-23 | [#261](https://github.com/jas0nmjames/playground/pull/261) | ATUS help by household type and who was there (gaps F-c and F-d) |
 | 2026-12-23 | [#244](https://github.com/jas0nmjames/playground/pull/244) | Usage and cost per milestone (impacts I4) |
+| 2026-12-23 | [#264](https://github.com/jas0nmjames/playground/pull/264) | Release prep for viewer v8: v7 frozen in the archive, this milestone drafted |
+| 2026-12-23 | [#263](https://github.com/jas0nmjames/playground/pull/263) | The next run's evidence as switches, all off: help by household type, time-use help rates, eldercare, task wages, outcomes by group (plan 2.5) |
+| 2026-12-23 | [#259](https://github.com/jas0nmjames/playground/pull/259) | The first minute: a 7:30 AM opening, a way to Full scale and back from the Miniature ([3.74](../decisions.md#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), and a welcome card that follows one household ([3.75](../decisions.md#375-the-welcome-card-shows-the-key-and-one-households-real-morning-and-afternoon)) |
+| 2026-12-24 | [#265](https://github.com/jas0nmjames/playground/pull/265) | The lens's tools in a drawer on laptops, so the drawing is larger ([4.13](../decisions.md#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026)) |
+| 2026-12-24 | [#262](https://github.com/jas0nmjames/playground/pull/262) | Plain explanations for the 1938 loan map (HOLC) and ALICE; About's feature text brought up to date |
+| 2026-12-24 | [#266](https://github.com/jas0nmjames/playground/pull/266) | The draft v9 brief on crime, fraud and trust, and the four older plans it builds on |
+| 2026-12-24 | [#267](https://github.com/jas0nmjames/playground/pull/267) | About leads with what the city is and why it was made |
 
 ## Who did what
 
