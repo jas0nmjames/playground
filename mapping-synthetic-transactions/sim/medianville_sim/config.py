@@ -28,7 +28,7 @@ PARAMS = dict(
     # Each is costed on its own in sim/evidence/results/v2_evidence_run_trial_typed_days_2027/scorecard.md.
     HELP_BY_HOUSEHOLD=False,     # volunteering and neighbor help by household type (CEV 2025), daily help to relatives by household type (ATUS)
     HELP_KIN_SPLIT=False,        # relatives' share of help: 83% for children, 62% for adults (ATUS who was there)
-    ELDER_NONKIN=0.11,           # added eldercare ties to a non-relative: 0.11 is AARP's main recipient; 0.24 (ATUS, all recipients) on trial
+    ELDER_NONKIN=0.11,           # added eldercare ties to a non-relative: 0.11 (AARP, main recipient) until the rebuild; 0.24 in NEXT_RUN (Jason, Dec 23)
     DEATHS_2024=False,           # NCHS 2024 deaths, 2.48 a day (gap F-3)
     BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day
     DIRECT_EXPRESS_CFPB=False,   # Direct Express calls and failures from the CFPB complaint (gap F-5e)
@@ -36,7 +36,7 @@ PARAMS = dict(
     SUMMARY_DISPARITY=False,     # the disparity table in summary.md (equity audit I2c); output only
 )
 
-# Proposed for the next published run (plan 2.5). Costs to the 300 hand-written records on Mar 3: 4 of 300 for the help
+# For the next published run (plan 2.5; Jason, Dec 23: eldercare 0.24, rebuild with the next release). Costs to the 300 hand-written records on Mar 3: 4 of 300 for the help
 # switches together, 0 for the rest. BIRTH_AGES_2024 (133 of 300) and LATE_BY_LOAN (a floor, not a rate) are left out.
 NEXT_RUN = dict(HELP_BY_HOUSEHOLD=True, HELP_KIN_SPLIT=True, ELDER_NONKIN=0.24, DEATHS_2024=True, DIRECT_EXPRESS_CFPB=True,
                 SUMMARY_DISPARITY=True)

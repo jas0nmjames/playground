@@ -84,6 +84,8 @@ Both sources describe all caregivers, not only the cross-household ones: AARP co
 
 **The disparity table (I2c).** `summary.md` gains "Outcomes by group": households by race and ethnicity of the head, sex of the head, household type and district, with unbanked, ALICE or poverty, can't cover $400, median income, any failed record, failures per attempt and fees per household; groups under 200 households are marked small (E3). It reads the tables the run has just written, as `tools/equity_audit.py` reads a zip. Race stays a label in v2 (decision E1), and the table says so.
 
+**Decided (Jason, Dec 23):** 0.24, and the rebuild waits for the next release, with everything else on the plan's list "Waiting for the next rebuild".
+
 ## Files
 
 `medianville_sim/help_jobs.py` (household factors, kin split, `ELDER_NONKIN` from config), `day_a.py` (Direct Express, late fees by loan), `day_c.py` (deaths, birth ages), `disparity.py` (new), `config.py` (switches and `NEXT_RUN`), `simulate.py` (`--next-run`, `--set KEY=VALUE`), `context.py` (death rate in assumptions), `evidence/checks.py` (task wages, city-wide eldercare share, `--flag KEY=VALUE` and `--flag NEXT_RUN`), `evidence_targets.csv` (PE-06 and PE-07 to CEV 2025 at grade A; PE-09 notes the trial).
