@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Wireframes: help received in a household's day</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#ECECE8;color:#222;font:14px/1.4 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}.lead{margin:0 0 20px;max-width:900px}.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;width:360px}figcaption{margin:0 0 8px;min-height:62px}figcaption b{display:block;font-size:15px}
+.p{background:#fff;border:1.5px solid #777;border-radius:12px;padding:16px}.e{font-size:12px;color:#555}.t{font-size:19px;font-weight:700;margin:2px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.tiles div{border:1px solid #bbb;border-radius:6px;padding:6px;font-weight:700}.tiles small{display:block;font-weight:400;color:#555;font-size:11px}
+h3{font-size:14px;margin:16px 0 4px}ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid #ddd}li span:first-child,li small{color:#555}li small{display:block}
+.n{border:2px solid #333;border-radius:8px;padding:2px 10px 6px;margin-top:12px;background:#F6F6F2}.n h3{margin-top:8px}.in{background:#F6F6F2;box-shadow:inset 3px 0 #333;padding-left:8px}
+</style>
+<h1>Help received in a household's day</h1><p class="lead">Household H05089 on March 3, from the published records. Two people from other households helped it that morning, and today its day shows neither. In the afternoon it gave time itself.</p>
+<div class="row" id="r"></div>
+<script>
+const own=[['14:59','Volunteering','Answering phones at Medianville Free Tax Help','unpaid'],['12:12','Groceries',"Marlow's Market",'$21.40'],['09:27','Rent','Pelham Street Rentals','$728.00']];
+const got=[['08:25','Neighbor help','A form to fill in, from a neighbor','30 min'],['07:05','Caregiving visit','A ride and an errand, from a relative','38 min']];
+const li=(r,c='')=>`<li class="${c}"><span>${r[0]}</span><span>${r[1]}<small>${r[2]}</small></span><b>${r[3]}</b></li>`;
+const head=`<div class="e">Household's day</div><div class="t">Household H05089</div><div class="e">So far, to 4:00 PM</div><div class="tiles"><div><small>Money in</small>…</div><div><small>Money out</small>…</div><div><small>Unpaid</small>…</div><div><small>Failures</small>0</div></div>`;
+const day=l=>`<h3>So far today</h3><ul>${l}</ul>`;
+const F=[['Today','Only what the household did. The help it got is missing.',head+day(own.map(r=>li(r)).join(''))],
+['A. Its own section (recommended)','Help from others sits above the day. The tiles still count only what this household did.',head+`<div class="n"><h3>Help from other households · 1 h 8 min</h3><ul>${got.map(r=>li(r)).join('')}</ul></div>`+day(own.map(r=>li(r)).join(''))],
+['B. Mixed into the day','One list in time order, with help from others marked. Easier to follow, easier to miss.',head+day([own[0],own[1],own[2]].map(r=>li(r)).join('')+got.map(r=>li([r[0],r[1],'From another household. '+r[2],r[3]],'in')).join(''))]];
+document.getElementById('r').innerHTML=F.map(f=>`<figure><figcaption><b>${f[0]}</b>${f[1]}</figcaption><div class="p">${f[2]}</div></figure>`).join('');
+</script></html>
