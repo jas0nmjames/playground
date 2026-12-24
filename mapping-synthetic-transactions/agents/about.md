@@ -56,7 +56,7 @@ Records, households, people, organizations and a summary, with filters, search, 
 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
-**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). In the Miniature, the selected record’s or household’s block is outlined on the board, or its district’s cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
+**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). On a laptop its layers and loops sit in a drawer behind a Layers button, which leaves the drawing more room ([4.13](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026)). In the Miniature, the selected record’s or household’s block is outlined on the board, or its district’s cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
@@ -178,32 +178,3 @@ v2 is checked against them across the [typed-day year](https://github.com/jas0nm
 Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/) and [Renewing Inequality](https://dsl.richmond.edu/panorama/renewal/); the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The [design record](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md) lists the figures that were checked and reworded.
 
 Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.
-
-## What’s real and what isn’t
-
-- **Real:** national rates and program rules, and federal program names such as the IRS, Medicare and SNAP.
-- **Invented:** every person, household, business, local agency, church and street.
-- **Composite:** the systems lens blocks.
-
-Main limits:
-
-- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day ([5.14](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)).
-- The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
-- Households are built by rule to match national shares, not drawn from Census microdata.
-- Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
-- Race and ethnicity are drawn from each district’s mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
-- Each typed day is simulated on its own; only the March month carries bills and loans forward.
-- Positions in the animated city are approximate: one home stands for about 150 households.
-- Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.
-- The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
-- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
-
-### From the close reading
-
-v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) lists them:
-
-- Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.
-- Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.
-- A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.
-- Overdraft fees fall on fewer accounts than in life.
-- Some 2027 figures, such as the Medicare Part B premium, are projections.

@@ -4,6 +4,35 @@ Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain 
 
 Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
+## What’s real and what isn’t
+
+- **Real:** national rates and program rules, and federal program names such as the IRS, Medicare and SNAP.
+- **Invented:** every person, household, business, local agency, church and street.
+- **Composite:** the systems lens blocks.
+
+Main limits:
+
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day ([5.14](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)).
+- The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
+- Households are built by rule to match national shares, not drawn from Census microdata.
+- Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
+- Race and ethnicity are drawn from each district’s mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
+- Each typed day is simulated on its own; only the March month carries bills and loans forward.
+- Positions in the animated city are approximate: one home stands for about 150 households.
+- Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.
+- The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
+- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
+
+### From the close reading
+
+v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) lists them:
+
+- Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.
+- Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.
+- A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.
+- Overdraft fees fall on fewer accounts than in life.
+- Some 2027 figures, such as the Medicare Part B premium, are projections.
+
 ## What Medianville can’t see yet
 
 Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.

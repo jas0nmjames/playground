@@ -14,7 +14,7 @@ const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data',
     const { page, log } = await open(url, browser, { width: 1440, height: 900, webgl: false, throttle: false });
     for (const [id, f] of Object.entries(FOOT)) {
       await page.goto(url + 'systems-lens/?block=' + id);
-      await page.waitForSelector('#whereMini', { timeout: 30000 });
+      await page.waitForSelector('#whereMini', { state: 'attached', timeout: 30000 });
       const r = await page.evaluate(() => {
         const g = document.getElementById('whereMini'), fig = document.getElementById('where');
         const blue = [...g.querySelectorAll('rect')].filter((x) => x.getAttribute('fill') === '#1F5AF0').length;
@@ -31,7 +31,7 @@ const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data',
     }
     // the district tier shades the district's cells on the locator
     await page.goto(url + 'systems-lens/?block=foxhollow&district=1');
-    await page.waitForSelector('#whereMini');
+    await page.waitForSelector('#whereMini', { state: 'attached' });
     const shaded = await page.evaluate(() => [...document.querySelectorAll('#whereMini rect')].filter((x) => x.getAttribute('fill') === '#C9D6F6').length);
     assert.ok(shaded > 20, `the district's cells are shaded (${shaded})`);
     assert.ok(/district/.test(await page.textContent('#where figcaption')), 'and the caption says so');
