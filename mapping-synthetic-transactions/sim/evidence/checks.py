@@ -170,6 +170,50 @@ def _u_shape(m):
     return int(pp(15, 19) > .15 and pp(65, "up") > .15 and pp(25, 34) < .07)
 
 
+# --- when trust breaks, and who repairs it (TR- targets; reference/medianville-trust-design.md section 3) ---------------
+THEFTS = ("theft_from_home", "break_in", "car_stolen")
+PLACES = {"D1": "urban", "D2": "suburban", "D3": "suburban", "D4": "suburban", "D5": "rural", "D6": "rural"}
+# pooled over the typed days: metric -> (numerator, denominator)
+TRUST_RATIOS = {"scam_not_whole_share": ("scam_claims_short", "scam_claims"), "theft_reported_share": ("thefts_reported", "thefts"),
+                "short_pay_share": ("short_pay", "paychecks"), "short_pay_per_week": ("short_pay_dollars", "short_pay_weeks"),
+                "disputes_not_whole_share": ("dispute_answers_short", "dispute_answers")}
+PAY_WEEKS = {"weekly": 1.0, "biweekly": 2.0, "semimonthly": 52 / 24.0, "monthly": 52 / 12.0}
+
+
+def measure_trust(records, households, persons):
+    """Counts for the TR- targets. All zero, apart from the disputes and scam losses the simulator always made, with TRUST off."""
+    m = Counter()
+    cadence = {p["person_id"]: p["pay_cadence"] for p in persons or ()}
+    thefts = set()
+    for r in records:
+        k = kind(r)
+        if k == "card_charge_dispute" and "scam_attempt" in r["friction_tags"]:
+            m["fraud_disputes"] += 1
+        elif k == "scam_claim_answered":
+            m["scam_claims"] += 1
+            m["scam_claims_short"] += r["outcome"] != "completed"
+        elif k == "dispute_answered":
+            m["dispute_answers"] += 1
+            m["dispute_answers_short"] += r["outcome"] != "completed"
+        elif k in THEFTS:
+            thefts.add(r["record_id"])
+            m["thefts"] += 1
+            m["thefts_" + PLACES[r["district"]]] += 1
+        elif k.startswith("paycheck_") and r["record_type"] == "income":
+            m["paychecks"] += 1
+        elif k == "pay_came_up_short":
+            m["short_pay"] += 1
+            m["short_pay_dollars"] += money(r["amount_gross"])
+            m["short_pay_weeks"] += PAY_WEEKS.get(cadence.get(r["actor_person_id"]), 2.0)
+    m["thefts_reported"] = sum(1 for r in records if kind(r) == "police_report" and r["related_record_id"] in thefts)
+    for h in households:
+        if not h["household_type"].startswith("group_quarters"):
+            m["homes_" + PLACES[h["district"]]] += 1
+    keys = ["fraud_disputes", "scam_claims", "scam_claims_short", "dispute_answers", "dispute_answers_short", "thefts", "thefts_urban", "thefts_suburban", "thefts_rural",
+            "thefts_reported", "paychecks", "short_pay", "short_pay_dollars", "short_pay_weeks", "homes_urban", "homes_suburban", "homes_rural"]
+    return {k: round(m[k], 2) for k in keys}
+
+
 def measure_rows(records, households, S=None, persons=None):
     """Return {metric: value} for one simulated day. Counts are per day; shares carry numerator and denominator."""
     k = Counter(kind(r) for r in records)
@@ -217,6 +261,7 @@ def measure_rows(records, households, S=None, persons=None):
         m["rural_payments"], m["rural_cash_payments"] = n, round(share * n)
     m["records"] = len(records)
     m.update(measure_help(records, persons))
+    m.update(measure_trust(records, households, persons))
     return m
 
 
@@ -245,6 +290,13 @@ def year_value(metric, days):
                     "help_hours_per_helper": ("help_hours", "helpers"), "vol_hours_pp": ("vol_hours", "people_15plus"),
                     "vol_share": ("volunteers", "people_15plus")}[metric]
         return P(num) / P(den) if P(den) else None
+    if metric in TRUST_RATIOS:
+        num, den = (sum(d["weight"] * d["m"].get(k, 0) for d in days) for k in TRUST_RATIOS[metric])
+        return num / den if den else None
+    if metric in ("theft_urban_ratio", "theft_rural_ratio"):
+        # every day counts the same: theft doesn't vary by kind of day, and there are too few a day to weight
+        rate = lambda p: sum(d["m"].get("thefts_" + p, 0) for d in days) / max(1, days[0]["m"].get("homes_" + p, 0))
+        return rate(metric.split("_")[1]) / rate("suburban") if rate("suburban") else None
     if metric == "cash_share_rural":
         num = sum(d["weight"] * d["m"]["rural_cash_payments"] for d in days)
         den = sum(d["weight"] * d["m"]["rural_payments"] for d in days)
@@ -296,7 +348,7 @@ def fmt(metric, v):
         return "yes" if v >= 1 else "no"
     if metric.endswith("_pp"):
         return "%.3f" % v
-    if metric.endswith("_per_helper"):
+    if metric.endswith(("_per_helper", "_ratio")):
         return "%.2f" % v
     return "{:,.1f}".format(v) if abs(v) < 1000 else "{:,.0f}".format(v)
 

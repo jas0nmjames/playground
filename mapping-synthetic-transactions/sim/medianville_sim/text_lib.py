@@ -668,3 +668,28 @@ T["volunteering"] = k("volunteer", ["When an organization I believe in needs han
                                    "When there is a shift to fill, I want to sign up, so I can do my part for the place I live.",
                                    "When I have a few free hours, I want to put them toward something that matters, so I can feel part of the community."],
                       ["Volunteered at {org}: {role}.", "A shift at {org}, {role}.", "Gave a few hours to {org} by {role}."])
+# ------------------------------------------------------------------------------------------------ when trust breaks, and who repairs it
+# (medianville_sim/trust.py; reference/medianville-trust-design.md). Say what the person was trying to do and what came back. No
+# "fell for" or "should have", nothing about how it was done or who did it, and no hope added where nothing came back.
+T["fraud_alert"] = k("answer a fraud alert", "When my bank asks about a charge, I want to answer right away, so I can stop the next one.",
+                     ["{org} asked about a ${amt} charge. It was not theirs.", "A message from {org} about a ${amt} charge; answered no."])
+T["dispute_answered"] = k("settle a disputed charge", "When I have disputed a charge, I want to get a final answer, so I can know what is in my account.", "{say}")
+T["replacement_card_set_up"] = k("set up a new card", "When my old card number is shut off, I want to move my bills to the new one, so I can keep them paid on time.",
+                                 ["The new card from {org} came. Moved the automatic payments to it.", "Set up the replacement card from {org} and updated the bills that use it."])
+T["scam_reported_to_bank"] = k("report a scam payment", "When money has gone to a scam, I want to tell {org} fast, so I can have a chance of getting it back.", "Told {org} about the ${amt}. A claim is open.")
+T["scam_claim_answered"] = k("hear back about a scam claim", "When I have reported a scam, I want to hear what can be returned, so I can plan around what is gone.",
+                             "{say} The answer came from {org}, on a payment made with {via}.")
+T["scam_interrupted"] = k("check before sending money", "When someone says I have to pay right now, I want to check with somebody first, so I can keep my money.",
+                          "Was about to send ${amt} after {how}. {say}, and nothing was sent.")
+T["theft_from_home"] = k("use something of mine", "When I reach for something I own, I want to find it where I keep it, so I can get on with the day.", "{doing}. {gone}, worth about ${amt}.{told}")
+T["break_in"] = k("come home", "When I come home, I want to find it the way I left it, so I can rest.", "Came home and someone had been inside. {missing}{told}")
+T["car_stolen"] = k("get to the car", "When I head out, I want to find the car where I parked it, so I can get where I need to be.", "Went out to the car. It was gone, worth about ${amt}.{told}")
+T["police_report"] = k("report a theft", "When something of mine is stolen, I want to report it, so I can have it on record.", "Reported {thing} to police and got a report number. Nothing back yet.")
+T["police_report_followup"] = k("ask about a police report", "When I have reported a theft, I want to know if anything came of it, so I can stop wondering.", "Asked about the report on {thing}. {say}")
+T["car_theft_claim"] = k("file a claim for the car", "When my car is stolen, I want to file the claim today, so I can replace it sooner.", "Filed a claim for the stolen car with {org}. No answer yet.")
+T["car_theft_claim_paid"] = k("get paid for a stolen car", "When my car is not coming back, I want to have the claim paid, so I can buy another.", "{org} paid ${amt} for a stolen car, after the ${ded} deductible.")
+T["pay_came_up_short"] = k("get paid for my hours", "When I check my pay against my hours, I want to see every hour paid, so I can cover what I planned to.",
+                           ["The check from {org} was ${paid} before taxes. The hours came to ${due}, so ${amt} is missing.", "Pay from {org} was ${amt} short of the hours worked."])
+T["back_pay"] = k("get back pay", "When I was paid less than I earned, I want to get the difference, so I can catch up.", "${amt} from {org} for earlier work, after a Labor Department case.")
+T["snap_theft_call"] = k("report stolen SNAP benefits", "When my benefits are gone, I want to know what the state can do, so I can feed my family this month.",
+                         "Called about ${amt} in stolen SNAP benefits. A new card is coming. The money will not be replaced.")

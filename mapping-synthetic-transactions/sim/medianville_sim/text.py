@@ -10,7 +10,8 @@ METHODS = {"cash": "cash", "debit": "the debit card", "credit": "a credit card",
 OWN_FAIL = {"missed_bus", "car_wont_start", "grocery_item_out_of_stock", "sent_home_early", "shift_cancelled_short_notice", "missed_shift_for_sick_child",
             "late_or_missed_shift", "overdue_invoice_follow_up", "snap_benefits_stolen", "wic_item_rejected_at_register", "power_outage", "public_school_day",
             "repair_estimate_too_high", "check_not_cashed_yet", "appointment_rescheduled_no_free_time", "shutoff_notice_received", "eviction_notice_received",
-            "card_charge_dispute", "online_order_return_dropoff", "payday_loan_rollover", "housing_case_management_meeting"}
+            "card_charge_dispute", "online_order_return_dropoff", "payday_loan_rollover", "housing_case_management_meeting",
+            "theft_from_home", "break_in", "car_stolen", "dispute_answered", "scam_claim_answered", "pay_came_up_short"}
 FR_TEXT = {"insufficient_funds": "there was not enough money to cover it", "hours_mismatch": "the hours did not line up with a workday", "missing_document": "a required document was missing",
            "outage": "the system was down", "vehicle_lost": "the car was taken by the lender", "out_of_stock": "it was out of stock", "wait": "the wait was too long", "no_transit": "there was no way to get there",
            "paperwork": "the paperwork was not accepted", "digital_barrier": "it could only be done online", "caregiving_conflict": "nobody else could watch the family",

@@ -14,7 +14,7 @@ December 24, 2026. The design step for the crime, fraud and trust work ([decisio
 2. **Rates vary only by what 5.17 allows.** Theft varies by urban (Downtown), suburban (inner, outer and Ashford) and rural (Dunmore and open country). Nothing varies by race. Theft doesn't vary by income. Scam risk varies by income and age, because the survey measured it (E191, E200).
 3. **No violent crime, no patrols, no arrests, no description of who did it.** Theft has no other party at all. Scams keep the existing "Unknown party".
 4. **Money moves only when it moved today.** The value of a stolen bike is on the record as `amount_gross`, with nothing paid. A paycheck that came up short keeps the pay that arrived; the gap is a separate record. Refunds go into the person's account, and every household still reconciles.
-5. **Beginnings and endings are different people.** A dispute takes weeks, so on any day some people start one and others hear the answer. No record claims to follow one person across days.
+5. **Beginnings and endings are different people.** A dispute takes weeks, so on any day some people start one and others hear the answer. No record claims to follow one person across days. Banks, insurers and agencies answer on business days only, so each has about 1.5 times the daily average.
 6. **Voice.** The person was trying to do something ordinary. No "fell for" or "should have". Not reporting is a choice, stated without a reason we don't know. Nothing explains how a theft or scam is done.
 
 ---
@@ -37,11 +37,12 @@ Someone who waited more than 10 business days already has a temporary credit (E2
 | Record | A day | Basis |
 |---|---|---|
 | `money_services.scam_loss` | **10.7** (about 3 exist now, 8 added) | *Sourced:* 8% of adults had non-card fraud and 65% of them lost money (E191, E192) |
+| `money_services.scam_reported_to_bank` | **about 5**, two thirds of the new losses | *Sourced:* 67% contacted their bank (E197). Losses that already existed get no call |
 | `money_services.scam_claim_answered`: all, some or none came back | **10.7** | *Sourced:* 54% of people who lost money didn't get all of it back (35 of 65, E192) |
 
 - **How people paid** (new losses): debit card 41%, payment app 29%, bank transfer 13%, crypto 9%, rescaled to 100% (E193).
 - **Typical loss:** $300 debit, $500 payment app, $2,000 bank transfer, $1,200 crypto (brief section 4). A loss can't be more than the person has, so the city's median will land lower.
-- **Not made whole, by payment:** debit 48%, payment app 80%, bank transfer 62%, crypto all. These are E193's shares divided by the 65% who lost money. They agree with the survey's medians after recovery ($0, $200, $100, $900).
+- **Not made whole, by payment:** debit 40%, payment app 66%, bank transfer 51%, crypto 83%. E193 gives these as shares of everyone affected (31, 52, 40 and 65%), and they average 42% where the survey's own total is 35%, because a quarter of people named several methods. They are scaled down together so the total is 35 of the 65 who lost money (E192). The first trial used them unscaled and came out at 66%.
 - **Who:** 10, 8 and 7 in 100 by household income (under $50,000, to $100,000, above). Adults 60 and older lose money 14% less often, and more each time.
 
 ### Theft
@@ -53,7 +54,7 @@ Someone who waited more than 10 business days already has a temporary credit (E2
 | `transportation.car_stolen` | **0.7**, about 5 a week | *Sourced:* 6.3 (E185) |
 | `civic_legal.police_report` | **2.8**, about 1 in 4 | *Sourced:* break-ins 43%, cars 72%, other theft 19% (E187) |
 | `civic_legal.police_report_followup`: did it lead anywhere? | **2.8** | *Inferred* count. 17% solved is *sourced* (E235) |
-| `transportation.car_theft_claim` | **0.6** filed, **0.6** paid | *Sourced:* 79% of drivers carry the coverage (E211). Claims for other theft are well under 1 in 20, so they are left out |
+| `transportation.car_theft_claim` | **0.4** filed, **0.4** paid (a claim follows a police report) | *Sourced:* 79% of drivers carry the coverage (E211). Claims for other theft are well under 1 in 20, so they are left out |
 
 - **By place:** the survey's 181.6, 96.1 and 48.3 per 1,000 households, used only as ratios, then scaled so the city meets the national rate. Every household within a type has the same chance; only households with a car can lose one.
 - **What was taken and its value** are *estimates*. Packages stay inside the survey's total.
@@ -77,7 +78,7 @@ Someone who waited more than 10 business days already has a temporary credit (E2
 | Record | A day | Basis |
 |---|---|---|
 | `money_services.scam_interrupted`: a teller, a cashier or a relative | **2** | *Estimate.* No rate exists (gap 2) |
-| `community.neighbor_help`, now answering a loss | **up to 4** | *Estimate.* Existing visits get a new reason, so help hours don't change |
+| `community.neighbor_help`, now answering a loss | **3** | *Estimate.* Existing visits get a new reason, so help hours don't change |
 | `community.neighbor_help`, a package taken in | **6** | *Estimate.* Same |
 | `money_services.p2p_transfer`, money from family after a scam empties the account | **under 1** | *Estimate,* borrowing the 27% used for bill shortfalls (E107) |
 

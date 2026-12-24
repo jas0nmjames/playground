@@ -33,6 +33,7 @@ PARAMS = dict(
     BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day
     DIRECT_EXPRESS_CFPB=False,   # Direct Express calls and failures from the CFPB complaint (gap F-5e)
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
+    TRUST=False,                 # card fraud, scams, theft, short pay and their repair (trust.py; decision 5.17); joins NEXT_RUN once its trial is reviewed
     SUMMARY_DISPARITY=False,     # the disparity table in summary.md (equity audit I2c); output only
 )
 
