@@ -1,0 +1,831 @@
+occupation,employment,mean_hourly,mean_annual,median_hourly
+Chief executives,204350,129.63,269630,102.88
+General and operations managers,3503020,64.87,134940,50.85
+Advertising and promotions managers,21470,74.18,154280,64.26
+Marketing managers,395240,85.47,177770,80.19
+Sales managers,637080,79.02,164350,71.28
+Public relations managers,74850,79.21,164760,70.63
+Fundraising managers,38810,67.32,140020,60.32
+Administrative services managers,263960,62.44,129870,54.87
+Facilities managers,156180,56.20,116890,51.28
+Computer and information systems managers,670570,92.39,192160,84.20
+Financial managers,841710,89.86,186910,80.08
+Industrial production managers,246250,64.50,134170,60.61
+Purchasing managers,84320,75.17,156360,71.19
+"Transportation, storage, and distribution managers",221180,58.46,121600,51.55
+Compensation and benefits managers,22940,78.19,162640,71.75
+Human resources managers,220660,78.96,164230,71.77
+Training and development managers,48050,71.33,148370,63.94
+"Farmers, ranchers, and other agricultural managers",6500,47.99,99820,43.22
+Construction managers,380360,59.79,124360,55.28
+"Education and childcare administrators, preschool and daycare",73660,31.15,64800,28.51
+"Education administrators, kindergarten through secondary",328330,,116100,
+"Education administrators, postsecondary",180470,60.84,126540,50.29
+"Education administrators, all other",55130,48.99,101900,45.77
+Architectural and engineering managers,220260,87.28,181540,82.34
+Food service managers,238430,36.00,74880,33.36
+Gambling managers,5030,49.54,103050,44.82
+"Entertainment and recreation managers, except gambling",37980,43.15,89750,38.23
+Lodging managers,42620,37.86,78740,33.29
+Medical and health services managers,597080,67.77,140970,59.55
+Natural sciences managers,108690,86.66,180250,80.39
+Postmasters and mail superintendents,13810,46.81,97360,46.47
+"Property, real estate, and community association managers",311180,40.25,83710,33.65
+Social and community service managers,209330,42.73,88880,38.65
+Emergency management directors,13500,49.24,102420,44.87
+Funeral home managers,13910,44.63,92840,37.88
+"Personal service managers, all other",10450,37.59,78190,33.54
+"Managers, all other",622190,73.99,153890,68.22
+"Agents and business managers of artists, performers, and athletes",12620,68.07,141580,39.85
+Buyers and purchasing agents,491430,40.27,83770,37.36
+"Claims adjusters, examiners, and investigators",324230,38.69,80470,37.50
+"Insurance appraisers, auto damage",11560,37.93,78900,37.61
+Compliance officers,417070,42.50,88400,38.81
+Cost estimators,224220,41.06,85390,37.86
+Human resources specialists,912430,39.42,81990,36.51
+Farm labor contractors,310,28.11,58470,28.11
+Labor relations specialists,64810,47.46,98720,45.87
+Logisticians,251040,43.14,89730,39.58
+Project management specialists,1066670,53.24,110740,49.19
+Management analysts,898280,54.71,113790,48.97
+"Meeting, convention, and event planners",142860,31.98,66520,29.41
+Fundraisers,111040,37.12,77200,34.88
+"Compensation, benefits, and job analysis specialists",112380,40.54,84330,37.60
+Training and development specialists,458300,36.32,75550,33.31
+Market research analysts and marketing specialists,899580,43.03,89490,37.87
+"Business operations specialists, all other",1087090,45.18,93970,39.93
+Accountants and auditors,1449500,45.56,94750,40.23
+Property appraisers and assessors,57070,36.43,75770,32.67
+Budget analysts,47160,46.33,96370,44.06
+Credit analysts,64390,48.49,100850,40.15
+Financial and investment analysts,361980,56.15,116800,49.40
+Personal financial advisors,266800,75.32,156670,50.51
+Insurance underwriters,105420,45.05,93700,39.12
+Financial risk specialists,63850,59.82,124420,56.41
+Financial examiners,67830,51.08,106240,45.27
+Credit counselors,27770,27.51,57210,25.11
+Loan officers,274330,42.21,87790,36.87
+"Tax examiners and collectors, and revenue agents",56610,33.91,70520,29.98
+Tax preparers,76480,29.30,60930,26.40
+"Financial specialists, all other",132130,45.10,93810,38.99
+Computer systems analysts,519530,55.10,114610,50.89
+Information security analysts,190650,63.71,132510,62.11
+Computer and information research scientists,37200,74.00,153930,67.45
+Computer network support specialists,146190,39.36,81870,36.64
+Computer user support specialists,717190,32.37,67330,29.74
+Computer network architects,179740,67.11,139580,64.45
+Database administrators,69990,52.93,110090,50.30
+Database architects,67140,69.44,144440,67.07
+Network and computer systems administrators,314340,49.85,103680,47.66
+Computer programmers,92230,50.56,105170,48.26
+Software developers,1687890,71.20,148100,65.38
+Software quality assurance analysts and testers,186740,53.60,111490,50.14
+Web developers,70190,47.49,98770,44.54
+Web and digital interface designers,113330,56.49,117490,50.00
+"Computer occupations, all other",435370,58.77,122230,56.05
+Actuaries,26670,68.02,141480,62.50
+Mathematicians,2030,62.15,129260,60.92
+Operations research analysts,108510,47.95,99730,42.76
+Statisticians,29030,55.63,115700,50.79
+Data scientists,262440,60.96,126800,57.80
+"Mathematical science occupations, all other",3720,44.02,91550,39.18
+"Architects, except landscape and naval",106770,51.09,106260,47.73
+Landscape architects,19600,42.68,88780,38.40
+Cartographers and photogrammetrists,14260,41.68,86690,39.13
+Surveyors,50830,38.73,80570,36.27
+Aerospace engineers,67710,68.30,142060,64.89
+Agricultural engineers,1480,52.04,108230,47.40
+Bioengineers and biomedical engineers,23480,56.20,116890,52.58
+Chemical engineers,21070,62.49,129980,60.12
+Civil engineers,367840,52.24,108670,48.48
+Computer hardware engineers,76660,78.21,162670,77.76
+Electrical engineers,198750,60.15,125100,58.00
+"Electronics engineers, except computer",96900,66.00,137280,62.60
+Environmental engineers,38340,54.29,112910,51.50
+"Health and safety engineers, except mining safety engineers and inspectors",21450,57.58,119770,55.36
+Industrial engineers,365740,52.84,109900,49.25
+Marine engineers and naval architects,8250,59.70,124180,53.96
+Materials engineers,22770,57.81,120250,54.26
+Mechanical engineers,296810,54.62,113610,50.05
+"Mining and geological engineers, including mining safety engineers",6080,55.49,115410,51.07
+Nuclear engineers,15280,67.51,140420,64.41
+Petroleum engineers,18060,75.55,157150,69.67
+"Engineers, all other",154070,60.26,125330,59.10
+Architectural and civil drafters,103700,34.01,70740,31.80
+Electrical and electronics drafters,17920,39.08,81280,36.96
+Mechanical drafters,39960,36.09,75060,34.40
+"Drafters, all other",14470,32.81,68250,30.54
+Aerospace engineering and operations technologists and technicians,11280,43.90,91310,39.85
+Civil engineering technologists and technicians,68520,33.17,68990,31.23
+Electrical and electronic engineering technologists and technicians,95130,38.79,80680,37.59
+Electro-mechanical and mechatronics technologists and technicians,15520,36.74,76420,35.53
+Environmental engineering technologists and technicians,12190,31.19,64870,28.81
+Industrial engineering technologists and technicians,75570,33.99,70700,31.79
+Mechanical engineering technologists and technicians,36190,36.72,76380,35.82
+Calibration technologists and technicians,16540,35.66,74170,32.61
+"Engineering technologists and technicians, except drafters, all other",59930,38.93,80960,37.67
+Surveying and mapping technicians,58010,27.89,58000,26.08
+Animal scientists,3100,42.48,88350,33.14
+Food scientists and technologists,13060,45.85,95360,42.65
+Soil and plant scientists,15730,42.17,87720,37.91
+Biochemists and biophysicists,33830,62.43,129840,61.26
+Microbiologists,18940,46.92,97600,42.30
+Zoologists and wildlife biologists,18120,39.91,83020,36.91
+"Biological scientists, all other",55850,51.12,106330,47.56
+Conservation scientists,25950,37.08,77130,35.10
+Foresters,10430,38.06,79170,36.73
+Epidemiologists,12090,47.06,97890,41.93
+"Medical scientists, except epidemiologists",172340,56.18,116840,49.72
+"Life scientists, all other",7460,51.86,107860,45.07
+Astronomers,2120,63.91,132920,61.94
+Physicists,20430,82.30,171180,82.81
+Atmospheric and space scientists,10000,51.01,106110,47.63
+Chemists,82770,48.29,100450,43.87
+Materials scientists,8470,60.67,126180,56.63
+"Environmental scientists and specialists, including health",89250,44.08,91680,39.53
+"Geoscientists, except hydrologists and geographers",23470,55.84,116150,49.00
+Hydrologists,5850,49.81,103600,46.44
+"Physical scientists, all other",22300,62.13,129230,58.93
+Economists,17790,68.33,142130,59.96
+Survey researchers,8290,38.26,79580,33.40
+Industrial-organizational psychologists,790,81.84,170230,93.24
+Clinical and counseling psychologists,75990,54.21,112750,48.36
+School psychologists,63940,47.67,99160,46.15
+"Psychologists, all other",18820,53.47,111210,53.29
+Sociologists,2260,55.25,114920,50.98
+Urban and regional planners,44230,45.55,94750,42.94
+Anthropologists and archeologists,8990,36.35,75620,34.02
+Geographers,1400,49.21,102350,49.06
+Historians,3450,39.06,81240,36.90
+Political scientists,5540,68.51,142510,68.31
+"Social scientists and related workers, all other",37100,51.78,107690,48.61
+Agricultural technicians,15130,25.89,53840,23.86
+Food science technicians,14600,27.24,56660,25.06
+Biological technicians,69620,29.51,61380,27.65
+Chemical technicians,57540,30.72,63900,29.03
+"Environmental science and protection technicians, including health",34670,29.23,60800,26.49
+"Geological technicians, except hydrologic technicians",6980,29.75,61870,25.65
+Hydrologic technicians,2840,33.43,69530,31.15
+Nuclear technicians,6470,52.37,108940,53.00
+Social science research assistants,30640,31.80,66140,29.81
+Forest and conservation technicians,30410,28.39,59060,26.23
+Forensic science technicians,19120,38.08,79200,34.65
+"Life, physical, and social science technicians, all other",73910,31.86,66280,29.94
+Occupational health and safety specialists,140610,45.12,93860,43.34
+Occupational health and safety technicians,30590,32.75,68120,29.59
+"Educational, guidance, and career counselors and advisors",353310,34.34,71430,30.93
+Marriage and family therapists,66740,37.00,76960,32.18
+Rehabilitation counselors,94740,24.91,51820,22.52
+"Substance abuse, behavioral disorder, and mental health counselors",491930,30.98,64440,28.53
+"Counselors, all other",28580,27.99,58210,24.45
+"Child, family, and school social workers",392550,30.77,64000,28.63
+Healthcare social workers,187630,34.51,71790,32.63
+Mental health and substance abuse social workers,132810,32.71,68030,28.98
+"Social workers, all other",62930,36.50,75910,34.57
+Health education specialists,65690,35.23,73280,30.80
+Probation officers and correctional treatment specialists,89390,35.16,73130,31.86
+Social and human service assistants,437860,22.93,47690,22.08
+Community health workers,61660,27.01,56180,24.93
+"Community and social service specialists, all other",107730,28.65,59590,27.28
+Clergy,57200,32.15,66860,29.24
+"Directors, religious activities and education",22160,29.86,62100,25.05
+"Religious workers, all other",15760,25.90,53870,21.77
+Lawyers,754500,89.35,185840,76.76
+Judicial law clerks,13290,35.07,72950,31.21
+"Administrative law judges, adjudicators, and hearing officers",16370,60.57,125990,56.67
+"Arbitrators, mediators, and conciliators",9210,43.76,91010,36.31
+"Judges, magistrate judges, and magistrates",24030,69.15,143830,74.03
+Paralegals and legal assistants,392880,33.51,69700,30.24
+"Title examiners, abstractors, and searchers",48580,29.97,62350,28.20
+"Legal support workers, all other",46760,43.10,89660,34.67
+"Business teachers, postsecondary",82150,,114720,
+"Computer science teachers, postsecondary",35480,,104420,
+"Mathematical science teachers, postsecondary",47670,,91550,
+"Architecture teachers, postsecondary",7700,,101250,
+"Engineering teachers, postsecondary",40270,,124520,
+"Agricultural sciences teachers, postsecondary",8920,,102050,
+"Biological science teachers, postsecondary",50190,,102840,
+"Forestry and conservation science teachers, postsecondary",1520,,102450,
+"Atmospheric, earth, marine, and space sciences teachers, postsecondary",9900,,116020,
+"Chemistry teachers, postsecondary",19980,,105210,
+"Environmental science teachers, postsecondary",6690,,103610,
+"Physics teachers, postsecondary",13090,,111460,
+"Anthropology and archeology teachers, postsecondary",5240,,106880,
+"Area, ethnic, and cultural studies teachers, postsecondary",11300,,98330,
+"Economics teachers, postsecondary",11560,,138850,
+"Geography teachers, postsecondary",3330,,102350,
+"Political science teachers, postsecondary",16970,,108100,
+"Psychology teachers, postsecondary",41530,,93860,
+"Sociology teachers, postsecondary",11850,,96980,
+"Social sciences teachers, postsecondary, all other",16580,,88390,
+"Health specialties teachers, postsecondary",221270,,147570,
+"Nursing instructors and teachers, postsecondary",77960,,86410,
+"Education teachers, postsecondary",60830,,79350,
+"Library science teachers, postsecondary",3630,,88110,
+"Criminal justice and law enforcement teachers, postsecondary",13150,,87550,
+"Law teachers, postsecondary",20060,,144770,
+"Social work teachers, postsecondary",12610,,83940,
+"Art, drama, and music teachers, postsecondary",93560,,94700,
+"Communications teachers, postsecondary",29420,,90010,
+"English language and literature teachers, postsecondary",57720,,89580,
+"Foreign language and literature teachers, postsecondary",19830,,89990,
+"History teachers, postsecondary",18790,,96580,
+"Philosophy and religion teachers, postsecondary",20460,,92040,
+"Family and consumer sciences teachers, postsecondary",2770,,81940,
+"Recreation and fitness studies teachers, postsecondary",12630,,86620,
+"Career/technical education teachers, postsecondary",114110,34.64,72060,30.68
+"Postsecondary teachers, all other",149840,,90630,
+"Preschool teachers, except special education",478780,20.69,43030,18.34
+"Kindergarten teachers, except special education",108870,,69370,
+"Elementary school teachers, except special education",1388390,,72650,
+"Middle school teachers, except special and career/technical education",620090,,72030,
+"Career/technical education teachers, middle school",16870,,71590,
+"Secondary school teachers, except special and career/technical education",1065210,,76320,
+"Career/technical education teachers, secondary school",111420,,72680,
+"Special education teachers, preschool",29510,,76380,
+"Special education teachers, kindergarten and elementary school",260870,,72650,
+"Special education teachers, middle school",95200,,73780,
+"Special education teachers, secondary school",163930,,77260,
+"Special education teachers, all other",33930,,79750,
+"Adult basic education, adult secondary education, and English as a second language instructors",37310,31.66,65860,29.59
+Self-enrichment teachers,332110,26.32,54740,22.50
+"Substitute teachers, short-term",524770,22.32,46420,20.03
+Tutors,175070,23.10,48050,20.84
+"Teachers and instructors, all other",113790,,73880,
+Archivists,7970,33.96,70640,31.03
+Curators,12150,34.40,71560,30.49
+Museum technicians and conservators,12310,27.60,57410,24.73
+Librarians and media collections specialists,133790,35.02,72840,32.82
+Library technicians,68690,21.88,45500,21.43
+Farm and home management educators,8220,29.35,61060,28.95
+Instructional coordinators,227760,38.90,80920,37.23
+"Teaching assistants, postsecondary",164090,,47670,
+"Teaching assistants, except postsecondary",1420350,,38290,
+"Educational instruction and library workers, all other",118590,28.39,59060,24.47
+Art directors,53070,62.23,129440,55.22
+Craft artists,4580,23.91,49740,22.15
+"Fine artists, including painters, sculptors, and illustrators",11220,35.17,73150,26.68
+Special effects artists and animators,19970,54.27,112870,49.06
+"Artists and related workers, all other",6930,38.72,80530,34.25
+Commercial and industrial designers,33490,44.84,93260,40.34
+Fashion designers,21450,43.86,91230,38.92
+Floral designers,40590,19.00,39520,17.96
+Graphic designers,197830,33.92,70560,30.27
+Interior designers,71500,35.84,74540,32.31
+Merchandise displayers and window trimmers,165220,20.59,42830,18.94
+Set and exhibit designers,10630,39.98,83160,36.17
+"Designers, all other",9480,38.02,79090,31.23
+Actors,55000,58.29,,29.05
+Producers and directors,143120,54.47,113300,43.44
+Athletes and sports competitors,15070,,206180,
+Coaches and scouts,248950,,60160,
+"Umpires, referees, and other sports officials",15780,,53010,
+Dancers,8130,30.83,,24.80
+Choreographers,2860,35.14,73100,26.59
+Music directors and composers,12540,43.50,90470,35.44
+Musicians and singers,36180,60.46,,47.80
+"Disc jockeys, except radio",7920,32.57,,21.61
+"Entertainers and performers, sports and related workers, all other",16550,30.70,,18.82
+Broadcast announcers and radio disc jockeys,21240,37.85,78720,22.76
+"News analysts, reporters, and journalists",39250,49.26,102460,29.91
+Public relations specialists,283380,40.44,84120,35.94
+Editors,91690,43.30,90060,37.46
+Technical writers,45500,46.62,96970,43.46
+Writers and authors,47940,41.39,86090,36.98
+Interpreters and translators,52060,31.90,66360,28.93
+Court reporters and simultaneous captioners,12870,37.86,78760,34.82
+"Media and communication workers, all other",19590,40.32,83860,35.39
+Audio and video technicians,70230,31.07,64630,27.93
+Broadcast technicians,21110,32.68,67960,28.64
+Sound engineering technicians,13080,39.13,81390,35.16
+Lighting technicians,8900,37.68,78380,32.72
+Photographers,51760,26.64,55410,21.47
+"Camera operators, television, video, and film",21550,40.01,83210,36.05
+Film and video editors,25610,41.41,86130,36.26
+"Media and communication equipment workers, all other",12450,38.96,81040,34.00
+Chiropractors,39630,43.52,90520,38.08
+"Dentists, general",124390,91.99,191350,82.19
+Oral and maxillofacial surgeons,4910,166.58,346490,169.34
+Orthodontists,6210,124.71,259400,139.01
+Prosthodontists,870,129.15,268630,149.61
+"Dentists, all other specialists",5230,119.20,247930,108.17
+Dietitians and nutritionists,77570,37.08,77130,36.73
+Optometrists,42790,68.05,141550,65.66
+Pharmacists,321970,67.75,140920,67.75
+Physician assistants,162150,67.92,141280,65.33
+Podiatrists,9680,84.37,175480,77.07
+Occupational therapists,162450,48.69,101280,48.24
+Physical therapists,267330,50.62,105280,49.40
+Radiation therapists,17070,55.28,114990,50.63
+Recreational therapists,14930,32.52,67630,29.79
+Respiratory therapists,139790,41.97,87300,39.56
+Speech-language pathologists,183390,47.20,98170,47.05
+Exercise physiologists,8560,29.30,60940,28.59
+"Therapists, all other",22640,43.47,90420,37.47
+Veterinarians,83900,68.60,142680,62.55
+Registered nurses,3379720,48.76,101420,46.90
+Nurse anesthetists,51840,119.38,248320,113.75
+Nurse midwives,7920,65.86,136980,64.44
+Nurse practitioners,323040,66.01,137300,63.61
+Audiologists,13660,46.99,97740,46.05
+Anesthesiologists,38760,173.35,360570,188.22
+Cardiologists,17290,218.72,454940,238.47
+Dermatologists,11370,155.55,323530,158.04
+Emergency medicine physicians,32880,152.64,317480,161.32
+Family medicine physicians,107510,122.99,255820,117.39
+General internal medicine physicians,67150,128.46,267200,123.35
+Neurologists,10590,128.67,267630,119.50
+Obstetricians and gynecologists,21260,134.16,279040,140.82
+"Pediatricians, general",39390,101.98,212110,100.98
+"Physicians, pathologists",11110,137.22,285420,150.19
+Psychiatrists,27980,129.78,269940,135.51
+Radiologists,26770,183.43,381530,202.34
+"Physicians, all other",342720,125.98,262040,127.85
+"Ophthalmologists, except pediatric",8950,146.47,304650,144.27
+"Orthopedic surgeons, except pediatric",14100,179.60,373570,172.38
+Pediatric surgeons,1190,241.37,502050,268.76
+"Surgeons, all other",25140,179.78,373930,199.04
+Acupuncturists,7830,41.84,87020,36.56
+Dental hygienists,222740,47.59,98990,47.16
+"Healthcare diagnosing or treating practitioners, all other",28630,61.38,127660,55.39
+Clinical laboratory technologists and technicians,332940,32.38,67350,30.26
+Cardiovascular technologists and technicians,62960,36.99,76940,35.73
+Diagnostic medical sonographers,90160,46.75,97240,46.44
+Nuclear medicine technologists,17080,50.56,105160,48.74
+Radiologic technologists and technicians,230490,40.31,83840,38.52
+Magnetic resonance imaging technologists,43390,46.21,96120,45.91
+Medical dosimetrists,3410,71.40,148500,70.90
+Emergency medical technicians,180510,22.52,46830,21.38
+Paramedics,100610,30.46,63360,29.13
+Dietetic technicians,31560,19.54,40630,18.09
+Pharmacy technicians,471680,22.41,46620,22.00
+Psychiatric technicians,156960,22.41,46610,21.70
+Surgical technologists,117460,33.03,68710,31.08
+Veterinary technologists and technicians,129140,23.61,49120,22.78
+Ophthalmic medical technicians,71010,22.63,47060,21.91
+Licensed practical and licensed vocational nurses,648410,32.24,67050,30.96
+Medical records specialists,194720,27.30,56790,24.59
+"Opticians, dispensing",73530,24.89,51770,22.72
+Orthotists and prosthetists,9390,40.26,83740,38.99
+Hearing aid specialists,11270,31.91,66370,31.33
+"Health technologists and technicians, all other",182610,28.23,58710,24.18
+Health information technologists and medical registrars,38100,36.04,74970,32.70
+Athletic trainers,30500,,66620,
+Genetic counselors,3740,50.30,104620,48.09
+Surgical assistants,22270,34.96,72710,32.11
+"Healthcare practitioners and technical workers, all other",35010,36.89,76720,31.63
+Home health and personal care aides,4305810,17.36,36120,17.21
+Nursing assistants,1448910,20.53,42700,20.32
+Orderlies,52440,19.55,40660,18.41
+Psychiatric aides,35520,21.97,45690,21.59
+Occupational therapy assistants,51290,33.99,70710,34.76
+Occupational therapy aides,4310,21.21,44110,18.83
+Physical therapist assistants,112430,33.04,68730,32.88
+Physical therapist aides,48150,17.52,36430,16.94
+Massage therapists,98790,30.69,63830,28.10
+Dental assistants,387790,24.13,50200,23.11
+Medical assistants,817870,22.17,46120,21.97
+Medical equipment preparers,77420,24.28,50510,22.93
+Medical transcriptionists,41550,20.05,41710,19.43
+Pharmacy aides,39530,19.45,40450,18.12
+Veterinary assistants and laboratory animal caretakers,126580,19.39,40340,18.34
+Phlebotomists,143540,21.88,45520,21.75
+"Healthcare support workers, all other",109740,24.43,50810,23.28
+First-line supervisors of correctional officers,53380,40.57,84380,37.49
+First-line supervisors of police and detectives,154610,53.94,112190,50.98
+First-line supervisors of firefighting and prevention workers,99140,46.60,96930,44.96
+First-line supervisors of security workers,81480,28.80,59900,26.90
+"First-line supervisors of protective service workers, all other",20690,35.76,74390,36.73
+Firefighters,345990,30.59,63630,28.50
+Fire inspectors and investigators,13800,37.82,78670,36.50
+Forest fire inspectors and prevention specialists,2780,32.04,66640,27.34
+Bailiffs,17310,29.65,61660,27.21
+Correctional officers and jailers,380500,30.59,63630,28.34
+Detectives and criminal investigators,114430,47.80,99430,45.09
+Fish and game wardens,5770,36.03,74950,35.60
+Parking enforcement workers,9050,24.61,51190,22.47
+Police and sheriff's patrol officers,670520,38.08,79200,36.64
+Transit and railroad police,4390,44.14,91810,43.38
+Animal control workers,12070,23.29,48440,21.95
+Private detectives and investigators,35580,28.92,60150,24.62
+Gambling surveillance officers and gambling investigators,9520,21.94,45630,20.85
+Security guards,1283470,20.42,42470,18.28
+Crossing guards and flaggers,94360,20.84,43350,18.32
+"Lifeguards, ski patrol, and other recreational protective service workers",157550,16.57,34470,16.14
+Transportation security screeners,50290,30.92,64310,32.10
+School bus monitors,78420,16.90,35150,16.88
+"Protective service workers, all other",81500,23.11,48070,20.45
+Chefs and head cooks,200040,32.07,66700,30.03
+First-line supervisors of food preparation and serving workers,1223240,22.20,46180,21.19
+"Cooks, fast food",641070,15.57,32390,14.85
+"Cooks, institution and cafeteria",441050,18.66,38810,18.01
+"Cooks, private household",1100,25.81,53680,23.05
+"Cooks, restaurant",1409890,18.62,38730,17.98
+"Cooks, short order",138650,17.37,36120,17.25
+"Cooks, all other",19350,18.82,39150,18.12
+Food preparation workers,893600,16.96,35290,16.98
+Bartenders,756390,19.61,40790,16.51
+Fast food and counter workers,3854050,15.46,32150,15.00
+Waiters and waitresses,2270910,19.26,40060,16.94
+"Food servers, nonrestaurant",293900,17.37,36140,17.00
+Dining room and cafeteria attendants and bartender helpers,542750,16.46,34230,16.34
+Dishwashers,477450,16.49,34310,16.73
+"Hosts and hostesses, restaurant, lounge, and coffee shop",432690,15.72,32690,15.00
+"Food preparation and serving related workers, all other",84630,17.70,36810,17.23
+First-line supervisors of housekeeping and janitorial workers,178760,25.64,53320,23.61
+"First-line supervisors of landscaping, lawn service, and groundskeeping workers",130760,29.31,60960,28.09
+"Janitors and cleaners, except maids and housekeeping cleaners",2209760,18.64,38760,17.71
+Maids and housekeeping cleaners,860670,17.83,37080,17.07
+"Building cleaning workers, all other",17210,22.32,46420,21.17
+Pest control workers,102620,22.31,46400,21.75
+Landscaping and groundskeeping workers,952640,20.33,42290,18.82
+"Pesticide handlers, sprayers, and applicators, vegetation",27050,22.63,47070,22.28
+Tree trimmers and pruners,55160,26.91,55970,24.50
+"Grounds maintenance workers, all other",13630,23.48,48830,22.53
+First-line supervisors of gambling services workers,26010,31.17,64830,30.68
+"First-line supervisors of entertainment and recreation workers, except gambling services",103190,25.75,53550,23.34
+First-line supervisors of personal service workers,114110,25.17,52360,23.36
+Animal trainers,18770,22.61,47020,19.22
+Animal caretakers,266910,17.94,37300,17.00
+Gambling dealers,83910,20.46,42550,16.50
+Gambling and sports book writers and runners,8950,17.53,36450,16.82
+"Gambling service workers, all other",14140,19.90,41380,17.46
+Motion picture projectionists,1480,24.75,51480,18.40
+"Ushers, lobby attendants, and ticket takers",121770,15.91,33080,15.82
+Amusement and recreation attendants,397830,15.69,32640,15.46
+Costume attendants,6510,30.50,63440,24.23
+"Locker room, coatroom, and dressing room attendants",15560,18.49,38460,17.45
+"Entertainment attendants and related workers, all other",7060,16.82,34980,15.69
+Embalmers,3890,28.07,58390,28.26
+Crematory operators,2970,21.96,45670,20.98
+Funeral attendants,31090,17.88,37190,17.16
+"Morticians, undertakers, and funeral arrangers",25100,27.96,58160,26.45
+Barbers,15000,22.63,47070,18.37
+"Hairdressers, hairstylists, and cosmetologists",305710,21.13,43960,17.21
+"Makeup artists, theatrical and performance",2340,49.16,102240,46.71
+Manicurists and pedicurists,152770,18.54,38570,17.19
+Shampooers,8070,15.37,31980,15.67
+Skincare specialists,72890,24.93,51850,21.79
+Baggage porters and bellhops,28510,18.54,38570,17.83
+Concierges,49240,20.44,42510,18.73
+Tour and travel guides,53500,21.02,43720,18.33
+Childcare workers,518910,16.84,35030,16.82
+Exercise trainers and group fitness instructors,322930,25.20,52420,22.67
+Recreation workers,331490,18.52,38520,17.58
+Residential advisors,84760,21.15,43990,20.31
+"Personal care and service workers, all other",60420,19.29,40120,20.00
+First-line supervisors of retail sales workers,1121800,25.66,53380,23.33
+First-line supervisors of non-retail sales workers,214390,47.77,99370,42.08
+Cashiers,3089410,15.95,33180,15.81
+Gambling change persons and booth cashiers,21530,18.80,39100,17.41
+Counter and rental clerks,400810,21.97,45700,19.86
+Parts salespersons,270070,21.07,43830,18.57
+Retail salespersons,3897860,17.94,37310,17.03
+Advertising sales agents,91700,38.79,80670,31.16
+Insurance sales agents,479100,39.18,81480,29.94
+"Securities, commodities, and financial services sales agents",489570,52.48,109150,37.82
+Travel agents,55110,26.28,54660,24.11
+"Sales representatives of services, except advertising, insurance, financial services, and travel",1256010,39.63,82430,33.65
+"Sales representatives, wholesale and manufacturing, technical and scientific products",284800,57.56,119730,50.44
+"Sales representatives, wholesale and manufacturing, except technical and scientific products",1238190,39.68,82530,34.65
+Demonstrators and product promoters,64520,21.91,45580,18.91
+Models,3780,35.00,72800,23.30
+Real estate brokers,46100,40.36,83950,35.20
+Real estate sales agents,193370,33.42,69510,25.40
+Sales engineers,51790,62.57,130140,60.05
+Telemarketers,58430,17.97,37370,17.04
+"Door-to-door sales workers, news and street vendors, and related workers",2760,21.08,43850,19.89
+"Sales and related workers, all other",93180,28.13,58510,23.21
+First-line supervisors of office and administrative support workers,1436680,35.33,73490,33.41
+"Switchboard operators, including answering service",34280,20.34,42300,18.57
+Telephone operators,3430,21.62,44970,20.07
+"Communications equipment operators, all other",1200,29.87,62130,26.29
+Bill and account collectors,158830,23.59,49060,22.61
+Billing and posting clerks,404060,24.55,51070,23.32
+"Bookkeeping, accounting, and auditing clerks",1373680,25.75,53560,24.36
+Gambling cage workers,14430,19.00,39510,18.07
+Payroll and timekeeping clerks,153140,28.67,59630,28.01
+Procurement clerks,55810,25.18,52370,24.32
+Tellers,329480,20.36,42350,20.69
+"Financial clerks, all other",36260,27.14,56450,25.88
+Brokerage clerks,35940,35.03,72850,31.61
+Correspondence clerks,4290,23.12,48090,22.50
+"Court, municipal, and license clerks",179750,25.15,52320,23.41
+"Credit authorizers, checkers, and clerks",12030,24.72,51420,24.08
+Customer service representatives,2595750,22.40,46590,21.53
+"Eligibility interviewers, government programs",154800,26.97,56090,26.06
+File clerks,73440,21.92,45590,20.96
+"Hotel, motel, and resort desk clerks",261420,17.09,35550,16.86
+"Interviewers, except eligibility and loan",148060,22.71,47240,22.08
+"Library assistants, clerical",85520,18.93,39370,17.74
+Loan interviewers and clerks,164790,25.25,52520,24.05
+New accounts clerks,36860,23.73,49370,22.92
+Order clerks,75200,23.19,48220,22.20
+"Human resources assistants, except payroll and timekeeping",90220,25.12,52250,24.33
+Receptionists and information clerks,910180,18.97,39460,18.27
+Reservation and transportation ticket agents and travel clerks,118710,23.86,49630,21.34
+"Information and record clerks, all other",134920,24.76,51490,23.80
+Cargo and freight agents,97670,27.52,57230,25.13
+Couriers and messengers,68640,19.70,40970,18.85
+Public safety telecommunicators,102500,27.28,56740,25.50
+"Dispatchers, except police, fire, and ambulance",202810,26.32,54740,24.20
+"Meter readers, utilities",19430,26.63,55380,23.15
+Postal service clerks,73720,29.74,61860,29.87
+Postal service mail carriers,328820,30.07,62540,29.11
+"Postal service mail sorters, processors, and processing machine operators",105200,28.57,59430,28.11
+"Production, planning, and expediting clerks",390160,29.88,62150,28.68
+"Shipping, receiving, and inventory clerks",816870,22.50,46810,21.76
+"Weighers, measurers, checkers, and samplers, recordkeeping",53300,22.90,47630,22.30
+Executive secretaries and executive administrative assistants,459910,38.05,79140,36.82
+Legal secretaries and administrative assistants,156280,29.14,60620,26.72
+Medical secretaries and administrative assistants,961610,22.50,46800,22.08
+"Secretaries and administrative assistants, except legal, medical, and executive",1706790,23.73,49350,22.86
+Data entry keyers,127080,20.82,43310,19.88
+Word processors and typists,35010,24.58,51120,23.69
+Desktop publishers,3350,29.79,61970,26.58
+Insurance claims and policy processing clerks,214260,25.44,52920,23.67
+"Mail clerks and mail machine operators, except postal service",55230,20.03,41650,18.89
+"Office clerks, general",2464940,22.32,46420,21.64
+"Office machine operators, except computer",25130,20.78,43220,19.69
+Proofreaders and copy markers,4580,26.35,54800,24.58
+Statistical assistants,4710,26.75,55650,24.20
+"Office and administrative support workers, all other",192260,23.40,48670,21.96
+"First-line supervisors of farming, fishing, and forestry workers",27960,30.16,62730,28.52
+Agricultural inspectors,14410,26.40,54910,24.01
+Animal breeders,1330,27.41,57010,24.58
+"Graders and sorters, agricultural products",25180,17.51,36430,17.18
+Agricultural equipment operators,28500,21.02,43710,20.06
+"Farmworkers and laborers, crop, nursery, and greenhouse",265500,18.09,37630,17.15
+"Farmworkers, farm, ranch, and aquacultural animals",32810,18.88,39260,17.63
+"Agricultural workers, all other",3620,21.88,45510,19.16
+Forest and conservation workers,6050,21.00,43680,21.00
+Fallers,3130,27.46,57110,25.05
+Logging equipment operators,21060,25.57,53190,23.91
+Log graders and scalers,3070,22.97,47770,22.27
+"Logging workers, all other",1700,25.44,52910,24.44
+First-line supervisors of construction trades and extraction workers,812210,41.56,86450,38.42
+Boilermakers,10190,38.50,80090,36.74
+Brickmasons and blockmasons,52550,32.83,68280,29.87
+Stonemasons,7820,29.19,60710,27.59
+Carpenters,670090,31.55,65630,29.12
+Carpet installers,13780,27.40,56990,24.20
+"Floor layers, except carpet, wood, and hard tiles",23640,29.69,61760,27.15
+Floor sanders and finishers,3720,25.22,52460,24.25
+Tile and stone setters,35850,28.49,59250,26.77
+Cement masons and concrete finishers,206170,28.87,60050,27.41
+Terrazzo workers and finishers,1180,40.83,84920,36.62
+Construction laborers,1096780,25.02,52030,22.66
+"Paving, surfacing, and tamping equipment operators",41820,28.37,59000,25.64
+Pile driver operators,2310,38.81,80710,35.24
+Operating engineers and other construction equipment operators,478090,31.87,66290,28.78
+Drywall and ceiling tile installers,83080,30.58,63600,28.33
+Tapers,12840,34.96,72710,32.82
+Electricians,757220,34.37,71490,30.38
+Glaziers,58480,28.71,59720,27.44
+"Insulation workers, floor, ceiling, and wall",44440,26.32,54740,23.62
+"Insulation workers, mechanical",25660,31.50,65530,28.05
+"Painters, construction and maintenance",225190,26.64,55420,23.75
+Paperhangers,1570,25.83,53730,25.07
+Pipelayers,33050,26.30,54700,23.56
+"Plumbers, pipefitters, and steamfitters",465840,34.70,72170,30.67
+Plasterers and stucco masons,19310,29.83,62050,27.72
+Reinforcing iron and rebar workers,13800,31.76,66060,28.35
+Roofers,135490,27.95,58140,26.65
+Sheet metal workers,119770,32.62,67850,29.71
+Structural iron and steel workers,68380,33.79,70280,30.18
+Solar photovoltaic installers,31350,27.84,57900,25.55
+"Helpers--brickmasons, blockmasons, stonemasons, and tile and marble setters",14170,24.48,50920,22.86
+Helpers--carpenters,21680,21.18,44050,21.05
+Helpers--electricians,63630,21.19,44080,20.51
+"Helpers--painters, paperhangers, plasterers, and stucco masons",7490,20.40,42440,19.46
+"Helpers--pipelayers, plumbers, pipefitters, and steamfitters",44330,21.03,43730,20.36
+Helpers--roofers,6030,21.71,45150,21.23
+"Helpers, construction trades, all other",24770,21.70,45140,20.51
+Construction and building inspectors,146720,37.37,77730,35.91
+Elevator and escalator installers and repairers,23790,52.80,109820,52.84
+Fence erectors,24480,24.29,50530,23.07
+Hazardous materials removal workers,51710,27.13,56430,23.78
+Highway maintenance workers,154960,25.52,53080,24.16
+Rail-track laying and maintenance equipment operators,19580,33.05,68740,33.69
+Septic tank servicers and sewer pipe cleaners,30650,25.72,53500,23.98
+Miscellaneous construction and related workers,28380,26.51,55130,24.00
+"Derrick operators, oil and gas",10590,28.95,60210,28.18
+"Rotary drill operators, oil and gas",12600,34.68,72130,32.64
+"Service unit operators, oil and gas",43140,30.04,62470,27.96
+"Excavating and loading machine and dragline operators, surface mining",34480,28.81,59930,27.61
+"Earth drillers, except oil and gas",19450,30.21,62830,28.94
+"Explosives workers, ordnance handling experts, and blasters",5100,32.04,66640,29.51
+Continuous mining machine operators,14000,31.27,65050,29.72
+"Roof bolters, mining",2160,37.55,78100,37.76
+"Loading and moving machine operators, underground mining",5930,34.25,71240,35.82
+"Underground mining machine operators, all other",3180,33.59,69860,33.72
+"Rock splitters, quarry",3320,24.76,51500,23.44
+"Roustabouts, oil and gas",44970,23.65,49200,22.58
+Helpers--extraction workers,6700,24.34,50620,22.95
+"Extraction workers, all other",5540,27.83,57890,27.41
+"First-line supervisors of mechanics, installers, and repairers",617500,40.97,85220,38.39
+"Computer, automated teller, and office machine repairers",65600,24.46,50880,22.99
+"Radio, cellular, and tower equipment installers and repairers",11140,33.59,69870,30.54
+"Telecommunications equipment installers and repairers, except line installers",140920,32.93,68500,30.72
+Avionics technicians,18830,40.09,83380,39.56
+"Electric motor, power tool, and related repairers",14450,28.18,58610,27.02
+"Electrical and electronics installers and repairers, transportation equipment",6940,40.05,83300,40.81
+"Electrical and electronics repairers, commercial and industrial equipment",65010,36.33,75570,35.62
+"Electrical and electronics repairers, powerhouse, substation, and relay",20720,48.44,100760,49.53
+"Electronic equipment installers and repairers, motor vehicles",8550,24.79,51560,23.28
+Audiovisual equipment installers and repairers,19780,27.85,57930,25.29
+Security and fire alarm systems installers,86340,29.31,60960,28.88
+Aircraft mechanics and service technicians,138090,40.74,84740,38.40
+Automotive body and related repairers,149310,28.70,59690,26.39
+Automotive glass installers and repairers,20310,24.25,50430,22.90
+Automotive service technicians and mechanics,704640,27.13,56420,24.34
+Bus and truck mechanics and diesel engine specialists,289960,30.92,64320,29.70
+Farm equipment mechanics and service technicians,37870,27.54,57290,27.19
+"Mobile heavy equipment mechanics, except engines",176600,33.29,69240,31.50
+Rail car repairers,21350,33.98,70680,32.46
+Motorboat mechanics and service technicians,23220,27.92,58070,27.67
+Motorcycle mechanics,13510,25.18,52370,23.35
+Outdoor power equipment and other small engine mechanics,36060,24.04,49990,23.02
+Bicycle repairers,12170,20.55,42730,20.57
+Recreational vehicle service technicians,17430,27.14,56440,25.00
+Tire repairers and changers,108410,19.31,40170,18.13
+Mechanical door repairers,27120,27.67,57540,26.79
+"Control and valve installers and repairers, except mechanical door",48240,36.64,76210,35.74
+"Heating, air conditioning, and refrigeration mechanics and installers",409670,31.14,64780,29.33
+Home appliance repairers,32150,26.94,56040,24.51
+Industrial machinery mechanics,439640,32.91,68460,31.02
+"Maintenance workers, machinery",60020,31.06,64610,29.25
+Millwrights,40330,33.55,69780,31.59
+"Refractory materials repairers, except brickmasons",1080,30.66,63770,29.47
+Electrical power-line installers and repairers,131070,44.22,91970,45.83
+Telecommunications line installers and repairers,97720,35.55,73940,35.73
+Camera and photographic equipment repairers,1650,26.94,56040,25.35
+Medical equipment repairers,65990,31.70,65930,29.64
+Musical instrument repairers and tuners,5380,24.02,49960,22.32
+Watch and clock repairers,1310,34.06,70840,32.32
+"Precision instrument and equipment repairers, all other",9400,34.22,71180,33.17
+"Maintenance and repair workers, general",1529700,25.86,53780,23.84
+Wind turbine service technicians,9980,33.16,68980,30.83
+"Coin, vending, and amusement machine servicers and repairers",26410,23.93,49770,22.81
+Commercial divers,3450,42.46,88320,35.09
+Locksmiths and safe repairers,15040,26.67,55470,24.68
+Manufactured building and mobile home installers,3020,21.83,45410,22.11
+Riggers,22530,32.12,66810,30.12
+Signal and track switch repairers,8720,43.47,90410,44.45
+"Helpers--installation, maintenance, and repair workers",95580,19.95,41490,19.05
+"Installation, maintenance, and repair workers, all other",176300,25.89,53850,23.67
+First-line supervisors of production and operating workers,673430,36.83,76600,35.79
+"Aircraft structure, surfaces, rigging, and systems assemblers",34020,34.34,71420,31.43
+"Coil winders, tapers, and finishers",12840,24.26,50470,23.18
+"Electrical, electronic, and electromechanical assemblers, except coil winders, tapers, and finishers",246970,22.92,47660,22.04
+Engine and other machine assemblers,34000,27.78,57790,25.82
+Structural metal fabricators and fitters,52360,25.98,54030,24.68
+Fiberglass laminators and fabricators,16170,23.82,49550,22.54
+Timing device assemblers and adjusters,250,27.27,56720,30.11
+Miscellaneous assemblers and fabricators,1405030,22.43,46660,21.47
+Bakers,236200,18.50,38480,17.86
+Butchers and meat cutters,136430,20.37,42380,19.30
+"Meat, poultry, and fish cutters and trimmers",145700,18.89,39280,18.41
+Slaughterers and meat packers,69950,20.08,41770,19.29
+"Food and tobacco roasting, baking, and drying machine operators and tenders",20370,22.08,45930,21.54
+Food batchmakers,174520,21.04,43750,20.33
+Food cooking machine operators and tenders,31250,20.47,42570,20.00
+"Food processing workers, all other",65000,19.38,40300,19.08
+"Extruding and drawing machine setters, operators, and tenders, metal and plastic",60840,23.79,49480,22.94
+"Forging machine setters, operators, and tenders, metal and plastic",8930,24.85,51680,23.57
+"Rolling machine setters, operators, and tenders, metal and plastic",25250,25.59,53220,24.10
+"Cutting, punching, and press machine setters, operators, and tenders, metal and plastic",171200,23.28,48430,22.27
+"Drilling and boring machine tool setters, operators, and tenders, metal and plastic",4680,24.91,51810,23.60
+"Grinding, lapping, polishing, and buffing machine tool setters, operators, and tenders, metal and plastic",67000,23.16,48170,22.38
+"Lathe and turning machine tool setters, operators, and tenders, metal and plastic",16710,25.24,52490,24.34
+"Milling and planing machine setters, operators, and tenders, metal and plastic",12460,27.28,56740,25.39
+Machinists,287050,28.52,59320,28.24
+Metal-refining furnace operators and tenders,16780,26.68,55490,26.17
+"Pourers and casters, metal",4560,26.10,54290,24.91
+"Model makers, metal and plastic",2610,32.97,68570,30.45
+"Patternmakers, metal and plastic",1470,29.14,60610,27.89
+Foundry mold and coremakers,12790,23.97,49860,23.13
+"Molding, coremaking, and casting machine setters, operators, and tenders, metal and plastic",150470,22.10,45960,21.32
+"Multiple machine tool setters, operators, and tenders, metal and plastic",124590,24.05,50030,22.68
+Tool and die makers,56930,32.14,66860,30.79
+"Welders, cutters, solderers, and brazers",416210,27.29,56760,25.84
+"Welding, soldering, and brazing machine setters, operators, and tenders",31600,24.15,50220,23.04
+"Heat treating equipment setters, operators, and tenders, metal and plastic",14000,24.26,50450,23.44
+"Layout workers, metal and plastic",5970,31.98,66520,30.71
+"Plating machine setters, operators, and tenders, metal and plastic",32410,21.69,45100,21.14
+"Tool grinders, filers, and sharpeners",5600,25.59,53240,24.07
+"Metal workers and plastic workers, all other",15900,23.36,48580,22.09
+Prepress technicians and workers,23840,24.43,50800,23.41
+Printing press operators,144260,22.77,47360,22.01
+Print binding and finishing workers,33180,21.38,44460,20.33
+Laundry and dry-cleaning workers,198040,16.79,34920,16.78
+"Pressers, textile, garment, and related materials",26120,16.65,34640,16.85
+Sewing machine operators,104880,18.08,37600,17.63
+Shoe and leather workers and repairers,7450,18.83,39160,18.17
+Shoe machine operators and tenders,3280,17.44,36280,17.14
+"Sewers, hand",2190,17.89,37210,17.54
+"Tailors, dressmakers, and custom sewers",13920,21.70,45140,20.02
+Textile bleaching and dyeing machine operators and tenders,5310,19.41,40380,18.36
+"Textile cutting machine setters, operators, and tenders",9000,19.01,39530,18.64
+"Textile knitting and weaving machine setters, operators, and tenders",13030,19.58,40720,19.01
+"Textile winding, twisting, and drawing out machine setters, operators, and tenders",22020,19.29,40120,18.59
+"Extruding and forming machine setters, operators, and tenders, synthetic and glass fibers",12850,23.36,48580,22.29
+Fabric and apparel patternmakers,2950,34.34,71420,30.17
+Upholsterers,20140,22.76,47340,22.28
+"Textile, apparel, and furnishings workers, all other",13530,19.50,40560,17.93
+Cabinetmakers and bench carpenters,77170,23.22,48290,22.44
+Furniture finishers,14480,21.78,45300,21.41
+"Model makers, wood",280,30.61,63670,27.19
+"Patternmakers, wood",220,26.08,54240,23.86
+"Sawing machine setters, operators, and tenders, wood",40850,20.95,43580,20.56
+"Woodworking machine setters, operators, and tenders, except sawing",61420,20.95,43570,20.86
+"Woodworkers, all other",5490,22.15,46070,21.41
+Nuclear power reactor operators,5150,58.36,121380,59.08
+Power distributors and dispatchers,8520,53.52,111320,51.31
+Power plant operators,29320,47.97,99790,49.06
+Stationary engineers and boiler operators,28250,40.37,83960,37.80
+Water and wastewater treatment plant and system operators,128490,30.07,62540,28.86
+Chemical plant and system operators,16610,38.45,79970,37.56
+Gas plant operators,18030,42.65,88710,42.22
+"Petroleum pump system operators, refinery operators, and gaugers",33160,43.57,90630,46.50
+"Plant and system operators, all other",14080,31.59,65700,30.03
+Chemical equipment operators and tenders,139630,29.19,60710,27.90
+"Separating, filtering, clarifying, precipitating, and still machine setters, operators, and tenders",60100,26.94,56030,24.81
+"Crushing, grinding, and polishing machine setters, operators, and tenders",26000,24.70,51380,23.34
+"Grinding and polishing workers, hand",10510,21.64,45020,20.51
+"Mixing and blending machine setters, operators, and tenders",94920,25.04,52090,23.55
+"Cutters and trimmers, hand",6060,19.74,41050,18.28
+"Cutting and slicing machine setters, operators, and tenders",44980,22.82,47460,22.39
+"Extruding, forming, pressing, and compacting machine setters, operators, and tenders",58770,22.72,47260,22.00
+"Furnace, kiln, oven, drier, and kettle operators and tenders",14280,24.49,50940,23.10
+"Inspectors, testers, sorters, samplers, and weighers",597370,25.70,53450,23.35
+Jewelers and precious stone and metal workers,22440,27.87,57960,25.26
+Dental laboratory technicians,34410,26.10,54290,23.85
+Medical appliance technicians,11280,25.35,52730,23.09
+Ophthalmic laboratory technicians,18660,20.76,43190,18.97
+Packaging and filling machine operators and tenders,379060,21.44,44590,20.78
+"Painting, coating, and decorating workers",7940,21.73,45210,20.00
+"Coating, painting, and spraying machine setters, operators, and tenders",158740,25.30,52620,23.20
+Semiconductor processing technicians,31460,28.93,60180,24.73
+Photographic process workers and processing machine operators,4800,22.14,46050,19.52
+Computer numerically controlled tool operators,169450,26.11,54320,24.37
+Computer numerically controlled tool programmers,28500,34.72,72210,32.75
+Adhesive bonding machine operators and tenders,11500,22.53,46850,22.34
+"Cleaning, washing, and metal pickling equipment operators and tenders",14760,21.44,44600,20.93
+Cooling and freezing equipment operators and tenders,6900,21.61,44940,19.87
+Etchers and engravers,7750,22.27,46320,20.82
+"Molders, shapers, and casters, except metal and plastic",33190,22.84,47500,22.20
+"Paper goods machine setters, operators, and tenders",96130,25.40,52840,24.17
+Tire builders,20770,27.48,57160,27.59
+Helpers--production workers,165700,19.77,41120,18.78
+"Production workers, all other",251700,21.34,44380,19.29
+Aircraft cargo handling supervisors,9760,31.26,65010,27.97
+"First-line supervisors of transportation and material moving workers, except aircraft cargo handling supervisors",623640,32.14,66860,30.23
+"Airline pilots, copilots, and flight engineers",103560,,288650,
+Commercial pilots,47630,,146080,
+Air traffic controllers,22510,70.43,146490,71.19
+Airfield operations specialists,15190,30.58,63610,27.33
+Flight attendants,131650,,77440,
+"Ambulance drivers and attendants, except emergency medical technicians",12630,17.41,36210,17.04
+Driver/sales workers,409180,19.58,40730,18.64
+Heavy and tractor-trailer truck drivers,2062040,28.71,59710,28.19
+Light truck drivers,983300,23.45,48770,21.57
+"Bus drivers, school",402930,23.28,48430,23.04
+"Bus drivers, transit and intercity",159240,28.98,60280,28.39
+Shuttle drivers and chauffeurs,248530,19.17,39880,17.93
+Taxi drivers,41050,24.01,49930,20.24
+"Motor vehicle operators, all other",46880,20.40,42430,17.87
+Locomotive engineers,33470,41.30,85900,39.14
+"Rail yard engineers, dinkey operators, and hostlers",3920,32.91,68450,29.14
+"Railroad brake, signal, and switch operators and locomotive firers",12400,33.19,69030,33.10
+Railroad conductors and yardmasters,46440,38.03,79100,37.50
+Subway and streetcar operators,10200,37.10,77170,41.53
+"Rail transportation workers, all other",1120,28.91,60140,27.10
+Sailors and marine oilers,31670,27.32,56830,24.77
+"Captains, mates, and pilots of water vessels",36850,49.87,103720,44.45
+Motorboat operators,2480,27.05,56270,22.85
+Ship engineers,8400,53.75,111790,52.66
+Bridge and lock tenders,3040,26.62,55370,27.74
+Parking attendants,137880,16.82,34990,16.90
+Automotive and watercraft service attendants,102010,17.68,36780,17.15
+Aircraft service attendants,31300,20.83,43330,19.45
+Traffic technicians,7860,29.83,62050,28.41
+Transportation inspectors,24500,42.57,88540,44.28
+Passenger attendants,27110,18.18,37820,18.14
+"Transportation workers, all other",13550,24.47,50890,21.95
+Conveyor operators and tenders,22930,21.68,45080,20.39
+Crane and tower operators,42890,34.68,72130,32.73
+Dredge operators,1040,26.98,56120,23.86
+Hoist and winch operators,2600,32.55,67710,27.14
+Industrial truck and tractor operators,774420,23.25,48370,22.32
+Cleaners of vehicles and equipment,380430,17.78,36980,17.23
+"Laborers and freight, stock, and material movers, hand",2950280,20.32,42260,19.35
+Machine feeders and offbearers,42330,20.99,43660,19.82
+"Packers and packagers, hand",559820,18.05,37540,17.44
+Stockers and order fillers,2833810,19.01,39540,17.95
+Gas compressor and gas pumping station operators,3510,35.87,74610,37.17
+"Pump operators, except wellhead pumpers",9780,30.75,63960,29.70
+Wellhead pumpers,17990,33.83,70370,33.63
+Refuse and recyclable material collectors,147240,25.39,52820,23.89
+"Tank car, truck, and ship loaders",10700,28.83,59970,28.30
+"Material moving workers, all other",23480,21.94,45640,20.10
