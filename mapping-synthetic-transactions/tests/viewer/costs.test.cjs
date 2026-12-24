@@ -32,5 +32,18 @@ const SHOTS = process.env.SHOTS;
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/explorer.png` });
     assert.deepStrictEqual(log.errors.filter((e) => !/ERR_|Failed to load/.test(e)), [], 'no explorer errors');
     console.log(`${links.length} links open the rows they count`);
+    // from the city: Costs is in the header, in the menu on a phone, and one click opens the page
+    for (const w of [1280, 390]) {
+      const { page: p } = await open(url, browser, { width: w, height: 800, throttle: false });
+      await p.goto(url + '?intro=0', { waitUntil: 'domcontentloaded' });
+      await p.waitForFunction((c) => c || document.querySelector('.hdmenu #costs-btn'), w >= 1280, { timeout: 60000, polling: 500 });
+      if (w < 1280) await p.evaluate(() => document.getElementById('menu-btn').click());
+      const s = await p.evaluate(() => { const r = document.getElementById('costs-btn').getBoundingClientRect(), l = document.getElementById('lens-btn'); return { seen: r.width > 0 && r.right <= innerWidth, lens: l.getBoundingClientRect().height }; });
+      assert.ok(s.seen, 'Costs is on screen at ' + w); assert.ok(s.lens < 48, 'Systems lens stays on one line at ' + w);
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/city-${w}.png` });
+      await p.evaluate(() => document.getElementById('costs-btn').click()); await p.waitForURL(/\/costs\/$/, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await p.context().close();
+    }
+    console.log('the city links to the page');
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

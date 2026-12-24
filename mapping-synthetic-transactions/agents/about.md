@@ -122,6 +122,12 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
+## What the day wears down
+
+An ordinary day leaves costs no receipt shows, and they land on someone. **Costs**, in the header, lists 32 of them in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-the-costs-a-day-leaves-have-a-page-of-their-own)).
+
+[Try it →](https://medianville.jasonjames.works/costs/)
+
 ## How it was made
 
 **Simulate, don’t write.** No one, human or model, can write 200,000 consistent records by hand: money wouldn’t reconcile, and people would be in two places at once. So code does it.

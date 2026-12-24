@@ -126,6 +126,12 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
+## What the day wears down
+
+An ordinary day leaves costs no receipt shows, and they land on someone. **Costs**, in the header, lists 32 of them in five groups (pollution, using up what can't be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day's records where there are any ([6.12](story/decisions.md#612-the-costs-a-day-leaves-have-a-page-of-their-own)).
+
+[Try it →](https://medianville.jasonjames.works/costs/)
+
 ## For agents and LLMs
 
 Start at [llms.txt](https://medianville.jasonjames.works/llms.txt). Plain-markdown pages cover the method, data dictionary, runs and districts, and "Copy for AI" copies a record with context. Data is CC BY 4.0; cite it as synthetic.
