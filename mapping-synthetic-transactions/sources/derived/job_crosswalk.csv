@@ -1,0 +1,558 @@
+job,oews_occupation
+911 dispatcher,Public safety telecommunicators
+CNC operator,Computer numerically controlled tool operators
+HR manager,Human resources managers
+HR specialist,Human resources specialists
+HVAC technician,"Heating, air conditioning, and refrigeration mechanics and installers"
+IT consultant,"Computer occupations, all other"
+IT manager,Computer and information systems managers
+IT support specialist,Computer user support specialists
+MRI technologist,Magnetic resonance imaging technologists
+Social Security claims specialist,"Eligibility interviewers, government programs"
+TV producer,Producers and directors
+UX designer,Web and digital interface designers
+VA clinic clerk,"Office clerks, general"
+VA nurse,Registered nurses
+WIC nutritionist,Dietitians and nutritionists
+academic advisor,"Educational, guidance, and career counselors and advisors"
+accountant,Accountants and auditors
+activities assistant,Recreation workers
+actor,Actors
+actuary,Actuaries
+administrative assistant,"Secretaries and administrative assistants, except legal, medical, and executive"
+admissions counselor,"Educational, guidance, and career counselors and advisors"
+adult education teacher,"Adult basic education, adult secondary education, and English as a second language instructors"
+advertising sales agent,Advertising sales agents
+after-school program leader,Recreation workers
+air traffic controller,Air traffic controllers
+aircraft mechanic,Aircraft mechanics and service technicians
+airline ticket agent,Reservation and transportation ticket agents and travel clerks
+airport ground crew,"Laborers and freight, stock, and material movers, hand"
+airport security officer,Transportation security screeners
+anesthesiologist,Anesthesiologists
+animal caretaker,Animal caretakers
+animal control officer,Animal control workers
+apartment maintenance technician,"Maintenance and repair workers, general"
+appliance repair technician,Home appliance repairers
+appraiser,Property appraisers and assessors
+architect,"Architects, except landscape and naval"
+archivist,Archivists
+armored truck guard,Security guards
+art teacher,"Secondary school teachers, except special and career/technical education"
+artist,"Fine artists, including painters, sculptors, and illustrators"
+assembler,Miscellaneous assemblers and fabricators
+assistant principal,"Education administrators, kindergarten through secondary"
+athletic trainer,Athletic trainers
+attorney,Lawyers
+audio engineer,Broadcast technicians
+auditor,Accountants and auditors
+auto body repairer,Automotive body and related repairers
+auto mechanic,Automotive service technicians and mechanics
+auto shop manager,"First-line supervisors of mechanics, installers, and repairers"
+baggage handler,"Laborers and freight, stock, and material movers, hand"
+bailiff,Bailiffs
+baker,Bakers
+bank teller,Tellers
+barback,Dining room and cafeteria attendants and bartender helpers
+barber,Barbers
+barista,Fast food and counter workers
+bartender,Bartenders
+bellhop,Baggage porters and bellhops
+benefits caseworker,Healthcare social workers
+bicycle mechanic,Bicycle repairers
+biologist,"Biological scientists, all other"
+boiler operator,Stationary engineers and boiler operators
+bookkeeper,"Bookkeeping, accounting, and auditing clerks"
+bowling and gaming attendant,Amusement and recreation attendants
+branch manager,Financial managers
+bricklayer,Brickmasons and blockmasons
+broadcast technician,Broadcast technicians
+budget analyst,Budget analysts
+building inspector,Construction and building inspectors
+building maintenance worker,"Maintenance and repair workers, general"
+bus mechanic,Bus and truck mechanics and diesel engine specialists
+busser,Dining room and cafeteria attendants and bartender helpers
+butcher,Butchers and meat cutters
+cabinetmaker,Cabinetmakers and bench carpenters
+cable customer service rep,Customer service representatives
+call center representative,Customer service representatives
+camera operator,"Camera operators, television, video, and film"
+campus cook,"Cooks, institution and cafeteria"
+campus food service worker,"Food servers, nonrestaurant"
+campus groundskeeper,Landscaping and groundskeeping workers
+campus security officer,Security guards
+car detailer,Cleaners of vehicles and equipment
+car salesperson,Retail salespersons
+car wash attendant,Cleaners of vehicles and equipment
+carpenter,Carpenters
+carpet cleaner,"Janitors and cleaners, except maids and housekeeping cleaners"
+cashier,Cashiers
+caterer,Chefs and head cooks
+chaplain,Clergy
+chef,Chefs and head cooks
+chemist,Chemists
+child care center director,"Education and childcare administrators, preschool and daycare"
+child care worker,Childcare workers
+child welfare worker,"Child, family, and school social workers"
+chiropractor,Chiropractors
+church administrator,"Office clerks, general"
+church custodian,"Janitors and cleaners, except maids and housekeeping cleaners"
+church musician,Musicians and singers
+cinema worker,"Ushers, lobby attendants, and ticket takers"
+city administrator,General and operations managers
+city office assistant,"Secretaries and administrative assistants, except legal, medical, and executive"
+city planner,Urban and regional planners
+civil engineer,Civil engineers
+claims adjuster,"Claims adjusters, examiners, and investigators"
+claims processing clerk,Insurance claims and policy processing clerks
+cleaning supervisor,First-line supervisors of housekeeping and janitorial workers
+clergy,Clergy
+clothes presser,"Pressers, textile, garment, and related materials"
+coach,Coaches and scouts
+code enforcement officer,Compliance officers
+collections agent,Bill and account collectors
+college advisor,"Educational, guidance, and career counselors and advisors"
+college professor,"Postsecondary teachers, all other"
+college staff member,"Business operations specialists, all other"
+community college instructor,"Postsecondary teachers, all other"
+community health worker,Community health workers
+community organizer,"Community and social service specialists, all other"
+compliance officer,Compliance officers
+computer repair technician,"Computer, automated teller, and office machine repairers"
+concierge,Concierges
+concrete finisher,Cement masons and concrete finishers
+construction laborer,Construction laborers
+construction manager,Construction managers
+construction office manager,"Office clerks, general"
+copy editor,Editors
+copywriter,Writers and authors
+corporate accountant,Accountants and auditors
+corporate financial analyst,Financial and investment analysts
+corrections officer,Correctional officers and jailers
+corrections sergeant,First-line supervisors of correctional officers
+court clerk,"Court, municipal, and license clerks"
+court interpreter,Interpreters and translators
+court reporter,Court reporters and simultaneous captioners
+crane operator,Crane and tower operators
+credit analyst,Credit analysts
+crew leader,"First-line supervisors of farming, fishing, and forestry workers"
+crew supervisor,"First-line supervisors of landscaping, lawn service, and groundskeeping workers"
+crop farmworker,"Farmworkers and laborers, crop, nursery, and greenhouse"
+crossing guard,Crossing guards and flaggers
+curator,Curators
+customer service associate,Customer service representatives
+customer service representative,Customer service representatives
+dairy and livestock worker,"Farmworkers, farm, ranch, and aquacultural animals"
+dance teacher,Self-enrichment teachers
+dancer,Dancers
+data center technician,Computer network support specialists
+data entry clerk,Data entry keyers
+data scientist,Data scientists
+delivery truck driver,Light truck drivers
+dental assistant,Dental assistants
+dental hygienist,Dental hygienists
+dental lab technician,Dental laboratory technicians
+dental office manager,First-line supervisors of office and administrative support workers
+dentist,"Dentists, general"
+detective,Detectives and criminal investigators
+diesel mechanic,Bus and truck mechanics and diesel engine specialists
+dietitian,Dietitians and nutritionists
+dishwasher,Dishwashers
+dispatcher,"Dispatchers, except police, fire, and ambulance"
+distribution manager,"Transportation, storage, and distribution managers"
+dog trainer,Animal trainers
+drafter,Architectural and civil drafters
+driver's license examiner,"Court, municipal, and license clerks"
+drywall installer,Drywall and ceiling tile installers
+editor,Editors
+elections clerk,"Court, municipal, and license clerks"
+electrical engineer,Electrical engineers
+electrical lineworker,Electrical power-line installers and repairers
+electrician,Electricians
+electronics assembler,"Electrical, electronic, and electromechanical assemblers, except coil winders, tapers, and finishers"
+elementary school teacher,"Elementary school teachers, except special education"
+elevator mechanic,Elevator and escalator installers and repairers
+eligibility interviewer,"Eligibility interviewers, government programs"
+embalmer,Embalmers
+emergency medical technician,Emergency medical technicians
+emergency physician,Emergency medicine physicians
+engineer,"Engineers, all other"
+engineering technician,Civil engineering technologists and technicians
+environmental specialist,"Environmental scientists and specialists, including health"
+epidemiologist,Epidemiologists
+equipment operator,Operating engineers and other construction equipment operators
+esthetician,Skincare specialists
+event planner,"Meeting, convention, and event planners"
+executive,Chief executives
+executive assistant,Executive secretaries and executive administrative assistants
+farm equipment operator,Agricultural equipment operators
+farm manager,"Farmers, ranchers, and other agricultural managers"
+farm mechanic,Farm equipment mechanics and service technicians
+farmer,"Farmers, ranchers, and other agricultural managers"
+fast food cook,"Cooks, fast food"
+fast food worker,Fast food and counter workers
+federal law enforcement officer,Detectives and criminal investigators
+federal program specialist,"Business operations specialists, all other"
+fence installer,Fence erectors
+financial advisor,Personal financial advisors
+financial analyst,Financial and investment analysts
+fire captain,First-line supervisors of firefighting and prevention workers
+firefighter,Firefighters
+fitness and dance instructor,Exercise trainers and group fitness instructors
+fitness trainer,Exercise trainers and group fitness instructors
+fleet mechanic,Bus and truck mechanics and diesel engine specialists
+flooring installer,"Floor layers, except carpet, wood, and hard tiles"
+florist,Floral designers
+food inspector,Agricultural inspectors
+food production worker,Food batchmakers
+food vendor,Fast food and counter workers
+forklift operator,Industrial truck and tractor operators
+fraud investigator,Financial examiners
+freelance designer,Graphic designers
+freight handler,"Laborers and freight, stock, and material movers, hand"
+fundraiser,Fundraisers
+funeral attendant,Funeral attendants
+funeral director,"Morticians, undertakers, and funeral arrangers"
+furniture delivery driver,Light truck drivers
+garbage truck driver,Heavy and tractor-trailer truck drivers
+general contractor,First-line supervisors of construction trades and extraction workers
+glazier,Glaziers
+golf course groundskeeper,Landscaping and groundskeeping workers
+golf pro,Coaches and scouts
+graphic designer,Graphic designers
+grocery deli worker,Fast food and counter workers
+hair stylist,"Hairdressers, hairstylists, and cosmetologists"
+hairdresser,"Hairdressers, hairstylists, and cosmetologists"
+hand packer,"Packers and packagers, hand"
+handyman,"Maintenance and repair workers, general"
+health educator,Health education specialists
+health inspector,Occupational health and safety specialists
+health services manager,Medical and health services managers
+heart monitor technician,Cardiovascular technologists and technicians
+high school teacher,"Secondary school teachers, except special and career/technical education"
+highway maintenance worker,Highway maintenance workers
+home child care provider,Childcare workers
+home health aide,Home health and personal care aides
+home inspector,Construction and building inspectors
+hospital admissions clerk,"Interviewers, except eligibility and loan"
+hospital cook,"Cooks, institution and cafeteria"
+hospital food service worker,"Food servers, nonrestaurant"
+hospital housekeeper,Maids and housekeeping cleaners
+host,"Hosts and hostesses, restaurant, lounge, and coffee shop"
+hotel desk clerk,"Hotel, motel, and resort desk clerks"
+hotel housekeeper,Maids and housekeeping cleaners
+hotel maintenance worker,"Maintenance and repair workers, general"
+hotel manager,Lodging managers
+house cleaner,Maids and housekeeping cleaners
+housing inspector,Construction and building inspectors
+independent consultant,Management analysts
+industrial electrician,Electricians
+industrial engineer,Industrial engineers
+information security analyst,Information security analysts
+instructional coordinator,Instructional coordinators
+insulation installer,"Insulation workers, floor, ceiling, and wall"
+insurance agent,Insurance sales agents
+insurance call center rep,Customer service representatives
+interior designer,Interior designers
+inventory clerk,"Shipping, receiving, and inventory clerks"
+ironworker,Structural iron and steel workers
+irrigation technician,Landscaping and groundskeeping workers
+janitor,"Janitors and cleaners, except maids and housekeeping cleaners"
+jeweler,Jewelers and precious stone and metal workers
+job counselor,"Educational, guidance, and career counselors and advisors"
+judge,"Judges, magistrate judges, and magistrates"
+kennel attendant,Animal caretakers
+kindergarten teacher,"Kindergarten teachers, except special education"
+lab technician,Clinical laboratory technologists and technicians
+landscaper,Landscaping and groundskeeping workers
+landscaping worker,Landscaping and groundskeeping workers
+laundry worker,Laundry and dry-cleaning workers
+law office manager,Administrative services managers
+leasing agent,Counter and rental clerks
+legal secretary,Legal secretaries and administrative assistants
+librarian,Librarians and media collections specialists
+library assistant,"Library assistants, clerical"
+library technician,Library technicians
+licensed practical nurse,Licensed practical and licensed vocational nurses
+lifeguard,"Lifeguards, ski patrol, and other recreational protective service workers"
+line cook,"Cooks, restaurant"
+livestock handler,"Farmworkers, farm, ranch, and aquacultural animals"
+loan officer,Loan officers
+logging worker,Logging equipment operators
+logistics coordinator,Logisticians
+loss prevention officer,Security guards
+machine operator,"Cutting, punching, and press machine setters, operators, and tenders, metal and plastic"
+machinist,Machinists
+mail carrier,Postal service mail carriers
+mail sorter,"Postal service mail sorters, processors, and processing machine operators"
+maintenance mechanic,Industrial machinery mechanics
+maintenance supervisor,"First-line supervisors of mechanics, installers, and repairers"
+management consultant,Management analysts
+marketing consultant,Market research analysts and marketing specialists
+marketing manager,Marketing managers
+marketing specialist,Market research analysts and marketing specialists
+massage therapist,Massage therapists
+material handler,"Laborers and freight, stock, and material movers, hand"
+meat cutter,"Meat, poultry, and fish cutters and trimmers"
+mechanical engineer,Mechanical engineers
+medical assistant,Medical assistants
+medical billing clerk,Billing and posting clerks
+medical equipment repairer,Medical equipment repairers
+medical interpreter,Interpreters and translators
+medical receptionist,Receptionists and information clerks
+medical records specialist,Medical records specialists
+medical scribe,Medical transcriptionists
+medical secretary,Medical secretaries and administrative assistants
+membership organization staff,"Community and social service specialists, all other"
+mental health counselor,"Substance abuse, behavioral disorder, and mental health counselors"
+metal finisher,"Grinding, lapping, polishing, and buffing machine tool setters, operators, and tenders, metal and plastic"
+meteorologist,Atmospheric and space scientists
+meter reader,"Meter readers, utilities"
+middle school teacher,"Middle school teachers, except special and career/technical education"
+military recruiter,Human resources specialists
+millwright,Millwrights
+mortgage processor,Loan interviewers and clerks
+mover,"Laborers and freight, stock, and material movers, hand"
+municipal clerk,"Court, municipal, and license clerks"
+museum educator,Curators
+museum guide,Tour and travel guides
+music and tutoring teacher,Self-enrichment teachers
+music teacher,"Secondary school teachers, except special and career/technical education"
+musician,Musicians and singers
+nail technician,Manicurists and pedicurists
+nanny,Childcare workers
+network administrator,Network and computer systems administrators
+news anchor,"News analysts, reporters, and journalists"
+nonprofit director,Social and community service managers
+nonprofit program coordinator,"Community and social service specialists, all other"
+nurse practitioner,Nurse practitioners
+nursing assistant,Nursing assistants
+nursing home cook,"Cooks, institution and cafeteria"
+nursing instructor,"Nursing instructors and teachers, postsecondary"
+obstetrician,Obstetricians and gynecologists
+occupational therapist,Occupational therapists
+occupational therapy assistant,Occupational therapy assistants
+office clerk,"Office clerks, general"
+office manager,First-line supervisors of office and administrative support workers
+oil change technician,Automotive service technicians and mechanics
+operations manager,General and operations managers
+optician,"Opticians, dispensing"
+optometric assistant,Ophthalmic medical technicians
+optometrist,Optometrists
+order clerk,Order clerks
+overnight stocker,Stockers and order fillers
+package sorter,"Laborers and freight, stock, and material movers, hand"
+packaging operator,Packaging and filling machine operators and tenders
+packing shed worker,"Graders and sorters, agricultural products"
+painter,"Painters, construction and maintenance"
+paralegal,Paralegals and legal assistants
+paramedic,Paramedics
+parcel delivery driver,Light truck drivers
+park ranger,Recreation workers
+parking attendant,Parking attendants
+parking enforcement officer,Parking enforcement workers
+parks and recreation worker,Recreation workers
+parks groundskeeper,Landscaping and groundskeeping workers
+parts counter worker,Parts salespersons
+patient transporter,Orderlies
+paving equipment operator,"Paving, surfacing, and tamping equipment operators"
+pawnbroker,Counter and rental clerks
+payroll clerk,Payroll and timekeeping clerks
+pediatrician,"Pediatricians, general"
+peer support specialist,Social and human service assistants
+permit clerk,"Court, municipal, and license clerks"
+personal banker,"Securities, commodities, and financial services sales agents"
+personal shopper,Stockers and order fillers
+pest control technician,Pest control workers
+pet groomer,Animal caretakers
+pharmacist,Pharmacists
+pharmacy technician,Pharmacy technicians
+phlebotomist,Phlebotomists
+phone repair technician,"Computer, automated teller, and office machine repairers"
+photographer,Photographers
+photojournalist,Photographers
+physical education teacher,"Secondary school teachers, except special and career/technical education"
+physical therapist,Physical therapists
+physical therapist assistant,Physical therapist assistants
+physician,"Physicians, all other"
+physician assistant,Physician assistants
+piano teacher,Self-enrichment teachers
+pipefitter,"Plumbers, pipefitters, and steamfitters"
+pizza delivery driver,Driver/sales workers
+plant manager,General and operations managers
+plant office administrator,"Office clerks, general"
+plant operator,Power plant operators
+plastic molding operator,"Molding, coremaking, and casting machine setters, operators, and tenders, metal and plastic"
+plumber,"Plumbers, pipefitters, and steamfitters"
+police officer,Police and sheriff's patrol officers
+police sergeant,First-line supervisors of police and detectives
+postal clerk,Postal service clerks
+postal inspector,Detectives and criminal investigators
+postmaster,Postmasters and mail superintendents
+power dispatcher,Power distributors and dispatchers
+prep cook,Food preparation workers
+preschool teacher,"Preschool teachers, except special education"
+press operator,"Cutting, punching, and press machine setters, operators, and tenders, metal and plastic"
+printing press operator,Printing press operators
+private investigator,Private detectives and investigators
+private school teacher,"Elementary school teachers, except special education"
+probation officer,Probation officers and correctional treatment specialists
+produce grader,"Graders and sorters, agricultural products"
+production manager,Industrial production managers
+production planner,"Production, planning, and expediting clerks"
+production supervisor,First-line supervisors of production and operating workers
+project estimator,Cost estimators
+project manager,Project management specialists
+projectionist,Motion picture projectionists
+propane delivery driver,Light truck drivers
+property manager,"Property, real estate, and community association managers"
+property tax assessor,Property appraisers and assessors
+psychiatric technician,Psychiatric technicians
+psychiatrist,Psychiatrists
+psychologist,Clinical and counseling psychologists
+public civil engineer,Civil engineers
+public health nurse,Registered nurses
+public relations specialist,Public relations specialists
+public school teacher,"Elementary school teachers, except special education"
+public works maintenance worker,"Maintenance and repair workers, general"
+purchasing agent,Buyers and purchasing agents
+quality inspector,"Inspectors, testers, sorters, samplers, and weighers"
+quarry equipment operator,Operating engineers and other construction equipment operators
+radiologic technologist,Radiologic technologists and technicians
+radiologist,Radiologists
+rancher,"Farmers, ranchers, and other agricultural managers"
+real estate agent,Real estate sales agents
+real estate broker,Real estate brokers
+real estate office assistant,"Office clerks, general"
+receptionist,Receptionists and information clerks
+recreation attendant,Amusement and recreation attendants
+recreation program leader,Recreation workers
+recruiter,Human resources specialists
+recycling sorter,Refuse and recyclable material collectors
+referee,"Umpires, referees, and other sports officials"
+regional manager,General and operations managers
+registered nurse,Registered nurses
+rental counter clerk,Counter and rental clerks
+reporter,"News analysts, reporters, and journalists"
+research analyst,Market research analysts and marketing specialists
+research assistant,Social science research assistants
+respiratory therapist,Respiratory therapists
+restaurant manager,Food service managers
+restaurant owner,Food service managers
+retail salesperson,Retail salespersons
+retail supervisor,First-line supervisors of retail sales workers
+rideshare and delivery driver,Light truck drivers
+rock crusher operator,"Crushing, grinding, and polishing machine setters, operators, and tenders"
+roofer,Roofers
+safety specialist,Occupational health and safety specialists
+sales manager,Sales managers
+sales supervisor,First-line supervisors of non-retail sales workers
+salon receptionist,Receptionists and information clerks
+sawmill operator,"Sawing machine setters, operators, and tenders, wood"
+school bus driver,"Bus drivers, school"
+school bus monitor,School bus monitors
+school cafeteria worker,"Food servers, nonrestaurant"
+school cook,"Cooks, institution and cafeteria"
+school counselor,"Educational, guidance, and career counselors and advisors"
+school custodian,"Janitors and cleaners, except maids and housekeeping cleaners"
+school librarian,Librarians and media collections specialists
+school maintenance worker,"Maintenance and repair workers, general"
+school nurse,Registered nurses
+school principal,"Education administrators, kindergarten through secondary"
+school psychologist,School psychologists
+school secretary,"Secretaries and administrative assistants, except legal, medical, and executive"
+school speech therapist,Speech-language pathologists
+security guard,Security guards
+senior center activities leader,Recreation workers
+server,Waiters and waitresses
+service advisor,Customer service representatives
+shampoo assistant,Shampooers
+sheet metal worker,Sheet metal workers
+sheriff's deputy,Police and sheriff's patrol officers
+shift supervisor,First-line supervisors of food preparation and serving workers
+shipping and receiving clerk,"Shipping, receiving, and inventory clerks"
+shoe repairer,Shoe and leather workers and repairers
+shop owner,First-line supervisors of retail sales workers
+shuttle driver,Shuttle drivers and chauffeurs
+sign maker,Print binding and finishing workers
+site foreman,First-line supervisors of construction trades and extraction workers
+small engine mechanic,Outdoor power equipment and other small engine mechanics
+social worker,Healthcare social workers
+software developer,Software developers
+software tester,Software quality assurance analysts and testers
+solar panel installer,Solar photovoltaic installers
+special education aide,"Teaching assistants, except postsecondary"
+special education teacher,"Special education teachers, kindergarten and elementary school"
+speech therapist,Speech-language pathologists
+stagehand,Audio and video technicians
+state office clerk,"Office clerks, general"
+sterile processing technician,Medical equipment preparers
+stock clerk,Stockers and order fillers
+storage facility manager,"Property, real estate, and community association managers"
+store manager,First-line supervisors of retail sales workers
+substance abuse counselor,"Substance abuse, behavioral disorder, and mental health counselors"
+substation technician,"Electrical and electronics repairers, powerhouse, substation, and relay"
+substitute teacher,"Substitute teachers, short-term"
+surgeon,"Surgeons, all other"
+surgical technologist,Surgical technologists
+surveyor,Surveyors
+swimming instructor,Self-enrichment teachers
+systems analyst,Computer systems analysts
+tailor,"Tailors, dressmakers, and custom sewers"
+tax collector,"Tax examiners and collectors, and revenue agents"
+tax preparer,Tax preparers
+teaching assistant,"Teaching assistants, except postsecondary"
+technical sales representative,"Sales representatives, wholesale and manufacturing, technical and scientific products"
+telecom installer,"Telecommunications equipment installers and repairers, except line installers"
+telecom sales rep,"Sales representatives of services, except advertising, insurance, financial services, and travel"
+telemarketer,Telemarketers
+temp laborer,"Laborers and freight, stock, and material movers, hand"
+theater director,Producers and directors
+tile setter,Tile and stone setters
+tire technician,Tire repairers and changers
+title examiner,"Title examiners, abstractors, and searchers"
+toll collector,Cashiers
+tool and die maker,Tool and die makers
+tow truck driver,"Motor vehicle operators, all other"
+trade school instructor,"Career/technical education teachers, postsecondary"
+traffic flagger,Crossing guards and flaggers
+training specialist,Training and development specialists
+transit bus operator,"Bus drivers, transit and intercity"
+translator,Interpreters and translators
+trash collector,Refuse and recyclable material collectors
+travel agent,Travel agents
+tree trimmer,Tree trimmers and pruners
+truck driver,Heavy and tractor-trailer truck drivers
+truck owner-operator,Heavy and tractor-trailer truck drivers
+tutor,Tutors
+ultrasound technologist,Diagnostic medical sonographers
+underwriter,Insurance underwriters
+union representative,Labor relations specialists
+usher,"Ushers, lobby attendants, and ticket takers"
+utility customer service rep,Customer service representatives
+utility engineer,"Engineers, all other"
+utility field technician,"Control and valve installers and repairers, except mechanical door"
+venue manager,"Entertainment and recreation managers, except gambling"
+veterinarian,Veterinarians
+veterinary assistant,Veterinary assistants and laboratory animal caretakers
+veterinary receptionist,Receptionists and information clerks
+veterinary technician,Veterinary technologists and technicians
+victim advocate,Social and human service assistants
+video editor,Film and video editors
+videographer,"Camera operators, television, video, and film"
+volunteer coordinator,"Community and social service specialists, all other"
+warehouse picker,Stockers and order fillers
+warehouse supervisor,"First-line supervisors of transportation and material moving workers, except aircraft cargo handling supervisors"
+warehouse worker,"Laborers and freight, stock, and material movers, hand"
+wastewater operator,Water and wastewater treatment plant and system operators
+water main repair worker,Pipelayers
+water quality technician,"Environmental science and protection technicians, including health"
+water treatment operator,Water and wastewater treatment plant and system operators
+web developer,Web developers
+welder,"Welders, cutters, solderers, and brazers"
+wholesale sales representative,"Sales representatives, wholesale and manufacturing, except technical and scientific products"
+window cleaner,"Janitors and cleaners, except maids and housekeeping cleaners"
+window dresser,Merchandise displayers and window trimmers
+writer,Writers and authors
+yoga instructor,Exercise trainers and group fitness instructors
+youth pastor,Clergy
