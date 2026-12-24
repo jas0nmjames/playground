@@ -66,7 +66,7 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
 
 - **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.
-- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
+- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. [What the day wears down](https://medianville.jasonjames.works/costs/) lists these costs beside the ones the records can count.
 - **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
 - **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.

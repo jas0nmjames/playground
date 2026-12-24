@@ -1075,6 +1075,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Netlify's older plans include 100 messages a month, so a flood of spam could cost money. Renaming a field hides older messages' values in Netlify's list.
 - **Who:** Jason asked for it and chose this version from sketches, on a proposal. **When:** 2026-12-24.
 
+### 6.12 The costs a day leaves have a page of their own
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** A page at `/costs/`, **What the day wears down**, lists 32 costs no receipt shows, in five groups: pollution, using up what can't be replaced, relationships and community, health, and fair markets and power. Each says who carries it, what could build it back up, what the baseline day's records can show, and a source. A cost with no records is listed and says so. A second part counts who carries several at once: a tight budget, caring for someone, night or changing hours, no car, and a disability in a city not built around it. The page starts from the harm, not the transaction.
+- **How the counts are kept right:** `tools/day_costs.py` counts the default run and writes the page. Each count's link opens the data explorer on exactly those rows, through a new kind of address (`#records?job=…&outcome=…`), and a test compares the two.
+- **Why:** The project counts unpaid labor, but other costs of a day were in none of its views. Only a page can hold all of them, including the ones the simulator can't see.
+- **Considered:** Projecting days into the future (dropped: not actionable); "Who carries it" in the city's own details, which shows one moment but never noise or lost habitat, and could follow. Sketches: project files externalities-wireframes/.
+- **Cost:** Race isn't in the overlap count, though intersectionality is where the question comes from: race changes nothing in the simulator yet, so a chart would make real gaps look small. The page says so. Sources were checked through search summaries, not read in full, and the page says that too.
+- **Who:** Jason set the direction, the groups' starting point and the request for wider reading, and chose the page from sketches; Claude proposed the last two groups and the wording. **When:** 2026-12-24.
+
 ## 7. Polish pass (2026-11-22)
 
 ### 7.1 The viewer opens in Live

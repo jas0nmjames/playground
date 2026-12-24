@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!-- Written by tools/day_costs.py from costs/page.template and data/runs/v2/medianville_2027-03-03.zip. Edit those, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the day wears down · Medianville</title>
+<meta name="description" content="Costs an ordinary day in Medianville leaves that no receipt shows: who carries them, what could build things back up, and what the simulated records can and can’t say.">
+<link rel="canonical" href="https://medianville.jasonjames.works/costs/">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
+<meta property="og:title" content="What the day wears down · Medianville">
+<meta property="og:description" content="Costs an ordinary day in Medianville leaves that no receipt shows: who carries them, what could build things back up, and what the simulated records can and can’t say.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* What the day wears down: the impact page's design system. No JavaScript. */
+:root { --page:#F3F5F8; --surface:#FFFFFF; --ink:#0E1B2E; --ink2:#5B6676; --line:#DDE2EA; --ctrl:#7D8797; --blue:#1F5AF0; --r:12px;
+  --shadow:0 1px 2px rgba(14,27,46,.06), 0 6px 20px rgba(14,27,46,.08); --ui: Figtree, "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:16px; }
+body { margin:0; font-family:var(--ui); color:var(--ink); background:var(--page); font-variant-numeric:tabular-nums lining-nums; -webkit-font-smoothing:antialiased; line-height:1.6; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+a { color:var(--blue); text-underline-offset:2px; }
+.skip { position:absolute; left:-999px; top:8px; background:var(--surface); padding:8px 12px; border-radius:8px; z-index:5; }
+.skip:focus { left:8px; }
+header.top { display:flex; align-items:center; gap:10px 18px; padding:10px 20px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-right:auto; }
+.brand b { font-size:18px; font-weight:700; letter-spacing:-.01em; }
+.chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; line-height:1.3; }
+nav.site { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight:600; font-size:14px; color:var(--ink2); display:flex; align-items:center; text-decoration:none; line-height:1.3; }
+nav.site a:hover { background:var(--page); color:var(--ink); }
+nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
+main { padding:32px 16px 56px; }
+article { max-width:60rem; margin:0 auto; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:36px 44px 40px; }
+article > * { max-width:68ch; }
+h1 { font-size:36px; line-height:1.1; letter-spacing:-.02em; margin:14px 0 14px; }
+.lede { font-size:18px; color:var(--ink); }
+h2 { font-size:22px; line-height:1.25; letter-spacing:-.01em; margin:40px 0 10px; padding-top:24px; border-top:1px solid var(--line); }
+h3 { font-size:16px; margin:22px 0 6px; }
+p, li { font-size:16px; }
+p { margin:0 0 14px; }
+ul, ol { padding-left:22px; margin:0 0 14px; }
+li { margin:0 0 6px; }
+li::marker { color:var(--ink2); }
+.note { font-size:14.5px; color:var(--ink2); }
+footer { max-width:60rem; margin:18px auto 0; padding:0 4px; font-size:13px; color:var(--ink2); }
+footer a { color:var(--ink2); }
+.kicker { font-size:13px; font-weight:700; color:var(--ink2); text-decoration:none; }
+.kicker:hover { color:var(--blue); }
+.und { display:inline-block; font-size:13px; font-weight:700; color:var(--ink2); border:1.5px dashed var(--ctrl); border-radius:999px; padding:1px 10px; white-space:nowrap; line-height:1.5; }
+.key { list-style:none; padding:0; margin:18px 0 26px; display:grid; gap:4px; }
+.key li { margin:0; }
+article > .grp { max-width:none; }
+.grp { border-top:1px solid var(--line); }
+.grp > summary { display:flex; align-items:center; gap:4px 14px; min-height:60px; padding:10px 0; cursor:pointer; list-style:none; }
+.grp > summary::-webkit-details-marker { display:none; }
+.grp > summary::before { content:""; flex:none; width:9px; height:9px; margin:0 4px 0 3px; border:solid var(--ink2); border-width:0 2px 2px 0; transform:rotate(-45deg); }
+.grp[open] > summary::before { transform:rotate(45deg); }
+.grp > summary h2 { margin:0; padding:0; border:0; flex:1; }
+.grp > summary span { font-size:14.5px; color:var(--ink2); }
+.costs { list-style:none; margin:0 0 20px; padding:0; }
+.costs > li { display:grid; grid-template-columns:15rem 1fr; gap:4px 28px; margin:0; padding:18px 0 16px; border-top:1px solid var(--line); }
+.costs h3 { margin:0; font-size:17px; line-height:1.3; }
+.costs p { margin:0; }
+.costs .adds { grid-column:1; font-size:14.5px; color:var(--ink2); line-height:1.45; grid-row:2 / span 3; }
+.costs dl { grid-column:2; grid-row:1 / span 2; margin:0 0 8px; display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; font-size:15px; line-height:1.45; }
+.costs dt { font-size:13px; font-weight:700; color:var(--ink2); }
+.costs dd { margin:0; }
+.costs .rec { grid-column:2; font-weight:600; line-height:1.45; }
+.costs .src { grid-column:2; font-size:14px; color:var(--ink2); line-height:1.45; margin-top:4px; }
+table.several { border-collapse:collapse; width:100%; max-width:34rem; margin:6px 0 18px; }
+table.several caption { text-align:left; font-size:15px; font-weight:700; padding:0 0 8px; }
+table.several th { text-align:left; font-weight:400; font-size:15px; width:9.5rem; padding:5px 0; }
+table.several td { padding:5px 0; }
+table.several i { display:block; height:14px; border-radius:4px; background:#3A4558; }
+table.several .n { width:4rem; text-align:right; font-weight:700; font-size:15px; }
+@media (max-width:640px) {
+  header.top { padding:10px 16px; }
+  main { padding:16px 0 40px; }
+  article { border-radius:0; box-shadow:none; padding:24px 16px 28px; }
+  h1 { font-size:30px; }
+  .lede { font-size:17px; }
+  footer { padding:0 16px; }
+  .grp > summary { flex-wrap:wrap; }
+  .grp > summary h2 { font-size:19px; flex:1 0 calc(100% - 40px); }
+  .grp > summary span { padding-left:30px; }
+  .costs > li { display:block; }
+  .costs .adds { margin:2px 0 10px; }
+  .costs dl { grid-template-columns:1fr; gap:8px; margin-bottom:10px; }
+  table.several th { width:7.6rem; }
+}
+</style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+  <div class="brand">
+    <b>Medianville</b>
+    <span class="chip">Simulated city · no real people</span>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">The city</a>
+    <a href="../explorer/">Data</a>
+    <a href="../about/">About</a>
+    <a href="../feedback/">Feedback</a>
+  </nav>
+</header>
+
+<main id="content">
+<article>
+  <a class="kicker" href="../about/">About Medianville</a>
+  <h1>What the day wears down</h1>
+  <p class="lede">An ordinary day leaves costs that no receipt shows, and they land on someone. This page lists 32 of them in five groups: who carries each one, what could build things back up, and what Medianville’s baseline day, Wednesday, March 3, 2027, can say about it.</p>
+  <p>The records can speak to 20 of the 32. The other 12 are listed anyway, because a cost that isn’t counted is still a cost. Many of them land on the same people: see <a href="#several">who carries several at once</a>.</p>
+
+  <details class="grp" id="pollution">
+    <summary><h2>Pollution</h2><span>6 costs, 3 with records</span></summary>
+    <ul class="costs">
+      <li>
+        <h3>Greenhouse gases</h3>
+        <p class="adds">Driving, heating, electricity, deliveries, food</p>
+        <dl><div><dt>Who carries it</dt><dd>Everyone, and future residents most</dd></div><div><dt>What could build it back up</dt><dd>Transit, walking, insulation, clean power</dd></div></dl>
+        <p class="rec">About 66,000 gallons of gas from 7,338 fill-ups. <a href="../explorer/#records?job=transportation.gas_fill_up&amp;outcome=completed" data-n="7338">See the 7,338 records</a></p>
+        <p class="src">Transportation made 28% of US greenhouse gas emissions in 2022. <a href="https://www.epa.gov/greenvehicles/fast-facts-transportation-greenhouse-gas-emissions">EPA</a></p>
+      </li>
+      <li>
+        <h3>Dirty air</h3>
+        <p class="adds">Traffic, gas heating, power plants</p>
+        <dl><div><dt>Who carries it</dt><dd>People beside highways, children, people with asthma</dd></div><div><dt>What could build it back up</dt><dd>Cleaner buses and trucks, trees, homes and schools set back from highways</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Living, working or going to school near a major road is linked to more asthma and heart disease. <a href="https://19january2021snapshot.epa.gov/sites/static/files/2015-11/documents/420f14044_0.pdf">EPA</a></p>
+      </li>
+      <li>
+        <h3>Noise</h3>
+        <p class="adds">Traffic, trucks, night deliveries</p>
+        <dl><div><dt>Who carries it</dt><dd>People living beside busy roads</dd></div><div><dt>What could build it back up</dt><dd>Slower streets, quiet hours</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Traffic noise disturbs sleep and raises the risk of heart disease. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5923855/">World Health Organization guidelines</a></p>
+      </li>
+      <li>
+        <h3>Water pollution</h3>
+        <p class="adds">Road runoff, lawn and farm chemicals, sewage</p>
+        <dl><div><dt>Who carries it</dt><dd>People and wildlife downstream</dd></div><div><dt>What could build it back up</dt><dd>Wetlands, planted strips, water treatment</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Rain carries fertilizer and pesticides from lawns and farms into streams. <a href="https://pubs.usgs.gov/circ/circ1225/html/sources.html">US Geological Survey</a></p>
+      </li>
+      <li>
+        <h3>Trash and plastic</h3>
+        <p class="adds">Takeout, online orders, cheap goods</p>
+        <dl><div><dt>Who carries it</dt><dd>People near landfills, future residents</dd></div><div><dt>What could build it back up</dt><dd>Reuse, secondhand, less packaging</dd></div></dl>
+        <p class="rec">14,286 fast food and delivered restaurant orders, but not what was thrown away. <a href="../explorer/#records?job=food.fast_food,food.restaurant_delivery_order&amp;outcome=completed" data-n="14286">See the 14,286 records</a></p>
+        <p class="src">Packaging was 28% of US household and business trash in 2018. <a href="https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/containers-and-packaging-product-specific">EPA</a></p>
+      </li>
+      <li>
+        <h3>Electronic waste</h3>
+        <p class="adds">Phones and devices replaced</p>
+        <dl><div><dt>Who carries it</dt><dd>Recycling workers and their children, often overseas</dd></div><div><dt>What could build it back up</dt><dd>Repair, longer use</dd></div></dl>
+        <p class="rec">212 electronics purchases, but not what they replaced. <a href="../explorer/#records?job=discretionary.electronics&amp;outcome=completed" data-n="212">See the 212 records</a></p>
+        <p class="src">Only 22% of the world’s electronic waste in 2022 was recorded as properly collected and recycled. <a href="https://www.who.int/news-room/fact-sheets/detail/electronic-waste-%28e-waste%29">World Health Organization</a></p>
+      </li>
+    </ul>
+  </details>
+  <details class="grp" id="using-up">
+    <summary><h2>Using up what can’t be replaced</h2><span>5 costs, 2 with records</span></summary>
+    <ul class="costs">
+      <li>
+        <h3>Oil and gas burned</h3>
+        <p class="adds">Fill-ups, heating, plastics</p>
+        <dl><div><dt>Who carries it</dt><dd>Future residents</dd></div><div><dt>What could build it back up</dt><dd>Nothing brings it back; using less makes it last</dd></div></dl>
+        <p class="rec">777 heating and utility gas bills, in dollars only. <a href="../explorer/#records?job=utilities.gas_bill&amp;outcome=completed" data-n="777">See the 777 records</a></p>
+        <p class="src">Fossil fuels are nonrenewable: they form far more slowly than they’re used. <a href="https://www.eia.gov/energyexplained/what-is-energy/sources-of-energy.php">US Energy Information Administration</a></p>
+      </li>
+      <li>
+        <h3>Groundwater drawn down</h3>
+        <p class="adds">Farming, lawns, household water</p>
+        <dl><div><dt>Who carries it</dt><dd>Farms and towns on wells, future residents</dd></div><div><dt>What could build it back up</dt><dd>Shared limits on pumping, places for rain to soak in</dd></div></dl>
+        <p class="rec">1,018 water bills, but no gallons. <a href="../explorer/#records?job=utilities.water_bill&amp;outcome=completed" data-n="1018">See the 1,018 records</a></p>
+        <p class="src">The High Plains aquifer has lost about 8% of its water since large-scale irrigation began. <a href="https://www.usgs.gov/news/high-plains-aquifer-groundwater-levels-continue-decline">US Geological Survey, 2014</a></p>
+      </li>
+      <li>
+        <h3>Metals and minerals mined</h3>
+        <p class="adds">Phones, cars, batteries</p>
+        <dl><div><dt>Who carries it</dt><dd>Mining communities, mostly elsewhere</dd></div><div><dt>What could build it back up</dt><dd>Recycling, repair</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">A watchdog group has logged 834 allegations of abuse tied to battery and clean-energy minerals since 2010. <a href="https://www.business-humanrights.org/en/from-us/press-releases/new-research-reveals-rising-human-rights-risks-in-africas-transition-minerals-sector/">Business &amp; Human Rights Resource Centre</a></p>
+      </li>
+      <li>
+        <h3>Farmland lost</h3>
+        <p class="adds">New subdivisions and roads</p>
+        <dl><div><dt>Who carries it</dt><dd>Future farmers and eaters</dd></div><div><dt>What could build it back up</dt><dd>Protected farmland, building within town</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">About 11 million acres of US farm and ranch land were developed or broken up from 2001 to 2016. <a href="https://farmlandinfo.org/publications/farms-under-threat-state-of-the-states/">American Farmland Trust</a></p>
+      </li>
+      <li>
+        <h3>Habitat lost</h3>
+        <p class="adds">Roads, housing, pesticides</p>
+        <dl><div><dt>Who carries it</dt><dd>Wildlife, pollinators, farms that rely on them</dd></div><div><dt>What could build it back up</dt><dd>Connected green space, native plants</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Experts rank changes in land use and pesticides among the main threats to pollinators. <a href="https://hal.inrae.fr/hal-03432850">Dicks and others, 2021</a></p>
+      </li>
+    </ul>
+  </details>
+  <details class="grp" id="relationships" open>
+    <summary><h2>Relationships and community</h2><span>9 costs, 6 with records</span></summary>
+    <ul class="costs">
+      <li>
+        <h3>Help put off</h3>
+        <p class="adds">Work or a full day leaves no time to get there</p>
+        <dl><div><dt>Who carries it</dt><dd>Relatives, neighbors, volunteer groups</dd></div><div><dt>What could build it back up</dt><dd>Predictable hours, paid leave, relatives who share the visits</dd></div></dl>
+        <p class="rec">619 visits, favors and volunteer shifts put off; 594 say work got in the way. <a href="../explorer/#records?job=community.help_other_household,community.volunteering,community.neighbor_help,care_and_household.caregiving_visit&amp;outcome=rescheduled" data-n="619">See the 619 records</a></p>
+        <p class="src">People with more paid work spend less time volunteering and helping others. <a href="https://ifp.nyu.edu/2011/journal-article-abstracts/the-determinants-of-formal-and-informal-volunteering-evidence-from-the-american-time-use-survey/">American Time Use Survey study</a></p>
+      </li>
+      <li>
+        <h3>Families on different clocks</h3>
+        <p class="adds">Night shifts and changing schedules</p>
+        <dl><div><dt>Who carries it</dt><dd>Children, partners</dd></div><div><dt>What could build it back up</dt><dd>Steady schedules, shift swaps</dd></div></dl>
+        <p class="rec">14,261 people work nights or changing hours; 5,977 of them live with children. <a href="../explorer/#people?sched=variable,night" data-n="14261">See the 14,261 people</a></p>
+        <p class="src">Children sleep worse when a parent’s work schedule is unpredictable. The study shows a link, not a cause. <a href="https://shift.hks.harvard.edu/parental-exposure-to-work-schedule-instability-and-child-sleep-quality">The Shift Project</a></p>
+      </li>
+      <li>
+        <h3>Friendships that fade</h3>
+        <p class="adds">Long hours, second jobs, long drives</p>
+        <dl><div><dt>Who carries it</dt><dd>Friends, and the worker</dd></div><div><dt>What could build it back up</dt><dd>Free time, places to meet</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Time with friends in person fell from about 60 minutes a day in 2003 to 20 in 2020. <a href="https://louisville.edu/envirome/healthyairwaterandsoil/ubn2/selected-literature/US%20Surgeon%20General%202023%20Our%20Epidemic%20of%20Loneliness%20and%20Isolation%20-Key%20Highlights.pdf">US Surgeon General</a></p>
+      </li>
+      <li>
+        <h3>Caregivers cut off from others</h3>
+        <p class="adds">Unpaid care on top of paid work</p>
+        <dl><div><dt>Who carries it</dt><dd>Caregivers</dd></div><div><dt>What could build it back up</dt><dd>Time off from caring, relatives who share the work</dd></div></dl>
+        <p class="rec">3,920 times someone cared for a person at home, but not what they gave up. <a href="../explorer/#records?job=care_and_household.caregiving_at_home&amp;outcome=completed" data-n="3920">See the 3,920 records</a></p>
+        <p class="src">About 63 million Americans care for a family member or friend, and many report isolation. <a href="https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers.html">AARP and the National Alliance for Caregiving, 2025</a></p>
+      </li>
+      <li>
+        <h3>Fewer chances to know people</h3>
+        <p class="adds">Self-checkout, apps, delivery, closed local shops</p>
+        <dl><div><dt>Who carries it</dt><dd>Older people, people living alone, neighbors</dd></div><div><dt>What could build it back up</dt><dd>Libraries, markets, congregations, being a regular</dd></div></dl>
+        <p class="rec">478 library visits; no record says whether anyone talked. <a href="../explorer/#records?job=public_services.library_visit&amp;outcome=completed" data-n="478">See the 478 records</a></p>
+        <p class="src">People who chatted with a barista felt happier than people who were quick. <a href="https://journals.sagepub.com/doi/10.1177/1948550613502990">Sandstrom and Dunn, 2014</a></p>
+      </li>
+      <li>
+        <h3>Stress brought home</h3>
+        <p class="adds">Money worries, unpredictable pay</p>
+        <dl><div><dt>Who carries it</dt><dd>Children, partners</dd></div><div><dt>What could build it back up</dt><dd>Steady pay, savings, someone to lean on</dd></div></dl>
+        <p class="rec">282 shifts canceled or cut short, but not the strain. <a href="../explorer/#records?job=work.sent_home_early,work.shift_cancelled_short_notice" data-n="282">See the 282 records</a></p>
+        <p class="src">Money pressure is linked to conflict between parents, and to harder childhoods. <a href="https://scholarworks.boisestate.edu/psych_facpubs/236">Masarik and Conger, 2017</a></p>
+      </li>
+      <li>
+        <h3>Community work nobody pays for</h3>
+        <p class="adds">Organizing, serving, raising money</p>
+        <dl><div><dt>Who carries it</dt><dd>The people who do it. Economist Nina Banks shows how much of it Black women have done</dd></div><div><dt>What could build it back up</dt><dd>Pay, child care, more hands</dd></div></dl>
+        <p class="rec">4,205 volunteer shifts, about 8,570 hours; organizing isn’t recorded separately. <a href="../explorer/#records?job=community.volunteering&amp;outcome=completed" data-n="4205">See the 4,205 records</a></p>
+        <p class="src">Black women’s community organizing is unpaid work that economics has mostly left out. <a href="https://www.stlouisfed.org/timely-topics/women-in-economics/nina-banks">Nina Banks</a></p>
+      </li>
+      <li>
+        <h3>Places that are lost</h3>
+        <p class="adds">Clearance, closings, rising rents</p>
+        <dl><div><dt>Who carries it</dt><dd>People who lose their neighbors along with the building</dd></div><div><dt>What could build it back up</dt><dd>Community ownership, a right to return</dd></div></dl>
+        <p class="rec">No records, but the systems lens tells how about 900 households were moved from Pelham. <a href="../#lens=pelham/H1">Open Pelham in the lens</a></p>
+        <p class="src">Clearing a neighborhood breaks the web of relationships in it. Mindy Fullilove calls the harm “root shock”. <a href="https://muse.jhu.edu/book/104028">Root Shock</a></p>
+      </li>
+      <li>
+        <h3>Languages that fade</h3>
+        <p class="adds">Work, school and services in one language</p>
+        <dl><div><dt>Who carries it</dt><dd>Elders, children, newcomers</dd></div><div><dt>What could build it back up</dt><dd>Language classes, congregations, festivals</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">About half of Latino parents whose families have been in the US three generations or more speak Spanish to their children. <a href="https://www.pewresearch.org/short-reads/2018/04/02/most-hispanic-parents-speak-spanish-to-their-children-but-this-is-less-the-case-in-later-immigrant-generations">Pew Research Center, 2018</a></p>
+      </li>
+    </ul>
+  </details>
+  <details class="grp" id="health">
+    <summary><h2>Health</h2><span>6 costs, 4 with records</span></summary>
+    <ul class="costs">
+      <li>
+        <h3>Care put off over cost</h3>
+        <p class="adds">Copays, no coverage, old medical debt</p>
+        <dl><div><dt>Who carries it</dt><dd>The person, their family, emergency rooms later</dd></div><div><dt>What could build it back up</dt><dd>Coverage, community clinics</dd></div></dl>
+        <p class="rec">100 times someone went without a dentist, a doctor or a prescription. <a href="../explorer/#records?job=health.dental_care_put_off_over_cost,health.prescription_abandoned_over_cost,health.care_delayed_by_cost,health.care_delayed_by_medical_debt" data-n="100">See the 100 records</a></p>
+        <p class="src">36% of US adults said in 2025 that they skipped or postponed care over cost. <a href="https://www.kff.org/health-costs/issue-brief/americans-challenges-with-health-care-costs/">KFF</a></p>
+      </li>
+      <li>
+        <h3>No time to see a doctor</h3>
+        <p class="adds">Clinic hours that match work hours</p>
+        <dl><div><dt>Who carries it</dt><dd>The worker, and later their employer</dd></div><div><dt>What could build it back up</dt><dd>Paid sick time, evening clinics</dd></div></dl>
+        <p class="rec">82 appointments moved because there was no free time. <a href="../explorer/#records?job=health.appointment_rescheduled_no_free_time" data-n="82">See the 82 records</a></p>
+        <p class="src">Workers without paid sick leave were three times as likely to delay care. <a href="https://www.fau.edu/newsdesk/articles/sickleave-study.php">Florida Atlantic University, 2016</a></p>
+      </li>
+      <li>
+        <h3>Lost sleep</h3>
+        <p class="adds">Night shifts, early starts, second jobs</p>
+        <dl><div><dt>Who carries it</dt><dd>The worker, their family, others on the road</dd></div><div><dt>What could build it back up</dt><dd>Rest between shifts, steady schedules</dd></div></dl>
+        <p class="rec">2,507 people work nights; sleep isn’t recorded. <a href="../explorer/#people?sched=night" data-n="2507">See the 2,507 people</a></p>
+        <p class="src">44% of night workers slept six hours or less, compared with 29% of day workers. <a href="https://stacks.cdc.gov/view/cdc/183291">CDC, 2010 data</a></p>
+      </li>
+      <li>
+        <h3>Injury and strain at work</h3>
+        <p class="adds">Lifting, standing, repeating, rushing</p>
+        <dl><div><dt>Who carries it</dt><dd>The worker, and family who step in</dd></div><div><dt>What could build it back up</dt><dd>Safe staffing, equipment, workers’ compensation</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Private employers reported 2.5 million injuries and illnesses in 2024, the fewest since 2003. <a href="https://www.bls.gov/news.release/archives/osh_01222026.htm">Bureau of Labor Statistics</a></p>
+      </li>
+      <li>
+        <h3>Stress that wears the body down</h3>
+        <p class="adds">Years of money trouble, unequal treatment</p>
+        <dl><div><dt>Who carries it</dt><dd>People who face it all their lives</dd></div><div><dt>What could build it back up</dt><dd>Security, fair treatment, close ties</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">Signs of long-term stress on the body were higher among Black adults than white adults at every age studied. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1470581/">Geronimus and others, 2006</a></p>
+      </li>
+      <li>
+        <h3>Products that are hard to quit</h3>
+        <p class="adds">Tobacco, betting</p>
+        <dl><div><dt>Who carries it</dt><dd>The person, their household</dd></div><div><dt>What could build it back up</dt><dd>Help quitting, limits on marketing</dd></div></dl>
+        <p class="rec">3,810 purchases of tobacco, lottery tickets and online bets. <a href="../explorer/#records?job=discretionary.tobacco,discretionary.lottery_ticket,discretionary.online_wagering_deposit&amp;outcome=completed" data-n="3810">See the 3,810 records</a></p>
+        <p class="src">Smoking cost the US more than $600 billion in 2018, in health care and lost work. <a href="https://www.cdc.gov/tobacco/php/data-statistics/economic-trends">CDC</a></p>
+      </li>
+    </ul>
+  </details>
+  <details class="grp" id="markets">
+    <summary><h2>Fair markets and power</h2><span>6 costs, 5 with records</span></summary>
+    <ul class="costs">
+      <li>
+        <h3>Few places to choose from</h3>
+        <p class="adds">Chains growing, small shops and branches closing</p>
+        <dl><div><dt>Who carries it</dt><dd>Shoppers, small shops, suppliers</dd></div><div><dt>What could build it back up</dt><dd>Local shops, cooperatives, competition rules</dd></div></dl>
+        <p class="rec">Three chains took 66% of the money spent on 13,052 grocery trips. <a href="../explorer/#records?job=food.grocery_main_trip,food.grocery_fill_in,food.grocery_snap_purchase,food.grocery_pickup_order,food.grocery_delivery_order,food.grocery_wic_purchase&amp;outcome=completed,partial" data-n="13052">See the 13,052 records</a></p>
+        <p class="src">US food retailing has grown more concentrated over three decades, and rural counties have the fewest choices. <a href="https://ers.usda.gov/webdocs/publications/105558/err-314_summary.pdf?v=5358.9">USDA, 2023</a></p>
+      </li>
+      <li>
+        <h3>Penalties for running short</h3>
+        <p class="adds">Late, overdraft, payday and similar fees</p>
+        <dl><div><dt>Who carries it</dt><dd>Households with the least room</dd></div><div><dt>What could build it back up</dt><dd>Credit unions, savings circles, limits on fees</dd></div></dl>
+        <p class="rec">670 such fees, about $20,200. Households earning less than the basics cost were about twice as likely to be charged one. <a href="../explorer/#records?fee=card_convenience_fee%2Blate_fee,check_cashing_fee,damage_waiver_and_mileage%2Boverdraft_fee,delivery_and_service_fees%2Boverdraft_fee,finance_charge_due_at_payback,late_fee,late_fee%2Boverdraft_fee,late_fee%2Bpostage,late_fee%2Bwalk_in_bill_pay_fee,monthly_finance_charge,monthly_pawn_charge,online_convenience_fee%2Boverdraft_fee,overdraft_fee,payday_finance_charge,payday_finance_charge_due_at_payback,phone_payment_fee%2Blate_fee,phone_payment_fee%2Boverdraft_fee,reconnection_fee,returned_payment_fee,rollover_fee" data-n="670">See the 670 records</a></p>
+        <p class="src">About a quarter of US consumers live in a household charged an overdraft or bounced-payment fee in the past year. <a href="https://www.consumerfinance.gov/about-us/newsroom/cfpb-issues-report-showing-many-americans-are-surprised-by-overdraft-fees">Consumer Financial Protection Bureau, 2023</a></p>
+      </li>
+      <li>
+        <h3>The cost of taking cards</h3>
+        <p class="adds">Card networks and processors</p>
+        <dl><div><dt>Who carries it</dt><dd>Shops, and everyone through prices</dd></div><div><dt>What could build it back up</dt><dd>Cash and bank payments, limits on fees</dd></div></dl>
+        <p class="rec">931 businesses’ card sales cost them $74,769 in fees that day. <a href="../explorer/#records?job=business.card_settlement_batch" data-n="931">See the 931 records</a></p>
+        <p class="src">Stores usually pass the cost of cards on to every customer, including those who pay cash. <a href="https://econpapers.repec.org/RePEc:fip:fedbwp:89226">Federal Reserve Bank of Boston, 2020</a></p>
+      </li>
+      <li>
+        <h3>Trust worn thin</h3>
+        <p class="adds">Scams, junk fees, fine print</p>
+        <dl><div><dt>Who carries it</dt><dd>Honest businesses, and people who stop answering</dd></div><div><dt>What could build it back up</dt><dd>Refunds, clear prices, keeping one’s word</dd></div></dl>
+        <p class="rec">331 scam attempts turned away, and 7 that took money. <a href="../explorer/#records?job=money_services.scam_attempt_handled" data-n="331">See the 331 records</a></p>
+        <p class="src">Relying only on self-interest can wear away the honesty that markets need. <a href="https://sites.santafe.edu/~simon/Bowles_Machiavelli.pdf">Samuel Bowles</a></p>
+      </li>
+      <li>
+        <h3>Little say at work</h3>
+        <p class="adds">Schedules and pay set by someone else</p>
+        <dl><div><dt>Who carries it</dt><dd>Workers</dd></div><div><dt>What could build it back up</dt><dd>Unions, worker ownership</dd></div></dl>
+        <p class="rec">5,268 people are in a union, 12% of employees. <a href="../explorer/#people?union=yes" data-n="5268">See the 5,268 people</a></p>
+        <p class="src">10% of US wage and salary workers were in a union in 2025, down from 20% in 1983. <a href="https://www.bls.gov/news.release/archives/union2_02182026.htm">Bureau of Labor Statistics</a></p>
+      </li>
+      <li>
+        <h3>Little say in the city</h3>
+        <p class="adds">Meetings during work hours, money in politics</p>
+        <dl><div><dt>Who carries it</dt><dd>People without time, language or connections</dd></div><div><dt>What could build it back up</dt><dd>Evening meetings, organizing, voting</dd></div></dl>
+        <p class="rec"><span class="und">Medianville can’t show this yet</span></p>
+        <p class="src">People who speak at local housing meetings in Massachusetts were older, whiter and more often homeowners than their neighbors. <a href="https://dev.planetizen.com/node/110079">Neighborhood Defenders, reviewed</a></p>
+      </li>
+    </ul>
+  </details>
+
+  <h2 id="several">Who carries several at once</h2>
+  <p>These costs don’t arrive one at a time. Five things can make a day harder to arrange: a tight budget, caring for someone, night or changing hours, no car, and a disability in a city not built around it.</p>
+  <p>Of the 74,906 adults living in homes, <strong>3,123 live with three or more</strong> of these, and 27,118 live with none. Three or more applies to 6.8% of adults Downtown and 1.6% in the outer suburbs.</p>
+  <table class="several">
+    <caption>Adults who had something fail, get declined or be given up on March 3</caption>
+    <tbody>
+      <tr><th scope="row">None of the five</th><td><i style="width:37%" aria-hidden="true"></i></td><td class="n">2.9%</td></tr>
+      <tr><th scope="row">One</th><td><i style="width:76%" aria-hidden="true"></i></td><td class="n">5.9%</td></tr>
+      <tr><th scope="row">Two</th><td><i style="width:96%" aria-hidden="true"></i></td><td class="n">7.5%</td></tr>
+      <tr><th scope="row">Three or more</th><td><i style="width:100%" aria-hidden="true"></i></td><td class="n">7.8%</td></tr>
+    </tbody>
+  </table>
+  <p>Black feminist thinkers have long made this point: looking at one thing at a time can hide what happens to people who live with several. Kimberlé Crenshaw named it <a href="https://hawksites.newpaltz.edu/wom220/files/2020/02/Crenshaw-Demarginalizing-The-Intersection-of-Race-and-Sex.pdf">intersectionality</a> in 1989, writing about how the law treated race and sex. The <a href="https://uwaterloo.ca/equity-diversity-inclusion-anti-racism/catalogs/educational-catalogue-resources/1977-black-feminist-statement-combahee-river-collective">Combahee River Collective</a> had described interlocking oppressions in 1977.</p>
+  <p><strong>Race isn’t in this chart, and it should be.</strong> The simulator assigns race from each district’s mix, and then race changes nothing else. A chart here would make real gaps look small. In real life they aren’t: one study found Black and Hispanic Americans breathe <a href="https://www.osti.gov/pages/biblio/1499052-inequity-consumption-goods-services-adds-racialethnic-disparities-air-pollution-exposure">56% and 63% more fine-particle pollution</a> than their own spending causes. The history behind gaps like these is in the <a href="../systems-lens/">systems lens</a>.</p>
+
+  <h2 id="method">How to read this</h2>
+  <ul>
+    <li><strong>The city is simulated.</strong> The counts describe a made-up day and partly reflect its rules. When help falls through and the person has a job, the simulator usually gives work as the reason, so 594 isn’t evidence of how often work gets in the way.</li>
+    <li><strong>The five things aren’t equal, or harms in themselves.</strong> Caring for someone and having a disability are parts of a life. The chart shows where demands meet, not how hard anyone’s life is, and it doesn’t show that one caused the other.</li>
+    <li><strong>What could build things back up</strong> lists common approaches. None were tested here, and people disagree about some of them.</li>
+    <li><strong>Gallons of gas</strong> are estimated from money spent, at about $3.32 a gallon.</li>
+    <li><strong>Sources</strong> are national or global and aren’t about Medianville. They were checked through search summaries, not read in full. Tell us if one <a href="../feedback/">looks wrong</a>.</li>
+    <li><strong>The groups</strong> draw on work that counts what markets leave out, including the <a href="https://www.uvm.edu/d10-files/documents/2025-05/2018_VT_Genuine_Progress_Indicators_Report.pdf">Genuine Progress Indicator</a>, <a href="https://www.eurekalert.org/news-releases/1100183">doughnut economics</a> and <a href="https://srdc.msstate.edu/sites/default/files/2023-05/Community-Capitals-Framework-Writeup-Oct-2014.pdf">community capitals</a>.</li>
+  </ul>
+  <p class="note"><a href="costs.csv">Download the list (CSV)</a> · What making Medianville itself used is on <a href="../impact/">Environmental and societal impact</a>.</p>
+</article>
+<footer>
+  <p>Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="../">The city</a> · <a href="../explorer/">Data</a> · <a href="../about/">About</a> · <a href="../llms.txt">For agents</a></p>
+  <p>Privacy-friendly analytics by <a href="https://plausible.io/">Plausible</a></p>
+</footer>
+</main>
+</body>
+</html>
