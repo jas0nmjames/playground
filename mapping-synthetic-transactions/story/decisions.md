@@ -766,6 +766,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The Miniature keeps its own board stops (3.3), so it names a different stop for the same record than the map sheet and Full scale do.
 - **Who:** Jason picked from three sketches; built by Claude. **When:** 2026-12-24.
 
+### 3.79 Find offers what worked beside what got in the way
+- **Milestone:** [M9 The city in motion](09-city-in-motion/), with 3.76
+- **Decided:** Before anything is typed, Find offers "What worked" and "What got in the way", with how many of the day's transactions carry each. Either opens its reasons with their counts, and a reason opens its transactions: so far, then later today. Typing a reason's words ("second try") offers the same list. A transaction in Find says what worked, with a check. The data explorer gains a "What worked" filter after "Didn't work", and a record's details there name it. The words come from the simulator's `worked_tags` ([the tags](../reference/medianville-worked-tags.md)) and live once, in runs.js.
+- **Why:** The project says to appreciate what's working as well as find what's breaking, but only failure could be looked up. Side by side, neither is the default story.
+- **Considered:** Reaching the lists only by typing (B: people would have to guess the words), and an All, Worked, Got in the way switch above every result (C: a row taken from every search, and "Worked" would leave out ordinary purchases that went fine). Wireframes: project files what-worked-wireframes/.
+- **Cost:** The published days have no `worked_tags` column until the next rebuild. Until then Find and the explorer leave the subject out, frictions included, so one side never shows alone. Test: tests/viewer/find-worked.test.cjs, on a copy of the day with the column added.
+- **Who:** Jason chose A from the wireframes; Claude added the matching explorer filter. **When:** 2026-12-24.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

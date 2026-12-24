@@ -567,6 +567,7 @@ html.embed .ext { display:none; }
         return out; });
       return { tags, of, arr: c.c };
     };
+    R.okd = R.cols.worked_tags ? d.split(R, 'worked_tags') : null; // what worked: only on days built with the column
     R.fric = d.split(R, 'friction_tags'); R.lens = d.split(R, 'lens_tags');
     // per-household, per-person, per-org aggregates for today
     const fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, amt = R.cols.amount_gross.v, unpaidT = rt.d.indexOf('non_monetary_job');
@@ -602,6 +603,7 @@ html.embed .ext { display:none; }
     return d;
   }
 
+  const workedLab = (t) => (((window.MedianvilleRuns && MedianvilleRuns.WORKED) || []).find((w) => w.id === t) || { label: human(t) }).label;
   // ---------- facets ----------
   // A facet is a list of values with a code per row: arr[i] (single) or of[arr[i]] (multi).
   function facet(o) {
@@ -636,6 +638,7 @@ html.embed .ext { display:none; }
     const recF = [
       catFacet(R, 'record_type', 'kind', 'Kind of record', { lab: (v) => TYPE_L[v] || human(v), extra: { open: true } }),
       arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true, subs: [FAIL_WORDS] }),
+      ...(R.okd ? [tagFacet(R.okd, 'worked', 'What worked', workedLab)] : []),
       catFacet(R, 'outcome', 'outcome', 'Outcome', { lab: (v) => OUT_L[v] || human(v) }),
       arrFacet(R.dom, R.doms.map((x) => DOM_L[x] || human(x)), 'area', 'Area of life'),
       catFacet(R, 'job_category', 'job', 'Job', { lab: jobLab, sub: (v) => DOM_L[domOf(v)] || human(domOf(v)), extra: { filterable: true } }),
@@ -1263,6 +1266,7 @@ html.embed .ext { display:none; }
     const related = s('related_record_id'), relRow = related ? R.row(related) : -1;
     const backRefs = recordsWhere((k) => R.relRow[R.cols.related_record_id.c[k]] === i);
     const fr = s('friction_tags').split(';').filter(Boolean), ln = s('lens_tags').split(';').filter(Boolean);
+    const ok = R.okd ? s('worked_tags').split(';').filter(Boolean) : [];
     const actor = s('actor_person_id'), ben = s('beneficiary_person_id'), hid = s('household_id');
     const fee = num('fee_amount');
     return `<div class="eyebrow"><span><i class="dot k-${vk}" aria-hidden="true"></i>${esc(TYPE_L[type] || human(type))}</span><span>· ${esc(id)}</span>${hw ? '<span class="hw">✎ Hand-written</span>' : ''}</div>
@@ -1280,6 +1284,7 @@ html.embed .ext { display:none; }
         ['Sales tax', usd(num('sales_tax'))], ['Fee', fee > 0 ? `${usd(fee)} <span class="muted">${esc(human(s('fee_type')))}</span>` : '—'], ['Channel', esc(human(s('channel')))], ['Payment method', esc(human(s('payment_method')))]])}
       <h3 class="sec">Time and travel</h3>
       ${kv([['Started', clock(R.tmin[i])], ['Time spent', mins(num('time_minutes'))], ['Waiting', mins(num('wait_minutes'))], ['Travel', num('travel_miles') > 0 ? NF1.format(num('travel_miles')) + ' mi' + (s('travel_mode') ? ' · ' + esc(human(s('travel_mode'))) : '') : '—']])}
+      ${ok.length ? `<h3 class="sec">What worked</h3><div class="tags">${ok.map((t) => `<span class="tag">✓ ${esc(workedLab(t))}</span>`).join('')}</div>` : ''}
       ${fr.length || ln.length ? `<h3 class="sec">Tags</h3><div class="tags">${fr.map((t) => `<span class="tag f">${esc(human(t))}</span>`).join('')}${ln.map((t) => `<span class="tag">${esc(human(t))}</span>`).join('')}</div>` : ''}
       ${lensHTML(R, i)}
       <h3 class="sec">People</h3>
