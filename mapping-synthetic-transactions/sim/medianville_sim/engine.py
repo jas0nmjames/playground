@@ -7,6 +7,7 @@ import numpy as np
 from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult
 from . import text as TX
 
+from . import worked
 from .blocks import COLS as BLOCK_COLS
 
 COLS = ["record_id", "timestamp_local", "record_type", "job_category", "job_statement", "actor_person_id", "household_id",
@@ -488,13 +489,16 @@ class Sim:
         self.rid = rid
         date = self.cal["iso"]
         nover = 0
+        what_worked = self.cfg.get("WORKED_TAGS")      # one more column, last (worked.py)
         with open(path, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(COLS + (BLOCK_COLS if tagger else []))
+            w.writerow(COLS + (BLOCK_COLS if tagger else []) + ([worked.COL] if what_worked else []))
             for i in order:
                 r = list(rows[i])
                 if tagger:
                     r += tagger.tag(rows[i])
+                if what_worked:
+                    r.append(worked.tag(rows[i], rows[r[29]] if r[29] is not None else None))
                 r[0] = rid[i]
                 r[1] = "%sT%02d:%02d:00" % (date, r[1] // 60, r[1] % 60)
                 r[29] = rid[r[29]] if r[29] is not None else ""

@@ -120,7 +120,7 @@ def test_blocks_json_gains_plan_coordinates_only():
             b["contexts"] = [c for c in b["contexts"] if not (c.get("side") == "helped" and "left" in c)]
             for c in b["contexts"]:
                 c.pop("side", None)
-    # decision 3.79 (Dec 24) added one circumstance to Larkin, "Weak odds of getting lost pay back" (P5); no pattern links to it yet
+    # decision 3.80 (Dec 24) added one circumstance to Larkin, "Weak odds of getting lost pay back" (P5); no pattern links to it yet
     for d in (stripped, before):
         for b in d["blocks"]:
             if b["id"] == "larkin":

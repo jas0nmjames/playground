@@ -358,6 +358,8 @@ a.go { text-decoration:none; }
 .find-act { color:var(--blue); }
 .find-o:hover { background:var(--page); } .find-o[aria-selected="true"] { background:var(--page); box-shadow:inset 3px 0 0 var(--blue); }
 @media (forced-colors:active) { .find-o[aria-selected="true"] { outline:2px solid Highlight; outline-offset:-2px; } }
+.find-tag { display:flex; justify-content:space-between; align-items:center; gap:12px; } .find-tag small { display:block; } .find-tag i { flex:none; font-style:normal; font-weight:400; font-size:13px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.find-ok { display:block; width:fit-content; margin-top:4px; padding:1px 8px; border:1px solid var(--ink); border-radius:999px; font-size:11.5px; font-weight:600; color:var(--ink); }
 .find-try { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
 #find-list:empty { display:none; }
 .find-note { margin:0; padding:10px 18px; border-top:1px solid var(--line); } .find-note:empty { display:none; }
@@ -2195,16 +2197,44 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       };
       step();
     },
+    // ---- two ways in, before anything is typed (decision 3.79): what worked, and what got in the way. Both or neither: a day built
+    // before the worked_tags column has no "what worked", and the frictions are not offered alone. ----
+    tag: null, tagN: null,
+    SIDES: { ok: ['What worked', 'a second try, help, a program that paid'], way: ['What got in the way', 'fees, long waits, not enough money'] },
+    tags() { // each side's reasons with their counts over the whole day, or null when the day can't say what worked
+      if (!H.realLoaded || !H.WORKED || !H.WORKED.length) return null;
+      if (this.tagN && this.tagN.recs === H.records) return this.tagN;
+      const T = { recs: H.records, ok: { n: 0, of: [] }, way: { n: 0, of: [] } }, ok = new Array(H.WORKED.length).fill(0), way = new Array(H.WHYS.length).fill(0);
+      const tally = (bits, side, n) => { if (!bits) return; side.n++; for (let b = 0; b < n.length; b++) if (bits >>> b & 1) n[b]++; };
+      for (const r of H.records) { tally(r._ok, T.ok, ok); tally(r._way, T.way, way); }
+      T.ok.of = H.WORKED.map((w, bit) => ({ kind: 'tag', side: 'ok', bit, name: w.label, what: w.what, n: ok[bit] })).filter((o) => o.n);
+      T.way.of = H.WHYS.map((w, bit) => ({ kind: 'tag', side: 'way', bit, name: w.id === 'other' ? 'Something else' : w.label, n: way[bit] })).filter((o) => o.n).sort((a, b) => (a.name === 'Something else') - (b.name === 'Something else') || b.n - a.n);
+      return (this.tagN = T);
+    },
+    // the reasons whose own words hold everything typed ("second try", "long wait")
+    tagsFor(t) {
+      const T = this.tags(), want = MVSearch.terms(t); if (!T || !want.length || t.trim().length < 3) return [];
+      return [...T.ok.of, ...T.way.of].filter((o) => { const has = MVSearch.terms(o.name); return want.every((w) => has.some((h) => h.startsWith(w))); });
+    },
+    showSide(side) { this.turn++; this.tag = { side }; this.found = null; this.all = null; this.q = $('#find-in').value = ''; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; },
+    showTag(o) {
+      this.turn++; this.tag = o; this.q = $('#find-in').value = o.name;
+      const recs = H.records, hit = []; for (let i = 0; i < recs.length; i++) if ((o.side === 'ok' ? recs[i]._ok : recs[i]._way) >>> o.bit & 1) hit.push(i);
+      let k = 0; while (k < hit.length && recs[hit[k]]._t <= S.t) k++;
+      this.found = { place: [], person: [], soFar: k, record: hit.slice(0, k).reverse().concat(hit.slice(k)) };
+      this.all = 'record'; this.lim = PAGE_FIND; this.cur = 1; this.list(); $('#find-list').scrollTop = 0;
+    },
     q: '', all: null, lim: 0, found: null, groups: [], turn: 0,
     async search() {
       const t = $('#find-in').value, turn = ++this.turn; let idx = null;
       if (t !== this.q) { this.q = t; this.all = null; }
-      if (t.trim().length >= 2 && this.res[0] && this.res[0].kind === 'try') { this.groups = []; this.res = []; this.cur = -1; this.draw(); } // the suggestions go as soon as there is something to look up
+      if (t.trim().length >= 2 && this.res.some((r) => r.kind === 'try')) { this.groups = []; this.res = []; this.cur = -1; this.draw(); } // the suggestions go as soon as there is something to look up
       this.read();
+      if (this.tag) return; // a reason's list needs no words
       try { idx = await this.load(); } catch (e) { /* the note says so; the day's own words still work */ }
       if (turn !== this.turn) return;
       const one = MVSearch.idQuery(t), who = !one && H.realLoaded && H.works ? MVSearch.peopleQuery(H.works, t) : null;
-      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [] };
+      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [], tags: one ? [] : this.tagsFor(t) };
       // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
       const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
       this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
@@ -2216,33 +2246,41 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // the options in view: a few of each kind, or everything of one kind ("Show all"), a page at a time
     list() {
       const F = this.found || { place: [], person: [], record: [] }, G = [], num = (n) => n.toLocaleString('en-US');
-      const opt = { place: (r) => r, person: (pid) => ({ kind: 'person', ref: pid }), record: (i) => ({ kind: 'record', ref: this.reading.recs[i].record_id, rec: this.reading.recs[i] }) };
+      const opt = { place: (r) => r, person: (pid) => ({ kind: 'person', ref: pid }), record: (i) => ({ kind: 'record', ref: H.records[i].record_id, rec: H.records[i] }) };
       const NAME = { place: ['Places and streets', 'places and streets'], person: ['People', 'people'], record: ['Transactions', 'transactions'] };
-      if (F.one) G.push({ head: '', opts: [F.one] });
+      if (this.tag && this.tag.bit == null) {
+        G.push({ head: '', opts: [{ kind: 'home', name: '‹ Back' }] }, { head: this.SIDES[this.tag.side][0], n: 'in the whole day', opts: this.tags()[this.tag.side].of });
+      } else if (F.one) G.push({ head: '', opts: [F.one] });
       else if (this.all) {
-        const k = this.all, L = F[k], shown = Math.min(this.lim, L.length), back = { head: '', opts: [{ kind: 'back', name: '‹ All results' }] };
+        const k = this.all, L = F[k], shown = Math.min(this.lim, L.length), back = { head: '', opts: [this.tag ? { kind: 'side', side: this.tag.side, name: '‹ ' + this.SIDES[this.tag.side][0] } : { kind: 'back', name: '‹ All results' }] };
         G.push(back);
         const cut = k === 'record' ? Math.min(F.soFar, shown) : shown;
         if (cut) G.push({ head: k === 'record' ? 'Transactions so far' : NAME[k][0], n: num(k === 'record' ? F.soFar : L.length), opts: L.slice(0, cut).map(opt[k]) });
         if (shown > cut) G.push({ head: 'Later today', n: num(L.length - F.soFar), opts: L.slice(cut, shown).map(opt[k]) });
         if (shown < L.length) G.push({ head: '', opts: [{ kind: 'more', name: `Show ${num(Math.min(PAGE_FIND, L.length - shown))} more` }] });
-      } else for (const k of F.order || []) {
+      } else {
+        for (const s of ['ok', 'way']) { const L = (F.tags || []).filter((o) => o.side === s).slice(0, 3); if (L.length) G.push({ head: this.SIDES[s][0], n: '', opts: L }); }
+        for (const k of F.order || []) {
         const L = F[k]; if (!L.length) continue;
         const few = ['place', 'person', 'record'].filter((q) => F[q].length).length > 1 ? 3 : 6;
         const capped = k === 'place' && L.length >= 200, opts = L.slice(0, few).map(opt[k]);
         if (L.length > few) opts.push({ kind: 'all', of: k, name: capped ? 'Show more places and streets' : `Show all ${num(L.length)} ${NAME[k][1]}` });
         G.push({ head: NAME[k][0], n: capped ? '200+' : num(L.length) + (k === 'record' ? ' in the whole day' : ''), opts });
+        }
       }
-      if (!G.length && (this.q.trim().length < 2 || (H.realLoaded && this.reading && this.reading.ready))) G.push({ head: 'Try searching for', n: '', opts: FIND_TRY.map(([name, what]) => ({ kind: 'try', name, what })) });
+      const T = !G.length && this.q.trim().length < 2 && this.tags();
+      if (T) G.push({ head: 'Look for', n: '', opts: ['ok', 'way'].map((s) => ({ kind: 'side', side: s, name: this.SIDES[s][0], what: this.SIDES[s][1], n: T[s].n })) });
+      if ((T || !G.length) && (this.q.trim().length < 2 || (H.realLoaded && this.reading && this.reading.ready))) G.push({ head: 'Try searching for', n: '', opts: FIND_TRY.map(([name, what]) => ({ kind: 'try', name, what })) });
       this.groups = G; this.res = G.flatMap((g) => g.opts); if (this.cur >= this.res.length) this.cur = this.res.length - 1;
       this.draw();
     },
     optHTML(r) {
-      if (r.kind === 'all' || r.kind === 'back' || r.kind === 'more') return `<span class="find-act">${esc(r.name)}</span>`;
+      if (r.kind === 'tag' || (r.kind === 'side' && r.n != null)) return `<span class="find-tag"><span>${esc(r.name)}${r.what ? `<small>${esc(r.what)}</small>` : ''}</span><i>${r.n.toLocaleString('en-US')} ›</i></span>`;
+      if (r.kind === 'all' || r.kind === 'back' || r.kind === 'more' || r.kind === 'side' || r.kind === 'home') return `<span class="find-act">${esc(r.name)}</span>`;
       if (r.kind === 'try') return `<span class="find-try"><span>${esc(r.name)}</span><small>${esc(r.what)}</small></span>`;
       if (r.rec) {
-        const q = r.rec, a = amountOf(q);
-        return `<span class="row">${iconSVG(q._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(q))}</span>${q._vk === 'fail' ? `<span class="pill fail">${H.outcomeWord(q)}</span>` : ''}</span><span class="sub">${esc(subLine(q))}</span></span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(q._t)}</span></span></span>`;
+        const q = r.rec, a = amountOf(q), on = this.tag && this.tag.side === 'ok' ? this.tag.bit : q._ok ? 31 - Math.clz32(q._ok & -q._ok) : -1; // the reason being listed, or the record's first
+        return `<span class="row">${iconSVG(q._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(q))}</span>${q._vk === 'fail' ? `<span class="pill fail">${H.outcomeWord(q)}</span>` : ''}</span><span class="sub">${esc(subLine(q))}</span>${on >= 0 ? `<span class="find-ok">✓ ${esc(H.WORKED[on].label)}</span>` : ''}</span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(q._t)}</span></span></span>`;
       }
       if (r.kind === 'person' && !r.name) {
         const hh = H.personHH && H.personHH.get(r.ref), rel = H.personRel ? H.personRel(r.ref) : '';
@@ -2262,7 +2300,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     note() {
       const t = $('#find-in').value.trim(), n = $('#find-note'), W = this.reading; let m = '';
-      if (t.length >= 2 && !(this.found && this.found.one)) {
+      if (t.length >= 2 && !this.tag && !(this.found && this.found.one)) {
         if (!H.realLoaded) m = 'Transactions and people can be found once the day has loaded.';
         else if (W && !W.ready) m = 'Reading the day’s transactions…';
         else if (this.groups[0] && this.groups[0].opts[0].kind === 'try') m = `Nothing in this day matches “${t}”.`;
@@ -2279,7 +2317,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     move(d) { if (!this.res.length) return; this.cur = (this.cur + d + this.res.length) % this.res.length; this.mark(); const o = $('#find-o' + this.cur); o && o.scrollIntoView({ block: 'nearest' }); },
     pick(r) {
       if (!r) return;
-      if (r.kind === 'try') { const i = $('#find-in'); i.value = r.name; i.focus(); this.search(); }
+      if (r.kind === 'try') { const i = $('#find-in'); this.tag = null; i.value = r.name; i.focus(); this.search(); }
+      else if (r.kind === 'side') this.showSide(r.side);
+      else if (r.kind === 'tag') this.showTag(r);
+      else if (r.kind === 'home') { this.tag = null; this.cur = -1; this.list(); $('#find-list').scrollTop = 0; }
       else if (r.kind === 'all') { this.all = r.of; this.lim = PAGE_FIND; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; }
       else if (r.kind === 'back') { this.all = null; this.cur = 0; this.list(); $('#find-list').scrollTop = 0; }
       else if (r.kind === 'more') { const ul = $('#find-list'), y = ul.scrollTop; this.lim += PAGE_FIND; this.list(); ul.scrollTop = y; }
@@ -2327,7 +2368,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const inp = $('#find-in');
       $('#find-btn').addEventListener('click', () => this.open(true));
       $('#find-x').addEventListener('click', () => { this.open(false); $('#find-btn').focus(); });
-      inp.addEventListener('input', () => this.search());
+      inp.addEventListener('input', () => { this.tag = null; this.search(); });
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
         else if (e.key === 'Enter') { e.preventDefault(); this.pick(this.res[this.cur]); }

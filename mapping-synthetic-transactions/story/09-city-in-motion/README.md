@@ -59,7 +59,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#274](https://github.com/jas0nmjames/playground/pull/274) | Jason's eight answers on the crime, fraud and trust work ([5.17](../decisions.md#517-what-the-crime-fraud-and-trust-work-covers)) |
 | 2026-12-24 | [#279](https://github.com/jas0nmjames/playground/pull/279) | A broader mix of jobs, matched to the real mix of US jobs, switched off until the next rebuild ([analysis](../../reference/medianville-jobs-analysis.md)) |
 | 2026-12-24 | [#281](https://github.com/jas0nmjames/playground/pull/281) | A visitor feedback form, over the city and on its own page ([6.11](../decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)) |
-| 2026-12-24 | [#280](https://github.com/jas0nmjames/playground/pull/280) | The trust records behind a switch, their trial, the city ledger, the explorer's Trust filter and four lens entries ([3.79](../decisions.md#379-a-trust-record-opens-as-a-ledger-then-what-happened-next)) |
+| 2026-12-24 | [#280](https://github.com/jas0nmjames/playground/pull/280) | The trust records behind a switch, their trial, the city ledger, the explorer's Trust filter and four lens entries ([3.80](../decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)) |
 
 ## Who did what
 
