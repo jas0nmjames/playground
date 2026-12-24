@@ -55,6 +55,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#271](https://github.com/jas0nmjames/playground/pull/271) | Find looks up transactions and people, not only places ([3.76](../decisions.md#376-find-looks-up-transactions-and-people-not-only-places)) |
 | 2026-12-24 | [#272](https://github.com/jas0nmjames/playground/pull/272) | A district's details say how it compares with the others, by reason ([3.77](../decisions.md#377-a-districts-details-say-how-it-compares-by-reason)) |
 | 2026-12-24 | [#273](https://github.com/jas0nmjames/playground/pull/273) | One big release instead of v8 and then v9 ([5.16](../decisions.md#516-one-big-release-instead-of-v8-and-then-v9)) |
+| 2026-12-24 | [#274](https://github.com/jas0nmjames/playground/pull/274) | Jason's eight answers on the crime, fraud and trust work ([5.17](../decisions.md#517-what-the-crime-fraud-and-trust-work-covers)) |
 
 ## Who did what
 

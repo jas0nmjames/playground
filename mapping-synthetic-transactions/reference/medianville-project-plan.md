@@ -2,7 +2,7 @@
 
 **Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work.
 
-Status as of Dec 24, 2026 (through PR 273). **One big release** (Jason, Dec 24): there is no separate v8 and v9; see "The next release" below. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
+Status as of Dec 24, 2026 (through PR 274). **One milestone, two releases** (Jason, Dec 24): everything underway ships first as viewer v8, and the 1965-90 growth era follows; see "The next release" below. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
 
 ## Why (Jason)
 Built for himself first: to stay motivated in an uncertain period for design ("do what makes you come alive"). For design leaders, it shows building with AI and applying new capabilities beyond polished UI to shaping data itself. Sitting on a city's worth of synthetic transactions shows fluency in finance: transactions are the material product design works on. The humanities lens (history, dignity in how people and places are drawn, unpaid labour and public services counted) is what sets it apart.
@@ -54,12 +54,15 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 | 3.5 Impacts I6 and I7 (the impact page) | Done ([#250](https://github.com/jas0nmjames/playground/pull/250); I8 review [#252](https://github.com/jas0nmjames/playground/pull/252), both merged Dec 23) | Jason picked option A of three wireframes (Dec 23): its own page, [impact/index.html](../impact/index.html), "Environmental and societal impact", linked from About, the README and llms.txt. Four sections (energy, carbon and water with ranges; the labeler note; open work; tokens per milestone) and the table's data in [impact/milestones.csv](../impact/milestones.csv). Energy shows as the README's countable total (1,910 requests, about 34 kWh, 10 to 48 kWh), and per milestone where its rows fall. Merged in #250. I8 (Dec 23): a fresh review fixed four wording errors (the counted dates are Nov 17 to 25, not Nov 16 to Dec 9; hardware is 10 to 30% of lifetime emissions, not 10 to 40%; the electricity's water is about nine times the on-site figure; 18 Wh is per model request), and now shows the README's energy estimate per milestone (M1–M2, M4 to M7; later rows "not recorded"). The I3 proposals stay with Jason |
 | 4. v9: crime, fraud and trust | Decided, building (Dec 24) | [medianville-v9-crime-fraud-trust-brief.md](medianville-v9-crime-fraud-trust-brief.md). Jason answered section 8's eight questions on Dec 24 ([decision 5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)). It ships in the next release with everything else (Jason, Dec 24), so "v9" is now only the brief's name. See "v9: crime, fraud and trust" below |
 
-### The next release (Jason, Dec 24: one big release)
+### The next release (Jason, Dec 24: one milestone, two releases)
 
-- Everything goes into one release, viewer v8, and one merge of `development` into `main`: what is already on `development` (now with the updated Find, [#271](https://github.com/jas0nmjames/playground/pull/271), and the district comparison, [#272](https://github.com/jas0nmjames/playground/pull/272)), the crime, fraud and trust work, and the rebuild below ([decision 5.16](../story/decisions.md#516-one-big-release-instead-of-v8-and-then-v9)).
-- **Before it ships:** the crime, fraud and trust build ([decision 5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)) and the one rebuild, a full test run on the result, and the name of the milestone, which Jason picks once the work is finished. "The city in motion" is a placeholder until then.
+- **First release:** everything underway goes into one release, viewer v8, and one merge of `development` into `main`: what is already on `development` (now with the updated Find, [#271](https://github.com/jas0nmjames/playground/pull/271), and the district comparison, [#272](https://github.com/jas0nmjames/playground/pull/272)), the crime, fraud and trust work, the work started on Dec 24 (next line), and the rebuild below ([decision 5.16](../story/decisions.md#516-one-big-release-instead-of-v8-and-then-v9)).
+- **Also in the first release, started Dec 24:** the design for the missing community help, sketches of the lens's future layer, tagging what's working in the records, a review of Medianville's jobs against the real mix of US jobs (it replaces the narrower idea of adding dentists; any additions join the rebuild below), and a visitor feedback form, with Netlify's own form handling considered.
+- **Second release:** the 1965-90 growth era (Jason, Dec 24). *Suggested, not confirmed by Jason:* simulator v3 goes here too, where race and other circumstances affect what happens to people.
+- **Nothing public beforehand:** Jason isn't writing anything public about this ahead of time (Dec 24).
+- **Before the first release ships:** the crime, fraud and trust build ([decision 5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)) the work listed above, the one rebuild, a full test run on the result, and the name of the milestone, which Jason picks once the work is finished. "The city in motion" is a placeholder until then.
 - **Checked:** Jason played Full scale and zoomed slowly on his iPad on Dec 24, and it worked well.
-- **After it ships:** the README GIFs are retaken on Jason's Mac (list in [#264](https://github.com/jas0nmjames/playground/pull/264)), then v8's commit and date go into the version tables.
+- **After the first release ships:** the README GIFs are retaken on Jason's Mac (list in [#264](https://github.com/jas0nmjames/playground/pull/264)), then v8's commit and date go into the version tables.
 
 ### Waiting for the next rebuild (Jason, Dec 23: rebuild the published days only with a release, all at once)
 
@@ -147,7 +150,7 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 - 3b remainder: Activity as the hub (search went to the city's Find instead, 1.4s; Latest, Places and Money flows are open), lens blocks in Full scale, the missed bus's × at its stop, keyboard access to the map sheet's pins, coarse massing and prefetch.
 - Lens "what helped" content ([enabling contexts](medianville-lens-enabling-contexts-plan.md)), triple bottom line overlay ([F1-F10](medianville-lens-future-layer-plan.md), framing first), crime, fraud and trust ([V1-V7](medianville-crime-fraud-and-trust-plan.md), now the [v9 brief](medianville-v9-crime-fraud-trust-brief.md)), research landscape (R1-R6; R1 and R6 before the case study).
 - Next simulator phase: crime and fraud (V5-V6, now v9; see "v9: crime, fraud and trust") with any further help-job changes.
-- A 1965-90 growth era and inner suburbs that fit their ground (logged with A5).
+- A 1965-90 growth era (now the second release, see "The next release") and inner suburbs that fit their ground (logged with A5).
 - H1 evals, H3 feedback form, H2 design, across days in Data.
 - Mining for projects (people's work): rank the frictions, recheck the project leads, field visits.
 
