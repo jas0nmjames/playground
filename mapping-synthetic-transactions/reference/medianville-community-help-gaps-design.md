@@ -1,6 +1,6 @@
 # The community help still missing: design
 
-December 24, 2026. **Design for Jason's approval; nothing is built.** It compares the Dec 2 plan ([help between households and blind spots](medianville-community-help-and-blind-spots-plan.md)) with what the simulator and the city have now, and says what to add in the release's one rebuild. The [project plan](medianville-project-plan.md) wins where the two disagree.
+December 24, 2026. **Approved by Jason and built the same day** ([decision 5.18](../story/decisions.md#518-help-from-others-is-part-of-a-households-day)). The household's day is in the city and the data explorer; the new records are behind the `HELP_GAPS` switch, off until the rebuild, and [their trial is here](../sim/evidence/results/v2_help_gaps_trial_typed_days_2027/scorecard.md). It compares the Dec 2 plan ([help between households and blind spots](medianville-community-help-and-blind-spots-plan.md)) with what the simulator and the city have now, and says what to add in the release's one rebuild. The [project plan](medianville-project-plan.md) wins where the two disagree.
 
 **Labels:** *counted* = read from the published days. *Sourced* = from a source, scaled to Medianville. *Estimate* = no source sets it.
 
@@ -98,7 +98,7 @@ A savings circle (tanda, susu, hui) is a group whose members each pay in on a sc
 
 - **It works within one day.** When a circle meets, its members pay in and one takes the pot, so the money out equals the money in, and the city shows the whole exchange. The text can say "round 4 of 10". The March month run could follow a circle from round to round.
 - **Not a stereotype.** Membership doesn't vary by race, language, religion or neighborhood, and circles appear in every district. It isn't treated as a substitute for a bank: in one survey of African immigrants, 92% of members had bank accounts ([Ibrahim 2020, cited by Harvard's housing center](https://www.jchs.harvard.edu/sites/default/files/research/files/harvard_jchs_immigrant_homeownership_cornelissen_pack_2023.pdf)). The variation by immigrant household is the one the study measured.
-- **Money still reconciles.** A member who can't cover the payment has it fronted by the organizer, recorded as money between the two (*estimate*: only when the account is short).
+- **Money still reconciles.** The organizer keeps the pot for the evening (another member does when it is the organizer's turn). A member who can't cover the payment has it fronted by the organizer, recorded as money between the two (*estimate*: only when the account is short).
 - **In the lens:** Larkin's "Savings circle payments" pattern gets real records, so it no longer says "not in the simulator".
 
 ### 2.8 Mutual aid
@@ -133,7 +133,7 @@ Pass E's rule was to give mutual aid no rate of its own. This replaces it, with 
 
 ## 4. Where this meets the crime, fraud and trust work
 
-Checked against the [trust design](https://github.com/jas0nmjames/playground/blob/claude/project-thread-334a2o/mapping-synthetic-transactions/reference/medianville-trust-design.md) as of Dec 24.
+Checked against the trust design (`reference/medianville-trust-design.md`, in [#280](https://github.com/jas0nmjames/playground/pull/280)) as of Dec 24.
 
 | Shared ground | Who owns it |
 |---|---|
