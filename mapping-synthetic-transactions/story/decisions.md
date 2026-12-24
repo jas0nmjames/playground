@@ -758,6 +758,21 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new files or downloads; five bytes a record in memory. Test: tests/viewer/district-compare.test.cjs.
 - **Who:** Jason suggested the district's details and a summary in the data table with links from the city; Claude proposed joining the two and comparing reasons. Built by Claude. **When:** 2026-12-24.
 
+### 3.78 A missed bus is marked at a stop on the nearest main street
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** On the map sheet and in Full scale, a missed bus's × and marker sit at a bus stop instead of at the person's home (they waited at home until "wave 3b", 3.3 as revised). The marker carries a bus sign: a rounded badge on the map sheet, a bus on the flag in Full scale. The records don't say which stop, so the stop is placed: on the main street (arterial, avenue, boulevard, or a state or county road) nearest the home, one about every 250 m, on the home's side, clear of crossings and water. The stop's card and details say "Placed on the nearest main street. The record doesn't name a stop."
+- **Numbers:** On the baseline day 265 missed buses land at 159 stops, half within 91 m of the home and the farthest 294 m. On the January storm day, 911 land at 324 stops, half within 94 m and the farthest 774 m.
+- **Considered:** The same place with the usual failure marker (nothing says "bus" until it is opened), and the nearest of the three stops the plan maps (half the homes are more than 900 m away). Mockups: project files missed-bus/.
+- **Cost:** The Miniature keeps its own board stops (3.3), so it names a different stop for the same record than the map sheet and Full scale do.
+- **Who:** Jason picked from three sketches; built by Claude. **When:** 2026-12-24.
+
+### 3.79 A trust record opens as a ledger, then what happened next
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** A scam, a theft, a disputed charge or a short paycheck opens in the city as "What it cost" (lost, came back, time spent), then "What happened next", with links to the records that followed. An answer to an older loss uses the same layout. In the data explorer, a Trust filter with three parts (Broke, Held, Repair) shows a table of what was lost, what came back and how it ended.
+- **Considered:** Leading with the story or with what the person could do next, and a separate trust page in the explorer. Jason compared the versions side by side at phone size (project files trust-wireframes/side-by-side/).
+- **When it shows:** Only on days that carry the trust records, so nothing changes until the rebuild. The lens's four entries (the right to dispute a charge, social trust, congregations and youth leagues, weak odds of getting lost pay back) don't depend on the days and show once merged.
+- **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -977,6 +992,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** The work since v7 and the crime, fraud and trust work planned as v9 ship together, as viewer v8, in one merge of `development` into `main`. The published days are rebuilt once for it. The milestone is named when the work is finished, and the README's GIFs are retaken after it ships.
 - **Cost:** `main` keeps showing v7 until all of it is ready.
 - **Who:** Jason. **When:** 2026-12-24.
+- *Extended later the same day:* the milestone gets two releases. The one above comes first, now with a review of the city's jobs, a visitor feedback form and the community help and lens work started on Dec 24; the 1965-90 growth era, left out of it, is the second, with simulator v3, comparing across days, the evals, and the viewer work that depends on which buildings stand. The research landscape goes with the case study. Making Activity the hub (passed over in [3.76](#376-find-looks-up-transactions-and-people-not-only-places)) and "H2 design" are dropped from the plan. The full split is in [the plan](../reference/medianville-project-plan.md#the-next-release-jason-dec-24-one-milestone-two-releases). **Who:** Jason.
 
 ### 5.17 What the crime, fraud and trust work covers
 - **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)

@@ -115,4 +115,8 @@ Violent crime; vandalism; accounts opened in someone's name; store losses; check
 
 ## 5. Order
 
-This design, then wireframes for Jason, then the simulator with `TRUST` off and a trial. The screens follow his picks. The published days are rebuilt once, with the release.
+This design, then wireframes for Jason, then the simulator with `TRUST` off and a trial. The screens follow his picks (Dec 24: the ledger, then what happened next, and the Trust filter; [decision 3.79](../story/decisions.md#379-a-trust-record-opens-as-a-ledger-then-what-happened-next)).
+
+**How the screens and counts sort them:** *Broke* is a loss, *Held* is something that stopped or caught one, and *Repair* is a report, an answer or a neighbor stepping in. A scam loss counts as a failure in the city, the explorer and the run's summary alike. On the March 3 trial that is 157, 348 and 216 records.
+
+ The published days are rebuilt once, with the release.

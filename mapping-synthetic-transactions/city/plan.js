@@ -172,10 +172,54 @@
     return P.addr.hh.get(id) || P.addr.org.get(id) || null;
   };
   P.partyXZ = (p) => { const s = P.partySite(p); return s ? [s.x, s.z] : P.OUT ? P.OUT.slice() : [0, 0]; };
+  // ---------- bus stops, for missed buses ----------
+  // The records say that someone missed a bus, never at which stop, and the plan maps only three stops. So a missed bus is
+  // marked at a stop placed for it: on the main street nearest the home, one every STOP_EVERY metres, on the home's side
+  // of the street and clear of crossings and water. The cards say the stop is placed, not recorded.
+  const MAIN = new Set(['arterial', 'avenue', 'boulevard', 'state', 'county', 'route']), STOP_EVERY = 250;
+  const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
+  const nearLine = (x, z, pts, d) => { for (let i = 1; i < pts.length; i++) if (segD(x, z, pts[i - 1], pts[i]) < d) return true; return false; };
+  const lengthOf = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
+  // the point s metres along a line, and the unit normal there
+  const along = (pts, s) => {
+    for (let i = 1; ; i++) {
+      const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, l = Math.hypot(dx, dz) || 1;
+      if (s <= l || i === pts.length - 1) { const t = Math.min(1, s / l); return [ax + dx * t, az + dz * t, -dz / l, dx / l]; }
+      s -= l;
+    }
+  };
+  let slots = null; const stops = new Map();
+  const stopSlots = () => slots || (slots = P.county.roads.flatMap((road) => {
+    if (!MAIN.has(road.kind) || !road.name) return [];
+    const L = lengthOf(road.pts), n = Math.max(1, Math.round(L / STOP_EVERY)), out = [];
+    for (let i = 0; i < n; i++) { const s = ((i + 0.5) * L) / n, [x, z] = along(road.pts, s); out.push({ road, L, i, s, x, z }); }
+    return out;
+  }));
+  // the kerb at s on one side of the road
+  const kerb = (q, s, side) => { const [x, z, nx, nz] = along(q.road.pts, s), off = q.road.half_width + 2; return [x + nx * off * side, z + nz * off * side]; };
+  const clear = (q, [x, z]) => !P.county.roads.some((r) => r.street_id !== q.road.street_id && nearLine(x, z, r.pts, r.half_width + 4)) && !P.county.water.some((w) => nearLine(x, z, w.pts, w.half_width || 0));
+  P.stopFor = (x, z) => {
+    let q = null, bd = Infinity; for (const c of stopSlots()) { const d = (c.x - x) ** 2 + (c.z - z) ** 2; if (d < bd) { bd = d; q = c; } }
+    if (!q) return null;
+    const [px, pz, nx, nz] = along(q.road.pts, q.s), side = (x - px) * nx + (z - pz) * nz >= 0 ? 1 : -1;
+    const key = `stop:${q.road.road_id}:${q.i}${side > 0 ? 'a' : 'b'}`;
+    if (!stops.has(key)) {
+      let at = kerb(q, q.s, side);
+      for (let k = 1; k <= 20 && !clear(q, at); k++) { const s = q.s + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6; if (s > 0 && s < q.L) { const p = kerb(q, s, side); if (clear(q, p)) at = p; } }
+      const nb = P.neighbourhoodAt(at[0], at[1]);
+      stops.set(key, { key, x: at[0], z: at[1], street: q.road.name, name: `Bus stop on ${q.road.name}`, d: P.districtAt(at[0], at[1]), nb: nb ? nb.name : '' });
+    }
+    return stops.get(key);
+  };
+  P.stopInfo = (key) => stops.get(key) || null; // a stop some record has already been marked at
+  P.STOP_NOTE = 'Placed on the nearest main street. The record doesn’t name a stop.';
+  // the bus on a missed bus's marker, about 16 units wide around 0, 0 (its windows are cut out)
+  P.BUS_PATH = 'M-6 -6.5H6A1.5 1.5 0 0 1 7.5 -5V3H-7.5V-5A1.5 1.5 0 0 1 -6 -6.5ZM-5.5 -4.5V-0.8H-0.7V-4.5ZM0.7 -4.5V-0.8H5.5V-4.5ZM-5.9 4A1.9 1.9 0 0 1 -2.1 4A1.9 1.9 0 0 1 -5.9 4ZM2.1 4A1.9 1.9 0 0 1 5.9 4A1.9 1.9 0 0 1 2.1 4Z';
+
   // Where a record runs on the plan: a → b in plan metres, and for a failure where its × lands.
-  // at: 'place' (in person: the place that declined, closed or turned them away), 'stop' (a missed bus: the plan has no
-  // bus stops yet, so the × is at the home until wave 3b routes trips) or 'home' (no trip: online, phone, mail, autopay).
-  // place: the building id that gets the record (and, for a failure, the flag). Requires loadAddresses().
+  // at: 'place' (in person: the place that declined, closed or turned them away), 'stop' (a missed bus:
+  // the stop placed on the main street nearest the home) or 'home' (no trip: online, phone, mail, autopay).
+  // place: the building id, or the stop's key, that gets the record (and, for a failure, the flag). Requires loadAddresses().
   P.recordEnds = (r) => {
     if (r._pe) return r._pe;
     const home = P.partyXZ(r._hh), siteOf = (p) => P.partySite(p);
@@ -183,7 +227,8 @@
     if (r._vk === 'fail') {
       at = r._at || 'place';
       if (at === 'place') { const s = siteOf(r._atParty || (r._to && r._to.type === 'org' ? r._to : r._from)); a = home; b = s && !s.outside ? [s.x, s.z] : home; place = s && !s.outside ? s.b : (siteOf(r._hh) || {}).b || null; }
-      else { a = home; b = home; place = (siteOf(r._hh) || {}).b || null; }
+      else if (at === 'stop' && (!r._real || /missed_bus/.test(r.job_category)) && siteOf(r._hh) && !siteOf(r._hh).outside && P.stopFor(home[0], home[1])) { const s = P.stopFor(home[0], home[1]); a = home; b = [s.x, s.z]; place = s.key; }
+      else { at = 'home'; a = home; b = home; place = (siteOf(r._hh) || {}).b || null; }
     }
     return (r._pe = { a, b, at, place });
   };
@@ -192,7 +237,7 @@
   // ---------- failure flags keyed by plan building ----------
   // The same hold rules as the Miniature's flags (decision 3.9): up while a failure there is recent, down after
   // FAIL_HOLD simulated minutes (never sooner than FAIL_HOLD_SEC real seconds), counts kept for the whole day.
-  // pins: Map building id → { key, x, z, recs, last, born, vis, downAt }. Every failure is counted; none is sampled.
+  // pins: Map building id or stop key → { key, stop, x, z, recs, last, born, vis, downAt }. Every failure is counted; none is sampled.
   const PIN = { cur: 0, recs: null, map: new Map() };
   P.pins = PIN.map;
   P.syncPins = (S) => {
@@ -203,7 +248,7 @@
       let p = PIN.map.get(key);
       // a flag first seen while catching up (a seek, or the sheet reopened) starts down, as the Miniature's do after a seek;
       // otherwise its 0.7 s fall would wait on the animation clock, which stands still while paused
-      if (!p) { p = { key, x: e.b[0], z: e.b[1], recs: [], born: live ? S.animNow : -99, vis: 0, downAt: live ? null : -1e9 }; PIN.map.set(key, p); }
+      if (!p) { p = { key, stop: P.stopInfo(key), x: e.b[0], z: e.b[1], recs: [], born: live ? S.animNow : -99, vis: 0, downAt: live ? null : -1e9 }; PIN.map.set(key, p); }
       else if (live) p.born = S.animNow;
       p.recs.push(r); p.last = r._t;
     };
