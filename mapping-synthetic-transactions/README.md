@@ -100,7 +100,7 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 [Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
-**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse"), or a place, street or address, across the whole day. People have no names here ([3.76](story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
+**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day.
 
