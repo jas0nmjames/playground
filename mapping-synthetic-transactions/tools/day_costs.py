@@ -88,7 +88,7 @@ GROUPS = [
          "{n} volunteer shifts, about {vol_hours} hours; organizing isn’t recorded separately", jobs("community.volunteering"),
          "Black women’s community organizing is unpaid work that economics has mostly left out.", "Nina Banks", "https://www.stlouisfed.org/timely-topics/women-in-economics/nina-banks"),
         ("Places that are lost", "Clearance, closings, rising rents", "People who lose their neighbors along with the building", "Community ownership, a right to return",
-         "No records, but the systems lens tells how about 900 households were moved from Pelham", "../#lens=pelham/H1", "Clearing a neighborhood breaks the web of relationships in it. Mindy Fullilove calls the harm “root shock”.", "Root Shock", "https://muse.jhu.edu/book/104028"),
+         "No records, but the systems lens tells how about 900 households were moved from Pelham", "../?intro=0#lens=pelham", "Clearing a neighborhood breaks the web of relationships in it. Mindy Fullilove calls the harm “root shock”.", "Root Shock", "https://muse.jhu.edu/book/104028"),
         ("Languages that fade", "Work, school and services in one language", "Elders, children, newcomers", "Language classes, congregations, festivals",
          None, None, "About half of Latino parents whose families have been in the US three generations or more speak Spanish to their children.", "Pew Research Center, 2018", "https://www.pewresearch.org/short-reads/2018/04/02/most-hispanic-parents-speak-spanish-to-their-children-but-this-is-less-the-case-in-later-immigrant-generations"),
     ]),
