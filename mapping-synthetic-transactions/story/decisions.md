@@ -920,6 +920,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A third full copy of the zips in the history, about 321 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)); record ids renumber.
 - **Who:** Jason. **When:** 2026-12-23. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-dec-23-rebuild-plan-24).
 
+### 5.15 v8 opens M9, The city in motion, and v7 is frozen
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** The next release is viewer v8, and it opens a new milestone, M9 The city in motion, for the work since v7: cars that drive kerb to kerb and turn through their corners, the day's real walks, one set of movement rules for both cities, people and organizations in the city, Open country, the lens's half on the Miniature, the published days rebuilt on the next simulator run, and the impact page. As [5.10](#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships) decided, v7 is frozen now as `archive/v7-city-with-crowd/` (taken from the `viewer-v7` tag, with only its relative paths and an "Archived version" link changed, its own README, a card, and `v7/` redirecting to it), and v8 is listed as the latest.
+- **Why:** M8 was closed on 2026-12-17 with v7, and the plan already filed car movement under M9.
+- **Considered:** Reopening M8, as [5.12](#512-v7-ships-inside-m8-and-v6-is-frozen) kept v7 inside it; that would move M8's closing date and add a second round of work to its chapter.
+- **Cost:** A new story chapter. v7's frozen copy reads the live `data/`, so it plays the days rebuilt by [5.14](#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026), not the days it shipped with.
+- **Who:** Draft, on a proposal in the release thread; Jason confirms the name before v8 ships. **When:** 2026-12-23.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
