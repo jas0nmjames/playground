@@ -31,6 +31,20 @@ const SHOTS = process.env.SHOTS;
     }
     assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
   };
+  const lens = async (w, h, mob) => { // "Systems lens" in the card's closing line opens the lens on the household's district, and Back returns to the city
+    const { page, log } = await open(url, browser, { width: w, height: h, isMobile: mob, hasTouch: mob, deviceScaleFactor: SHOTS ? 2 : 1 });
+    await page.goto(url, { timeout: 180000 }); await shown(page); await waitDay(page);
+    if (SHOTS) { await page.waitForTimeout(2000); await page.evaluate(() => document.getElementById('intro-lens').scrollIntoView({ block: 'center' })); await page.screenshot({ path: `${SHOTS}/lensline-${w}.jpg`, quality: 88 }); }
+    await page.click('#intro-lens');
+    await page.waitForFunction(() => App.Lens.on && App.Lens.ready, null, { timeout: 60000 });
+    const st = await page.evaluate(() => ({ intro: document.getElementById('intro').hidden, cur: App.Lens.cur, district: App.Lens.block(App.Lens.cur.block).district, own: H.party.get('H40186').dist, ctx: document.getElementById('lens-ctx').textContent }));
+    console.log('lens', w, JSON.stringify(st));
+    assert.ok(st.intro && st.district === 'D6' && st.own === 'D6' && st.cur.district && st.cur.hhId === 'H40186', "the lens is open on the household's own district");
+    if (SHOTS) { await page.waitForTimeout(2500); await page.screenshot({ path: `${SHOTS}/lens-${w}.jpg`, quality: 88 }); }
+    await page.evaluate(() => document.getElementById('lens-back').click());
+    assert.ok(await page.evaluate(() => !App.Lens.on && document.getElementById('intro').hidden), 'Back returns to the city, not the card');
+    assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
+  };
   const other = async () => { // another day: the card without the story
     const { page, log } = await open(url, browser, { width: 1440, height: 900 });
     await page.goto(url + '?run=v2-2027-03-02', { timeout: 180000 }); await shown(page); await waitDay(page);
@@ -38,6 +52,8 @@ const SHOTS = process.env.SHOTS;
     assert.ok(c.key === 6 && !c.story && !c.follow, 'another day shows no story and no Follow button');
     assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
   };
-  await run(1440, 900, false); await run(390, 844, true); await other();
+  const only = process.argv[2]; // 'card' or 'lens' runs half
+  if (only !== 'lens') { await run(1440, 900, false); await run(390, 844, true); await other(); }
+  if (only !== 'card') { await lens(1440, 900, false); await lens(390, 844, true); }
   console.log('welcome-card: ok'); await browser.close(); srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });

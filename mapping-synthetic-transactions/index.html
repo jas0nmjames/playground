@@ -285,6 +285,7 @@ a.go { text-decoration:none; }
 .intro-story li { display:grid; grid-template-columns:76px 1fr; gap:8px; padding:3px 0; }
 .intro-story time { color:var(--ink2); }
 .intro-story .bad { color:var(--fail); font-weight:600; }
+.intro-link { font:inherit; font-weight:600; color:var(--blue); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
 .intro-acts2 { margin-top:14px; }
 .intro-more { font-weight:600; font-size:15px; color:var(--blue); text-decoration:none; padding:10px 4px; }
 .intro-more:hover { text-decoration:underline; }
@@ -737,7 +738,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
           <li><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
         </ol>
       </div>
-      <p>See the systems underneath make the same day easy for some and hard for others.</p>
+      <p>Open the <button type="button" class="intro-link" id="intro-lens">Systems lens</button> to see what makes the same day easy for some and hard for others.</p>
     </div>
     <div class="intro-acts intro-acts2">
       <button type="button" class="btn" id="intro-follow">Follow their day</button>
@@ -3937,13 +3938,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 
   // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
-  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149057', 986, 58.81, 'declined']] };
+  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149057', 986, 58.81, 'declined']] };
   const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = follow.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
   let wantFollow = false;
   const followNow = () => { wantFollow = false; close(); App.followHousehold(STORY.hh); };
   follow.addEventListener('click', () => { if (H.realLoaded) followNow(); else { wantFollow = true; follow.textContent = 'Loading their day…'; } });
+  // the lens on what holds across this household's district, as the household's own sheet opens it; Back to the city closes it
+  document.getElementById('intro-lens').addEventListener('click', () => { wantFollow = false; close(); App.Lens.open(STORY.district, null, null, null, STORY.hh, true); });
   const onRuns = App.onRuns;
   App.onRuns = (sel) => { onRuns(sel); if (!sel || sel.run.id !== STORY.run) showStory(false); };
   // the primary button follows the real day's download
