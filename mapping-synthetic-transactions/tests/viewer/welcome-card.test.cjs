@@ -4,7 +4,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
 const SHOTS = process.env.SHOTS;
 (async () => {
   const { srv, url } = await serve(); const browser = await chromium.launch();
-  const card = (page) => page.evaluate(() => { const c = document.querySelector('.intro-card'), b = document.getElementById('intro-go').getBoundingClientRect(); return { key: document.querySelectorAll('#intro-key span').length, story: !document.getElementById('intro-hh').hidden, follow: !document.getElementById('intro-follow').hidden, wide: c.scrollWidth > c.clientWidth, goBottom: b.bottom, h: innerHeight, focus: document.activeElement.id }; });
+  const card = (page) => page.evaluate(() => { const c = document.querySelector('.intro-card'), b = document.getElementById('intro-go').getBoundingClientRect(); return { key: document.querySelectorAll('#intro-key span').length, story: !document.getElementById('intro-hh').hidden, follow: !!document.getElementById('intro-follow').offsetParent, marks: document.querySelectorAll('.intro-story [data-key] svg').length, about: !!document.querySelector('.intro-more').offsetParent, wide: c.scrollWidth > c.clientWidth, goBottom: b.bottom, h: innerHeight, focus: document.activeElement.id }; });
   const shown = (page) => page.waitForFunction(() => !document.getElementById('intro').hidden, null, { timeout: 60000 });
   const run = async (w, h, mob) => {
     const { page, log } = await open(url, browser, { width: w, height: h, isMobile: mob, hasTouch: mob, deviceScaleFactor: SHOTS ? 2 : 1 });
@@ -13,7 +13,7 @@ const SHOTS = process.env.SHOTS;
     await waitDay(page);
     if (!mob) {
       const c = await card(page); console.log(w, JSON.stringify(c));
-      assert.ok(c.key === 6 && c.story && c.follow && !c.wide, 'six kinds in the key, the story and its button, nothing cut off');
+      assert.ok(c.key === 6 && c.marks === 2 && c.story && c.follow && c.about && !c.wide, 'six kinds in the key, the story with its two marks and its links, nothing cut off');
       assert.ok(c.goBottom <= c.h, 'Enter the city is on screen without scrolling');
       if (SHOTS) { await page.waitForTimeout(3000); await page.screenshot({ path: `${SHOTS}/welcome-${w}.jpg`, quality: 88 }); }
       await page.click('#intro-follow');
@@ -31,7 +31,7 @@ const SHOTS = process.env.SHOTS;
     }
     assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
   };
-  const lens = async (w, h, mob) => { // "Systems lens" in the card's closing line opens the lens on the household's district, and Back returns to the city
+  const lens = async (w, h, mob) => { // "See what shaped it", the story's last line, opens the lens on the household's district, and Back returns to the city
     const { page, log } = await open(url, browser, { width: w, height: h, isMobile: mob, hasTouch: mob, deviceScaleFactor: SHOTS ? 2 : 1 });
     await page.goto(url, { timeout: 180000 }); await shown(page); await waitDay(page);
     if (SHOTS) { await page.waitForTimeout(2000); await page.evaluate(() => document.getElementById('intro-lens').scrollIntoView({ block: 'center' })); await page.screenshot({ path: `${SHOTS}/lensline-${w}.jpg`, quality: 88 }); }
@@ -49,7 +49,7 @@ const SHOTS = process.env.SHOTS;
     const { page, log } = await open(url, browser, { width: 1440, height: 900 });
     await page.goto(url + '?run=v2-2027-03-02', { timeout: 180000 }); await shown(page); await waitDay(page);
     const c = await card(page); console.log('other day', JSON.stringify(c));
-    assert.ok(c.key === 6 && !c.story && !c.follow, 'another day shows no story and no Follow button');
+    assert.ok(c.key === 6 && !c.story && !c.follow && c.about, 'another day shows no story and no Follow link, and still links to About');
     assert.deepStrictEqual(log.errors, [], 'no page errors'); await page.close();
   };
   const only = process.argv[2]; // 'card' or 'lens' runs half

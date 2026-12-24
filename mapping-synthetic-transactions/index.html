@@ -279,15 +279,19 @@ a.go { text-decoration:none; }
 .intro-key span { display:flex; align-items:center; gap:6px; white-space:nowrap; }
 .intro-hh { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
 .intro-hh[hidden] { display:none; }
-.intro-story { background:var(--page); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; margin:0 0 12px; }
+.intro-story { background:var(--page); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px 6px; margin:0; }
 .intro-card .intro-story .who { font-weight:600; font-size:15px; line-height:1.35; margin:0 0 8px; }
 .intro-story ol { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.4; }
-.intro-story li { display:grid; grid-template-columns:76px 1fr; gap:8px; padding:3px 0; }
+.intro-story li { display:grid; grid-template-columns:26px 78px 1fr; gap:6px; padding:5px 0; }
+.intro-story li i { display:flex; align-items:center; height:1.4em; color:var(--blue); }
+.intro-story .to { align-items:center; padding:0; } /* the two ways on from the records, as two more lines of the story */
+.intro-story .to span { font-size:13px; color:var(--ink2); white-space:nowrap; }
+.intro-story li:not(.to) + .to { border-top:1px dashed #B9C1CE; margin-top:8px; padding-top:4px; }
 .intro-story time { color:var(--ink2); }
 .intro-story .bad { color:var(--fail); font-weight:600; }
-.intro-link { font:inherit; font-weight:600; color:var(--blue); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
-.intro-acts2 { margin-top:14px; }
-.intro-more { font-weight:600; font-size:15px; color:var(--blue); text-decoration:none; padding:10px 4px; }
+.intro-link { font:inherit; font-weight:600; color:var(--blue); background:none; border:0; padding:0; min-height:44px; text-align:left; cursor:pointer; white-space:nowrap; }
+.intro-link:hover { text-decoration:underline; }
+.intro-more { font-weight:600; color:var(--blue); text-decoration:none; padding:10px 0; white-space:nowrap; }
 .intro-more:hover { text-decoration:underline; }
 .intro-card p.intro-agents { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--ink2); }
 .intro-agents a { color:var(--ink2); font-weight:600; }
@@ -299,6 +303,7 @@ a.go { text-decoration:none; }
   .intro-acts .btn { flex:1 1 auto; justify-content:center; padding:10px 12px; white-space:nowrap; }
   .intro-acts #intro-go { min-width:150px; }
   .intro-key { grid-template-columns:1fr 1fr; justify-content:stretch; }
+  .intro-story { padding-left:12px; padding-right:12px; }
 }
 @keyframes intro-up { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .intro-card { animation:none; } #intro-go .bar { transition:none; } }
@@ -734,17 +739,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <div class="intro-story">
         <p class="who">A 32-year-old packaging operator with two children, 5 and 3</p>
         <ol>
-          <li><time datetime="02:15">2:15 a.m.</time><span>Child care tuition drafts, $717.05</span></li>
-          <li><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+          <li><i data-key="bill"></i><time datetime="02:15">2:15 a.m.</time><span>Child care tuition drafts, $717.05</span></li>
+          <li><i data-key="fail"></i><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+          <li class="to"><i><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 5v4l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></i><span>All day</span><button type="button" class="intro-link" id="intro-follow">Follow their day →</button></li>
+          <li class="to"><i><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></i><span>Before today</span><button type="button" class="intro-link" id="intro-lens">See what shaped it →</button></li>
         </ol>
       </div>
-      <p>Open the <button type="button" class="intro-link" id="intro-lens">Systems lens</button> to see what makes the same day easy for some and hard for others.</p>
     </div>
-    <div class="intro-acts intro-acts2">
-      <button type="button" class="btn" id="intro-follow">Follow their day</button>
-      <a class="intro-more" href="about/">About the project →</a>
-    </div>
-    <p class="intro-cred">By Jason James, built with Claude.</p>
+    <p class="intro-cred">By Jason James, built with Claude. <a class="intro-more" href="about/">About the project →</a></p>
     <p class="intro-agents">An AI agent or LLM? Start at <a href="llms.txt">llms.txt</a>: what to read first, the data dictionary, every day’s summary and how to cite it.</p>
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
@@ -3869,6 +3871,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
   document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key
+  document.querySelectorAll('.intro-story [data-key]').forEach((i) => { i.innerHTML = line(i.dataset.key); }); // and its marks beside the two records
   document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
@@ -3940,7 +3943,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
   const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149057', 986, 58.81, 'declined']] };
   const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
-  const showStory = (on) => { story.hidden = follow.hidden = !on; };
+  const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
   let wantFollow = false;
   const followNow = () => { wantFollow = false; close(); App.followHousehold(STORY.hh); };
@@ -3955,7 +3958,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     prev(st);
     if (st.state === 'loading') { bar.style.width = Math.round(st.p * 100) + '%'; goL.textContent = 'Loading the day…'; return; }
     if (ready) return; ready = true;
-    follow.textContent = 'Follow their day';
+    follow.textContent = 'Follow their day →';
     if (st.state !== 'real' || !holds()) showStory(false); else if (wantFollow && !root.hidden) followNow();
     go.classList.remove('loading'); goL.textContent = 'Enter the city';
     if (!root.hidden) document.getElementById('intro-live').textContent = 'The day has loaded.';
