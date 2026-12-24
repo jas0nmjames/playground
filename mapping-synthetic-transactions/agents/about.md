@@ -56,7 +56,7 @@ Records, households, people, organizations and a summary, with filters, search, 
 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
 
-**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). In the Miniature, the selected record’s or household’s block is outlined on the board, or its district’s cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
+**What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). On a laptop its layers and loops sit in a drawer behind a Layers button, which leaves the drawing more room ([4.13](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026)). In the Miniature, the selected record’s or household’s block is outlined on the board, or its district’s cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
@@ -207,16 +207,3 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 - A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.
 - Overdraft fees fall on fewer accounts than in life.
 - Some 2027 figures, such as the Medicare Part B premium, are projections.
-
-## What Medianville can’t see yet
-
-Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
-
-- **Money between households.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), but money from family and friends after a shortfall isn’t, and neither is a grandparent covering a sick child’s day.
-- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
-- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
-- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
-- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
-- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
-- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
-- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.

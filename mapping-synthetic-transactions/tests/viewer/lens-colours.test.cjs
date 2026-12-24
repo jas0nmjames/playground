@@ -20,7 +20,7 @@ async function colours(frame) {
     const bg = (e) => e.style.background || e.style.backgroundColor;
     const grey = (c) => /^(#C3CBD7|rgb\(195, 203, 215\))$/i.test(c);
     const sw = [...document.querySelectorAll('#platelist .pbtn .sw')].map(bg);
-    const tabs = [...document.querySelectorAll('g.plate g.pname rect')].map((r) => r.getAttribute('fill'));
+    const tabs = [...document.querySelectorAll('g.plate g.pname rect:not(.namehit)')].map((r) => r.getAttribute('fill'));
     const tints = [...document.querySelectorAll('g.plate')].map((g) => [...g.querySelectorAll('[opacity="0.13"]')].map((e) => e.getAttribute('fill'))).flat();
     const dots = [...document.querySelectorAll('#legend .lg i')].map(bg);
     const blankFills = [...document.querySelectorAll('svg [fill]')].filter((e) => !e.getAttribute('fill').trim()).length;

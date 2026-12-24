@@ -831,6 +831,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Tabs for Layers, Stack and Details (A, Jason's first idea) and a Pick / See / Read stepper (C), wireframed at 390px first ([5.6](#56-wireframes-in-the-chat-before-full-renders)).
 - **Who:** Jason. **When:** 2026-12-16.
 
+### 4.13 On laptops, the lens's tools ride in a drawer (Dec 23, 2026)
+- **Milestone:** [M6 Refinements](06-refinements/)
+- **Decided:** From 1,100 to 1,599px wide, the tools column gives its width to the stack and becomes a drawer behind a Layers button. The drawer holds the block, the layers with an icon each, and the loops. It stays open until it is closed (✕, Escape, or L on the lens's own page). The switch (What hurt / What helped / Both) moves to the block bar, or over the stage when the lens is open over the city. The names beside the stack are buttons at every width but a phone's: point at one to lift its layer, select it to see the layer alone. Opening the drawer moves the stack into the room that is left, so the drawer covers none of the layers. No type in the stack is under 11px on a laptop. Tablets, phones and wider windows keep their layouts, with the new icons in the list.
+- **Why:** The first-visitor review found the drawing small on laptops. With its three columns, a 1280×800 window drew the stack at 58% of full size, so labels were 7 to 8px. It now draws at 73%, and at 11px or more.
+- **A call made by eye:** The drawer went through four mock-ups. Jason saw that blank color squares on a side rail looked unrefined, that icons with names on the rail repeated the names already beside the stack, and that icons on the stack itself felt clunky but worked in the open drawer. Each call took something off the page, and the last one left the stack with its slim color bars and names, and nothing else.
+- **Considered:** An icon rail beside the stack (letters, icons, or icons with names); opening one layer at a time up close; larger type alone.
+- **Who:** Jason. **When:** 2026-12-23.
+
 ## 5. Data access and the repo
 
 ### 5.1 A separate data explorer
