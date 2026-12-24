@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Equity audit, step I2b: the disparity table (outcomes by race, by sex x household type, by district).
 
-    python3 tools/equity_audit.py [RUN_ZIP ...] [--out DIR]
+    python3 tools/equity_audit.py [RUN_ZIP ...] [--out DIR] [--root TREE]
+
+--root reads data/runs/manifest.json and the zips from another tree (an earlier commit unpacked with git archive), for the
+before-and-after comparison (tools/equity_compare.py). Group targets always come from this checkout.
 
 With no arguments it reads every v2 day listed in data/runs/manifest.json from data/runs/v2/ and writes, to
 evidence/equity-audit/ (outside sim/, so it does not touch the simulator or the published runs):
@@ -51,7 +54,17 @@ METRICS = [  # column, header, kind
     ("failed_per_attempt_pct", "Failed or abandoned per attempt %", "pct"),
     ("fees_per_hh", "Fees paid per household $", "x"),
     ("any_fee_pct", "Households that paid a fee %", "pct"),
+    # Help between households (U6 onward; zero on days built before it). Given = records the household's members did for
+    # another household; received = records whose beneficiary lives in the household. Completed records only.
+    ("help_given_per_hh", "Help visits given per household", "x"),
+    ("help_received_per_hh", "Help visits received per household", "x"),
+    ("help_hours_received_per_hh", "Hours of help received per household", "x"),
+    ("help_failed_pct", "Help attempts that fell through %", "pct"),
+    ("volunteer_hh_pct", "Households with a member who volunteers %", "pct"),
+    ("neighbor_helper_hh_pct", "Households with a member who helps neighbors %", "pct"),
 ]
+HELP_JOBS = {"community.help_other_household", "community.neighbor_help", "community.volunteering",
+             "care_and_household.caregiving_visit"}
 
 
 def read_csv(z, base, name):
@@ -64,9 +77,16 @@ def day_tables(path):
     z = zipfile.ZipFile(path)
     base = z.namelist()[0].split("/")[0]
     head = {}
+    home = {}          # person -> household
+    vol, nbr = set(), set()
     for p in read_csv(z, base, "persons.csv"):
+        home[p["person_id"]] = p["household_id"]
         if p["relationship_to_head"] == "head":
             head[p["household_id"]] = p
+        if p.get("volunteer_year") == "yes":
+            vol.add(p["household_id"])
+        if p.get("neighbor_helper_year") in ("yes", "frequent"):
+            nbr.add(p["household_id"])
     hh = {}
     for r in read_csv(z, base, "households.csv"):
         h = head.get(r["household_id"])
@@ -74,7 +94,9 @@ def day_tables(path):
             "district": r["district"], "type": r["household_type"], "gq": r["household_type"].startswith("group_quarters"),
             "race": h["race_ethnicity"] if h else "", "sex": h["sex"] if h else "",
             "income": float(r["annual_income"] or 0), "banked": r["banked_status"], "alice": r["alice_status"],
-            "tenure": r["housing_tenure"], "lang": r["primary_language"], "net": r["internet_at_home"], "att": 0, "fail": 0, "fees": 0.0, "fee_n": 0, "no400": False}
+            "tenure": r["housing_tenure"], "lang": r["primary_language"], "net": r["internet_at_home"], "att": 0, "fail": 0, "fees": 0.0, "fee_n": 0, "no400": False,
+            "h_give": 0, "h_try": 0, "h_fail": 0, "h_get": 0, "h_min": 0.0,
+            "vol": r["household_id"] in vol, "nbr": r["household_id"] in nbr}
     for r in read_csv(z, base, "household_ledger.csv"):
         if r["household_id"] in hh:
             hh[r["household_id"]]["no400"] = r["could_cover_400_emergency"].strip().lower() in ("0", "false", "no", "n", "")
@@ -82,6 +104,17 @@ def day_tables(path):
         h = hh.get(r["household_id"])
         if h is None:
             continue
+        if r["job_category"] in HELP_JOBS:
+            got = hh.get(home.get(r["beneficiary_person_id"], ""))
+            if got is not h or r["job_category"] == "community.volunteering":
+                h["h_try"] += 1
+                if r["record_type"] == "failed_attempt":   # help that fell through (outcome rescheduled or failed)
+                    h["h_fail"] += 1
+                elif r["outcome"] == "completed":
+                    h["h_give"] += 1
+                    if got is not None and got is not h:
+                        got["h_get"] += 1
+                        got["h_min"] += float(r["time_minutes"] or 0)
         h["att"] += 1
         if r["outcome"] in FAIL:
             h["fail"] += 1
@@ -127,6 +160,12 @@ def measure(rows):
         "failed_per_attempt_pct": 100.0 * sum(h["fail"] for h in rows) / att if att else 0.0,
         "fees_per_hh": sum(h["fees"] for h in rows) / n,
         "any_fee_pct": pct(lambda h: h["fee_n"] > 0),
+        "help_given_per_hh": sum(h["h_give"] for h in rows) / n,
+        "help_received_per_hh": sum(h["h_get"] for h in rows) / n,
+        "help_hours_received_per_hh": sum(h["h_min"] for h in rows) / 60.0 / n,
+        "help_failed_pct": 100.0 * sum(h["h_fail"] for h in rows) / max(1, sum(h["h_try"] for h in rows)),
+        "volunteer_hh_pct": pct(lambda h: h["vol"]),
+        "neighbor_helper_hh_pct": pct(lambda h: h["nbr"]),
     }
 
 
@@ -156,7 +195,7 @@ def write_csv(path, tab):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["cut", "group", "small_sample"] + [c for c, _, _ in METRICS])
         for (cut, grp), m in sorted(tab.items()):
-            w.writerow([cut, grp, "small" if m["households"] < SMALL else ""] + [("%.2f" % m[c]) if c != "households" else int(m[c]) for c, _, _ in METRICS])
+            w.writerow([cut, grp, "small" if m["households"] < SMALL else ""] + [int(m[c]) if c == "households" else ("%.4f" % m[c]) if c.startswith("help_") and c.endswith("_hh") else ("%.2f" % m[c]) for c, _, _ in METRICS])
 
 
 def fmt(v, kind):
@@ -196,11 +235,16 @@ def compare_targets(tab, path):
 
 
 def main(argv):
+    global ROOT, RUNS
     args = [a for a in argv if not a.startswith("--")]
     out = OUT
     if "--out" in argv:
         out = argv[argv.index("--out") + 1]
         args = [a for a in args if a != out]
+    if "--root" in argv:   # read data/runs from another tree, such as an earlier commit unpacked with git archive
+        ROOT = os.path.abspath(argv[argv.index("--root") + 1])
+        RUNS = os.path.join(ROOT, "data", "runs")
+        args = [a for a in args if os.path.abspath(a) != ROOT]
     os.makedirs(out, exist_ok=True)
     if args:
         days = [(1.0, table(a)) for a in args]

@@ -100,4 +100,31 @@ What's working: the run's failure rate by group is steady, and where it varies, 
 - The disparity table in `summary.md` (I2c, decision E5) is not written, because that changes simulator output and waits for a run.
 - The March month is a release download (`data/runs/manifest.json`), so the table covers the baseline day and the weighted year only.
 - Per-attempt and per-household columns are shown side by side because the plan asks for both; neither has a confidence interval.
-- The disparity table should be run again on the U6 rebuild and on any later run.
+- The disparity table should be run again on any later rebuild. It was run on the U6 rebuild and on the Dec 23 rebuild (PR 253) on Dec 24; see 5.4.
+
+### 5.4 Before and after the rebuilds (Dec 24)
+
+The published days have been rebuilt twice since 5.2 was written: on Dec 16 (U6, help between households) and on Dec 23 ([#253](https://github.com/jas0nmjames/playground/pull/253), plan 2.4: help text that fits its record, money from family after a bill shortfall, sick children covered by a relative or neighbor). The disparity table was run on all three states, and `tools/equity_audit.py` now also measures help between households by group (the equity half of H1 that the [U5 scorecard](../sim/evidence/results/v2_u5_help_typed_days_2027/scorecard.md) left to this audit). Nothing in `sim/`, the records or the published days changed.
+
+Files: [`evidence/equity-audit/before_after.md`](../evidence/equity-audit/before_after.md) (every group, three states, made by `tools/equity_compare.py`), the current tables in `evidence/equity-audit/`, and the two earlier states in `evidence/equity-audit/history/`. The Dec 16 state reproduces the tables in 5.1 and 5.2 exactly. The earlier days were read from git (`git archive <commit> data/runs` into a folder, then `tools/equity_audit.py --root <folder>`): `c9e1a953` for Dec 16 and `e448ba7f^` for Dec 23 before the rebuild.
+
+**What changed in PR 253: nothing by race, district or language beyond noise.** Every rate in the weighted year moved by less than a tenth of a point for every race, district and language group, except fees per household for American Indian or Alaska Native households ($7.20 before, $5.22 after; $3.76 on Dec 16). That group is 243 households, and its fee total on a day turns on two or three fees of a few hundred dollars, so its fee rate swings with each redraw; read it as noise, not a change. The other fee swings marked "apart" in `before_after.md` (Multiracial or other, some small household types) are the same kind. Unbanked, ALICE or poverty, ownership, cannot cover $400 and median income are identical across all three states: the rebuilds drew the same households and the same balances, so section 5.1's gaps against FDIC, SHED and Census stand as they were. "Cannot cover $400" did not move when PR 253 added money from family after a bill shortfall, because that column is read from the household ledger's balances, not from the day's records.
+
+**What U6 changed (Dec 16 to Dec 23, before PR 253).** Help between households went from almost none (caregiving visits only, 0.03 visits given per household a day) to 0.27 given and 0.15 received, and every group gained the same amount:
+
+| Group (weighted year, after PR 253) | Help visits given per household | Received | Hours received | Help that fell through |
+|---|---|---|---|---|
+| All households | 0.27 | 0.15 | 0.21 | 4.5% |
+| By race of the head (range) | 0.24 to 0.27 | 0.14 to 0.15 | 0.19 to 0.21 | 4.2% to 5.5% |
+| By district (D1 lowest, D6 highest) | 0.25 to 0.31 | 0.14 to 0.17 | 0.19 to 0.23 | 4.3% to 5.1% |
+| English / another first language | 0.27 / 0.26 | 0.15 / 0.15 | 0.21 / 0.20 | 4.5% / 4.5% |
+
+- **Race and language: flat, as built.** The help jobs carry no race or language terms (asked of U5 on Dec 16, and decision E1), so the run says that every group gives and gets the same help. The sources behind the help jobs can be cut by group: CEV publishes rates by group (S72 in `sources/bias_audit.csv`), and the ATUS microdata on Jason's Mac can cut unpaid help by race (the `atus_microdata` row there). The run uses only their overall and household-type rates. That is the same gap as 5.1, now for help: the run cannot show whether a group leans more on family, on neighbors or on organizations. It is left for v3 with the other mechanisms.
+- **District: a small gradient, mostly from the household mix.** D1 gives and gets the least help: a third of its households are people living alone and a tenth are roommates (baseline day), the two types that give and receive least. D6 gives and gets the most. I haven't separated household mix from anything else that differs by district, such as distance to relatives.
+- **Household type: the large differences, by design.** Households with grown children or several generations give the most help (about 0.44 to 0.46 visits a day); single parents give the least (0.12) and, with married parents, receive the most (about 0.20 visits, 0.29 to 0.39 hours a day), which is childcare from relatives and neighbors. People living alone and roommates receive the least (0.08 to 0.14 visits). That follows the ATUS and CEV rates by household type the run was built on.
+- **Help that fell through** (a workday that ran long, or more than 24 miles away) is 4.5% of help attempts, similar in every group. Households with no home internet have the lowest rate (3.6%); I haven't traced why.
+- **Per-attempt failure rates fell for everyone** (1.71% to 1.61% for all households) because U6 added help records, which almost always complete, to the count of attempts. The ordering of groups in 5.2 did not change; read 5.2's per-attempt figures as about 0.1 points lower today.
+
+What's working: adding help between households and then rewriting it in PR 253 did not open or close any gap by race, district or language; the city's gaps are still the ones 5.2 describes, with single parents, people living alone and households without internet the hardest hit. What's breaking: help, like money, is flat across race in the run, where the surveys it rests on are not.
+
+Next: run `tools/equity_audit.py` again on the next rebuild (plan 2.5's evidence, "Waiting for the next rebuild" in the plan), then `tools/equity_compare.py` with this state as "before". Plan 2.5 changes help by household type and the eldercare kin share, so the help columns are the ones to watch.
