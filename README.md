@@ -28,7 +28,7 @@ Welcome to my playground.
 | [Rock and Bop](./rock-and-bop/) | — | A music maker for adults and kids. Design only, for now. | `generative` | archived | Mar 2026 | Mar 2026 |
 | [Scravax Drift Derby (Georgia)](./project-scravax/) | [↗](https://project-scravax.netlify.app/) | A browser drift-racing game: six laps against bots, or against a second player. Made with my elementary school-aged son, and Claude, in about an hour. | `generative` | done | Mar 2026 | Mar 2026 |
 | [Technology & Society: A Primer for Designers](./tech-and-society-course/) | [↗](https://play.jasonjames.works/tech-and-society-course/tech-society-primer.html) | A single-page HTML primer exploring how technology shapes human experience — written for designers who want a rigorous intellectual foundation before they build. | `generative` | paused | Apr 2026 | Apr 2026 |
-| [Small as Voyager](./small-as-voyager/) | [↗](https://play.jasonjames.works/small-as-voyager/) | A one-page portfolio small enough to fit in Voyager's memory: about 5.5 KB of hand-written HTML and CSS, with no scripts, web fonts or images, ending in a line drawing of the spacecraft. |  | paused | Apr 2026 | Nov 2026 |
+| [Small as Voyager](./small-as-voyager/) | [↗](https://play.jasonjames.works/small-as-voyager/) | A website that fits in a Voyager spacecraft's 69,632 bytes of computer memory: a tour of the planets, live flight paths, a playable record, a radio and a portfolio, in one hand-written HTML file. |  | active | Apr 2026 | Dec 2026 |
 | [dut dut](./dut-dut/) | [↗](https://dutdut.jasonjames.works/) | Write, hear and learn from drumline cadences: paint hits onto a grid, read them as notation, play them on a synthesized drumline and export MIDI, audio or a score. | `generative` | done | Jul 2026 | Dec 2026 |
 | [Strikefleet Omega — Recreated](./strikefleet-omega-recreated/) | [↗](https://play.jasonjames.works/strikefleet-omega-recreated/) | A browser fan tribute to Strikefleet Omega (~2012), the draw-a-flight-path carrier-defense game. Vanilla JavaScript and canvas, no build step. |  | active | Jul 2026 | Jul 2026 |
 | [Marimba navigator](./marimba/) | [↗](https://play.jasonjames.works/marimba/) | A playable three-octave marimba that lights up a card for each scale degree as you play. | `generative` | done | Sep 2026 | Sep 2026 |
@@ -207,8 +207,8 @@ Totals from the Generative Consumption table in each project's README, plus the 
 | [dut dut](./dut-dut/) | 4 | Claude Code | 3.870 kWh | 1.494 kg CO₂ | 1.935 L |
 | [Marimba navigator](./marimba/) | 9 | Claude Code | 3.168 kWh | 1.222 kg CO₂ | 1.584 L |
 | [Medianville](./mapping-synthetic-transactions/) | 16 counted | Claude Code, Claude app | 34.380 kWh | 13.271 kg CO₂ | 17.190 L |
-| [Small as Voyager](./small-as-voyager/) | 1 counted | Claude Code | 0.594 kWh | 0.229 kg CO₂ | 0.297 L |
+| [Small as Voyager](./small-as-voyager/) | 2 counted | Claude Code | 0.774 kWh | 0.298 kg CO₂ | 0.387 L |
 | Repo-level (directory automation, website and maintenance, above) | 4 | Claude Code | 3.006 kWh | 1.160 kg CO₂ | 1.503 L |
-| **Total** | **50** | | **49.986 kWh** | **19.313 kg CO₂** | **33.633 L** |
+| **Total** | **51** | | **50.166 kWh** | **19.382 kg CO₂** | **33.723 L** |
 
 [^claude]: assuming 18 Wh per prompt; carbon at about 0.386 kg CO₂ per kWh and water at 0.5 L per kWh; does not include estimate for foundation model training. Arrival's ChatGPT session uses its own water figure (2.5 L per kWh), which is why its water total is high.

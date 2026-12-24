@@ -1,32 +1,127 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jason James — UX &amp; Conversational AI Designer</title>
+<title>Small as Voyager — Jason James</title>
+<meta name="description" content="A website that fits in the 69,632 bytes of computer memory aboard a Voyager spacecraft: planets, flight paths, a playable record and a chat, all in one file.">
+<meta name="theme-color" content="#10142a">
+<meta property="og:image" content="https://play.jasonjames.works/small-as-voyager/thumbnail.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M0 0h9v9H0z' fill='%2310142a'/%3E%3Cpath d='M1.5 2q3 5 6 0M4.5 4.500v3' fill='none' stroke='%23f4b942'/%3E%3C/svg%3E">
 <style>
+/*@@Styles*/
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--blue:#3b82f6;--ink:#111;--muted:#666;--rule:#e5e7eb;--bg:#fff}
-body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;max-width:660px;margin:0 auto;padding:3rem 1.25rem 4rem}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-header{margin-bottom:3rem}
-h1{font-size:2.25rem;font-weight:800;letter-spacing:-.03em;line-height:1}
-.role{color:var(--muted);margin-top:.4rem;font-size:1rem}
-section{margin-bottom:2.5rem}
-h2{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--rule)}
-p{max-width:56ch}
-.work{display:grid;gap:1.25rem}
-.card{border-left:2px solid var(--blue);padding-left:1rem}
-.card h3{font-size:.95rem;font-weight:600}
-.card p{font-size:.875rem;color:var(--muted);margin-top:.2rem;max-width:52ch}
-.links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
-.links a{font-size:.9rem}
-footer{margin-top:3.5rem;font-size:.75rem;color:var(--muted)}
-.voyager{margin:3rem 0 1rem;opacity:.85}
-.voyager svg{width:100%;max-width:480px;display:block}
-.voyager figcaption{font-size:.7rem;color:var(--muted);margin-top:.5rem;font-style:italic}
-</style>
+:root{--night:#10142a;--text:#ebe8dc;--dim:#a9aec6;--v1:#f4b942;--v2:#8fd0e8;--line:#343b60;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--pad:clamp(1.25rem,5vw,5rem)}
+html{scroll-behavior:smooth;background:var(--night);-webkit-text-size-adjust:100%}
+body{font:1.0625rem/1.6 "Avenir Next",Avenir,"Segoe UI","Helvetica Neue",system-ui,sans-serif;color:var(--text);overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em}
+p{max-width:58ch}
+p+p{margin-top:.9em}
+canvas{display:block}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:1.5px solid;padding:.5rem .95rem;cursor:pointer;min-height:44px}
+button:hover{background:var(--text);color:var(--night);border-color:var(--text)}
+:focus-visible{outline:3px solid var(--v1);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;z-index:9;top:1rem;left:1rem;width:auto;height:auto;clip-path:none;background:var(--v1);color:#000;padding:.6rem 1rem}
+h1,h2,h3{font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7.4vw,6.2rem)}
+h2{font-size:clamp(2rem,5vw,3.8rem);margin-bottom:1.6rem}
+h3{font-size:clamp(1.9rem,4.4vw,3.4rem);margin-bottom:1rem}
+.vec{display:flex;flex-wrap:wrap;gap:.32em .5em}
+.vec svg{height:.78em;width:auto;overflow:visible;fill:none;stroke:currentColor;stroke-width:.62;stroke-linecap:round;stroke-linejoin:round}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
+/* Flight map */
+#flight{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:1.25rem var(--pad) 1.5rem;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#flight>:not(#map){position:relative;pointer-events:none}
+#flight a,#flight button,#flight input{pointer-events:auto}
+nav{display:flex;flex-wrap:wrap;gap:0 clamp(.8rem,3vw,1.5rem);font-size:.95rem}
+nav a{display:inline-block;padding:.6rem 0;text-decoration:none}
+nav a:hover{text-decoration:underline}
+#flight h1{margin:clamp(1.5rem,7vh,5rem) 0 1.3rem;max-width:9em}
+#flight .intro{max-width:37ch;text-shadow:0 0 12px var(--night),0 0 4px var(--night)}
+.now{display:flex;flex-wrap:wrap;gap:.8rem 3rem;margin:auto 0 1rem;padding-top:2rem;text-shadow:0 0 8px var(--night)}
+.now dt{font-size:.95rem}
+.now dt::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--c);margin-right:.5em}
+.now dd{font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.35}
+.now dd+dd{font-size:.95rem;color:var(--dim)}
+.time{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center}
+.time output{grid-column:1/-1;min-height:1.6em}
+input[type=range]{width:100%;height:44px;accent-color:var(--v1);background:none}
+
+/* Tour */
+#tour{position:relative}
+#sky{position:sticky;top:0;width:100%;height:100vh;height:100lvh}
+#tour .stops{position:relative;margin-top:-100vh;margin-top:-100lvh}
+.stop{min-height:150vh;padding:0 var(--pad);display:flex;flex-direction:column;justify-content:center}
+.stop>div{max-width:min(30rem,42vw)}
+.stop time{display:block;margin-bottom:.8rem;color:var(--v1)}
+.stop .v2{color:var(--v2)}
+.nogl .stop{min-height:0;padding-block:3rem}.nogl .stops{margin:0}.nogl #sky{display:none}
+@media(max-width:900px){.stop{justify-content:flex-end;padding-bottom:42vh}.stop>div{max-width:none;text-shadow:0 0 8px var(--night),0 0 3px var(--night)}}
+
+/* Record */
+section.wide{padding:clamp(4rem,11vh,8rem) var(--pad)}
+#record{background:#d9a637;color:#1d1503}
+#record button:hover,#record button[aria-pressed=true]{background:#1d1503;color:#f5d58c;border-color:#1d1503}
+#record :focus-visible{outline-color:#1d1503}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:2.5rem clamp(2rem,6vw,6rem);align-items:center;margin-top:3rem}
+#disc{width:100%;max-width:34rem;aspect-ratio:1;margin:auto}
+.tracks{list-style:none}
+.tracks li{border-top:1.5px solid}
+.tracks button{width:100%;border:0;text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 1rem;padding:.75rem .5rem}
+.tracks small{grid-column:1/-1;font-size:.9rem}
+h4{font-size:1.35rem;line-height:1.25;margin-bottom:.7rem}
+#pic,#dec{width:100%;aspect-ratio:4/3;image-rendering:pixelated;background:#1d1503}
+#pic{touch-action:none;cursor:crosshair}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+figcaption{font-size:.9rem;margin-top:.4rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+
+/* Link */
+#log{list-style:none;margin:2rem 0 1.2rem;max-width:46rem;display:grid;gap:1rem}
+#log li{max-width:38rem;overflow-wrap:anywhere}
+#log .you{justify-self:end;background:#28305a;padding:.6rem 1rem}
+#log .far{border:1.5px solid var(--v1);padding:.9rem 1.1rem}
+#log progress{width:100%;height:8px;accent-color:var(--v1);display:block;margin:.6rem 0}
+#ask{max-width:46rem}
+#ask input{width:100%;padding:.8rem 1rem;background:#1a2042;border:1.5px solid #7079a8}
+#chips button{border-color:var(--line);font-size:.95rem}
+#ask .go{background:var(--v1);color:#1d1503;border-color:var(--v1)}
+#ask .go:hover{background:var(--text)}
+
+/* Memory: greenbar printer paper */
+#memory{color:#1b2a21;background:#f5f8ef repeating-linear-gradient(#f5f8ef 0 3.2rem,#dcebd6 3.2rem 6.4rem)}
+#memory button:hover{background:#1b2a21;color:#fff}
+#memory :focus-visible{outline-color:#b3261e}
+.banks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.6rem 2rem;margin:2.5rem 0}
+.bank div{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:3px;margin-top:.5rem}
+#memory .cell{min-height:26px;padding:0;border:1px solid #1b2a21;background:var(--c,#fff)}
+#memory .cell:hover,#memory .cell[aria-current=true]{box-shadow:0 0 0 3px #1b2a21;background:var(--c,#fff)}
+#memory .cell.dead{background:repeating-linear-gradient(45deg,#1b2a21 0 3px,#fff 3px 6px)}
+.dimmed .cell:not(.hit){opacity:.2}
+#dump{font:clamp(.62rem,1.55vw,.85rem)/1.6 var(--mono);white-space:pre;overflow-x:auto;background:#fffffff0;border:1px solid;padding:1rem;margin-top:1rem}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:.4rem .3rem;border-bottom:1px solid;font-weight:400}
+td:last-child{text-align:right}
+th i{display:inline-block;width:.9em;height:.9em;background:var(--c);border:1px solid;margin-right:.6em;vertical-align:-.1em}
+
+/* Sender */
+.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:2rem 3rem;margin:3rem 0}
+.work h4{margin-bottom:.35rem;font-size:1.15rem}
+.work p,footer{color:var(--dim)}
+.links{display:flex;flex-wrap:wrap;gap:.3rem 1.8rem}
+.links a{padding:.6rem 0}
+#craft{width:100%;max-width:34rem;display:block;margin-top:2.5rem}
+footer{margin-top:3rem;font-size:.95rem}
+noscript p{padding:1rem var(--pad);background:#28305a;max-width:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{canvas,.time,#chips,#ask,.banks,#dump{display:none!important}body,#record,#memory{color:#000;background:none}.stop{min-height:0;padding-block:1rem}.stops{margin:0!important}}
+</style>
+<!--@@Other-->
+<noscript><style>.time,#sky,#map,#ask,#disc,.pair,#record .row,#memory .row{display:none!important}.stop{min-height:0;padding-block:3rem}#tour .stops{margin:0}</style></noscript>
 <!-- Privacy-friendly analytics by Plausible -->
 <script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
 <script>
@@ -35,95 +130,705 @@ footer{margin-top:3.5rem;font-size:.75rem;color:var(--muted)}
 </script>
 </head>
 <body>
+<!--@@Words-->
+<a class="sr skip" href="#tour">Skip to the tour</a>
+<main>
+<section id="flight" aria-label="Flight map">
+  <canvas id="map" role="img" aria-label="Map of the solar system with the paths of Voyager 1 and Voyager 2 from launch to the chosen date"></canvas>
+  <nav aria-label="Sections">
+    <a href="#tour">Tour</a><a href="#record">Record</a><a href="#link">Radio</a><a href="#memory">Memory</a><a href="#sender">Jason</a>
+  </nav>
+  <h1 data-v>Small as Voyager</h1>
+  <p class="intro">Each Voyager left Earth in 1977 with 69,632 bytes of computer memory. This whole website would fit in it: planets, music, flight paths and all.</p>
+  <dl class="now">
+    <div style="--c:var(--v1)"><dt>Voyager 1, from Earth</dt><dd class="num" id="d1">about 173 AU</dd><dd id="l1">about one light-day</dd></div>
+    <div style="--c:var(--v2)"><dt>Voyager 2, from Earth</dt><dd class="num" id="d2">about 145 AU</dd><dd id="l2">about 20 light-hours</dd></div>
+  </dl>
+  <div class="time">
+    <output id="when" for="date"></output>
+    <button id="play" type="button">Replay</button>
+    <input id="date" type="range" min="0" max="1000" value="1000" aria-label="Date on the flight map">
+  </div>
+</section>
+<noscript><p>The maps, planets, record and radio need JavaScript, which is off. The words are all here.</p></noscript>
 
-<header>
-  <h1>Jason James</h1>
-  <p class="role">UX &amp; Conversational AI Designer</p>
-</header>
-
-<section>
-  <h2>About</h2>
-  <p>Digital designer with fintech and banking expertise, specializing in ecosystem UX — bringing a systems approach to weaving together features, journeys, products, and platforms into a unified, coherent whole. NN/g UX Master Certified.</p>
+<section id="tour" aria-label="The tour">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="stops">
+    <article class="stop"><div>
+      <time datetime="1977">August and September 1977</time>
+      <h3 data-v>Earth</h3>
+      <p>Voyager 2 left first, on August 20. Voyager 1 followed on September 5, on a faster path, and overtook its twin before the end of the year.</p>
+      <p>The outer planets had lined up so that one spacecraft could swing from each to the next. That happens about once every 176 years.</p>
+    </div></article>
+    <article class="stop"><div>
+      <time datetime="1979-03-05">March 5, 1979 <span class="v2">and July 9, 1979</span></time>
+      <h3 data-v>Jupiter</h3>
+      <p>Days after Voyager 1 passed, navigation engineer Linda Morabito noticed a plume on the edge of the moon Io. It was the first active volcano seen anywhere but Earth.</p>
+      <p>One Voyager photo is 800 by 800 dots, or 640,000 bytes. That’s nine times the computers’ whole memory, so pictures were sent straight home or kept on a tape recorder.</p>
+    </div></article>
+    <article class="stop"><div>
+      <time datetime="1980-11-12">November 12, 1980 <span class="v2">and August 25, 1981</span></time>
+      <h3 data-v>Saturn</h3>
+      <p>Voyager 1 had one more job: a close look at Titan, the moon with a thick atmosphere. Getting it meant being flung up and out of the plane of the planets, so its tour ended here.</p>
+      <p>Voyager 2 kept going.</p>
+    </div></article>
+    <article class="stop"><div>
+      <time class="v2" datetime="1986-01-24">January 24, 1986</time>
+      <h3 data-v>Uranus</h3>
+      <p>A nearly blank blue-green ball, tipped on its side. Voyager 2 is still the only spacecraft to have been there.</p>
+      <p>To get pictures back from so far out, engineers reprogrammed the computers in flight. One flight data computer compressed the images while the other ran everything else.</p>
+    </div></article>
+    <article class="stop"><div>
+      <time class="v2" datetime="1989-08-25">August 25, 1989</time>
+      <h3 data-v>Neptune</h3>
+      <p>Twelve years after launch, Voyager 2 skimmed about 5,000 km above Neptune’s north pole, its closest pass to any planet. It found a dark storm the size of Earth, and geysers on the frozen moon Triton.</p>
+      <p>No spacecraft has been back.</p>
+    </div></article>
+    <article class="stop"><div>
+      <time datetime="1990-02-14">February 14, 1990</time>
+      <h3 data-v>Pale Blue Dot</h3>
+      <p>From six billion kilometers away, Voyager 1 turned around and photographed the planets it had left. Earth took up less than a single pixel, in a band of scattered sunlight.</p>
+      <p>Then its cameras were switched off to save power and memory for the rest of the trip.</p>
+    </div></article>
+    <article class="stop"><div>
+      <time datetime="2012-08-25">August 25, 2012 <span class="v2">and November 5, 2018</span></time>
+      <h3 data-v>Interstellar space</h3>
+      <p>The Sun’s wind blows a bubble around the planets. Voyager 1 was the first machine to cross out of it, and Voyager 2 was the second.</p>
+      <p>On November 18, 2026, Voyager 1 became the first spacecraft a full light-day from Earth. In about 40,000 years it will drift within 1.6 light-years of another star, Gliese 445.</p>
+    </div></article>
+  </div>
 </section>
 
-<section>
-  <h2>Selected Work</h2>
-  <div class="work">
-    <div class="card">
-      <h3>Openbank — Santander</h3>
-      <p>Lead UX designer for a future-state national retail banking platform. Launched October 2024 with $4B+ in deposits and 100k+ customers.</p>
+<section id="record" class="wide">
+  <h2 data-v>A record to play</h2>
+  <p>Both spacecraft carry a gold-plated copper record of sounds, music, greetings in 55 languages and more than a hundred pictures. There isn’t room here for recordings, so this page computes its own versions from formulas when you press play.</p>
+  <div class="two">
+    <canvas id="disc" width="900" height="900" role="img" aria-label="A gold record that turns and shows the sound wave as it plays"></canvas>
+    <ol class="tracks" id="tracks"></ol>
+  </div>
+  <div class="two">
+    <div>
+      <h4>Send a picture as sound</h4>
+      <p>The record’s pictures are stored as audio, one scan line after another. The first is a plain circle, so whoever finds it can check they’re decoding it correctly. Draw something, then listen to it travel.</p>
+      <div class="row"><button type="button" id="send">Play picture</button><button type="button" id="circle">Circle</button><button type="button" id="probe">Voyager</button><button type="button" id="wipe">Clear</button></div>
     </div>
-    <div class="card">
-      <h3>Sandi Virtual Assistant — Santander</h3>
-      <p>Conversation design lead for the US deployment of Santander's virtual banking assistant.</p>
-    </div>
-    <div class="card">
-      <h3>Safrapay Chatbot</h3>
-      <p>Chatbot designer and product owner using IBM Watson Assistant for a fintech payment platform.</p>
-    </div>
-    <div class="card">
-      <h3>Fortune 500 Trading Platform — Cross.Team</h3>
-      <p>Design system with tokenized, component-based architecture for a major trading platform.</p>
+    <div class="pair">
+      <figure><canvas id="pic" width="64" height="48" role="img" aria-label="Drawing pad. The Circle and Voyager buttons fill it with a ready-made picture."></canvas><figcaption>Sent. Draw here.</figcaption></figure>
+      <figure><canvas id="dec" width="64" height="48" role="img" aria-label="Picture decoded from the sound"></canvas><figcaption>Decoded from the sound</figcaption></figure>
     </div>
   </div>
 </section>
 
-<section>
-  <h2>Contact</h2>
+<section id="link" class="wide">
+  <h2 data-v>Radio the ground station</h2>
+  <p>Ask about the spacecraft, this page or Jason and get an answer right away. Or address Voyager 1 itself, and wait as long as a real radio signal would take to get there and back.</p>
+  <ul id="log" role="log" aria-label="Messages"></ul>
+  <form id="ask">
+    <label class="sr" for="msg">Your message</label>
+    <input id="msg" maxlength="160" autocomplete="off" placeholder="How far away is Voyager 1?">
+    <div class="row"><button class="go">Ask ground station</button><button type="button" id="far">Send to Voyager 1</button></div>
+  </form>
+  <div class="row" id="chips"></div>
+</section>
+
+<section id="memory" class="wide">
+  <h2 data-v>Every byte aboard</h2>
+  <p>Voyager has three kinds of computer and two of each. This page has loaded its own source code into them. Each square is 512 bytes. <span id="size">The page is one file.</span></p>
+  <div class="banks" id="banks"></div>
+  <div class="two" style="align-items:start">
+    <div>
+      <h4 id="celltitle">Pick a square to read it</h4>
+      <p id="cellnote">In November 2023 one memory chip failed aboard Voyager 1: 256 words, the size of one flight data square. Its messages turned to nonsense. Engineers split up the lost code and found room for the pieces elsewhere, from 24 billion kilometers away.</p>
+      <div class="row"><button type="button" id="fail">Break this chip</button><button type="button" id="save">Save the page</button></div>
+    </div>
+    <table><caption class="sr">What the bytes are spent on</caption><tbody id="parts"></tbody></table>
+  </div>
+  <pre id="dump" tabindex="0" aria-label="Contents of the chosen square" hidden></pre>
+  <p style="margin-top:1.5rem">Two caveats. The real memories were separate, so one program could never have spread across all six. And one thing isn’t aboard: the visitor counter, a small script this page fetches from Plausible.</p>
+</section>
+
+<section id="sender" class="wide">
+  <h2 data-v>Sent by Jason James</h2>
+  <p>UX &amp; Conversational AI Designer</p>
+  <p>Digital designer with fintech and banking expertise, specializing in ecosystem UX — bringing a systems approach to weaving together features, journeys, products, and platforms into a unified, coherent whole. NN/g UX Master Certified.</p>
+  <div class="work">
+    <div><h4>Openbank — Santander</h4><p>Lead UX designer for a future-state national retail banking platform. Launched October 2024 with $4B+ in deposits and 100k+ customers.</p></div>
+    <div><h4>Sandi Virtual Assistant — Santander</h4><p>Conversation design lead for the US deployment of Santander's virtual banking assistant.</p></div>
+    <div><h4>Safrapay Chatbot</h4><p>Chatbot designer and product owner using IBM Watson Assistant for a fintech payment platform.</p></div>
+    <div><h4>Fortune 500 Trading Platform — Cross.Team</h4><p>Design system with tokenized, component-based architecture for a major trading platform.</p></div>
+  </div>
   <div class="links">
     <a href="mailto:jason@jasonmjam.es">jason@jasonmjam.es</a>
-    <a href="https://linkedin.com/in/jasonjamesworks/" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="https://github.com/jas0nmjames" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://strava.com/athletes/jas0nmjames" target="_blank" rel="noopener">Strava</a>
+    <a href="https://linkedin.com/in/jasonjamesworks/">LinkedIn</a>
+    <a href="https://github.com/jas0nmjames">GitHub</a>
+    <a href="https://strava.com/athletes/jas0nmjames">Strava</a>
+    <a href="https://play.jasonjames.works/">More experiments</a>
   </div>
+<!--@@Drawing-->
+  <svg id="craft" viewBox="-4 20 312 210" fill="none" stroke="#f4b942" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3" role="img" aria-label="Line drawing of Voyager: a wide dish antenna above a ten-sided body, with booms reaching out to the generators, the magnetometer and the cameras">
+    <path d="M55,58Q152,152 249,58"/><ellipse cx="152" cy="58" rx="97" ry="23"/><circle cx="152" cy="58" r="4" fill="#f4b942"/>
+    <path d="M88,42L152,118L216,42" stroke-width=".9"/>
+    <path fill="#10142a" d="M152,116l17,4 9,13v18l-9,13-17,4-17-4-9-13v-18l9-13z"/>
+    <path d="M132,162L22,218M176,158l109,37M167,120l38-40"/>
+    <path stroke-width="6" d="M108,169l-8,12M83,182l-8,12M58,195l-8,12"/>
+    <rect x="277" y="188" width="18" height="13" rx="2"/><circle cx="206" cy="78" r="6"/>
+    <path d="M127,140L5,122" stroke-dasharray="4 3" stroke-width=".8"/><circle cx="5" cy="122" r="3" fill="#f4b942"/>
+    <g font-size="8" fill="#ebe8dc" stroke="none"><text x="98" y="30">High-gain antenna, 3.7 m</text><text x="184" y="144">Computers</text><text x="58" y="222">Generators</text><text x="250" y="216">Cameras</text><text x="0" y="112">Magnetometer</text></g>
+  </svg>
+<!--@@Words-->
+  <footer>AVP, Lead UX &amp; Conversation Designer · Santander Bank, N.A. · Miami, FL</footer>
 </section>
+</main>
 
-<figure class="voyager">
-<svg viewBox="0 0 310 225" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Voyager spacecraft schematic">
-  <title>Voyager Spacecraft Schematic</title>
-  <!-- Parabolic dish back surface -->
-  <path d="M55,58 Q152,152 249,58" stroke-width="1.5"/>
-  <!-- Dish rim -->
-  <ellipse cx="152" cy="58" rx="97" ry="23" stroke-width="1.5"/>
-  <!-- Feed horn -->
-  <circle cx="152" cy="58" r="4" fill="#3b82f6"/>
-  <!-- Rim-to-mast struts (2) -->
-  <line x1="88" y1="42" x2="152" y2="118" stroke-width=".9"/>
-  <line x1="216" y1="42" x2="152" y2="118" stroke-width=".9"/>
-  <!-- Central mast -->
-  <line x1="152" y1="118" x2="152" y2="128" stroke-width="1.5"/>
-  <!-- Bus (decagonal body) -->
-  <polygon points="152,116 169,120 178,133 178,151 169,164 152,168 135,164 126,151 126,133 135,120" stroke-width="1.5"/>
-  <!-- RTG boom (lower-left) -->
-  <line x1="132" y1="162" x2="22" y2="218" stroke-width="1.2"/>
-  <!-- 3 RTG canisters (thick perpendicular stubs) -->
-  <line x1="108" y1="169" x2="100" y2="181" stroke-width="6"/>
-  <line x1="83" y1="182" x2="75" y2="194" stroke-width="6"/>
-  <line x1="58" y1="195" x2="50" y2="207" stroke-width="6"/>
-  <!-- Science scan platform boom (right) -->
-  <line x1="176" y1="158" x2="285" y2="195" stroke-width="1.2"/>
-  <!-- Scan platform box -->
-  <rect x="277" y="188" width="18" height="13" rx="2" stroke-width="1.2"/>
-  <!-- Low-gain antenna (upper-right from bus) -->
-  <line x1="167" y1="120" x2="205" y2="80" stroke-width="1.2"/>
-  <circle cx="206" cy="78" r="6" stroke-width="1.2"/>
-  <!-- Magnetometer boom (left, long, dashed) -->
-  <line x1="127" y1="140" x2="5" y2="122" stroke-width=".8" stroke-dasharray="4,3"/>
-  <circle cx="5" cy="122" r="3" fill="#3b82f6"/>
-  <!-- Labels -->
-  <g font-family="system-ui,sans-serif" font-size="7.5" fill="#3b82f6" stroke="none">
-    <text x="57" y="34">High-Gain Antenna (3.7 m)</text>
-    <text x="182" y="142">Bus</text>
-    <text x="40" y="223">RTGs</text>
-    <text x="237" y="220">Scan platform</text>
-    <text x="214" y="96">LGA</text>
-    <text x="4" y="114">MAG boom</text>
-  </g>
-</svg>
-<figcaption>Voyager spacecraft · side view · not to scale · this page is ~5.5 KB, about 1/13th of Voyager’s ~70 KB of memory</figcaption>
-</figure>
+<script>
+//@@Lettering
+'use strict';
+const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const {PI,sin,cos,sqrt,abs,min,max,floor,round,hypot,random}=Math;
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+// A plotter alphabet: each letter is pen strokes on a 4 by 6 grid, as xy digit pairs.
+const PEN={A:'0602204246,0444',B:'00063645443303,0030414233',C:'4130100105163645',D:'00062644422000',E:'40000646,0333',F:'400006,0333',G:'41301001051636454323',H:'0006,4046,0343',I:'0006',J:'404536160504',K:'0006,4004,2246',L:'000646',M:'0600234046',N:'06004640',O:'100105163645413010',P:'06003041423303',R:'06003041423303,2346',S:'4130100102133344453616'+'05',T:'0040,2026',U:'000516364540',V:'002640',W:'0016233640',X:'0046,4006',Y:'002340,2326',Z:'00400646'};
+for(const h of document.querySelectorAll('[data-v]')){
+  const text=h.textContent, art=el('span',{className:'vec'});
+  art.setAttribute('aria-hidden','true');
+  for(const word of text.toUpperCase().split(' ')){
+    let x=0,d='';
+    for(const ch of word){
+      const g=PEN[ch]||'';
+      let w=0;
+      for(const s of g.split(','))s.replace(/(.)(.)/g,(_,a,b,i)=>{w=max(w,+a);d+=(i?'L':'M')+(x+ +a)+' '+b});
+      x+=w+1.7;
+    }
+    art.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${(x-1.7).toFixed(1)} 6"><path d="${d}"/></svg>`);
+  }
+  h.replaceChildren(el('span',{className:'sr',textContent:text}),art);
+}
 
-<footer>AVP, Lead UX &amp; Conversation Designer · Santander Bank, N.A. · Miami, FL</footer>
+//@@Flight
+// Days are counted from noon on January 1, 2000 (J2000). Distances are in AU.
+const DAY=864e5, J2000=Date.UTC(2000,0,1,12), AU=149597870.7, LIGHT=499.004784;
+const today=()=>(Date.now()-J2000)/DAY, toDate=t=>new Date(J2000+t*DAY);
+// Orbital elements: a, e, inclination, mean longitude, perihelion, node, degrees per century (JPL approximations)
+const PLANETS=[
+  ['Mercury',.38709927,.20563593,7.00497902,252.2503235,77.45779628,48.33076593,149472.67411175,'#b9a894'],
+  ['Venus',.72333566,.00677672,3.39467605,181.9790995,131.60246718,76.67984255,58517.81538729,'#e8d5a3'],
+  ['Earth',1.00000261,.01671123,0,100.46457166,102.93768193,0,35999.37244981,'#7db4ff'],
+  ['Mars',1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,19140.30268499,'#e07b54'],
+  ['Jupiter',5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,3034.74612775,'#e2b48a'],
+  ['Saturn',9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,1222.49362201,'#ead9a0'],
+  ['Uranus',19.18916464,.04725744,.77263783,313.23810451,170.9542763,74.01692503,428.48202785,'#a5e3e0'],
+  ['Neptune',30.06992276,.00859048,1.77004347,-55.12002969,44.96476227,131.78422574,218.45945325,'#6f95ff']];
+const RAD=PI/180;
+function planet(p,t){
+  const [,a,e,i,L,w,O,n]=p, M=(L+n*t/36525-w)*RAD, o=(w-O)*RAD, N=O*RAD, I=i*RAD;
+  let E=M; for(let k=0;k<8;k++)E-=(E-e*sin(E)-M)/(1-e*cos(E));
+  const x=a*(cos(E)-e), y=a*sqrt(1-e*e)*sin(E), u=x*cos(o)-y*sin(o), v=x*sin(o)+y*cos(o);
+  return [u*cos(N)-v*cos(I)*sin(N), u*sin(N)+v*cos(I)*cos(N), v*sin(I)];
+}
+// Where and how fast each spacecraft was on leaving each planet: day, x, y, z, vx, vy, vz.
+// Solved from the encounter dates; gravity fills in everything between.
+const LEGS=[
+  [[-8152.96,.964871,-.292008,0,.006759175,.021980481,.000408855],[-7607.00,-3.222414,4.194807,.054788,-.012102451,-.006122644,.000588291],[-6988.50,-9.490853,-.364228,.383758,-.003640425,-.009583521,.007012489]],
+  [[-8168.90,.855771,-.539650,0,.010232162,.019929624,.001737872],[-7480.58,-3.936132,3.594184,.073255,-.009577863,-.006052682,.000505337],[-6702.38,-9.381964,-1.950506,.407069,.002081484,-.011521754,-.000210747],[-5089.75,-3.669485,-18.758897,-.022086,.007367846,-.008681861,.000379136],[-3781.33,5.997486,-29.605994,.471430,.002662061,-.006291915,-.006812082]]];
+const pull=s=>{const k=-2.9591220828559e-4/hypot(s[0],s[1],s[2])**3;return [s[3],s[4],s[5],k*s[0],k*s[1],k*s[2]]};
+function step(s,h){
+  const at=(d,f)=>s.map((v,i)=>v+d[i]*f), a=pull(s), b=pull(at(a,h/2)), c=pull(at(b,h/2)), d=pull(at(c,h));
+  return s.map((v,i)=>v+h/6*(a[i]+2*b[i]+2*c[i]+d[i]));
+}
+const HOP=2, END=today()+800;
+const PATHS=LEGS.map(legs=>{
+  const from=legs[0][0], pts=[]; let k=0, s, at;
+  for(let t=from;t<END;t+=HOP){
+    let h=t-at;
+    while(legs[k]&&legs[k][0]<=t){s=legs[k].slice(1);h=t-legs[k][0];k++}
+    if(h)s=step(s,h);
+    at=t; pts.push(s);
+  }
+  return {from,pts};
+});
+function craft(n,t){
+  const {from,pts}=PATHS[n], f=(t-from)/HOP, i=floor(f);
+  if(f<0)return planet(PLANETS[2],t);
+  const a=pts[min(i,pts.length-2)], b=pts[min(i+1,pts.length-1)];
+  return [0,1,2].map(k=>a[k]+(b[k]-a[k])*(f-i));
+}
+const range=(n,t)=>{const e=planet(PLANETS[2],t),c=craft(n,t);return hypot(c[0]-e[0],c[1]-e[1],c[2]-e[2])};
+const span=s=>s<90?round(s)+' seconds':s<5400?round(s/60)+' minutes':floor(round(s/60)/60)+' h '+round(s/60)%60+' min';
+const EVENTS=[[-8168.9,'Voyager 2 launches'],[-8152.96,'Voyager 1 launches'],[-7607,'Voyager 1 passes Jupiter'],[-7480.6,'Voyager 2 passes Jupiter'],[-6988.5,'Voyager 1 passes Saturn and leaves the plane of the planets'],[-6702.4,'Voyager 2 passes Saturn'],[-5089.7,'Voyager 2 passes Uranus'],[-3781.3,'Voyager 2 passes Neptune'],[-3608,'Voyager 1 photographs the Pale Blue Dot'],[-683,'Voyager 1 overtakes Pioneer 10 as the most distant spacecraft'],[4620,'Voyager 1 enters interstellar space'],[6883,'Voyager 2 enters interstellar space'],[9818,'Voyager 1 is one light-day from Earth']];
+const START=-8168.9, map=$('map'), slider=$('date');
+const flight={t:calm?null:START, play:!calm, yaw:1.7, tilt:1.02}; // t null means live
+// The slider gives the busy planet years more room than the long coast.
+const toSlide=t=>1000*((t-START)/(today()-START))**.6, fromSlide=v=>START+(today()-START)*(v/1000)**(1/.6);
+function fit(c,cap=2){
+  const r=min(devicePixelRatio||1,cap), w=round(c.clientWidth*r), h=round(c.clientHeight*r);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  return r;
+}
+function drawMap(){
+  const r=fit(map), g=map.getContext('2d'), W=map.clientWidth, H=map.clientHeight, t=flight.t??today();
+    const far=max(2,hypot(...craft(0,t)),hypot(...craft(1,t))), wide=W>900;
+  // Once they leave the planets, both head the same way: slide the Sun left to give them room
+  const out=max(0,min(1,(far-32)/110)), cx=W*(wide?.68-.2*out:.5-.32*out), cy=H*(wide?.45:.58), zoom=min(W*(wide?.29+.23*out:.46+.3*out),H*(.44+.3*out))/far;
+  const cY=cos(flight.yaw),sY=sin(flight.yaw),cT=cos(flight.tilt),sT=sin(flight.tilt);
+  const P=v=>{const x=v[0]*cY-v[1]*sY,y=v[0]*sY+v[1]*cY;return [cx+x*zoom,cy-(y*cT+v[2]*sT)*zoom]};
+  g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,W,H);
+  g.font='13px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const dot=(p,s,c)=>{g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],s,0,7);g.fill()};
+  const trace=(n,f,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let i=0;i<=n;i++)g.lineTo(...P(f(i)));g.stroke()};
+  dot(P([0,0,0]),4,'#fff3c4');
+  for(const p of PLANETS){
+    const size=p[1]*zoom; if(size<5)continue;
+    trace(90,i=>planet(p,t+i/90*36525*360/p[7]),'#4a5384',1);
+    const q=P(planet(p,t)); dot(q,3.5,p[8]);
+    if(size>34){g.fillStyle='#c5c9de';g.fillText(p[0],q[0]+8,q[1]-7)}
+  }
+  ['#f4b942','#8fd0e8'].forEach((c,n)=>{
+    const {from,pts}=PATHS[n], last=(t-from)/HOP; if(last<0)return;
+    const count=floor(min(last,pts.length-1)), skip=max(1,floor(count/500));
+    trace(floor(count/skip),i=>pts[i*skip],c,2);
+    const q=P(craft(n,t)); dot(q,5,c); g.fillStyle=c;
+    const left=q[0]>W-90; g.textAlign=left?'right':'left'; g.fillText('Voyager '+(n+1),q[0]+(left?-10:10),q[1]+(n?17:-9)); g.textAlign='left';
+  });
+}
+let shown=0;
+function readout(now){
+  if(now-shown<90)return; shown=now;
+  const t=flight.t??today();
+  [0,1].forEach(n=>{
+    const d=range(n,t), up=t>PATHS[n].from;
+    $('d'+(n+1)).textContent=up?round(d*AU).toLocaleString('en-US')+' km':'On the ground';
+    $('l'+(n+1)).textContent=up?`${d.toFixed(d<10?3:2)} AU. A radio signal takes ${span(d*LIGHT)}.`:'Waiting to launch';
+  });
+  const near=EVENTS.findLast(e=>e[0]<=t+1&&t-e[0]<(t<-3000?200:700));
+  $('when').textContent=flight.t===null?'Right now':toDate(t).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})+(near?'. '+near[1]+'.':'');
+  $('play').textContent=flight.play?'Pause':flight.t===null?'Replay':'Play';
+  if(document.activeElement!==slider||flight.play)slider.value=toSlide(t);
+  slider.setAttribute('aria-valuetext',$('when').textContent);
+}
+slider.oninput=()=>{flight.play=false;flight.t=+slider.value>=1000?null:fromSlide(+slider.value);shown=0};
+$('play').onclick=()=>{if(!flight.play&&flight.t===null)flight.t=START;flight.play=!flight.play;shown=0};
+let grab;
+map.onpointerdown=e=>{grab=[e.clientX,e.clientY];map.setPointerCapture(e.pointerId)};
+map.onpointermove=e=>{if(!grab)return;flight.yaw+=(e.clientX-grab[0])/200;flight.tilt=max(0,min(1.57,flight.tilt-(e.clientY-grab[1])/250));grab=[e.clientX,e.clientY]};
+map.onpointerup=map.onpointercancel=()=>grab=null;
 
+//@@Planets
+// One shader draws every stop. K picks the world; nothing here is a photograph.
+const FRAG=`precision highp float;
+uniform vec2 R;uniform float T,K,F,S,P;uniform vec2 C;uniform vec3 L;
+float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
+bool is(float k){return abs(K-k)<.5;}
+float spot(vec3 q,float lat,float lon,vec2 r){return length(vec2(atan(q.x,q.z)-lon,asin(clamp(q.y,-1.,1.))-lat)/r);}
+// Ring brightness by distance from the planet's center, in planet radii
+float ring(float d){
+ if(is(3.))return step(1.6,d)*step(d,1.67)*.35;
+ float c=smoothstep(1.24,1.5,d)*.35, b=smoothstep(1.52,1.56,d)*smoothstep(1.96,1.93,d), a=smoothstep(2.02,2.05,d)*smoothstep(2.28,2.26,d);
+ float g=.72+.28*n(vec3(d*46.,1.,2.))-.2*n(vec3(d*150.,4.,2.));
+ return max(max(c*step(d,1.54),b),a*.72*(1.-.7*step(abs(d-2.21),.008)))*g;}
+vec3 skin(vec3 q){
+ float y=q.y,w;vec3 c;
+ if(is(0.)){
+  w=fb(q*2.1+3.7);float land=smoothstep(.5,.54,w);
+  c=mix(vec3(.03,.13,.34),mix(vec3(.16,.32,.13),vec3(.55,.44,.27),smoothstep(.52,.68,fb(q*3.+9.))),land);
+  c=mix(c,vec3(.93),smoothstep(.93,.99,abs(y)+.12*w));
+  return mix(c,vec3(1),.9*smoothstep(.47,.72,fb(vec3(q.x*2.6+T*.01,q.y*5.,q.z*2.6)+fb(q*4.)*1.2)));}
+ if(is(1.)){
+  float e=spot(q,-.38,-.55,vec2(.3,.15));
+  float s=fb(vec3(q.x*3.,y*14.,q.z*3.)+fb(q*7.)*1.7);
+  w=y+(s-.5)*.09*(1.+1.5*smoothstep(2.4,.9,e));
+  float b=.5+.5*sin(w*19.+1.2*sin(w*8.));
+  c=mix(vec3(.6,.35,.2),vec3(.95,.87,.73),smoothstep(.22,.72,b));
+  c=mix(c,vec3(.83,.55,.33),.65*smoothstep(.45,.75,fb(vec3(q.x*5.,w*30.,q.z*5.))));
+  c=mix(c,vec3(.52,.46,.44),smoothstep(.72,1.,abs(y))*.8);
+  c=mix(c,vec3(.95,.88,.78),smoothstep(1.45,1.1,e)*.8);
+  return mix(c,vec3(.74,.27,.14)*(.85+.4*n(vec3(e*4.,q.x*15.,q.y*22.))),smoothstep(1.05,.8,e));}
+ if(is(2.)){
+  w=y+(fb(vec3(q.x*2.,y*9.,q.z*2.))-.5)*.05;
+  c=mix(vec3(.79,.64,.4),vec3(.97,.88,.66),.5+.5*sin(w*17.+sin(w*6.)*2.));
+  return mix(c,vec3(.62,.58,.44),smoothstep(.75,1.,abs(y))*.6);}
+ if(is(3.))return mix(vec3(.46,.76,.8),vec3(.68,.88,.88),smoothstep(.1,1.,y)+.04*sin(y*15.));
+ w=y+(fb(vec3(q.x*2.,y*8.,q.z*2.))-.5)*.1;
+ c=mix(vec3(.1,.24,.72),vec3(.25,.48,.93),.5+.5*sin(w*9.));
+ float e=spot(q,-.36,-.6,vec2(.3,.13));
+ c=mix(c,vec3(.05,.1,.36),.85*smoothstep(1.2,.6,e));
+ float s=fb(vec3(q.x*3.,y*34.,q.z*3.)+2.);
+ return mix(c,vec3(.95),smoothstep(.6,.76,s)*smoothstep(.6,.2,abs(y+.3))+.8*smoothstep(.12,.0,abs(y+.53+.1*q.x*q.x))*smoothstep(1.7,.6,e)*step(.45,s));}
+vec3 moon(vec3 q){
+ float w=fb(q*4.),v=fb(q*9.+4.);
+ if(is(1.))return mix(mix(vec3(.93,.78,.32),vec3(.95,.93,.78),smoothstep(.45,.65,w)),vec3(.4,.17,.07),smoothstep(.6,.7,v));
+ if(is(2.))return vec3(.87,.58,.24);
+ if(is(4.))return mix(vec3(.82,.72,.69),vec3(.6,.6,.58),smoothstep(.4,.6,w+q.y*.3));
+ return vec3(.62)*(.6+.7*v)*(.8+.4*step(.5,w));}
+void main(){
+ vec2 u=(2.*gl_FragCoord.xy-R)/min(R.x,R.y);float px=2./min(R.x,R.y);
+ vec3 c=vec3(.063,.078,.165);
+ vec2 g=u*26.+K*7.,f=fract(g)-.5,i=floor(g);
+ float a=h(vec3(i,1.));vec2 o=vec2(h(vec3(i,2.)),h(vec3(i,3.)))-.5;
+ c+=smoothstep(.05+.05*a,.0,length(f-o*.7))*step(.72,a)*vec3(.8,.84,1.)*(a*.8);
+ vec3 bg=c;
+ if(is(5.)){
+  for(int k=0;k<4;k++){float j=float(k);
+   float d=dot(u-vec2(.55-j*.42,0),normalize(vec2(1.,.13+.03*j)));
+   vec3 t=mix(vec3(.75,.45,.28),vec3(.35,.55,.42),j/3.);
+   c+=t*exp(-d*d*(16.+9.*j))*(.36-.05*j);}
+  c+=(h(vec3(gl_FragCoord.xy*.37,1.))-.5)*.05;
+  c+=vec3(.6,.8,1.)*smoothstep(3.5*px,1.2*px,length(u-C))*1.3;
+ }else if(is(6.)){
+  vec2 q=u-C;q.x*=q.x<0.?1.:.62;float d=length(q),w=fb(vec3(q*3.,T*.05));
+  float e=d-S*(.92+.12*w);
+  c+=vec3(.95,.52,.2)*exp(-abs(e)*(e>0.?5.:11.))*.55;
+  c+=vec3(.25,.4,.85)*smoothstep(.05,-.6,e)*.4*(.6+.7*fb(vec3(q*5.-normalize(q+1e-4)*T*.12,3.)));
+  c+=vec3(1.,.93,.7)*(.0016/(dot(q,q)+.0006));
+  vec2 v=C+vec2(-S*1.02,S*.72)*(1.02-.25*P);
+  c+=vec3(1.,.75,.3)*smoothstep(4.*px,2.*px,length(u-v));
+ }else{
+  vec2 p=(u-C)/S;float r=length(p),e=px/S;
+  vec3 N=is(3.)?normalize(vec3(.93,.1,.36)):is(2.)?normalize(vec3(.3,.86,.42)):is(0.)?normalize(vec3(-.35,.93,.12)):normalize(vec3(.12,.98,.16));
+  vec3 X=normalize(cross(N,vec3(0,0,1))),Z=cross(X,N);
+  if(r<1.+e){
+   vec3 m=vec3(p,sqrt(max(0.,1.-r*r)));float t=T*.035;
+   vec3 q=vec3(dot(m,X),dot(m,N),dot(m,Z));
+   q.xz=mat2(cos(t),sin(t),-sin(t),cos(t))*q.xz;
+   float l=dot(m,L);vec3 s=skin(q)*smoothstep(-.12,1.,l)*1.08;
+   if(is(2.)){float k=-dot(m,N)/dot(L,N);if(k>0.)s*=1.-.75*ring(length(m+L*k));}
+   vec3 air=is(0.)?vec3(.35,.6,1.):is(4.)?vec3(.3,.5,1.):vec3(.0);
+   s+=air*pow(1.-m.z,3.)*max(0.,l+.2)*.8+.012;
+   c=mix(c,s,smoothstep(1.+e,1.-e,r));
+  }else if(is(0.)||is(4.))c+=vec3(.3,.5,1.)*exp(-(r-1.)*22.)*max(0.,dot(normalize(vec3(p,.3)),L)+.25)*.6;
+  if(is(2.)||is(3.)){
+   vec3 q=vec3(p,-dot(p,N.xy)/N.z);float d=length(q);
+   if(d<2.4&&(r>1.||q.z>0.)){
+    float k=ring(d),s=dot(q,L);
+    float sh=s<0.?smoothstep(.97,1.03,length(q-L*s)):1.;
+    c=mix(c,vec3(.93,.83,.64)*(is(3.)?.45:1.)*(.06+.94*sh)*(.5+.6*abs(L.z)),k);}
+  }
+  if(!is(0.)){
+   vec2 M=C+S*vec2(-1.25+P*.9,is(2.)?1.12:.95);float ms=S*(is(3.)?.1:.13);vec2 w=(u-M)/ms;float d=length(w);
+   if(d<1.){vec3 m=vec3(w,sqrt(1.-d*d));vec3 s=moon(m)*smoothstep(-.05,.9,dot(m,L))*1.25+.01;
+    if(is(2.))s+=vec3(.3,.3,.7)*pow(1.-m.z,3.)*.4;
+    c=mix(c,s,smoothstep(1.,1.-2.*px/ms,d));}
+   else if(is(1.)){vec2 v=w-normalize(vec2(-.75,.66));c+=vec3(.55,.6,.85)*smoothstep(.55,.1,length(v))*step(0.,dot(v,vec2(-.75,.66)))*.7;}
+  }
+ }
+ gl_FragColor=vec4(mix(bg,c,F),1);}`;
+const sky=$('sky'), stops=[...document.querySelectorAll('.stop')];
+let gl, uni={};
+function lift(){
+  gl=sky.getContext('webgl',{antialias:false,alpha:false});
+  if(!gl)return document.body.classList.add('nogl');
+  const prog=gl.createProgram();
+  [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,FRAG]].forEach(([k,src])=>{
+    const s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(prog,s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)&&!gl.isContextLost())console.warn(gl.getShaderInfoLog(s));
+  });
+  gl.bindAttribLocation(prog,0,'a');gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){gl=null;return document.body.classList.add('nogl')}
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  for(const k of 'RTKFSPCL')uni[k]=gl.getUniformLocation(prog,k);
+}
+lift();
+sky.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});
+sky.addEventListener('webglcontextrestored',lift);
+let detail=1.5, slow=0, lastSky='';
+function drawSky(now,dt){
+  if(!gl)return;
+  const vh=innerHeight; let best=0, p=9;
+  stops.forEach((s,i)=>{const b=s.getBoundingClientRect(),q=(b.top+b.height/2-vh/2)/b.height;if(abs(q)<abs(p)){p=q;best=i}});
+  p=max(-.5,min(.5,p))*2; // 1 on approach, 0 at closest, -1 on departure
+  const key=[best,p,innerWidth,vh]+''; if(calm&&key===lastSky)return; lastSky=key;
+  // Draw fewer pixels on machines that can't keep up
+  slow=dt>40?slow+1:max(0,slow-.2); if(slow>25&&detail>.5){detail*=.7;slow=0}
+  fit(sky,detail);
+  const W=sky.width,H=sky.height,m=min(W,H),wide=innerWidth>900,near=1-abs(p);
+  const x=wide?W/m*.44:.1, big=[.72,.82,.5,.68,.74,1,.62][best]*(wide?1:.72);
+  const ang=.75-p*.95; // the sun starts behind the spacecraft and ends behind the planet
+  gl.viewport(0,0,W,H);
+  gl.uniform2f(uni.R,W,H);gl.uniform1f(uni.T,calm?9:now/1000);gl.uniform1f(uni.K,best);gl.uniform1f(uni.P,p);
+  gl.uniform1f(uni.F,min(1,near*3.2));gl.uniform1f(uni.S,big*(.62+.38*sqrt(near)));
+  gl.uniform2f(uni.C,x+p*.35*(wide?1:.6),(wide?0:H/m*.42)-p*.12);
+  gl.uniform3f(uni.L,-sin(ang)*.97,.24,cos(ang)*.97);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+
+//@@Record
+// Every sound is a function from seconds to a sample between -1 and 1.
+const RATE=22050, TAU=2*PI;
+const noise=()=>{let a=0;return k=>a+=((random()*2-1)-a)*k};
+const env=(t,len,up=.01,down=.05)=>t<0||t>len?0:min(1,t/up,(len-t)/down);
+const note=m=>440*2**((m-69)/12);
+const MORSE={P:'.--.',E:'.',R:'.-.',A:'.-',S:'...',D:'-..',T:'-'};
+const TRACKS=[
+  ['Music of the spheres','Kepler’s idea: each planet sings its speed. Mercury is highest.',14,()=>{
+    const ph=PLANETS.map(()=>0);
+    return t=>{let s=0;for(let i=0;i<6;i++){
+      const [,a,e,,L,w,,n]=PLANETS[i], M=(L+n*t*22/36525-w)*RAD, nu=M+2*e*sin(M)+1.25*e*e*sin(2*M);
+      ph[i]+=TAU*n*.0325*(1+e*cos(nu))**2/(1-e*e)**1.5/RATE;
+      s+=sin(ph[i])*[.05,.09,.11,.13,.2,.24][i];
+    }return s*env(t,14,.5,1.5)}}],
+  ['Per aspera ad astra','“Through hardship to the stars” in Morse code, as on the original.',0,()=>{
+    const on=[];let t=.2;const u=.075;
+    for(const w of 'PER ASPERA AD ASTRA'.split(' ')){for(const c of w){for(const d of MORSE[c]){const l=d==='.'?u:3*u;on.push([t,l]);t+=l+u}t+=2*u}t+=4*u}
+    return Object.assign(x=>{let s=0;for(const [a,l] of on)if(x>=a&&x<=a+l)s=sin(x*TAU*640)*env(x-a,l,.006,.006);return s*.4},{len:t})}],
+  ['Symphony No. 5','Beethoven’s opening bars, for four made-up strings.',0,()=>{
+    const e=.15, seq=[],put=(m,l)=>{seq.push([t,m,l]);t+=l};let t=.15;
+    const da=(a,b,l)=>{put(a,e);put(a,e);put(a,e);put(b,l)};
+    da(67,63,1.5);t+=e;da(65,62,2);t+=e;
+    t+=.05;da(67,63,e*4);t-=e*4;t+=e;da(68,67,e*4);t-=e*4;t+=e;da(75,72,e*5);
+    t+=e;da(67,62,e*4);t-=e*4;t+=e;da(68,67,e*4);t-=e*4;t+=e;da(77,74,e*7);
+    const saw=(f,x)=>{let s=0;for(let k=1;k<7;k++)s+=sin(TAU*f*k*x)/k;return s};
+    return Object.assign(x=>{let s=0;for(const [a,m,l] of seq){const v=env(x-a,l+.03,.02,.06);if(v){const f=note(m),y=x+.00006*sin(x*36);s+=v*(saw(f,y)+saw(f*1.003,y)+saw(f/2,y)+saw(f/2.006,y))*.085}}return s},{len:t+.3})}],
+  ['Surf','Noise, swelling and falling back.',12,()=>{
+    const a=noise(),b=noise();return t=>{const w=(.5+.5*sin(t*1.05-1.6))**2;return (a(.03+.3*w)*w*.9+b(.02)*.9)*env(t,12,1,2)}}],
+  ['Crickets','Four thin tones, chopped very fast.',10,()=>t=>{
+    let s=0;for(let i=0;i<4;i++){const c=(t*(1.15+i*.13)+i*.31)%1;s+=sin(TAU*(4150+i*210)*t)*(c<.42?sin(c/.42*PI)*max(0,sin(TAU*31*t+i)):0)}return s*.12*env(t,10,.8,1.5)}],
+  ['Heartbeat','Two low thumps, 66 times a minute.',9,()=>t=>{
+    const c=t%.91,th=(x,f)=>x<0?0:sin(TAU*(f*x+3*(1-Math.exp(-x*30))/6))*Math.exp(-x*17);return (th(c,46)+.7*th(c-.29,56))*.9*env(t,9,.05,.5)}]];
+let audio, playing=null;
+const buffers={};
+function make(len,f){
+  const b=audio.createBuffer(1,floor(len*RATE),RATE), d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=max(-1,min(1,f(i/RATE)));
+  return b;
+}
+function stop(){
+  if(!playing)return;
+  playing.src.onended=null;playing.src.stop();playing.button?.setAttribute('aria-pressed','false');
+  if(playing.button)playing.button.children[1].textContent='Play';
+  playing=null;
+}
+function start(buf,button,tick){
+  stop();
+  const src=audio.createBufferSource();src.buffer=buf;src.connect(audio.destination);src.start();
+  playing={src,buf,button,tick,from:audio.currentTime};
+  src.onended=()=>{tick?.(1);stop()};
+  if(button){button.setAttribute('aria-pressed','true');button.children[1].textContent='Stop'}
+}
+function wake(){audio??=new(window.AudioContext||webkitAudioContext)();audio.resume()}
+TRACKS.forEach(([name,about,len,build],i)=>{
+  const b=el('button',{type:'button'},el('strong',{textContent:name}),el('span',{textContent:'Play'}),el('small',{textContent:about}));
+  b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+    if(playing?.button===b)return stop();
+    wake();
+    if(!buffers[i]){const f=build();buffers[i]=make(f.len||len,f)}
+    start(buffers[i],b);
+  };
+  $('tracks').append(el('li',{},b));
+});
+let turn=0;
+function drawDisc(dt){
+  const g=$('disc').getContext('2d'), c=450;
+  if(playing&&!calm)turn+=dt*.00175; // 16 2/3 turns a minute, the real speed
+  g.clearRect(0,0,900,900);g.save();g.translate(c,c);
+  const circle=(r,f,s,w)=>{g.beginPath();g.arc(0,0,r,0,7);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=w||1;g.stroke()}};
+  const shine=g.createConicGradient(.6,0,0);
+  ['#f6d98c','#c18a1f','#f0c868','#b57d18','#f6d98c','#c18a1f','#f0c868','#b57d18','#f6d98c'].forEach((k,i)=>shine.addColorStop(i/8,k));
+  circle(444,shine,'#7a5410',3);
+  for(let r=200;r<425;r+=7)circle(r,null,'#7a541066',1.2);
+  g.rotate(turn);
+  if(playing){
+    const d=playing.buf.getChannelData(0), at=(audio.currentTime-playing.from)*RATE|0;
+    g.strokeStyle='#1d1503';g.lineWidth=3;g.beginPath();
+    for(let i=0;i<=720;i++){const a=i/720*TAU,r=315+100*(d[at+i*2]||0)*min(1,i/40,(720-i)/40);g.lineTo(r*cos(a),r*sin(a))}
+    g.stroke();
+  }
+  circle(150,'#1d1503');g.fillStyle='#f0c868';g.textAlign='center';
+  g.font='600 25px "Avenir Next","Segoe UI",system-ui,sans-serif';g.fillText('The Sounds of Earth',0,-52);
+  g.font='19px "Avenir Next","Segoe UI",system-ui,sans-serif';g.fillText('Small as Voyager',0,60);g.fillText('Side one',0,88);
+  circle(11,'#d9a637');g.restore();
+}
+// Pictures: 64 columns of 48 dots. Each column becomes a strip of sound with a click between.
+const PW=64,PH=48,HOLD=28,GAP=120,COL=PH*HOLD+GAP, dots=new Uint8Array(PW*PH);
+const paint=(c,at)=>{const g=c.getContext('2d'),im=g.createImageData(PW,PH);for(let i=0;i<PW*PH;i++){const v=at(i%PW,i/PW|0);im.data.set([40+v*205,28+v*185,8+v*132,255],i*4)}g.putImageData(im,0,0)};
+const showPic=()=>paint($('pic'),(x,y)=>dots[y*PW+x]);
+const art={
+  circle:(x,y)=>abs(hypot(x-31.5,y-23.5)-18)<1.1,
+  probe:(x,y)=>{const seg=(a,b,c,d,w)=>{const u=max(0,min(1,((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2)));return hypot(x-a-u*(c-a),y-b-u*(d-b))<w};
+    return abs(hypot((x-32)/21,(y-11)/5)-1)<.12||(y>11&&abs(y-(26-((x-32)/21)**2*15))<1&&abs(x-32)<21)||(abs(x-32)<5&&y>25&&y<36)||seg(28,35,5,46,.8)||seg(20,36,16,43,1.6)||seg(13,40,10,46,1.6)||seg(36,33,58,40,.8)||hypot(x-59,y-40)<2.6||seg(27,30,1,25,.6)}};
+const stamp=f=>{for(let i=0;i<PW*PH;i++)dots[i]=f(i%PW,i/PW|0)?1:0;showPic()};
+$('circle').onclick=()=>stamp(art.circle);$('probe').onclick=()=>stamp(art.probe);$('wipe').onclick=()=>stamp(()=>0);
+let pen;
+const draw=e=>{
+  const b=$('pic').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*PW,y=(e.clientY-b.top)/b.height*PH,[a,c]=pen||[x,y],n=1+max(abs(x-a),abs(y-c))*2|0;
+  for(let i=0;i<=n;i++)for(let q=0;q<4;q++){const X=a+(x-a)*i/n-.5+(q&1)|0,Y=c+(y-c)*i/n-.5+(q>>1)|0;if(X>=0&&Y>=0&&X<PW&&Y<PH)dots[Y*PW+X]=1}
+  pen=[x,y];showPic();
+};
+$('pic').onpointerdown=e=>{$('pic').setPointerCapture(e.pointerId);pen=null;draw(e)};
+$('pic').onpointermove=e=>pen&&draw(e);
+$('pic').onpointerup=$('pic').onpointercancel=()=>pen=null;
+$('send').onclick=()=>{
+  wake();
+  const buf=make(PW*COL/RATE,t=>{const i=round(t*RATE),x=i/COL|0,k=i%COL;if(k<GAP)return k<40?.5:0;const y=(k-GAP)/HOLD|0;return (dots[y*PW+x]?.42:.05)*(k&8?1:-1)});
+  const d=buf.getChannelData(0);
+  // The decoder sees only the samples: it measures how loud each dot is.
+  const read=done=>paint($('dec'),(x,y)=>{if(x>=done*PW)return 0;let s=0;const o=x*COL+GAP+y*HOLD;for(let i=6;i<22;i++)s+=abs(d[o+i]);return min(1,max(0,s/16-.05)/.37)});
+  start(buf,null,read);
+};
+stamp(art.circle);paint($('dec'),()=>0);
+
+//@@Radio
+const far1=()=>range(0,today()), km=d=>(d*AU/1e9).toFixed(1)+' billion km';
+const stampOf=ms=>new Date(ms).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+let pageBytes=0;
+// Each answer has the words that call it up. The answer with the most matches wins.
+const ANSWERS=[
+  [/\bfar\b|distance|where|\baway\b/g,q=>/voyager (2|two)|twin/.test(q)?`Voyager 2 is ${km(range(1,today()))} from Earth right now, or ${range(1,today()).toFixed(1)} times the distance from Earth to the Sun. It’s heading south.`:`Voyager 1 is ${km(far1())} from Earth right now, which is ${far1().toFixed(2)} times the distance from Earth to the Sun. It’s heading north, out of the plane of the planets.`],
+  [/fast|speed|quick/g,()=>'Voyager 1 is moving away from the Sun at about 16.9 km every second. Voyager 2 is doing about 15.3.'],
+  [/signal|light|radio|delay|talk|contact|communicat|long.*take/g,()=>`A radio signal takes ${span(far1()*LIGHT)} to reach Voyager 1. Giant dishes in California, Spain and Australia listen for the reply.`],
+  [/memory|bytes?|computers?|kilobytes?|\bkb\b|\bram\b|chips?/g,()=>'69,632 bytes on each spacecraft. The command and attitude computers have 4,096 words of 18 bits each, the flight data computers have 8,192 words of 16 bits, and there are two of every kind.'],
+  [/e-?mail|linkedin|(reach|contact|write to) jason/g,()=>'You can write to Jason at jason@jasonmjam.es, or find him on LinkedIn. The links are at the end of this page.'],
+  [/jason|who|author|designer|portfolio|hire|job|work\b/g,()=>'Jason James is a UX and conversational AI designer in Miami, working on banking and financial products. Projects include Openbank and Santander’s virtual assistant, Sandi. There’s more at the end of this page.'],
+  [/page|site|website|made|built|build|fit|\bhow.*work/g,()=>`It’s one HTML file${pageBytes?` of ${pageBytes.toLocaleString('en-US')} bytes`:''}. The planets are drawn by a graphics program, the sounds are computed, and the flight paths come from gravity. The Memory section shows where every byte went.`],
+  [/record|music|songs?|sounds?|greetings?|sagan/g,()=>'A committee led by Carl Sagan chose what went on it: 27 pieces of music, sounds of Earth, greetings in 55 languages and over a hundred pictures. You can play this page’s versions in the Record section.'],
+  [/power|battery|plutonium|energy|die|dead|end|alive|still|working|instruments?/g,()=>'It’s still working. Heat from decaying plutonium makes the electricity, a little less each year, so instruments are being switched off one by one. In November 2026, two of Voyager 1’s ten were still on.'],
+  [/jupiter|\bio\b|volcano/g,()=>'Both spacecraft passed Jupiter in 1979. Voyager 1 went first, in March, and its pictures revealed active volcanoes on Io.'],
+  [/saturn|titan|rings?/g,()=>'Voyager 1 passed Saturn in November 1980 and Voyager 2 in August 1981. Voyager 1 gave up any later planets for a close look at Titan.'],
+  [/uranus/g,()=>'Voyager 2 passed Uranus on January 24, 1986. Nothing has visited since.'],
+  [/neptune|triton/g,()=>'Voyager 2 passed Neptune on August 25, 1989, and saw geysers on its moon Triton. Nothing has visited since.'],
+  [/star|next|future|going|gliese|forever/g,()=>'In about 40,000 years Voyager 1 will pass within 1.6 light-years of a star called Gliese 445. It isn’t aimed at any star, so it should simply keep going around the galaxy.'],
+  [/pale|dot|photos?|pictures?|cameras?/g,()=>'Voyager 1 took its last pictures on February 14, 1990, including the Pale Blue Dot. The cameras have been off since.'],
+  [/fail|broke|broken|glitch|nonsense|2023|repair/g,()=>'In November 2023 a memory chip failed and Voyager 1 began sending nonsense. By April 2024 engineers had moved the lost code into other parts of memory. You can break a chip yourself in the Memory section.'],
+  [/\b(hi|hello|hey)\b/g,()=>'Hello from the ground station. What would you like to know?'],
+  [/thank/g,()=>'You’re welcome.'],
+  [/are you|\bai\b|\bbot\b|real|human/g,()=>'I’m a short list of answers with keywords attached, not a person or an AI model. A model wouldn’t fit in 69,632 bytes.'],
+  [/voyager (2|two)|twin/g,()=>`Voyager 2 is ${range(1,today()).toFixed(1)} AU from Earth, or ${km(range(1,today()))}. It launched first, and it’s the only spacecraft to have visited Uranus and Neptune.`],
+  [/voyager/g,()=>`Voyager 1 is the most distant thing people have ever made, ${km(far1())} from Earth. Ask about its speed, its power or what it found.`]];
+const say=(text,cls='')=>{const li=el('li',{className:cls,textContent:text});$('log').append(li);return li};
+function answer(q){
+  const low=q.toLowerCase();let best=null,top=0;
+  for(const [re,f] of ANSWERS){const n=(low.match(re)||[]).length;if(n>top){top=n;best=f}}
+  return best?best(low):'I don’t have an answer for that. Try asking about distance, speed, memory, the record, a planet, or Jason.';
+}
+const ask=q=>{say(q,'you');say(answer(q))};
+$('ask').onsubmit=e=>{e.preventDefault();const q=$('msg').value.trim()||$('msg').placeholder;$('msg').value='';ask(q)};
+['How far away is it?','Is it still working?','How is this page built?','Who is Jason?'].forEach(q=>$('chips').append(el('button',{type:'button',textContent:q,onclick:()=>ask(q)})));
+// A message to Voyager 1 is kept in this browser and answered after a real round trip.
+const KEY='small-as-voyager', post={get(){try{return JSON.parse(localStorage[KEY]||'null')}catch{return null}},set(v){try{v?localStorage[KEY]=JSON.stringify(v):localStorage.removeItem(KEY);return true}catch{return false}}};
+let trip;
+function track(m){
+  const bar=el('progress',{max:1,value:0,ariaLabel:'Round trip'}), text=el('p'), li=el('li',{className:'far'},el('p',{textContent:`To Voyager 1: “${m.q}”`}),bar,text);
+  $('log').append(li);
+  trip=()=>{
+    const gone=(Date.now()-m.at)/1000, f=gone/(2*m.way);
+    bar.value=min(1,f);
+    if(f>=1){
+      bar.remove();trip=null;post.set(null);
+      text.textContent=`Reply from Voyager 1: Message received ${stampOf(m.at+m.way*1e3)}, ${new TextEncoder().encode(m.q).length} bytes. All well. Still going.`;
+    }else{
+      const au=(gone<m.way?gone:2*m.way-gone)/LIGHT, mark=PLANETS.findLast(p=>p[1]>1.1&&p[1]+1<au);
+      const place=au<.0026?'It hasn’t reached the distance of the Moon yet.':`It’s ${au.toFixed(2)} AU from Earth${mark?', beyond the orbit of '+mark[0]:''}.`;
+      text.textContent=`${gone<m.way?'Outbound.':'The reply is on its way back.'} ${place} Reply due ${stampOf(m.at+2*m.way*1e3)}. You can close this page and come back.`;
+    }
+  };
+  trip();
+}
+$('far').onclick=()=>{
+  if(trip)return say('One message is already on its way. Voyager 1 will answer that one first.');
+  const m={q:$('msg').value.trim()||'Hello from Earth',at:Date.now(),way:far1()*LIGHT};
+  $('msg').value='';
+  const kept=post.set(m);track(m);
+  say(`This is a simulation, so nothing is really transmitted. The wait is real, though.${kept?'':' This browser won’t store the message, so keep the page open.'}`);
+};
+say('Ground station here. Go ahead.');
+{const m=post.get();if(m&&m.q&&m.way)track(m)}
+
+//@@Memory
+const CELL=512, FULL=69632;
+const BANKS=[['Command A',18],['Command B',18],['Attitude A',18],['Attitude B',18],['Flight data A',32],['Flight data B',32]];
+const INK={Words:'#2f6fb0',Styles:'#c98a00',Planets:'#7a4fb3',Flight:'#c4482f',Record:'#8a6d1d',Radio:'#1f8a70',Memory:'#d06a9b',Lettering:'#5f7a1f',Drawing:'#4aa3c7',Other:'#777f78'};
+const cells=[]; let bytes=new Uint8Array(0), owner=[], current=0;
+BANKS.forEach(([name,n],b)=>{
+  const grid=el('div',{role:'group',ariaLabel:name});
+  for(let i=0;i<n;i++){
+    const at=cells.length, c=el('button',{type:'button',className:'cell',tabIndex:at?-1:0});
+    c.onclick=()=>pick(at);
+    c.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();const to=max(0,min(cells.length-1,at+d));pick(to);cells[to].el.focus()}};
+    cells.push({el:c,bank:b,src:at,dead:false});grid.append(c);
+  }
+  $('banks').append(el('div',{className:'bank'},el('strong',{textContent:name}),` ${(n*CELL).toLocaleString('en-US')} bytes`,grid));
+});
+const part=src=>owner[src*CELL+CELL/2]||owner[src*CELL]||'';
+const spare=c=>c.src*CELL>=bytes.length;
+function shade(){
+  cells.forEach((c,i)=>{
+    const p=c.dead?'':part(c.src);
+    c.el.classList.toggle('dead',c.dead);c.el.dataset.part=p;
+    p?c.el.style.setProperty('--c',INK[p]):c.el.style.removeProperty('--c');
+    c.el.setAttribute('aria-label',`Square ${i+1}: ${c.dead?'broken':p||'empty'}`);
+  });
+}
+function pick(i){
+  cells[current].el.removeAttribute('aria-current');cells[current].el.tabIndex=-1;
+  current=i;const c=cells[i];c.el.setAttribute('aria-current','true');c.el.tabIndex=0;
+  $('celltitle').textContent=`${BANKS[c.bank][0]}, square ${i+1}: ${c.dead?'broken':part(c.src).toLowerCase()||'empty'}`;
+  const d=$('dump');d.hidden=false;let out='';
+  for(let r=0;r<CELL;r+=16){
+    const row=[...Array(16)].map((_,k)=>c.dead?random()*256|0:bytes[c.src*CELL+r+k]??0);
+    out+=(i*CELL+r).toString(16).padStart(5,'0')+'  '+row.map(b=>b.toString(16).padStart(2,'0')).join(' ')+'  '+row.map(b=>b>31&&b<127?String.fromCharCode(b):'.').join('')+'\n';
+  }
+  d.textContent=out;
+}
+$('fail').onclick=()=>{
+  const c=cells[current], note=$('cellnote');
+  if(c.dead)return note.textContent='That chip is already broken. Pick another square.';
+  c.dead=true;
+  if(spare(c))note.textContent='That chip was empty, so nothing was lost.';
+  else{
+    const home=cells.findIndex(k=>!k.dead&&spare(k));
+    if(home<0)note.textContent='There’s no empty memory left to move it to. On a real spacecraft, that would mean losing something for good.';
+    else{const empty=cells[home].src;cells[home].src=c.src;c.src=empty;note.textContent=`The code on that chip now lives in ${BANKS[cells[home].bank][0]}, square ${home+1}, and the page carries on. Voyager’s engineers waited almost two days to find out if each fix had worked.`}
+  }
+  shade();pick(current);
+};
+$('save').onclick=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([bytes],{type:'text/html'})),download:'small-as-voyager.html'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+function load(buf,exact){
+  bytes=buf;pageBytes=exact?buf.length:0;owner=[];
+  // Section names are marked in the source with two at signs.
+  let who='Other';const sums={};
+  for(let i=0;i<buf.length;i++){
+    if(buf[i]===64&&buf[i+1]===64&&buf[i+2]>64&&buf[i+2]<91){let w='';for(let j=i+2;buf[j]>64&&buf[j]<123&&w.length<12;j++)w+=String.fromCharCode(buf[j]);if(INK[w])who=w}
+    owner[i]=who;sums[who]=(sums[who]||0)+1;
+  }
+  const n=x=>x.toLocaleString('en-US');
+  $('size').textContent=`The page takes up ${exact?'':'about '}${n(buf.length)} of ${n(FULL)} bytes, which is ${round(buf.length/FULL*100)}%${buf.length>FULL?'. That’s too big to fly.':', and leaves '+n(FULL-buf.length)+' to spare.'}`;
+  $('parts').replaceChildren(...Object.entries(sums).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{
+    const tr=el('tr',{},el('th',{scope:'row'},el('i'),k),el('td',{className:'num',textContent:n(v)}));
+    tr.style.setProperty('--c',INK[k]);
+    tr.onpointerenter=()=>{$('banks').classList.add('dimmed');cells.forEach(c=>c.el.classList.toggle('hit',c.el.dataset.part===k))};
+    tr.onpointerleave=()=>$('banks').classList.remove('dimmed');
+    return tr;
+  }));
+  shade();
+}
+// Read the file as it was served. Opened straight from a disk, settle for the parsed page.
+const parsed=new TextEncoder().encode('<!DOCTYPE html>\n'+document.documentElement.outerHTML);
+fetch(location.pathname).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>load(new Uint8Array(b),true)).catch(()=>load(parsed,false));
+
+//@@Other
+const seen=e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight};
+let last=0, beat=0;
+function frame(now){
+  const dt=min(100,now-last);last=now;
+  if(flight.play&&flight.t!==null){
+    const s=toSlide(flight.t)+dt*.075;
+    if(s>=1000){flight.t=null;flight.play=false}else flight.t=fromSlide(s);
+  }
+  if(seen($('flight'))){drawMap();readout(now)}
+  if(seen($('tour')))drawSky(now,dt);
+  if(seen($('disc')))drawDisc(dt);
+  playing?.tick?.((audio.currentTime-playing.from)/playing.buf.duration);
+  if(now-beat>1000){beat=now;trip?.()}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
