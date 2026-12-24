@@ -224,6 +224,9 @@
     let MEM = null;
     H.membersOf = (hid) => { if (!MEM) { MEM = new Map(); for (const [pid, h] of PER) (MEM.get(h.id) || MEM.set(h.id, []).get(h.id)).push(pid); } return MEM.get(hid) || []; };
     H.personLabel = (pid) => { const a = PI.get(pid), w = WORKS[(PW.get(pid) || 0) & 0xffff]; if (a === undefined) return 'Person ' + pid; const age = a >> 4; return age < 1 ? 'Baby' : `${age}-year-old ${w || 'resident'}`; };
+    // Find's people: the day's occupations, and the ids of the people with one of them (a Set of indices), at an age if one is given
+    H.works = WORKS;
+    H.peopleWho = (set, age) => { const out = []; for (const [pid, v] of PW) if (set.has(v & 0xffff) && PI.has(pid) && (age == null || PI.get(pid) >> 4 === age)) out.push(pid); return out; };
     b.persons = null;
     await tick();
 
@@ -400,6 +403,17 @@
     };
     const M = { ebt_cash: 'EBT cash', wic: 'WIC', check: 'Check', bnpl: 'Buy now, pay later', money_order: 'Money order', paycard: 'Paycard', payroll_deduction: 'Payroll deduction', insurance: 'Insurance' };
     H.methodLabel = (r) => (r._real && M[r.payment_method] ? M[r.payment_method] : meth(r));
+    // The words Find reads for a transaction: its narrative, what it was for, who it was with and, for a failure, why. Read straight
+    // from the CSV bytes, so going through the whole day does not leave every record's full row in memory.
+    const RD = new Reader(D.bytes), cN = D.H.narrative, cF = D.H.friction_tags, CAT = new Map();
+    H.searchText = (r) => {
+      RD.p = D.off[r._i]; RD.row();
+      const c = r.job_category, out = [cN == null ? '' : RD.str(cN).replace(/^\[detailed\]/, ''), CAT.get(c) || CAT.set(c, nice(c)).get(c)];
+      for (const p of [r._from, r._to]) if (p.type === 'org') out.push(p.name);
+      if (r._stop) out.push(H.STOP_NAME(r._stop));
+      if (r._vk === 'fail') { out.push(H.outcomeWord(r)); if (cF != null) for (const t of RD.str(cF).split(';')) if (t && t !== 'other') out.push(FRICTION[t] || t.replace(/_/g, ' ')); }
+      return out.join(' ');
+    };
   }
 
   // ---------- run ----------
