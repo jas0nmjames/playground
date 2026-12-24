@@ -58,6 +58,8 @@ The simulator puts 420 of the district's households on this block (`block_id = l
   - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
 - **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
   - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
+- **P5** · today · Weak odds of getting lost pay back. An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
+  - Types: political, economic. Rests on: EC1, Hourly work, short-notice schedules. Evidence: E201, E205.
 
 **Built & natural** (changes over generations)
 

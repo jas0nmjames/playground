@@ -465,7 +465,7 @@ const BLOCK = DOC.blocks.find(b => b.id === QS.get("block")) || DOC.blocks.find(
 let FOOT = null;
 try { const res = await fetch("../data/plan/v2/lens-footprints.json"); if(res.ok) FOOT = ((await res.json()).blocks || {})[BLOCK.id] || null; } catch(err){ FOOT = null; }
 const CONTEXT = BLOCK.contexts.map(c => Object.assign({}, c));
-/* what helped in every block: the 'citywide' list, set beside this block's own circumstances */
+/* what helped, or did both, in every block: the 'citywide' list, set beside this block's own circumstances */
 (DOC.citywide || []).forEach(c => CONTEXT.push(Object.assign({}, c, {scope:"city", beside:(c.beside || {})[BLOCK.id] || []})));
 CONTEXT.forEach(c => { c.side = c.side || "hurt"; c.beside = c.beside || []; });
 /* each pattern stands on the Today layer as a numbered pin; its example is a composite record written for it */
@@ -841,6 +841,14 @@ CONTEXT.forEach(c => {
   s("path", {d:`M${x} ${y - 8} v12 M${x - 6} ${y - 2} h12`, stroke:"#08663F", "stroke-width":2.6, "stroke-linecap":"round"}, g);
   reg(c.id, g, c.plate);
 });
+/* a citywide circumstance that hurt and helped has nothing drawn either: it wears a plain "±" */
+CONTEXT.forEach(c => {
+  if(c.scope !== "city" || c.side !== "mixed" || Object.keys(c.draw || {}).length) return;
+  const g = s("g", {class:"mixmark"}, plateEls[c.plate].content), [x, y] = lp(c.rep[0] + .5, c.rep[1] + .5);
+  s("circle", {cx:x, cy:y - 2, r:11, fill:"#FFFFFF", stroke:"#0E1B2E", "stroke-width":1.8, class:"focusring"}, g);
+  s("path", {d:`M${x} ${y - 9} v9 M${x - 4.5} ${y - 4.5} h9 M${x - 4.5} ${y + 4} h9`, stroke:"#0E1B2E", "stroke-width":2.2, "stroke-linecap":"round"}, g);
+  reg(c.id, g, c.plate);
+});
 
 const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:16, fill:"#5B6676", cls:"ui"});
 FOOTNOTE.classList.add("pdesk");
@@ -1009,9 +1017,9 @@ function drawCallouts(set){
     const mx = CX + (14 + c.types.length * 14) * q;
     if(c.scope === "district" || c.scope === "city" || help){
       // "Across <district>" (or "Helped", "Across Medianville") pill, then the year when it fits
-      const tx = c.scope === "district" ? `Across ${DSHORT}` : c.scope === "city" ? "Helped citywide" : "Helped", pt = s("text", {x:mx + 7 * q, y:y + 18 * q, class:"ui", "font-size":S(11.5), "font-weight":700, fill:"#FFFFFF", text:tx}, g);
+      const tx = c.scope === "district" ? `Across ${DSHORT}` : c.scope === "city" ? (help ? "Helped citywide" : "Both, citywide") : "Helped", pt = s("text", {x:mx + 7 * q, y:y + 18 * q, class:"ui", "font-size":S(11.5), "font-weight":700, fill:"#FFFFFF", text:tx}, g);
       const w = (pt.getComputedTextLength() || tx.length * 6.6 * q) + 14 * q;
-      g.insertBefore(s("rect", {x:mx, y:y + 5.5 * q, width:w, height:17 * q, rx:8.5 * q, fill:c.scope === "district" ? "#0E1B2E" : "#08663F"}), pt);
+      g.insertBefore(s("rect", {x:mx, y:y + 5.5 * q, width:w, height:17 * q, rx:8.5 * q, fill:c.scope === "district" || !help ? "#0E1B2E" : "#08663F"}), pt);
       if(mx + w + 8 + c.year.length * 7.4 * q < CX + CW - 6) s("text", {x:mx + w + 7, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:c.year}, g);
     } else s("text", {x:mx, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:`${c.year} \u00b7 ${PLATES[c.plate].name}`}, g);
     label(g, CX + 10 * q, y + 38 * q, c.lines[0], {size:S(15), weight:500});
@@ -1269,20 +1277,20 @@ function renderDetail(){
     h("p", {class:"note", text: it.matched ? `Written for the lens. Records like it in the run are tagged “${it.pattern}”; open the lens from the city to see them.` : "Written for the lens. The simulator does not produce records like this."}, sh);
     h("h3", {text:"Shaped by"}, sh);
     rowList(sh, parents(id));
-  } else if(it.side === "helped" && it.left){
-    const city = it.scope === "city";
-    h("span", {text:`What helped · ${PLATES[it.plate].name} layer`}, eb);
+  } else if((it.side === "helped" || it.scope === "city") && it.left){
+    const city = it.scope === "city", both = it.side === "mixed";
+    h("span", {text:`${both ? "Hurt and helped" : "What helped"} · ${PLATES[it.plate].name} layer`}, eb);
     h("h3", {class:"title", text:it.title}, sh);
     const st = h("div", {class:"status"}, sh);
-    h("span", {class:"pill " + (city ? "city" : "helped"), text: city ? "Helped across Medianville" : "Helped"}, st);
+    h("span", {class:"pill " + (both ? "mixed" : city ? "city" : "helped"), text: both ? "Both, across Medianville" : city ? "Helped across Medianville" : "Helped"}, st);
     it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     h("p", {class:"why", text:it.body}, sh);
-    h("h3", {text:"Who was left out"}, sh);
+    h("h3", {text: both ? "The other side" : "Who was left out"}, sh);
     h("p", {class:"left", text:it.left}, sh);
     if(it.contested){ h("h3", {text:"Contested"}, sh); h("p", {class:"contest", text:it.contested}, sh); }
     kv(sh, [["When", it.year], ["Layer", PLATES[it.plate].name], ["Evidence", (it.evidence_ids || []).join(", ")]]);
     h("p", {class:"note", text:`National figures from the project’s research, not Medianville’s${city ? ". True in every block" : ""}. The evidence ids are rows in evidence/evidence.csv.`}, sh);
-    h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside);
+    if(!both){ h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside); }
   } else {
     const dist = it.scope === "district";
     h("span", {text:`${dist ? "District circumstance" : "Circumstance"} · ${PLATES[it.plate].name} layer`}, eb);

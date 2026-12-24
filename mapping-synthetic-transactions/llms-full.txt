@@ -681,22 +681,22 @@ Simulator: 559c0cb1 (next run: help text, sick-child cover, family money; hand-w
 
 # Districts and circumstances
 
-**Composite.** Every block, circumstance and loop here is a composite of documented US patterns on an invented block, not a real place. The district tier's figures are national or from documented cases and say so, and nothing local is named. The file's own note: "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else. Each circumstance's 'side' says whether it hurt, helped or did both; the 'citywide' list holds what helped in every block."
+**Composite.** Every block, circumstance and loop here is a composite of documented US patterns on an invented block, not a real place. The district tier's figures are national or from documented cases and say so, and nothing local is named. The file's own note: "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else. Each circumstance's 'side' says whether it hurt, helped or did both; the 'citywide' list holds what helped, or did both, in every block."
 
 Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (version 1), the file the systems lens (https://medianville.jasonjames.works/systems-lens/) draws and the simulator tags records from. Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. Evidence ids (E…) are findings in the evidence folder on GitHub (https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/evidence.csv), third-party material that is not under this project's license. No what-if scenarios are modeled: a loop is a hypothesis, not a model result. Each circumstance is marked by what it did: unmarked ones made life harder, "helped:" ones helped and say who they left out, and "hurt and helped:" ones did both (decision 4.10).
 
 | District | Name | Mapped block | Circumstances | Patterns | Loops |
 |---|---|---|---|---|---|
 | D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 16 (5 district-wide) | 9 | R1, B1, D1 |
-| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 20 (6 district-wide) | 10 | R1, R2, R3, B1, D1 |
+| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 21 (6 district-wide) | 10 | R1, R2, R3, B1, D1 |
 | D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 14 (5 district-wide) | 9 | R1, B1, D1 |
 | D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 15 (6 district-wide) | 8 | R1, R2, D1 |
-| D5 | Rural town | Main Street, Dunmore (`dunmore`) | 16 (6 district-wide) | 8 | R1, B1, D1 |
+| D5 | Rural town | Main Street, Dunmore (`dunmore`) | 17 (6 district-wide) | 8 | R1, B1, D1 |
 | D6 | Open country | Route 9 Crossroads (`crossroads`) | 16 (6 district-wide) | 8 | R1, B1, D1 |
 
 ## Across Medianville: what helped in every block
 
-These circumstances helped in every district. The lens shows them on each block, set beside that block's own circumstances.
+These circumstances helped in every district, or hurt and helped where marked. The lens shows them on each block, set beside that block's own circumstances.
 
 - **HC1** · 1933 · helped: Deposit insurance. About 9,000 banks suspended operations in 1930–33, and their depositors lost savings. Since federal deposit insurance began in 1934, no depositor has lost an insured dollar.
   - Evidence: E014, E127, E128. Who was left out: About 6% of adults have no bank account, so the guarantee doesn't reach them. Set beside on `pelham`: DW1, Fees fall on thin balances. Set beside on `dunmore`: EC2, The hometown bank closes.
@@ -706,6 +706,10 @@ These circumstances helped in every district. The lens shows them on each block,
   - Evidence: E133, E134, E135, E136. Who was left out: 1.2 million adults fall in the coverage gap in 10 states that didn't expand Medicaid, Georgia among them, and about 700,000 wait on home-care lists. Set beside on `ashford`: E1, The hospital closes; urgent care stays; DW1, Paperwork that ends coverage. Set beside on `dunmore`: P2, Medicaid home care rates; DW2, Home care hours go unfilled.
 - **HC4** · today · helped: Help between households. On an average day 7.6% of people 15 and over care for or help someone in another household, about two hours each, and 5.3% volunteer through an organization. Of the people who give eldercare, 79% care only for someone who lives elsewhere. At $36.14 an hour, an average replacement cost and an estimate, a Medianville weekday's help and volunteering is worth about $600,000.
   - Evidence: E090, E091, E094, E097, E101, E106. Who was left out: Help follows ties, and no survey counts who goes without because no one nearby can come. People with a disability are 13% of the population but 9% of formal volunteers. Set beside on `dunmore`: DW2, Home care hours go unfilled. Set beside on `crossroads`: DW3, Caregivers on the road.
+- **HC5** · 1978 on · helped: The right to dispute a charge. If a bank needs more than 10 business days to look into an electronic payment you didn't make, it generally has to credit your account while it looks.
+  - Evidence: E218, E219. Who was left out: People who sent the money themselves, even to a scammer: those payments generally aren't covered. Nor are stolen SNAP benefits, which federal money stopped replacing for thefts on or after December 21, 2024. Set beside on `pelham`: DW1, Fees fall on thin balances.
+- **HC6** · today · hurt and helped: Social trust. In a 2023–24 Pew survey, 34% of adults said most people can be trusted, down from 46% in 1972. Trust can make it easier to lend, hire and leave a package on the porch.
+  - Evidence: E221, E230. The other side: Where trust is low, people often have good reasons in how others and institutions have treated them. Contested: How low it is: a 2025 survey that asked the question differently found 55%.
 
 One page per district, to keep each under about 8,000 tokens:
 
@@ -890,6 +894,8 @@ The simulator puts 420 of the district's households on this block (`block_id = l
   - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
 - **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
   - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
+- **P5** · today · Weak odds of getting lost pay back. An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
+  - Types: political, economic. Rests on: EC1, Hourly work, short-notice schedules. Evidence: E201, E205.
 
 **Built & natural** (changes over generations)
 
@@ -1253,6 +1259,8 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **S1** · today · hurt and helped: Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
   - Types: social, cultural. Rests on: H1, The railroad is abandoned.
+- **HL3** · today · helped: Congregations and youth leagues. Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more community nonprofits per 100,000 residents went with a murder rate about 9% lower and a violent crime rate about 6% lower.
+  - Types: social, cultural. Evidence: E105, E222. Who was left out: People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024. Contested: Whether this reaches theft, or towns this small: the study covers cities, and we found no confirmed effect on property crime. Set beside: S1, Aging in place.
 
 **Historical** (bedrock, lasts a century)
 

@@ -63,6 +63,8 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **S1** · today · hurt and helped: Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
   - Types: social, cultural. Rests on: H1, The railroad is abandoned.
+- **HL3** · today · helped: Congregations and youth leagues. Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more community nonprofits per 100,000 residents went with a murder rate about 9% lower and a violent crime rate about 6% lower.
+  - Types: social, cultural. Evidence: E105, E222. Who was left out: People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024. Contested: Whether this reaches theft, or towns this small: the study covers cities, and we found no confirmed effect on property crime. Set beside: S1, Aging in place.
 
 **Historical** (bedrock, lasts a century)
 

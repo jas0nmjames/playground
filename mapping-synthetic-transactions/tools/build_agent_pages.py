@@ -657,7 +657,7 @@ def helped_meta(c, beside, ctx):
     """What helped (decision 4.10): who it left out, what's contested, and what it is set beside."""
     out = []
     if c.get("left"):
-        out.append("Who was left out: " + c["left"])
+        out.append(("The other side: " if c.get("side") == "mixed" else "Who was left out: ") + c["left"])
     if c.get("contested"):
         out.append("Contested: " + c["contested"])
     if beside:
@@ -666,12 +666,12 @@ def helped_meta(c, beside, ctx):
 
 
 def citywide_section(blocks):
-    """The citywide list: what helped in every block."""
+    """The citywide list: what helped, or did both, in every block."""
     ctx = {b["id"]: {c["id"]: c for c in b["contexts"]} for b in blocks["blocks"]}
     out = ["## Across Medianville: what helped in every block\n",
-           "These circumstances helped in every district. The lens shows them on each block, set beside that block's own circumstances.\n"]
+           "These circumstances helped in every district, or hurt and helped where marked. The lens shows them on each block, set beside that block's own circumstances.\n"]
     for c in blocks.get("citywide", []):
-        out.append("- **%s** · %s · helped: %s. %s" % (c["id"], c["year"], c["title"], c["body"]))
+        out.append("- **%s** · %s · %s: %s. %s" % (c["id"], c["year"], "hurt and helped" if c["side"] == "mixed" else "helped", c["title"], c["body"]))
         meta = ["Evidence: " + ", ".join(c["evidence_ids"]) + "."] if c.get("evidence_ids") else []
         meta.extend(helped_meta(c, None, {}))
         for bid, xs in c.get("beside", {}).items():

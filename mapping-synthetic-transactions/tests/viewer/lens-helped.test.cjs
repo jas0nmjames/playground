@@ -14,13 +14,13 @@ const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroa
     await page.waitForSelector('#sideseg [data-side="both"][aria-pressed="true"]', { timeout: 30000 });
     const marks = () => page.$$eval('g.helpmark', (gs) => gs.map((g) => getComputedStyle(g).display !== 'none'));
     const shown = await marks();
-    assert.strictEqual(shown.length, 5, `Pelham: housing vouchers and the four citywide entries wear a "+" (${shown.length})`);
+    assert.strictEqual(shown.length, 6, `Pelham: housing vouchers and the five citywide entries wear a "+" (${shown.length})`);
     assert.ok(shown.every(Boolean), 'Both shows what helped');
 
     await page.click('#sideseg [data-side="helped"]');
     assert.strictEqual(await page.textContent('#detail h3.title'), 'What helped on Pelham Street');
     const rows = await page.$$eval('#detail .row .nm', (r) => r.map((x) => x.textContent));
-    for (const t of ['Housing vouchers', 'Deposit insurance', 'Social Security', 'Medicare and Medicaid', 'Help between households']) assert.ok(rows.includes(t), `What helped lists ${t} (${rows})`);
+    for (const t of ['Housing vouchers', 'Deposit insurance', 'Social Security', 'Medicare and Medicaid', 'Help between households', 'The right to dispute a charge', 'Social trust']) assert.ok(rows.includes(t), `What helped lists ${t} (${rows})`);
     assert.ok(await page.$$eval('#callouts g.hit, svg g.hit', (g) => g.length) > 0);
 
     await page.click('#detail .row:has-text("Housing vouchers")');
@@ -28,7 +28,15 @@ const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroa
     for (const t of ['Who was left out', 'Contested', 'Set beside', '1 in 4', 'E165']) assert.ok(sheet.includes(t), `helped sheet has ${t}`);
     assert.strictEqual(await page.$$eval('#detail .sheet > ul.rows:last-of-type .row', (r) => r.length), 3, 'set beside three circumstances');
 
+    // social trust did both: it says so, gives the other side, and stays on every view
+    await page.goto(url + 'systems-lens/?block=pelham&side=helped');
+    await page.click('#detail .row:has-text("Social trust")');
+    const trust = await page.textContent('#detail');
+    for (const t of ['Both, across Medianville', 'The other side', 'Contested', 'E221']) assert.ok(trust.includes(t), `social trust has ${t}`);
+    assert.ok(!trust.includes('Who was left out') && !trust.includes('Set beside'), 'social trust is not told as a help');
+
     await page.click('#sideseg [data-side="hurt"]');
+    assert.strictEqual(await page.$$eval('g.mixmark', (gs) => gs.filter((g) => getComputedStyle(g).display !== 'none').length), 1, 'What hurt keeps what did both');
     assert.ok((await marks()).every((v) => !v), 'What hurt hides what helped');
     assert.ok(!(await page.textContent('#detail')).includes('Housing vouchers'), 'What hurt lets the helped sheet go');
     assert.deepStrictEqual(log.errors, [], 'console clean');
@@ -41,6 +49,9 @@ const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroa
       const own = await page.$$eval('#detail .sheet > ul.rows', (u) => u[0] ? u[0].querySelectorAll('.row').length : 0);
       assert.ok(own >= 1, `${b}: at least one entry of its own`);
     }
+    await page.goto(url + 'systems-lens/?block=dunmore&side=helped');
+    await page.click('#detail .row:has-text("Congregations and youth leagues")');
+    assert.ok((await page.textContent('#detail')).includes('no confirmed effect on property crime'), 'Dunmore: no claim about theft');
     assert.deepStrictEqual(log.errors, [], 'console clean across blocks');
     await ctx.close();
     console.log('lens what helped: ok');
