@@ -15,13 +15,15 @@ class Person:
                  "bday", "by", "vet", "ss", "ss_type", "ss_cohort", "ssi", "pension", "ui", "va", "inv", "income",
                  "student", "school", "grade", "meal", "wallet", "cashpref", "nrx", "esrd", "home_care", "mode", "wfh",
                  "works", "busy", "free", "wake", "bed", "gig", "smoker", "dental", "wd", "seasonal", "garnish",
-                 "sloan", "cared_by", "medigap", "inpatient", "bnpl", "absent", "k401", "prem", "lunch", "shift", "cm", "night", "psl")
+                 "sloan", "cared_by", "medigap", "inpatient", "bnpl", "absent", "k401", "prem", "lunch", "shift", "cm", "night", "psl",
+                 "fte", "title", "practice")
 
     def __init__(self, pid, hh, age, sex, rel):
         self.pid, self.hh, self.age, self.sex, self.rel = pid, hh, age, sex, rel
         self.race = self.edu = self.dis = self.cov = self.plan = None
         self.emp, self.occ, self.org, self.sector = "child" if age < 16 else "not_in_labor_force", "", None, ""
         self.union = False
+        self.fte, self.title, self.practice = 0.0, None, None      # full-time pay; a more exact job title, the practice they own (jobs.py)
         self.sched = self.slot = None
         self.wsched, self.cadence, self.payday = "none", "none", None
         self.care_for, self.benefits, self.cared_by = [], [], []
@@ -492,6 +494,7 @@ def build_population(sim):
         wage = wg * C.WAGE_SCALE * math.exp(rng.gauss(0, sg) + .13 * H.z) * af   # WAGE_SCALE pays ~14% above real pay on purpose; see config.py
         if wg >= 130000 and rng.random() < .12:
             wage *= rng.uniform(1.3, 2.6)
+        p.fte = wage
         hrs = 1.0 if p.ft else rng.uniform(.35, .72)
         p.seasonal = t in ("crop farmworker", "landscaping worker", "golf course groundskeeper", "landscaper", "lifeguard")
         if p.seasonal:
