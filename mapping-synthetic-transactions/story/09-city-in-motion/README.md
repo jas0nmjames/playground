@@ -1,0 +1,52 @@
+# M9 The city in motion
+
+> Draft (Dec 23, 2026): the milestone's name and this chapter were set up with the v8 release prep and wait for Jason's check.
+
+## When
+
+From 2026-12-17, the day viewer v7 reached `main` ([#233](https://github.com/jas0nmjames/playground/pull/233)) and closed [M8](../08-realistic-city/). The work resumed on 2026-12-22. **Ships as viewer v8** when `development` is next promoted to `main` ([decision 5.15](../decisions.md#515-v8-opens-m9-the-city-in-motion-and-v7-is-frozen)).
+
+## What I wanted
+
+TODO(Jason)
+
+## What I asked for
+
+- [The project plan](../../reference/medianville-project-plan.md), the source of truth for this milestone's steps: car movement (1.3), one set of movement rules (1.1f), Open country (1.1f), the lens's half on the Miniature (1.4l), people and organizations in the city (1.4p), closing deep side panels (1.4q), the next simulator run (2.4), the rest of data quality (2.3) and the impacts (3.3 to 3.5).
+- "Let's get cranking" on the plan (Dec 22), with one full usage reset to spend before Dec 25.
+
+## What came back
+
+The work in the log. Status by plan step is kept in [the plan's status table](../../reference/medianville-project-plan.md#status-dec-23).
+
+## Running log
+
+| Date | Where | What |
+|---|---|---|
+| 2026-12-22 | [#238](https://github.com/jas0nmjames/playground/pull/238) | Impacts I3: energy, carbon and water research ([reference](../../reference/medianville-impacts-energy-research.md)) |
+| 2026-12-22 | [#239](https://github.com/jas0nmjames/playground/pull/239) | Data gaps F-g, F-h, F-m and F-n closed; a script for F-c and F-d |
+| 2026-12-22 | [#240](https://github.com/jas0nmjames/playground/pull/240) | U7: a fresh reader checked the 237 hand-written records; 47 fixed ([5.13](../decisions.md#513-the-baseline-day-is-repacked-with-u7s-text-fixes-dec-23-2026)) |
+| 2026-12-22 | [#242](https://github.com/jas0nmjames/playground/pull/242) | Open country up to par: fields by crop, paddocks, bales, ponds and gambrel roofs ([3.69](../decisions.md#369-open-country-catches-up-fields-as-on-the-day-paddocks-bales-ponds-and-true-gambrels)) |
+| 2026-12-23 | [#243](https://github.com/jas0nmjames/playground/pull/243) | Development's viewer tests passing again |
+| 2026-12-23 | [#246](https://github.com/jas0nmjames/playground/pull/246) | The lens's light layer colours carry dark text ([#121](https://github.com/jas0nmjames/playground/issues/121)) |
+| 2026-12-23 | [#247](https://github.com/jas0nmjames/playground/pull/247) | A first-visitor review: cheap fixes and ranked findings |
+| 2026-12-23 | [#250](https://github.com/jas0nmjames/playground/pull/250), [#252](https://github.com/jas0nmjames/playground/pull/252) | The environmental and societal impact page (I6, I7) and its review (I8) |
+| 2026-12-23 | [#249](https://github.com/jas0nmjames/playground/pull/249) | The next simulator run prepared: help text that fits its record, `legs.csv`, money from family, sick children covered |
+| 2026-12-23 | [#248](https://github.com/jas0nmjames/playground/pull/248) | "See their day in the city" for a person and "See it in the city" for an organization ([3.71](../decisions.md#371-people-and-organizations-open-in-the-city-and-a-person-can-be-reached-from-the-city-itself)) |
+| 2026-12-23 | [#245](https://github.com/jas0nmjames/playground/pull/245) | The lens half of the Miniature's blocks: a locator and the block's tiles close up ([4.11](../decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)) |
+| 2026-12-23 | [#241](https://github.com/jas0nmjames/playground/pull/241) | One set of movement rules for both cities, down to street level ([3.72](../decisions.md#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)) |
+| 2026-12-23 | [#253](https://github.com/jas0nmjames/playground/pull/253) | The 19 published days rebuilt on the next simulator run ([5.14](../decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)) |
+| 2026-12-23 | [#256](https://github.com/jas0nmjames/playground/pull/256) | Deep side panels close from any depth ([3.73](../decisions.md#373-a--closes-the-side-panel-from-any-depth-back-names-where-it-goes-and-the-trail-doesnt-loop)) |
+| 2026-12-23 | [#255](https://github.com/jas0nmjames/playground/pull/255), [#257](https://github.com/jas0nmjames/playground/pull/257), [#260](https://github.com/jas0nmjames/playground/pull/260) | Full scale draws the day's real walks from `legs.csv`: walks home, to bus stops and from parked cars |
+| 2026-12-23 | [#254](https://github.com/jas0nmjames/playground/pull/254) | Research pass E follow-ups: sources read at the source, help by household type, BLS task wages |
+| 2026-12-23 | [#251](https://github.com/jas0nmjames/playground/pull/251), [#258](https://github.com/jas0nmjames/playground/pull/258) | Cars turn smoothly, keep a gap, and start and stop at the kerb; drivers park where their walk starts (plan 1.3, [3.70](../decisions.md#370-cars-drive-a-line-of-their-own-and-turn-about-their-wheels)) |
+| 2026-12-23 | [#261](https://github.com/jas0nmjames/playground/pull/261) | ATUS help by household type and who was there (gaps F-c and F-d) |
+| 2026-12-23 | [#244](https://github.com/jas0nmjames/playground/pull/244) | Usage and cost per milestone (impacts I4) |
+
+## Who did what
+
+**Jason James:** the plan and its priorities, the picks from each set of wireframes, the checks of each preview on his phone, and two calls made by eye: how cars turn about their wheels (3.70) and the way to a person from either city (3.71). **Claude:** in Claude Code, a session per plan step, run side by side from the project's threads.
+
+## What it set up next
+
+TODO, at release.

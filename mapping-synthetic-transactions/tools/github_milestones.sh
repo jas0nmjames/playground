@@ -71,6 +71,8 @@ Pushed straight to development on Nov 23, so not filed here: 63c8731, 384a19f, 4
 Still to come: Parquet and a Hugging Face dataset, a local MCP server, Open in links and an eval set."
   "M8|Medianville · M8 The realistic city|closed|2026-12-17|08-realistic-city|Dec 3–17: A5 and plan-v2, then one city across every view: the Miniature rebuilt on A5, the map sheet, Full scale, the lens and Data agreeing, and Full scale's light and trees from the era kits lab; then, on the same city, the crowd, the lens switch, help between households and the equity audit.
 Releases: viewer-v6 and viewer-v7."
+  "M9|Medianville · M9 The city in motion|open||09-city-in-motion|From Dec 17: cars that drive kerb to kerb and turn through their corners, the day's real walks, one set of movement rules for both cities, people and organizations in the city, Open country, the lens's half on the Miniature, the published days rebuilt on the next simulator run, and the impact page.
+Ships as viewer v8."
   "NEXT|Medianville · Next: mining for projects|open||next-mining-for-projects|Not started. The project's actual goal: rank the frictions, recheck the project leads, and make the field visits.
 Its tasks are issues filed here."
 )
@@ -87,7 +89,8 @@ PRS=(
   "M5|71 78 80 81 82"
   "M6|83 85 90"
   "M7|134"
-  "M8|165 166 167 168 169 170 171 172 173 174 175 178 179 182 185 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 219 220 221 222 223 226 227 228 229 230"
+  "M8|165 166 167 168 169 170 171 172 173 174 175 178 179 182 185 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 219 220 221 222 223 226 227 228 229 230 231 232 234 235"
+  "M9|238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 260 261"
 )
 
 # ─── tags and releases ───────────────────────────────────────────────────────

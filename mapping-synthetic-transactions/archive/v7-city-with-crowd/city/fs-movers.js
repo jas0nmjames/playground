@@ -1,0 +1,408 @@
+// ===== Full scale · movers: records in motion on the plan's streets (decision 3.37) =====
+// A mover is a record with a travel mode and a time, going from the household's address to the record's place. Where it is at any
+// moment follows from the simulated clock alone (S.t): it leaves home at the record's time, walks or drives the shortest route on the
+// plan's streets (city/route.js) at a real pace, and is gone on arrival. So pausing, seeking and rewinding just work, and nothing is
+// stored per mover. Each quality caps how many are live, Light only a few (city/movers.js). Walkers use the Miniature's idea:
+// the two legs of every walker are one shared instanced mesh whose swing runs in the vertex shader. With reduced motion nothing moves:
+// each trip is a still end mark at the place. Drawn with the same care everywhere: no faces, no caricature.
+import * as THREE from 'three';
+import { FID } from './fs-look.js';
+
+const HIP = 0.88, MAXPOP = 320, TEMP = {};
+const col = (h) => new THREE.Color(h);
+
+// ---- small geometry helpers: non-indexed, vertex-coloured, merged ----
+function part(g, color, m) {
+  g = g.index ? g.toNonIndexed() : g.clone(); if (m) g.applyMatrix4(m);
+  const n = g.getAttribute('position').count, c = col(color), a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g;
+}
+function merge(list) {
+  let n = 0; for (const g of list) n += g.getAttribute('position').count;
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), colr = new Float32Array(n * 3); let o = 0;
+  for (const g of list) { const c = g.getAttribute('position').count; pos.set(g.getAttribute('position').array, o * 3); nrm.set(g.getAttribute('normal').array, o * 3); colr.set(g.getAttribute('color').array, o * 3); o += c; }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); out.setAttribute('color', new THREE.BufferAttribute(colr, 3));
+  out.computeBoundingSphere(); return out;
+}
+const M4 = (x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(sx, sy, sz));
+const box = (w, h, d, c, x, y, z, ry, rz) => part(new THREE.BoxGeometry(w, h, d), c, M4(x, y, z, 1, 1, 1, ry, rz));
+
+function geometries() {
+  const G = {};
+  // a person faces +x; the origin is on the ground between the feet
+  G.torso = part(new THREE.CapsuleGeometry(0.17, 0.34, 3, 10), '#ffffff', M4(0, HIP + 0.3, 0, 0.62, 1, 1)); // wide across the shoulders (z), shallow front to back (x)
+  G.head = part(new THREE.SphereGeometry(0.115, 14, 10), '#ffffff', M4(0, HIP + 0.66 + 0.1, 0.0, 0.95, 1.08, 0.95));
+  G.leg = part(new THREE.CapsuleGeometry(0.075, 0.66, 3, 6), '#ffffff', M4(0, -0.42, 0));
+  // seated person in a wheelchair: torso and head lower; the chair mesh carries their legs (thighs, shins, shoes)
+  G.torsoSeat = part(new THREE.CapsuleGeometry(0.17, 0.3, 3, 10), '#ffffff', M4(0, 0.52 + 0.28, 0, 0.62, 1, 1));
+  G.headSeat = part(new THREE.SphereGeometry(0.115, 14, 10), '#ffffff', M4(0.0, 0.52 + 0.6 + 0.1, 0, 0.95, 1.08, 0.95));
+  G.lap = part(new THREE.BoxGeometry(0.42, 0.14, 0.3), '#ffffff', M4(0.2, 0.55, 0));
+  G.chair = merge([
+    box(0.46, 0.05, 0.44, '#3a3f47', 0, 0.48, 0), box(0.05, 0.4, 0.44, '#3a3f47', -0.22, 0.7, 0),
+    part(new THREE.TorusGeometry(0.3, 0.025, 6, 16), '#2a2d33', M4(-0.05, 0.3, 0.3)), part(new THREE.TorusGeometry(0.3, 0.025, 6, 16), '#2a2d33', M4(-0.05, 0.3, -0.3)),
+    part(new THREE.TorusGeometry(0.09, 0.02, 6, 10), '#2a2d33', M4(0.3, 0.09, 0.2)), part(new THREE.TorusGeometry(0.09, 0.02, 6, 10), '#2a2d33', M4(0.3, 0.09, -0.2)),
+    box(0.24, 0.03, 0.34, '#3a3f47', 0.42, 0.18, 0, 0, -0.35),
+    box(0.42, 0.14, 0.3, '#3b4252', 0.2, 0.58, 0), box(0.12, 0.4, 0.28, '#3b4252', 0.38, 0.36, 0), box(0.16, 0.06, 0.26, '#2a2d33', 0.44, 0.19, 0), // the person's thighs, shins and shoes
+  ]);
+  G.cane = merge([box(0.025, 0.82, 0.025, '#8a7a5f', 0.2, 0.41, 0.26), box(0.1, 0.025, 0.025, '#8a7a5f', 0.16, 0.83, 0.26)]);
+  G.stroller = merge([
+    box(0.5, 0.06, 0.4, '#47546a', 0.7, 0.38, 0), box(0.5, 0.2, 0.04, '#47546a', 0.7, 0.5, 0.2), box(0.5, 0.2, 0.04, '#47546a', 0.7, 0.5, -0.2), box(0.04, 0.2, 0.4, '#47546a', 0.46, 0.5, 0),
+    box(0.34, 0.03, 0.44, '#33405a', 0.88, 0.7, 0, 0, 0.5), box(0.04, 0.5, 0.04, '#2a2d33', 0.36, 0.72, 0.15, 0, 0), box(0.04, 0.5, 0.04, '#2a2d33', 0.36, 0.72, -0.15), box(0.04, 0.04, 0.34, '#2a2d33', 0.34, 0.97, 0),
+    part(new THREE.TorusGeometry(0.1, 0.02, 6, 10), '#2a2d33', M4(0.55, 0.1, 0.22)), part(new THREE.TorusGeometry(0.1, 0.02, 6, 10), '#2a2d33', M4(0.55, 0.1, -0.22)),
+    part(new THREE.TorusGeometry(0.1, 0.02, 6, 10), '#2a2d33', M4(0.88, 0.1, 0.22)), part(new THREE.TorusGeometry(0.1, 0.02, 6, 10), '#2a2d33', M4(0.88, 0.1, -0.22)),
+  ]);
+  // a car faces +x, origin on the ground at its middle; the instance matrix scales length, width and height (unit body 1 × 1 × 1).
+  // The body takes the instance colour; glass and wheels are their own mesh so a red car does not get red windows.
+  G.car = merge([box(1, 0.46, 1, '#ffffff', 0, 0.38, 0), box(0.5, 0.3, 0.86, '#ffffff', -0.06, 0.76, 0)]);
+  G.carTrim = merge([box(0.52, 0.2, 0.9, '#8fa3b2', -0.06, 0.76, 0), // 0.52: the glass stands proud of the cabin's ends, so no flicker
+    ...[[0.31, 0.5], [0.31, -0.5], [-0.31, 0.5], [-0.31, -0.5]].map(([x, z]) => part(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 10), '#18191c', new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 0.11, z)))]);
+  G.mark = part(new THREE.OctahedronGeometry(1, 0), '#ffffff', M4(0, 1, 0, 0.6, 1, 0.6));
+  return G;
+}
+
+export function makeMovers(scene, view, env) {
+  // env: { clock(), quality(), camera, cam: {x,z,h}, dist(), fov, W(), H(), pr() }
+  const G = geometries();
+  const std = (o = {}) => new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, ...o });
+  // figures draw after the flat ground layers (order 10, like the city's solid parts): the roads draw without a depth test and would paint over them
+  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; };
+  const flat = std(), vcol = std({ vertexColors: true });
+  // legs: shared, swing in the vertex shader
+  const legGeo = G.leg.clone(), legPh = new THREE.InstancedBufferAttribute(new Float32Array(MAXPOP * 2 * 2), 2); legGeo.setAttribute('aPh', legPh);
+  const legMat = std({ vertexColors: false });
+  legMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'attribute vec2 aPh;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float sw = sin(aPh.x) * 0.55 * aPh.y; // aPh.x: stride phase from the distance walked
+      float cs = cos(sw), sn = sin(sw);
+      transformed.xy = vec2(transformed.x * cs - transformed.y * sn, transformed.x * sn + transformed.y * cs);`);
+  };
+  legMat.customProgramCacheKey = () => 'mover-legs';
+  // G.torso etc. carry white vertex colours; instance colour tints them
+  const tintMat = std({ vertexColors: true });
+  const I = {
+    torso: mk(G.torso, tintMat, MAXPOP, 'mover-torso'), head: mk(G.head, tintMat, MAXPOP, 'mover-head'),
+    torsoSeat: mk(G.torsoSeat, tintMat, 48, 'mover-torso-seat'), headSeat: mk(G.headSeat, tintMat, 48, 'mover-head-seat'),
+    chair: mk(G.chair, vcol, 48, 'mover-chair'), cane: mk(G.cane, vcol, 48, 'mover-cane'), stroller: mk(G.stroller, vcol, 24, 'mover-stroller'),
+    leg: mk(legGeo, legMat, MAXPOP * 2, 'mover-legs'), car: mk(G.car, tintMat, MAXPOP, 'mover-car'), carTrim: mk(G.carTrim, vcol, MAXPOP, 'mover-car-trim'), mark: mk(G.mark, std({ vertexColors: true, emissive: new THREE.Color(0x222222) }), MAXPOP, 'mover-mark'),
+  };
+  // car bodies are tinted by the instance colour; glass and wheels are fixed (white body × colour)
+  // hover and selection rings
+  const ringGeo = new THREE.RingGeometry(0.82, 1, 40); ringGeo.rotateX(-Math.PI / 2);
+  const ringOf = (hex, order) => { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = order; m.visible = false; m.frustumCulled = false; scene.add(m); return m; };
+  const ringSel = ringOf(0xff8a1f, 12), ringHov = ringOf(0xffffff, 12);
+
+  // a record walker carries a small diamond over the head in its record's colour (the legend's colours), so a walker who is a record can be
+  // told from the background crowd at a glance; the crowd is never dimmed (decision 3.68)
+  const tagMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  I.tag = mk(G.mark, tagMat, MAXPOP, 'mover-tag');
+
+  // ---- the background crowd (decision 3.68): people on the sidewalks who are not records ----
+  // Balanced and High only, never on Light, never with reduced motion, and the visitor can turn it off in View settings. Not tappable as a
+  // record: a tap on one says what it is. Figures walk up and down a block's sidewalk; how many depends on the district and the hour.
+  // Densities are a look, not data: they come from no source and nothing counts them.
+  const CROWD = {
+    on: true,
+    cap: { light: 0, balanced: 240, high: 450 }, capPhone: { light: 0, balanced: 50, high: 90 },
+    per100: { D1: 70, D4: 7, D2: 5, D5: 3.5, D3: 2.5, D6: 0.6 }, // figures per 100 m of street at the busiest hour, both sidewalks together
+    hour: [[0, 0.04], [5, 0.04], [6, 0.12], [7, 0.4], [9, 0.55], [11, 0.75], [12, 1], [13, 1], [14, 0.7], [16, 0.7], [17, 0.85], [18, 0.75], [19, 0.45], [21, 0.2], [23, 0.07], [24, 0.04]],
+    R: 360, RMAX: 720, H_MAX: 600, cell: 200,
+    // how busy a street is within its district: by kind, and by how near it runs to a landmark (full within ~hubR, 'quiet' far from any)
+    kindF: { avenue: 1, arterial: 1, street: 0.6, section: 0.5, loop: 0.35, court: 0.3 }, hubR: 140, quiet: 0.25,
+  };
+  CROWD.MAX = Math.max(...Object.values(CROWD.per100));
+  const crowdHour = (t) => { const h = (t / 60) % 24, L = CROWD.hour; for (let i = 1; i < L.length; i++) if (h <= L[i][0]) { const [h0, a] = L[i - 1], [h1, b] = L[i]; return a + ((b - a) * (h - h0)) / (h1 - h0); } return L[0][1]; };
+  const CMAX = Math.max(...Object.values(CROWD.cap), ...Object.values(CROWD.capPhone)); // the meshes hold the largest cap
+  const CI = {}; for (const k of ['torso', 'head']) CI[k] = mk(G[k], tintMat, CMAX, 'crowd-' + k);
+  const cLegGeo = G.leg.clone(), cLegPh = new THREE.InstancedBufferAttribute(new Float32Array(CMAX * 2 * 2), 2); cLegGeo.setAttribute('aPh', cLegPh);
+  CI.leg = mk(cLegGeo, legMat, CMAX * 2, 'crowd-legs');
+  let CR = null; // the sidewalks: per road its polyline, lengths, half-width and figure slots; a grid of cells to find them near the camera
+  function crowdRoads() {
+    if (CR || !MVPlan.county || !MVPlan.districtAt) return CR;
+    const WALKS = new Set(['street', 'avenue', 'arterial', 'loop', 'section', 'court']), roads = [], grid = new Map(), mix = window.MVMovers.mix;
+    const hubs = (MVPlan.county.landmarks || []).filter((h) => !/vacant|garage|parking/i.test(h.name)).map((h) => [h.x, h.z]);
+    MVPlan.county.roads.forEach((r, ri) => {
+      if (!WALKS.has(r.kind) || r.viaduct || !r.pts || r.pts.length < 2) return;
+      const cum = [0]; for (let i = 1; i < r.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+      const L = cum[cum.length - 1]; if (L < 25) return;
+      // slots at the busiest district's density on every street; each 50 m piece keeps its own district, and a figure shows only
+      // where its piece's district and the hour want one (a long avenue that crosses districts thins out as it leaves Downtown)
+      // and within a district the busy places draw people: main streets more than side streets, the blocks round a landmark (a bank, the
+      // transit center, a theatre) more than the stretches between them (Jason, Dec 16: the same crowd everywhere felt too many for 100,000)
+      const kindF = CROWD.kindF[r.kind] || 0.5, PIECE = 50, pd = [];
+      for (let d = PIECE / 2; d < L + PIECE / 2; d += PIECE) {
+        const q = along({ pts: r.pts, cum }, Math.min(d, L - 0.01), cpos); let lm = 1e12; for (const h of hubs) lm = Math.min(lm, (h[0] - q.x) ** 2 + (h[1] - q.z) ** 2);
+        const near = Math.exp(-lm / (2 * CROWD.hubR * CROWD.hubR)), busy = Math.min(1, kindF * (CROWD.quiet + (1 - CROWD.quiet) * near));
+        pd.push(((CROWD.per100[MVPlan.districtAt(q.x, q.z) || 'D6'] || 0) / CROWD.MAX) * busy);
+      }
+      if (Math.max(...pd) <= 0) return;
+      const road = { ri, pts: r.pts, cum, L, half: (r.width || 8) / 2, slots: null, pd, PIECE }; roads.push(road);
+      const seen = new Set();
+      for (let i = 0; i < r.pts.length; i++) for (const [x, z] of [r.pts[i], i ? [(r.pts[i][0] + r.pts[i - 1][0]) / 2, (r.pts[i][1] + r.pts[i - 1][1]) / 2] : r.pts[i]]) {
+        const key = Math.floor(x / CROWD.cell) + ',' + Math.floor(z / CROWD.cell); if (seen.has(key)) continue; seen.add(key);
+        (grid.get(key) || grid.set(key, []).get(key)).push(road);
+      }
+    });
+    // long straight segments cross cells without a vertex in them: add each road to every cell its segments pass through
+    for (const road of roads) for (let i = 1; i < road.pts.length; i++) {
+      const [ax, az] = road.pts[i - 1], [bx, bz] = road.pts[i], steps = Math.ceil(Math.hypot(bx - ax, bz - az) / (CROWD.cell / 2));
+      for (let k = 1; k < steps; k++) { const x = ax + ((bx - ax) * k) / steps, z = az + ((bz - az) * k) / steps, key = Math.floor(x / CROWD.cell) + ',' + Math.floor(z / CROWD.cell), l = grid.get(key) || grid.set(key, []).get(key); if (!l.includes(road)) l.push(road); }
+    }
+    CR = { roads, grid }; return CR;
+  }
+  // a street's figure slots, made the first time the camera comes near it: the busiest district's density along its whole length
+  function slotsOf(road) {
+    if (road.slots) return road.slots;
+    const mix = window.MVMovers.mix, L = road.L, ri = road.ri, want = (L / 100) * CROWD.MAX, n = Math.floor(want) + ((mix(ri, 11) % 1000) / 1000 < want % 1 ? 1 : 0), slots = [];
+    for (let k = 0; k < n; k++) {
+      const sd = mix(ri * 131 + k, 12);
+      slots.push({ sd, u: (mix(sd, 1) % 10000) / 10000, s0: ((mix(sd, 2) % 100000) / 100000) * 2 * L, side: mix(sd, 3) % 2 ? 1 : -1, lat: 0.35 + (mix(sd, 4) % 100) / 100 * 0.5,
+        speed: 1.05 + (mix(sd, 5) % 100) / 100 * 0.45, look: null });
+    }
+    return (road.slots = slots);
+  }
+  const along = (road, d, out) => { // the point and direction at distance d along the road's polyline
+    const c = road.cum, p = road.pts; let lo = 1, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < d) lo = m + 1; else hi = m; }
+    const a = p[lo - 1], b = p[lo], sl = c[lo] - c[lo - 1] || 1, t = (d - c[lo - 1]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.z = a[1] + (b[1] - a[1]) * t; out.dx = (b[0] - a[0]) / sl; out.dz = (b[1] - a[1]) / sl; return out;
+  };
+  const cpos = { x: 0, z: 0, dx: 1, dz: 0 }, bpos = { x: 0, z: 0, dx: 1, dz: 0 }, crowdLive = [], CD = { roads: 0, slots: 0, hour: 0, dist: 0, near: 0, clear: 0, own: 0, front: 0 };
+  function crowdSync(S, q, cam) {
+    crowdLive.length = 0; for (const k in CD) CD[k] = 0;
+    const cap = CROWD.on && !S.rm && S.view !== 'mini' && cam.h < CROWD.H_MAX ? (window.MVMovers.phone() ? CROWD.capPhone : CROWD.cap)[q] || 0 : 0;
+    let nT = 0, nL = 0;
+    if (cap && crowdRoads()) {
+      const E = env.eye ? env.eye() : { x: cam.x, z: cam.z }, ex = E.x, ez = E.z, segDist = dseg;
+      // the search covers the ground between the eye and the point it looks at: tilted toward the horizon the two are far apart, and a
+      // search round the target alone missed the street in front of the eye (Jason, Dec 16)
+      const half = Math.hypot(cam.x - ex, cam.z - ez) / 2, mx = (cam.x + ex) / 2, mz = (cam.z + ez) / 2;
+      const f = crowdHour(S.t), sec = S.t * 60, W = env.W(), Hh = env.H(), R = Math.min(CROWD.RMAX, Math.max(CROWD.R, cam.h * 2.6, half + 300)), pxK = (2 * Math.tan((env.fov * Math.PI) / 360)) / (Hh || 1), ey = E.y || cam.h, c0x = Math.floor((mx - R) / CROWD.cell), c1x = Math.floor((mx + R) / CROWD.cell), c0z = Math.floor((mz - R) / CROWD.cell), c1z = Math.floor((mz + R) / CROWD.cell), seen = new Set();
+      for (let gx = c0x; gx <= c1x; gx++) for (let gz = c0z; gz <= c1z; gz++) {
+        const l = CR.grid.get(gx + ',' + gz); if (!l) continue;
+        for (const road of l) {
+          if (seen.has(road)) continue; seen.add(road); CD.roads++;
+          // the street the eye stands on comes first: from the street, figures on the streets behind the buildings would use the cap unseen
+          let near = 1e9; for (let i = 1; i < road.pts.length; i++) near = Math.min(near, segDist(ex, ez, road.pts[i - 1], road.pts[i]));
+          const own = near < road.half + 6 ? 1000 : 0;
+          for (const sl of slotsOf(road)) {
+            CD.slots++; if (sl.u >= f) continue;
+            const w = (sl.s0 + sl.speed * sec) % (2 * road.L), back = w > road.L, d = back ? 2 * road.L - w : w; // up the street and back again
+            CD.hour++; if (sl.u >= f * road.pd[Math.min(road.pd.length - 1, Math.floor(d / road.PIECE))]) continue;
+            along(road, Math.min(road.L - 0.01, Math.max(0.01, d)), cpos);
+            const off = road.half + sl.lat, x = cpos.x - cpos.dz * off * sl.side, z = cpos.z + cpos.dx * off * sl.side, dist = Math.hypot(x - mx, z - mz);
+            CD.dist++; if (dist > R) continue;
+            // no one walks through a building that stands on the sidewalk's line: each 10 m of each side is tested once, when its chunk is in
+            const bin = (sl.side > 0 ? 1 : 0) + 2 * Math.floor(d / 10), bl = road.blocked || (road.blocked = new Map());
+            let b = bl.get(bin);
+            if (b === undefined) {
+              // tested at the sidewalk's outer edge, at both ends and the middle of the 10 m: any building there closes it
+              b = false; const d0 = Math.floor(d / 10) * 10, oo = (road.half + 0.85) * sl.side;
+              for (const dd of [d0, d0 + 5, d0 + 10]) { if (b === true || !env.inBuilding) break; along(road, Math.min(road.L - 0.01, Math.max(0.01, dd)), bpos); const t = env.inBuilding(bpos.x - bpos.dz * oo, bpos.z + bpos.dx * oo, 0.15); if (t === true) b = true; else if (t === null) b = null; }
+              // nor stands in another street's carriageway where two streets cross
+              if (b === false) for (const o of l) { if (o === road) continue; for (let i = 1; i < o.pts.length && !b; i++) if (dseg(x, z, o.pts[i - 1], o.pts[i]) < o.half + 0.3) b = true; if (b) break; }
+              if (b !== null) bl.set(bin, b);
+            }
+            CD.near++; if (b === null) CD.unknown = (CD.unknown || 0) + 1; if (b !== false) continue; CD.clear++; // a building there, or not known yet: no one
+            const q = view.project(x, 1, z); if (q[2] > 1 || q[0] < -0.05 * W || q[0] > 1.05 * W || q[1] < -0.05 * Hh || q[1] > 1.05 * Hh) continue; // only figures on screen use the cap
+            const de = Math.hypot(x - ex, z - ez, ey); crowdLive.push({ de, key: de * (0.4 + sl.u) - own, x, z, ry: Math.atan2(-cpos.dz, cpos.dx) + (back ? Math.PI : 0), d, dist, look: sl.look || (sl.look = window.MVMovers.look({ seed: sl.sd, age: 18 + (sl.sd % 60), dis: 0, baby: false }, 1)) });
+          }
+        }
+      }
+      crowdLive.sort((a, b) => a.key - b.key); CD.own = crowdLive.filter((m) => m.key < 0).length; CD.front = crowdLive.length; if (crowdLive.length > cap) crowdLive.length = cap;
+      for (const m of crowdLive) {
+        const look = m.look, sx = (look.h / 1.75) * Math.min(8, Math.max(1, (7 * m.de * pxK) / (look.h * 1.05))), y0 = 0.16; // at least ~7 px tall at its own distance from the eye
+        put(CI.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.CLOTH[look.cloth])); put(CI.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin])); nT++;
+        const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = ((m.d / STRIDE) % 1) * 2 * Math.PI;
+        for (let k = 0; k < 2; k++) {
+          const lz = (k ? 1 : -1) * 0.1 * sx; put(CI.leg, nL, m.x - Math.sin(m.ry) * lz, y0 + HIP * sx, m.z + Math.cos(m.ry) * lz, m.ry, sx, sx, sx, tc);
+          cLegPh.array[nL * 2] = (look.seed % 7) + k * Math.PI + sph; cLegPh.array[nL * 2 + 1] = 1; nL++;
+        }
+        m.h = 1.75 * sx;
+      }
+    }
+    CI.torso.count = CI.head.count = nT; CI.leg.count = nL;
+    for (const k in CI) { CI[k].visible = nT > 0; CI[k].instanceMatrix.needsUpdate = true; if (CI[k].instanceColor) CI[k].instanceColor.needsUpdate = true; }
+    cLegPh.needsUpdate = true; S0.crowd = nT;
+  }
+
+  const S0 = { routes: 0, lastRoutes: -1, router: null, building: false, live: [], byId: new Map(), lastKey: '', lastReal: -1, hoverId: null, follow: null, builtMs: 0, routes: 0, noRoute: 0, scans: 0, marks: 0, moving: 0, visible: false };
+  let cache = new Map(); // record → { a, b, key } | false
+  const tripOf = (r) => {
+    let t = cache.get(r); if (t !== undefined) return t;
+    t = false;
+    const home = MVPlan.partySite(r._hh), dp = window.MVMovers.destParty(r), site = dp && MVPlan.partySite(dp);
+    if (home && !home.outside && site && !site.outside && home.b !== site.b) t = { a: [home.x, home.z], b: [site.x, site.z], key: home.b + '>' + site.b + '|' + (r._mk === 1 ? 'w' : 'c') };
+    cache.set(r, t); return t;
+  };
+  const dseg = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz, t = L2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / L2)) : 0; return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t); };
+  const lowerBound = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]._t < t) lo = m + 1; else hi = m; } return lo; };
+
+  function ensureRouter() {
+    if (S0.router || S0.building || !MVPlan.county || !window.MVRoute) return;
+    S0.building = true; const R = new MVRoute.Router(MVPlan.county.roads), t0 = performance.now();
+    R.build(5000).then(() => { S0.router = R; S0.builtMs = Math.round(performance.now() - t0); S0.lastKey = ''; });
+  }
+
+  // the live set for this moment: records in motion whose figure is near the camera, nearest first, capped. A figure's place follows from S.t
+  // and its route, so this runs each frame (a few thousand cheap tests); new routes are searched a few at a time.
+  const pos0 = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
+  function scan(S, cap, cam, viewR) {
+    const MV = window.MVMovers, H_ = window.H, router = S0.router, out = [], pending = [];
+    for (const [list, win] of [[H_.movers.walk, MV.MAX_WALK_MIN], [H_.movers.car, MV.MAX_CAR_MIN]]) {
+      // a trip ends at its record's time (it leaves `dur` before): in motion are the records due within `win`; end marks are those just past
+      for (let i = lowerBound(list, S.t - (S.rm ? MV.MARK_MIN : 0)); i < list.length && list[i]._t <= S.t + (S.rm ? 0 : win); i++) {
+        const r = list[i]; if (!S.filters.has(r._vk)) continue;
+        const tr = tripOf(r); if (!tr || tr.bad) continue;
+        const look = r._look || (r._look = MV.look(r._who, r._mk));
+        if (S.rm) { const d = Math.hypot(tr.b[0] - cam.x, tr.b[1] - cam.z); if (S.t >= r._t && S.t <= r._t + MV.MARK_MIN && d < viewR * 1.25) out.push({ d, r, id: r.record_id, tr, R: null, look }); continue; }
+        if (tr.R === undefined) { const d = dseg(cam.x, cam.z, tr.a, tr.b); if (d <= viewR * 1.4 + 500) pending.push([d, tr]); continue; } // a straight line is never longer than the street route
+        const R = tr.R, dur = R.len / look.speed / 60; if (S.t < r._t - dur || S.t > r._t) continue;
+        MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
+        const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;
+        out.push({ d, r, id: r.record_id, tr, R, look, durMin: dur });
+      }
+    }
+    // routes not yet searched: the nearest first, a few milliseconds' worth a frame (about 0.5 ms each)
+    if (pending.length) {
+      pending.sort((p, q) => p[0] - q[0]); const t0 = performance.now(), ms = Math.max(4, Math.min(40, env.dt() * 300));
+      for (const [, tr] of pending) { if (performance.now() - t0 > ms) break; tr.R = router.route(tr.a[0], tr.a[1], tr.b[0], tr.b[1]); if (tr.R === null) { tr.bad = true; S0.noRoute++; } else S0.routes++; }
+    }
+    out.sort((p, q) => p.d - q.d);
+    if (out.length <= cap) return out;
+    // walkers first, up to 60% of the cap: there are about 20 car trips for each walk, and nearest-first alone would show only cars
+    const walk = out.filter((m) => m.r._mk === 1).slice(0, Math.ceil(cap * 0.6)), rest = out.filter((m) => m.r._mk !== 1).slice(0, cap - walk.length);
+    return walk.concat(rest).sort((p, q) => p.d - q.d);
+  }
+
+  const STRIDE = 1.4; // metres per leg cycle
+  // A moving car's line from the centre line: half the half-width, as before, except where that leaves no room for a car parked at the kerb
+  // (its inner side is about 2.2 m in from the edge). On streets 9-12 m wide it keeps 3.4 m clear of the edge, never nearer the centre than
+  // 1.2 m, so cars going opposite ways still pass. Avenues (half-width 7 and up) and the 7 m country roads are unchanged. (M8 review)
+  const carLane = (half) => (half >= 4.5 ? Math.min(half * 0.5, Math.max(1.2, half - 3.4)) : half * 0.5);
+  const pos = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
+  function placeAt(m, S) {
+    const R = m.R, look = m.look, d = Math.max(0, (S.t - m.r._t + m.durMin) * 60 * look.speed);
+    MVRoute.Router.at(R, Math.min(d, R.len), pos);
+    let x = pos.x, z = pos.z; const inner = pos.leg > 0 && pos.leg < R.pts.length - 2;
+    if (inner) { const off = m.r._mk === 1 ? pos.half + 0.6 : carLane(pos.half); x += -pos.dz * off; z += pos.dx * off; }
+    m.x = x; m.z = z; m.ry = Math.atan2(-pos.dz, pos.dx); m.done = d >= R.len; m.d = d;
+  }
+
+  const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
+  const put = (im, n, x, y, z, ry, sx, sy, sz, color) => { Q.setFromAxisAngle(UPV, ry); im.setMatrixAt(n, Mx.compose(P.set(x, y, z), Q, Sc.set(sx, sy, sz))); if (color) im.setColorAt(n, color); };
+  const mPerPx = () => 2 * env.dist() * Math.tan((env.fov * Math.PI) / 360) / (env.H() || 1);
+
+  function sync(S) {
+    const q = env.quality(), cap = window.MVMovers.fullCap(q), cam = env.cam, on = cap > 0 && cam.h < window.MVMovers.CAM_H_MAX && !!window.H && !!H.movers && !!MVPlan.addr && S.view !== 'mini';
+    for (const k in I) I[k].visible = on && I[k].count >= 0;
+    S0.visible = on; S0.cap = cap;
+    crowdSync(S, on ? q : 'light', cam); // the crowd needs no routes: it walks the sidewalks of the street it is on
+    if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
+    ensureRouter(); if (!S0.router) return;
+    const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes].join('|');
+    if (key !== S0.lastKey || S0.routes !== S0.lastRoutes) {
+      S0.lastKey = key; S0.lastRoutes = S0.routes;
+      S0.live = scan(S, cap, cam, viewR); S0.byId = new Map(S0.live.map((m) => [m.id, m]));
+    }
+    // draw
+    const mpp = mPerPx(), moving = S.playing && !S.rm;
+    let nT = 0, nS = 0, nC = 0, nCa = 0, nSt = 0, nL = 0, nCar = 0, nMark = 0, mv = 0, nTag = 0;
+    for (const m of S0.live) {
+      const look = m.look;
+      if (!S.rm) placeAt(m, S);
+      if (S.rm) { // an end mark only: where the trip ends, still
+        if (nMark >= MAXPOP) continue;
+        const dd = Math.max(1, 12 * mpp), c = C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff');
+        put(I.mark, nMark, m.tr.b[0], 0.2, m.tr.b[1], 0, dd * 0.5, dd * 0.9, dd * 0.5, c); m.x = m.tr.b[0]; m.z = m.tr.b[1]; m.h = dd * 1.8; nMark++; continue;
+      }
+      if (m.done) { m.gone = true; continue; } m.gone = false;
+      if (m.r._mk === 1) {
+        const sc = Math.min(8, Math.max(1, (7 * mpp) / (look.h * 1.05))) * (look.h / 1.75); // a figure is at least ~7 px tall at a distance
+        const y0 = 0.16;
+        m.h = look.h * (sc / (look.h / 1.75)) ;
+        m.scale = sc; m.y = y0;
+        const seated = look.acc === 'chair';
+        const sx = sc, c1 = C.set(window.MVMovers.CLOTH[look.cloth]);
+        if (seated) {
+          if (nSt >= 48) continue; // seated count limited with the chair mesh
+          put(I.torsoSeat, nSt, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.headSeat, nSt, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
+          put(I.chair, nSt, m.x, y0, m.z, m.ry, sx, sx, sx); nSt++;
+          if (nTag < MAXPOP) put(I.tag, nTag++, m.x, y0 + 1.32 * sx + 0.1 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
+        } else {
+          if (nT >= MAXPOP) continue;
+          put(I.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
+          if (nTag < MAXPOP) put(I.tag, nTag++, m.x, y0 + 1.94 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
+          nT++;
+          const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = (m.d / STRIDE % 1) * 2 * Math.PI; m.sph = sph; // legs swing with the ground covered: one cycle per 1.4 m, so they slow and stop with the figure (paused included)
+          for (let k = 0; k < 2; k++) {
+            const lz = (k ? 1 : -1) * 0.1 * sx, ox = -Math.sin(m.ry) * lz, oz = Math.cos(m.ry) * lz;
+            put(I.leg, nL, m.x + ox, y0 + HIP * sx, m.z + oz, m.ry, sx, sx, sx, tc);
+            legPh.array[nL * 2] = look.seed % 7 + k * Math.PI + sph; legPh.array[nL * 2 + 1] = look.acc === 'cane' ? 0.6 : 1; nL++;
+          }
+          if (look.acc === 'cane' && nCa < 48) put(I.cane, nCa++, m.x, y0, m.z, m.ry, sx, sx, sx);
+          else if (look.acc === 'stroller' && nC < 24) put(I.stroller, nC++, m.x, y0, m.z, m.ry, sx, sx, sx);
+        }
+        if (moving) mv++;
+        m.h = 1.75 * sx;
+      } else {
+        const kd = window.MVMovers.CAR_KINDS[look.kind], sc = Math.min(8, Math.max(1, (9 * mpp) / kd.l));
+        if (nCar >= MAXPOP) continue;
+        const cy = 0.16 + (env.deck ? env.deck(m.x, m.z) : 0); // on the interstate's deck, not under it
+        put(I.car, nCar, m.x, cy, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc, C.set(window.MVMovers.CAR_COLORS[look.car])); put(I.carTrim, nCar, m.x, cy, m.z, m.ry, kd.l * sc, kd.h * sc * 0.72, kd.w * sc); nCar++; m.h = kd.h * sc; m.scale = sc; m.y = cy;
+        if (moving) mv++;
+      }
+    }
+    // stroller instances share the chair's slot count; keep each mesh's count right
+    I.torso.count = nT; I.head.count = nT; I.torsoSeat.count = nSt; I.headSeat.count = nSt; I.chair.count = nSt; I.cane.count = nCa; I.stroller.count = nC; I.leg.count = nL; I.car.count = nCar; I.carTrim.count = nCar; I.mark.count = nMark; I.tag.count = nTag;
+    for (const k in I) { I[k].instanceMatrix.needsUpdate = true; if (I[k].instanceColor) I[k].instanceColor.needsUpdate = true; }
+    legPh.needsUpdate = true;
+    S0.marks = nMark; S0.moving = mv; S0.drawn = nT + nSt + nCar;
+    // rings
+    const ring = (mesh, id, pulse) => {
+      const m = id && S0.byId.get(id);
+      if (!m || m.gone) { mesh.visible = false; return; }
+      const R = Math.max(1.4, 15 * mpp * 0.5 + 0.6) * (pulse ? 1 + 0.06 * Math.sin(env.clock() * 5) : 1);
+      mesh.visible = true; mesh.position.set(m.x, 0.3, m.z); mesh.scale.set(R, 1, R);
+    };
+    ring(ringSel, S.selId, true); ring(ringHov, S0.hoverId && S0.hoverId !== S.selId ? S0.hoverId : null, false);
+    // follow
+    const f = S0.follow;
+    if (f) {
+      const m = S0.byId.get(f.id);
+      if (!m || m.gone || S.rm || performance.now() > f.until) S0.follow = null;
+      else { const k = 1 - Math.exp(-env.dt() * 4); cam.x += (m.x - cam.x) * k; cam.z += (m.z - cam.z) * k; }
+    }
+  }
+
+  // screen-space pick: the nearest live mover within the radius (22 px for a finger, 14 for a mouse)
+  function pick(px, py, touch, opts) {
+    if (!S0.visible) return null;
+    const rad = window.MVMovers.pickRadius(touch); let best = null, bd = rad;
+    for (const m of S0.live) {
+      if (m.gone || m.x === undefined) continue;
+      const hh = (m.h || 1.5) * 0.5, q = view.project(m.x, 0.16 + hh, m.z); if (q[2] > 1 || q[2] < -1) continue;
+      const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = m; }
+    }
+    if (best) return { id: best.id, rec: best.r, x: best.x, z: best.z, kind: best.r._mk === 1 ? 'walker' : 'car' };
+    // no record here: with opts.crowd, say whether a crowd figure is (a tap explains it; a hover shows nothing)
+    if (opts && opts.crowd) for (const m of crowdLive) {
+      const q = view.project(m.x, 0.16 + (m.h || 1.7) * 0.5, m.z); if (q[2] > 1 || q[2] < -1) continue;
+      if (Math.hypot(q[0] - px, q[1] - py) < rad) return { id: null, kind: 'crowd', x: m.x, z: m.z };
+    }
+    return null;
+  }
+  return {
+    sync, pick,
+    setCrowd(on) { CROWD.on = !!on; },
+    crowdOn: () => CROWD.on,
+    crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
+    setHover(id) { S0.hoverId = id || null; },
+    follow(id, secs = 7) { if (!S0.byId.has(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },
+    stopFollow() { const was = !!S0.follow; S0.follow = null; return was; },
+    isFollowing: () => !!S0.follow,
+    stats() { return { crowdDebug: { ...CD }, crowd: S0.crowd || 0, live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
+    list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, kind: m.r._mk, d: m.d, sph: m.sph, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
+    debug() { return Object.fromEntries(Object.entries({ ...I, ...Object.fromEntries(Object.entries(CI).map(([k, v]) => ['crowd-' + k, v])) }).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
+    meshes: Object.values(I).concat(Object.values(CI), [ringSel, ringHov]), meshMap: I, crowdMap: CI,
+    reset() { cache = new Map(); S0.live = []; S0.byId.clear(); S0.lastKey = ''; },
+  };
+}

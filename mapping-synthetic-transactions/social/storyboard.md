@@ -64,9 +64,9 @@ The script checks each of these before it renders.
 | About 100,000 people | `persons.csv` has 99,743 rows; the About page says "about 100,000 people" |
 | None of them real | The About page's chip: "Simulated city · no real people" |
 | A working family of four, Inner suburbs | `households.csv`, H20525: `married_kids`, size 4, `alice` (above the poverty line, below what the area costs), D2, income all wages |
-| Job applications, school lunch | `records.csv`, H20525: R0080905 (9:41 a.m., job applications online), R0095650 and R0115516 (school lunches) |
-| At dusk, a drive to the store | R0168202 (big box store, by car, arriving 6:07 p.m.) |
-| 3:28 p.m. an $855 car repair they can't cover | R0141224 (car repair, $855.10, abandoned, `insufficient_funds`) |
+| Job applications, school lunch | `records.csv`, H20525: R0080836 (9:41 a.m., job applications online), R0095632 and R0115389 (school lunches) |
+| At dusk, a drive to the store | R0168638 (big box store, by car, arriving 6:07 p.m.) |
+| 3:28 p.m. an $855 car repair they can't cover | R0141438 (car repair, $855.10, abandoned, `insufficient_funds`) |
 | 211,974 records | `data/runs/manifest.json` and `records.csv` |
 | About 34 kWh, 13 kg CO₂ and 17 L, where measured | The README's "Total (countable)" row, rounded (34.380 kWh, 13.271 kg CO₂, 17.190 L); sessions marked "not measured" aren't in it. The labeler note is the README's "The people who labeled the data" |
 | 3,686,761 records over 19 simulated days | The sum of `records` over the manifest's 19 v2 days (the March month download, from an earlier simulator, is not counted) |
