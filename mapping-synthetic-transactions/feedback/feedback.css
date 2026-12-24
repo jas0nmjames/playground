@@ -1,0 +1,48 @@
+/* The feedback form, on its own page and in the dialog over the city. Uses the site's colour variables, set by each page. */
+.fb-lede { font-size:16px; line-height:1.5; color:var(--ink2); margin:0 0 16px; }
+.fb-form { font:16px/1.5 var(--ui); color:var(--ink); margin:0; }
+.fb-form p { margin:0; }
+.fb-trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; } /* bots fill it in, people never see it */
+.fb-about { display:flex; align-items:center; gap:10px; background:var(--page); border-radius:var(--r); padding:8px 6px 8px 14px; margin:0 0 16px; }
+.fb-about[hidden] { display:none; }
+.fb-about p { flex:1; font-size:13.5px; line-height:1.4; color:var(--ink2); }
+.fb-about b { display:block; font-size:14.5px; color:var(--ink); }
+.fb-about button { min-height:44px; padding:0 10px; border:0; border-radius:8px; background:none; color:var(--blue); font:600 14px var(--ui); cursor:pointer; }
+.fb-about button:hover { text-decoration:underline; }
+.fb-form fieldset { border:0; margin:0 0 16px; padding:0; min-width:0; }
+.fb-form legend, .fb-field b { display:block; padding:0; margin:0 0 6px; font-size:15px; font-weight:600; line-height:1.4; }
+.fb-form legend span, .fb-field b span { font-weight:400; color:var(--ink2); }
+.fb-kinds { display:flex; flex-wrap:wrap; gap:8px; }
+.fb-kinds label { position:relative; cursor:pointer; }
+.fb-kinds input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.fb-kinds span { display:flex; align-items:center; min-height:44px; padding:0 15px; border:1px solid var(--ctrl); border-radius:999px; font-size:14px; font-weight:500; }
+.fb-kinds label:hover span { background:var(--page); }
+.fb-kinds input:checked + span { background:var(--ink); border-color:var(--ink); color:#fff; }
+.fb-kinds input:focus-visible + span { outline:2px solid var(--blue); outline-offset:2px; }
+.fb-field { display:block; margin:0 0 16px; }
+.fb-field textarea, .fb-field input { display:block; box-sizing:border-box; width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--ctrl); border-radius:10px; background:var(--surface); color:var(--ink); font:16px/1.45 var(--ui); } /* 16px: iOS zooms the page into anything smaller */
+.fb-field textarea { resize:vertical; min-height:96px; }
+.fb-form .fb-use { border-top:1px solid var(--line); padding-top:12px; margin:0 0 16px; font-size:13px; line-height:1.5; color:var(--ink2); }
+.fb-use b { color:var(--ink); }
+.fb-form .fb-error { color:#BC2F52; font-size:15px; font-weight:600; }
+.fb-form .fb-error:not(:empty) { margin:0 0 12px; }
+.fb-send { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 26px; border:0; border-radius:999px; background:var(--blue); color:#fff; font:600 16px var(--ui); text-decoration:none; cursor:pointer; }
+.fb-send[hidden] { display:none; }
+.fb-send:hover { filter:brightness(.92); }
+.fb-send[aria-disabled="true"] { opacity:.65; cursor:default; }
+
+/* over the city */
+.fb-dlg { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:24px 16px; }
+.fb-dlg[hidden] { display:none; }
+.fb-dim { position:absolute; inset:0; background:rgba(14,27,46,.6); }
+.fb-card { position:relative; box-sizing:border-box; width:min(540px, 100%); max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior:contain; background:var(--surface); color:var(--ink); border-radius:var(--r); box-shadow:0 24px 60px rgba(14,27,46,.28); padding:24px 28px; }
+.fb-card h2 { font-size:26px; line-height:1.2; letter-spacing:-.015em; margin:0 48px 6px 0; }
+.fb-card h2:focus { outline:none; } /* focused on open so it's read first; not in the tab order */
+.fb-card h2 + .fb-lede { margin-right:40px; }
+.fb-x { position:absolute; top:14px; right:14px; }
+@media (max-width:600px) {
+  .fb-dlg { place-items:end stretch; padding:0; }
+  .fb-card { width:100%; max-height:94vh; max-height:94dvh; border-radius:var(--r) var(--r) 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .fb-card h2 { font-size:22px; }
+  .fb-form .fb-send, .fb-card .fb-send { width:100%; }
+}

@@ -104,7 +104,7 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 **Compare the districts.** A district's details say which reasons for failure are more or less common there than elsewhere, and open the data explorer grouped by district over the same hours ([3.77](story/decisions.md#377-a-districts-details-say-how-it-compares-by-reason)).
 
-**Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day.
+**Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day. "Something look off?" at the end of a record sends feedback about it, and **Feedback** beside About sends anything else ([6.11](story/decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)).
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)
 
@@ -315,6 +315,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `llms.txt`, `llms-full.txt`, `agents/` | The pages for agents and LLMs (see [For agents and LLMs](#for-agents-and-llms)); `llms.txt` by hand, the rest written by `tools/build_agent_pages.py` |
 | `readme-media/`, `tools/capture_readme_gifs.mjs` | The README's opening still of the Miniature (`00-miniature-board.jpg`, taken in headless Chromium at 1280 × 800 and twice the pixel density), the GIFs in this README, two stills of Full scale and the map sheet (`08-full-scale.webp`, `09-map-sheet.webp`, copied from `screenshots/wave3a/` until they can be retaken as GIFs), and the script that retakes the GIFs (see [Running them locally](#running-them-locally)). No page on the site loads them. |
 | `social/`, `tools/capture_social_video.mjs` | The social video: its storyboard (`social/storyboard.md`) and the script that renders it, with captions, an opening card, closing cards and GIF loops, into `social/out/` (not committed) |
+| `feedback/` | The feedback form: its page, which Netlify Forms reads at each deploy, and the script that opens the same form over the city |
 | `robots.txt`, `_headers` | Crawlers welcome everywhere but the zips; Netlify's headers for the agent files and the data |
 | `LICENSE-DATA`, `CITATION.cff` | The CC BY 4.0 notice for the data and documents, and how to cite them (see [License](#license)) |
 

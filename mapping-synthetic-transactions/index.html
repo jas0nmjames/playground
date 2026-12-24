@@ -564,6 +564,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <span class="dim small kbdhint" aria-hidden="true"><b>M</b> switches · <b>L</b> opens the lens · <b>S</b> sound</span>
   <div class="hdlinks">
     <button type="button" class="hdlink" id="about-btn" aria-haspopup="dialog" aria-controls="intro"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8v4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="5.4" r="1.05" fill="currentColor"/></svg>About</button>
+    <!-- opens the form over the city (feedback/feedback.js); in a new tab, its own page -->
+    <a class="hdlink" id="feedback-btn" data-feedback href="feedback/"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8.5L5 15.5v-3H3a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Feedback</a>
   </div>
   <button class="btn" id="drawer-btn" aria-controls="rail" aria-expanded="false">Activity</button>
   <button type="button" class="iconbtn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="hdmenu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -2616,6 +2618,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const explorerAt = () => { const run = new URL(Data.href, location.href).searchParams.get('run'); return 'explorer/' + (run ? '?run=' + encodeURIComponent(run) : ''); };
   const explorerGo = (kind, id, sub) => `<a class="go" href="${explorerAt()}#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  const SPEECH_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8.5L5 15.5v-3H3a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const LAYERS_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   // the block's circumstances by layer, as one line under "Open in systems lens" (decision 4.11): what the lens holds, in counts
   const LAYER_WORDS = [['econ', 'economic'], ['pol', 'political'], ['env', 'built and natural'], ['soc', 'social'], ['hist', 'historical']];
@@ -2634,7 +2637,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     else lens = `<div class="go off"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>This record has no district, so there is no mapped block to open.</small></span></div>`;
     const data = r._real ? explorerGo('record', r.record_id, `${esc(r.record_id)} with every field, as a table`) : '';
     const ai = r._real ? `<button class="go" data-copyai="${esc(r.record_id)}"><span class="gi">${COPY_ICON}</span><span><b>Copy for AI</b><small>${esc(r.record_id)} as JSON, with context for an assistant</small></span></button>` : '';
-    return `<h3>Look closer</h3><div class="closer">${day}${lens}${data}${ai}</div>`;
+    const fb = r._real ? `<a class="go" data-feedback href="feedback/?record=${encodeURIComponent(r.record_id)}${App.dayIso ? '&day=' + App.dayIso : ''}"><span class="gi">${SPEECH_ICON}</span><span><b>Something look off?</b><small>Send feedback about ${esc(r.record_id)}</small></span><span class="chev" aria-hidden="true">›</span></a>` : '';
+    return `<h3>Look closer</h3><div class="closer">${day}${lens}${data}${ai}${fb}</div>`;
   }
   function recentFor(pred, n = 25) { const out = []; for (let i = S.idx - 1; i >= 0 && out.length < n; i--) if (pred(H.records[i])) out.push(H.records[i]); return out; }
   function partyHTML(p) {
@@ -4171,7 +4175,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); if (!menu.hidden && e.detail === 0) { const f = [...menu.querySelectorAll('select:not([hidden]), button, a[href], input')].find((el) => el.getClientRects().length); f && f.focus(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) open(false); });
   // leaving for About, the drawer or another page closes the menu
-  for (const id of ['about-btn', 'drawer-btn', 'data-btn']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
+  for (const id of ['about-btn', 'feedback-btn', 'drawer-btn', 'data-btn']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
   // Escape closes the menu
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || menu.hidden) return;
@@ -4196,6 +4200,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="city/mapsheet.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
+<script src="feedback/feedback.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">// ===== Medianville in Motion v3 · Miniature view: photographic light and surface, the board edge as the map's margin, turns and tilts =====
 // From the realism lab (Nov 19, 2026): sun and sky through the day, filmic tone, contact shadows, night lights,
