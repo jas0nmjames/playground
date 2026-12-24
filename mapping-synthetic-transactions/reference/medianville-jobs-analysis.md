@@ -35,7 +35,7 @@ Twelve people keep their old title because their hand-written record names it (`
 
 ## What is still off
 
-Only drawing the city again can fix these, so they wait for simulator v3.
+Only drawing the city again can fix these, so they wait for simulator v3 (the plan's ["Waiting for the full redraw"](medianville-project-plan.md#waiting-for-the-full-redraw-simulator-v3-the-second-release)).
 
 **Jobs with the most people missing**
 

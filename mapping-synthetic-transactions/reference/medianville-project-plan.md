@@ -72,6 +72,22 @@ The published days are rebuilt only alongside a viewer release, with everything 
 - **After any rebuild:** re-pin `sim/tests/test_carry.py`; check the welcome card's household story (it is written for run v2-2027-03-03 and hides itself if those records change); retake the capture GIFs that name record ids; rerun `tools/equity_audit.py`, then `tools/equity_compare.py` against the current state (audit doc section 5.4 says how).
 - Not proposed: loan late fees from the NY Fed's 30+ day flow (`LATE_BY_LOAN`, a floor for late fees, not their rate).
 
+### Waiting for the full redraw (simulator v3, the second release)
+
+Simulator v3 draws the people and their jobs again, so it replaces nearly all of the 300 hand-written records (a trial that added only dentists to the job lists kept 5). Anything that needs a new draw waits here and is done together.
+
+**Jobs that are still off after plan 2.6** (Jason, Dec 24; counts are from March 3 with `BROAD_JOBS` on, expected numbers from BLS May 2025, tables in the [jobs analysis](medianville-jobs-analysis.md#what-is-still-off)):
+
+- **Too few managers and office staff:** general and operations managers (183, expected about 1,002), office supervisors (64, about 411), project managers (30, about 305), bookkeepers (184, about 393), IT managers (10, about 192).
+- **Too few truck drivers and service sales staff:** heavy truck drivers (342, about 590), service sales representatives (120, about 359).
+- **Too many of some jobs:** machine and press operators (466, about 49), court and municipal clerks (458, about 51), childcare workers (502, about 148), forklift operators (493, about 222), social workers and caseworkers (324, about 54). These lean partly on how broad titles are matched to BLS occupations, so check the match first.
+- **Odd pairs:** law, accounting and veterinary offices employ software developers and engineers. Give each kind of workplace its own job list instead of one list per industry.
+- **Workplaces with nobody from the city on staff:** youth sports groups, the food bank and pantries, the free clinic, payday lenders, the plasma center, 7 of 10 physical therapy clinics and 30 of 61 doctors' offices.
+- **Nobody at all:** airline pilots, flight attendants and elected officials.
+- **How to check it:** `tools/job_mix.py RUN`. With `BROAD_JOBS` on, 29% of workers would have to change job to match the US mix (40% before); v3 should come in lower. Move the titles in `jobs.py` into the new job lists, then retire `BROAD_JOBS` and `jobs.KEEP`.
+
+**Already waiting for v3:** births by mother's age and people with a vision disability riding instead of driving (see "Left out of this rebuild" above), and households at their real size, with the pay boost cut to wage growth alone (`WAGE_SCALE` in `sim/medianville_sim/config.py`).
+
 ### v9: crime, fraud and trust (decided Dec 24)
 
 - **Brief:** [medianville-v9-crime-fraud-trust-brief.md](medianville-v9-crime-fraud-trust-brief.md), written in claude.ai on Dec 23 against `development` at `dab8a67`. **Section 8 is answered** (Jason, Dec 24): the answers are in [decision 5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers), and win where the brief differs. The brief's simulator and published-day claims were checked against the repo on Dec 24 (corrections in the PR that added it).
