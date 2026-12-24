@@ -4,7 +4,7 @@ December 24, 2026. The success patterns in the project plan's step 2.3 ("v2.1 re
 
 **Why:** a record already says what got in the way (`friction_tags`), but the only sign that something went right was `outcome` = completed, which covers a cup of coffee as well as a benefits renewal that went through on the second try. `worked_tags` names what worked, so it can be searched and counted the way frictions are.
 
-**Status:** built and switched off (`WORKED_TAGS` in `sim/medianville_sim/config.py`). It is in `NEXT_RUN`, so the column arrives with the next rebuild. No published day changes until then. Find and the data explorer show the tags on any day that has the column, and leave the subject out on a day that doesn't ([decision 3.78](../story/decisions.md#378-find-offers-what-worked-beside-what-got-in-the-way)).
+**Status:** built and switched off (`WORKED_TAGS` in `sim/medianville_sim/config.py`). It is in `NEXT_RUN`, so the column arrives with the next rebuild. No published day changes until then. Find and the data explorer show the tags on any day that has the column, and leave the subject out on a day that doesn't ([decision 3.79](../story/decisions.md#379-find-offers-what-worked-beside-what-got-in-the-way)).
 
 ## The tags
 

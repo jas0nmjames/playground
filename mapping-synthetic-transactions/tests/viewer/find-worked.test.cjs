@@ -1,4 +1,4 @@
-// What worked, in Find and the data explorer (decision 3.78). The published days gain the worked_tags column at the next rebuild, so this runs on
+// What worked, in Find and the data explorer (decision 3.79). The published days gain the worked_tags column at the next rebuild, so this runs on
 // a copy of the open day with the column added (tools/worked_tags.py --zip), and once on the published day, where neither may offer it alone.
 // MV_SHOTS=<folder> saves screenshots; MV_SIZE=phone, desktop or explorer runs one part.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
