@@ -56,6 +56,8 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#272](https://github.com/jas0nmjames/playground/pull/272) | A district's details say how it compares with the others, by reason ([3.77](../decisions.md#377-a-districts-details-say-how-it-compares-by-reason)) |
 | 2026-12-24 | [#278](https://github.com/jas0nmjames/playground/pull/278) | The map sheet's failure pins open from the keyboard, and a missed bus is marked at a stop on the nearest main street ([3.78](../decisions.md#378-a-missed-bus-is-marked-at-a-stop-on-the-nearest-main-street)) |
 | 2026-12-24 | [#273](https://github.com/jas0nmjames/playground/pull/273) | One big release instead of v8 and then v9 ([5.16](../decisions.md#516-one-big-release-instead-of-v8-and-then-v9)) |
+| 2026-12-24 | [#274](https://github.com/jas0nmjames/playground/pull/274) | Jason's eight answers on the crime, fraud and trust work ([5.17](../decisions.md#517-what-the-crime-fraud-and-trust-work-covers)) |
+| 2026-12-24 | [#279](https://github.com/jas0nmjames/playground/pull/279) | A broader mix of jobs, matched to the real mix of US jobs, switched off until the next rebuild ([analysis](../../reference/medianville-jobs-analysis.md)) |
 | 2026-12-24 | [#281](https://github.com/jas0nmjames/playground/pull/281) | A visitor feedback form, over the city and on its own page ([6.11](../decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)) |
 | 2026-12-24 | [#282](https://github.com/jas0nmjames/playground/pull/282) | What the day wears down: a page of the costs a day leaves and who carries them ([6.12](../decisions.md#612-the-costs-a-day-leaves-have-a-page-of-their-own)) |
 
