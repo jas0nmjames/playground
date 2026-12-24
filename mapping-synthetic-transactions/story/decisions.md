@@ -978,6 +978,20 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** `main` keeps showing v7 until all of it is ready.
 - **Who:** Jason. **When:** 2026-12-24.
 
+### 5.17 What the crime, fraud and trust work covers
+- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Decided:** The eight questions in section 8 of [the brief](../reference/medianville-v9-crime-fraud-trust-brief.md):
+  1. **One rebuild.** This work and the evidence already waiting share one rebuild of the published days. Births by mother's age stays out, because it would replace 133 of the 300 hand-written records.
+  2. **No violent crime,** and the About page says so. It needs its own research and care.
+  3. **Theft varies by broad type of place only:** urban, suburban and rural, with Ashford counted as suburban. Nothing varies by race, income or individual district.
+  4. **Shorted pay ships alongside household theft.** The sourced range is 3.5 to 6.8% of covered workers paid below minimum wage. It misses unpaid overtime and tips, so it is labeled as partial.
+  5. **Police appear only as a place people may report to,** with the time it takes and whether it led anywhere. About 1 in 4 property crimes is reported (the brief said 2 in 10). No patrols and no new arrests.
+  6. **A loss that is never repaired is shown plainly,** with no hopeful ending added.
+  7. **The public theme leads with trust,** such as "When trust breaks, and who repairs it". The final wording is still open.
+  8. **No early line on the About page.** About says what is covered and what is left out when the release ships.
+- **Why 8 differs from the brief:** The brief wanted a line in v8, ahead of v9. With one release ([5.16](#516-one-big-release-instead-of-v8-and-then-v9)), the line wouldn't go live before the work does.
+- **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
