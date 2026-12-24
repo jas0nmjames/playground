@@ -4,47 +4,90 @@ Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain 
 
 Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
-## What’s real and what isn’t
+## Data sources
 
-- **Real:** national rates and program rules, and federal program names such as the IRS, Medicare and SNAP.
-- **Invented:** every person, household, business, local agency, church and street.
-- **Composite:** the systems lens blocks.
+The research came in four rounds. Real evidence enters Medianville only as numbers: rates, shares and calendars. No real person’s words or record appear in a record.
 
-Main limits:
+### 1. Calibration anchors (the first run)
 
-- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day ([5.14](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)).
-- The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
-- Households are built by rule to match national shares, not drawn from Census microdata.
-- Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
-- Race and ethnicity are drawn from each district’s mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
-- Each typed day is simulated on its own; only the March month carries bills and loans forward.
-- Positions in the animated city are approximate: one home stands for about 150 households.
-- Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.
-- The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
-- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
+The first run was calibrated to these:
 
-### From the close reading
+- [American Community Survey](https://www.census.gov/programs-surveys/acs) (Census Bureau): national shares of household types, income, tenure, language and more
+- [Current Employment Statistics](https://www.bls.gov/ces/) (BLS): the industry mix of jobs
+- [Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve): about 43 payments per adult a month, 14% of them in cash
+- [Survey of Household Economics and Decisionmaking](https://www.federalreserve.gov/consumerscommunities/shed.htm) (Federal Reserve): 63% of adults could cover a $400 emergency
+- [United For ALICE](https://www.unitedforalice.org/): about 4 in 10 households below the ALICE threshold. ALICE stands for Asset Limited, Income Constrained, Employed: households that earn above the poverty line but less than the cost of basics where they live
+- [Consumer Expenditure Survey](https://www.bls.gov/cex/) (BLS): the order of spending, housing first, then transportation, then food
+- 2027 program figures from [Social Security](https://www.ssa.gov/cola/), [SNAP](https://www.fns.usda.gov/snap) and [Medicare](https://www.medicare.gov/basics/costs/medicare-costs)
 
-v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) lists them:
+The thinking behind the city is in the white paper, [Seeing the Margins](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/00-the-idea/seeing-the-margins.md), and the [city design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/00-the-idea/synthetic-mid-america-city-design-v0.1.md).
 
-- Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.
-- Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.
-- A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.
-- Overdraft fees fall on fewer accounts than in life.
-- Some 2027 figures, such as the Medicare Part B premium, are projections.
+### 2. Real accounts beside the first day
 
-## What Medianville can’t see yet
+Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The [evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The [evidence folder](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence) holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident.
 
-Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
+### 3. Downloaded datasets that set v2’s rates
 
-- **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.
-- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.
-- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
-- **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
-- **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
-- **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
-- **Meaning and relationships.** A record says what someone did and what it cost, not why it mattered or who they were with.
-- **Real places.** Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.
+Then 42 public datasets were downloaded, each logged in the [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) with its publisher, vintage, files, checksums and terms:
+
+**Time and care**
+
+- [American Time Use Survey](https://www.bls.gov/tus/) (BLS): annual tables, the eldercare release and the 2003–2025 microdata, for caregiving hours and when in the day errands, care and shopping happen
+- [National Database of Childcare Prices](https://www.dol.gov/agencies/wb/topics/featured-childcare) (Department of Labor): weekly child care prices
+- [National Compensation Survey: Employee Benefits](https://www.bls.gov/ebs/) (BLS): paid sick leave by wage level
+
+**Money and payments**
+
+- [Survey and Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve Bank of Atlanta), 2025: cash use by income, age and rural areas
+- [Survey of Household Economics and Decisionmaking](https://www.federalreserve.gov/consumerscommunities/shed_data.htm) (Federal Reserve), 2025 microdata: bills unpaid and care skipped, on the same households
+- [Survey of Consumer Finances](https://www.federalreserve.gov/econres/scfindex.htm) (Federal Reserve), 2025: balances, debts and assets
+- [National Survey of Unbanked and Underbanked Households](https://www.fdic.gov/household-survey) (FDIC), 2023
+- [Consumer Expenditure Survey microdata](https://www.bls.gov/cex/pumd.htm) (BLS), 2025: what households buy, how often and for how much
+- [Bank call reports](https://cdr.ffiec.gov/public/PWS/DownloadBulkData.aspx) (FFIEC): overdraft and NSF revenue
+- [Household Debt and Credit Report](https://www.newyorkfed.org/microeconomics/hhdc) (Federal Reserve Bank of New York): delinquency by loan type
+
+**High-cost credit and fraud**
+
+- [Payday lending annual report](https://dfpi.ca.gov/publications/payday-lenders-publications) (California DFPI), 2025
+- [Credit Access Business reports](https://occc.texas.gov) (Texas OCCC), 2025: payday and title loans, refinances and repossessions
+- [Data Point: Payday Lending](https://www.consumerfinance.gov/data-research/research-reports/cfpb-data-points-payday-lending/) (CFPB): loan sequences and rollovers
+- [Title Pledge Report](https://www.tn.gov/tdfi.html) (Tennessee TDFI), 2026
+- [Consumer Sentinel Network Data Book](https://www.ftc.gov/data) (FTC), 2024, and the [Elder Fraud Report](https://www.ic3.gov/AnnualReport/Reports) (FBI IC3): how large losses run
+
+**Housing and utilities**
+
+- [American Housing Survey](https://www.census.gov/programs-surveys/ahs/data.html) (Census Bureau and HUD), 2023: owners’ housing costs by income
+- [Residential Energy Consumption Survey](https://www.eia.gov/consumption/residential/) (EIA), 2024: disconnect notices
+- [Utility disconnections](https://utilitydisconnections.org/): EIA’s 2024 utility-level data and report, with the Energy Justice Lab’s documentation
+- [Eviction Tracking System](https://evictionlab.org/eviction-tracking/) (Eviction Lab, Princeton)
+
+**Benefits, taxes and the calendar**
+
+- [Schedule of Social Security Benefit Payments 2027](https://www.ssa.gov/pubs/EN-05-10031-2027.pdf) (SSA) and [federal holidays 2027](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) (OPM)
+- SNAP issuance schedules from eight state agencies, and [SNAP Quality Control data](https://snapqcdata.net/) (USDA FNS), FY2024
+- [Medicaid renewal and work-reporting data](https://data.medicaid.gov/) (CMS and Georgia Pathways)
+- [Refund timing](https://www.irs.gov/refunds) and [Statistics of Income](https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-size-of-adjusted-gross-income) (IRS): when EITC refunds land and who uses a paid preparer
+
+**Work, places and getting around**
+
+- [Occupational Employment and Wage Statistics](https://www.bls.gov/oes/tables.htm) (BLS), May 2025
+- [County Business Patterns](https://www.census.gov/programs-surveys/cbp/data/datasets.html) (Census Bureau), 2023: how many of each kind of business
+- [National Agricultural Workers Survey](https://www.dol.gov/agencies/eta/national-agricultural-workers-survey/data) and [H-2A disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance) (Department of Labor): farmworkers and guest workers
+- [National Transit Database](https://www.transit.dot.gov/ntd/ntd-data) (FTA), [Food Access Research Atlas](https://www.ers.usda.gov/data-products/food-access-research-atlas/) and [Rural-Urban Continuum Codes](https://www.ers.usda.gov/data-products/rural-urban-continuum-codes/) (USDA ERS)
+
+**Health, life events and weather**
+
+- [Medical Expenditure Panel Survey](https://meps.ahrq.gov/mepsweb/data_stats/download_data_files.jsp) (AHRQ), 2024, and [dialysis facilities](https://data.cms.gov/provider-data/topics/dialysis-facilities) (CMS)
+- [Births, deaths, marriages and divorces](https://www.cdc.gov/nchs/nvss/marriage-divorce.htm) (CDC NCHS) and [migration data](https://www.irs.gov/statistics/soi-tax-stats-migration-data) (IRS)
+- [Storm Events Database](https://www.ncei.noaa.gov/stormevents/ftp.jsp) and [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) for Atlanta’s airport (NOAA): how often storm and heat days come
+
+v2 is checked against them across the [typed-day year](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_phase5_typed_days_2027/evidence_checks.md) and the [March month](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md).
+
+### 4. History behind the systems lens
+
+Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/) and [Renewing Inequality](https://dsl.richmond.edu/panorama/renewal/); the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The [design record](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md) lists the figures that were checked and reworded.
+
+Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.
 
 ## What’s next
 
