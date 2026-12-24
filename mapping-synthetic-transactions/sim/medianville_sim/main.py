@@ -7,7 +7,7 @@ from .engine import Sim
 from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
-from . import day_a, day_b, day_c, day_e, help_jobs, trust
+from . import day_a, day_b, day_c, day_e, help_jobs, jobs, trust
 
 
 def build(cfg, log=print):
@@ -18,6 +18,9 @@ def build(cfg, log=print):
     sim.by_name = {o.name: o for o in sim.orgs}
     sim.X = {k: v[0] for k, v in sim.by_kind.items() if k.startswith("x_")}
     build_population(sim)
+    if cfg.get("BROAD_JOBS"):
+        got = jobs.assign(sim)     # more exact job titles; its own streams, and nothing the day reads changes
+        log("  broader jobs: %d of %d places filled" % (sum(g for _, _, g in got), sum(n for _, n, _ in got)))
     for o in sim.orgs:
         if o.district != "EXT" and not o.kind.startswith("school_e") and o.kind not in ("school_mid", "school_high"):
             o.size = max(1, int(round(o.emp * 1.045 + .3))) if o.emp else max(1, min(o.size, 2))

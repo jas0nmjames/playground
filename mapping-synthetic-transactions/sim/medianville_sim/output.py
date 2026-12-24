@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from . import config as C
 from .finance import BILL_CAT
 from .population import EDU, generation
-from . import help_jobs
+from . import help_jobs, jobs
 
 HELP_COLS = help_jobs.person_columns(None)[1]   # persons.csv columns the help stage appends
 
@@ -143,15 +143,16 @@ def write_tables(sim, out, tagger=None):
         helpcols, _ = help_jobs.person_columns(sim)
         for p in sim.persons:
             w.writerow([p.pid, p.hh.hid, p.age, "%s_%d" % (generation(p.by), p.by), p.sex, p.race, p.rel, EDU[p.edu] if p.edu is not None else "not_applicable",
-                        p.dis, p.cov, p.emp, p.occ, p.org.oid if p.org is not None else "", C.SECNAME.get(p.sector, ""), "yes" if p.union else "no", p.wsched,
+                        p.dis, p.cov, p.emp, jobs.title(p), jobs.workplace(p).oid if jobs.workplace(p) is not None else "", C.SECNAME.get(p.sector, ""), "yes" if p.union else "no", p.wsched,
                         p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"] + (helpcols[p.pid] if helpcols else ["no", "no", "none", "none", "none"]))
     with open(os.path.join(out, "organizations.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["org_id", "name", "org_type", "sector", "district", "size_employees", "accepts", "hours", "notes"])
+        owners = Counter(p.practice.oid for p in sim.persons if p.practice is not None)     # people who own their practice (jobs.py)
         for o in sim.orgs:
-            note = o.notes
-            if o.district != "EXT" and o.emp:
-                note = (note + "; " if note else "") + "medianville_residents_on_staff=%d" % o.emp
+            note, staff = o.notes, o.emp + owners[o.oid]
+            if o.district != "EXT" and staff:
+                note = (note + "; " if note else "") + "medianville_residents_on_staff=%d" % staff
             w.writerow([o.oid, o.name, o.otype, o.sector, "outside" if o.district == "EXT" else o.district, o.size if o.district != "EXT" else "", o.accepts, o.hours, note])
     # ledger: one row per household, the day's money reconciled
     bad = 0
