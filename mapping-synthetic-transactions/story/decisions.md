@@ -951,7 +951,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** M8 was closed on 2026-12-17 with v7, and the plan already filed car movement under M9.
 - **Considered:** Reopening M8, as [5.12](#512-v7-ships-inside-m8-and-v6-is-frozen) kept v7 inside it; that would move M8's closing date and add a second round of work to its chapter.
 - **Cost:** A new story chapter. v7's frozen copy reads the live `data/`, so it plays the days rebuilt by [5.14](#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026), not the days it shipped with.
-- **Who:** Draft, on a proposal in the release thread; Jason confirms the name before v8 ships. **When:** 2026-12-23.
+- **Who:** Draft, on a proposal in the release thread; Jason picks the milestone's name when the work is finished ([5.16](#516-one-big-release-instead-of-v8-and-then-v9)). **When:** 2026-12-23.
+
+### 5.16 One big release instead of v8 and then v9
+- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Decided:** The work since v7 and the crime, fraud and trust work planned as v9 ship together, as viewer v8, in one merge of `development` into `main`. The published days are rebuilt once for it. The milestone is named when the work is finished, and the README's GIFs are retaken after it ships.
+- **Cost:** `main` keeps showing v7 until all of it is ready.
+- **Who:** Jason. **When:** 2026-12-24.
 
 ## 6. Explaining the project (2026-11-20)
 

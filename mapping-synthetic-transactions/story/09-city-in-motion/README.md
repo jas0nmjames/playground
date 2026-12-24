@@ -1,6 +1,6 @@
 # M9 The city in motion
 
-> Draft (Dec 23, 2026): the milestone's name and this chapter were set up with the v8 release prep and wait for Jason's check.
+> Draft: the name is a placeholder. Jason picks it when the work is finished, since the crime, fraud and trust work now ships in the same release ([decision 5.16](../decisions.md#516-one-big-release-instead-of-v8-and-then-v9)).
 
 ## When
 
@@ -49,6 +49,9 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#262](https://github.com/jas0nmjames/playground/pull/262) | Plain explanations for the 1938 loan map (HOLC) and ALICE; About's feature text brought up to date |
 | 2026-12-24 | [#266](https://github.com/jas0nmjames/playground/pull/266) | The draft v9 brief on crime, fraud and trust, and the four older plans it builds on |
 | 2026-12-24 | [#267](https://github.com/jas0nmjames/playground/pull/267) | About leads with what the city is and why it was made |
+| 2026-12-24 | [#268](https://github.com/jas0nmjames/playground/pull/268) | Release texts brought up to date, and a street zoom that holds its spot when you pause |
+| 2026-12-24 | [#269](https://github.com/jas0nmjames/playground/pull/269) | The equity audit rerun before and after the rebuilds ([audit](../../reference/medianville-equity-audit.md)) |
+| 2026-12-24 | [#270](https://github.com/jas0nmjames/playground/pull/270) | The crime, fraud and trust brief's evidence gaps researched and its sources checked ([write-up](../../evidence/research-v9-trust-gaps.md)) |
 
 ## Who did what
 
