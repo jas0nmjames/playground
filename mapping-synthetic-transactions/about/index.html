@@ -768,12 +768,12 @@ footer a { color:var(--ink2); }
     <h2 id="toc-h">On this page</h2>
     <ol>
       <li><a href="#what">What this is</a></li>
-      <li><a href="#city">The city</a>, <a href="#explorer">the data explorer</a> and <a href="#lens">the systems lens</a></li>
       <li><a href="#origin">Where it came from</a></li>
-      <li><a href="#method">How it was made</a></li>
-      <li><a href="#sources">Data sources</a></li>
       <li><a href="#real">What’s real and what isn’t, and the limits</a></li>
       <li><a href="#blind">What Medianville can’t see yet</a></li>
+      <li><a href="#city">The city</a>, <a href="#explorer">the data explorer</a> and <a href="#lens">the systems lens</a></li>
+      <li><a href="#method">How it was made</a></li>
+      <li><a href="#sources">Data sources</a></li>
       <li><a href="#next">What’s next</a></li>
       <li><a href="#credits">Who made it</a></li>
       <li><a href="#links">Links</a></li>
@@ -783,7 +783,61 @@ footer a { color:var(--ink2); }
   <h2 id="what">What this is</h2>
   <p>Medianville is a simulated American city of about 100,000 people, built to match the country as a whole. The site opens on one day there, Wednesday, March 3, 2027: about 200,000 transactions. Paychecks, bus fares, autopays, declined cards, hours of unpaid caregiving. A menu in the header opens 18 other days that together stand for the year (Saturdays and Sundays, paydays, holidays, a storm, a heat wave), and the first version of the day.</p>
   <p>Each one is a <em>job to be done</em>: something a person was trying to get done. A record can be a purchase or a bill, but it can also be a form, a wait, a wasted trip or an hour spent caring for a parent. Each says what the job was, who paid, who else paid, what it cost in time and effort, and whether it worked.</p>
-  <p>Seen together, the jobs show how they collide (a bill that drafts at 2 a.m. declines a card at 5 p.m.) and the systems underneath that decide who they work for. The goal is to find small, practical fixes for daily life at the margins.</p>
+  <p>Seen together, the transactions show how they collide (a bill that drafts at 2 a.m. declines a card at 5 p.m.), and how people’s choices can be shaped by layers of history, policy, money and place. The goal is to find small, practical fixes for daily life at the margins.</p>
+  <h2 id="origin">Where it came from</h2>
+  <p>It began with a question Jason asked: which American city or town best matches the country’s mix of wealth, race, class, industry and gender? The published rankings each pick a different winner, and the places that score well tend to leave out rural and small-town life, where many of the hardest daily jobs are.</p>
+  <p>So the city is synthetic, weighted to the whole country.</p>
+  <p>The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.</p>
+  <p>There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.</p>
+  <p>The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, <a href="https://blackcomputeher.org/ai-summit/">Reimagining AI in Our Own Image</a>.</p>
+  <p>The name nods to Robert and Helen Lynd’s <cite>Middletown</cite> (1929), the study of Muncie, Indiana that started a long line of “typical town” research. Unlike their Muncie, Medianville’s typicality comes from weighting, not from leaving groups out.</p>
+  <p class="note">The city was called Halvern until November 20, 2026. The first run as it shipped and the archived versions keep that name.</p>
+
+  <!-- BEGIN features-real -->
+<h2 id="real">What’s real and what isn’t</h2>
+<ul>
+  <li><strong>Real:</strong> national rates and program rules, and federal program names such as the IRS, Medicare and SNAP.</li>
+  <li><strong>Invented:</strong> every person, household, business, local agency, church and street.</li>
+  <li><strong>Composite:</strong> the systems lens blocks.</li>
+</ul>
+<p>Main limits:</p>
+<ul>
+  <li>Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md">design</a>). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026">5.14</a>).</li>
+  <li>The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md">source bias audit</a> lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv">table</a>).</li>
+  <li>Households are built by rule to match national shares, not drawn from Census microdata.</li>
+  <li>Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.</li>
+  <li>Race and ethnicity are drawn from each district’s mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households (<a href="https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report">FDIC</a>). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.</li>
+  <li>Each typed day is simulated on its own; only the March month carries bills and loans forward.</li>
+  <li>Positions in the animated city are approximate: one home stands for about 150 households.</li>
+  <li>Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.</li>
+  <li>The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.</li>
+  <li>On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.</li>
+</ul>
+<!-- END features-real -->
+
+  <h3 id="close-reading">From the close reading</h3>
+  <p>v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> lists them:</p>
+  <ul>
+    <li>Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.</li>
+    <li>Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.</li>
+    <li>A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.</li>
+    <li>Overdraft fees fall on fewer accounts than in life.</li>
+    <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
+  </ul>
+
+  <h2 id="blind">What Medianville can’t see yet</h2>
+  <p>Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.</p>
+  <ul>
+    <li><strong>Help over time.</strong> Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.</li>
+    <li><strong>Costs to the planet.</strong> Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.</li>
+    <li><strong>Wealth.</strong> The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.</li>
+    <li><strong>History as an input.</strong> History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.</li>
+    <li><strong>Time beyond one day.</strong> Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.</li>
+    <li><strong>People in no dataset.</strong> The rates come from public datasets, and people those datasets miss or count badly are missed here too.</li>
+    <li><strong>Meaning and relationships.</strong> A record says what someone did and what it cost, not why it mattered or who they were with.</li>
+    <li><strong>Real places.</strong> Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.</li>
+  </ul>
+
   <!-- BEGIN features-about -->
 <h2 id="city">The city</h2>
 <p><strong>One city in every view.</strong> The Map, the Miniature, Full scale, the systems lens and Data describe the same valley city, drawn from one city plan: the same places, the same names, the six districts in their cells with the Ash River, the creeks, the rail, the interstate, the spur and the Parkway between them.</p>
@@ -810,15 +864,6 @@ footer a { color:var(--ink2); }
 <p><strong>What helped, and where the selected record sits.</strong> A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026">4.10</a>). On a phone the lens is a full-height stack with a bottom sheet (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026">4.12</a>). On a laptop its layers and loops sit in a drawer behind a Layers button, which leaves the drawing more room (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026">4.13</a>). In the Miniature, the selected record’s or household’s block is outlined on the board, or its district’s cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026">4.11</a>).</p>
 <p><a href="https://medianville.jasonjames.works/#lens=larkin/district">Try it →</a></p>
 <!-- END features-about -->
-
-  <h2 id="origin">Where it came from</h2>
-  <p>It began with a question Jason asked: which American city or town best matches the country’s mix of wealth, race, class, industry and gender? The published rankings each pick a different winner, and the places that score well tend to leave out rural and small-town life, where many of the hardest daily jobs are.</p>
-  <p>So the city is synthetic, weighted to the whole country.</p>
-  <p>The framing is Jason’s: every transaction is a job to be done, including the unpaid ones and the ones that fail.</p>
-  <p>There is a banking reason too. Transactions are the material product design works on, and Jason designs banking products. Looking across a city’s day of transactions is a way to see what people are trying to get done: the bill that drafts before the paycheck lands, the card that declines at the pharmacy, the errand that eats an afternoon.</p>
-  <p>The systems lens comes from Donald Martin Jr.’s idea of societal context: the social, cultural, historical, political, economic and environmental circumstances that surround and shape people, places and problems. Jason heard him speak at blackcomputeHER.org’s 2025 AI Summit, <a href="https://blackcomputeher.org/ai-summit/">Reimagining AI in Our Own Image</a>.</p>
-  <p>The name nods to Robert and Helen Lynd’s <cite>Middletown</cite> (1929), the study of Muncie, Indiana that started a long line of “typical town” research. Unlike their Muncie, Medianville’s typicality comes from weighting, not from leaving groups out.</p>
-  <p class="note">The city was called Halvern until November 20, 2026. The first run as it shipped and the archived versions keep that name.</p>
 
   <h2 id="method">How it was made</h2>
   <p><strong>Simulate, don’t write.</strong> No one, human or model, can write 200,000 consistent records by hand: money wouldn’t reconcile, and people would be in two places at once. So code does it.</p>
@@ -912,51 +957,6 @@ footer a { color:var(--ink2); }
   <h3>4. History behind the systems lens</h3>
   <p>Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s <a href="https://dsl.richmond.edu/panorama/redlining/">Mapping Inequality</a> and <a href="https://dsl.richmond.edu/panorama/renewal/">Renewing Inequality</a>; the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md">design record</a> lists the figures that were checked and reworded.</p>
   <p class="note">Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.</p>
-
-  <!-- BEGIN features-real -->
-<h2 id="real">What’s real and what isn’t</h2>
-<ul>
-  <li><strong>Real:</strong> national rates and program rules, and federal program names such as the IRS, Medicare and SNAP.</li>
-  <li><strong>Invented:</strong> every person, household, business, local agency, church and street.</li>
-  <li><strong>Composite:</strong> the systems lens blocks.</li>
-</ul>
-<p>Main limits:</p>
-<ul>
-  <li>Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md">design</a>). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026">5.14</a>).</li>
-  <li>The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md">source bias audit</a> lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv">table</a>).</li>
-  <li>Households are built by rule to match national shares, not drawn from Census microdata.</li>
-  <li>Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.</li>
-  <li>Race and ethnicity are drawn from each district’s mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households (<a href="https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report">FDIC</a>). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.</li>
-  <li>Each typed day is simulated on its own; only the March month carries bills and loans forward.</li>
-  <li>Positions in the animated city are approximate: one home stands for about 150 households.</li>
-  <li>Travel miles come from the simulator’s district table, not from the city plan’s map, so a trip’s drawn route can differ from its miles.</li>
-  <li>The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.</li>
-  <li>On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.</li>
-</ul>
-<!-- END features-real -->
-
-  <h3 id="close-reading">From the close reading</h3>
-  <p>v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> lists them:</p>
-  <ul>
-    <li>Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.</li>
-    <li>Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.</li>
-    <li>A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.</li>
-    <li>Overdraft fees fall on fewer accounts than in life.</li>
-    <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
-  </ul>
-
-  <h2 id="blind">What Medianville can’t see yet</h2>
-  <p>Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.</p>
-  <ul>
-    <li><strong>Help over time.</strong> Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.</li>
-    <li><strong>Costs to the planet.</strong> Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.</li>
-    <li><strong>Wealth.</strong> The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.</li>
-    <li><strong>History as an input.</strong> History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.</li>
-    <li><strong>Time beyond one day.</strong> Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.</li>
-    <li><strong>People in no dataset.</strong> The rates come from public datasets, and people those datasets miss or count badly are missed here too.</li>
-    <li><strong>Meaning and relationships.</strong> A record says what someone did and what it cost, not why it mattered or who they were with.</li>
-    <li><strong>Real places.</strong> Every street, business and agency is invented, so Medianville can’t say what a real town needs. For that, ask the people who live there.</li>
-  </ul>
 
   <h2 id="next">What’s next</h2>
   <p>The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Since then, cars turn at their corners, start and park at the curb and keep their distance, and Full scale draws the walks home and to the bus.</p>
