@@ -4,7 +4,7 @@ December 24, 2026. The success patterns in the project plan's step 2.3 ("v2.1 re
 
 **Why:** a record already says what got in the way (`friction_tags`), but the only sign that something went right was `outcome` = completed, which covers a cup of coffee as well as a benefits renewal that went through on the second try. `worked_tags` names what worked, so it can be searched and counted the way frictions are.
 
-**Status:** built and switched off (`WORKED_TAGS` in `sim/medianville_sim/config.py`). It is in `NEXT_RUN`, so the column arrives with the next rebuild. No published day changes until then, and nothing on screen reads it yet.
+**Status:** built and switched off (`WORKED_TAGS` in `sim/medianville_sim/config.py`). It is in `NEXT_RUN`, so the column arrives with the next rebuild. No published day changes until then. Find and the data explorer show the tags on any day that has the column, and leave the subject out on a day that doesn't ([decision 3.78](../story/decisions.md#378-find-offers-what-worked-beside-what-got-in-the-way)).
 
 ## The tags
 
@@ -81,4 +81,4 @@ Share of households with at least one such record on March 3, from `python3 tool
 
 - Moving `NEXT_RUN` into `PARAMS` turns it on; change `test_off_by_default`, and add `worked_tags` to `DICT`, `VALUES` and `MULTI` in `tools/build_agent_pages.py`. Its column check needs to allow v1, which stays without the column.
 - The crime, fraud and trust records will add their own things that worked (a refund, a returned item). Add those jobs to the rules in `worked.py` when they land.
-- Showing the tags in Find or the data table needs wireframes first.
+- "What worked" appears in Find and the data explorer by itself. Add it to `docs/features.md` and the release notes. A new tag needs its words in `WORKED` in `runs.js`; the city keeps eight tags in one byte per record, so a ninth needs a wider array in `real-day.js` (`D.ok`).

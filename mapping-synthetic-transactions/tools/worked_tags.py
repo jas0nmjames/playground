@@ -2,6 +2,7 @@
 """Count what worked in a published day, by tag and by group, without changing the day.
 
     python3 tools/worked_tags.py [data/runs/v2/medianville_2027-03-03.zip] [--md OUT.md] [--examples N]
+    python3 tools/worked_tags.py --zip OUT.zip      # a copy of the day with the column, to try the viewer on (never published)
 
 Applies the simulator's own rules (sim/medianville_sim/worked.py) to the records in a run zip, so a published day can be
 read before the rebuild adds the worked_tags column to it. Group tables give the share of households with at least one
@@ -9,6 +10,8 @@ record carrying each tag that day; the groups are the disparity table's (sim/med
 under 200 households is marked small.
 """
 import argparse
+import csv
+import io
 import os
 import random
 import sys
@@ -53,12 +56,33 @@ def report(folder):
     return "\n".join(L) + "\n", rows
 
 
+def write_zip(src, out):
+    """A copy of the run zip whose records.csv has worked_tags as its last column, as the simulator writes it with the switch on."""
+    with zipfile.ZipFile(src) as z, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as w:
+        for info in z.infolist():
+            if info.is_dir():
+                continue
+            data = z.read(info)
+            if os.path.basename(info.filename) == "records.csv":
+                rows = tagged(list(csv.DictReader(io.StringIO(data.decode("utf-8"), newline=""))))
+                buf = io.StringIO(newline="")
+                c = csv.writer(buf)
+                c.writerow(list(rows[0][0]) + [worked.COL])
+                c.writerows(list(r.values()) + [tags] for r, tags in rows)
+                data = buf.getvalue().encode("utf-8")
+            w.writestr(info.filename, data)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("zip", nargs="?", default=os.path.join(HERE, "data", "runs", "v2", "medianville_2027-03-03.zip"))
     ap.add_argument("--md", help="also write the tables here")
     ap.add_argument("--examples", type=int, default=0, help="print this many records per tag, to read against the rules")
+    ap.add_argument("--zip", dest="out_zip", help="write a copy of the day with the worked_tags column here, and stop")
     a = ap.parse_args()
+    if a.out_zip:
+        write_zip(a.zip, a.out_zip)
+        return
     with tempfile.TemporaryDirectory() as d:
         with zipfile.ZipFile(a.zip) as z:
             for name in z.namelist():

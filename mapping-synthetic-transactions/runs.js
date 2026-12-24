@@ -10,6 +10,14 @@
     friday: 'Friday payday', tax_season_weekday: 'tax season', weekday_early: 'early month', weekday_mid: 'mid-month',
     weekday_late: 'late month', storm: 'winter storm', heat: 'heat wave',
   };
+  // What worked, in words: the simulator's worked_tags (sim/medianville_sim/worked.py), in the order Find and the data explorer list them.
+  // A day built before the column existed has none, and both leave the subject out.
+  const WORKED = [
+    ['second_try_worked', 'A second try worked', 'another way to pay, or the next bus'], ['someone_helped', 'Someone helped', 'a relative, neighbor, friend or volunteer'],
+    ['program_paid', 'A program paid all of it', 'SNAP, Medicaid, Medicare and others'], ['service_filled_gap', 'A service filled the gap', 'library computer, paratransit, free tax help'],
+    ['arrived_on_time', 'Pay or benefits came on time', 'direct deposit and Social Security'], ['paperwork_in', 'The paperwork got in', 'a renewal, claim or report filed'],
+    ['savings_cushion', 'Savings covered it', 'moved in before checking ran out'], ['scam_refused', 'A scam was spotted', 'ignored, with no loss'],
+  ].map(([id, label, what]) => ({ id, label, what }));
   const dateLabel = (iso, opts) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return iso || '';
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, opts));
@@ -91,5 +99,5 @@
     } catch (e) { return null; }
   }
 
-  window.MedianvilleRuns = { resolve, picker, carry, dateLabel, optionLabel, parseTags, loadTags };
+  window.MedianvilleRuns = { WORKED, resolve, picker, carry, dateLabel, optionLabel, parseTags, loadTags };
 })();
