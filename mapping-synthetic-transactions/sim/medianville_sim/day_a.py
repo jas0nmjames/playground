@@ -5,6 +5,7 @@ from .config import DIST, INTRA, PART_B_PREMIUM, STATE_INCOME_TAX, side_rng
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, LUNCH, MORN
 from .finance import BILL_CAT
 from .carry import bill_missed
+from . import jobs
 
 _ctr = itertools.count()
 
@@ -274,7 +275,7 @@ def gen_income(sim, H, q):
 
             def run(t=t, p=p, W=W, gross=gross, fed=fed, st=st, fica=fica, prem=prem, k401=k401, dues=dues, garn=garn, net=net, how=how, org=org):
                 kind = {"ach": "paycheck_direct_deposit", "paycard": "paycheck_paycard", "check": "paycheck_paper_check"}[how]
-                ctx = dict(org=org.name, occ=p.occ, net="%.2f" % net, gross="%.2f" % gross, cadence=p.cadence)
+                ctx = dict(org=org.name, occ=jobs.title(p), net="%.2f" % net, gross="%.2f" % gross, cadence=p.cadence)
                 i = sim.emit(t, "income", "income", kind, p, H, org, p, channel=("automatic" if how != "check" else "in_person"),
                              method=("check" if how == "check" else how), gross=gross, lens=("labor",), ctx=ctx)
                 sim.emit(t, "tax", "income", "payroll_income_tax_withholding", p, H, p, X["x_irs"], channel="automatic", method="payroll_deduction",
@@ -309,7 +310,7 @@ def gen_income(sim, H, q):
             def run(t=t, p=p, W=W, amt=amt):
                 sim.credit(W, amt, "cash")
                 sim.emit(t, "income", "income", "cash_tips", p, H, X["x_customers"], p, method="cash", gross=amt, lens=("labor",),
-                         ctx=dict(amt="%.0f" % amt, occ=p.occ, org=p.org.name if p.org else "the shop"))
+                         ctx=dict(amt="%.0f" % amt, occ=jobs.title(p), org=p.org.name if p.org else "the shop"))
             push(q, t, run)
         # ---------------- gig payouts
         if p.gig and (p.works if p.sched == "gig" else rng.random() < .30 * (sim.carry.hours(p, gig=True) if sim.carry is not None else 1.0)):
@@ -351,7 +352,7 @@ def gen_income(sim, H, q):
             t = min(1430, (p.shift[-1][1] if p.shift else 1020) + rng.randint(-60, 30))
 
             def run(t=t, p=p, W=W, amt=amt, how=how, fee=fee, occ=occ):
-                ctx = dict(amt="%.2f" % amt, occ=occ, fee="%.2f" % fee)
+                ctx = dict(amt="%.2f" % amt, occ=jobs.title(p), fee="%.2f" % fee)
                 i = sim.emit(t, "income", "income", "self_employment_receipts", p, H, X["x_customers"], p,
                              method={"card": "credit", "cash": "cash", "check": "check", "ach": "ach", "p2p_app": "p2p_app"}[how], gross=amt,
                              user=fee, fee_type=("card_processing_fee" if how == "card" else "factoring_fee" if fee else ""), fee=fee,

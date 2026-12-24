@@ -1,5 +1,6 @@
 """Business-to-business activity implied by the day: settlements, supply runs, payroll, overhead, farm sales."""
 import math
+from . import jobs
 from .day_c import pois
 
 
@@ -311,7 +312,7 @@ def business_day(sim):
             fee = round(amt * .035, 2) if (p.occ == "truck owner-operator" and m != "cash") else 0.0
             W.take(m, amt + fee)
             b2b(t, "self_employed_supplies", p, org, amt, user=amt + fee, method=m, fee_type="fuel_card_fee" if fee else "", fee=fee, P=p, H=p.hh, tmin=rng.randint(8, 30),
-                ctx=dict(org=org.name, what=spec[3], occ=p.occ))
+                ctx=dict(org=org.name, what=spec[3], occ=jobs.title(p)))
         if p.occ in ("independent consultant", "freelance designer", "general contractor", "truck owner-operator", "landscaper") and rng.random() < .028:
             amt = round(math.exp(rng.gauss(math.log(2200), .9)), 2)
             sim.emit(rng.randint(540, 1000), "failed_attempt", "business", "overdue_invoice_follow_up", p, p.hh, p, X["x_customers"], channel=rng.choice(["phone", "online"]), gross=amt,
