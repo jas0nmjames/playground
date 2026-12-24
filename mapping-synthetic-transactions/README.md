@@ -1,10 +1,10 @@
 ---
 published: 2026-11-17
-updated: 2026-12-09
+updated: 2026-12-23
 tags: generative
 url: https://medianville.jasonjames.works/
 title: Medianville
-summary: v7, the realistic city with its crowd, is the latest ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7)): one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
+summary: v8, the city in motion, is the latest: one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
 status: active
 issue: 115
@@ -153,22 +153,21 @@ The full list is on the [About page](https://medianville.jasonjames.works/about/
 
 ## What's next
 
-The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks ([3.68](story/decisions.md#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)); added the lens's "what helped" switch, a phone layout for the lens and the selected record's block outlined on the Miniature; rebuilt the 19 days with help between households (U6); audited the sources for whom they miss; and fixed two-finger panning, taps at fast playback on iPhone and failure flag counts that showed upside down. Car movement is the known issue: cars don't turn at corners but jump to the next road, they appear and vanish at the ends of their trips, and they can bunch up. That comes next.
+Since v7, the city moves like one. Cars drive a line of their own, turning through corners about their wheels, starting and stopping at the kerb and keeping a gap ([3.70](story/decisions.md#370-cars-drive-a-line-of-their-own-and-turn-about-their-wheels)), and drivers park where their walk starts. Full scale draws the day's real walks: the way home, walks to and from bus stops, and Downtown walks from a parked car, each as its record's person. Both cities share one set of movement rules down to street level ([3.72](story/decisions.md#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)). A person or an organization in the explorer opens their day in the city ([3.71](story/decisions.md#371-people-and-organizations-open-in-the-city-and-a-person-can-be-reached-from-the-city-itself)), Open country caught up with the other districts, and the 19 published days were rebuilt on the next simulator run ([5.14](story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)). What it cost to make is on [the impact page](impact/).
 
 The current plan and its status table are in [the Medianville project plan](reference/medianville-project-plan.md).
 
-Medianville is finished for now. This is what I'd like to do with it next, in no particular order:
-- Car movement, next: turns at corners, cars that start at the kerb or fade in, and spacing between them, in both cities.
-
-- A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground ([logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
-- The systems lens's Today plate made of the Miniature's tiles, with a locator on the board (the board half is done).
+This is what I'd like to do with it next, in no particular order:
+- Making Full scale easier to find on a first visit, and a welcome card that starts with one household.
+- A truer city plan: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground ([logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
+- Rides home by car and bus drawn like the walks, and people who linger where they went.
+- The next simulator run's rates from the latest evidence: help by household type, task wages and the equity audit's group targets.
 - A triple bottom line overlay: people, planet, profit.
-- Money between households, and the swaps (a relative's ride, a grandparent's day) that change existing records, in the next simulator run.
 - Evals of how realistic the records are.
 
 ## History
 
-The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3, v4, v5, v6) name tags and archive folders; milestones (M1 to M8) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
+The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3 to v8) name tags and archive folders; milestones (M1 to M9) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
 
 | Milestone | Shipped as | Viewer | Data run | Data plan phases |
 |---|---|---|---|---|
@@ -179,11 +178,12 @@ The work is told as milestones, each with its own chapter in [the story](story/)
 | [M5 More time](story/05-more-time/) | v4 | v4, with the day menu | v2: 19 days and the March month | 3, 4, 5, "6"* |
 | [M6 Refinements](story/06-refinements/) | v4 and v5 | v4, then v5 with Full scale ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5)) | v2 | — |
 | [M7 Open to agents](story/07-open-to-agents/) | v4 and v5 | v4 and v5, with Copy for AI | v2, with pages for agents ([For agents](#for-agents-and-llms)) | — |
-| [M8 The realistic city](story/08-realistic-city/) | v6 and v7 | v6, the realistic city ([archived](archive/v6-realistic-city/)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab; then v7 ([release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7)), the same city with its crowd, the lens switch, help between households and the equity audit | v2, on plan-v2 | — |
+| [M8 The realistic city](story/08-realistic-city/) | v6 and v7 | v6, the realistic city ([archived](archive/v6-realistic-city/)): the Miniature on A5, one city across every view, Full scale lit like the era kits lab; then v7 ([archived](archive/v7-city-with-crowd/)), the same city with its crowd, the lens switch, help between households and the equity audit | v2, on plan-v2 | — |
+| [M9 The city in motion](story/09-city-in-motion/) | v8 | v8, the city in motion: cars that drive and turn, the day's real walks, one set of movement rules, people and organizations in the city | v2, rebuilt on the next simulator run | — |
 
 \* [#82](https://github.com/jas0nmjames/playground/pull/82), the systems lens's district tier, shipped as "phase 6" of v2; the data update plan's own phase 6 is still to come.
 
-No viewer v2 shipped; the numbering skips it. v4, v5, v6 and v7 are dated 2026-11-26, 2026-12-03, 2026-12-09 and 2026-12-17.
+No viewer v2 shipped; the numbering skips it. v4, v5, v6 and v7 are dated 2026-11-26, 2026-12-03, 2026-12-09 and 2026-12-17; v8 is dated when it ships.
 
 **Viewer builds.** Tags and archive folders are named for these; the milestones above are the plan and the story.
 
@@ -194,7 +194,8 @@ No viewer v2 shipped; the numbering skips it. v4, v5, v6 and v7 are dated 2026-1
 | v4 | [`5e6fab7`](https://github.com/jas0nmjames/playground/commit/5e6fab7) ([#143](https://github.com/jas0nmjames/playground/pull/143)) | 2026-11-26 | The refined city: the photographic Miniature that turns and tilts, the Map, sound, the systems lens, the explorer and the day menu; the last build before Full scale | [Archive](archive/v4-refined-city/) · [`viewer-v4`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v4) |
 | v5 | [`55b5d69`](https://github.com/jas0nmjames/playground/commit/55b5d69) ([#159](https://github.com/jas0nmjames/playground/pull/159)) | 2026-12-03 | Full scale, the map sheet, the board edge, the touch fix and the static phone map icon; latest until v6 | [Archive](archive/v5-full-scale/) · [`viewer-v5`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v5) |
 | v6 | [`79726fb`](https://github.com/jas0nmjames/playground/commit/79726fb) ([#176](https://github.com/jas0nmjames/playground/pull/176)) | 2026-12-09 | One city, A5, the valley city, in every view; the Miniature on a 24 × 18 board with labels and Flows; movers made from real trips; Full scale lit, with signs, lobed trees and seven car types, opening on High; latest until v7 | [Archive](archive/v6-realistic-city/) · [`viewer-v6`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v6) |
-| v7 | [`e8e3dca`](https://github.com/jas0nmjames/playground/commit/e8e3dca) ([#233](https://github.com/jas0nmjames/playground/pull/233)) | 2026-12-17 | The same city with its crowd: Full scale's background walkers (record walkers marked), glass towers lit pane by pane, the lens's What hurt / What helped / Both switch and its blocks on the Miniature, the lens stack on phones, the map sheet's A–X / 1–18 grid, help between households in the published days, and fixes for iPhone taps and two-finger drags. **Latest.** It gets its frozen copy in the archive only when v8 ships | [Release](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7) · [the viewer](./) |
+| v7 | [`e8e3dca`](https://github.com/jas0nmjames/playground/commit/e8e3dca) ([#233](https://github.com/jas0nmjames/playground/pull/233)) | 2026-12-17 | The same city with its crowd: Full scale's background walkers (record walkers marked), glass towers lit pane by pane, the lens's What hurt / What helped / Both switch and its blocks on the Miniature, the lens stack on phones, the map sheet's A–X / 1–18 grid, help between households in the published days, and fixes for iPhone taps and two-finger drags; latest until v8 | [Archive](archive/v7-city-with-crowd/) · [`viewer-v7`](https://github.com/jas0nmjames/playground/releases/tag/viewer-v7) |
+| v8 | set when `development` is promoted to `main` | — | The same city in motion: cars that drive kerb to kerb and turn through their corners, the day's real walks home, to bus stops and from parked cars, one set of movement rules for both cities, Open country's fields and farmsteads, a way from a person or an organization to their day in the city, the lens's locator on the Miniature, deep side panels that close from any depth, the impact page, and the 19 published days rebuilt on the next simulator run. **Latest.** It gets its frozen copy in the archive only when v9 ships | `viewer-v8` (when tagged) · [the viewer](./) |
 
 [M0 The idea](story/00-the-idea/) came before any of it, and [Next: mining for projects](story/next-mining-for-projects/) is the goal still ahead. No viewer v2 shipped: the second round was a set of visual-direction prototypes in the Claude app, and the chosen direction became v3. The [archive](archive/) keeps the frozen viewers; they change only in their relative paths and an "Archived version" link back to the latest. The city was called Halvern before 2026-11-20, and the archives keep that name.
 
@@ -275,7 +276,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 
 | Path | What it is |
 |---|---|
-| `index.html` | The latest viewer (v7): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
+| `index.html` | The latest viewer (v8): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. Its feature and limits sections are generated from `docs/features.md`. |
 | `impact/index.html`, `impact/milestones.csv` | Environmental and societal impact: energy, carbon and water with ranges, the labeler note, open-source and data credits, and tokens per milestone. Plain HTML and CSS; the table's data is the CSV. Each new milestone adds a row to both |
 | `docs/features.md` | The one source for the feature docs: the opening, the city, the data explorer, the systems lens, what's real and the main limits. `node scripts/build.js` (from the repository root) writes it into this README and `about/index.html` between their `features-` markers and into the viewer line of `llms.txt`; `node scripts/build.js --check` fails when they drift. Edit it, not the generated blocks. `tools/features.js` does the writing ([decision 6.9](story/decisions.md#69-the-feature-docs-have-one-source)). |
