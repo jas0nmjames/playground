@@ -34,6 +34,12 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     // glide in (Jason's pick A, Dec 23): below 40 m the eye keeps heading for the spot under the cursor and lands just short of it. The cursor
     // sits a little left of the screen's middle, over the look point (598, 1202); dropping straight down at 40 m left the eye about 48 m short
     { const d = Math.hypot(c.eye[0] - 598, c.eye[2] - 1202); assert.ok(d < 25, 'the eye landed near the spot it was zoomed toward: ' + d.toFixed(1) + ' m'); }
+    // the same with a pause between steps, longer than the 1.5 s that ends a burst: the spot is kept while only the zoom moves the camera
+    { const d = await page.evaluate(async ([px, py]) => {
+        FullView.setCam({ x: 598, z: 1202, h: 90, heading: 0, pitch: 40 }); await new Promise((r) => setTimeout(r, 1700));
+        for (let i = 0; i < 20 && FullView.getCam().h > 2.01; i++) { FullView.zoomAt(1.6, px, py); await new Promise((r) => setTimeout(r, 1700)); }
+        const e = FullView.eye(); return Math.hypot(e[0] - 598, e[2] - 1202); }, [576, 378]);
+      assert.ok(d < 25, 'pausing between zoom steps still lands near the spot: ' + d.toFixed(1) + ' m'); }
     const rise = await page.$('#rise'); assert.ok(rise && await rise.isVisible(), 'Back up shows at street level');
     const bb = await rise.boundingBox(); assert.ok(bb.height >= 44 && bb.width >= 44, 'a 44 px target ' + JSON.stringify(bb));
     assert.ok(/Back up/.test(await rise.innerText()) && !(await rise.getAttribute('tabindex')), 'named by its text, reachable by keyboard');
