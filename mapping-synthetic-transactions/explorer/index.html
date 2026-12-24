@@ -63,6 +63,8 @@ aside.rail { background:var(--surface); border-right:1px solid var(--line); over
 #rail-close { display:none; }
 .content { overflow:auto; padding:16px 22px 60px; min-width:0; overscroll-behavior:contain; }
 
+/* where a link from the city says which hours it shows */
+.fromcity { margin:0 0 12px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); font-size:14px; }
 /* search and toolbar */
 .searchrow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 .search { flex:1 1 320px; display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--ctrl); border-radius:999px; padding:0 14px; min-height:42px; }
@@ -889,6 +891,7 @@ html.embed .ext { display:none; }
         </div>
         <div class="chips" id="chips"></div>
         <div class="tiles" id="tiles"></div>
+        <p class="fromcity" id="fromcity" hidden></p>
         <div class="toolbar" id="toolbar"></div>
         <div id="results"></div>
         <p class="note">Everything here is synthetic: one simulated day in an invented city of about 100,000 people. People, businesses and local agencies are invented; federal programs keep their real names. Synthetic data suggests where to look; it isn't evidence.</p>
@@ -981,6 +984,9 @@ html.embed .ext { display:none; }
     const right = v.mode === 'group' && v.dims
       ? `<label class="sel"><span class="sr-only">Group by</span><select id="gdim">${v.dims.map((d) => `<option value="${d.id}" ${d.id === v.group ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>`
       : `<label class="sel">Sort <select id="sort">${v.sorts.map((s) => `<option value="${s.id}" ${s.id === v.sort ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>`;
+    const c = v.city, on = c && v.mode === 'group' && v.group === 'district' && v.time[0] === 0 && v.time[1] === c.to;
+    $('#fromcity').hidden = !on;
+    if (on) $('#fromcity').textContent = `All six districts, ${hourLabel(0)} to ${hourLabel(c.to).replace(/\.$/, '')}. ${c.min % 60 || c.min < 60 ? `The city was at ${clock(c.min)}; this table goes by whole hours.` : 'The same hours the city had played.'}`;
     $('#toolbar').innerHTML = `<span class="count" aria-live="polite">${fmt(n)} ${n === 1 ? noun : plural}</span>${modes}${right}`;
   }
   function renderResults(v) {
@@ -1326,6 +1332,14 @@ html.embed .ext { display:none; }
     const m = /^(record|household|person|org)-([A-Za-z0-9]+)$/.exec(h);
     if (m) { if (!view.innerHTML) show(cur); openEntity(m[1], m[2], true); return; }
     if (!sheet.hidden) { stack.length = 0; sheet.hidden = true; $('#scrim').hidden = true; }
+    // the city's "Compare all six districts": the records grouped by district, over the whole hours the city had played (#by-district-<minute>)
+    const by = /^by-district-(\d{1,4})$/.exec(h);
+    if (by) {
+      const v = V.records, min = Math.min(1439, +by[1]), to = Math.max(1, Math.floor(min / 60));
+      for (const f of v.facets) f.sel.clear();
+      Object.assign(v, { q: '', scope: null, page: 0, mode: 'group', group: 'district', gsortUser: false, time: [0, to], city: { min, to } });
+      show('records'); $('#toolbar').scrollIntoView({ block: 'center' }); return;
+    }
     show(['records', 'households', 'people', 'organizations', 'summary'].includes(h) ? h : 'records');
   }
   function show(name) {
