@@ -7,13 +7,13 @@ completion. Rules, counts and what is left out: reference/medianville-worked-tag
 
 It runs after the day is simulated, reads only the record and the record it is linked to, and uses no random numbers,
 so no other column changes. A record can carry a friction and something that worked at once (a paratransit ride that
-came after a long wait). Switch: config.PARAMS["WORKED_TAGS"], off until the next rebuild of the published days.
+came after a long wait). Switch: config.PARAMS["WORKED_TAGS"], on since the Dec 24, 2026 rebuild.
 
 The rows are the engine's (or a records.csv row: its first 31 columns are in the same order).
 """
 COL = "worked_tags"
 TAGS = ("second_try_worked", "someone_helped", "program_paid", "service_filled_gap", "arrived_on_time", "paperwork_in",
-        "savings_cushion", "scam_refused")
+        "savings_cushion", "scam_refused", "money_returned")
 
 # column positions (engine.COLS)
 RT, JC, GROSS, USER, THIRD, FUND, OUT, FR, REL = 2, 3, 13, 14, 15, 17, 26, 27, 29
@@ -33,7 +33,7 @@ RETRY = {"work.weekly_unemployment_certification": "work.weekly_unemployment_cer
 
 # Help that crosses households. Care inside a household (caregiving at home, covering a missed aide shift, taking a
 # spouse to the doctor) is left out: the family absorbed the cost, which is not the same as the thing working.
-HELP = {"community.help_other_household", "community.neighbor_help", "community.volunteering",
+HELP = {"community.help_other_household", "community.neighbor_help", "community.volunteering", "community.mutual_aid",
         "care_and_household.caregiving_visit", "care_and_household.pickup_arranged_with_someone_else",
         "transportation.jump_start_from_neighbor", "transportation.ride_search"}
 
@@ -47,6 +47,12 @@ ON_TIME = {"income.social_security_deposit", "income.paycheck_direct_deposit"}
 
 PAPERWORK = {"civic_legal.medicaid_renewal", "civic_legal.snap_recertification", "civic_legal.renewal_resubmitted",
              "civic_legal.medicaid_work_hours_report", "work.weekly_unemployment_certification", "public_services.snap_interview_call"}
+
+
+# Trust records (trust.py): a scam stopped before any money moved, and money that came back in full. A partial refund is left
+# out, because the person is still short; so is a car claim, which pays less than the car was worth.
+STOPPED = {"money_services.scam_attempt_handled", "money_services.scam_interrupted"}
+RETURNED = {"money_services.dispute_answered", "money_services.scam_claim_answered"}
 
 
 def _second_try(row, parent):
@@ -78,6 +84,8 @@ def tag(row, parent=None):
         out.append("paperwork_in")
     if job == "money_services.transfer_from_savings":
         out.append("savings_cushion")
-    if job == "money_services.scam_attempt_handled":
+    if job in STOPPED:
         out.append("scam_refused")
+    if job == "income.back_pay" or (job in RETURNED and 0 < float(row[GROSS]) <= float(row[THIRD])):
+        out.append("money_returned")
     return ";".join(out)

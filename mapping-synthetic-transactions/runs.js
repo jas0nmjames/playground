@@ -16,7 +16,7 @@
     ['second_try_worked', 'A second try worked', 'another way to pay, or the next bus'], ['someone_helped', 'Someone helped', 'a relative, neighbor, friend or volunteer'],
     ['program_paid', 'A program paid all of it', 'SNAP, Medicaid, Medicare and others'], ['service_filled_gap', 'A service filled the gap', 'library computer, paratransit, free tax help'],
     ['arrived_on_time', 'Pay or benefits came on time', 'direct deposit and Social Security'], ['paperwork_in', 'The paperwork got in', 'a renewal, claim or report filed'],
-    ['savings_cushion', 'Savings covered it', 'moved in before checking ran out'], ['scam_refused', 'A scam was spotted', 'ignored, with no loss'],
+    ['savings_cushion', 'Savings covered it', 'moved in before checking ran out'], ['scam_refused', 'A scam was spotted', 'ignored, with no loss'], ['money_returned', 'Money came back', 'a disputed charge, a scam loss or back pay'],
   ].map(([id, label, what]) => ({ id, label, what }));
   const dateLabel = (iso, opts) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return iso || '';
