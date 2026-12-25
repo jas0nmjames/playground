@@ -13,7 +13,7 @@ const SHOTS = process.env.SHOTS;
   const city = async (w, h, mob) => {
     const { page, log } = await open(url, browser, { width: w, height: h, isMobile: mob, hasTouch: mob, deviceScaleFactor: SHOTS ? 2 : 1 }); page.setDefaultTimeout(60000);
     const got = posts(page, (rt, n) => rt.fulfill({ status: n === 1 ? 404 : 200, body: 'ok' })); // the first send fails, the next goes through
-    await page.goto(url + '?intro=0#record=R0149057', { timeout: 180000 }); await waitDay(page);
+    await page.goto(url + '?intro=0#record=R0149501', { timeout: 180000 }); await waitDay(page);
     await page.waitForSelector('#sheet a[data-feedback]', { state: 'attached' });
     assert.ok(!log.requests.some((r) => /feedback\.css/.test(r)), 'nothing of the form loads until it is asked for');
     const head = await page.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth, right: Math.max(...[...document.querySelectorAll('header.top > *')].map((e) => e.getBoundingClientRect().right)) }));
@@ -34,7 +34,7 @@ const SHOTS = process.env.SHOTS;
     // from the record: its id and day come along, and the text already written is still there
     await page.evaluate(() => { const a = document.querySelector('#sheet a[data-feedback]'); a.scrollIntoView({ block: 'end' }); }); await shot(page, `record-${w}`);
     await page.evaluate(() => document.querySelector('#sheet a[data-feedback]').click()); await page.waitForSelector('.fb-dlg:not([hidden])');
-    assert.strictEqual(await page.textContent('.fb-about b'), 'Record R0149057 · Wed, Mar 3, 2027');
+    assert.strictEqual(await page.textContent('.fb-about b'), 'Record R0149501 · Wed, Mar 3, 2027');
     assert.strictEqual(await page.inputValue('.fb-dlg textarea'), 'm l s');
     await page.fill('.fb-dlg textarea', 'I’m not sure why this card was declined & what came next.'); await tap(page, '.fb-dlg input[value="Something’s confusing"]');
     const box = await page.evaluate(() => { const c = document.querySelector('.fb-card').getBoundingClientRect(); return { wide: document.querySelector('.fb-card').scrollWidth > document.querySelector('.fb-card').clientWidth, bottom: c.bottom, top: c.top }; });
@@ -44,7 +44,7 @@ const SHOTS = process.env.SHOTS;
     assert.ok(await page.evaluate(() => { const b = document.querySelector('.fb-dlg form .fb-send').getBoundingClientRect(); return b.bottom <= innerHeight + 1; }), 'and Send stays on screen to try again'); await shot(page, `failed-${w}`);
     await tap(page, '.fb-dlg form .fb-send'); await page.waitForFunction(() => /sent/.test(document.getElementById('fb-h').textContent)); await shot(page, `sent-${w}`);
     assert.strictEqual(got.length, 2); const m = Object.fromEntries(got[1]);
-    assert.deepStrictEqual(m, { 'form-name': 'feedback', subject: 'Medianville feedback', 'bot-field': '', about: 'Record R0149057 · Wed, Mar 3, 2027', kind: 'Something’s confusing', message: 'I’m not sure why this card was declined & what came next.', email: '' });
+    assert.deepStrictEqual(m, { 'form-name': 'feedback', subject: 'Medianville feedback', 'bot-field': '', about: 'Record R0149501 · Wed, Mar 3, 2027', kind: 'Something’s confusing', message: 'I’m not sure why this card was declined & what came next.', email: '' });
     await tap(page, '.fb-card > .fb-send'); assert.ok(await page.evaluate(() => document.querySelector('.fb-dlg').hidden && !document.querySelector('.fb-dlg textarea').value), 'closed, and empty for next time');
     // Remove takes the record off
     await page.evaluate(() => document.querySelector('#sheet a[data-feedback]').click()); await page.waitForSelector('.fb-dlg:not([hidden])'); await tap(page, '.fb-about button');
@@ -56,7 +56,7 @@ const SHOTS = process.env.SHOTS;
     const { page, log } = await open(url, browser, { width: w, height: h, throttle: false, deviceScaleFactor: SHOTS ? 2 : 1 });
     const got = posts(page, (rt) => rt.fulfill({ status: 200, body: 'ok' }));
     await page.goto(url + 'feedback/?record=<b>x&day=2027-03-03'); assert.ok(await page.evaluate(() => document.querySelector('.fb-about').hidden), 'only a record id is taken from the address');
-    await page.goto(url + 'feedback/?record=R0149057&day=2027-03-03'); assert.strictEqual(await page.textContent('.fb-about b'), 'Record R0149057 · Wed, Mar 3, 2027');
+    await page.goto(url + 'feedback/?record=R0149501&day=2027-03-03'); assert.strictEqual(await page.textContent('.fb-about b'), 'Record R0149501 · Wed, Mar 3, 2027');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll'); await shot(page, `page-${w}`);
     const f = await page.evaluate(() => { const f = document.querySelector('form'); return [f.getAttribute('data-netlify'), f.getAttribute('netlify-honeypot'), f.name, f.getAttribute('action')]; });
     assert.deepStrictEqual(f, ['true', 'bot-field', 'feedback', '/feedback/sent/']);

@@ -153,6 +153,14 @@ class Carry:
         self.refs.append(r)
         return r
 
+    def moved(self, new):
+        """Rows moved (help_gaps.drop_meals takes some out): point today's links and references at their new places. A row
+        that was taken out is in no chain."""
+        assert all(x["idx"] in new for x in self.links + self.refs if "idx" in x)
+        for x in self.links + self.refs:
+            if "idx" in x:
+                x["idx"] = new[x["idx"]]
+
     def link(self, idx, chain, chain_id, step, W=None, H=None, earlier=None, note=""):
         """Put today's record `idx` into a chain. `earlier` is a reference from ref() (today or an earlier day)."""
         if idx is None:

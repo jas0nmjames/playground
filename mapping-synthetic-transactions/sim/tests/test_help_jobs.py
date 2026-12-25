@@ -24,6 +24,7 @@ def test_help_jobs_do_not_touch_any_other_record():
     from medianville_sim.config import PARAMS
     cfg = dict(PARAMS)
     cfg["N_HOUSEHOLDS"] = TEST_HOUSEHOLDS
+    cfg["TRUST"] = cfg["HELP_GAPS"] = False     # stages that run after the help jobs; they have their own tests
     cfg["SICK_CHILD_COVER"] = False    # the one part of help that changes other records on purpose (Jason, Dec 23); tested below
     quiet = lambda *a: None
     off = main.simulate(main.build(dict(cfg, HELP_JOBS=False), log=quiet), log=quiet)
@@ -53,7 +54,7 @@ def test_persons_columns_are_appended_and_flags_hit_their_targets(persons):
     vol = sum(p["volunteer_year"] == "yes" for p in adults) / len(adults)
     nbr = sum(p["neighbor_helper_year"] != "no" for p in adults) / len(adults)
     freq = sum(p["neighbor_helper_year"] == "frequent" for p in persons) / len(persons)
-    assert .28 <= vol <= .31 and .52 <= nbr <= .54
+    assert .28 <= vol <= .31 and .52 <= nbr <= .56      # by household type since decision 5.19, so a 10% city can sit a little higher
     assert .07 <= freq <= .12
     assert all(p["volunteer_year"] == "no" and p["neighbor_helper_year"] == "no" for p in persons if int(p["age"]) < 16)
 
@@ -68,7 +69,7 @@ def test_ties_cross_households(persons):
                 n_kin += 1
         if p["neighbor_households"] != "none":
             hs = p["neighbor_households"].split(";")
-            assert 2 <= len(hs) <= 5 and p["household_id"] not in hs and p["neighbor_helper_year"] != "no"
+            assert 2 <= len(hs) <= 5 and p["household_id"] not in hs      # someone can have neighbors nearby and not be a helper this year
             n_nbr += len(hs)
     assert n_kin > 1000 and n_nbr > 1000
 
@@ -84,7 +85,7 @@ def test_new_eldercare_ties(persons):
         if how == "kin":
             assert 45 <= int(p["age"]) <= 70 and 20 <= int(c["age"]) - int(p["age"]) <= 45
     friends = sum(how == "friend" for _, (_, how) in ties) / len(ties)
-    assert .07 <= friends <= .15
+    assert .20 <= friends <= .28      # ELDER_NONKIN, 24% (ATUS 2025; Jason, Dec 23)
 
 
 def test_counterparts_point_to_the_record_they_answer(run10, records):
@@ -93,8 +94,9 @@ def test_counterparts_point_to_the_record_they_answer(run10, records):
     ids = {r["record_id"]: r for r in records}
     counter = [r for r in records if r["job_category"].startswith("community.") and r["related_record_id"]]
     assert counter
+    answers = ("care_and_household.pickup_arranged_with_someone_else", "health.", "children_education.childbirth", "housing.", "transportation.car_stolen")
     for r in counter:
-        assert ids[r["related_record_id"]]["job_category"] == "care_and_household.pickup_arranged_with_someone_else"
+        assert ids[r["related_record_id"]]["job_category"].startswith(answers), r["record_id"]
         assert r["job_category"] in ("community.neighbor_help", "community.help_other_household")
 
 
@@ -124,7 +126,7 @@ def _sim(**flags):
 
 def test_family_money_only_adds_records_after_the_rest():
     """--family-money: a p2p transfer answers some bill shortfalls; every other row is as before, so the hand-written text can be remapped."""
-    off, on = _sim(FAMILY_MONEY=False), _sim(FAMILY_MONEY=True)
+    off, on = _sim(FAMILY_MONEY=False, TRUST=False, HELP_GAPS=False), _sim(FAMILY_MONEY=True, TRUST=False, HELP_GAPS=False)
     assert on.rows[:len(off.rows)] == off.rows
     new = on.rows[len(off.rows):]
     assert new and all(r[3] == "money_services.p2p_transfer" and r[29] is not None for r in new)

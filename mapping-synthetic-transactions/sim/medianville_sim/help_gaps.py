@@ -3,7 +3,7 @@
 Named drivers for rides to health care, appointments missed because nobody could drive, help after a birth or a hospital
 admission, savings circles and mutual aid; and three repairs: volunteers matched to the free tax returns prepared, no
 home-delivered meals on days the senior center is closed, and the ride searches with a blank destination.
-Switch: config HELP_GAPS, off until the next rebuild of the published days.
+Switch: config HELP_GAPS, on since the rebuild of Dec 24, 2026 (decision 5.19).
 
 Every draw comes from streams of its own (config.side_rng with a "help gaps" key) and the stage runs last, after the help
 jobs and the trust records, so no other record's figures change. Four kinds of existing record change on purpose: some
@@ -419,6 +419,8 @@ def drop_meals(sim):
         r[0] = new[r[0]]
         if r[29] is not None:
             r[29] = new.get(r[29])
+    if sim.carry is not None:
+        sim.carry.moved(new)
     for k in ("help_start", "trust_start", "gaps_start"):
         if hasattr(sim, k):
             setattr(sim, k, getattr(sim, k) - gone)

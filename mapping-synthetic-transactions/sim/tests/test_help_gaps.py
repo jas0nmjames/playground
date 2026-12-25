@@ -1,6 +1,6 @@
 """The community help that was missing (help_gaps.py, behind the HELP_GAPS switch; reference/medianville-community-help-gaps-design.md).
 
-That the switch leaves the one-day run alone while it is off is test_carry.py's test_one_day_path_unchanged."""
+The switch is on in the published days since decision 5.19; the comparisons here turn it off."""
 import datetime as dt
 import os
 import re
@@ -18,7 +18,7 @@ RIDE = "ride_from_family_or_friend"
 
 def cfg(**k):
     from medianville_sim.config import PARAMS
-    return dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, HELP_GAPS=True, **k)
+    return dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, **dict(dict(HELP_GAPS=True), **k))
 
 
 @pytest.fixture(scope="module")
@@ -45,8 +45,10 @@ def of(rows, kind):
     return [r for r in rows if r["job_category"].split(".", 1)[1] == kind]
 
 
-def test_only_the_allowed_records_change(run10, on):
-    off, sim = run10[0], on[0]
+def test_only_the_allowed_records_change(on):
+    from medianville_sim import main
+    quiet = lambda *a: None
+    off, sim = main.simulate(main.build(cfg(HELP_GAPS=False), log=quiet), log=quiet), on[0]
     assert sim.gaps_start == len(off.rows) and len(sim.rows) > len(off.rows) + 50
     changed = Counter()
     for a, b in zip(off.rows, sim.rows):

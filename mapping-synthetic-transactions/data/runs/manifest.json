@@ -1,7 +1,7 @@
 {
  "about": "Every published Medianville run. Paths are relative to mapping-synthetic-transactions/. The viewers open `default` unless the page is given ?run=<id>. The month (March 2027, 31 carried days) is a GitHub Release download, not listed here: see reference/medianville-2027-03-month-run-record.md.",
  "default": "v2-2027-03-03",
- "simulator_commit": "559c0cb1 (next run: help text, sick-child cover, family money; hand-written text redone)",
+ "simulator_commit": "ad37c86b (first release: trust, community help, broader jobs, What worked tags, waiting evidence; 320 hand-written records)",
  "block_households": "systems-lens/block-households.csv",
  "runs": [
   {
@@ -25,18 +25,15 @@
    "class": "baseline",
    "weather": "ordinary",
    "weight": null,
-   "label": "v2 \u00b7 Wednesday, March 3, 2027 \u00b7 the baseline day (300 hand-written records)",
+   "label": "v2 \u00b7 Wednesday, March 3, 2027 \u00b7 the baseline day (320 hand-written records)",
    "path": "data/runs/v2/medianville_2027-03-03.zip",
-   "records": 212215,
-   "bytes": 18278992,
-   "sha256": "76cdd05290490102e5ae8a9abeb6b19a6c0f29c0868b6e10be6d5a2dd2e614fe",
-   "handwritten": 300,
+   "records": 212795,
+   "bytes": 18940582,
+   "sha256": "28e23d4462b986ac32e635aa449c2617f1c74131594f0e842079424ddb47e370",
+   "handwritten": 320,
    "tags": "data/runs/v2/tags-v2.1/2027-03-03.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "76cdd05290490102e5ae8a9abeb6b19a6c0f29c0868b6e10be6d5a2dd2e614fe",
-   "legs": "data/runs/v2/legs/2027-03-03.csv.gz",
-   "legs_sha256": "2413f64a7baf7a5283dc57db4781b1548d3faf80a9ebcac0f30af9532f8bb4d9",
-   "legs_for": "76cdd05290490102e5ae8a9abeb6b19a6c0f29c0868b6e10be6d5a2dd2e614fe"
+   "tags_for": "28e23d4462b986ac32e635aa449c2617f1c74131594f0e842079424ddb47e370"
   },
   {
    "id": "v2-2027-07-05",
@@ -47,16 +44,13 @@
    "weight": 7.0,
    "label": "v2 \u00b7 Monday, July 5, 2027 \u00b7 major holiday",
    "path": "data/runs/v2/medianville_2027-07-05.zip",
-   "records": 131244,
-   "bytes": 14053899,
-   "sha256": "05edb9597c66d49bb69a5b4ef1665151ae2725862936ca23cffa3046bf54ccb7",
+   "records": 131280,
+   "bytes": 14635623,
+   "sha256": "a0c89fd9e61bc9622e55249915eddcf0d7c73310cf63cf199ca6147000530503",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-07-05.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "05edb9597c66d49bb69a5b4ef1665151ae2725862936ca23cffa3046bf54ccb7",
-   "legs": "data/runs/v2/legs/2027-07-05.csv.gz",
-   "legs_sha256": "ebe00d37986b233b8ea2c0e3176045588e5f21bf36604648b6a4d704cc05b578",
-   "legs_for": "05edb9597c66d49bb69a5b4ef1665151ae2725862936ca23cffa3046bf54ccb7"
+   "tags_for": "a0c89fd9e61bc9622e55249915eddcf0d7c73310cf63cf199ca6147000530503"
   },
   {
    "id": "v2-2027-10-11",
@@ -67,16 +61,13 @@
    "weight": 5.0,
    "label": "v2 \u00b7 Monday, October 11, 2027 \u00b7 minor holiday",
    "path": "data/runs/v2/medianville_2027-10-11.zip",
-   "records": 167666,
-   "bytes": 15438275,
-   "sha256": "c051cdfeb7d5c86ae2e6248d5b4b090f53fb7a1caa7303a7e645a045dc093f88",
+   "records": 167704,
+   "bytes": 16024334,
+   "sha256": "fb99d62c0ed613c9ab505502b994457e49676506e2bf5258571fe4553a04c18f",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-11.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "c051cdfeb7d5c86ae2e6248d5b4b090f53fb7a1caa7303a7e645a045dc093f88",
-   "legs": "data/runs/v2/legs/2027-10-11.csv.gz",
-   "legs_sha256": "d1c3ab61688ba6d7dab640bd5e5d9380e6771c21c0c60fdb63ce5c49c57c93a5",
-   "legs_for": "c051cdfeb7d5c86ae2e6248d5b4b090f53fb7a1caa7303a7e645a045dc093f88"
+   "tags_for": "fb99d62c0ed613c9ab505502b994457e49676506e2bf5258571fe4553a04c18f"
   },
   {
    "id": "v2-2027-10-09",
@@ -87,16 +78,13 @@
    "weight": 52.0,
    "label": "v2 \u00b7 Saturday, October 9, 2027 \u00b7 Saturday",
    "path": "data/runs/v2/medianville_2027-10-09.zip",
-   "records": 139796,
-   "bytes": 14361837,
-   "sha256": "cbc0dcf998052587a2a6d5c1ae6ae2bcf583fe3246c611b3676b7834992af2e3",
+   "records": 139834,
+   "bytes": 14940968,
+   "sha256": "f159ef2254119a800c4dcd5a98bb8b0da58bd6963625b7606dbd59c8b09da167",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-09.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "cbc0dcf998052587a2a6d5c1ae6ae2bcf583fe3246c611b3676b7834992af2e3",
-   "legs": "data/runs/v2/legs/2027-10-09.csv.gz",
-   "legs_sha256": "9bdd2d22081c02efd8fa7eb462fccc77ac549574fc6278ce410fb44d5413c1a3",
-   "legs_for": "cbc0dcf998052587a2a6d5c1ae6ae2bcf583fe3246c611b3676b7834992af2e3"
+   "tags_for": "f159ef2254119a800c4dcd5a98bb8b0da58bd6963625b7606dbd59c8b09da167"
   },
   {
    "id": "v2-2027-10-10",
@@ -107,16 +95,13 @@
    "weight": 52.0,
    "label": "v2 \u00b7 Sunday, October 10, 2027 \u00b7 Sunday",
    "path": "data/runs/v2/medianville_2027-10-10.zip",
-   "records": 150125,
-   "bytes": 14839428,
-   "sha256": "2f430b4126494ed71824090fc77e7f7611222864e86324359a618f87c7005f1a",
+   "records": 149982,
+   "bytes": 15390159,
+   "sha256": "f65711dbed2e2ed4953cbe919abe85d6a576ca74fe27f6c907821c151d60b533",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-10.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "2f430b4126494ed71824090fc77e7f7611222864e86324359a618f87c7005f1a",
-   "legs": "data/runs/v2/legs/2027-10-10.csv.gz",
-   "legs_sha256": "2f2db3474acf7c583e2d442feb6f2ad3224e7ca19535f518a8176db6ac8eb742",
-   "legs_for": "2f430b4126494ed71824090fc77e7f7611222864e86324359a618f87c7005f1a"
+   "tags_for": "f65711dbed2e2ed4953cbe919abe85d6a576ca74fe27f6c907821c151d60b533"
   },
   {
    "id": "v2-2027-03-02",
@@ -127,16 +112,13 @@
    "weight": 6.0,
    "label": "v2 \u00b7 Tuesday, March 2, 2027 \u00b7 EITC refund wave",
    "path": "data/runs/v2/medianville_2027-03-02.zip",
-   "records": 187253,
-   "bytes": 16553090,
-   "sha256": "4864cc16ed3d94d0f93abfc145641d193a745f052bab2e09b253f4253d03a888",
+   "records": 187959,
+   "bytes": 17208625,
+   "sha256": "4ae76752f632e80b2cc9e5c469546339d1257e766b0a64cae539566ff43ab288",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-03-02.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "4864cc16ed3d94d0f93abfc145641d193a745f052bab2e09b253f4253d03a888",
-   "legs": "data/runs/v2/legs/2027-03-02.csv.gz",
-   "legs_sha256": "2a092c4b39f507c060b48c3809899ff1d1a232e445a56ca638572d815e651e6f",
-   "legs_for": "4864cc16ed3d94d0f93abfc145641d193a745f052bab2e09b253f4253d03a888"
+   "tags_for": "4ae76752f632e80b2cc9e5c469546339d1257e766b0a64cae539566ff43ab288"
   },
   {
    "id": "v2-2027-09-01",
@@ -147,16 +129,13 @@
    "weight": 11.0,
    "label": "v2 \u00b7 Wednesday, September 1, 2027 \u00b7 SSI day",
    "path": "data/runs/v2/medianville_2027-09-01.zip",
-   "records": 250410,
-   "bytes": 19961806,
-   "sha256": "24ddefad444132c14e05242b70706da1555461f56296b6b444c48026051aa3a5",
+   "records": 251434,
+   "bytes": 20659163,
+   "sha256": "862a2389865c64caee378cf31340929d3b38a4c9dfad1c298333b9d37b5b090f",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-09-01.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "24ddefad444132c14e05242b70706da1555461f56296b6b444c48026051aa3a5",
-   "legs": "data/runs/v2/legs/2027-09-01.csv.gz",
-   "legs_sha256": "8846ab1e0f9ba5a8d22f5db861fccbb381579f3bb77166b9718f5c6632de0f9e",
-   "legs_for": "24ddefad444132c14e05242b70706da1555461f56296b6b444c48026051aa3a5"
+   "tags_for": "862a2389865c64caee378cf31340929d3b38a4c9dfad1c298333b9d37b5b090f"
   },
   {
    "id": "v2-2027-11-03",
@@ -167,16 +146,13 @@
    "weight": 9.0,
    "label": "v2 \u00b7 Wednesday, November 3, 2027 \u00b7 Social Security on the 3rd",
    "path": "data/runs/v2/medianville_2027-11-03.zip",
-   "records": 209260,
-   "bytes": 17938758,
-   "sha256": "1e54cc235e0cdf6ae700ef120500330ff0454d24c910f7898982e194ca974aaa",
+   "records": 209894,
+   "bytes": 18595342,
+   "sha256": "2ff2836aa78b87019229062c50031e9603a2f72558bf890826fd08b3d0906c1d",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-11-03.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "1e54cc235e0cdf6ae700ef120500330ff0454d24c910f7898982e194ca974aaa",
-   "legs": "data/runs/v2/legs/2027-11-03.csv.gz",
-   "legs_sha256": "c6e5bc9916991b4eb54d8ebac76a0e88f6a206cd474613f1fa23433a6adb36e3",
-   "legs_for": "1e54cc235e0cdf6ae700ef120500330ff0454d24c910f7898982e194ca974aaa"
+   "tags_for": "2ff2836aa78b87019229062c50031e9603a2f72558bf890826fd08b3d0906c1d"
   },
   {
    "id": "v2-2027-10-13",
@@ -187,16 +163,13 @@
    "weight": 12.0,
    "label": "v2 \u00b7 Wednesday, October 13, 2027 \u00b7 Social Security Wednesday",
    "path": "data/runs/v2/medianville_2027-10-13.zip",
-   "records": 210110,
-   "bytes": 17654015,
-   "sha256": "7cfa650a9ad2caa09932d9182528d75559085e9f6084923f500287e41a42fbe4",
+   "records": 210941,
+   "bytes": 18331164,
+   "sha256": "087853ef1d477cc25b428dbf55bb71a0e6b304243c5a563a032d1849e2da5ba5",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-13.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "7cfa650a9ad2caa09932d9182528d75559085e9f6084923f500287e41a42fbe4",
-   "legs": "data/runs/v2/legs/2027-10-13.csv.gz",
-   "legs_sha256": "7ef496307f5894ad64360936d6821ff33aaa733c3c6855fe095000ca26c0688f",
-   "legs_for": "7cfa650a9ad2caa09932d9182528d75559085e9f6084923f500287e41a42fbe4"
+   "tags_for": "087853ef1d477cc25b428dbf55bb71a0e6b304243c5a563a032d1849e2da5ba5"
   },
   {
    "id": "v2-2027-10-20",
@@ -207,16 +180,13 @@
    "weight": 12.0,
    "label": "v2 \u00b7 Wednesday, October 20, 2027 \u00b7 Social Security Wednesday",
    "path": "data/runs/v2/medianville_2027-10-20.zip",
-   "records": 215862,
-   "bytes": 17958930,
-   "sha256": "5c9a89059075ec7998b48462f5b3a831517f0ae042be9fd77273d0f1223316aa",
+   "records": 216623,
+   "bytes": 18628124,
+   "sha256": "98c04f76a08939f91f0113217bd0d843c7b7f428b08f1ba822c76baf0bcb18b4",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-20.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "5c9a89059075ec7998b48462f5b3a831517f0ae042be9fd77273d0f1223316aa",
-   "legs": "data/runs/v2/legs/2027-10-20.csv.gz",
-   "legs_sha256": "d7ae4ae8a63de35b41691b068156f5534e7a978f9eafc7c81fba549bbb09f188",
-   "legs_for": "5c9a89059075ec7998b48462f5b3a831517f0ae042be9fd77273d0f1223316aa"
+   "tags_for": "98c04f76a08939f91f0113217bd0d843c7b7f428b08f1ba822c76baf0bcb18b4"
   },
   {
    "id": "v2-2027-10-27",
@@ -227,16 +197,13 @@
    "weight": 12.0,
    "label": "v2 \u00b7 Wednesday, October 27, 2027 \u00b7 Social Security Wednesday",
    "path": "data/runs/v2/medianville_2027-10-27.zip",
-   "records": 208492,
-   "bytes": 17526270,
-   "sha256": "a57477830c753418e0767ff10894a2747d75cfa3a0b4c7cb618c9d3578b34e25",
+   "records": 209093,
+   "bytes": 18176756,
+   "sha256": "5c851a286d66dffb5475953b1d4652834df5db1110abed134f998307bea86c2c",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-27.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "a57477830c753418e0767ff10894a2747d75cfa3a0b4c7cb618c9d3578b34e25",
-   "legs": "data/runs/v2/legs/2027-10-27.csv.gz",
-   "legs_sha256": "130030a719dbd4ae7f5ae9df2cd55aea5604e073b0b11cd0c82bf47b284d7104",
-   "legs_for": "a57477830c753418e0767ff10894a2747d75cfa3a0b4c7cb618c9d3578b34e25"
+   "tags_for": "5c851a286d66dffb5475953b1d4652834df5db1110abed134f998307bea86c2c"
   },
   {
    "id": "v2-2027-10-08",
@@ -247,16 +214,13 @@
    "weight": 20.0,
    "label": "v2 \u00b7 Friday, October 8, 2027 \u00b7 Friday payday",
    "path": "data/runs/v2/medianville_2027-10-08.zip",
-   "records": 257721,
-   "bytes": 19635230,
-   "sha256": "96f238a76b9a48bb9e125782433712b8acdb5d07e9c958980409968d7652c80f",
+   "records": 259043,
+   "bytes": 20385991,
+   "sha256": "74c09ae247f8e5725a33688eb7d35216b31bd245462e7093eaaae537a2257870",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-08.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "96f238a76b9a48bb9e125782433712b8acdb5d07e9c958980409968d7652c80f",
-   "legs": "data/runs/v2/legs/2027-10-08.csv.gz",
-   "legs_sha256": "6acca5510c8ee1d8f3691db4bd30bef86ba1468378f7667bbe65e966da3703dd",
-   "legs_for": "96f238a76b9a48bb9e125782433712b8acdb5d07e9c958980409968d7652c80f"
+   "tags_for": "74c09ae247f8e5725a33688eb7d35216b31bd245462e7093eaaae537a2257870"
   },
   {
    "id": "v2-2027-10-15",
@@ -267,16 +231,13 @@
    "weight": 20.0,
    "label": "v2 \u00b7 Friday, October 15, 2027 \u00b7 Friday payday",
    "path": "data/runs/v2/medianville_2027-10-15.zip",
-   "records": 281814,
-   "bytes": 20625882,
-   "sha256": "bc9d7f47ac899d6155af8e097b6ad4e51359e87faac4a85a055441b55e4f9ed7",
+   "records": 283310,
+   "bytes": 21398145,
+   "sha256": "82217de0f240ade536334f0cb45d8c5d7118efad9e968cb4d725bfb6b2965c4d",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-15.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "bc9d7f47ac899d6155af8e097b6ad4e51359e87faac4a85a055441b55e4f9ed7",
-   "legs": "data/runs/v2/legs/2027-10-15.csv.gz",
-   "legs_sha256": "f48bc9817cfa75684fb525693b970bedb2f24253393c208776db7c8adf2debb5",
-   "legs_for": "bc9d7f47ac899d6155af8e097b6ad4e51359e87faac4a85a055441b55e4f9ed7"
+   "tags_for": "82217de0f240ade536334f0cb45d8c5d7118efad9e968cb4d725bfb6b2965c4d"
   },
   {
    "id": "v2-2027-03-16",
@@ -287,16 +248,13 @@
    "weight": 34.0,
    "label": "v2 \u00b7 Tuesday, March 16, 2027 \u00b7 tax-season weekday",
    "path": "data/runs/v2/medianville_2027-03-16.zip",
-   "records": 191937,
-   "bytes": 16652740,
-   "sha256": "d5462531f158feb3b9e1144195819e7abb70b459ef5682d3c3c2784b8dd33177",
+   "records": 192772,
+   "bytes": 17321005,
+   "sha256": "a5b8d7fc08cad7e2f2c21a4e4f8d66d54eb5e652235987496e61422f29e032ae",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-03-16.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "d5462531f158feb3b9e1144195819e7abb70b459ef5682d3c3c2784b8dd33177",
-   "legs": "data/runs/v2/legs/2027-03-16.csv.gz",
-   "legs_sha256": "3d998e55ff7d66cf07baa91282d338f6b0ac5680b34b9c7f0349d83e9c70a7d6",
-   "legs_for": "d5462531f158feb3b9e1144195819e7abb70b459ef5682d3c3c2784b8dd33177"
+   "tags_for": "a5b8d7fc08cad7e2f2c21a4e4f8d66d54eb5e652235987496e61422f29e032ae"
   },
   {
    "id": "v2-2027-10-05",
@@ -307,16 +265,13 @@
    "weight": 31.79,
    "label": "v2 \u00b7 Tuesday, October 5, 2027 \u00b7 early-month weekday",
    "path": "data/runs/v2/medianville_2027-10-05.zip",
-   "records": 193662,
-   "bytes": 16879322,
-   "sha256": "29adfa2beba79d4cf387e5ad602464d993e88f90b98fbcafa1535b4e7ba87583",
+   "records": 194421,
+   "bytes": 17543730,
+   "sha256": "1e55a3ebda2b8f177e0804e2b6fea2a182be1e3e0a534acd7131b4c06570b2b6",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-05.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "29adfa2beba79d4cf387e5ad602464d993e88f90b98fbcafa1535b4e7ba87583",
-   "legs": "data/runs/v2/legs/2027-10-05.csv.gz",
-   "legs_sha256": "33198f66dbab7137bd8bd3948a01385fcd867c8e482d398135834ca89c7f1cab",
-   "legs_for": "29adfa2beba79d4cf387e5ad602464d993e88f90b98fbcafa1535b4e7ba87583"
+   "tags_for": "1e55a3ebda2b8f177e0804e2b6fea2a182be1e3e0a534acd7131b4c06570b2b6"
   },
   {
    "id": "v2-2027-10-14",
@@ -327,16 +282,13 @@
    "weight": 32.79,
    "label": "v2 \u00b7 Thursday, October 14, 2027 \u00b7 mid-month weekday",
    "path": "data/runs/v2/medianville_2027-10-14.zip",
-   "records": 197611,
-   "bytes": 16973361,
-   "sha256": "ef2326511787ba1772fe6537aed4fc93cc04c98878470941e3958314354d8a91",
+   "records": 198436,
+   "bytes": 17641945,
+   "sha256": "08eff58a7c6cb66cf19a4049c26b097cf5f2d3f5d9ec8dcd4816a79870bc3555",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-14.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "ef2326511787ba1772fe6537aed4fc93cc04c98878470941e3958314354d8a91",
-   "legs": "data/runs/v2/legs/2027-10-14.csv.gz",
-   "legs_sha256": "b64f0ce84805904a2d0ea15e0bf9935b5e404f18b661bb68772f67add69777cd",
-   "legs_for": "ef2326511787ba1772fe6537aed4fc93cc04c98878470941e3958314354d8a91"
+   "tags_for": "08eff58a7c6cb66cf19a4049c26b097cf5f2d3f5d9ec8dcd4816a79870bc3555"
   },
   {
    "id": "v2-2027-10-26",
@@ -347,16 +299,13 @@
    "weight": 38.79,
    "label": "v2 \u00b7 Tuesday, October 26, 2027 \u00b7 late-month weekday",
    "path": "data/runs/v2/medianville_2027-10-26.zip",
-   "records": 181943,
-   "bytes": 16132659,
-   "sha256": "ff15128ff7e65e785d717eed0f078b0bf408258ba59b7258bc00c19f4bbbaf52",
+   "records": 182677,
+   "bytes": 16786732,
+   "sha256": "b64d21c94cbc358e39d6209cced03b362d89470c28ccb09dd0da7a409be9a0a8",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-26.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "ff15128ff7e65e785d717eed0f078b0bf408258ba59b7258bc00c19f4bbbaf52",
-   "legs": "data/runs/v2/legs/2027-10-26.csv.gz",
-   "legs_sha256": "e804ae77d1c5e54e609dc313699c2570f4c8b54e7bf7f5548d19f964f9fa2a06",
-   "legs_for": "ff15128ff7e65e785d717eed0f078b0bf408258ba59b7258bc00c19f4bbbaf52"
+   "tags_for": "b64d21c94cbc358e39d6209cced03b362d89470c28ccb09dd0da7a409be9a0a8"
   },
   {
    "id": "v2-2027-01-19",
@@ -367,16 +316,13 @@
    "weight": 1.36,
    "label": "v2 \u00b7 Tuesday, January 19, 2027 \u00b7 storm day",
    "path": "data/runs/v2/medianville_2027-01-19.zip",
-   "records": 147151,
-   "bytes": 14389780,
-   "sha256": "7a3e8a7364cf75cab5ae23473674bc90356e96dc5d79b53d52506c7a759a2c69",
+   "records": 147752,
+   "bytes": 15040746,
+   "sha256": "91ec569afc49b69ac3e50adc8ab31a57f096f83e7cea2b736e3c3dbcc269b499",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-01-19.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "7a3e8a7364cf75cab5ae23473674bc90356e96dc5d79b53d52506c7a759a2c69",
-   "legs": "data/runs/v2/legs/2027-01-19.csv.gz",
-   "legs_sha256": "3853cd5c2cd0377a76cb43a3c21f2ec7d6a6a9c4aa849644b1643dab77dda968",
-   "legs_for": "7a3e8a7364cf75cab5ae23473674bc90356e96dc5d79b53d52506c7a759a2c69"
+   "tags_for": "91ec569afc49b69ac3e50adc8ab31a57f096f83e7cea2b736e3c3dbcc269b499"
   },
   {
    "id": "v2-2027-07-22",
@@ -387,16 +333,13 @@
    "weight": 8.27,
    "label": "v2 \u00b7 Thursday, July 22, 2027 \u00b7 heat day",
    "path": "data/runs/v2/medianville_2027-07-22.zip",
-   "records": 154492,
-   "bytes": 15178684,
-   "sha256": "67c37aeba53fcbc9ae79dbf101048b49ec9c2f00824716bbf65aa351c3b636e0",
+   "records": 155271,
+   "bytes": 15851906,
+   "sha256": "dc77fdf2f6400547e51a543b0a261641a67bd909882b05b32c3ab3ce7b782e8f",
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-07-22.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "67c37aeba53fcbc9ae79dbf101048b49ec9c2f00824716bbf65aa351c3b636e0",
-   "legs": "data/runs/v2/legs/2027-07-22.csv.gz",
-   "legs_sha256": "051c32528b84082b3e099304f786ced7ea2159f8420f28d7652a24adefdaaec4",
-   "legs_for": "67c37aeba53fcbc9ae79dbf101048b49ec9c2f00824716bbf65aa351c3b636e0"
+   "tags_for": "dc77fdf2f6400547e51a543b0a261641a67bd909882b05b32c3ab3ce7b782e8f"
   }
  ]
 }

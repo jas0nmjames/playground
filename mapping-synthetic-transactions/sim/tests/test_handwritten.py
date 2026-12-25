@@ -1,4 +1,4 @@
-"""v2's hand-written records (phase 5): 300 of the baseline day's records, keyed by id, job and actor."""
+"""v2's hand-written records (phase 5): 320 of the baseline day's records, keyed by id, job and actor."""
 import csv
 import json
 import os
@@ -22,8 +22,8 @@ def test_every_selected_record_is_written_once():
     ov = rows(OVERRIDES)
     with open(SELECTION) as f:
         sel = json.load(f)
-    assert len(ov) == len(sel) == 300
-    assert len({r["record_id"] for r in ov}) == 300
+    assert len(ov) == len(sel) == 320
+    assert len({r["record_id"] for r in ov}) == 320
     sig = {r[0]: (r[1], r[2]) for r in sel}
     for r in ov:
         assert sig[r["record_id"]] == (r["job_category"], r["actor_person_id"]), r["record_id"]
@@ -38,15 +38,15 @@ def test_text_has_the_house_form():
 def test_sample_holds_the_finished_rows():
     ov = {r["record_id"]: r for r in rows(OVERRIDES)}
     sample = rows(SAMPLE)
-    assert len(sample) == 300
+    assert len(sample) == 320
     for r in sample:
         assert r["narrative"] == ov[r["record_id"]]["narrative"] and r["job_statement"] == ov[r["record_id"]]["job_statement"]
 
 
 @pytest.mark.slow
-def test_the_baseline_day_applies_all_300(tmp_path):
+def test_the_baseline_day_applies_all_320(tmp_path):
     import simulate
     from medianville_sim.config import PARAMS
     sim, _ = simulate.run_day(dict(PARAMS), str(tmp_path), overrides=OVERRIDES, blocks_path=None, log=lambda *a: None)
     hand = [r for r in rows(os.path.join(tmp_path, "records.csv")) if r["narrative"].startswith("[detailed]")]
-    assert len(hand) == 300
+    assert len(hand) == 320

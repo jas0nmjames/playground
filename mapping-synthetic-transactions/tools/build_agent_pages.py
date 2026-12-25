@@ -262,7 +262,7 @@ def table_rows(zpath, name):
             yield from csv.DictReader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
 
 
-MULTI = {"friction_tags", "lens_tags", "context_ids", "benefits_received", "accepts", "caregiver_for", "relatives_in_other_households", "neighbor_households", "eldercare_cross_household"}
+MULTI = {"friction_tags", "lens_tags", "worked_tags", "context_ids", "benefits_received", "accepts", "caregiver_for", "relatives_in_other_households", "neighbor_households", "eldercare_cross_household"}
 
 
 def value_counts(zpath, name, cols):
@@ -289,19 +289,13 @@ def value_counts(zpath, name, cols):
 # Each column: (description, sources). The descriptions say what the repo says, in its words where it can; a
 # column nothing describes in writing says "undocumented". Source keys are listed in SOURCES.
 HELP_NEXT = (
-    "Every published v2 day was rebuilt on Dec 16, 2026 (plan task U6) with the simulator that adds help between households "
-    "(design: `reference/medianville-help-jobs-design.md`):\n\n"
-    "- **Job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), "
-    "`community.neighbor_help` (friends and neighbors) and `community.volunteering` (through an organization in organizations.csv). "
-    "`care_and_household.caregiving_visit` also includes adult children and friends who visit a parent 70 or older who lives alone or with a spouse. "
-    "A shift that runs long gives a `failed_attempt` with `caregiving_conflict` and `schedule_volatility`; over 24 miles takes `distance`.\n"
-    "- **`lens_tags` value** `community`, and in every mapped block a helped pattern, \"Help between households\" (`block_pattern` ending in `H`), "
-    "that rests on the citywide entry HC4 in `systems-lens/blocks.json`.\n"
-    "- **Five columns at the end of persons.csv**, described in its table above.\n"
-    "- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, "
-    "a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) "
-    "points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, "
-    "not stored.\n"
+    "Help is a kind of record, not a separate table (designs: `reference/medianville-help-jobs-design.md` and "
+    "`reference/medianville-community-help-gaps-design.md`). Hours are in `time_minutes`; the replacement value ($36.14 an hour, an estimate) is not stored.\n\n"
+    "- `community.help_other_household` (relatives elsewhere), `community.neighbor_help` (friends and neighbors), `community.volunteering` (through an "
+    "organization), `community.mutual_aid` (through a neighborhood group) and `care_and_household.caregiving_visit`.\n"
+    "- `money_services.savings_circle_payment` and `money_services.savings_circle_payout`. How many people belong to a circle or a group is an estimate.\n"
+    "- `health.appointment_missed_no_ride`: a `failed_attempt`, because nobody could give a ride.\n"
+    "- A help record that answers another household's friction points to it with `related_record_id`.\n"
 )
 
 
@@ -322,6 +316,11 @@ SOURCES = [
     ("context.py", "the code that writes public_services_context.csv, " + GH + "sim/medianville_sim/context.py"),
     ("text.py", GH + "sim/medianville_sim/text.py"),
     ("sample_records.py", "the tool that prints records as cards for reading, " + GH + "tools/sample_records.py"),
+    ("trust.py", "the code that adds the trust records, " + GH + "sim/medianville_sim/trust.py"),
+    ("jobs.py", "the code that gives workers a more exact job title, " + GH + "sim/medianville_sim/jobs.py"),
+    ("worked.py", "the code that tags what worked, " + GH + "sim/medianville_sim/worked.py"),
+    ("help_jobs.py", "the code that adds help between households, " + GH + "sim/medianville_sim/help_jobs.py"),
+    ("help_gaps.py", "the code that adds circles, mutual aid and rides, " + GH + "sim/medianville_sim/help_gaps.py"),
     ("month record", SITE + "agents/month.md"),
 ]
 
@@ -355,13 +354,14 @@ DICT = {
         ("travel_miles", "Travel, in miles. Distances come from a district-to-district table, so some single trips look long for the errand. 24 miles or more adds the `distance` friction tag.", "explorer, v1 README, engine.py"),
         ("travel_mode", "The explorer's \"Travel mode\": how the person got there. `car` when the household has a vehicle and the person is 16 or over; otherwise walk for short trips, transit where the district is served, bike or walk for trips under about 2.5 miles, or a ride from family or a friend. Other values come from particular jobs (school bus, carpool, ambulance, paratransit). Empty when nobody travelled.", "explorer, engine.py"),
         ("outcome", "completed, partial, declined, abandoned, rescheduled or failed. A record \"didn't work\" when it is a `failed_attempt` or ended declined, abandoned, failed or rescheduled; partial counts as worked.", "prompt, README"),
-        ("friction_tags", "What got in the way, `;`-separated, from the 22 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above).", "prompt, engine.py"),
-        ("lens_tags", "Which perspective would flag this record, `;`-separated (values below). Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`.", "prompt, README"),
+        ("friction_tags", "What got in the way, `;`-separated, from the 24 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above). `theft` and `short_pay` came with the trust records.", "prompt, engine.py, trust.py"),
+        ("lens_tags", "Which perspective would flag this record, `;`-separated (values below). `trust` marks a record about card fraud, a scam, a theft or shorted pay, and its answers. Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`.", "prompt, README, trust.py"),
         ("related_record_id", "Links records: every paycheck has linked rows for income tax withholding and FICA; a Social Security deposit shows the gross benefit and the Part B premium is a linked row; a retry points to the attempt that failed.", "v1 README"),
-        ("narrative", "One short sentence of context. Hand-written narratives start with `[detailed]` (300 on the v2 baseline day, 500 in v1).", "prompt, day README"),
+        ("narrative", "One short sentence of context. Hand-written narratives start with `[detailed]` (320 on the v2 baseline day, 500 in v1).", "prompt, day README"),
         ("block_id", "The block whose household made the record, or empty.", "blocks.py"),
         ("block_pattern", "The first pattern in that block the record matches, or empty.", "blocks.py"),
         ("context_ids", "The circumstances that pattern links to, separated by `;`.", "blocks.py"),
+        ("worked_tags", "What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. The rules are in `reference/medianville-worked-tags.md`. v1 has no such column.", "worked.py"),
     ],
     "households.csv": [
         ("household_id", "`H` and 5 digits.", "v1 README"),
@@ -393,8 +393,8 @@ DICT = {
         ("disability", "none, or the type (values below).", "prompt"),
         ("health_coverage", "The person's main health coverage (values below). Medicare, Medicare Advantage or dual Medicare and Medicaid at 65 and for most people on SSDI, unless still on their own full-time job's plan; Medicaid for SSI and by income; VA for some veterans; military for active-duty families; uninsured in the jail.", "population.py"),
         ("employment_status", "Values below. `child` under 16; `student` for college students and those under 19; `retired`, `unemployed` or `not_in_labor_force` for other adults without a job.", "population.py"),
-        ("occupation", "The job title, in plain words, such as `line cook`; 221 titles on the baseline day. Empty with no job.", "population.py"),
-        ("employer_org_id", "The employer's organization id, or empty.", "output.py"),
+        ("occupation", "The job title, in plain words, such as `line cook`; 558 titles on the baseline day. Empty with no job.", "population.py, jobs.py"),
+        ("employer_org_id", "The employer's organization id, or empty. For some self-employed people, such as a dentist, it is the practice they own.", "output.py, jobs.py"),
         ("industry_sector", "The employer's sector: one of the 21 sectors of the prompt's economy table, or empty when none is set.", "prompt"),
         ("union_member", "yes or no.", "prompt"),
         ("work_schedule", "fixed, variable, night or none.", "prompt"),
@@ -402,9 +402,9 @@ DICT = {
         ("caregiver_for", "The person ids this person cares for, `;`-separated, or none.", "prompt, output.py"),
         ("benefits_received", "`;`-separated, or none. Social Security and SSDI carry their pay day: `(pay:3rd)` for long-time beneficiaries, people who also get SSI and people whose Medicare premium the state pays; otherwise `(pay:wed2)`, `(pay:wed3)` or `(pay:wed4)`, the second, third or fourth Wednesday, by birthday (1st to 10th, 11th to 20th, 21st on). SSI and VA compensation `(pay:1st)`; SNAP `(issue_day:N)`, the day of the month it is loaded.", "output.py, population.py, summary"),
         ("volunteer_year", "yes or no: whether the person volunteers through an organization this year (about 30% of people 16 and over). Only they get `community.volunteering` records.", "help_jobs.py"),
-        ("neighbor_helper_year", "no, yes or frequent: whether the person helps friends and neighbors this year (about 53% say yes or frequent).", "help_jobs.py"),
-        ("relatives_in_other_households", "Person ids of relatives in other households this person helps, `;`-separated, or none.", "help_jobs.py"),
-        ("neighbor_households", "Household ids of the neighbors this person helps, `;`-separated, or none.", "help_jobs.py"),
+        ("neighbor_helper_year", "no, yes or frequent: whether the person helps friends and neighbors this year (about 54% say yes or frequent).", "help_jobs.py"),
+        ("relatives_in_other_households", "Person ids of relatives in other households, `;`-separated, or none. Relatives are listed by both people; `help_other_household` records run between them.", "help_jobs.py, help_gaps.py"),
+        ("neighbor_households", "Household ids of neighbors this person knows: they help them, or could ask them, `;`-separated, or none.", "help_jobs.py"),
         ("eldercare_cross_household", "`person_id:kin` or `person_id:friend` for each older person in another household this person visits to care for, `;`-separated, or none..", "help_jobs.py"),
     ],
     "organizations.csv": [
@@ -458,7 +458,7 @@ DICT = {
 # The values listed under each table, counted on the baseline day (multi-value columns count each item).
 VALUES = {
     "records.csv": ["record_type", "outcome", "friction_tags", "lens_tags", "channel", "payment_method", "funding_level",
-                    "travel_mode", "job_category", "district", "block_id"],
+                    "travel_mode", "job_category", "district", "block_id", "worked_tags"],
     "households.csv": ["household_type", "housing_tenure", "alice_status", "banked_status", "internet_at_home", "vehicles", "primary_language"],
     "persons.csv": ["sex", "race_ethnicity", "relationship_to_head", "education", "disability", "health_coverage", "employment_status",
                     "work_schedule", "pay_cadence"],
@@ -544,17 +544,17 @@ def data_dictionary(m):
         out.append("| %s | %s | %s | %s | %s |" % (code, name, share, char, "%s (`%s`)" % (b["name"], b["id"]) if b else ""))
     out.append("")
 
-    for r in m["runs"]:  # every published run has the same columns as the baseline day (v1 predates the help columns at the end of persons.csv)
+    for r in m["runs"]:  # every published run has the same columns as the baseline day (v1 predates the help columns at the end of persons.csv and worked_tags at the end of records.csv)
         with zipfile.ZipFile(path(r["path"])) as z:
             for table, cols in DICT.items():
                 member = sorted((n for n in z.namelist() if n.endswith("/" + table)), key=len)[0]
                 got = next(csv.reader(io.TextIOWrapper(z.open(member), encoding="utf-8", newline="")))
                 want = [c for c, _, _ in cols]
-                if r.get("version") == "v1" and table == "persons.csv" and got == want[:len(got)]:
+                if r.get("version") == "v1" and table in ("persons.csv", "records.csv") and got == want[:len(got)]:
                     continue
                 if got != want:
                     raise SystemExit("%s in %s has columns %s, not the dictionary's" % (table, r["id"], got))
-    out.append("Every published run, v1 included, has exactly these columns in each table.\n")
+    out.append("Every published run has exactly these columns in each table, except v1, which has neither the five help columns at the end of persons.csv nor `worked_tags` in records.csv.\n")
 
     names = {"records.csv": "records.csv", "households.csv": "households.csv", "persons.csv": "persons.csv",
              "organizations.csv": "organizations.csv", "household_ledger.csv": "household_ledger.csv",

@@ -109,7 +109,7 @@ The idea and where it came from, the jobs-to-be-done framing, the systems lens, 
 
 **Claude (Anthropic’s AI model)**
 
-Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 800 detailed records (500 in the first run, 300 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
+Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
 
 Every design decision, and why, is in the [decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md).
 

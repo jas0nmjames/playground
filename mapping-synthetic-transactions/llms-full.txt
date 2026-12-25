@@ -95,7 +95,8 @@ The city was called Halvern until November 20, 2026. The first run as it shipped
 
 Main limits:
 
-- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day ([5.14](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)).
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day ([5.14](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)). Savings circles, mutual aid and appointments missed for lack of a ride joined them in the Dec 24 rebuild ([5.19](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)). No national count of savings circles or mutual aid groups exists, so how many people belong to one is an estimate, set low.
+- The trust records cover card fraud, scams, theft from homes and cars, and paychecks that come up short. They leave out violent crime, vandalism, accounts opened in someone’s name, store losses, check, investment, title and contractor fraud, people in group quarters, and any effect of discrimination on fraud, credit or policing. Theft differs only between urban, suburban and rural places, never by race, income or district. Shorted pay is a partial count: its rate covers pay below the minimum wage and misses unpaid overtime and tips. Police appear only as a place to report a theft ([5.17](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)).
 - The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
@@ -120,7 +121,7 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 
 Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
 
-- **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.
+- **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. Savings circles, mutual aid and rides to a doctor are in too, but each day’s help starts fresh, so it never adds up across months.
 - **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. [Externalities](https://medianville.jasonjames.works/externalities/) lists these harms beside the ones the records can count.
 - **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
@@ -155,17 +156,21 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 [Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
-**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
+**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)). Before you type, it offers two ways in: **What worked** (a second try that went through, help from someone, a scam that was spotted, money that came back) and **What got in the way** ([3.79](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#379-find-offers-what-worked-beside-what-got-in-the-way)).
 
 **Compare the districts.** A district’s details say which reasons for failure are more or less common there than elsewhere, and open the data explorer grouped by district over the same hours ([3.77](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#377-a-districts-details-say-how-it-compares-by-reason)).
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household’s whole day. Help from another household is in the same list, marked, with the person who gave it a tap away; a filter shows everything, the household’s own records or the help alone ([5.18](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#518-help-from-others-is-part-of-a-households-day)). "Something look off?" at the end of a record sends feedback about it, and **Feedback** beside About sends anything else ([6.11](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)).
 
-[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0149501)
+
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under [What’s real and what isn’t](https://medianville.jasonjames.works/about/#real).
+
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0127604)
 
 ## Data explorer
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn’t work* counts what the run’s summary calls a failure, 6,840 on the baseline day: the 5,677 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,163 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 6,840.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn’t work* counts what the run’s summary calls a failure, 7,003 on the baseline day: the 5,847 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,156 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 7,003.
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
@@ -192,7 +197,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 - The first run was calibrated to published anchors and checked: money reconciles for every household, nobody exceeds 24 hours in a day, and every paycheck has its withholding.
 - Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.
 - The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
-- v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was frozen, two readers read 200 of its records, and 300 more of the baseline day were written by hand.
+- v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was first frozen, two readers read 200 of its records. The baseline day now holds 320 records written by hand.
 - The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. Every view draws it: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.
 
 **Sketch before rendering.** Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.
@@ -314,7 +319,7 @@ The idea and where it came from, the jobs-to-be-done framing, the systems lens, 
 
 **Claude (Anthropic’s AI model)**
 
-Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 800 detailed records (500 in the first run, 300 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
+Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
 
 Every design decision, and why, is in the [decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md).
 
@@ -344,7 +349,7 @@ Privacy-friendly analytics by [Plausible](https://plausible.io/)
 
 # Data dictionary
 
-Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (212,215 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
+Every column of the tables in a Medianville run, what each value means, and where that is written down. Where only the simulator's code describes a column, the source is that code; a column nothing describes would be marked *undocumented*. Counts are from the baseline day, `v2-2027-03-03` (212,795 records), unless a column says otherwise. Every table is synthetic: no row describes a real person, household, business or place.
 
 ## The files in a run
 
@@ -395,11 +400,11 @@ Shares are the prompt's targets; the baseline day's are in its summary (30.5 / 1
 | D5 | Rural town | 8% | County seat of a few thousand, dollar stores, thin services, long drives | Main Street, Dunmore (`dunmore`) |
 | D6 | Open country | 6% | Farms, scattered homes, well water, distance to everything | Route 9 Crossroads (`crossroads`) |
 
-Every published run, v1 included, has exactly these columns in each table.
+Every published run has exactly these columns in each table, except v1, which has neither the five help columns at the end of persons.csv nor `worked_tags` in records.csv.
 
 ## records.csv
 
-212,215 rows on the baseline day, 34 columns.
+212,795 rows on the baseline day, 35 columns.
 
 | Column | Meaning | Source |
 |---|---|---|
@@ -430,35 +435,38 @@ Every published run, v1 included, has exactly these columns in each table.
 | `travel_miles` | Travel, in miles. Distances come from a district-to-district table, so some single trips look long for the errand. 24 miles or more adds the `distance` friction tag. | explorer, v1 README, engine.py |
 | `travel_mode` | The explorer's "Travel mode": how the person got there. `car` when the household has a vehicle and the person is 16 or over; otherwise walk for short trips, transit where the district is served, bike or walk for trips under about 2.5 miles, or a ride from family or a friend. Other values come from particular jobs (school bus, carpool, ambulance, paratransit). Empty when nobody travelled. | explorer, engine.py |
 | `outcome` | completed, partial, declined, abandoned, rescheduled or failed. A record "didn't work" when it is a `failed_attempt` or ended declined, abandoned, failed or rescheduled; partial counts as worked. | prompt, README |
-| `friction_tags` | What got in the way, `;`-separated, from the 22 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above). | prompt, engine.py |
-| `lens_tags` | Which perspective would flag this record, `;`-separated (values below). Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`. | prompt, README |
+| `friction_tags` | What got in the way, `;`-separated, from the 24 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above). `theft` and `short_pay` came with the trust records. | prompt, engine.py, trust.py |
+| `lens_tags` | Which perspective would flag this record, `;`-separated (values below). `trust` marks a record about card fraud, a scam, a theft or shorted pay, and its answers. Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`. | prompt, README, trust.py |
 | `related_record_id` | Links records: every paycheck has linked rows for income tax withholding and FICA; a Social Security deposit shows the gross benefit and the Part B premium is a linked row; a retry points to the attempt that failed. | v1 README |
-| `narrative` | One short sentence of context. Hand-written narratives start with `[detailed]` (300 on the v2 baseline day, 500 in v1). | prompt, day README |
+| `narrative` | One short sentence of context. Hand-written narratives start with `[detailed]` (320 on the v2 baseline day, 500 in v1). | prompt, day README |
 | `block_id` | The block whose household made the record, or empty. | blocks.py |
 | `block_pattern` | The first pattern in that block the record matches, or empty. | blocks.py |
 | `context_ids` | The circumstances that pattern links to, separated by `;`. | blocks.py |
+| `worked_tags` | What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. The rules are in `reference/medianville-worked-tags.md`. v1 has no such column. | worked.py |
 
-**`record_type` values:** `purchase` 79,038, `public_service_encounter` 40,219, `bill_payment` 30,822, `non_monetary_job` 22,210, `transfer` 8,636, `income` 6,654, `failed_attempt` 5,713, `tax` 5,531, `insurance_claim` 5,386, `benefit_issuance` 3,649, `b2b` 3,163, `benefit_redemption` 1,194.
+**`record_type` values:** `purchase` 79,038, `public_service_encounter` 40,221, `bill_payment` 30,822, `non_monetary_job` 22,484, `transfer` 8,805, `income` 6,654, `failed_attempt` 5,847, `tax` 5,531, `insurance_claim` 5,387, `benefit_issuance` 3,649, `b2b` 3,163, `benefit_redemption` 1,194.
 
-**`outcome` values:** `completed` 203,520, `partial` 2,062, `failed` 2,016, `declined` 1,870, `abandoned` 1,671, `rescheduled` 1,076.
+**`outcome` values:** `completed` 203,923, `partial` 2,195, `failed` 2,049, `declined` 1,882, `abandoned` 1,671, `rescheduled` 1,075.
 
-**`friction_tags` values:** (empty) 178,547, `fee` 9,986, `distance` 8,192, `wait` 3,865, `insufficient_funds` 3,764, `caregiving_conflict` 2,654, `no_transit` 2,536, `other` 1,458, `schedule_volatility` 1,300, `digital_barrier` 688, `price_spike` 533, `pending_hold` 481, `out_of_stock` 474, `disability_access` 370, `scam_attempt` 360, `repeat_trip` 308, `paperwork` 267, `hours_mismatch` 175, `outage` 129, `language` 98, `missing_document` 53, `eligibility_confusion` 28, `benefits_cliff` 7.
+**`friction_tags` values:** (empty) 178,877, `fee` 9,986, `distance` 8,261, `wait` 3,885, `insufficient_funds` 3,777, `caregiving_conflict` 2,653, `no_transit` 2,522, `other` 1,463, `schedule_volatility` 1,304, `digital_barrier` 688, `price_spike` 533, `pending_hold` 497, `out_of_stock` 474, `scam_attempt` 400, `disability_access` 368, `repeat_trip` 308, `paperwork` 267, `hours_mismatch` 175, `outage` 136, `language` 111, `short_pay` 102, `missing_document` 53, `eligibility_confusion` 28, `theft` 16, `benefits_cliff` 7.
 
-**`lens_tags` values:** (empty) 77,934, `public_finance` 57,821, `aging` 22,950, `consumer_finance` 22,015, `land_use` 19,320, `family_care` 19,162, `labor` 17,413, `education` 16,937, `disability` 16,544, `rural` 12,582, `community` 9,708, `health_cost` 9,330, `housing` 6,505, `small_business` 3,671, `digital_access` 3,029, `farmworker` 477.
+**`lens_tags` values:** (empty) 77,945, `public_finance` 57,836, `aging` 23,072, `consumer_finance` 22,359, `land_use` 19,396, `family_care` 19,178, `labor` 17,519, `education` 16,937, `disability` 16,565, `rural` 12,649, `community` 9,948, `health_cost` 9,340, `housing` 6,521, `small_business` 3,671, `digital_access` 3,082, `trust` 721, `farmworker` 484.
 
-**`channel` values:** `in_person` 144,277, `automatic` 40,995, `online` 13,874, `app` 8,836, `phone` 2,931, `mail` 1,302.
+**`channel` values:** `in_person` 144,406, `automatic` 40,995, `online` 13,874, `app` 9,150, `phone` 3,023, `mail` 1,347.
 
-**`payment_method` values:** `none` 58,413, `credit` 41,463, `debit` 40,742, `ach` 22,801, `cash` 18,437, `prepaid` 11,646, `payroll_deduction` 7,425, `p2p_app` 4,002, `insurance` 2,875, `check` 2,558, `ebt_snap` 1,398, `wic` 178, `ebt_cash` 114, `paycard` 74, `money_order` 57, `bnpl` 32.
+**`payment_method` values:** `none` 58,823, `credit` 41,463, `debit` 40,758, `ach` 22,812, `cash` 18,443, `prepaid` 11,649, `payroll_deduction` 7,425, `p2p_app` 4,135, `insurance` 2,876, `check` 2,558, `ebt_snap` 1,398, `wic` 178, `ebt_cash` 114, `paycard` 74, `money_order` 57, `bnpl` 32.
 
-**`funding_level` values:** (empty) 158,807, `mixed` 30,035, `federal` 18,708, `private` 2,413, `local` 1,033, `state` 714, `philanthropic` 505.
+**`funding_level` values:** (empty) 159,271, `mixed` 30,035, `federal` 18,708, `private` 2,529, `local` 1,033, `state` 714, `philanthropic` 505.
 
-**`travel_mode` values:** (empty) 98,843, `car` 84,626, `transit` 12,623, `school_bus` 7,295, `walk` 5,416, `ride_from_family_or_friend` 3,021, `bike` 160, `carpool` 128, `ambulance` 58, `paratransit` 45.
+**`travel_mode` values:** (empty) 99,320, `car` 84,945, `transit` 12,604, `school_bus` 7,295, `walk` 5,233, `ride_from_family_or_friend` 3,014, `bike` 153, `carpool` 128, `ambulance` 58, `paratransit` 45.
 
-**`job_category` categories (the part before the dot):** `food` 61,714, `discretionary` 27,078, `transportation` 22,602, `children_education` 16,934, `income` 14,972, `health` 13,682, `money_services` 11,734, `care_and_household` 11,564, `community` 8,708, `utilities` 7,226, `housing` 6,439, `business` 4,009, `giving_faith` 2,103, `work` 1,641, `civic_legal` 983, `public_services` 826.
+**`job_category` categories (the part before the dot):** `food` 61,714, `discretionary` 27,078, `transportation` 22,603, `children_education` 16,934, `income` 15,074, `health` 13,692, `money_services` 12,078, `care_and_household` 11,574, `community` 8,800, `utilities` 7,226, `housing` 6,455, `business` 4,009, `giving_faith` 2,103, `work` 1,641, `civic_legal` 988, `public_services` 826.
 
-**`district` values:** `D1` 68,969, `D3` 43,101, `D2` 42,792, `D4` 30,090, `D5` 16,145, `D6` 11,118.
+**`district` values:** `D1` 69,121, `D3` 43,292, `D2` 42,834, `D4` 30,121, `D5` 16,245, `D6` 11,182.
 
-**`block_id` values:** (empty) 198,423, `foxhollow` 3,429, `pelham` 2,774, `larkin` 2,251, `crossroads` 2,080, `dunmore` 1,780, `ashford` 1,478.
+**`block_id` values:** (empty) 198,879, `foxhollow` 3,471, `pelham` 2,771, `larkin` 2,290, `crossroads` 2,106, `dunmore` 1,801, `ashford` 1,477.
+
+**`worked_tags` values:** (empty) 189,168, `someone_helped` 11,260, `program_paid` 5,171, `arrived_on_time` 4,384, `second_try_worked` 1,397, `service_filled_gap` 648, `scam_refused` 332, `paperwork_in` 248, `savings_cushion` 177, `money_returned` 107.
 
 ## households.csv
 
@@ -514,8 +522,8 @@ Every published run, v1 included, has exactly these columns in each table.
 | `disability` | none, or the type (values below). | prompt |
 | `health_coverage` | The person's main health coverage (values below). Medicare, Medicare Advantage or dual Medicare and Medicaid at 65 and for most people on SSDI, unless still on their own full-time job's plan; Medicaid for SSI and by income; VA for some veterans; military for active-duty families; uninsured in the jail. | population.py |
 | `employment_status` | Values below. `child` under 16; `student` for college students and those under 19; `retired`, `unemployed` or `not_in_labor_force` for other adults without a job. | population.py |
-| `occupation` | The job title, in plain words, such as `line cook`; 221 titles on the baseline day. Empty with no job. | population.py |
-| `employer_org_id` | The employer's organization id, or empty. | output.py |
+| `occupation` | The job title, in plain words, such as `line cook`; 558 titles on the baseline day. Empty with no job. | population.py, jobs.py |
+| `employer_org_id` | The employer's organization id, or empty. For some self-employed people, such as a dentist, it is the practice they own. | output.py, jobs.py |
 | `industry_sector` | The employer's sector: one of the 21 sectors of the prompt's economy table, or empty when none is set. | prompt |
 | `union_member` | yes or no. | prompt |
 | `work_schedule` | fixed, variable, night or none. | prompt |
@@ -523,9 +531,9 @@ Every published run, v1 included, has exactly these columns in each table.
 | `caregiver_for` | The person ids this person cares for, `;`-separated, or none. | prompt, output.py |
 | `benefits_received` | `;`-separated, or none. Social Security and SSDI carry their pay day: `(pay:3rd)` for long-time beneficiaries, people who also get SSI and people whose Medicare premium the state pays; otherwise `(pay:wed2)`, `(pay:wed3)` or `(pay:wed4)`, the second, third or fourth Wednesday, by birthday (1st to 10th, 11th to 20th, 21st on). SSI and VA compensation `(pay:1st)`; SNAP `(issue_day:N)`, the day of the month it is loaded. | output.py, population.py, summary |
 | `volunteer_year` | yes or no: whether the person volunteers through an organization this year (about 30% of people 16 and over). Only they get `community.volunteering` records. | help_jobs.py |
-| `neighbor_helper_year` | no, yes or frequent: whether the person helps friends and neighbors this year (about 53% say yes or frequent). | help_jobs.py |
-| `relatives_in_other_households` | Person ids of relatives in other households this person helps, `;`-separated, or none. | help_jobs.py |
-| `neighbor_households` | Household ids of the neighbors this person helps, `;`-separated, or none. | help_jobs.py |
+| `neighbor_helper_year` | no, yes or frequent: whether the person helps friends and neighbors this year (about 54% say yes or frequent). | help_jobs.py |
+| `relatives_in_other_households` | Person ids of relatives in other households, `;`-separated, or none. Relatives are listed by both people; `help_other_household` records run between them. | help_jobs.py, help_gaps.py |
+| `neighbor_households` | Household ids of neighbors this person knows: they help them, or could ask them, `;`-separated, or none. | help_jobs.py |
 | `eldercare_cross_household` | `person_id:kin` or `person_id:friend` for each older person in another household this person visits to care for, `;`-separated, or none.. | help_jobs.py |
 
 **`sex` values:** `F` 51,108, `M` 48,635.
@@ -609,7 +617,7 @@ Every published run, v1 included, has exactly these columns in each table.
 
 ## assumptions.csv
 
-64 rows on the baseline day, 4 columns.
+78 rows on the baseline day, 4 columns.
 
 | Column | Meaning | Source |
 |---|---|---|
@@ -620,12 +628,12 @@ Every published run, v1 included, has exactly these columns in each table.
 
 ## Help between households
 
-Every published v2 day was rebuilt on Dec 16, 2026 (plan task U6) with the simulator that adds help between households (design: `reference/medianville-help-jobs-design.md`):
+Help is a kind of record, not a separate table (designs: `reference/medianville-help-jobs-design.md` and `reference/medianville-community-help-gaps-design.md`). Hours are in `time_minutes`; the replacement value ($36.14 an hour, an estimate) is not stored.
 
-- **Job categories**, all `non_monetary_job`: `community.help_other_household` (help to relatives in another household), `community.neighbor_help` (friends and neighbors) and `community.volunteering` (through an organization in organizations.csv). `care_and_household.caregiving_visit` also includes adult children and friends who visit a parent 70 or older who lives alone or with a spouse. A shift that runs long gives a `failed_attempt` with `caregiving_conflict` and `schedule_volatility`; over 24 miles takes `distance`.
-- **`lens_tags` value** `community`, and in every mapped block a helped pattern, "Help between households" (`block_pattern` ending in `H`), that rests on the citywide entry HC4 in `systems-lens/blocks.json`.
-- **Five columns at the end of persons.csv**, described in its table above.
-- **No new table.** Help is context for the records, not a separate kind of data: travel is in `travel_miles` and `travel_mode`, a help record that answers another household's friction (such as the other adult in a pickup a parent arranged with someone else) points to it with `related_record_id`, and the replacement value (hours times $36.14, an estimate) is reported by the evidence checks, not stored.
+- `community.help_other_household` (relatives elsewhere), `community.neighbor_help` (friends and neighbors), `community.volunteering` (through an organization), `community.mutual_aid` (through a neighborhood group) and `care_and_household.caregiving_visit`.
+- `money_services.savings_circle_payment` and `money_services.savings_circle_payout`. How many people belong to a circle or a group is an estimate.
+- `health.appointment_missed_no_ride`: a `failed_attempt`, because nobody could give a ride.
+- A help record that answers another household's friction points to it with `related_record_id`.
 
 ## Sources
 
@@ -645,6 +653,11 @@ Every published v2 day was rebuilt on Dec 16, 2026 (plan task U6) with the simul
 - **context.py**: the code that writes public_services_context.csv, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/context.py
 - **text.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/text.py
 - **sample_records.py**: the tool that prints records as cards for reading, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/tools/sample_records.py
+- **trust.py**: the code that adds the trust records, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/trust.py
+- **jobs.py**: the code that gives workers a more exact job title, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/jobs.py
+- **worked.py**: the code that tags what worked, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/worked.py
+- **help_jobs.py**: the code that adds help between households, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/help_jobs.py
+- **help_gaps.py**: the code that adds circles, mutual aid and rides, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/help_gaps.py
 - **month record**: https://medianville.jasonjames.works/agents/month.md
 
 ---
@@ -660,27 +673,27 @@ The site opens `v2-2027-03-03` by default; `?run=<id>` opens another, as in http
 | Run | Date | Kind of day | Weather | Weight (days of 2027) | Records | Hand-written records | Size | Summary | Download |
 |---|---|---|---|---|---|---|---|---|---|
 | `v1-2027-03-03` | 2027-03-03 | baseline | ordinary | not weighted | 201,753 | 500 | 16.2 MB | [summary](https://medianville.jasonjames.works/agents/runs/v1-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/medianville_2027-03-03.zip) |
-| `v2-2027-03-03` | 2027-03-03 | the baseline day | ordinary | not weighted | 212,215 | 300 | 18.3 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-03.zip) |
-| `v2-2027-07-05` | 2027-07-05 | major holiday | ordinary | 7.00 | 131,244 | 0 | 14.1 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-07-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-05.zip) |
-| `v2-2027-10-11` | 2027-10-11 | minor holiday | ordinary | 5.00 | 167,666 | 0 | 15.4 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-11.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-11.zip) |
-| `v2-2027-10-09` | 2027-10-09 | Saturday | ordinary | 52.00 | 139,796 | 0 | 14.4 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-09.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-09.zip) |
-| `v2-2027-10-10` | 2027-10-10 | Sunday | ordinary | 52.00 | 150,125 | 0 | 14.8 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-10.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-10.zip) |
-| `v2-2027-03-02` | 2027-03-02 | EITC refund wave | ordinary | 6.00 | 187,253 | 0 | 16.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-02.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-02.zip) |
-| `v2-2027-09-01` | 2027-09-01 | SSI day | ordinary | 11.00 | 250,410 | 0 | 20.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-09-01.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-09-01.zip) |
-| `v2-2027-11-03` | 2027-11-03 | Social Security on the 3rd | ordinary | 9.00 | 209,260 | 0 | 17.9 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-11-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-11-03.zip) |
-| `v2-2027-10-13` | 2027-10-13 | Social Security Wednesday | ordinary | 12.00 | 210,110 | 0 | 17.7 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-13.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-13.zip) |
-| `v2-2027-10-20` | 2027-10-20 | Social Security Wednesday | ordinary | 12.00 | 215,862 | 0 | 18.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-20.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-20.zip) |
-| `v2-2027-10-27` | 2027-10-27 | Social Security Wednesday | ordinary | 12.00 | 208,492 | 0 | 17.5 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-27.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-27.zip) |
-| `v2-2027-10-08` | 2027-10-08 | Friday payday | ordinary | 20.00 | 257,721 | 0 | 19.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-08.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-08.zip) |
-| `v2-2027-10-15` | 2027-10-15 | Friday payday | ordinary | 20.00 | 281,814 | 0 | 20.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-15.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-15.zip) |
-| `v2-2027-03-16` | 2027-03-16 | tax-season weekday | ordinary | 34.00 | 191,937 | 0 | 16.7 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-16.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-16.zip) |
-| `v2-2027-10-05` | 2027-10-05 | early-month weekday | ordinary | 31.79 | 193,662 | 0 | 16.9 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-05.zip) |
-| `v2-2027-10-14` | 2027-10-14 | mid-month weekday | ordinary | 32.79 | 197,611 | 0 | 17.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-14.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-14.zip) |
-| `v2-2027-10-26` | 2027-10-26 | late-month weekday | ordinary | 38.79 | 181,943 | 0 | 16.1 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-26.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-26.zip) |
-| `v2-2027-01-19` | 2027-01-19 | storm day | storm | 1.36 | 147,151 | 0 | 14.4 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-01-19.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-01-19.zip) |
-| `v2-2027-07-22` | 2027-07-22 | heat day | heat | 8.27 | 154,492 | 0 | 15.2 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-07-22.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-22.zip) |
+| `v2-2027-03-03` | 2027-03-03 | the baseline day | ordinary | not weighted | 212,795 | 320 | 18.9 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-03.zip) |
+| `v2-2027-07-05` | 2027-07-05 | major holiday | ordinary | 7.00 | 131,280 | 0 | 14.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-07-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-05.zip) |
+| `v2-2027-10-11` | 2027-10-11 | minor holiday | ordinary | 5.00 | 167,704 | 0 | 16.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-11.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-11.zip) |
+| `v2-2027-10-09` | 2027-10-09 | Saturday | ordinary | 52.00 | 139,834 | 0 | 14.9 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-09.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-09.zip) |
+| `v2-2027-10-10` | 2027-10-10 | Sunday | ordinary | 52.00 | 149,982 | 0 | 15.4 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-10.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-10.zip) |
+| `v2-2027-03-02` | 2027-03-02 | EITC refund wave | ordinary | 6.00 | 187,959 | 0 | 17.2 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-02.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-02.zip) |
+| `v2-2027-09-01` | 2027-09-01 | SSI day | ordinary | 11.00 | 251,434 | 0 | 20.7 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-09-01.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-09-01.zip) |
+| `v2-2027-11-03` | 2027-11-03 | Social Security on the 3rd | ordinary | 9.00 | 209,894 | 0 | 18.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-11-03.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-11-03.zip) |
+| `v2-2027-10-13` | 2027-10-13 | Social Security Wednesday | ordinary | 12.00 | 210,941 | 0 | 18.3 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-13.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-13.zip) |
+| `v2-2027-10-20` | 2027-10-20 | Social Security Wednesday | ordinary | 12.00 | 216,623 | 0 | 18.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-20.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-20.zip) |
+| `v2-2027-10-27` | 2027-10-27 | Social Security Wednesday | ordinary | 12.00 | 209,093 | 0 | 18.2 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-27.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-27.zip) |
+| `v2-2027-10-08` | 2027-10-08 | Friday payday | ordinary | 20.00 | 259,043 | 0 | 20.4 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-08.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-08.zip) |
+| `v2-2027-10-15` | 2027-10-15 | Friday payday | ordinary | 20.00 | 283,310 | 0 | 21.4 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-15.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-15.zip) |
+| `v2-2027-03-16` | 2027-03-16 | tax-season weekday | ordinary | 34.00 | 192,772 | 0 | 17.3 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-03-16.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-03-16.zip) |
+| `v2-2027-10-05` | 2027-10-05 | early-month weekday | ordinary | 31.79 | 194,421 | 0 | 17.5 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-05.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-05.zip) |
+| `v2-2027-10-14` | 2027-10-14 | mid-month weekday | ordinary | 32.79 | 198,436 | 0 | 17.6 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-14.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-14.zip) |
+| `v2-2027-10-26` | 2027-10-26 | late-month weekday | ordinary | 38.79 | 182,677 | 0 | 16.8 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-10-26.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-10-26.zip) |
+| `v2-2027-01-19` | 2027-01-19 | storm day | storm | 1.36 | 147,752 | 0 | 15.0 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-01-19.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-01-19.zip) |
+| `v2-2027-07-22` | 2027-07-22 | heat day | heat | 8.27 | 155,271 | 0 | 15.9 MB | [summary](https://medianville.jasonjames.works/agents/runs/v2-2027-07-22.md) | [zip](https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_2027-07-22.zip) |
 
-Simulator: 559c0cb1 (next run: help text, sick-child cover, family money; hand-written text redone). Each zip holds the day's tables, its `summary.md`, the systems lens's `blocks.json` and the simulator that made it; the data dictionary is https://medianville.jasonjames.works/agents/data-dictionary.md.
+Simulator: ad37c86b (first release: trust, community help, broader jobs, What worked tags, waiting evidence; 320 hand-written records). Each zip holds the day's tables, its `summary.md`, the systems lens's `blocks.json` and the simulator that made it; the data dictionary is https://medianville.jasonjames.works/agents/data-dictionary.md.
 
 ---
 
@@ -695,7 +708,7 @@ Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (ver
 | District | Name | Mapped block | Circumstances | Patterns | Loops |
 |---|---|---|---|---|---|
 | D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 16 (5 district-wide) | 9 | R1, B1, D1 |
-| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 21 (6 district-wide) | 10 | R1, R2, R3, B1, D1 |
+| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 21 (6 district-wide) | 11 | R1, R2, R3, B1, D1 |
 | D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 14 (5 district-wide) | 9 | R1, B1, D1 |
 | D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 15 (6 district-wide) | 8 | R1, R2, D1 |
 | D5 | Rural town | Main Street, Dunmore (`dunmore`) | 17 (6 district-wide) | 8 | R1, B1, D1 |
@@ -938,9 +951,10 @@ A record from the block's households that matches a pattern (the first that matc
 - **R2** Paychecks cashed for a fee (income): links P1, P2; tagged when job_category matches `check_cashing|paycheck_paper_check`.
 - **R3** Payday loan renewals (bill): links P2, EC1; tagged when job_category matches `payday_loan`.
 - **R4** Overdrafts and declined cards (fail): links EC1; tagged when fee_type matches `overdraft_fee|returned_payment_fee` or job_category matches `^food\.dollar_store$` and outcome matches `^(declined|failed|partial|abandoned|rescheduled)$`.
-- **R6** Savings circle payments (unpaid): links S2; no match rule, so no record carries it.
+- **R6** Savings circle payments (unpaid): links S2; tagged when job_category matches `^money_services\.savings_circle_`.
 - **R5** Money sent abroad (bill): links S1, P1; tagged when job_category matches `remittance_sent`.
 - **RH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
+- **R11** Pay that comes up short (fail): links P5, EC1; tagged when job_category matches `^income\.pay_came_up_short$`.
 
 ## Loops (hypotheses, not findings)
 
@@ -1439,12 +1453,12 @@ Seed 20270303, weather ordinary, scale 1.00. Everything here is synthetic. Figur
 
 | Table | Rows |
 |---|---|
-| records.csv | 212,215 |
+| records.csv | 212,795 |
 | households.csv | 43,499 (41,400 households plus 2,099 one-person group-quarters units) |
 | persons.csv | 99,743 |
 | organizations.csv | 1,820 |
 
-383 distinct job categories. 300 rows carry hand-written text (narrative starts with "[detailed]").
+398 distinct job categories. 320 rows carry hand-written text (narrative starts with "[detailed]").
 
 ## Records by type and district
 
@@ -1455,14 +1469,14 @@ Seed 20270303, weather ordinary, scale 1.00. Everything here is synthetic. Figur
 | income | 2,191 | 1,323 | 1,301 | 877 | 506 | 456 | 6,654 |
 | benefit_issuance | 1,118 | 906 | 470 | 552 | 388 | 215 | 3,649 |
 | benefit_redemption | 374 | 283 | 178 | 169 | 118 | 72 | 1,194 |
-| transfer | 2,797 | 1,683 | 1,775 | 1,150 | 725 | 506 | 8,636 |
+| transfer | 2,859 | 1,721 | 1,782 | 1,171 | 754 | 518 | 8,805 |
 | tax | 1,680 | 1,095 | 1,339 | 758 | 367 | 292 | 5,531 |
 | b2b | 907 | 683 | 715 | 495 | 248 | 115 | 3,163 |
-| public_service_encounter | 15,170 | 9,150 | 6,466 | 4,421 | 2,768 | 2,244 | 40,219 |
-| insurance_claim | 1,603 | 1,184 | 1,003 | 764 | 501 | 331 | 5,386 |
-| non_monetary_job | 6,721 | 4,596 | 4,672 | 3,053 | 1,884 | 1,284 | 22,210 |
-| failed_attempt | 2,025 | 1,121 | 985 | 868 | 425 | 289 | 5,713 |
-| **all** | **68,969** | **42,792** | **43,101** | **30,090** | **16,145** | **11,118** | **212,215** |
+| public_service_encounter | 15,172 | 9,150 | 6,466 | 4,421 | 2,768 | 2,244 | 40,221 |
+| insurance_claim | 1,604 | 1,184 | 1,003 | 764 | 501 | 331 | 5,387 |
+| non_monetary_job | 6,770 | 4,557 | 4,836 | 3,060 | 1,931 | 1,330 | 22,484 |
+| failed_attempt | 2,063 | 1,164 | 1,005 | 871 | 449 | 295 | 5,847 |
+| **all** | **69,121** | **42,834** | **43,292** | **30,121** | **16,245** | **11,182** | **212,795** |
 
 ## Calibration against the anchors
 
@@ -1473,11 +1487,11 @@ Seed 20270303, weather ordinary, scale 1.00. Everything here is synthetic. Figur
 | District shares (D1 to D6) | 31 / 20 / 22 / 13 / 8 / 6 % | 30.5 / 19.7 / 21.6 / 14.3 / 7.9 / 6.0 % | share of residents |
 | Residents with jobs | about 48,000 | 47,777 | 2,253 commute out; about 2,353 positions at Medianville employers are filled by in-commuters |
 | Industry mix | BLS shares in the prompt | largest gap 0.2 points | full table below |
-| Payments per adult per month | about 43 | 44.6 | 113,094 payments by adults today x 30.4 days; definition below |
+| Payments per adult per month | about 43 | 44.7 | 113,110 payments by adults today x 30.4 days; definition below |
 | Cash share of payments | about 14% | 14.2% | by count; 3.4% by value |
 | Cash higher for 55+ | yes | 17.8% vs 12.1% under 55 | |
 | Cash higher at lower incomes | yes | poverty 38.2%, ALICE 17.4%, above 10.2% | |
-| Cash higher in rural districts | yes | rural 17.9%, suburban 13.0%, urban core 14.8% | |
+| Cash higher in rural districts | yes | rural 17.9%, suburban 13.0%, urban core 14.7% | |
 | Adults who would cover a $400 emergency with cash or equivalent | 63% | 63.0% | threshold solved at $4,263 in liquid funds, or $400 free on a card paid in full |
 | Households below the ALICE survival budget | roughly 4 in 10 | 41.5% | 10.0% in poverty plus 31.5% ALICE |
 | Median household income | not anchored | $78,019 | 2027 dollars; estimate. SCF 2025 implies about $86,700. Reached by paying every worker x 1.23 their occupation's national pay (about 14% above real pay) to make up for small households; compare households, not one job's pay |
@@ -1499,7 +1513,7 @@ A payment here follows the Federal Reserve diary's idea: a purchase, bill or per
 | cash | 14.2% | 3.4% |
 | ach | 9.2% | 45.5% |
 | prepaid | 4.6% | 0.8% |
-| p2p_app | 2.8% | 3.0% |
+| p2p_app | 2.8% | 2.9% |
 | check | 1.3% | 4.9% |
 | money_order | 0.0% | 0.3% |
 | ebt_cash | 0.0% | 0.0% |
@@ -1555,22 +1569,22 @@ Housing is the largest category, followed by transportation and food, as in the 
 
 ## Things that went wrong
 
-- 6,857 records are failed attempts or ended declined, abandoned, failed or rescheduled; 1,947 later records are linked retries.
-- 13.6% of households had at least one failed attempt (poverty 26.7%, ALICE 14.0%, above ALICE 11.2%).
+- 7,012 records are failed attempts or ended declined, abandoned, failed or rescheduled; 1,955 later records are linked retries.
+- 13.9% of households had at least one failed attempt (poverty 27.1%, ALICE 14.6%, above ALICE 11.2%).
 - Card or account declines for insufficient funds: 722; technical declines: 628; declines during the card-reader outage at one grocery store: 49; overdrafts: 169; bounced autopays: 121.
 - Purchases given up because nothing would cover them: 582. Prescriptions left at the counter over price: 79. Renewals stopped by the state portal outage: 6. Contractor no-shows: 9. Trips to a closed licensing office: 3.
 
 ## Unpaid time
 
-22,210 non-monetary jobs took 26,958 hours in all (21 minutes per adult). Largest by time:
+22,484 non-monetary jobs took 26,941 hours in all (21 minutes per adult). Largest by time:
 
 | Job | Hours |
 |---|---|
-| community.volunteering | 8,570 |
-| community.help_other_household | 3,811 |
+| community.volunteering | 8,547 |
+| community.help_other_household | 4,107 |
 | care_and_household.caregiving_at_home | 3,277 |
-| care_and_household.caregiving_visit | 2,698 |
-| community.neighbor_help | 1,804 |
+| care_and_household.caregiving_visit | 2,717 |
+| community.neighbor_help | 1,411 |
 | care_and_household.school_dropoff | 1,254 |
 | care_and_household.school_pickup | 1,191 |
 | work.job_applications_online | 1,106 |
@@ -1605,19 +1619,71 @@ Time is valued at $25.80 an hour, the median hourly wage of Medianville workers.
 
 | Friction | Records | Hours | Fees and lost wages | Combined cost | Household types hit hardest (per household) | Income group hit hardest |
 |---|---|---|---|---|---|---|
-| fee | 9,986 | 260 | $350,794 | $357,496 | single_parent, multigen | alice |
-| distance | 8,192 | 9,900 | $5,950 | $261,360 | multigen, adult_child | above |
-| wait | 3,865 | 2,693 | $2,817 | $72,299 | multigen, adult_child | poverty |
-| schedule_volatility | 1,300 | 727 | $20,535 | $39,281 | married_kids, other_family | above |
-| no_transit | 2,536 | 1,001 | $160 | $25,990 | group_quarters:college_dorm, married_nokids | poverty |
-| insufficient_funds | 3,764 | 376 | $4,377 | $14,074 | multigen, roommates | poverty |
-| caregiving_conflict | 2,654 | 279 | $4,361 | $11,555 | married_kids, single_parent | above |
-| repeat_trip | 308 | 123 | $0 | $3,181 | other_family, adult_child | above |
-| other | 1,458 | 103 | $0 | $2,665 | adult_child, roommates | above |
-| out_of_stock | 474 | 61 | $0 | $1,586 | multigen, other_family | above |
+| fee | 9,986 | 260 | $350,800 | $357,509 | single_parent, multigen | alice |
+| distance | 8,261 | 9,918 | $5,952 | $261,848 | adult_child, multigen | above |
+| wait | 3,885 | 2,694 | $2,817 | $72,334 | multigen, adult_child | poverty |
+| schedule_volatility | 1,304 | 727 | $20,535 | $39,300 | married_kids, other_family | above |
+| no_transit | 2,522 | 988 | $160 | $25,642 | group_quarters:college_dorm, married_nokids | poverty |
+| insufficient_funds | 3,777 | 375 | $4,379 | $14,059 | multigen, roommates | poverty |
+| caregiving_conflict | 2,653 | 277 | $4,361 | $11,511 | married_kids, single_parent | above |
+| repeat_trip | 308 | 124 | $0 | $3,192 | other_family, adult_child | above |
+| other | 1,463 | 104 | $0 | $2,692 | adult_child, roommates | above |
+| disability_access | 368 | 65 | $3 | $1,674 | other_family, married_nokids | alice |
 
 ## Consistency checks
 
-- Time: the busiest person has 19.8 hours of work plus in-person activity; 0 people exceed 24 hours. In-person activities are scheduled into each person's free time, so no one is in two places at once.
+- Time: the busiest person has 20.0 hours of work plus in-person activity; 0 people exceed 24 hours. In-person activities are scheduled into each person's free time, so no one is in two places at once.
 - Money: opening balance plus inflows minus outflows equals closing balance for all but 0 households (household_ledger.csv). 183 checking accounts end the day overdrawn.
 - Every payroll record has linked withholding and FICA records; every Social Security deposit with a Medicare premium has a linked deduction; retries point to the attempt that failed.
+
+
+## Outcomes by group (equity audit)
+
+Households outside group quarters. Race and sex are the head's. Race is drawn from each district's shares and has no effect of its own in v2, so gaps by race come from district and income (decision E1; mechanisms wait for v3). A group under 200 households is marked small. Real-world group figures to compare are in evidence/group_targets.csv.
+
+**By race and ethnicity of the head**
+
+| Group | Households | Unbanked % | ALICE or poverty % | Cannot cover $400 % | Median income $ | Any failed or abandoned record % | Failed or abandoned per attempt % | Fees per household $ |
+|---|---|---|---|---|---|---|---|---|
+| White, non-Hispanic | 23,158 | 4.0 | 40.5 | 34.9 | 79,514 | 7.8 | 1.8 | 6.08 |
+| Hispanic | 7,851 | 4.5 | 42.6 | 36.0 | 77,058 | 7.9 | 1.8 | 4.95 |
+| Black, non-Hispanic | 5,449 | 4.1 | 43.7 | 36.7 | 74,280 | 7.8 | 1.8 | 6.47 |
+| Asian, non-Hispanic | 2,858 | 4.7 | 43.0 | 37.5 | 77,557 | 7.3 | 1.6 | 6.07 |
+| Multiracial or other | 1,841 | 3.9 | 41.7 | 34.6 | 77,199 | 7.8 | 1.8 | 6.28 |
+| American Indian or Alaska Native | 243 | 2.5 | 36.2 | 35.4 | 81,233 | 7.8 | 1.9 | 5.07 |
+| **all** | 41,400 | 4.1 | 41.5 | 35.5 | 78,016 | 7.8 | 1.8 | 5.92 |
+
+**By sex of the head**
+
+| Group | Households | Unbanked % | ALICE or poverty % | Cannot cover $400 % | Median income $ | Any failed or abandoned record % | Failed or abandoned per attempt % | Fees per household $ |
+|---|---|---|---|---|---|---|---|---|
+| Women | 21,119 | 4.4 | 44.3 | 36.9 | 73,405 | 8.0 | 1.8 | 6.16 |
+| Men | 20,281 | 3.9 | 38.6 | 34.1 | 82,963 | 7.6 | 1.7 | 5.67 |
+| **all** | 41,400 | 4.1 | 41.5 | 35.5 | 78,016 | 7.8 | 1.8 | 5.92 |
+
+**By household type**
+
+| Group | Households | Unbanked % | ALICE or poverty % | Cannot cover $400 % | Median income $ | Any failed or abandoned record % | Failed or abandoned per attempt % | Fees per household $ |
+|---|---|---|---|---|---|---|---|---|
+| alone | 11,382 | 6.4 | 53.0 | 41.4 | 42,210 | 4.5 | 1.8 | 3.24 |
+| married_nokids | 10,635 | 2.5 | 28.5 | 26.7 | 91,893 | 4.0 | 1.0 | 4.07 |
+| married_kids | 6,850 | 3.2 | 43.1 | 34.8 | 103,954 | 12.3 | 1.8 | 8.37 |
+| adult_child | 3,488 | 2.1 | 20.9 | 28.0 | 134,652 | 9.9 | 1.8 | 6.15 |
+| single_parent | 2,938 | 7.6 | 71.8 | 52.9 | 46,081 | 11.5 | 2.5 | 12.35 |
+| roommates | 2,515 | 3.6 | 37.7 | 38.8 | 86,895 | 11.2 | 2.8 | 5.33 |
+| multigen | 2,119 | 2.0 | 32.9 | 32.7 | 137,762 | 16.6 | 2.1 | 11.35 |
+| cohab_kids | 1,030 | 4.7 | 48.4 | 38.3 | 93,629 | 10.0 | 1.8 | 7.60 |
+| other_family | 443 | 4.5 | 40.0 | 38.6 | 83,791 | 8.1 | 1.7 | 10.31 |
+| **all** | 41,400 | 4.1 | 41.5 | 35.5 | 78,016 | 7.8 | 1.8 | 5.92 |
+
+**By district**
+
+| Group | Households | Unbanked % | ALICE or poverty % | Cannot cover $400 % | Median income $ | Any failed or abandoned record % | Failed or abandoned per attempt % | Fees per household $ |
+|---|---|---|---|---|---|---|---|---|
+| D1 | 13,789 | 4.6 | 45.4 | 38.0 | 71,486 | 8.3 | 1.9 | 5.61 |
+| D3 | 8,352 | 2.9 | 34.3 | 29.1 | 103,536 | 7.2 | 1.6 | 6.87 |
+| D2 | 8,023 | 4.3 | 45.7 | 38.6 | 72,589 | 8.4 | 1.8 | 5.66 |
+| D4 | 5,397 | 4.6 | 39.1 | 34.1 | 77,330 | 7.7 | 1.9 | 5.10 |
+| D5 | 3,392 | 4.5 | 40.2 | 37.1 | 68,297 | 7.0 | 1.7 | 6.45 |
+| D6 | 2,447 | 3.4 | 37.7 | 34.5 | 77,486 | 6.8 | 1.7 | 6.34 |
+| **all** | 41,400 | 4.1 | 41.5 | 35.5 | 78,016 | 7.8 | 1.8 | 5.92 |

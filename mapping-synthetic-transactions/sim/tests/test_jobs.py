@@ -1,4 +1,4 @@
-"""The broader mix of jobs (medianville_sim/jobs.py): off until the rebuild, and when on it changes titles and nothing else."""
+"""The broader mix of jobs (medianville_sim/jobs.py): on since decision 5.19; it changes titles and nothing else."""
 import os
 
 import pytest
@@ -37,8 +37,17 @@ def broad10(tmp_path_factory):
     return sim, out
 
 
-def test_only_titles_workplaces_of_owners_and_job_text_change(run10, broad10):
-    off, on = run10[1], broad10[1]
+@pytest.fixture(scope="module")
+def narrow10(tmp_path_factory):
+    import simulate
+    from conftest import BLOCKS
+    out = str(tmp_path_factory.mktemp("narrow10"))
+    sim, _ = simulate.run_day(dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, BROAD_JOBS=False), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
+    return sim, out
+
+
+def test_only_titles_workplaces_of_owners_and_job_text_change(narrow10, broad10):
+    off, on = narrow10[1], broad10[1]
 
     def changed(name):
         a, b = read_csv(os.path.join(off, name)), read_csv(os.path.join(on, name))

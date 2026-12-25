@@ -183,6 +183,6 @@ Checked against the trust design (`reference/medianville-trust-design.md`, in [#
 
 ## 7. How sure the sources are
 
-The IRS page was read at the source. The Urban Institute, European, Financial Diaries and Harvard figures were read in search excerpts or news coverage, because those sites refuse this cloud session. The Urban and Financial Diaries figures set numbers here, so they should be read at the source and given evidence ids before the build. The CDC's [5.7% of adults without reliable transportation in 2022](https://www.cdc.gov/nchs/products/databriefs/db490.htm) was read at the source and is in line with them, though it covers work and errands as well as care.
+The IRS page was read at the source. The Urban Institute, European, Financial Diaries and Harvard figures were read in search excerpts or news coverage, because those sites refuse this cloud session. The Urban and Financial Diaries figures set numbers here, so they have evidence ids (E236 and E237, added at the rebuild) that say so. Reading them at the source still waits for a session those sites allow. The CDC's [5.7% of adults without reliable transportation in 2022](https://www.cdc.gov/nchs/products/databriefs/db490.htm) was read at the source and is in line with them, though it covers work and errands as well as care.
 
 Model / effort / fan-out: Opus 5.6, low effort, no subagents.

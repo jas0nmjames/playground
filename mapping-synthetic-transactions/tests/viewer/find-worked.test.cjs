@@ -27,7 +27,7 @@ async function city(url, browser, size) {
   await click(page, /^What got in the way/); v = await view(page); assert.ok(/^What got in the way/.test(v.groups[1])); assert.ok(v.opts.length > 15); assert.ok(/^Something else/.test(v.opts[v.opts.length - 1])); await shot('2-way');
   await click(page, /^‹ Back/); v = await view(page); assert.strictEqual(v.groups[0], 'Look for');
   await click(page, /^What worked/); v = await view(page); await shot('3-worked');
-  assert.strictEqual(v.opts.length, 9, 'back and the eight reasons'); assert.strictEqual(num(v.opts[1]), plain.second);
+  assert.strictEqual(v.opts.length, 10, 'back and the nine reasons'); assert.strictEqual(num(v.opts[1]), plain.second);
   // a reason lists its transactions: so far, then later today, each saying what worked
   await click(page, /^A second try worked/); v = await view(page); await shot('4-second-try');
   assert.strictEqual(v.val, 'A second try worked'); assert.strictEqual(v.groups[1], 'Transactions so far, ' + plain.soFar.toLocaleString('en-US'));

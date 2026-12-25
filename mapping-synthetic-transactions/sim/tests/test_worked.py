@@ -1,4 +1,4 @@
-"""worked_tags (plan 2.3): what worked, beside friction_tags. Output only, and off until the next rebuild."""
+"""worked_tags (plan 2.3): what worked, beside friction_tags. Output only; on since decision 5.19."""
 import csv
 import os
 
@@ -26,10 +26,10 @@ def tagged(run10, tmp_path_factory):
     return [(r, by.get(r["related_record_id"])) for r in rows]
 
 
-def test_off_by_default(run10):
-    assert PARAMS["WORKED_TAGS"] is False
+def test_on_by_default_as_the_last_column(run10):
+    assert PARAMS["WORKED_TAGS"] is True
     with open(os.path.join(run10[1], "records.csv"), newline="", encoding="utf-8") as f:
-        assert worked.COL not in next(csv.reader(f))
+        assert next(csv.reader(f))[-1] == worked.COL
 
 
 def test_only_adds_a_column(tagged, records):

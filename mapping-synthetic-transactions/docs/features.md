@@ -25,7 +25,7 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 ## One household's day {#household readme=opening}
 
-This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Car insurance ($268.45) drafts at 1:46 a.m. At 11:23 a.m. the debit card is declined for $36.84 of gas, so they pay cash. At 6:05 p.m. they give up on the week's groceries ($56.81): there isn't enough on hand or on any card.
+This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Car insurance ($268.45) drafts at 3:53 a.m., and gas takes $39.65 of the cash at 9:28. At 12:28 p.m. the ATM turns down a $100 withdrawal. Eleven minutes later they are at the food pantry, after a 58-minute line. They end the day with $18.32.
 
 ![Household H22924's declined $36.84 gas purchase at 11:23 a.m., open in the record sheet. The timeline is dragged into the evening, and the household's day then lists the abandoned groceries at 6:05 p.m., the cash fill-up, the declined card and the car insurance at 1:46 a.m.](../readme-media/02-household.gif)
 
@@ -33,11 +33,12 @@ This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Ca
 
 ## More than money {#more readme=opening}
 
-Government services and unpaid labor are records too. On the baseline day, more than one record in four is a public service (40,071) or an unpaid job (13,234).
+Government services and unpaid labor are records too. On the baseline day, more than one record in four is a public service (40,221) or an unpaid job (22,484).
 
-- A 56-year-old spends four hours caring for his wife when the home care aide misses the visit. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0077959)
-- County EMS helps a 77-year-old up after a fall; the county levy covers the $448 cost. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0201900)
-- A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0188947)
+- A 64-year-old spends almost two hours helping her 71-year-old husband bathe and dress. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0177327)
+- A 73-year-old who lives alone has a four-hour visit from a home care aide; Medicaid pays the $110. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0128127)
+- A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0198624)
+- A 45-year-old drives 35 miles to get a friend to hospital tests, because no bus goes there. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0087195)
 
 ![The Activity panel's chips switch off purchases, income, bills and failures one at a time, until only public services (violet dashed paths) and unpaid work (white dotted paths) cross the miniature town on a weekday morning.](../readme-media/03-beyond-money.gif)
 
@@ -81,17 +82,21 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 [Try it: winter storm →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-01-19)
 
-**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](../story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)).
+**Find.** Look up a transaction by its words ("missed bus"), a person by what they do ("nurse", "lawyer"), or a place, street or address, across the whole day. People have no names here ([3.76](../story/decisions.md#376-find-looks-up-transactions-and-people-not-only-places)). Before you type, it offers two ways in: **What worked** (a second try that went through, help from someone, a scam that was spotted, money that came back) and **What got in the way** ([3.79](../story/decisions.md#379-find-offers-what-worked-beside-what-got-in-the-way)).
 
 **Compare the districts.** A district's details say which reasons for failure are more or less common there than elsewhere, and open the data explorer grouped by district over the same hours ([3.77](../story/decisions.md#377-a-districts-details-say-how-it-compares-by-reason)).
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day. Help from another household is in the same list, marked, with the person who gave it a tap away; a filter shows everything, the household's own records or the help alone ([5.18](../story/decisions.md#518-help-from-others-is-part-of-a-households-day)). "Something look off?" at the end of a record sends feedback about it, and **Feedback** beside About sends anything else ([6.11](../story/decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)).
 
-[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0093156)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0149501)
+
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](../story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under [What's real and what isn't](#real).
+
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0127604)
 
 ## Data explorer {#explorer about=features}
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *Didn't work* counts what the run's summary calls a failure, 6,840 on the baseline day: the 5,677 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,163 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel's Failures in the city count the same 6,840.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn't work* counts what the run's summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel's Failures in the city count the same 7,012.
 
 ![The data explorer on the baseline day. Ticking Didn't work narrows 211,974 records to 6,840, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](../readme-media/06-explorer.gif)
 
@@ -128,7 +133,8 @@ How it's built: [`llms.txt`](../llms.txt) is written by hand, with the provenanc
 - **Composite:** the systems lens blocks.
 
 Main limits:
-- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](../reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child's day ([5.14](../story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)).
+- Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](../reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child's day ([5.14](../story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)). Savings circles, mutual aid and appointments missed for lack of a ride joined them in the Dec 24 rebuild ([5.19](../story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)). No national count of savings circles or mutual aid groups exists, so how many people belong to one is an estimate, set low.
+- The trust records cover card fraud, scams, theft from homes and cars, and paychecks that come up short. They leave out violent crime, vandalism, accounts opened in someone's name, store losses, check, investment, title and contractor fraud, people in group quarters, and any effect of discrimination on fraud, credit or policing. Theft differs only between urban, suburban and rural places, never by race, income or district. Shorted pay is a partial count: its rate covers pay below the minimum wage and misses unpaid overtime and tips. Police appear only as a place to report a theft ([5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)).
 - The [source bias audit](../reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](../sources/bias_audit.csv)).
 - Households are built by rule to match national shares, not drawn from Census microdata.
 - Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
