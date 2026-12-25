@@ -316,11 +316,7 @@ SOURCES = [
     ("context.py", "the code that writes public_services_context.csv, " + GH + "sim/medianville_sim/context.py"),
     ("text.py", GH + "sim/medianville_sim/text.py"),
     ("sample_records.py", "the tool that prints records as cards for reading, " + GH + "tools/sample_records.py"),
-    ("trust.py", "the code that adds the trust records, " + GH + "sim/medianville_sim/trust.py"),
-    ("jobs.py", "the code that gives workers a more exact job title, " + GH + "sim/medianville_sim/jobs.py"),
-    ("worked.py", "the code that tags what worked, " + GH + "sim/medianville_sim/worked.py"),
-    ("help_jobs.py", "the code that adds help between households, " + GH + "sim/medianville_sim/help_jobs.py"),
-    ("help_gaps.py", "the code that adds circles, mutual aid and rides, " + GH + "sim/medianville_sim/help_gaps.py"),
+    ("trust.py, jobs.py, worked.py, help_jobs.py, help_gaps.py", "the code for the trust records, job titles, what worked and help, in " + GH + "sim/medianville_sim/"),
     ("month record", SITE + "agents/month.md"),
 ]
 
@@ -361,7 +357,7 @@ DICT = {
         ("block_id", "The block whose household made the record, or empty.", "blocks.py"),
         ("block_pattern", "The first pattern in that block the record matches, or empty.", "blocks.py"),
         ("context_ids", "The circumstances that pattern links to, separated by `;`.", "blocks.py"),
-        ("worked_tags", "What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. The rules are in `reference/medianville-worked-tags.md`. v1 has no such column.", "worked.py"),
+        ("worked_tags", "What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. v1 has no such column.", "worked.py"),
     ],
     "households.csv": [
         ("household_id", "`H` and 5 digits.", "v1 README"),

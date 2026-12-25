@@ -95,7 +95,7 @@ Every published run has exactly these columns in each table, except v1, which ha
 | `block_id` | The block whose household made the record, or empty. | blocks.py |
 | `block_pattern` | The first pattern in that block the record matches, or empty. | blocks.py |
 | `context_ids` | The circumstances that pattern links to, separated by `;`. | blocks.py |
-| `worked_tags` | What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. The rules are in `reference/medianville-worked-tags.md`. v1 has no such column. | worked.py |
+| `worked_tags` | What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. v1 has no such column. | worked.py |
 
 **`record_type` values:** `purchase` 79,038, `public_service_encounter` 40,221, `bill_payment` 30,822, `non_monetary_job` 22,484, `transfer` 8,805, `income` 6,654, `failed_attempt` 5,847, `tax` 5,531, `insurance_claim` 5,387, `benefit_issuance` 3,649, `b2b` 3,163, `benefit_redemption` 1,194.
 
@@ -306,9 +306,5 @@ Help is a kind of record, not a separate table (designs: `reference/medianville-
 - **context.py**: the code that writes public_services_context.csv, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/context.py
 - **text.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/text.py
 - **sample_records.py**: the tool that prints records as cards for reading, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/tools/sample_records.py
-- **trust.py**: the code that adds the trust records, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/trust.py
-- **jobs.py**: the code that gives workers a more exact job title, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/jobs.py
-- **worked.py**: the code that tags what worked, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/worked.py
-- **help_jobs.py**: the code that adds help between households, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/help_jobs.py
-- **help_gaps.py**: the code that adds circles, mutual aid and rides, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/help_gaps.py
+- **trust.py, jobs.py, worked.py, help_jobs.py, help_gaps.py**: the code for the trust records, job titles, what worked and help, in https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/
 - **month record**: https://medianville.jasonjames.works/agents/month.md

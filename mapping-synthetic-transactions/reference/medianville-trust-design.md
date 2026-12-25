@@ -119,4 +119,4 @@ This design, then wireframes for Jason, then the simulator with `TRUST` off and 
 
 **How the screens and counts sort them:** *Broke* is a loss, *Held* is something that stopped or caught one, and *Repair* is a report, an answer or a neighbor stepping in. A scam loss counts as a failure in the city, the explorer and the run's summary alike. On the March 3 trial that is 157, 348 and 216 records.
 
- The published days are rebuilt once, with the release.
+ The published days were rebuilt with it on Dec 24 ([decision 5.19](../story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)).

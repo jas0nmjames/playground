@@ -115,7 +115,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 ## Data explorer
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn’t work* counts what the run’s summary calls a failure, 7,003 on the baseline day: the 5,847 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,156 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 7,003.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn’t work* counts what the run’s summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel’s Failures in the city count the same 7,012.
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
@@ -129,7 +129,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ## Externalities
 
-**Externalities**, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own)).
+**Externalities**, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source where one has been checked, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own)).
 
 [Try it →](https://medianville.jasonjames.works/externalities/)
 

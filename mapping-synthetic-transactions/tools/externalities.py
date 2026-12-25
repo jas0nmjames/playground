@@ -33,7 +33,8 @@ def jobs(*names, outcome="completed"):
 
 
 # name, what adds to it, who carries it, what could build it back up, what the records say ({n} is the pick's count),
-# the pick, what the evidence says, its source's name and address
+# the pick, what the evidence says, its source's name and address (None three times where no source has been opened and
+# checked; the ones set aside are in reference/medianville-externalities-sources.md)
 GROUPS = [
     ("pollution", "Pollution", [
         ("Greenhouse gases", "Driving, heating, electricity, deliveries, food", "Everyone, and future residents most", "Transit, walking, insulation, clean power",
@@ -55,38 +56,38 @@ GROUPS = [
     ("using-up", "Using up what can’t be replaced", [
         ("Oil and gas burned", "Fill-ups, heating, plastics", "Future residents", "Nothing brings it back; using less makes it last",
          "{n} heating and utility gas bills, in dollars only", jobs("utilities.gas_bill"),
-         "Fossil fuels are nonrenewable: they form far more slowly than they’re used.", "US Energy Information Administration", "https://www.eia.gov/energyexplained/what-is-energy/sources-of-energy.php"),
+         None, None, None),
         ("Groundwater drawn down", "Farming, lawns, household water", "Farms and towns on wells, future residents", "Shared limits on pumping, places for rain to soak in",
          "{n} water bills, but no gallons", jobs("utilities.water_bill"),
-         "The High Plains aquifer has lost about 8% of its water since large-scale irrigation began.", "US Geological Survey, 2014", "https://www.usgs.gov/news/high-plains-aquifer-groundwater-levels-continue-decline"),
+         None, None, None),
         ("Metals and minerals mined", "Phones, cars, batteries", "Mining communities, mostly elsewhere", "Recycling, repair",
-         None, None, "A watchdog group has logged 834 allegations of abuse tied to battery and clean-energy minerals since 2010.", "Business & Human Rights Resource Centre", "https://www.business-humanrights.org/en/from-us/press-releases/new-research-reveals-rising-human-rights-risks-in-africas-transition-minerals-sector/"),
+         None, None, None, None, None),
         ("Farmland lost", "New subdivisions and roads", "Future farmers and eaters", "Protected farmland, building within town",
          None, None, "About 11 million acres of US farm and ranch land were developed or broken up from 2001 to 2016.", "American Farmland Trust", "https://farmlandinfo.org/publications/farms-under-threat-state-of-the-states/"),
         ("Habitat lost", "Roads, housing, pesticides", "Wildlife, pollinators, farms that rely on them", "Connected green space, native plants",
-         None, None, "Experts rank changes in land use and pesticides among the main threats to pollinators.", "Dicks and others, 2021", "https://hal.inrae.fr/hal-03432850"),
+         None, None, None, None, None),
     ]),
     ("relationships", "Relationships and community", [
         ("Help put off", "Work or a full day leaves no time to get there", "Relatives, neighbors, volunteer groups", "Predictable hours, paid leave, relatives who share the visits",
          "{n} visits, favors and volunteer shifts put off; {help_work} say work got in the way", jobs(*HELP, outcome="rescheduled"),
-         "More time in paid work goes with less volunteering and less helping others.", "American Time Use Survey study", "https://doi.org/10.1007/s11266-011-9236-y"),
+         None, None, None),
         ("Families on different clocks", "Night shifts and changing schedules", "Children, partners", "Steady schedules, shift swaps",
          "{n} people work nights or changing hours; {sched_kids} of them live with children", ("people", {"sched": ["variable", "night"]}),
          "Children sleep worse when a parent’s work schedule is unpredictable. The study shows a link, not a cause.", "The Shift Project", "https://shift.hks.harvard.edu/parental-exposure-to-work-schedule-instability-and-child-sleep-quality"),
         ("Friendships that fade", "Long hours, second jobs, long drives", "Friends, and the worker", "Free time, places to meet",
-         None, None, "Time with friends in person fell from about 60 minutes a day in 2003 to 20 in 2020.", "US Surgeon General", "https://louisville.edu/envirome/healthyairwaterandsoil/ubn2/selected-literature/US%20Surgeon%20General%202023%20Our%20Epidemic%20of%20Loneliness%20and%20Isolation%20-Key%20Highlights.pdf"),
+         None, None, None, None, None),
         ("Caregivers cut off from others", "Unpaid care on top of paid work", "Caregivers", "Time off from caring, relatives who share the work",
          "{n} times someone cared for a person at home, but not what they gave up", jobs("care_and_household.caregiving_at_home"),
          "63 million Americans care for someone with a serious health condition or a disability, and nearly 1 in 4 feel isolated.", "AARP and the National Alliance for Caregiving, 2025", "https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers.html"),
         ("Fewer chances to know people", "Self-checkout, apps, delivery, closed local shops", "Older people, people living alone, neighbors", "Libraries, markets, congregations, being a regular",
          "{n} library visits; no record says whether anyone talked", jobs("public_services.library_visit"),
-         "People who chatted with a barista felt happier than people who were quick.", "Sandstrom and Dunn, 2014", "https://journals.sagepub.com/doi/10.1177/1948550613502990"),
+         None, None, None),
         ("Stress brought home", "Money worries, unpredictable pay", "Children, partners", "Steady pay, savings, someone to lean on",
          "{n} shifts canceled or cut short, but not the strain", ("records", {"job": ["work.sent_home_early", "work.shift_cancelled_short_notice"]}),
          "Money pressure is linked to conflict between parents, and to harder childhoods.", "Masarik and Conger, 2017", "https://scholarworks.boisestate.edu/psych_facpubs/236"),
-        ("Community work nobody pays for", "Organizing, serving, raising money", "The people who do it. Economist Nina Banks shows how much of it Black women have done", "Pay, child care, more hands",
+        ("Community work nobody pays for", "Organizing, serving, raising money", "The people who do it", "Pay, child care, more hands",
          "{n} volunteer shifts, about {vol_hours} hours; organizing isn’t recorded separately", jobs("community.volunteering"),
-         "Black women’s community organizing is unpaid work that economics has mostly left out.", "Nina Banks", "https://www.stlouisfed.org/timely-topics/women-in-economics/nina-banks"),
+         None, None, None),
         ("Places that are lost", "Clearance, closings, rising rents", "People who lose their neighbors along with the building", "Community ownership, a right to return",
          "No records, but the systems lens tells how about 900 households were moved from Pelham", "../?intro=0#lens=pelham", "Clearing a neighborhood breaks the web of relationships in it. Mindy Fullilove calls the harm “root shock”.", "Root Shock", "https://muse.jhu.edu/book/104028"),
         ("Languages that fade", "Work, school and services in one language", "Elders, children, newcomers", "Language classes, congregations, festivals",
@@ -98,17 +99,17 @@ GROUPS = [
          "28% of US adults said in 2026 that they had skipped or postponed care over cost in the past year.", "KFF", "https://www.kff.org/health-costs/issue-brief/americans-challenges-with-health-care-costs/"),
         ("No time to see a doctor", "Clinic hours that match work hours", "The worker, and later their employer", "Paid sick time, evening clinics",
          "{n} appointments moved because there was no free time", ("records", {"job": ["health.appointment_rescheduled_no_free_time"]}),
-         "Workers without paid sick leave were three times as likely to delay care.", "Florida Atlantic University, 2016", "https://www.sciencedaily.com/releases/2016/03/160307184037.htm"),
+         None, None, None),
         ("Lost sleep", "Night shifts, early starts, second jobs", "The worker, their family, others on the road", "Rest between shifts, steady schedules",
          "{n} people work nights; sleep isn’t recorded", ("people", {"sched": ["night"]}),
-         "44% of night workers slept six hours or less, compared with 29% of day workers.", "CDC, 2010 data", "https://stacks.cdc.gov/view/cdc/183291"),
+         None, None, None),
         ("Injury and strain at work", "Lifting, standing, repeating, rushing", "The worker, and family who step in", "Safe staffing, equipment, workers’ compensation",
-         None, None, "Private employers reported 2.5 million injuries and illnesses in 2024, the fewest since 2003.", "Bureau of Labor Statistics", "https://www.bls.gov/news.release/archives/osh_01222026.htm"),
+         None, None, None, None, None),
         ("Stress that wears the body down", "Years of money trouble, unequal treatment", "People who face it all their lives", "Security, fair treatment, close ties",
          None, None, "Signs of long-term stress on the body were higher among Black adults than white adults at every age studied.", "Geronimus and others, 2006", "https://pmc.ncbi.nlm.nih.gov/articles/PMC1470581/"),
         ("Products that are hard to quit", "Tobacco, betting", "The person, their household", "Help quitting, limits on marketing",
          "{n} purchases of tobacco, lottery tickets and online bets", jobs("discretionary.tobacco", "discretionary.lottery_ticket", "discretionary.online_wagering_deposit"),
-         "Smoking cost the US more than $600 billion in 2018, in health care and lost work.", "CDC", "https://www.cdc.gov/tobacco/php/data-statistics/economic-trends"),
+         None, None, None),
     ]),
     ("markets", "Fair markets and power", [
         ("Few places to choose from", "Chains growing, small shops and branches closing", "Shoppers, small shops, suppliers", "Local shops, cooperatives, competition rules",
@@ -125,9 +126,9 @@ GROUPS = [
          "Relying only on self-interest can wear away the honesty that markets need.", "Samuel Bowles", "https://sites.santafe.edu/~simon/Bowles_Machiavelli.pdf"),
         ("Little say at work", "Schedules and pay set by someone else", "Workers", "Unions, worker ownership",
          "{n} people are in a union, {union_pct}% of employees", ("people", {"union": ["yes"]}),
-         "10% of US wage and salary workers were in a union in 2025, down from 20% in 1983.", "Bureau of Labor Statistics", "https://www.bls.gov/news.release/archives/union2_02182026.htm"),
+         None, None, None),
         ("Little say in the city", "Meetings during work hours, money in politics", "People without time, language or connections", "Evening meetings, organizing, voting",
-         None, None, "People who speak at local housing meetings in Massachusetts were older, whiter and more often homeowners than their neighbors.", "Neighborhood Defenders, reviewed", "https://www.planetizen.com/blogs/110079-review-neighborhood-defenders"),
+         None, None, None, None, None),
     ]),
 ]
 
@@ -226,6 +227,7 @@ def build():
         raise SystemExit("Downtown and the outer suburbs are no longer the highest and lowest: rewrite the sentence about where.")
     E = html.escape
     rows, sections, tiles, linked, total = [], [], [], 0, 0
+    sourced = 0
     for gid, gname, harms in GROUPS:
         items, seen = [], 0
         for name, adds, who, repair, say, pick, fact, src, url in harms:
@@ -246,14 +248,16 @@ def build():
                 shown = '<p class="rec">%s. <a href="%s" data-n="%d">See the %s</a></p>' % (E(text, False), E(link), n, "%s %s" % (num(n), many if n != 1 else what))
             else:
                 shown = '<p class="rec"><span class="und">Medianville can’t show this yet</span></p>'
+            sourced += bool(src)
+            cite = '<p class="src">%s <a href="%s">%s</a></p>' % (E(fact, False), E(url), E(src, False)) if src else '<p class="src">No checked source yet</p>'
             items.append('''      <li>
         <h3>%s</h3>
         <p class="adds">%s</p>
         <dl><div><dt>Who carries it</dt><dd>%s</dd></div><div><dt>What could build it back up</dt><dd>%s</dd></div></dl>
         %s
-        <p class="src">%s <a href="%s">%s</a></p>
-      </li>''' % (E(name, False), E(adds, False), E(who, False), E(repair, False), shown, E(fact, False), E(url), E(src, False)))
-            rows.append([gname, name, adds, who, repair, text, "https://medianville.jasonjames.works/" + link[3:] if link else "", fact, src, url])
+        %s
+      </li>''' % (E(name, False), E(adds, False), E(who, False), E(repair, False), shown, cite))
+            rows.append([gname, name, adds, who, repair, text, "https://medianville.jasonjames.works/" + link[3:] if link else "", fact or "", src or "", url or ""])
         linked += seen
         sections.append('''  <details class="grp" id="%s"%s>
     <summary><h2>%s</h2><span>%d harms, %d with records</span></summary>
@@ -266,7 +270,7 @@ def build():
     bars = "\n".join('      <tr><th scope="row">%s</th><td><i style="width:%.0f%%" aria-hidden="true"></i></td><td class="n">%s%%</td></tr>' % (l, 100 * float(b) / top, b) for l, b in zip(lab, v["bars"]))
     with open(os.path.join(OUT, "page.template"), encoding="utf-8") as f:
         page = f.read()
-    for k, x in {"groups": "\n".join(sections), "bars": bars, "total": str(total), "linked": str(linked), "blank": str(total - linked), "adults": v["adults"],
+    for k, x in {"groups": "\n".join(sections), "bars": bars, "total": str(total), "linked": str(linked), "blank": str(total - linked), "sourced": str(sourced), "unsourced": str(total - sourced), "adults": v["adults"],
                  "three": v["three"], "none": v["none"], "down": v["down"], "outer": v["outer"], "b0": v["bars"][0], "b3": v["bars"][3], "gas": "%.2f" % GAS, "help_work": v["help_work"]}.items():
         page = page.replace("{{%s}}" % k, x)
     if "{{" in page:

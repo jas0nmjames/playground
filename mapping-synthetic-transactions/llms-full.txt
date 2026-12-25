@@ -39,7 +39,7 @@ llms.txt, the About page, the data dictionary, the runs, the districts and the b
 - [The data explorer](https://medianville.jasonjames.works/explorer/): the same day as tables to filter, search and group
 - [The systems lens](https://medianville.jasonjames.works/systems-lens/): one composite block in each district, as layers of circumstances
 - [About](https://medianville.jasonjames.works/about/)
-- [Externalities](https://medianville.jasonjames.works/externalities/): how a day’s transactions affect people and places that had no say in them. 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, fair markets and power), with who carries each, a source, and links to the records where there are any ([as CSV](https://medianville.jasonjames.works/externalities/externalities.csv))
+- [Externalities](https://medianville.jasonjames.works/externalities/): how a day’s transactions affect people and places that had no say in them. 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, fair markets and power), with who carries each, a source where one has been checked, and links to the records where there are any ([as CSV](https://medianville.jasonjames.works/externalities/externalities.csv))
 - [Environmental and societal impact](https://medianville.jasonjames.works/impact/): energy, carbon and water estimates with ranges, the people who labeled the data, open-source and data credits, and tokens per milestone ([as CSV](https://medianville.jasonjames.works/impact/milestones.csv))
 - [The archive](https://medianville.jasonjames.works/archive/): earlier viewers, frozen as they shipped
 
@@ -170,7 +170,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 ## Data explorer
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn’t work* counts what the run’s summary calls a failure, 7,003 on the baseline day: the 5,847 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,156 records of other kinds that ended declined, abandoned, failed or rescheduled. The Activity panel’s Failures in the city count the same 7,003.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn’t work* counts what the run’s summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel’s Failures in the city count the same 7,012.
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
@@ -184,7 +184,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ## Externalities
 
-**Externalities**, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own)).
+**Externalities**, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source where one has been checked, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own)).
 
 [Try it →](https://medianville.jasonjames.works/externalities/)
 
@@ -442,7 +442,7 @@ Every published run has exactly these columns in each table, except v1, which ha
 | `block_id` | The block whose household made the record, or empty. | blocks.py |
 | `block_pattern` | The first pattern in that block the record matches, or empty. | blocks.py |
 | `context_ids` | The circumstances that pattern links to, separated by `;`. | blocks.py |
-| `worked_tags` | What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. The rules are in `reference/medianville-worked-tags.md`. v1 has no such column. | worked.py |
+| `worked_tags` | What worked, `;`-separated, from the nine tags below; empty for none. Ordinary completion gets no tag. v1 has no such column. | worked.py |
 
 **`record_type` values:** `purchase` 79,038, `public_service_encounter` 40,221, `bill_payment` 30,822, `non_monetary_job` 22,484, `transfer` 8,805, `income` 6,654, `failed_attempt` 5,847, `tax` 5,531, `insurance_claim` 5,387, `benefit_issuance` 3,649, `b2b` 3,163, `benefit_redemption` 1,194.
 
@@ -653,11 +653,7 @@ Help is a kind of record, not a separate table (designs: `reference/medianville-
 - **context.py**: the code that writes public_services_context.csv, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/context.py
 - **text.py**: https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/text.py
 - **sample_records.py**: the tool that prints records as cards for reading, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/tools/sample_records.py
-- **trust.py**: the code that adds the trust records, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/trust.py
-- **jobs.py**: the code that gives workers a more exact job title, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/jobs.py
-- **worked.py**: the code that tags what worked, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/worked.py
-- **help_jobs.py**: the code that adds help between households, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/help_jobs.py
-- **help_gaps.py**: the code that adds circles, mutual aid and rides, https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/help_gaps.py
+- **trust.py, jobs.py, worked.py, help_jobs.py, help_gaps.py**: the code for the trust records, job titles, what worked and help, in https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/medianville_sim/
 - **month record**: https://medianville.jasonjames.works/agents/month.md
 
 ---

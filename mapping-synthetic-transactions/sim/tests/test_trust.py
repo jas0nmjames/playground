@@ -40,7 +40,7 @@ def busy(tmp_path_factory):
         m.setattr(trust, "CARD_FRAUD", trust.CARD_FRAUD * 4)
         m.setattr(trust, "BACK_PAY_A_YEAR", trust.BACK_PAY_A_YEAR * 500)
         for name in ("INTERRUPTED_A_DAY", "PACKAGES_A_DAY", "SAT_WITH_A_DAY", "CAME_BY_A_DAY"):
-            m.setattr(trust, name, getattr(trust, name) * 10)
+            m.setattr(trust, name, getattr(trust, name) * (30 if name == "INTERRUPTED_A_DAY" else 10))
         sim, _ = simulate.run_day(trust_cfg(), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
     return sim, out
 

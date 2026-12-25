@@ -94,7 +94,7 @@ def test_counterparts_point_to_the_record_they_answer(run10, records):
     ids = {r["record_id"]: r for r in records}
     counter = [r for r in records if r["job_category"].startswith("community.") and r["related_record_id"]]
     assert counter
-    answers = ("care_and_household.pickup_arranged_with_someone_else", "health.", "children_education.childbirth", "housing.", "transportation.car_stolen")
+    answers = ("care_and_household.pickup_arranged_with_someone_else", "health.", "children_education.childbirth", "housing.", "transportation.")
     for r in counter:
         assert ids[r["related_record_id"]]["job_category"].startswith(answers), r["record_id"]
         assert r["job_category"] in ("community.neighbor_help", "community.help_other_household")

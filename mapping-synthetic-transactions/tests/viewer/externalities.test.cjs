@@ -13,8 +13,8 @@ const SHOTS = process.env.SHOTS;
       await page.goto(url + 'externalities/');
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/externalities-${w}.png`, fullPage: true });
       const s = await page.evaluate(() => ({ open: [...document.querySelectorAll('details[open]')].map((d) => d.id), harms: document.querySelectorAll('.harms > li').length,
-        src: document.querySelectorAll('.harms .src a[href^="https://"]').length, blank: document.querySelectorAll('.harms .und, .harms a[href*="#lens="]').length }));
-      assert.deepStrictEqual(s.open, ['relationships'], 'relationships starts open'); assert.strictEqual(s.src, s.harms, 'every harm has a source');
+        unsourced: [...document.querySelectorAll('.harms .src')].filter((e) => e.textContent === 'No checked source yet').length, src: document.querySelectorAll('.harms .src a[href^="https://"]').length, blank: document.querySelectorAll('.harms .und, .harms a[href*="#lens="]').length }));
+      assert.deepStrictEqual(s.open, ['relationships'], 'relationships starts open'); assert.strictEqual(s.src + s.unsourced, s.harms, 'every harm has a source or says it has none');
       await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll at ' + w);
       links = await page.evaluate(() => [...document.querySelectorAll('a[data-n]')].map((a) => ({ href: a.getAttribute('href').slice(3), n: +a.dataset.n, text: a.textContent })));
