@@ -30,6 +30,8 @@ header.top { display:flex; align-items:center; gap:10px 18px; padding:10px 20px;
 .chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; line-height:1.3; }
 nav.site { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
 nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight:600; font-size:14px; color:var(--ink2); display:flex; align-items:center; text-decoration:none; line-height:1.3; }
+@media (max-width:420px) { nav.site { gap:0; } nav.site a { padding:5px 7px; font-size:13px; white-space:nowrap; } }
+@media (max-width:359px) { nav.site { flex-wrap:wrap; border-radius:20px; } }
 nav.site a:hover { background:var(--page); color:var(--ink); }
 nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
 main { padding:32px 16px 56px; }
@@ -754,6 +756,7 @@ footer a { color:var(--ink2); }
   <nav class="site" aria-label="Site">
     <a href="../">The city</a>
     <a href="../explorer/">Data</a>
+    <a href="../externalities/">Externalities</a>
     <a href="./" aria-current="page">About</a>
     <a href="../feedback/">Feedback</a>
   </nav>
@@ -773,6 +776,7 @@ footer a { color:var(--ink2); }
       <li><a href="#real">What’s real and what isn’t, and the limits</a></li>
       <li><a href="#blind">What Medianville can’t see yet</a></li>
       <li><a href="#city">The city</a>, <a href="#explorer">the data explorer</a> and <a href="#lens">the systems lens</a></li>
+      <li><a href="#externalities">Externalities</a></li>
       <li><a href="#method">How it was made</a></li>
       <li><a href="#sources">Data sources</a></li>
       <li><a href="#next">What’s next</a></li>
@@ -830,7 +834,7 @@ footer a { color:var(--ink2); }
   <p>Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.</p>
   <ul>
     <li><strong>Help over time.</strong> Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.</li>
-    <li><strong>Costs to the planet.</strong> Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place.</li>
+    <li><strong>Costs to the planet.</strong> Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. <a href="../externalities/">Externalities</a> lists these harms beside the ones the records can count.</li>
     <li><strong>Wealth.</strong> The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.</li>
     <li><strong>History as an input.</strong> History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.</li>
     <li><strong>Time beyond one day.</strong> Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.</li>
@@ -866,6 +870,9 @@ footer a { color:var(--ink2); }
 <p>The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.</p>
 <p><strong>What helped, and where the selected record sits.</strong> A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026">4.10</a>). On a phone the lens is a full-height stack with a bottom sheet (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026">4.12</a>). On a laptop its layers and loops sit in a drawer behind a Layers button, which leaves the drawing more room (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026">4.13</a>). In the Miniature, the selected record’s or household’s block is outlined on the board, or its district’s cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026">4.11</a>).</p>
 <p><a href="https://medianville.jasonjames.works/#lens=larkin/district">Try it →</a></p>
+<h2 id="externalities">Externalities</h2>
+<p><strong>Externalities</strong>, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day’s records where there are any (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own">6.12</a>).</p>
+<p><a href="https://medianville.jasonjames.works/externalities/">Try it →</a></p>
 <!-- END features-about -->
 
   <h2 id="method">How it was made</h2>
@@ -980,7 +987,7 @@ footer a { color:var(--ink2); }
     <dd>Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 800 detailed records (500 in the first run, 300 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.</dd>
   </dl>
   <p>Every design decision, and why, is in the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md">decision log</a>.</p>
-  <p>What making it drew on, from energy and water to the people who labeled the data and the open work it rests on, is on <a href="../impact/">Environmental and societal impact</a>.</p>
+  <p>What making it drew on, from energy and water to the people who labeled the data and the open work it rests on, is on <a href="../impact/">Environmental and societal impact</a>. How a day’s transactions affect people and places that had no say in them is on <a href="../externalities/">Externalities</a>.</p>
 
   <h2 id="links">Links</h2>
   <ul class="links">
@@ -998,7 +1005,7 @@ footer a { color:var(--ink2); }
   </ul>
 </article>
 <footer>
-  <p>Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="../">The city</a> · <a href="../explorer/">Data</a> · <a href="../impact/">Impact</a> · <a href="../llms.txt">For agents</a></p>
+  <p>Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="../">The city</a> · <a href="../explorer/">Data</a> · <a href="../externalities/">Externalities</a> · <a href="../impact/">Impact</a> · <a href="../llms.txt">For agents</a></p>
   <p>Privacy-friendly analytics by <a href="https://plausible.io/">Plausible</a></p>
 </footer>
 </main>
