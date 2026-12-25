@@ -83,7 +83,7 @@ def check_helped(c, where, ids):
 
 def test_what_helped():
     """Decision 4.10: every circumstance says which side it is on, every block has what helped of its own, and the citywide
-    list (what helped in every block) is set beside circumstances that exist."""
+    list (what helped, or did both, in every block) is set beside circumstances that exist."""
     d = doc()
     ids_of = {b["id"]: {c["id"] for c in b["contexts"]} for b in d["blocks"]}
     for b in d["blocks"]:
@@ -96,9 +96,11 @@ def test_what_helped():
     assert d["citywide"], "the citywide list is empty"
     seen = set()
     for c in d["citywide"]:
-        assert c["side"] == "helped" and c["layer"] in ("hist", "pol", "econ", "env", "soc") and len(c["rep"]) == 2, c["id"]
+        assert c["side"] in ("helped", "mixed") and c["layer"] in ("hist", "pol", "econ", "env", "soc") and len(c["rep"]) == 2, c["id"]
         assert c["id"] not in seen and all(c["id"] not in ids for ids in ids_of.values()), c["id"]
         seen.add(c["id"])
+        if c["side"] == "mixed":  # did both: "left" is the other side, and it isn't set beside anything
+            assert c["left"] and len(c["lines"]) == 2 and c["evidence_ids"] and not c["under"], c["id"]
         beside = c["beside"]
         assert isinstance(beside, dict) and set(beside) <= set(ids_of), c["id"]
         for bid, xs in beside.items():

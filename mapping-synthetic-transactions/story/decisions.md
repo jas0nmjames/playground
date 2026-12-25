@@ -774,6 +774,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The published days have no `worked_tags` column until the next rebuild. Until then Find and the explorer leave the subject out, frictions included, so one side never shows alone. Test: tests/viewer/find-worked.test.cjs, on a copy of the day with the column added.
 - **Who:** Jason chose A from the wireframes; Claude added the matching explorer filter. **When:** 2026-12-24.
 
+### 3.80 A trust record opens as a ledger, then what happened next
+- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Decided:** A scam, a theft, a disputed charge or a short paycheck opens in the city as "What it cost" (lost, came back, time spent), then "What happened next", with links to the records that followed. An answer to an older loss uses the same layout. In the data explorer, a Trust filter with three parts (Broke, Held, Repair) shows a table of what was lost, what came back and how it ended.
+- **Considered:** Steps from loss to repair in time order (mostly blank for an answer, since the earlier steps fall on days the record can't show), and three cards above every topic in the explorer. Jason compared the versions side by side at phone size (project files trust-wireframes/side-by-side/).
+- **When it shows:** Only on days that carry the trust records, so nothing changes until the rebuild. The lens's four entries (the right to dispute a charge, social trust, congregations and youth leagues, weak odds of getting lost pay back) don't depend on the days and show once merged.
+- **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

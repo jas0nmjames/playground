@@ -120,6 +120,11 @@ def test_blocks_json_gains_plan_coordinates_only():
             b["contexts"] = [c for c in b["contexts"] if not (c.get("side") == "helped" and "left" in c)]
             for c in b["contexts"]:
                 c.pop("side", None)
+    # decision 3.80 (Dec 24) added one circumstance to Larkin, "Weak odds of getting lost pay back" (P5); no pattern links to it yet
+    for d in (stripped, before):
+        for b in d["blocks"]:
+            if b["id"] == "larkin":
+                b["contexts"] = [c for c in b["contexts"] if c["id"] != "P5"]
     # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
     DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text", "t"}  # "t" is also a draw type, which is a small loss of strictness that the spelling sweep (3.27) accepted for one thread line
     def blank(o):

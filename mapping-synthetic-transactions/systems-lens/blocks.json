@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else. Each circumstance's 'side' says whether it hurt, helped or did both; the 'citywide' list holds what helped in every block.",
+ "note": "Composite circumstances on invented blocks, drawn from documented US patterns. Loops are hypotheses. The simulator reads 'select' and each pattern's 'match' to tag records; the lens reads everything else. Each circumstance's 'side' says whether it hurt, helped or did both; the 'citywide' list holds what helped, or did both, in every block.",
  "blocks": [
   {
    "id": "pelham",
@@ -2711,6 +2711,51 @@
       6.3
      ],
      "draw": {}
+    },
+    {
+     "id": "P5",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "today",
+     "layer": "pol",
+     "side": "hurt",
+     "title": "Weak odds of getting lost pay back",
+     "lines": [
+      "Few workers get",
+      "shorted pay back"
+     ],
+     "body": "An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.",
+     "under": [
+      "EC1"
+     ],
+     "rep": [
+      9.5,
+      5.5
+     ],
+     "evidence_ids": [
+      "E201",
+      "E205"
+     ],
+     "draw": {
+      "2": [
+       {
+        "t": "icon",
+        "kind": "circle",
+        "c": 9.5,
+        "r": 5.5
+       },
+       {
+        "t": "label",
+        "c": 9.5,
+        "r": 5.5,
+        "text": "back pay is rare",
+        "dx": 24,
+        "dy": -10
+       }
+      ]
+     }
     }
    ],
    "patterns": [
@@ -6859,6 +6904,37 @@
       6.3
      ],
      "draw": {}
+    },
+    {
+     "id": "HL3",
+     "types": [
+      "soc",
+      "cult"
+     ],
+     "year": "today",
+     "layer": "soc",
+     "side": "helped",
+     "title": "Congregations and youth leagues",
+     "lines": [
+      "Congregations and youth",
+      "leagues, run by volunteers"
+     ],
+     "body": "Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more community nonprofits per 100,000 residents went with a murder rate about 9% lower and a violent crime rate about 6% lower.",
+     "left": "People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024.",
+     "contested": "Whether this reaches theft, or towns this small: the study covers cities, and we found no confirmed effect on property crime.",
+     "evidence_ids": [
+      "E105",
+      "E222"
+     ],
+     "beside": [
+      "S1"
+     ],
+     "under": [],
+     "rep": [
+      9.5,
+      6.3
+     ],
+     "draw": {}
     }
    ],
    "patterns": [
@@ -9287,6 +9363,66 @@
    "under": [],
    "rep": [
     7.5,
+    6.3
+   ],
+   "draw": {}
+  },
+  {
+   "id": "HC5",
+   "types": [
+    "pol",
+    "econ"
+   ],
+   "year": "1978 on",
+   "layer": "pol",
+   "side": "helped",
+   "title": "The right to dispute a charge",
+   "lines": [
+    "The right to dispute",
+    "a charge you didn't make"
+   ],
+   "body": "If a bank needs more than 10 business days to look into an electronic payment you didn't make, it generally has to credit your account while it looks.",
+   "left": "People who sent the money themselves, even to a scammer: those payments generally aren't covered. Nor are stolen SNAP benefits, which federal money stopped replacing for thefts on or after December 21, 2024.",
+   "evidence_ids": [
+    "E218",
+    "E219"
+   ],
+   "beside": {
+    "pelham": [
+     "DW1"
+    ]
+   },
+   "under": [],
+   "rep": [
+    7.5,
+    6.3
+   ],
+   "draw": {}
+  },
+  {
+   "id": "HC6",
+   "types": [
+    "soc"
+   ],
+   "year": "today",
+   "layer": "soc",
+   "side": "mixed",
+   "title": "Social trust",
+   "lines": [
+    "Social trust: about a third",
+    "say most people can be trusted"
+   ],
+   "body": "In a 2023–24 Pew survey, 34% of adults said most people can be trusted, down from 46% in 1972. Trust can make it easier to lend, hire and leave a package on the porch.",
+   "left": "Where trust is low, people often have good reasons in how others and institutions have treated them.",
+   "contested": "How low it is: a 2025 survey that asked the question differently found 55%.",
+   "evidence_ids": [
+    "E221",
+    "E230"
+   ],
+   "beside": {},
+   "under": [],
+   "rep": [
+    5.5,
     6.3
    ],
    "draw": {}

@@ -7,7 +7,7 @@ from .engine import Sim
 from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
-from . import day_a, day_b, day_c, day_e, help_jobs, jobs, help_gaps
+from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, trust
 
 
 def build(cfg, log=print):
@@ -69,6 +69,9 @@ def simulate(sim, log=print):
     n_help = help_jobs.run_day(sim)   # last, on its own streams: every record above is exactly as before
     if n_help:
         log("  help between households: %d records" % n_help)
+    n_trust = trust.run_day(sim)     # off unless TRUST is set; after the help jobs, on its own streams
+    if n_trust:
+        log("  trust broken and repaired: %d records" % n_trust)
     n_gaps = help_gaps.run_day(sim)   # off unless HELP_GAPS is set; last of all, on its own streams
     if n_gaps:
         log("  rides, savings circles and mutual aid: %d records" % n_gaps)

@@ -186,9 +186,27 @@ def assumption_rows(sim, S=None):
     a("scam attempts", "0.42% of adults (0.67% of those 65 and older) deal with one; 1.4% lose money", "frequency of fraud contacts", "estimate")
     a("consumer expenditure shares", "housing 33.9%, transportation 16.5%, food 13.0%, insurance and pensions 12.4% (2025); healthcare 7.9%, entertainment 4.6%, apparel 2.5%, education 2.0% (2024)",
       "comparison targets in summary.md", "BLS Consumer Expenditure Surveys")
+    if P.get("TRUST"):
+        trust_assumptions(a)
     if P.get("HELP_GAPS"):
         gaps_assumptions(a)
     return A
+
+
+def trust_assumptions(a):
+    """Rows for the trust records (trust.py; reference/medianville-trust-design.md). Written only when TRUST is on."""
+    a("card fraud", "16% of adults a year; 27% first hear from their bank; 9.4% (credit) and 18.5% (bank card) not made whole",
+      "one answer for every dispute that starts; the people who hear today are not the people who filed today", "SHED 2025; BJS 2021")
+    a("scam losses", "8% of adults a year have non-card fraud and 65% of them lose money; not fully repaid: debit 40%, payment app 66%, bank transfer 51%, crypto 83%",
+      "varies by income and by age (60 and older 14% less often, larger losses); a loss cannot be more than the person has", "SHED 2025; FTC 2024")
+    a("scam details", "spread of losses, how much a part refund returns, and the story told", "no source sets these", "estimate")
+    a("household theft", "thefts from home 85.2, break-ins 10.5, cars 6.3 per 1,000 households a year; urban, suburban and rural ratios 181.6 : 96.1 : 48.3",
+      "varies only by urban, suburban and rural; never by race, income or single district; violent crime and vandalism are left out", "BJS NCVS 2025 (preliminary) and 2024")
+    a("what was stolen", "bikes, packages, tools, phones; $15 to $900; cars around $11,000; $500 deductible", "no source sets these", "estimate")
+    a("police reports", "19% of thefts, 43% of break-ins and 72% of car thefts are reported; 17% solved", "police appear only as somewhere people may report to", "BJS NCVS 2024; FBI 2025")
+    a("shorted pay", "4.4% of workers, 11.5% in the lowest-paid third; about $110 for each week of pay, at most 35% of the check",
+      "partial: the source counts pay below the minimum wage and misses unpaid overtime and kept tips; government employers left out", "Cleveland Fed 2025; estimate for the cap and the split")
+    a("people who step in", "2 scams stopped, 6 packages taken in and about 3 visits after a loss a day", "no rate exists; the visits are existing neighbor help with a new reason", "estimate")
 
 
 def gaps_assumptions(a):

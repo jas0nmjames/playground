@@ -113,7 +113,7 @@
   // A failure is what the run's summary counts: any failed attempt, and anything declined, abandoned, failed or rescheduled. Partial counts as done.
   const isFail = (ty, oc) => ty === 11 || oc === 2 || oc === 3 || oc === 4 || oc === 5;
   const vkOf = (ty, oc) => isFail(ty, oc) ? 'fail' : ty === 10 ? 'unpaid' : ty === 2 || ty === 3 ? 'income' : ty === 1 || ty === 6 || ty === 9 ? 'bill' : ty === 8 ? 'service' : 'purchase';
-  const FRICTION = { wait: 'long wait', distance: 'too far', no_transit: 'no transit', hours_mismatch: 'closed when they got there', missing_document: 'missing document', language: 'language barrier', disability_access: 'not accessible', digital_barrier: 'online barrier', fee: 'fee', insufficient_funds: 'not enough money', pending_hold: 'money on hold', benefits_cliff: 'benefits cliff', eligibility_confusion: 'eligibility confusion', out_of_stock: 'out of stock', outage: 'outage', caregiving_conflict: 'caregiving conflict', schedule_volatility: 'schedule changed', scam_attempt: 'scam attempt', price_spike: 'price spike', paperwork: 'paperwork', repeat_trip: 'repeat trip', other: 'other' };
+  const FRICTION = { wait: 'long wait', distance: 'too far', no_transit: 'no transit', hours_mismatch: 'closed when they got there', missing_document: 'missing document', language: 'language barrier', disability_access: 'not accessible', digital_barrier: 'online barrier', fee: 'fee', insufficient_funds: 'not enough money', pending_hold: 'money on hold', benefits_cliff: 'benefits cliff', eligibility_confusion: 'eligibility confusion', out_of_stock: 'out of stock', outage: 'outage', caregiving_conflict: 'caregiving conflict', schedule_volatility: 'schedule changed', scam_attempt: 'scam attempt', price_spike: 'price spike', paperwork: 'paperwork', repeat_trip: 'repeat trip', other: 'other', theft: 'stolen', short_pay: 'pay came up short' };
   const WHY = Object.keys(FRICTION), DIST = ['', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']; // under 32 reasons, so a record's fit in one number
   const NUM = new Set(['amount_gross', 'amount_paid_by_user', 'amount_paid_by_third_party', 'imputed_public_cost', 'sales_tax', 'fee_amount', 'time_minutes', 'wait_minutes', 'travel_miles']);
   const COLS = ['record_id', 'timestamp_local', 'record_type', 'job_category', 'job_statement', 'actor_person_id', 'household_id', 'from_party_id', 'to_party_id', 'beneficiary_person_id', 'district', 'channel', 'payment_method', 'amount_gross', 'amount_paid_by_user', 'amount_paid_by_third_party', 'third_party_payer', 'funding_level', 'imputed_public_cost', 'sales_tax', 'fee_type', 'fee_amount', 'time_minutes', 'wait_minutes', 'travel_miles', 'travel_mode', 'outcome', 'friction_tags', 'lens_tags', 'related_record_id', 'narrative', 'block_id', 'block_pattern', 'context_ids', 'worked_tags'];
@@ -241,6 +241,8 @@
     if (c('timestamp_local') < 0 || c('record_type') < 0) throw new Error('records.csv is missing its columns');
     const cT = c('timestamp_local'), cTy = c('record_type'), cCat = c('job_category'), cHH = c('household_id'), cFr = c('from_party_id'), cTo = c('to_party_id'), cG = c('amount_gross'), cU = c('amount_paid_by_user'), c3 = c('amount_paid_by_third_party'), cMin = c('time_minutes'), cOut = c('outcome'), cNar = c('narrative'), cId = c('record_id'), cDist = c('district'), cFri = c('friction_tags'), cOk = c('worked_tags');
     D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), dc: new Uint8Array(cap), why: new Uint32Array(cap), way: new Uint32Array(cap), ok: new Uint8Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
+    // answers to an earlier loss carry the loss as their gross; only what came back moved today
+    const cLens = c('lens_tags'), MOVED = new Map(), ANSWERED = new Set(['money_services.dispute_answered', 'money_services.scam_claim_answered', 'transportation.car_theft_claim_paid']);
     const cBlk = c('block_id'), cPat = c('block_pattern'), cAct = c('actor_person_id'), cBen = c('beneficiary_person_id');
     const MK = { walk: 1, car: 2, carpool: 2, ride_from_family_or_friend: 2, paratransit: 3 }; // movers: walkers, cars, paratransit vans (buses, bikes and ambulances are not drawn)
     // per-minute counts the sound uses for traffic, buses, people walking and people out in person
@@ -295,6 +297,8 @@
       r._from = from || hhP || to || unknown; r._to = to || hhP || r._from;
       r._hh = hhP || (r._from.type === 'household' ? r._from : r._to.type === 'household' ? r._to : r._from);
       r._vk = vkOf(ty, oc);
+      if (cs === 'money_services.scam_loss' && cLens >= 0 && R.str(cLens).split(';').includes('trust')) r._vk = 'fail'; // the payment went through, the job didn't (trust.js)
+      if (ANSWERED.has(cs)) MOVED.set(i, c3 < 0 ? 0 : R.num(c3)); else if (r._vk !== 'fail' && cs === 'money_services.scam_reported_to_bank') MOVED.set(i, 0);
       if (ty === 5 && r._vk !== 'fail' && hhP && r._to === hhP && r._from !== hhP) r._vk = 'income'; // a transfer in (child support, a savings circle's pot) is money in, not out
       // where a failure's × lands (view architecture item 6, decision 3.3 revised): where the attempt stopped. In person,
       // that's the place (the store that declined the card, the closed office); a missed bus, its stop; with no trip
@@ -325,7 +329,7 @@
     const cm = new Float64Array(n + 1), cf = new Int32Array(n + 1), cu = new Float64Array(n + 1), hourly = new Float64Array(24);
     recs.forEach((r, k) => {
       const ii = r._i, vk = r._vk;
-      cm[k + 1] = cm[k] + (vk !== 'fail' && vk !== 'unpaid' ? D.amt[ii] : 0);
+      cm[k + 1] = cm[k] + (vk !== 'fail' && vk !== 'unpaid' ? MOVED.has(ii) ? MOVED.get(ii) : D.amt[ii] : 0);
       cf[k + 1] = cf[k] + (vk === 'fail' ? 1 : 0);
       cu[k + 1] = cu[k] + (vk === 'unpaid' ? D.mins[ii] : 0);
       if (D.type[ii] === 0) hourly[Math.min(23, Math.floor(r._t / 60))]++;
@@ -403,11 +407,11 @@
   function patchWords() {
     const cat = H.catLabel, out = H.outcomeWord, why = H.reason, meth = H.methodLabel;
     H.catLabel = (r) => (r._real ? nice(r.job_category) : cat(r));
-    H.outcomeWord = (r) => (!r._real ? out(r) : r._vk !== 'fail' ? 'Completed' : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
+    H.outcomeWord = (r) => (!r._real ? out(r) : r._vk !== 'fail' ? 'Completed' : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
     H.reason = (r) => {
       if (!r._real) return why(r);
       if (r._vk !== 'fail') return '';
-      const tags = String(r.friction_tags || '').split(';').filter(Boolean).map((t) => FRICTION[t] || t.replace(/_/g, ' '));
+      const tags = String(r.friction_tags || '').split(';').filter((t) => t && t !== 'theft' && t !== 'short_pay').map((t) => FRICTION[t] || t.replace(/_/g, ' '));
       const head = /missed_bus/.test(r.job_category) ? 'Missed the bus' : `${H.outcomeWord(r)} · ${nice(r.job_category)}`;
       return tags.length ? `${head} · ${tags.join(', ')}` : head;
     };
@@ -415,6 +419,14 @@
     H.WORKED = D.H.worked_tags != null ? WORKED : []; // empty on a day built before the column
     H.WHYS = WHY.map((k) => ({ id: k, label: FRICTION[k].charAt(0).toUpperCase() + FRICTION[k].slice(1) }));
     H.methodLabel = (r) => (r._real && M[r.payment_method] ? M[r.payment_method] : meth(r));
+    // A trust record's own links, both ways: what it answers, and what followed from it (trust.js). Built once, reading only the kinds that can link.
+    let KIDS = null;
+    const relOf = (r) => { RD.p = D.off[r._i]; RD.row(); return D.H.related_record_id == null ? '' : RD.str(D.H.related_record_id); };
+    H.trustNext = (r) => {
+      if (!KIDS) { KIDS = new Map(); for (const q of H.records) if (MVTrust.LINKED.has(MVTrust.kind(q))) { const p = relOf(q); if (p) (KIDS.get(p) || KIDS.set(p, []).get(p)).push(q); } }
+      const out = [], go = (id) => { for (const q of KIDS.get(id) || []) if (MVTrust.is(q)) { out.push(q); go(q.record_id); } };
+      go(r.record_id); return out.sort((a, b2) => a._t - b2._t);
+    };
     // The words Find reads for a transaction: its narrative, what it was for, who it was with and, for a failure, why. Read straight
     // from the CSV bytes, so going through the whole day does not leave every record's full row in memory.
     const RD = new Reader(D.bytes), cN = D.H.narrative, cF = D.H.friction_tags, CAT = new Map();
