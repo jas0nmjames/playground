@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Externalities · Medianville</title>
+<meta name="description" content="Externalities: how a simulated day’s transactions affect people and places that had no say in them, who carries each harm, what could build things back up, and what the records can and can’t say.">
+<link rel="canonical" href="https://medianville.jasonjames.works/externalities/">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
+<meta property="og:title" content="Externalities · Medianville">
+<meta property="og:description" content="Externalities: how a simulated day’s transactions affect people and places that had no say in them, who carries each harm, what could build things back up, and what the records can and can’t say.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Externalities: the impact page's design system. No JavaScript. */
+:root { --page:#F3F5F8; --surface:#FFFFFF; --ink:#0E1B2E; --ink2:#5B6676; --line:#DDE2EA; --ctrl:#7D8797; --blue:#1F5AF0; --r:12px;
+  --shadow:0 1px 2px rgba(14,27,46,.06), 0 6px 20px rgba(14,27,46,.08); --ui: Figtree, "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:16px; }
+body { margin:0; font-family:var(--ui); color:var(--ink); background:var(--page); font-variant-numeric:tabular-nums lining-nums; -webkit-font-smoothing:antialiased; line-height:1.6; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+a { color:var(--blue); text-underline-offset:2px; }
+.skip { position:absolute; left:-999px; top:8px; background:var(--surface); padding:8px 12px; border-radius:8px; z-index:5; }
+.skip:focus { left:8px; }
+header.top { display:flex; align-items:center; gap:10px 18px; padding:10px 20px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-right:auto; }
+.brand b { font-size:18px; font-weight:700; letter-spacing:-.01em; }
+.chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; line-height:1.3; }
+nav.site { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight:600; font-size:14px; color:var(--ink2); display:flex; align-items:center; text-decoration:none; line-height:1.3; }
+@media (max-width:420px) { nav.site { gap:0; } nav.site a { padding:5px 7px; font-size:13px; white-space:nowrap; } }
+@media (max-width:359px) { nav.site { flex-wrap:wrap; border-radius:20px; } }
+nav.site a:hover { background:var(--page); color:var(--ink); }
+nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
+main { padding:32px 16px 56px; }
+article { max-width:60rem; margin:0 auto; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:36px 44px 40px; }
+article > * { max-width:68ch; }
+h1 { font-size:36px; line-height:1.1; letter-spacing:-.02em; margin:14px 0 14px; }
+.lede { font-size:18px; color:var(--ink); }
+h2 { font-size:22px; line-height:1.25; letter-spacing:-.01em; margin:40px 0 10px; padding-top:24px; border-top:1px solid var(--line); }
+h3 { font-size:16px; margin:22px 0 6px; }
+p, li { font-size:16px; }
+p { margin:0 0 14px; }
+ul, ol { padding-left:22px; margin:0 0 14px; }
+li { margin:0 0 6px; }
+li::marker { color:var(--ink2); }
+.note { font-size:14.5px; color:var(--ink2); }
+footer { max-width:60rem; margin:18px auto 0; padding:0 4px; font-size:13px; color:var(--ink2); }
+footer a { color:var(--ink2); }
+.kicker { font-size:13px; font-weight:700; color:var(--ink2); text-decoration:none; }
+.kicker:hover { color:var(--blue); }
+.und { display:inline-block; font-size:13px; font-weight:700; color:var(--ink2); border:1.5px dashed var(--ctrl); border-radius:999px; padding:1px 10px; white-space:nowrap; line-height:1.5; }
+.key { list-style:none; padding:0; margin:18px 0 26px; display:grid; gap:4px; }
+.key li { margin:0; }
+article > .grp { max-width:none; }
+.grp { border-top:1px solid var(--line); }
+.grp > summary { display:flex; align-items:center; gap:4px 14px; min-height:60px; padding:10px 0; cursor:pointer; list-style:none; }
+.grp > summary::-webkit-details-marker { display:none; }
+.grp > summary::before { content:""; flex:none; width:9px; height:9px; margin:0 4px 0 3px; border:solid var(--ink2); border-width:0 2px 2px 0; transform:rotate(-45deg); }
+.grp[open] > summary::before { transform:rotate(45deg); }
+.grp > summary h2 { margin:0; padding:0; border:0; flex:1; }
+.grp > summary span { font-size:14.5px; color:var(--ink2); }
+.harms { list-style:none; margin:0 0 20px; padding:0; }
+.harms > li { display:grid; grid-template-columns:15rem 1fr; gap:4px 28px; margin:0; padding:18px 0 16px; border-top:1px solid var(--line); }
+.harms h3 { margin:0; font-size:17px; line-height:1.3; }
+.harms p { margin:0; }
+.harms .adds { grid-column:1; font-size:14.5px; color:var(--ink2); line-height:1.45; grid-row:2 / span 3; }
+.harms dl { grid-column:2; grid-row:1 / span 2; margin:0 0 8px; display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; font-size:15px; line-height:1.45; }
+.harms dt { font-size:13px; font-weight:700; color:var(--ink2); }
+.harms dd { margin:0; }
+.harms .rec { grid-column:2; font-weight:600; line-height:1.45; }
+.harms .src { grid-column:2; font-size:14px; color:var(--ink2); line-height:1.45; margin-top:4px; }
+table.several { border-collapse:collapse; width:100%; max-width:34rem; margin:6px 0 18px; }
+table.several caption { text-align:left; font-size:15px; font-weight:700; padding:0 0 8px; }
+table.several th { text-align:left; font-weight:400; font-size:15px; width:9.5rem; padding:5px 0; }
+table.several td { padding:5px 0; }
+table.several i { display:block; height:14px; border-radius:4px; background:#3A4558; }
+table.several .n { width:4rem; text-align:right; font-weight:700; font-size:15px; }
+@media (max-width:640px) {
+  header.top { padding:10px 16px; }
+  main { padding:16px 0 40px; }
+  article { border-radius:0; box-shadow:none; padding:24px 16px 28px; }
+  h1 { font-size:30px; }
+  .lede { font-size:17px; }
+  footer { padding:0 16px; }
+  .grp > summary { flex-wrap:wrap; }
+  .grp > summary h2 { font-size:19px; flex:1 0 calc(100% - 40px); }
+  .grp > summary span { padding-left:30px; }
+  .harms > li { display:block; }
+  .harms .adds { margin:2px 0 10px; }
+  .harms dl { grid-template-columns:1fr; gap:8px; margin-bottom:10px; }
+  table.several th { width:7.6rem; }
+}
+</style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+  <div class="brand">
+    <b>Medianville</b>
+    <span class="chip">Simulated city · no real people</span>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">The city</a>
+    <a href="../explorer/">Data</a>
+    <a href="../externalities/" aria-current="page">Externalities</a>
+    <a href="../about/">About</a>
+    <a href="../feedback/">Feedback</a>
+  </nav>
+</header>
+
+<main id="content">
+<article>
+  <a class="kicker" href="../about/">About Medianville</a>
+  <h1>Externalities</h1>
+  <p class="lede">How a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other.</p>
+  <p>This page lists {{total}} of these harms in five groups: who carries each one, what could build things back up, and what Medianville’s baseline day, Wednesday, March 3, 2027, can say about it. The records can speak to {{linked}} of the {{total}}. The other {{blank}} are listed anyway, because a harm that isn’t counted still lands on someone. Many land on the same people: see <a href="#several">who carries several at once</a>.</p>
+
+{{groups}}
+
+  <h2 id="several">Who carries several at once</h2>
+  <p>These harms don’t arrive one at a time. Five things can make a day harder to arrange: a tight budget, caring for someone, night or changing hours, no car, and a disability in a city not built around it.</p>
+  <p>Of the {{adults}} adults living in homes, <strong>{{three}} live with three or more</strong> of these, and {{none}} live with none. Three or more applies to {{down}}% of adults Downtown and {{outer}}% in the outer suburbs.</p>
+  <table class="several">
+    <caption>Adults who had something fail, get declined or be given up on March 3</caption>
+    <tbody>
+{{bars}}
+    </tbody>
+  </table>
+  <p>Black feminist thinkers have long made this point: looking at one thing at a time can hide what happens to people who live with several. Kimberlé Crenshaw named it <a href="https://hawksites.newpaltz.edu/wom220/files/2020/02/Crenshaw-Demarginalizing-The-Intersection-of-Race-and-Sex.pdf">intersectionality</a> in 1989, writing about how the law treated race and sex. The <a href="https://uwaterloo.ca/equity-diversity-inclusion-anti-racism/catalogs/educational-catalogue-resources/1977-black-feminist-statement-combahee-river-collective">Combahee River Collective</a> had described interlocking oppressions in 1977.</p>
+  <p><strong>Race isn’t in this chart, and it should be.</strong> The simulator assigns race from each district’s mix, and then race changes nothing else. A chart here would make real gaps look small. In real life they aren’t: one study found Black and Hispanic Americans breathe <a href="https://www.osti.gov/pages/biblio/1499052-inequity-consumption-goods-services-adds-racialethnic-disparities-air-pollution-exposure">56% and 63% more fine-particle pollution</a> than their own spending causes. The history behind gaps like these is in the <a href="../systems-lens/">systems lens</a>.</p>
+
+  <h2 id="method">How to read this</h2>
+  <ul>
+    <li><strong>“Externality”</strong> is economists’ word for an effect that falls on someone outside a transaction and isn’t in its price. This page uses it broadly: some harms here, such as lost sleep, also fall on the person in the transaction, and some come from work or rules rather than a purchase.</li>
+    <li><strong>The city is simulated.</strong> The counts describe a made-up day and partly reflect its rules. When help falls through and the person has a job, the simulator usually gives work as the reason, so {{help_work}} isn’t evidence of how often work gets in the way.</li>
+    <li><strong>The five things aren’t equal, or harms in themselves.</strong> Caring for someone and having a disability are parts of a life. The chart shows where demands meet, not how hard anyone’s life is, and it doesn’t show that one caused the other.</li>
+    <li><strong>What could build things back up</strong> lists common approaches. None were tested here, and people disagree about some of them.</li>
+    <li><strong>Gallons of gas</strong> are estimated from money spent, at about ${{gas}} a gallon.</li>
+    <li><strong>Sources</strong> are national or global and aren’t about Medianville. They were checked through search summaries, not read in full. Tell us if one <a href="../feedback/">looks wrong</a>.</li>
+    <li><strong>The groups</strong> draw on work that counts what markets leave out, including the <a href="https://www.uvm.edu/d10-files/documents/2025-05/2018_VT_Genuine_Progress_Indicators_Report.pdf">Genuine Progress Indicator</a>, <a href="https://www.eurekalert.org/news-releases/1100183">doughnut economics</a> and <a href="https://srdc.msstate.edu/sites/default/files/2023-05/Community-Capitals-Framework-Writeup-Oct-2014.pdf">community capitals</a>.</li>
+  </ul>
+  <p class="note"><a href="externalities.csv">Download the list (CSV)</a> · What making Medianville itself used is on <a href="../impact/">Environmental and societal impact</a>.</p>
+</article>
+<footer>
+  <p>Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="../">The city</a> · <a href="../explorer/">Data</a> · <a href="../about/">About</a> · <a href="../llms.txt">For agents</a></p>
+  <p>Privacy-friendly analytics by <a href="https://plausible.io/">Plausible</a></p>
+</footer>
+</main>
+</body>
+</html>
