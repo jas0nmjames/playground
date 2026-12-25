@@ -36,7 +36,7 @@ async function pass(url, browser, size) {
   const b0 = await box('find-btn'); await page.evaluate(() => document.getElementById('find-btn').click());
   const p0 = await box('find-pop'); assert.ok(Math.abs(p0.x - b0.x) < 1 && Math.abs(p0.y - b0.y) < 1, 'the field opens where the button was'); assert.strictEqual((await box('find-btn')).w, 0, 'one search control at a time');
   assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'find-in');
-  assert.deepStrictEqual((await view()).groups, ['Try searching for']); await shot('empty');
+  assert.deepStrictEqual((await view()).groups, ['Look for', 'Try searching for']); await shot('empty');
   await page.evaluate(() => document.getElementById('find-x').click()); assert.ok(!(await view()).open); assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'find-btn');
   const t0 = Date.now(); await type('missed bus');
   await until(() => document.querySelectorAll('#find-list .row').length > 0);

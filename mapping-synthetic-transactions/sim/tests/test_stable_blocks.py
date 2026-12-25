@@ -228,9 +228,9 @@ def test_sidecars_list_exactly_the_rows_whose_tags_change_and_block_ids_hold_sti
         with zipfile.ZipFile(p) as z, z.open(zip_member(z, "records.csv")) as f:
             rd = csv.reader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
             head = next(rd)
-            assert head[-3:] == ["block_id", "block_pattern", "context_ids"]
+            assert head[31:] == ["block_id", "block_pattern", "context_ids", "worked_tags"]
             for row in rd:
-                old, new = row[-3:], retag(row, pats, pin)
+                old, new = row[31:34], retag(row, pats, pin)
                 if row[0] in side:
                     assert side[row[0]] == new and old != new, (p, row[0])
                     changed += 1
