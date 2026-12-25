@@ -163,4 +163,4 @@ To rebuild: run the 19 days as in "Rebuilding them" above at `559c0cb1`, then `p
 
 **Found on the way.** On days when the senior center is closed, the community help step takes home-delivered meals out and the rows after them move up. In a carried run (the March month) the links between days still pointed at the old rows. Fixed in `carry.py`; one-day runs, which are what is published here, were never affected.
 
-To rebuild: as in "The Dec 23 rebuild" above at the manifest's commit, then write each day's `legs.csv` to `data/runs/v2/legs/<date>.csv.gz` with `gzip -n -9` and update `legs_sha256` and `legs_for` in the manifest.
+To rebuild: as in "The Dec 23 rebuild" above at the manifest's commit, then run `python3 tools/pack_legs.py`, which writes each day's walks to `data/runs/v2/legs/<date>.csv.gz` from its zip and names them in the manifest.

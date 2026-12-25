@@ -33,7 +33,10 @@
    "handwritten": 320,
    "tags": "data/runs/v2/tags-v2.1/2027-03-03.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "261de379d8df698131b924791b68dbbaf7d167df2019bdd78daab5df6b5a17e4"
+   "tags_for": "261de379d8df698131b924791b68dbbaf7d167df2019bdd78daab5df6b5a17e4",
+   "legs": "data/runs/v2/legs/2027-03-03.csv.gz",
+   "legs_sha256": "6ad453d1bb1430bd8547cec3654592649fd37c9df2991d6e6861d13448600a41",
+   "legs_for": "261de379d8df698131b924791b68dbbaf7d167df2019bdd78daab5df6b5a17e4"
   },
   {
    "id": "v2-2027-07-05",
@@ -50,7 +53,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-07-05.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "2db133e600af66615059793f195bf598c2069416bf79dd16ba13b3424b5524ef"
+   "tags_for": "2db133e600af66615059793f195bf598c2069416bf79dd16ba13b3424b5524ef",
+   "legs": "data/runs/v2/legs/2027-07-05.csv.gz",
+   "legs_sha256": "821ff2d669602cf56763cd1aabf18cd6bfabc82063fd18713e2775ac40b9c802",
+   "legs_for": "2db133e600af66615059793f195bf598c2069416bf79dd16ba13b3424b5524ef"
   },
   {
    "id": "v2-2027-10-11",
@@ -67,7 +73,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-11.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "6ab3806d26e707fffc043c3f44148b1e1e175a19fb874bd62929759005da054c"
+   "tags_for": "6ab3806d26e707fffc043c3f44148b1e1e175a19fb874bd62929759005da054c",
+   "legs": "data/runs/v2/legs/2027-10-11.csv.gz",
+   "legs_sha256": "f3a48d5a0b5a4040d2a3f1c12777c7ee485a6a215eaec8df7115a4ac13015299",
+   "legs_for": "6ab3806d26e707fffc043c3f44148b1e1e175a19fb874bd62929759005da054c"
   },
   {
    "id": "v2-2027-10-09",
@@ -84,7 +93,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-09.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "26831f2c8346de9f477a84c543f8676afc52d80d0e6d1406e3b4b9eac82054dd"
+   "tags_for": "26831f2c8346de9f477a84c543f8676afc52d80d0e6d1406e3b4b9eac82054dd",
+   "legs": "data/runs/v2/legs/2027-10-09.csv.gz",
+   "legs_sha256": "27b2781fd32f4e1df32fcdd3dab8d6ee0ffd263efa6b9f03dadb38a78d56cd96",
+   "legs_for": "26831f2c8346de9f477a84c543f8676afc52d80d0e6d1406e3b4b9eac82054dd"
   },
   {
    "id": "v2-2027-10-10",
@@ -101,7 +113,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-10.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "e8ad4c548bc5ca35d1b8dd07cedca54194536e0ad84035780a123d7bbb0c37fb"
+   "tags_for": "e8ad4c548bc5ca35d1b8dd07cedca54194536e0ad84035780a123d7bbb0c37fb",
+   "legs": "data/runs/v2/legs/2027-10-10.csv.gz",
+   "legs_sha256": "a99af9938e9e264027f7c808a0078a4dce5666be9d25f1c7d546db056111564f",
+   "legs_for": "e8ad4c548bc5ca35d1b8dd07cedca54194536e0ad84035780a123d7bbb0c37fb"
   },
   {
    "id": "v2-2027-03-02",
@@ -118,7 +133,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-03-02.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "5b65a8a94af032d9eca3a17f93ca1e5dedec70bab0efe001c1cce6c5be525b18"
+   "tags_for": "5b65a8a94af032d9eca3a17f93ca1e5dedec70bab0efe001c1cce6c5be525b18",
+   "legs": "data/runs/v2/legs/2027-03-02.csv.gz",
+   "legs_sha256": "c8237fafe84e7c723993ec49bf26773329edf9a4ce4e37d70df66ef01bc71982",
+   "legs_for": "5b65a8a94af032d9eca3a17f93ca1e5dedec70bab0efe001c1cce6c5be525b18"
   },
   {
    "id": "v2-2027-09-01",
@@ -135,7 +153,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-09-01.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "b52f8cd3aea326af67d98fbf46b473cd15ebe0f65f665780581a386efc1bad9d"
+   "tags_for": "b52f8cd3aea326af67d98fbf46b473cd15ebe0f65f665780581a386efc1bad9d",
+   "legs": "data/runs/v2/legs/2027-09-01.csv.gz",
+   "legs_sha256": "e03dc40e39cc22c6296be890f75da7a0a38e8e8d71718e251bb5fe1d5f704e09",
+   "legs_for": "b52f8cd3aea326af67d98fbf46b473cd15ebe0f65f665780581a386efc1bad9d"
   },
   {
    "id": "v2-2027-11-03",
@@ -152,7 +173,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-11-03.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "8a5e7519976250fd8fb8a6c836a40224d14c6489e9a572186b7979d51a4c6d22"
+   "tags_for": "8a5e7519976250fd8fb8a6c836a40224d14c6489e9a572186b7979d51a4c6d22",
+   "legs": "data/runs/v2/legs/2027-11-03.csv.gz",
+   "legs_sha256": "c3e1f47365bc405e1e1049471188a3d0e7f5e602edb2edfff1826f656f8a0f2b",
+   "legs_for": "8a5e7519976250fd8fb8a6c836a40224d14c6489e9a572186b7979d51a4c6d22"
   },
   {
    "id": "v2-2027-10-13",
@@ -169,7 +193,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-13.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "fe3a36169e56184fc8ffd268b343ce7ae2de56808807e55e5a073f5662182384"
+   "tags_for": "fe3a36169e56184fc8ffd268b343ce7ae2de56808807e55e5a073f5662182384",
+   "legs": "data/runs/v2/legs/2027-10-13.csv.gz",
+   "legs_sha256": "42fe6eb5705ecb8b92090d320e3381075da35e1f7026f4c2601c42110b3b7bcd",
+   "legs_for": "fe3a36169e56184fc8ffd268b343ce7ae2de56808807e55e5a073f5662182384"
   },
   {
    "id": "v2-2027-10-20",
@@ -186,7 +213,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-20.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "f4042764f3216cb02a73b1bbc5cc95b0fe56f0a3e285a55f3e8d8aa19a77c94c"
+   "tags_for": "f4042764f3216cb02a73b1bbc5cc95b0fe56f0a3e285a55f3e8d8aa19a77c94c",
+   "legs": "data/runs/v2/legs/2027-10-20.csv.gz",
+   "legs_sha256": "9d53257766ada5273305121fb4f8a5ca2c8ef76bebb9f1391de5a51861067f0c",
+   "legs_for": "f4042764f3216cb02a73b1bbc5cc95b0fe56f0a3e285a55f3e8d8aa19a77c94c"
   },
   {
    "id": "v2-2027-10-27",
@@ -203,7 +233,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-27.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "95186fd777734ac1c5ec07ba0ae1099543eca9ac68fb2685c99b6f674d1b41d2"
+   "tags_for": "95186fd777734ac1c5ec07ba0ae1099543eca9ac68fb2685c99b6f674d1b41d2",
+   "legs": "data/runs/v2/legs/2027-10-27.csv.gz",
+   "legs_sha256": "c6902376b6f09e891e087fc0725298476f60790099589e8913736ffd65879eb7",
+   "legs_for": "95186fd777734ac1c5ec07ba0ae1099543eca9ac68fb2685c99b6f674d1b41d2"
   },
   {
    "id": "v2-2027-10-08",
@@ -220,7 +253,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-08.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "d5269c4dff7859ba1db79576b922790226136b62f8385ad92d5af53bb4779f18"
+   "tags_for": "d5269c4dff7859ba1db79576b922790226136b62f8385ad92d5af53bb4779f18",
+   "legs": "data/runs/v2/legs/2027-10-08.csv.gz",
+   "legs_sha256": "693e64a110080806ea86e825287bc53775226e1379df8e79718c341953a1f191",
+   "legs_for": "d5269c4dff7859ba1db79576b922790226136b62f8385ad92d5af53bb4779f18"
   },
   {
    "id": "v2-2027-10-15",
@@ -237,7 +273,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-15.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "e3f8c1f28934082da4a059afa94602fb4dd1546a623bee3de93e79cda668305f"
+   "tags_for": "e3f8c1f28934082da4a059afa94602fb4dd1546a623bee3de93e79cda668305f",
+   "legs": "data/runs/v2/legs/2027-10-15.csv.gz",
+   "legs_sha256": "d55b5015cd4883ce3e34f065ee85db49d7e1d015cbc12e7346604bc784ac0d49",
+   "legs_for": "e3f8c1f28934082da4a059afa94602fb4dd1546a623bee3de93e79cda668305f"
   },
   {
    "id": "v2-2027-03-16",
@@ -254,7 +293,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-03-16.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "28d7edfb6c89afab9301bea04c047964d4633c99b024d59af489bdc3a3154211"
+   "tags_for": "28d7edfb6c89afab9301bea04c047964d4633c99b024d59af489bdc3a3154211",
+   "legs": "data/runs/v2/legs/2027-03-16.csv.gz",
+   "legs_sha256": "db516d8fe862ce0c35c59b59bf10da352b8961f6495d7a86847fae3a7444529b",
+   "legs_for": "28d7edfb6c89afab9301bea04c047964d4633c99b024d59af489bdc3a3154211"
   },
   {
    "id": "v2-2027-10-05",
@@ -271,7 +313,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-05.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "48f22fb7d30db5c58bcf19e5a52dd2eaef235461229f952aa4c180be18f8ed5c"
+   "tags_for": "48f22fb7d30db5c58bcf19e5a52dd2eaef235461229f952aa4c180be18f8ed5c",
+   "legs": "data/runs/v2/legs/2027-10-05.csv.gz",
+   "legs_sha256": "dd4375fa6b5d018a1e27c6e8bf109dc6192b9f1b4df49900360d6185bcbbdee2",
+   "legs_for": "48f22fb7d30db5c58bcf19e5a52dd2eaef235461229f952aa4c180be18f8ed5c"
   },
   {
    "id": "v2-2027-10-14",
@@ -288,7 +333,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-14.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "10a9e52eaba38a03ca9b2cf18ec58c799b34e9503b87ce42f47c69813ec04815"
+   "tags_for": "10a9e52eaba38a03ca9b2cf18ec58c799b34e9503b87ce42f47c69813ec04815",
+   "legs": "data/runs/v2/legs/2027-10-14.csv.gz",
+   "legs_sha256": "564498a6c73b4800751022d94ce21e53435ceca094b490cc1d4a6a540e55275d",
+   "legs_for": "10a9e52eaba38a03ca9b2cf18ec58c799b34e9503b87ce42f47c69813ec04815"
   },
   {
    "id": "v2-2027-10-26",
@@ -305,7 +353,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-10-26.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "190cfd5f3828dd68111b38838d604c7c34def26742187037498124ff171872d5"
+   "tags_for": "190cfd5f3828dd68111b38838d604c7c34def26742187037498124ff171872d5",
+   "legs": "data/runs/v2/legs/2027-10-26.csv.gz",
+   "legs_sha256": "831852506614c3f9f53fae299ce66c6da6d85bd2e9c5cdec7eeb9d95d08bd47a",
+   "legs_for": "190cfd5f3828dd68111b38838d604c7c34def26742187037498124ff171872d5"
   },
   {
    "id": "v2-2027-01-19",
@@ -322,7 +373,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-01-19.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "f51776099f748995f14974b5327b2eafe3fe0785ff8ac0703f310c8f2f6be39b"
+   "tags_for": "f51776099f748995f14974b5327b2eafe3fe0785ff8ac0703f310c8f2f6be39b",
+   "legs": "data/runs/v2/legs/2027-01-19.csv.gz",
+   "legs_sha256": "da9f38cb92d7af4cf4e0f4cbff427266f51f6452cadfe6565841f70f6aa86a2f",
+   "legs_for": "f51776099f748995f14974b5327b2eafe3fe0785ff8ac0703f310c8f2f6be39b"
   },
   {
    "id": "v2-2027-07-22",
@@ -339,7 +393,10 @@
    "handwritten": 0,
    "tags": "data/runs/v2/tags-v2.1/2027-07-22.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "e220060db66f35ce4d534e6491b80b56c1b01711905b7697dd3e72e185dbf2f5"
+   "tags_for": "e220060db66f35ce4d534e6491b80b56c1b01711905b7697dd3e72e185dbf2f5",
+   "legs": "data/runs/v2/legs/2027-07-22.csv.gz",
+   "legs_sha256": "537f41cf95e56bfaa3ab0e3c88126a7ff251660fa6def3c57d4a572c22251004",
+   "legs_for": "e220060db66f35ce4d534e6491b80b56c1b01711905b7697dd3e72e185dbf2f5"
   }
  ]
 }
