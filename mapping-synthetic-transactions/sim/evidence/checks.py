@@ -65,7 +65,7 @@ def task_rate(r, age):
         if "a ride to" in r["narrative"]:
             return TASK_WAGE["ride"]
     return REPLACEMENT_RATE
-HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help")   # the jobs that count as help to another household
+HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help", "mutual_aid")   # the jobs that count as help to another household
 VOL_BANDS = ((15, 19), (20, 24), (25, 34), (35, 44), (45, 54), (55, 64), (65, 200))
 WEEKEND_CLASSES = ("holiday_major", "holiday_minor", "saturday", "sunday")
 # Help metrics pooled over the typed days that are Monday-Friday and not holidays (design section 7 states them for a weekday).
@@ -262,7 +262,55 @@ def measure_rows(records, households, S=None, persons=None):
     m["records"] = len(records)
     m.update(measure_help(records, persons))
     m.update(measure_trust(records, households, persons))
+    m.update(measure_gaps(records, households, persons))
     return m
+
+
+# --- the community help that was missing (CG- targets; reference/medianville-community-help-gaps-design.md, section 5) --------
+# pooled over the typed days: metric -> (numerator, denominator)
+GAPS_RATIOS = {"ride_driver_share": ("health_riders_driven", "health_riders"), "tax_volunteers_per_return": ("tax_volunteers", "tax_returns_free")}
+
+
+def measure_gaps(records, households, persons):
+    """Counts for the CG- targets. Nothing here but riders, tax volunteers and closed-day meals happens with HELP_GAPS off."""
+    m = Counter()
+    cars = {h["household_id"]: int(float(h["vehicles"] or 0)) for h in households if not h["household_type"].startswith("group_quarters")}
+    driven = {r["related_record_id"] for r in records if kind(r) in HELP_JOBS and r["related_record_id"] and "a ride to " in r["narrative"]}
+    riders, helped, paid, pot = set(), set(), 0.0, 0.0
+    for r in records:
+        k = kind(r)
+        if r["travel_mode"] == "ride_from_family_or_friend" and r["job_category"].startswith("health.") and k != "health_premium" and cars.get(r["household_id"]) == 0:
+            riders.add(r["actor_person_id"])
+            if r["record_id"] in driven:
+                helped.add(r["actor_person_id"])
+        elif k == "appointment_missed_no_ride":
+            m["missed_no_ride"] += 1
+            m["missed_no_ride_" + ("car" if cars.get(r["household_id"]) else "no_car")] += 1
+        elif k == "free_tax_preparation" and r["outcome"] == "completed":
+            m["tax_returns_free"] += 1
+        elif k == "volunteering" and r["outcome"] == "completed":
+            m["volunteer_shifts"] += 1
+            m["tax_volunteers"] += "Free Tax Help" in r["narrative"]
+        elif k == "home_delivered_meal":
+            m["meals_delivered"] += 1
+        elif k == "savings_circle_payment" and r["outcome"] == "completed":
+            paid += money(r["amount_gross"])
+        elif k == "savings_circle_payout":
+            pot += money(r["amount_gross"])
+            m["circles_met"] += 1
+        elif k == "mutual_aid":
+            m["mutual_aid"] += 1
+    m["health_riders"], m["health_riders_driven"] = len(riders), len(helped)
+    m["circle_gap"] = abs(round(paid - pot, 2))
+    age = {p["person_id"]: int(p["age"]) for p in persons or ()}
+    for p in persons or ():
+        if age[p["person_id"]] >= 18 and p["household_id"] in cars:
+            m["adults_" + ("car" if cars[p["household_id"]] else "no_car")] += 1
+    senior = any(kind(r) == "volunteering" and "Senior Services" in r["narrative"] for r in records)
+    m["meals_without_volunteers"] = 0 if senior else m["meals_delivered"]
+    keys = ["health_riders", "health_riders_driven", "missed_no_ride", "missed_no_ride_car", "missed_no_ride_no_car", "adults_car", "adults_no_car", "tax_returns_free", "tax_volunteers",
+            "volunteer_shifts", "meals_delivered", "meals_without_volunteers", "circles_met", "circle_gap", "mutual_aid"]
+    return {k: m[k] for k in keys}
 
 
 def read_csv(path):
@@ -297,6 +345,16 @@ def year_value(metric, days):
         # every day counts the same: theft doesn't vary by kind of day, and there are too few a day to weight
         rate = lambda p: sum(d["m"].get("thefts_" + p, 0) for d in days) / max(1, days[0]["m"].get("homes_" + p, 0))
         return rate(metric.split("_")[1]) / rate("suburban") if rate("suburban") else None
+    if metric in GAPS_RATIOS:
+        num, den = (sum(d["weight"] * d["m"].get(k, 0) for d in days) for k in GAPS_RATIOS[metric])
+        return num / den if den else 0.0
+    if metric in ("missed_no_ride_weekday", "missed_no_ride_ratio"):
+        wk = [d for d in days if d.get("cls") not in WEEKEND_CLASSES]
+        P = lambda k: sum(d["weight"] * d["m"].get(k, 0) for d in wk)
+        if metric == "missed_no_ride_weekday":
+            return P("missed_no_ride") / sum(d["weight"] for d in wk) if wk else 0.0
+        with_car = P("missed_no_ride_car") / max(1, P("adults_car"))
+        return P("missed_no_ride_no_car") / max(1, P("adults_no_car")) / with_car if with_car else 0.0
     if metric == "cash_share_rural":
         num = sum(d["weight"] * d["m"]["rural_cash_payments"] for d in days)
         den = sum(d["weight"] * d["m"]["rural_payments"] for d in days)
@@ -348,7 +406,7 @@ def fmt(metric, v):
         return "yes" if v >= 1 else "no"
     if metric.endswith("_pp"):
         return "%.3f" % v
-    if metric.endswith(("_per_helper", "_ratio")):
+    if metric.endswith(("_per_helper", "_per_return", "_ratio")):
         return "%.2f" % v
     return "{:,.1f}".format(v) if abs(v) < 1000 else "{:,.0f}".format(v)
 

@@ -109,6 +109,10 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .feed { list-style:none; margin:0; padding:0 8px 16px; overflow:auto; flex:1; min-height:0; }
 .row { display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:12px; align-items:center; width:100%; border:0; background:none; text-align:left; padding:9px 12px; border-radius:10px; color:inherit; cursor:pointer; min-height:56px; }
 .row:hover { background:var(--page); }
+.dayseg { margin:0 0 6px; max-width:100%; }
+.seg.dayseg label { padding:4px 9px; font-size:13px; white-space:nowrap; }
+.helpin { background:var(--page); border-radius:10px; box-shadow:inset 3px 0 0 var(--ink2); margin:3px 0; }
+.helpin .giver { margin:0; padding:0 12px 9px 56px; font-size:13px; color:var(--ink2); }
 .row.sel { background:#E8EEFE; box-shadow:inset 3px 0 0 var(--blue); }
 .row .main { min-width:0; }
 .row .cp { display:flex; align-items:center; gap:6px; font-weight:500; font-size:14.5px; min-width:0; }
@@ -474,8 +478,9 @@ body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a
 .hh-list small { color:var(--ink2); font-size:12.5px; }
 .hh-list button > span:first-child small { display:block; }
 /* a person named on a record's sheet: opens their day */
-.kv button.who { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:right; }
-@media (pointer: coarse) { .kv button.who { min-height:44px; } }
+.kv button.who, .giver button.who { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:right; }
+.giver button.who { text-align:left; }
+@media (pointer: coarse) { .kv button.who, .giver button.who { min-height:44px; } }
 .stands { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink2); }
 /* printed map sheet */
 svg.quad text { font-family:var(--ui); }
@@ -532,7 +537,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 /* touch screens: every control at least 44 px on its shorter side, the size Apple and Google give for a fingertip
    (mice keep the tighter sizes above). Last in the sheet so it wins over the layout rules. */
 @media (pointer: coarse) {
-  .seg label, .card .seg label { min-height:38px; } /* with the 3 px track the switch is 44 tall, level with the buttons */
+  .seg label, .card .seg label, .seg.dayseg label { min-height:38px; } /* with the 3 px track the switch is 44 tall, level with the buttons */
   #speedseg label { min-width:44px; }
   .iconbtn, .compass { width:44px; height:44px; }
   .btn, .lensbtn, .sndbtn, .hdlink, #menu-btn, #drawer-btn { min-height:44px; }
@@ -2508,7 +2513,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'district': case 'nb': return areaHTML(v);
       case 'stop': return stopHTML(v);
       case 'scenery': return sceneryHTML(v);
-      default: return hhDayHTML(v.id, v.person);
+      default: return hhDayHTML(v.id, v.person, v.show);
     }
   }
   // ring on the Miniature's building, or in Full scale the ring and the tint (item 4)
@@ -2752,9 +2757,34 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const p = H.party.get(hh), mine = (r) => r.actor_person_id === pid || r.beneficiary_person_id === pid || r.from_party_id === pid || r.to_party_id === pid;
     return H.records.filter((r) => (r.household_id === hh || r._from === p || r._to === p) && mine(r));
   }
-  function hhDayHTML(id, person) {
+  // help from others is part of a household's day (design: reference/medianville-community-help-gaps-design.md, 2.2). It is
+  // completed help another household gave someone here, or its turn at a savings circle's pot, which is on its own record.
+  // The explorer's household page keeps the same rule (helpFor).
+  const HELP_JOBS = /^(community\.(help_other_household|neighbor_help|mutual_aid)|care_and_household\.(caregiving_visit|caregiving_purchase_for_family_member|escort_to_appointment|covered_missed_aide_shift|hospital_visit_to_relative|hospital_bedside_time))$/;
+  const isPot = (r) => r.job_category === 'money_services.savings_circle_payout';
+  function helpedBy(r, p) { // 'other' (another household), 'circle' or ''
+    if (r._vk === 'fail') return '';
+    if (r._hh === p) return isPot(r) ? 'circle' : '';
+    const job = r.job_category;
+    if (HELP_JOBS.test(job)) return r._to === p || (H.personHH && H.personHH.get(r.beneficiary_person_id) === p) ? 'other' : '';
+    // money sent by phone counts only when it answers something, such as a bill that came up short; the rest is rent shares and gifts
+    return job === 'money_services.p2p_transfer' && r._to === p && r.related_record_id ? 'other' : '';
+  }
+  function hhRecords(id) { const p = H.party.get(id); return H.records.filter((r) => r.household_id === id || helpedBy(r, p)); }
+  // a row of the day: the household's own as anywhere else; help from others marked, with the person who gave it a tap away
+  function dayRow(r, p) {
+    const by = helpedBy(r, p); if (!by) return rowHTML(r);
+    const mins = Math.round(r.time_minutes), amt = r._vk === 'unpaid' ? (mins < 60 ? `${mins} min` : H.fmtHours(mins)) : H.fmtMoney(r.amount_gross), src = by === 'circle' ? 'From the circle' : 'From another household', what = H.catLabel(r);
+    const g = by === 'other' && H.personHH ? H.personHH.get(r.actor_person_id) : null;
+    return `<li class="helpin"><button class="row" data-id="${r.record_id}" aria-label="${esc(sentence(`${what}. ${src}. ${amt}. ${H.fmt(r._t)}`))}">${iconSVG(r._vk)}<span class="main"><span class="cp"><span class="nm">${esc(what)}</span></span><span class="sub"><b>${src}</b></span></span><span class="amt ${by === 'circle' ? 'in' : ''}">${amt}<span class="tm">${H.fmt(r._t)}</span></span></button>${g ? `<p class="giver">Given by ${/^(8|11-|18-)/.test(personName(r.actor_person_id)) ? 'an' : 'a'} ${whoBtn(r.actor_person_id, g.id)}</p>` : ''}</li>`;
+  }
+  const DAY_SHOW = [['all', 'Everything'], ['own', 'This household'], ['help', 'Help from others']];
+  function hhDayHTML(id, person, show = 'all') {
     if (person) return personDayHTML(id, person);
-    const p = H.party.get(id), all = H.records.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
+    const p = H.party.get(id), full = hhRecords(id), any = full.some((r) => helpedBy(r, p)), all = full.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx);
+    if (!any) show = 'all';
+    const list = show === 'own' ? all : show === 'help' ? full.filter((r) => helpedBy(r, p)) : full, now = list.filter((r) => r._i < S.idx), later = list.filter((r) => r._i >= S.idx);
+    const pick = any ? `<fieldset class="seg dayseg"><legend>Show in this day</legend>${DAY_SHOW.map(([k, l]) => `<input type="radio" name="dayshow" id="ds-${k}" value="${k}"${k === show ? ' checked' : ''}><label for="ds-${k}">${l}</label>`).join('')}</fieldset>` : '';
     const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
     const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
     const db = !p.block && Lens.districtBlock(p.dist);
@@ -2764,8 +2794,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
       ${membersHTML(id)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
-      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
-      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
+      <h3>So far today</h3>${pick}${now.length ? `<ul class="feed inline">${now.slice().reverse().map((r) => dayRow(r, p)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => dayRow(r, p)).join('')}</ul>` : ''}`;
   }
   const personName = (pid) => (H.personLabel ? H.personLabel(pid) : 'Person ' + pid);
   const whoBtn = (pid, hid) => `<button type="button" class="who" data-person="${esc(pid)}" data-hh="${esc(hid)}">${esc(personName(pid))}</button>`;
@@ -2775,9 +2805,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<h3>${except ? 'Lives with' : 'Who lives here'}</h3><ul class="hh-list">${ids.map((q) => `<li><button type="button" data-person="${esc(q)}" data-hh="${esc(id)}"><span>${esc(personName(q))}<small>${esc([H.personRel ? H.personRel(q) : '', q].filter(Boolean).join(' · '))}</small></span><small>Their day ›</small></button></li>`).join('')}</ul>`;
   }
   function personDayHTML(id, pid) {
-    const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
-    const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
-    const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
+    const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), own = so.filter((r) => helpedBy(r, p) !== 'other'), later = all.filter((r) => r._i >= S.idx);
+    const inn = own.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = own.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
+    const un = own.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = own.filter((r) => r._vk === 'fail').length;
     const db = !p.block && Lens.districtBlock(p.dist);
     return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(personName(pid))}</h2><p class="dim">${esc([H.personRel ? H.personRel(pid) : '', whereOf(p)].filter(Boolean).join(' · '))} · so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
@@ -2786,8 +2816,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <p class="dim small">Their household’s paths stay drawn on the city while this is open.</p>
       ${membersHTML(id, pid)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${explorerGo('person', pid, `${esc(pid)}: who they are and every record`)}</div>
-      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
-      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
+      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => dayRow(r, p)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => dayRow(r, p)).join('')}</ul>` : ''}`;
   }
   function hhLensHTML(p, so) {
     const b = Lens.block(p.block), n = so.filter((r) => r._pat).length;
@@ -3633,6 +3663,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       await setView(b.dataset.view);
       b.focus({ preventScroll: true }); // focus stays on the switch
     }));
+    // a household's day: everything, its own records, or help from others. The choice lasts while its sheet is in the trail
+    $('#sheet-body').addEventListener('change', (e) => {
+      if (e.target.name !== 'dayshow') return;
+      const v = Sheet.stack[Sheet.stack.length - 1]; if (!v || v.type !== 'hhday') return;
+      v.show = e.target.value; Sheet.render(true); const n = $('#ds-' + v.show); n && n.focus({ preventScroll: true });
+    });
     $$('input[name="blur"]').forEach((i) => i.addEventListener('change', () => { S.blur = i.value; views.mini && views.mini.setBlur(i.value); }));
     $$('input[name="speed"]').forEach((i) => i.addEventListener('change', () => {
       if (i.value === 'live') { S.speed = LIVE; seek(nowMinutes()); say(`Live: playing at real speed from ${H.fmt(S.t)}.`); }
@@ -4033,7 +4069,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
   // a household's day, paused just after its last record so the sheet lists the whole day (keepTime: a link's own t= stands)
   function followHousehold(id, keepTime) {
-    let last = null; for (const r of H.records) if (r.household_id === id) last = r;
+    const last = hhRecords(id).pop() || null;
     setPlaying(false); if (last && !keepTime) seek(last._t + 0.01);
     openHouseholdDay(id);
     if (smallScreen()) openDrawer(true);

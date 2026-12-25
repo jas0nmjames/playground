@@ -299,6 +299,7 @@
       r._vk = vkOf(ty, oc);
       if (cs === 'money_services.scam_loss' && cLens >= 0 && R.str(cLens).split(';').includes('trust')) r._vk = 'fail'; // the payment went through, the job didn't (trust.js)
       if (ANSWERED.has(cs)) MOVED.set(i, c3 < 0 ? 0 : R.num(c3)); else if (r._vk !== 'fail' && cs === 'money_services.scam_reported_to_bank') MOVED.set(i, 0);
+      if (ty === 5 && r._vk !== 'fail' && hhP && r._to === hhP && r._from !== hhP) r._vk = 'income'; // a transfer in (child support, a savings circle's pot) is money in, not out
       // where a failure's × lands (view architecture item 6, decision 3.3 revised): where the attempt stopped. In person,
       // that's the place (the store that declined the card, the closed office); a missed bus, its stop; with no trip
       // (online, by phone or mail, an autopay that bounced), the home. Every failure raises its place's flag, homes included.

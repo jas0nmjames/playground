@@ -188,6 +188,8 @@ def assumption_rows(sim, S=None):
       "comparison targets in summary.md", "BLS Consumer Expenditure Surveys")
     if P.get("TRUST"):
         trust_assumptions(a)
+    if P.get("HELP_GAPS"):
+        gaps_assumptions(a)
     return A
 
 
@@ -205,6 +207,16 @@ def trust_assumptions(a):
     a("shorted pay", "4.4% of workers, 11.5% in the lowest-paid third; about $110 for each week of pay, at most 35% of the check",
       "partial: the source counts pay below the minimum wage and misses unpaid overtime and kept tips; government employers left out", "Cleveland Fed 2025; estimate for the cap and the split")
     a("people who step in", "2 scams stopped, 6 packages taken in and about 3 visits after a loss a day", "no rate exists; the visits are existing neighbor help with a new reason", "estimate")
+
+
+def gaps_assumptions(a):
+    """Rows for the community help that was missing (help_gaps.py). Written only when HELP_GAPS is on."""
+    a("rides to health care", "someone from a home with no car who is driven to care is driven by a relative or neighbor with a car who is free then", "where nobody is, the trip names no driver", "estimate")
+    a("appointments missed for lack of a ride", "5% of adults a year: 13% without a car, 4% with one", "varies only by having a car; the survey asked about care gone without, not booked appointments", "Urban Institute, June 2022 (read in news coverage)")
+    a("savings circles", "10% of immigrant households and 1% of others belong; ten members; $100 in, $1,000 out", "no national count exists, so membership is an estimate; the amounts are the study's typical ones", "estimate; U.S. Financial Diaries for amounts")
+    a("mutual aid", "6% of adults, in groups of about 20 neighbors; each gives or receives about once a month", "no national count exists", "estimate")
+    a("help after a birth or a hospital admission", "one household in three gets a meal, child care or a hand with the house that day", "no rate exists", "estimate")
+    a("free tax help volunteers", "one for every three returns; the rest volunteer elsewhere", "34 returns a volunteer in a season, over about ten shifts", "IRS 2026; estimate for the shifts")
 
 
 def write_assumptions(sim, path, S=None):

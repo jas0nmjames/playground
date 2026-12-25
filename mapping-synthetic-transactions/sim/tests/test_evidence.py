@@ -41,7 +41,7 @@ def test_every_target_metric_is_measured(run10):
     day = [dict(date="x", cls="x", weather="ordinary", weight=1.0, m=m)]
     with open(checks.TARGETS, newline="") as f:
         targets = list(csv.DictReader(f))
-    assert len(targets) == 36
+    assert len(targets) == 43
     for t in targets:
         if t["target_id"].startswith("TR-"):
             continue               # needs the TRUST switch: test_trust.py measures these

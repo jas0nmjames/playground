@@ -693,3 +693,14 @@ T["pay_came_up_short"] = k("get paid for my hours", "When I check my pay against
 T["back_pay"] = k("get back pay", "When I was paid less than I earned, I want to get the difference, so I can catch up.", "${amt} from {org} for earlier work, after a Labor Department case.")
 T["snap_theft_call"] = k("report stolen SNAP benefits", "When my benefits are gone, I want to know what the state can do, so I can feed my family this month.",
                          "Called about ${amt} in stolen SNAP benefits. A new card is coming. The money will not be replaced.")
+# ------------------------------------------------------------------------------------------------ the community help that was missing
+# (medianville_sim/help_gaps.py; reference/medianville-community-help-gaps-design.md)
+T["appointment_missed_no_ride"] = k("get to an appointment", "When I have an appointment and no way to drive there, I want to find a ride, so I can get the care I need.",
+                                    ["Could not get to an appointment at {org}: nobody was free to drive.", "Called around for a ride to {org}. Nobody was free, so the appointment was missed."])
+T["savings_circle_payment"] = k("pay into the savings circle", "When a payment is due in our savings circle, I want to put in my share, so I can count on the whole pot when my turn comes.",
+                                "Paid ${amt} into the savings circle, round {round} of {of}.{front}")
+T["savings_circle_payout"] = k("take my turn at the pot", "When my turn comes in our savings circle, I want to receive the whole pot, so I can pay for something bigger than one check covers.",
+                               "Round {round} of {of} in the savings circle, and my turn. The pot was ${pot}.")
+T["mutual_aid"] = k("help through the neighborhood group", ["When someone in our group asks for something I have, I want to pass it along, so I can ask when it is my turn.",
+                                                          "When a message goes around our group, I want to answer the ones I can, so I can keep help moving in both directions."],
+                    ["{did} after someone in the neighborhood group asked.", "A message in the neighborhood group. {did}."])

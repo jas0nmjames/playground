@@ -1016,6 +1016,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why 8 differs from the brief:** The brief wanted a line in v8, ahead of v9. With one release ([5.16](#516-one-big-release-instead-of-v8-and-then-v9)), the line wouldn't go live before the work does.
 - **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
 
+### 5.18 Help from others is part of a household's day
+- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Decided:** Two things, from [the community help design](../reference/medianville-community-help-gaps-design.md):
+  1. **One list.** Help another household gave is mixed into the household's day in time order, marked, with the person who gave it a tap away. A filter (Everything, This household, Help from others) shows only on days when someone helped. The tiles count the household's own records.
+  2. **Savings circles and mutual aid are in,** though no national count of either exists. How many people belong is set low and labeled an estimate.
+- **Changed from the first design:** Claude had proposed a separate section for help received, and leaving both out for lack of a rate.
+- **Cost:** The new records wait for the release's one rebuild, behind the `HELP_GAPS` switch.
+- **Who:** Jason. **When:** 2026-12-24.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
