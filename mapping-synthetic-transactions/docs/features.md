@@ -109,7 +109,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ## Externalities {#externalities about=features}
 
-**Externalities**, in the header, is about how a day's transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can't be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day's records where there are any ([6.12](../story/decisions.md#612-externalities-have-a-page-of-their-own)).
+**Externalities**, in the header, is about how a day's transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can't be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source where one has been checked, and links to the day's records where there are any ([6.12](../story/decisions.md#612-externalities-have-a-page-of-their-own)).
 
 [Try it →](https://medianville.jasonjames.works/externalities/)
 
