@@ -216,6 +216,9 @@ dl.kv dd { margin:2px 0 0; overflow-wrap:anywhere; }
 .tag.f { border-color:var(--fail); color:var(--fail); background:var(--fail-soft); }
 .minirows { border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
 .mr { display:grid; grid-template-columns:70px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; padding:8px 10px; font-size:13.5px; min-height:40px; }
+.mr.helpin { background:var(--page); box-shadow:inset 3px 0 0 var(--ink2); }
+.dayshow { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.dayshow .btn[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
 .mr:last-child { border-bottom:0; }
 .mr:hover { background:var(--page); }
 .mr small { display:block; color:var(--ink2); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1189,24 +1192,40 @@ html.embed .ext { display:none; }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('rail-open')) closeRail(); else if (!sheet.hidden) closeSheet(); } });
   body.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]'); if (b) { const [t, ...rest] = b.dataset.open.split('-'); openEntity(t, rest.join('-')); return; }
+    const ds = e.target.closest('[data-dayshow]'); if (ds) { const show = ds.dataset.dayshow, y = body.scrollTop; HHSHOW = { id: stack[stack.length - 1].id, show }; showSheet(); body.scrollTop = y; const n = body.querySelector(`[data-dayshow="${show}"]`); n && n.focus({ preventScroll: true }); return; }
     const s = e.target.closest('[data-scope]'); if (s) { const [t, ...rest] = s.dataset.scope.split('-'); scopeRecords(t, rest.join('-')); return; }
     const ai = e.target.closest('[data-copyai]'); if (ai) copyForAI(ai.dataset.copyai, ai);
   });
   const kv = (pairs) => `<dl class="kv">${pairs.filter((p) => p && p[1] !== '' && p[1] != null).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const partyBtn = (id, lab, sub) => !id ? '<span class="pbtn plain"><b>—</b></span>' : `<button class="pbtn" data-open="${id[0] === 'O' ? 'org' : id[0] === 'H' ? 'household' : 'person'}-${esc(id)}"><b>${esc(lab)}</b><span>${esc(sub || id)}</span></button>`;
-  function recList(idxs, limit = 120) {
+  function recList(idxs, limit = 120, helped = null) {
     const R = D.rec, amt = R.cols.amount_gross.v, tm = R.cols.time_minutes.v;
     if (!idxs.length) return '<p class="muted">No records.</p>';
     return `<div class="minirows">${idxs.slice(0, limit).map((i) => { const type = R.s('record_type', i), a = amt[i];
-      return `<button class="mr" data-open="record-${R.s('record_id', i)}"><span class="muted">${clock(R.tmin[i])}</span>
-        <span style="min-width:0"><b class="one" style="display:block"><i class="dot k-${vkind(type, R.s('outcome', i))}" aria-hidden="true"></i>${esc(jobLab(R.s('job_category', i)))}</b><small>${esc(TYPE_L[type] || human(type))} · ${esc(R.fromLab[R.cols.from_party_id.c[i]])} → ${esc(R.toLab[R.cols.to_party_id.c[i]])}</small></span>
+      const by = helped && helped.get(i);
+      return `<button class="mr${by ? ' helpin' : ''}" data-open="record-${R.s('record_id', i)}"><span class="muted">${clock(R.tmin[i])}</span>
+        <span style="min-width:0"><b class="one" style="display:block"><i class="dot k-${vkind(type, R.s('outcome', i))}" aria-hidden="true"></i>${esc(jobLab(R.s('job_category', i)))}</b><small>${by ? `<b>${by === 'circle' ? 'From the circle' : 'From another household'}</b>` : esc(TYPE_L[type] || human(type))} · ${esc(R.fromLab[R.cols.from_party_id.c[i]])} → ${esc(R.toLab[R.cols.to_party_id.c[i]])}</small></span>
         <span class="num ${R.fail[i] ? 'bad' : ''}">${a > 0 ? usd(a) : type === 'non_monetary_job' ? mins(tm[i]) : ''}${R.fail[i] ? `<small class="bad">${esc(OUT_L[R.s('outcome', i)] || '')}</small>` : ''}</span></button>`; }).join('')}</div>
       ${idxs.length > limit ? `<p class="muted">Showing ${limit} of ${fmt(idxs.length)}.</p>` : ''}`;
   }
   function recordsWhere(test) { const R = D.rec, out = []; for (let i = 0; i < R.n; i++) if (test(i)) out.push(i); return out; }
+  // help from others in a household's day, by the city's rule (helpedBy in ../index.html): completed help another household
+  // gave someone here, money that answers something, or its turn at a savings circle's pot. Map of record -> 'other' | 'circle'
+  const HELP_JOBS = /^(community\.(help_other_household|neighbor_help|mutual_aid)|care_and_household\.(caregiving_visit|caregiving_purchase_for_family_member|escort_to_appointment|covered_missed_aide_shift|hospital_visit_to_relative|hospital_bedside_time))$/;
+  let HHSHOW = {}; // the day's filter, for the household it was set on
+  function helpFor(h) {
+    const R = D.rec, out = new Map(), jc = R.cols.job_category, kind = jc.d.map((j) => (HELP_JOBS.test(j) ? 1 : j === 'money_services.p2p_transfer' ? 2 : j === 'money_services.savings_circle_payout' ? 3 : 0));
+    const at = (p) => (p >= 0 ? D.per.hh[p] : -1), tc = R.cols.to_party_id.c, bc = R.cols.beneficiary_person_id.c;
+    for (let i = 0; i < R.n; i++) {
+      const k = kind[jc.c[i]]; if (!k || R.fail[i]) continue;
+      if (R.hh[i] === h) { if (k === 3) out.set(i, 'circle'); continue; }
+      if (k === 1 ? at(R.toP[tc[i]]) === h || at(R.benP[bc[i]]) === h : k === 2 && at(R.toP[tc[i]]) === h && R.s('related_record_id', i)) out.set(i, 'other');
+    }
+    return out;
+  }
   function scopeTest(type, id) {
     const R = D.rec;
-    if (type === 'household') { const h = D.hh.row(id); return (i) => R.hh[i] === h; }
+    if (type === 'household') { const h = D.hh.row(id), help = helpFor(h); return (i) => R.hh[i] === h || help.has(i); }
     if (type === 'org') { const c1 = R.cols.from_party_id.m.get(id), c2 = R.cols.to_party_id.m.get(id); return (i) => R.cols.from_party_id.c[i] === c1 || R.cols.to_party_id.c[i] === c2; }
     if (type === 'person') {
       const cs = ['actor_person_id', 'beneficiary_person_id', 'from_party_id', 'to_party_id'].map((c) => [R.cols[c].c, R.cols[c].m.get(id)]).filter((x) => x[1] !== undefined);
@@ -1280,7 +1299,8 @@ html.embed .ext { display:none; }
     const HH = D.hh, h = HH.row(id); if (h < 0) return '';
     const s = (c) => HH.s(c, h), num = (c) => HH.v(c, h), L = D.led, l = HH.led[h];
     const members = []; const pc = D.per.cols.household_id, code = pc.m.get(id); if (code !== undefined) for (let p = 0; p < D.per.n; p++) if (pc.c[p] === code) members.push(p);
-    const recs = recordsWhere((i) => D.rec.hh[i] === h);
+    const own = recordsWhere((i) => D.rec.hh[i] === h), helped = helpFor(h), day = helped.size ? recordsWhere((i) => D.rec.hh[i] === h || helped.has(i)) : own;
+    const show = (helped.size && HHSHOW.id === id && HHSHOW.show) || 'all', recs = show === 'own' ? own : show === 'help' ? day.filter((i) => helped.has(i)) : day;
     const lv = (c) => (l >= 0 ? L.v(c, l) : NaN);
     const notes = s('notes').split(';').filter(Boolean);
     return `<div class="eyebrow"><span>Household · ${esc(id)}</span><span class="badge">${esc(TIER_L[HH.tier[h]])}</span></div>
@@ -1294,10 +1314,11 @@ html.embed .ext { display:none; }
         ['Checking', usd(lv('open_checking')) + ' → ' + usd(lv('close_checking'))], ['Cash', usd(lv('open_cash')) + ' → ' + usd(lv('close_cash'))], ['Savings', usd(lv('close_savings'))], ['Card debt', usd(lv('close_card_debt'))],
         ['SNAP balance', lv('snap_open') > 0 || lv('snap_close') > 0 ? usd(lv('snap_open')) + ' → ' + usd(lv('snap_close')) : ''], ['Could cover $400', esc(human(L.s('could_cover_400_emergency', l)))], ['Reconciles', esc(human(L.s('reconciles', l)))]])}` : ''}
       <h3 class="sec">Who lives here</h3>${members.map((p) => partyBtn(D.per.s('person_id', p), D.personShort(p), human(D.per.s('relationship_to_head', p)) + ' · ' + D.per.s('person_id', p))).join('') || '<p class="muted">No members listed.</p>'}
-      <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
+      <h3 class="sec">Today: ${fmt(own.length)} records${helped.size ? `, and help from others` : ''}</h3>
       ${kv([["Didn't work", fmt(HH.nfail[h])], ['Fees', usd(HH.fees[h])], ['Unpaid work', mins(HH.unpaid[h])]])}
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('household=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
-      ${recList(recs)}`;
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button>${day.length ? cityLink('household=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
+      ${helped.size ? `<div class="dayshow" role="group" aria-label="Show in this day">${[['all', 'Everything'], ['own', 'This household'], ['help', 'Help from others']].map(([k, l]) => `<button type="button" class="btn" data-dayshow="${k}" aria-pressed="${k === show}">${l}</button>`).join('')}</div>` : ''}
+      ${recList(recs, 120, helped)}`;
   }
   function personHTML(id) {
     const P = D.per, p = P.row(id); if (p < 0) return '';
