@@ -1,8 +1,8 @@
-R0153667|my relative needs help bathing and dressing|drive over in the evening and help her|let her stay in her own home|A 41-year-old paramedic drove 3.2 miles to help a 27-year-old relative bathe and dress, more than an hour and a half.
-R0154302|someone did a small job around the house|pay him through the app|square up the same day|A 39-year-old sales representative sent $42.00 by app to pay a 58-year-old for yard work, cleaning or a small repair.
-R0164331|I am looking for work|send applications online in the evening|get back to a paycheck|A 23-year-old who is out of work spent 100 minutes sending 4 job applications.
-R0169366|my wife needs a ride and an errand|take her myself|look after her as she looks after me|An 86-year-old spent 15 minutes taking his 84-year-old wife on an errand.
-R0176777|my husband needs help bathing and dressing|help him every evening|keep him at home with me|A 64-year-old spent almost two hours helping her 71-year-old husband bathe and dress; they live on about $12,000 a year.
-R0184773|my relative needs a ride and an errand|drive out and take her|make sure she gets what she needs|A 42-year-old teacher drove 64.4 miles each way to take a 38-year-old relative on an errand.
-R0188464|my son needs his meals and medicines|look after him at home|keep him well|A 68-year-old medical billing clerk spent an hour and three quarters on meals and medications for her 43-year-old son at home.
-R0204120|the water bill is due|pay it online with my debit card|keep the water on|A 33-year-old single father paid his $84.31 water and sewer bill online and was charged a $3.95 card fee.
+R0154092|my relative needs help bathing and dressing|drive over in the evening and help her|let her stay in her own home|A 41-year-old paramedic drove 3.2 miles to help a 27-year-old relative bathe and dress, more than an hour and a half.
+R0154734|someone did a small job around the house|pay him through the app|square up the same day|A 39-year-old sales representative sent $42.00 by app to pay a 58-year-old for yard work, cleaning or a small repair.
+R0164840|I am looking for work|send applications online in the evening|get back to a paycheck|A 23-year-old who is out of work spent 100 minutes sending 4 job applications.
+R0169881|my wife needs a ride and an errand|take her myself|look after her as she looks after me|An 86-year-old spent 15 minutes taking his 84-year-old wife on an errand.
+R0177327|my husband needs help bathing and dressing|help him every evening|keep him at home with me|A 64-year-old spent almost two hours helping her 71-year-old husband bathe and dress; they live on about $12,000 a year.
+R0185306|my relative needs a ride and an errand|drive out and take her|make sure she gets what she needs|A 42-year-old teacher drove 64.4 miles each way to take a 38-year-old relative on an errand.
+R0189004|my son needs his meals and medicines|look after him at home|keep him well|A 68-year-old medical billing clerk spent an hour and three quarters on meals and medications for her 43-year-old son at home.
+R0204703|the water bill is due|pay it online with my debit card|keep the water on|A 33-year-old single father paid his $84.31 water and sewer bill online and was charged a $3.95 card fee.

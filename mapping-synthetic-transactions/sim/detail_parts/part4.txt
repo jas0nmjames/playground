@@ -1,8 +1,6 @@
-R0106924|my relative can no longer bathe on his own|drive out and help him wash and dress|keep him at home and not in a facility|A 51-year-old federal officer drove 44.7 miles each way to help an 87-year-old relative bathe and dress, more than two hours in all.
-R0118532|my specialist wants to see me again|get a ride to the appointment|keep up with my care|A 71-year-old school custodian got a ride 56.5 miles to a specialist, waited 30 minutes, and will be billed $404.16 later; Medicare Part B paid $1,616.66.
-R0121179|I have a short break on a busy day|grab a slice and eat in the car|keep moving|A 25-year-old machine operator spent $15.94 on pizza at Slice Wagon Pizza and ate in the car.
-R0121781|I am downtown at lunchtime|pick up something quick|eat before I head back|A 60-year-old paid $9.18 in cash at Sunny Dip Donuts, 12 miles from home.
-R0122228|my neighbor comes home with her groceries|help her carry them in|be someone she can count on|A 38-year-old car salesperson drove over and carried in groceries for a 25-year-old neighbor.
-R0127801|I cannot manage on my own all day|have the aide come for four hours|stay in my own home|A 73-year-old who lives alone had a 4-hour visit from a Comfort Keel Home Care aide; Medicaid paid the $110.00.
-R0131398|my parish needs a teacher for the class|teach it this afternoon|share my faith with the children|A 76-year-old with low vision drove 7.9 miles to teach a class at Our Lady of the Rivers Catholic Parish, more than two and a half hours.
-R0133494|my paycheck comes as a paper check|have the tax withheld|avoid owing at filing time|$16.15 in income tax came out of a 48-year-old fast food worker's paycheck: $2.16 federal and $13.99 state.
+R0107077|my relative can no longer bathe on his own|drive out and help him wash and dress|keep him at home and not in a facility|A 51-year-old federal officer drove 44.7 miles each way to help an 87-year-old relative bathe and dress, more than two hours in all.
+R0118742|my specialist wants to see me again|get a ride to the appointment|keep up with my care|A 71-year-old school custodian got a ride 56.5 miles to a specialist, waited 30 minutes, and will be billed $404.16 later; Medicare Part B paid $1,616.66.
+R0121425|I have a short break on a busy day|grab a slice and eat in the car|keep moving|A 25-year-old machine operator spent $15.94 on pizza at Slice Wagon Pizza and ate in the car.
+R0122024|I am downtown at lunchtime|pick up something quick|eat before I head back|A 60-year-old paid $9.18 in cash at Sunny Dip Donuts, 12 miles from home.
+R0128127|I cannot manage on my own all day|have the aide come for four hours|stay in my own home|A 73-year-old who lives alone had a 4-hour visit from a Comfort Keel Home Care aide; Medicaid paid the $110.00.
+R0133899|my paycheck comes as a paper check|have the tax withheld|avoid owing at filing time|$16.15 in income tax came out of a 48-year-old fast food worker's paycheck: $2.16 federal and $13.99 state.

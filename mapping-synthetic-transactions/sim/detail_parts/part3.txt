@@ -1,11 +1,10 @@
-R0035935|my paycheck from the plant posts|have Social Security and Medicare taken out|keep building my record for retirement|$129.27 in Social Security and Medicare tax came out of a 33-year-old machine operator's paycheck.
+R0035938|my paycheck from the plant posts|have Social Security and Medicare taken out|keep building my record for retirement|$129.27 in Social Security and Medicare tax came out of a 33-year-old machine operator's paycheck.
 R0037476|my paycheck from the theater posts|have federal and state tax withheld|avoid owing when I file|$42.01 in income tax came out of a 53-year-old cinema worker's pay, $15.91 federal and $26.10 state; his six-person household rents and gets SNAP.
-R0037653|my paycheck as a social worker posts|have the payroll tax taken out|keep earning Social Security credits|$91.67 in Social Security and Medicare tax came out of a 38-year-old social worker's pay; he has no health coverage.
-R0041279|I bought something on a payment plan|have the installment come out of my debit card|pay it off a piece at a time|A 61-year-old who lives alone on about $6,000 a year paid a $62.50 installment to LaterLeaf.
-R0046184|my homeowner's insurance is due|pay it online|keep the house covered|A 59-year-old retail supervisor who owns her house outright paid $195.66 for this month's homeowners insurance.
-R0057088|it is a school day|ride the bus to the middle school|keep up in seventh grade|A 12-year-old with no health coverage rode the bus to Eastgate Middle School for a day of grade 7; her family of four has no income this year.
-R0067752|it is a school day|walk to the elementary school|learn with the other kindergartners|A 5-year-old walked 0.2 miles to kindergarten at Kettle Creek Elementary School.
-R0071536|it is a school day|get a ride to school|keep up in third grade|An 8-year-old was driven 1.7 miles to Prairie Crossing Elementary School for a day of grade 3.
-R0081061|I need new glasses|get a ride to the eye doctor|see well enough to read my mail|A 49-year-old got a ride 27.4 miles for an eye exam and glasses; Medicaid paid the $218.69, and no bus goes there.
-R0086778|my church needs someone on the sound board|run it for the morning|give my time where I worship|A 63-year-old painter drove 5.9 miles to run the sound board at Garfield Park Church of Christ, almost two hours.
-R0098749|I served on a jury|get paid for the day|have something for the time I gave|A 59-year-old received a $30 juror check for the day at the county courthouse.
+R0037652|my paycheck as a social worker posts|have the payroll tax taken out|keep earning Social Security credits|$91.67 in Social Security and Medicare tax came out of a 38-year-old social worker's pay; he has no health coverage.
+R0041282|I bought something on a payment plan|have the installment come out of my debit card|pay it off a piece at a time|A 61-year-old who lives alone on about $6,000 a year paid a $62.50 installment to LaterLeaf.
+R0046170|my homeowner's insurance is due|pay it online|keep the house covered|A 59-year-old retail supervisor who owns her house outright paid $195.66 for this month's homeowners insurance.
+R0057072|it is a school day|ride the bus to the middle school|keep up in seventh grade|A 12-year-old with no health coverage rode the bus to Eastgate Middle School for a day of grade 7; her family of four has no income this year.
+R0067758|it is a school day|walk to the elementary school|learn with the other kindergartners|A 5-year-old walked 0.2 miles to kindergarten at Kettle Creek Elementary School.
+R0071542|it is a school day|get a ride to school|keep up in third grade|An 8-year-old was driven 1.7 miles to Prairie Crossing Elementary School for a day of grade 3.
+R0081050|I need new glasses|get a ride to the eye doctor|see well enough to read my mail|A 49-year-old got a ride 27.4 miles for an eye exam and glasses; Medicaid paid the $218.69, and no bus goes there.
+R0098871|I served on a jury|get paid for the day|have something for the time I gave|A 59-year-old received a $30 juror check for the day at the county courthouse.
