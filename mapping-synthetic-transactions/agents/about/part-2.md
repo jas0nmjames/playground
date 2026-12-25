@@ -113,7 +113,7 @@ Researched the anchors and the real evidence, logged the downloaded datasets, wr
 
 Every design decision, and why, is in the [decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md).
 
-What making it drew on, from energy and water to the people who labeled the data and the open work it rests on, is on [Environmental and societal impact](https://medianville.jasonjames.works/impact/). What a day in the city leaves behind, and who carries it, is on [What the day wears down](https://medianville.jasonjames.works/costs/).
+What making it drew on, from energy and water to the people who labeled the data and the open work it rests on, is on [Environmental and societal impact](https://medianville.jasonjames.works/impact/). How a day’s transactions affect people and places that had no say in them is on [Externalities](https://medianville.jasonjames.works/externalities/).
 
 ## Links
 
@@ -129,6 +129,6 @@ What making it drew on, from energy and water to the people who labeled the data
 - [How the first day was built](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md)
 - Earlier versions are kept in the [archive](https://medianville.jasonjames.works/archive/), and how the project was made is in [the story](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story).
 
-Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [Costs](https://medianville.jasonjames.works/costs/) · [Impact](https://medianville.jasonjames.works/impact/) · [For agents](https://medianville.jasonjames.works/llms.txt)
+Built by [Jason James](https://jasonjames.works) with [Claude](https://claude.ai) · [The city](https://medianville.jasonjames.works/) · [Data](https://medianville.jasonjames.works/explorer/) · [Externalities](https://medianville.jasonjames.works/externalities/) · [Impact](https://medianville.jasonjames.works/impact/) · [For agents](https://medianville.jasonjames.works/llms.txt)
 
 Privacy-friendly analytics by [Plausible](https://plausible.io/)

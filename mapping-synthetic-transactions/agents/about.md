@@ -66,7 +66,7 @@ v2 keeps the first run’s people so the two can be compared, and some of those 
 Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.
 
 - **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. A ride that saves a missed appointment isn’t yet, and each day’s help starts fresh, so it never adds up across months.
-- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. [What the day wears down](https://medianville.jasonjames.works/costs/) lists these costs beside the ones the records can count.
+- **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. [Externalities](https://medianville.jasonjames.works/externalities/) lists these harms beside the ones the records can count.
 - **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
 - **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
@@ -122,11 +122,11 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 
-## What the day wears down
+## Externalities
 
-An ordinary day leaves costs no receipt shows, and they land on someone. **Costs**, in the header, lists 32 of them in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-the-costs-a-day-leaves-have-a-page-of-their-own)).
+**Externalities**, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own)).
 
-[Try it →](https://medianville.jasonjames.works/costs/)
+[Try it →](https://medianville.jasonjames.works/externalities/)
 
 ## How it was made
 

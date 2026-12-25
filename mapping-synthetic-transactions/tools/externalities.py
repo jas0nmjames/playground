@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Write the "What the day wears down" page: costs a day leaves that no receipt shows, and who carries them.
+"""Write the Externalities page: how a day's transactions harm people and places that had no say in them, and who carries it.
 
-    python3 tools/day_costs.py           # count the default run and write costs/index.html and costs/costs.csv
-    python3 tools/day_costs.py --check   # write nothing; exit 1 if either file is stale
+    python3 tools/externalities.py           # count the default run and write externalities/index.html and externalities/externalities.csv
+    python3 tools/externalities.py --check   # write nothing; exit 1 if either file is stale
 
-The 32 costs, who carries them, what could build each back up, and their sources are the COSTS list below: edit them here,
+The 32 harms, who carries them, what could build each back up, and their sources are the GROUPS list below: edit them here,
 not in the page. Every count is taken from the default run's zip (data/runs/manifest.json), so run this again after a rebuild.
-A cost's `pick` is a filter in the data explorer's own terms (view, facet ids, raw values); the count beside a link is made
-with the same filter, so the explorer opens on exactly that many rows (tests/viewer/costs.test.cjs checks each one).
+A harm's `pick` is a filter in the data explorer's own terms (view, facet ids, raw values); the count beside a link is made
+with the same filter, so the explorer opens on exactly that many rows (tests/viewer/externalities.test.cjs checks each one).
 """
 import csv
 import html
@@ -19,7 +19,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(ROOT, "costs")
+OUT = os.path.join(ROOT, "externalities")
 GAS = 3.32  # dollars a gallon: the simulator's $3.29 plus the middle of its spread (sim/medianville_sim/day_b.py)
 COL = {"records": {"job": "job_category", "outcome": "outcome", "fee": "fee_type", "travel": "travel_mode"},
        "people": {"sched": "work_schedule", "union": "union_member"}}
@@ -226,9 +226,9 @@ def build():
         raise SystemExit("Downtown and the outer suburbs are no longer the highest and lowest: rewrite the sentence about where.")
     E = html.escape
     rows, sections, tiles, linked, total = [], [], [], 0, 0
-    for gid, gname, costs in GROUPS:
+    for gid, gname, harms in GROUPS:
         items, seen = [], 0
-        for name, adds, who, repair, say, pick, fact, src, url in costs:
+        for name, adds, who, repair, say, pick, fact, src, url in harms:
             total += 1
             text = link = ""
             if pick and pick[0] == ".":  # history in the systems lens: words to read, not records to count
@@ -256,11 +256,11 @@ def build():
             rows.append([gname, name, adds, who, repair, text, "https://medianville.jasonjames.works/" + link[3:] if link else "", fact, src, url])
         linked += seen
         sections.append('''  <details class="grp" id="%s"%s>
-    <summary><h2>%s</h2><span>%d costs, %d with records</span></summary>
-    <ul class="costs">
+    <summary><h2>%s</h2><span>%d harms, %d with records</span></summary>
+    <ul class="harms">
 %s
     </ul>
-  </details>''' % (gid, " open" if gid == "relationships" else "", E(gname, False), len(costs), seen, "\n".join(items)))
+  </details>''' % (gid, " open" if gid == "relationships" else "", E(gname, False), len(harms), seen, "\n".join(items)))
     lab = ["None of the five", "One", "Two", "Three or more"]
     top = max(map(float, v["bars"]))
     bars = "\n".join('      <tr><th scope="row">%s</th><td><i style="width:%.0f%%" aria-hidden="true"></i></td><td class="n">%s%%</td></tr>' % (l, 100 * float(b) / top, b) for l, b in zip(lab, v["bars"]))
@@ -270,13 +270,13 @@ def build():
                  "three": v["three"], "none": v["none"], "down": v["down"], "outer": v["outer"], "b0": v["bars"][0], "b3": v["bars"][3], "gas": "%.2f" % GAS, "help_work": v["help_work"]}.items():
         page = page.replace("{{%s}}" % k, x)
     if "{{" in page:
-        raise SystemExit("costs/page.template has a placeholder this script doesn't fill")
-    page = page.replace("<!DOCTYPE html>\n", "<!DOCTYPE html>\n<!-- Written by tools/day_costs.py from costs/page.template and %s. Edit those, not this file. -->\n" % run["path"], 1)
+        raise SystemExit("externalities/page.template has a placeholder this script doesn't fill")
+    page = page.replace("<!DOCTYPE html>\n", "<!DOCTYPE html>\n<!-- Written by tools/externalities.py from externalities/page.template and %s. Edit those, not this file. -->\n" % run["path"], 1)
     s = io.StringIO()
     w = csv.writer(s, lineterminator="\n")
-    w.writerow(["group", "cost", "what_adds_to_it", "who_carries_it", "what_could_build_it_back_up", "march_3_records", "records_link", "evidence", "source", "source_url"])
+    w.writerow(["group", "harm", "what_adds_to_it", "who_carries_it", "what_could_build_it_back_up", "march_3_records", "records_link", "evidence", "source", "source_url"])
     w.writerows(rows)
-    return {"index.html": page, "costs.csv": s.getvalue()}, v
+    return {"index.html": page, "externalities.csv": s.getvalue()}, v
 
 
 def main():
@@ -286,12 +286,12 @@ def main():
         p = os.path.join(OUT, name)
         have = open(p, encoding="utf-8", newline="").read() if os.path.exists(p) else None
         if have != text:
-            stale.append("costs/" + name)
+            stale.append("externalities/" + name)
             if "--check" not in sys.argv:
                 with open(p, "w", encoding="utf-8", newline="") as f:
                     f.write(text)
     if "--check" in sys.argv:
-        print("stale: " + ", ".join(stale) if stale else "costs/ is current")
+        print("stale: " + ", ".join(stale) if stale else "externalities/ is current")
         return 1 if stale else 0
     print(json.dumps(v, ensure_ascii=False))
     print("wrote " + (", ".join(stale) or "nothing"))

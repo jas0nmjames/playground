@@ -291,7 +291,7 @@ html.embed .ext { display:none; }
     <a href="#summary" data-v="summary">Summary</a>
   </nav>
   <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
-  <a class="ext" href="../costs/">Costs</a>
+  <a class="ext" href="../externalities/">Externalities</a>
   <a class="ext" href="../about/">About</a>
   <a class="ext" href="../feedback/">Feedback</a>
   <a class="ext" href="../llms.txt">For agents</a>
@@ -1368,7 +1368,7 @@ html.embed .ext { display:none; }
       Object.assign(v, { q: '', scope: null, page: 0, mode: 'group', group: 'district', gsortUser: false, time: [0, to], city: { min, to } });
       show('records'); $('#toolbar').scrollIntoView({ block: 'center' }); return;
     }
-    // a link to a set of rows (the costs page): #<table>?<filter>=<value>,<value>&..., in the filters' ids and the data's own values
+    // a link to a set of rows (the Externalities page): #<table>?<filter>=<value>,<value>&..., in the filters' ids and the data's own values
     const pick = /^(records|households|people|organizations)\?(.+)$/.exec(h);
     if (pick) {
       const v = V[pick[1]]; for (const f of v.facets) f.sel.clear();
