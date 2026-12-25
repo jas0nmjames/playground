@@ -10,25 +10,25 @@ Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 212,795 | 18.9 MB | `28e23d4462b9…` (was `76cdd0529049…`) |
-| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,280 | 14.6 MB | `a0c89fd9e61b…` (was `05edb9597c66…`) |
-| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,704 | 16.0 MB | `fb99d62c0ed6…` (was `c051cdfeb7d5…`) |
-| Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,834 | 14.9 MB | `f159ef225411…` (was `cbc0dcf99805…`) |
-| Sun, Oct 10 | Sunday | ordinary | 52.00 | 149,982 | 15.4 MB | `f65711dbed2e…` (was `2f430b412649…`) |
-| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 187,959 | 17.2 MB | `4ae76752f632…` (was `4864cc16ed3d…`) |
-| Wed, Sep 1 | SSI day | ordinary | 11.00 | 251,434 | 20.7 MB | `862a2389865c…` (was `24ddefad4441…`) |
-| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 209,894 | 18.6 MB | `2ff2836aa78b…` (was `1e54cc235e0c…`) |
-| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 210,941 | 18.3 MB | `087853ef1d47…` (was `7cfa650a9ad2…`) |
-| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 216,623 | 18.6 MB | `98c04f76a089…` (was `5c9a89059075…`) |
-| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 209,093 | 18.2 MB | `5c851a286d66…` (was `a57477830c75…`) |
-| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 259,043 | 20.4 MB | `74c09ae247f8…` (was `96f238a76b9a…`) |
-| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 283,310 | 21.4 MB | `82217de0f240…` (was `bc9d7f47ac89…`) |
-| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 192,772 | 17.3 MB | `a5b8d7fc08ca…` (was `d5462531f158…`) |
-| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 194,421 | 17.5 MB | `1e55a3ebda2b…` (was `29adfa2beba7…`) |
-| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 198,436 | 17.6 MB | `08eff58a7c6c…` (was `ef2326511787…`) |
-| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 182,677 | 16.8 MB | `b64d21c94cbc…` (was `ff15128ff7e6…`) |
-| Tue, Jan 19 | Storm | storm | 1.36 | 147,752 | 15.0 MB | `91ec569afc49…` (was `7a3e8a7364cf…`) |
-| Thu, Jul 22 | Heat | heat | 8.27 | 155,271 | 15.9 MB | `dc77fdf2f640…` (was `67c37aeba53f…`) |
+| Wed, Mar 3 | Baseline day | ordinary | — | 212,795 | 18.9 MB | `261de379d8df…` (was `76cdd0529049…`) |
+| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,280 | 14.6 MB | `2db133e600af…` (was `05edb9597c66…`) |
+| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,704 | 16.0 MB | `6ab3806d26e7…` (was `c051cdfeb7d5…`) |
+| Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,834 | 14.9 MB | `26831f2c8346…` (was `cbc0dcf99805…`) |
+| Sun, Oct 10 | Sunday | ordinary | 52.00 | 149,982 | 15.4 MB | `e8ad4c548bc5…` (was `2f430b412649…`) |
+| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 187,959 | 17.2 MB | `5b65a8a94af0…` (was `4864cc16ed3d…`) |
+| Wed, Sep 1 | SSI day | ordinary | 11.00 | 251,434 | 20.7 MB | `b52f8cd3aea3…` (was `24ddefad4441…`) |
+| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 209,894 | 18.6 MB | `8a5e75199762…` (was `1e54cc235e0c…`) |
+| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 210,941 | 18.3 MB | `fe3a36169e56…` (was `7cfa650a9ad2…`) |
+| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 216,623 | 18.6 MB | `f4042764f321…` (was `5c9a89059075…`) |
+| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 209,093 | 18.2 MB | `95186fd77773…` (was `a57477830c75…`) |
+| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 259,043 | 20.4 MB | `d5269c4dff78…` (was `96f238a76b9a…`) |
+| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 283,310 | 21.4 MB | `e3f8c1f28934…` (was `bc9d7f47ac89…`) |
+| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 192,772 | 17.3 MB | `28d7edfb6c89…` (was `d5462531f158…`) |
+| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 194,421 | 17.5 MB | `48f22fb7d30d…` (was `29adfa2beba7…`) |
+| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 198,436 | 17.6 MB | `10a9e52eaba3…` (was `ef2326511787…`) |
+| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 182,677 | 16.8 MB | `190cfd5f3828…` (was `ff15128ff7e6…`) |
+| Tue, Jan 19 | Storm | storm | 1.36 | 147,752 | 15.0 MB | `f51776099f74…` (was `7a3e8a7364cf…`) |
+| Thu, Jul 22 | Heat | heat | 8.27 | 155,271 | 15.9 MB | `e220060db66f…` (was `67c37aeba53f…`) |
 
 The weights add up to 365. The full SHA-256 of each zip is in the manifest.
 

@@ -109,7 +109,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0149501)
 
-**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under [What’s real and what isn’t](https://medianville.jasonjames.works/about/#real).
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What’s real and what isn’t" below.
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0127604)
 
