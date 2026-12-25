@@ -295,6 +295,7 @@
       r._from = from || hhP || to || unknown; r._to = to || hhP || r._from;
       r._hh = hhP || (r._from.type === 'household' ? r._from : r._to.type === 'household' ? r._to : r._from);
       r._vk = vkOf(ty, oc);
+      if (ty === 5 && r._vk !== 'fail' && hhP && r._to === hhP && r._from !== hhP) r._vk = 'income'; // a transfer in (child support, a savings circle's pot) is money in, not out
       // where a failure's × lands (view architecture item 6, decision 3.3 revised): where the attempt stopped. In person,
       // that's the place (the store that declined the card, the closed office); a missed bus, its stop; with no trip
       // (online, by phone or mail, an autopay that bounced), the home. Every failure raises its place's flag, homes included.

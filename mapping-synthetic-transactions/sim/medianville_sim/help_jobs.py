@@ -807,8 +807,12 @@ def person_columns(sim):
     if st is None:
         return None, head
     out = {}
+    kin = st.kin
+    if sim.cfg.get("HELP_GAPS"):            # relatives listed by both people (help_gaps.kin_both_ways)
+        from .help_gaps import kin_both_ways
+        kin = kin_both_ways(sim)
     for p in sim.persons:
         ties = ";".join("%s:%s" % (cp, k) for cp, k in st.elder_by.get(p.pid, ()))
-        out[p.pid] = ["yes" if p.pid in st.vol else "no", st.nbr.get(p.pid, "no"), ";".join(q.pid for q, _ in st.kin.get(p.pid, ())) or "none",
+        out[p.pid] = ["yes" if p.pid in st.vol else "no", st.nbr.get(p.pid, "no"), ";".join(q.pid for q, _ in kin.get(p.pid, ())) or "none",
                       ";".join(H.hid for H in st.nbr_hh.get(p.pid, ())) or "none", ties or "none"]
     return out, head
