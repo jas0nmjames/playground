@@ -31,7 +31,7 @@
 - [The data explorer](https://medianville.jasonjames.works/explorer/): the same day as tables to filter, search and group
 - [The systems lens](https://medianville.jasonjames.works/systems-lens/): one composite block in each district, as layers of circumstances
 - [About](https://medianville.jasonjames.works/about/)
-- [Externalities](https://medianville.jasonjames.works/externalities/): how a day’s transactions affect people and places that had no say in them. 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, fair markets and power), with who carries each, a source, and links to the records where there are any ([as CSV](https://medianville.jasonjames.works/externalities/externalities.csv))
+- [Externalities](https://medianville.jasonjames.works/externalities/): how a day’s transactions affect people and places that had no say in them. 32 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, fair markets and power), with who carries each, a source where one has been checked, and links to the records where there are any ([as CSV](https://medianville.jasonjames.works/externalities/externalities.csv))
 - [Environmental and societal impact](https://medianville.jasonjames.works/impact/): energy, carbon and water estimates with ranges, the people who labeled the data, open-source and data credits, and tokens per milestone ([as CSV](https://medianville.jasonjames.works/impact/milestones.csv))
 - [The archive](https://medianville.jasonjames.works/archive/): earlier viewers, frozen as they shipped
 
