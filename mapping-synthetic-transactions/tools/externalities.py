@@ -69,7 +69,7 @@ GROUPS = [
     ("relationships", "Relationships and community", [
         ("Help put off", "Work or a full day leaves no time to get there", "Relatives, neighbors, volunteer groups", "Predictable hours, paid leave, relatives who share the visits",
          "{n} visits, favors and volunteer shifts put off; {help_work} say work got in the way", jobs(*HELP, outcome="rescheduled"),
-         "People with more paid work spend less time volunteering and helping others.", "American Time Use Survey study", "https://ifp.nyu.edu/2011/journal-article-abstracts/the-determinants-of-formal-and-informal-volunteering-evidence-from-the-american-time-use-survey/"),
+         "More time in paid work goes with less volunteering and less helping others.", "American Time Use Survey study", "https://doi.org/10.1007/s11266-011-9236-y"),
         ("Families on different clocks", "Night shifts and changing schedules", "Children, partners", "Steady schedules, shift swaps",
          "{n} people work nights or changing hours; {sched_kids} of them live with children", ("people", {"sched": ["variable", "night"]}),
          "Children sleep worse when a parent’s work schedule is unpredictable. The study shows a link, not a cause.", "The Shift Project", "https://shift.hks.harvard.edu/parental-exposure-to-work-schedule-instability-and-child-sleep-quality"),
@@ -77,7 +77,7 @@ GROUPS = [
          None, None, "Time with friends in person fell from about 60 minutes a day in 2003 to 20 in 2020.", "US Surgeon General", "https://louisville.edu/envirome/healthyairwaterandsoil/ubn2/selected-literature/US%20Surgeon%20General%202023%20Our%20Epidemic%20of%20Loneliness%20and%20Isolation%20-Key%20Highlights.pdf"),
         ("Caregivers cut off from others", "Unpaid care on top of paid work", "Caregivers", "Time off from caring, relatives who share the work",
          "{n} times someone cared for a person at home, but not what they gave up", jobs("care_and_household.caregiving_at_home"),
-         "About 63 million Americans care for a family member or friend, and many report isolation.", "AARP and the National Alliance for Caregiving, 2025", "https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers.html"),
+         "63 million Americans care for someone with a serious health condition or a disability, and nearly 1 in 4 feel isolated.", "AARP and the National Alliance for Caregiving, 2025", "https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers.html"),
         ("Fewer chances to know people", "Self-checkout, apps, delivery, closed local shops", "Older people, people living alone, neighbors", "Libraries, markets, congregations, being a regular",
          "{n} library visits; no record says whether anyone talked", jobs("public_services.library_visit"),
          "People who chatted with a barista felt happier than people who were quick.", "Sandstrom and Dunn, 2014", "https://journals.sagepub.com/doi/10.1177/1948550613502990"),
@@ -95,10 +95,10 @@ GROUPS = [
     ("health", "Health", [
         ("Care put off over cost", "Copays, no coverage, old medical debt", "The person, their family, emergency rooms later", "Coverage, community clinics",
          "{n} times someone went without a dentist, a doctor or a prescription", ("records", {"job": CARE}),
-         "36% of US adults said in 2025 that they skipped or postponed care over cost.", "KFF", "https://www.kff.org/health-costs/issue-brief/americans-challenges-with-health-care-costs/"),
+         "28% of US adults said in 2026 that they had skipped or postponed care over cost in the past year.", "KFF", "https://www.kff.org/health-costs/issue-brief/americans-challenges-with-health-care-costs/"),
         ("No time to see a doctor", "Clinic hours that match work hours", "The worker, and later their employer", "Paid sick time, evening clinics",
          "{n} appointments moved because there was no free time", ("records", {"job": ["health.appointment_rescheduled_no_free_time"]}),
-         "Workers without paid sick leave were three times as likely to delay care.", "Florida Atlantic University, 2016", "https://www.fau.edu/newsdesk/articles/sickleave-study.php"),
+         "Workers without paid sick leave were three times as likely to delay care.", "Florida Atlantic University, 2016", "https://www.sciencedaily.com/releases/2016/03/160307184037.htm"),
         ("Lost sleep", "Night shifts, early starts, second jobs", "The worker, their family, others on the road", "Rest between shifts, steady schedules",
          "{n} people work nights; sleep isn’t recorded", ("people", {"sched": ["night"]}),
          "44% of night workers slept six hours or less, compared with 29% of day workers.", "CDC, 2010 data", "https://stacks.cdc.gov/view/cdc/183291"),
@@ -113,10 +113,10 @@ GROUPS = [
     ("markets", "Fair markets and power", [
         ("Few places to choose from", "Chains growing, small shops and branches closing", "Shoppers, small shops, suppliers", "Local shops, cooperatives, competition rules",
          "Three chains took {chains}% of the money spent on {n} grocery trips", ("records", {"job": ["food.grocery_main_trip", "food.grocery_fill_in", "food.grocery_snap_purchase", "food.grocery_pickup_order", "food.grocery_delivery_order", "food.grocery_wic_purchase"], "outcome": ["completed", "partial"]}),
-         "US food retailing has grown more concentrated over three decades, and rural counties have the fewest choices.", "USDA, 2023", "https://ers.usda.gov/webdocs/publications/105558/err-314_summary.pdf?v=5358.9"),
+         "US food retailing has grown more concentrated over three decades, and rural counties are more concentrated than large metro ones.", "USDA, 2023", "https://www.ers.usda.gov/media/7646/err-314-report-summary.pdf"),
         ("Penalties for running short", "Late, overdraft, payday and similar fees", "Households with the least room", "Credit unions, savings circles, limits on fees",
          "{n} such fees, about ${short_usd}. Households earning less than the basics cost were {short_ratio} as likely to be charged one", "short",
-         "About a quarter of US consumers live in a household charged an overdraft or bounced-payment fee in the past year.", "Consumer Financial Protection Bureau, 2023", "https://www.consumerfinance.gov/about-us/newsroom/cfpb-issues-report-showing-many-americans-are-surprised-by-overdraft-fees"),
+         "More than a quarter of US consumers live in a household charged an overdraft or bounced-payment fee in the past year.", "Consumer Financial Protection Bureau, 2023", "https://www.consumerfinance.gov/about-us/newsroom/cfpb-issues-report-showing-many-americans-are-surprised-by-overdraft-fees"),
         ("The cost of taking cards", "Card networks and processors", "Shops, and everyone through prices", "Cash and bank payments, limits on fees",
          "{n} businesses’ card sales cost them ${card_usd} in fees that day", ("records", {"job": ["business.card_settlement_batch"]}),
          "Stores usually pass the cost of cards on to every customer, including those who pay cash.", "Federal Reserve Bank of Boston, 2020", "https://econpapers.repec.org/RePEc:fip:fedbwp:89226"),
@@ -127,7 +127,7 @@ GROUPS = [
          "{n} people are in a union, {union_pct}% of employees", ("people", {"union": ["yes"]}),
          "10% of US wage and salary workers were in a union in 2025, down from 20% in 1983.", "Bureau of Labor Statistics", "https://www.bls.gov/news.release/archives/union2_02182026.htm"),
         ("Little say in the city", "Meetings during work hours, money in politics", "People without time, language or connections", "Evening meetings, organizing, voting",
-         None, None, "People who speak at local housing meetings in Massachusetts were older, whiter and more often homeowners than their neighbors.", "Neighborhood Defenders, reviewed", "https://dev.planetizen.com/node/110079"),
+         None, None, "People who speak at local housing meetings in Massachusetts were older, whiter and more often homeowners than their neighbors.", "Neighborhood Defenders, reviewed", "https://www.planetizen.com/blogs/110079-review-neighborhood-defenders"),
     ]),
 ]
 
