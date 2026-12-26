@@ -800,7 +800,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
 - **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
 
-### 3.83 A grocery record opens with an itemized receipt
+### 3.90 A grocery record opens with an itemized receipt
 - **Milestone:** The second release
 - **Decided:** A grocery record shows what was in the cart as one paper receipt, in the place of its breakdown. A trip that SNAP and a card paid for together is two records; both show the whole trip, with an S on what SNAP covered. The items are made when the record opens, so no data file grows, and the same record always gives the same cart.
 - **What's real:** The total and who paid are the record's. The items are an estimate, and the receipt says so. Every price is a U.S. average the Bureau of Labor Statistics published for November 2026, never bent to fit; the weight of the bananas or loose potatoes closes the gap to the cent. "Everything else" covers what those 27 foods can't fill. Household size sets how much of each; nothing else about a household does.
@@ -808,7 +808,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Items grouped by who paid, and a short summary that opens on a tap, which Claude recommended because the full list is long on a phone. Jason compared the three side by side at phone size (project files receipts-and-payments/).
 - **Who:** Jason. **When:** 2026-12-26.
 
-### 3.84 A card payment shows its steps: held, pending, posted
+### 3.91 A card payment shows its steps: held, pending, posted
 - **Milestone:** The second release
 - **Decided:** Where the timing matters, a card record lists dated steps (the hold, the final amount, the day it posts), then one line on how much more than the final charge was tied up and for how long, and a link to a decline or overdraft the hold caused.
 - **When it shows:** Only on days whose zip carries `card_timing.csv`, from the next simulator version, so nothing changes until the rebuild.

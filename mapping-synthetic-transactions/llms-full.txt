@@ -165,7 +165,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0149501)
 
-**What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record’s; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics ([3.83](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#383-a-grocery-record-opens-with-an-itemized-receipt)).
+**What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record’s; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics ([3.90](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)).
 
 **When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What’s real and what isn’t" below.
 
