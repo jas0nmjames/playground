@@ -72,7 +72,7 @@ Two adjustments when the help jobs are built (U3, U5):
 **Care for friends and neighbors.**
 - **Eldercare:** 14% of people 15+ give unpaid eldercare. **79% of them care only for someone who lives elsewhere**, and 47% care for a parent (2023–24) (E094, A). This changes the shape of Medianville's caregiving more than its size: most eldercare should be a line between two homes.
 - **Adult caregiving overall:** 18.3% of adults gave regular care to a friend or family member in the past 30 days (NHIS 2025) (E095, A).
-- **Non-relatives:** 11% of family caregivers care for non-relatives such as friends or neighbors (AARP/NAC 2025, read via a summary) (E096, B).
+- **Non-relatives:** 11% of family caregivers care for non-relatives such as friends or neighbors (AARP/NAC 2025; read at the source Dec 23, 2026: 8% of caregivers aged 50-64, 16% at 65+) (E096, A).
 - **Caution:** ATUS eldercare time includes care done alongside other activities, so it can't be added to the primary-activity totals above.
 
 **Mutual aid.**
@@ -168,6 +168,8 @@ Whether the appraisal maps themselves *caused* later decline is debated among ec
 
 ## 6. Gaps and cautions
 
+*Follow-ups, Dec 23, 2026:* the right-of-center sources, the secondhand checks and the two thin areas below are taken up in [research-pass-e-follow-ups.md](research-pass-e-follow-ups.md) (S152–S160, E172–E183).
+
 - **Lens balance is poor for this topic.** Of 74 sources: 36 government, 19 nonpartisan, 10 industry, 7 advocacy, 1 right (Heritage) and 1 center (Niskanen). AEI's Survey Center, the Manhattan Institute and Mercatus were not read. The AEI chart on religious attendance and volunteering was an image with no readable values. The pass does include several right-of-center arguments from neutral sources: improper EITC payments, the CRA critique, and the revised redlining history.
 - **ATUS and CEV disagree** by about 2× on volunteer hours. Keep the range until the ATUS microdata (already a tier-1 download) gives a weekday figure.
 - **No weekday or time-of-day split** was read for help or volunteering. The plan expects evenings, weekends and after storms.
@@ -193,7 +195,7 @@ Targets are for the typed-day year unless the unit says "per day". Ids are place
 | PE-06 | Volunteered at least once in a year | 31% | 28–31% | share of residents 16+ over the typed-day year | B | E098, E101 |
 | PE-07 | Helped a neighbor informally at least once in a year | 54% | 52–54% | share of residents 16+ over the year; ~10% a few times a week | A | E097 |
 | PE-08 | Eldercare providers whose care crosses households | 79% | 79–81% | share of eldercare providers | A | E094 |
-| PE-09 | Caregivers caring for a non-relative | 11% | — | share of caregivers | B | E096 |
+| PE-09 | Caregivers caring for a non-relative | 11% | — | share of caregivers | A (read at the source Dec 23, 2026) | E096 |
 | PE-10 | Households short on bills that get money from friends or family | 22% | 11–27% (by savings) | share per month | A | E107 |
 | PE-11 | Replacement value of an hour of help (estimate) | $36.14 | task wages from OEWS | dollars per hour, secondary field | A (figure) | E106 |
 | PE-12 | Volunteering by age | U-shaped | 0.13–0.51 h/day by age | hours per person per day | A | E092 |

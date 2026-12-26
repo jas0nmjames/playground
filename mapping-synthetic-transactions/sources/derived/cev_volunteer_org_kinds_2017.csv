@@ -1,0 +1,10 @@
+kind,variable,volunteers_naming_it_pct,one_kind_volunteers_pct,one_kind_volunteer_hours_pct,volunteers_in_sample,one_kind_share_of_volunteers_pct
+religious,volrel,38.9,29.2,35.5,20580,53.9
+education or youth service,voledu,42.1,25.5,19.5,20580,53.9
+social or community service,volservice,35.6,16.1,14.6,20580,53.9
+"hospital, clinic or health",volhealth,11.9,5.3,6.1,20580,53.9
+"civic, political, professional or international",volcivic,23.3,8.1,6.1,20580,53.9
+"sport, hobby, cultural or arts",volsport,23.5,8.0,8.9,20580,53.9
+environmental or animal care,volenv,11.3,3.3,4.3,20580,53.9
+public safety,volsafe,5.5,1.2,2.2,20580,53.9
+other,volother,3.5,3.4,2.7,20580,53.9

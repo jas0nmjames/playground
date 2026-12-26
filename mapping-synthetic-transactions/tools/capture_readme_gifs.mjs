@@ -423,13 +423,13 @@ const SCENES = {
   },
   '02-household': {
     seconds: 12, tol: 7,
-    url: (base) => viewer(base, '', 'record=R0093156'),
-    async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0093156' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
+    url: (base) => viewer(base, '', 'record=R0112759'), // H22924's declined $100 ATM withdrawal at 12:28 p.m. (the Dec 23 rebuild, decision 5.14)
+    async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0112759' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
     async run(page) {
       await sleep(2600);
-      // scrub the timeline to 6:10 p.m.
+      // scrub the timeline to 6:35 p.m., past the abandoned fast food at 6:30
       const tl = await spot(page, '#tl'), at = (m) => tl.left + 8 + (tl.w - 16) * (m / 1439);
-      await moveTo(page, at(683), tl.y, 700); await drag(page, at(1090), tl.y, 1500);
+      await moveTo(page, at(748), tl.y, 700); await drag(page, at(1115), tl.y, 1500);
       await sleep(500);
       const go = await spot(page, '#sheet [data-hhday]', { scroll: true }); await moveTo(page, go.x, go.y, 800); await click(page);
       await sleep(900);
@@ -546,6 +546,10 @@ const SCENES = {
       await sleep(1900);
       // the lens is an iframe: find its layer list there, and lift each layer in turn
       const frame = await spot(page, '#lens-frame');
+      // on a laptop-sized window the list is in the lens's drawer: open it first
+      const layers = await evaluate(page, `(() => { const e = document.getElementById('lens-frame').contentDocument.getElementById('drawerbtn');
+        const b = e && e.getBoundingClientRect(); return b && b.width ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null; })()`);
+      if (layers) { await moveTo(page, frame.left + layers.x, frame.top + layers.y, 500); await click(page); await sleep(700); }
       for (const name of ['Today', 'Economic', 'Political', 'Built & natural', 'Social & cultural', 'Historical']) {
         const r = await evaluate(page, `(() => { const d = document.getElementById('lens-frame').contentDocument;
           const el = [...d.querySelectorAll('#platelist .pbtn')].find((e) => e.querySelector('b').textContent.startsWith(${JSON.stringify(name)}));

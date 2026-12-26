@@ -63,6 +63,8 @@ aside.rail { background:var(--surface); border-right:1px solid var(--line); over
 #rail-close { display:none; }
 .content { overflow:auto; padding:16px 22px 60px; min-width:0; overscroll-behavior:contain; }
 
+/* where a link from the city says which hours it shows */
+.fromcity { margin:0 0 12px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); font-size:14px; }
 /* search and toolbar */
 .searchrow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 .search { flex:1 1 320px; display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--ctrl); border-radius:999px; padding:0 14px; min-height:42px; }
@@ -136,6 +138,7 @@ details.facet > summary .n { margin-left:auto; background:var(--blue); color:#ff
 .k-purchase { background:#1F5AF0; } .k-income { background:#0A7A4B; } .k-bill { background:#A86200; }
 .k-service { background:#4A3198; border-radius:50%; } .k-unpaid { background:#0E7C86; transform:rotate(45deg) scale(.85); } .k-fail { background:var(--fail); border-radius:50% 50% 2px 50%; }
 .g-rec { grid-template-columns:78px 132px minmax(0,1.6fr) minmax(0,1.3fr) 100px 92px; }
+.g-tru { grid-template-columns:78px minmax(0,1fr) 100px 100px 168px; } .m-lab { display:none; font-weight:400; color:var(--ink2); }
 .g-hh { grid-template-columns:82px minmax(0,1.1fr) minmax(0,1.2fr) 96px 100px 72px 72px 84px; }
 .g-per { grid-template-columns:86px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 100px 72px; }
 .g-org { grid-template-columns:minmax(0,1.8fr) minmax(0,1.2fr) 110px 84px 84px 110px; }
@@ -214,6 +217,9 @@ dl.kv dd { margin:2px 0 0; overflow-wrap:anywhere; }
 .tag.f { border-color:var(--fail); color:var(--fail); background:var(--fail-soft); }
 .minirows { border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
 .mr { display:grid; grid-template-columns:70px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; padding:8px 10px; font-size:13.5px; min-height:40px; }
+.mr.helpin { background:var(--page); box-shadow:inset 3px 0 0 var(--ink2); }
+.dayshow { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.dayshow .btn[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
 .mr:last-child { border-bottom:0; }
 .mr:hover { background:var(--page); }
 .mr small { display:block; color:var(--ink2); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -251,6 +257,9 @@ a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink);
   .g-rec .c-t { grid-area:t; } .g-rec .c-k { grid-area:k; } .g-rec .c-a { grid-area:a; } .g-rec .c-w { grid-area:w; } .g-rec .c-p { grid-area:p; } .g-rec .c-o { grid-area:o; text-align:right; }
   .g-hh, .g-per, .g-org { grid-template-columns:minmax(0,1fr) auto; row-gap:2px; }
   .g-hh > span:nth-child(n+2), .g-per > span:nth-child(n+2), .g-org > span:nth-child(n+2) { display:none; }
+  .g-tru { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"w w o" "t l b"; row-gap:4px; }
+  .g-tru .c-t { grid-area:t; } .g-tru .c-w { grid-area:w; } .g-tru .c-l { grid-area:l; } .g-tru .c-b { grid-area:b; } .g-tru .c-o { grid-area:o; text-align:right; }
+  .rr.g-tru .num { text-align:left; } .rr.g-tru .c-b { text-align:right; } .g-tru .m-lab { display:inline; }
   .rr small.m-only { display:block; }
   .g-hh > span.m-show, .g-per > span.m-show, .g-org > span.m-show { display:block; }
   .g-grp { grid-template-columns:minmax(0,1fr) 72px 92px; }
@@ -285,8 +294,10 @@ html.embed .ext { display:none; }
     <a href="#organizations" data-v="organizations">Organizations</a>
     <a href="#summary" data-v="summary">Summary</a>
   </nav>
-  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">Open the animation ↗</a>
+  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
+  <a class="ext" href="../externalities/">Externalities</a>
   <a class="ext" href="../about/">About</a>
+  <a class="ext" href="../feedback/">Feedback</a>
   <a class="ext" href="../llms.txt">For agents</a>
   <div id="progress" aria-hidden="true"><i></i></div>
 </header>
@@ -344,7 +355,7 @@ html.embed .ext { display:none; }
   const inRepo = /\/explorer\/(index\.html)?$/.test(location.pathname);
   $('#anim-link').href = inRepo ? '../' : PAGES;
   // a link into the animated city: the viewer opens #record=<id> paused on its minute with its sheet, #household=<id> on the
-  // household's day (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
+  // household's day, #person=<id> on that person's day and #org=<id> on the organization's sheet at its building (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
   // closes the overlay and opens it in place instead of reloading (its 'medianville-explorer' message).
   const EMBED = /[?&]embed=1/.test(location.search);
   function cityHref(hash) {
@@ -364,7 +375,7 @@ html.embed .ext { display:none; }
   fetch((inRepo ? '../' : PAGES) + 'systems-lens/blocks.json').then((r) => (r.ok ? r.json() : null)).then((d) => { LENS = d; }).catch(() => { /* links fall back to ids */ });
   // which day: data/runs/manifest.json through runs.js (the default run, or ?run=<id>); without it, v1's zip
   let RUNS = ['../data/medianville_2027-03-03.zip', 'data/medianville_2027-03-03.zip'], RUN_BYTES = 16182979, DAY = '2027-03-03';
-  const FFLATE = ['../fflate.js', 'fflate.js'], RUNSJS = ['../runs.js', 'runs.js'];
+  const FFLATE = ['../fflate.js', 'fflate.js'], RUNSJS = ['../runs.js', 'runs.js'], TRUSTJS = ['../trust.js', 'trust.js'];
   const dayLong = (weekday = true) => (window.MedianvilleRuns ? MedianvilleRuns.dateLabel(DAY, { year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) }) : (weekday ? 'Wednesday, ' : '') + 'March 3, 2027');
   let framed = true; try { framed = window.self !== window.top; } catch (e) { framed = true; }
 
@@ -383,22 +394,24 @@ html.embed .ext { display:none; }
     for (const [a, b] of JOIN) t = t.replace(new RegExp('\\b' + a + '\\b', 'gi'), b); // same compounds as the viewer
     return t.charAt(0).toUpperCase() + t.slice(1);
   };
-  const DNAME = { D1: 'Downtown and core', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country', outside: 'Outside Medianville' };
+  const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country', outside: 'Outside Medianville' };
   const dname = (d) => (DNAME[d] ? DNAME[d] : human(d));
-  const TYPE_L = { purchase: 'Purchase', public_service_encounter: 'Public service', bill_payment: 'Bill payment', non_monetary_job: 'Unpaid job', transfer: 'Transfer', income: 'Income',
+  const TYPE_L = { purchase: 'Purchase', public_service_encounter: 'Public service', bill_payment: 'Bill payment', non_monetary_job: 'Unpaid work', transfer: 'Transfer', income: 'Income',
     failed_attempt: 'Failed attempt', insurance_claim: 'Insurance claim', tax: 'Tax', benefit_issuance: 'Benefit issued', b2b: 'Business to business', benefit_redemption: 'Benefit spent' };
   const OUT_L = { completed: 'Completed', declined: 'Declined', failed: 'Failed', partial: 'Partial', abandoned: 'Abandoned', rescheduled: 'Rescheduled' };
   const DOM_L = { food: 'Food', discretionary: 'Discretionary', transportation: 'Transportation', children_education: 'Children and education', income: 'Income', health: 'Health', money_services: 'Money services',
     care_and_household: 'Care and household', utilities: 'Utilities', housing: 'Housing', business: 'Business', giving_faith: 'Giving and faith', work: 'Work', civic_legal: 'Civic and legal', public_services: 'Public services' };
   const TIERS = ['poverty', 'alice', 'above'];
-  const TIER_L = ['In poverty', 'ALICE', 'Above ALICE', 'No household'];
+  const TIER_L = ['Below the poverty line', 'ALICE', 'Above ALICE', 'No household'];
+  const TIER_SUB = ['', 'working, short of basic costs', 'covers basic costs', '']; // the city's gloss (first-visitor review 5)
   const jobLab = (cat) => human(String(cat).split('.').pop());
   const domOf = (cat) => String(cat).split('.')[0];
   const BAD = new Set(['declined', 'abandoned', 'failed', 'rescheduled']);
   // "Didn't work" counts two things: the records whose kind is Failed attempt (what the data dictionary and the run's table call failed attempts), and
   // records of other kinds (a public service that didn't happen, a job rescheduled) whose outcome is declined, abandoned, failed or rescheduled. The viewers' Failures count the same.
-  const FAIL_WORDS = 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled';
-  const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled`;
+  let LOSS = ''; // on a day with the trust records, a scam loss counts too (derive sets it)
+  const FAIL_WORDS = () => 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled' + LOSS;
+  const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled${LOSS}`;
   const vkind = (type, outcome) => BAD.has(outcome) || type === 'failed_attempt' ? 'fail'
     : type === 'non_monetary_job' ? 'unpaid' : type === 'income' || type === 'benefit_issuance' ? 'income'
     : type === 'bill_payment' || type === 'tax' || type === 'insurance_claim' ? 'bill' : type === 'public_service_encounter' ? 'service' : 'purchase';
@@ -538,6 +551,17 @@ html.embed .ext { display:none; }
     const rt = R.cols.record_type, isFA = rt.d.indexOf('failed_attempt');
     R.fail = new Uint8Array(n); R.failF = new Int32Array(n);
     for (let i = 0; i < n; i++) { R.fail[i] = ocBad[oc.c[i]] || rt.c[i] === isFA ? 1 : 0; R.failF[i] = R.fail[i] ? 0 : -1; }
+    // when trust breaks, and who repairs it (trust.js): only days with the trust records have any. A scam loss joins "Didn't work", as in the city:
+    // the payment went through, the job didn't. R.moved is each record's money that changed hands today (a stolen bike's value, or an earlier loss, didn't).
+    const lt = R.cols.lens_tags, hasT = lt ? Uint8Array.from(lt.d, (s) => (String(s).split(';').includes('trust') ? 1 : 0)) : [];
+    R.trust = new Int32Array(n).fill(-1); R.trustN = 0; R.moved = R.cols.amount_gross.v;
+    if (window.MVTrust && hasT.includes(1)) {
+      R.moved = R.moved.slice(); LOSS = ', or went to a scam';
+      for (let i = 0; i < n; i++) if (hasT[lt.c[i]]) {
+        const r = trustRec(R, i); R.trust[i] = MVTrust.part(r); R.trustN++; R.moved[i] = MVTrust.moved(r);
+        if (MVTrust.isLoss(r)) { R.fail[i] = 1; R.failF[i] = 0; }
+      }
+    }
     const nar = R.cols.narrative, narHW = Uint8Array.from(nar.d, (s) => (s.startsWith('[detailed]') ? 1 : 0));
     R.hw = new Int32Array(n); for (let i = 0; i < n; i++) R.hw[i] = narHW[nar.c[i]] ? 0 : -1;
     // party labels per dictionary code
@@ -560,6 +584,7 @@ html.embed .ext { display:none; }
         return out; });
       return { tags, of, arr: c.c };
     };
+    R.okd = R.cols.worked_tags ? d.split(R, 'worked_tags') : null; // what worked: only on days built with the column
     R.fric = d.split(R, 'friction_tags'); R.lens = d.split(R, 'lens_tags');
     // per-household, per-person, per-org aggregates for today
     const fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, amt = R.cols.amount_gross.v, unpaidT = rt.d.indexOf('non_monetary_job');
@@ -595,6 +620,11 @@ html.embed .ext { display:none; }
     return d;
   }
 
+  // one record as trust.js reads it
+  const trustRec = (R, i) => ({ job_category: R.s('job_category', i), outcome: R.s('outcome', i), friction_tags: R.s('friction_tags', i), lens_tags: R.s('lens_tags', i), related_record_id: R.s('related_record_id', i),
+    narrative: R.s('narrative', i), amount_gross: R.v('amount_gross', i), amount_paid_by_third_party: R.v('amount_paid_by_third_party', i) });
+
+  const workedLab = (t) => (((window.MedianvilleRuns && MedianvilleRuns.WORKED) || []).find((w) => w.id === t) || { label: human(t) }).label;
   // ---------- facets ----------
   // A facet is a list of values with a code per row: arr[i] (single) or of[arr[i]] (multi).
   function facet(o) {
@@ -606,7 +636,7 @@ html.embed .ext { display:none; }
     const c = T.cols[col], lab = opt.lab || human;
     return facet(Object.assign({ id, label, arr: c.c, raw: c.d, values: c.d.map((v) => ({ label: v === '' ? null : lab(v), sub: opt.sub ? opt.sub(v) : '' })) }, opt.extra || {}));
   }
-  function tagFacet(sp, id, label, lab = human) { return facet({ id, label, multi: true, arr: sp.arr, of: sp.of, values: sp.tags.map((t) => ({ label: lab(t) })) }); }
+  function tagFacet(sp, id, label, lab = human) { return facet({ id, label, multi: true, arr: sp.arr, of: sp.of, raw: sp.tags, values: sp.tags.map((t) => ({ label: lab(t) })) }); }
   function arrFacet(arr, labels, id, label, extra = {}) { return facet(Object.assign({ id, label, arr, values: labels.map((l, i) => ({ label: l, sub: extra.subs ? extra.subs[i] : '' })) }, extra)); }
   function orderFacet(f, n) { // fixed order: by whole-day frequency unless told otherwise
     const tot = new Float64Array(f.values.length);
@@ -628,11 +658,13 @@ html.embed .ext { display:none; }
     // ===== records =====
     const recF = [
       catFacet(R, 'record_type', 'kind', 'Kind of record', { lab: (v) => TYPE_L[v] || human(v), extra: { open: true } }),
-      arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true, subs: [FAIL_WORDS] }),
+      arrFacet(R.failF, ["Didn't work"], 'fail', "Didn't work", { open: true, subs: [FAIL_WORDS()] }),
+      ...(R.okd ? [tagFacet(R.okd, 'worked', 'What worked', workedLab)] : []),
+      R.trustN ? arrFacet(R.trust, MVTrust.PARTS, 'trust', 'Trust', { open: true, fixed: true, subs: MVTrust.PART_SUB }) : null,
       catFacet(R, 'outcome', 'outcome', 'Outcome', { lab: (v) => OUT_L[v] || human(v) }),
       arrFacet(R.dom, R.doms.map((x) => DOM_L[x] || human(x)), 'area', 'Area of life'),
       catFacet(R, 'job_category', 'job', 'Job', { lab: jobLab, sub: (v) => DOM_L[domOf(v)] || human(domOf(v)), extra: { filterable: true } }),
-      arrFacet(R.tier, TIER_L, 'tier', 'Household income tier', { fixed: true, open: true }),
+      arrFacet(R.tier, TIER_L, 'tier', 'Household income tier', { fixed: true, open: true, subs: TIER_SUB }),
       catFacet(R, 'district', 'district', 'District', { lab: dname, extra: { fixed: true, byValue: true } }),
       tagFacet(R.fric, 'friction', 'Friction'),
       catFacet(R, 'fee_type', 'fee', 'Fee charged', { extra: { filterable: true } }),
@@ -643,7 +675,7 @@ html.embed .ext { display:none; }
       catFacet(R, 'funding_level', 'funding', 'Public funding level'),
       tagFacet(R.lens, 'lens', 'Lens tags'),
       arrFacet(R.hw, ['Hand-written narrative'], 'hw', 'Hand-written records'),
-    ];
+    ].filter(Boolean);
     // district in fixed D1..D6 order
     const recSearch = searcher(R.n, [
       { d: R.cols.narrative.d, c: R.cols.narrative.c }, { d: R.cols.job_statement.d, c: R.cols.job_statement.c },
@@ -673,6 +705,17 @@ html.embed .ext { display:none; }
           <span class="c-a num"><b>${showAmt}</b></span>
           <span class="c-o ${R.fail[i] ? 'bad' : 'muted'}">${esc(OUT_L[outc] || human(outc))}</span>`;
       },
+      // with the Trust filter on, the table answers its questions instead: what was lost, what came back, how it ended
+      alt: () => (recF.some((f) => f.id === 'trust' && f.sel.size) ? {
+        grid: 'g-tru', head: '<span>Time</span><span>Job and narrative</span><span class="num">Lost</span><span class="num">Came back</span><span>How it ended</span>',
+        row: (i) => {
+          const r = trustRec(R, i), lost = MVTrust.lost(r), back = MVTrust.back(r), [end, tone] = MVTrust.ended(r), m = (v) => (v == null ? '—' : v ? usd(v) : 'Nothing');
+          return `<span class="c-t muted">${clock(R.tmin[i])}</span>
+          <span class="c-w"><b class="one">${esc(jobLab(r.job_category))}</b><small>${esc(r.narrative.replace(/^\[detailed\]\s*/, ''))}</small></span>
+          <span class="c-l num"><i class="m-lab">Lost </i><b>${m(lost)}</b></span><span class="c-b num"><i class="m-lab">Came back </i><b>${m(back)}</b></span>
+          <span class="c-o ${tone === 'bad' ? 'bad' : tone === 'ok' ? 'good' : ''}">${esc(end)}</span>`;
+        },
+      } : null),
       open: (i) => openEntity('record', R.s('record_id', i)),
       extra: (i, v) => {
         if (v.time[0] > 0 || v.time[1] < 24) { const h = R.tmin[i] / 60; if (h < v.time[0] || h >= v.time[1]) return false; }
@@ -681,7 +724,7 @@ html.embed .ext { display:none; }
       },
       tiles: (idx) => {
         let a = 0, f = 0, fa = 0, fe = 0, t = 0, w = 0; const fl = R.fail, rtc = R.cols.record_type, isFA = rtc.d.indexOf('failed_attempt');
-        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += amt[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
+        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += R.moved[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
         return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these: ' + failSub(f, fa), 'bad'],
           ['Fees', usdC(fe), ''], ['Time spent', hrs(t), ''], ['Waiting', hrs(w), '']];
       },
@@ -702,7 +745,7 @@ html.embed .ext { display:none; }
     if (L) { const cc = L.cols.could_cover_400_emergency; for (let i = 0; i < HH.n; i++) { const l = HH.led[i]; if (l >= 0) cover[i] = L.s('could_cover_400_emergency', l) === 'yes' ? 0 : 1; } }
     const noteClean = (t) => { t = t.trim(); if (!t || /=/.test(t)) return ''; if (t.startsWith('facility:')) return 'group_quarters_facility'; return t; };
     const hhF = [
-      arrFacet(HH.tier, TIER_L.slice(0, 3), 'tier', 'Income tier', { fixed: true, open: true }),
+      arrFacet(HH.tier, TIER_L.slice(0, 3), 'tier', 'Income tier', { fixed: true, open: true, subs: TIER_SUB }),
       arrFacet(todayArr, todayTags, 'today', 'Today', { multi: true, of: todayOf, fixed: true, open: true }),
       catFacet(HH, 'district', 'district', 'District', { lab: dname, extra: { fixed: true, byValue: true } }),
       catFacet(HH, 'household_type', 'type', 'Household type', { lab: hhType }),
@@ -750,7 +793,7 @@ html.embed .ext { display:none; }
     const perF = [
       arrFacet(ageArr, ageBands.map((b) => b[2]), 'age', 'Age', { fixed: true, open: true }),
       catFacet(P, 'employment_status', 'emp', 'Work', { extra: { open: true } }),
-      arrFacet(P.tier, TIER_L.slice(0, 3), 'tier', 'Household income tier', { fixed: true }),
+      arrFacet(P.tier, TIER_L.slice(0, 3), 'tier', 'Household income tier', { fixed: true, subs: TIER_SUB }),
       arrFacet(P.dist, pDistLab, 'district', 'District', { fixed: true, byValue: true, raw: HH.cols.district.d }),
       arrFacet(pFailArr, ["Something didn't work", 'Everything worked', 'No records today'], 'today', 'Today', { fixed: true }),
       catFacet(P, 'health_coverage', 'cov', 'Health coverage'),
@@ -888,6 +931,7 @@ html.embed .ext { display:none; }
         </div>
         <div class="chips" id="chips"></div>
         <div class="tiles" id="tiles"></div>
+        <p class="fromcity" id="fromcity" hidden></p>
         <div class="toolbar" id="toolbar"></div>
         <div id="results"></div>
         <p class="note">Everything here is synthetic: one simulated day in an invented city of about 100,000 people. People, businesses and local agencies are invented; federal programs keep their real names. Synthetic data suggests where to look; it isn't evidence.</p>
@@ -980,6 +1024,9 @@ html.embed .ext { display:none; }
     const right = v.mode === 'group' && v.dims
       ? `<label class="sel"><span class="sr-only">Group by</span><select id="gdim">${v.dims.map((d) => `<option value="${d.id}" ${d.id === v.group ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>`
       : `<label class="sel">Sort <select id="sort">${v.sorts.map((s) => `<option value="${s.id}" ${s.id === v.sort ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>`;
+    const c = v.city, on = c && v.mode === 'group' && v.group === 'district' && v.time[0] === 0 && v.time[1] === c.to;
+    $('#fromcity').hidden = !on;
+    if (on) $('#fromcity').textContent = `All six districts, ${hourLabel(0)} to ${hourLabel(c.to).replace(/\.$/, '')}. ${c.min % 60 || c.min < 60 ? `The city was at ${clock(c.min)}; this table goes by whole hours.` : 'The same hours the city had played.'}`;
     $('#toolbar').innerHTML = `<span class="count" aria-live="polite">${fmt(n)} ${n === 1 ? noun : plural}</span>${modes}${right}`;
   }
   function renderResults(v) {
@@ -988,11 +1035,12 @@ html.embed .ext { display:none; }
     const n = v.idx.length, pages = Math.max(1, Math.ceil(n / PAGE)); v.page = Math.max(0, Math.min(v.page, pages - 1));
     const a = v.page * PAGE, b = Math.min(n, a + PAGE);
     if (!n) { host.innerHTML = `<div class="rows"><div class="empty">Nothing matches these filters. Remove one above to widen the search.</div></div>`; return; }
-    let rows = ''; for (let k = a; k < b; k++) { const i = v.idx[k]; rows += `<button class="rr ${v.grid}" data-i="${i}">${v.row(i)}</button>`; }
+    const look = (v.alt && v.alt()) || v; // what each row shows, which one filter can change
+    let rows = ''; for (let k = a; k < b; k++) { const i = v.idx[k]; rows += `<button class="rr ${look.grid}" data-i="${i}">${look.row(i)}</button>`; }
     const exp = v.exportable ? (framed
       ? `<button class="btn" data-export="1" ${n > 5000 ? 'disabled' : ''}>Copy as CSV</button>${n > 5000 ? '<span class="muted">Narrow to 5,000 rows or fewer to copy</span>' : ''}`
       : `<button class="btn" data-export="1">Download ${fmt(n)} as CSV</button>`) : '';
-    host.innerHTML = `<div class="rows"><div class="rhead ${v.grid}" aria-hidden="true">${v.head}</div>${rows}</div>
+    host.innerHTML = `<div class="rows"><div class="rhead ${look.grid}" aria-hidden="true">${look.head}</div>${rows}</div>
       <div class="pager"><span class="muted">${fmt(a + 1)}–${fmt(b)} of ${fmt(n)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${exp}
       <button class="btn" data-page="-1" ${v.page === 0 ? 'disabled' : ''}>‹ Previous</button><button class="btn" data-page="1" ${v.page >= pages - 1 ? 'disabled' : ''}>Next ›</button></span></div>`;
   }
@@ -1002,7 +1050,7 @@ html.embed .ext { display:none; }
     const arr = f ? f.arr : dim.arr, size = f ? f.values.length : dim.labels.length;
     const G = { n: new Float64Array(size), amt: new Float64Array(size), fee: new Float64Array(size), min: new Float64Array(size), wait: new Float64Array(size), fail: new Float64Array(size) };
     const amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v;
-    const addTo = (k, i) => { G.n[k]++; G.amt[k] += amt[i] || 0; G.fee[k] += fee[i] || 0; G.min[k] += tm[i] || 0; G.wait[k] += wt[i] || 0; G.fail[k] += R.fail[i]; };
+    const addTo = (k, i) => { G.n[k]++; G.amt[k] += R.moved[i] || 0; G.fee[k] += fee[i] || 0; G.min[k] += tm[i] || 0; G.wait[k] += wt[i] || 0; G.fail[k] += R.fail[i]; };
     for (const i of v.idx) { const k = arr[i]; if (k < 0) continue; if (f && f.multi) for (const t of f.of[k]) addTo(t, i); else addTo(k, i); }
     const label = (k) => (f ? f.values[k].label : dim.labels[k]);
     let keys = []; for (let k = 0; k < size; k++) if (G.n[k] > 0 && label(k) != null) keys.push(k);
@@ -1071,7 +1119,7 @@ html.embed .ext { display:none; }
     const R = D.rec, HH = D.hh, n = R.n, amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v, third = R.cols.amount_paid_by_third_party.v;
     const rt = R.cols.record_type, unpaid = rt.d.indexOf('non_monetary_job');
     let money = 0, fees = 0, unpaidMin = 0, failN = 0, failA = 0; const isFA = rt.d.indexOf('failed_attempt');
-    for (let i = 0; i < n; i++) { money += amt[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
+    for (let i = 0; i < n; i++) { money += R.moved[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
     // households by tier
     const tierHH = [0, 0, 0], tierFail = [0, 0, 0], tierFee = [0, 0, 0], tierFeeType = [new Map(), new Map(), new Map()];
     for (let h = 0; h < HH.n; h++) { const t = HH.tier[h]; if (t > 2 || HH.s('household_type', h).startsWith('group_quarters')) continue; tierHH[t]++; if (HH.nfail[h]) tierFail[t]++; tierFee[t] += HH.fees[h]; }
@@ -1111,7 +1159,7 @@ html.embed .ext { display:none; }
         <div class="tile"><span class="lbl">Unpaid work</span><span class="val">${hrs(unpaidMin)}</span></div>
       </div>
       <div class="cards">
-        <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out).</p>
+        <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out). ALICE (Asset Limited, Income Constrained, Employed) is United For ALICE’s name for households that earn above the poverty line but less than the basic cost of living.</p>
           ${bars([0, 1, 2], (t) => tierFail[t] / tierHH[t], (t) => TIER_L[t], (t) => `${pct(tierFail[t], tierHH[t])}<small>${fmt(tierFail[t])}</small>`, (t) => 'hhfail:' + t, true)}</div>
         <div class="card"><h3>Fees by income tier</h3><p class="cap">Fees charged on records of households in each tier, and the fee type that cost them most.</p>
           <table class="mini"><thead><tr><th>Tier</th><th>Fees</th><th>Per household</th><th>Largest fee</th></tr></thead><tbody>
@@ -1177,24 +1225,40 @@ html.embed .ext { display:none; }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('rail-open')) closeRail(); else if (!sheet.hidden) closeSheet(); } });
   body.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]'); if (b) { const [t, ...rest] = b.dataset.open.split('-'); openEntity(t, rest.join('-')); return; }
+    const ds = e.target.closest('[data-dayshow]'); if (ds) { const show = ds.dataset.dayshow, y = body.scrollTop; HHSHOW = { id: stack[stack.length - 1].id, show }; showSheet(); body.scrollTop = y; const n = body.querySelector(`[data-dayshow="${show}"]`); n && n.focus({ preventScroll: true }); return; }
     const s = e.target.closest('[data-scope]'); if (s) { const [t, ...rest] = s.dataset.scope.split('-'); scopeRecords(t, rest.join('-')); return; }
     const ai = e.target.closest('[data-copyai]'); if (ai) copyForAI(ai.dataset.copyai, ai);
   });
   const kv = (pairs) => `<dl class="kv">${pairs.filter((p) => p && p[1] !== '' && p[1] != null).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const partyBtn = (id, lab, sub) => !id ? '<span class="pbtn plain"><b>—</b></span>' : `<button class="pbtn" data-open="${id[0] === 'O' ? 'org' : id[0] === 'H' ? 'household' : 'person'}-${esc(id)}"><b>${esc(lab)}</b><span>${esc(sub || id)}</span></button>`;
-  function recList(idxs, limit = 120) {
+  function recList(idxs, limit = 120, helped = null) {
     const R = D.rec, amt = R.cols.amount_gross.v, tm = R.cols.time_minutes.v;
     if (!idxs.length) return '<p class="muted">No records.</p>';
     return `<div class="minirows">${idxs.slice(0, limit).map((i) => { const type = R.s('record_type', i), a = amt[i];
-      return `<button class="mr" data-open="record-${R.s('record_id', i)}"><span class="muted">${clock(R.tmin[i])}</span>
-        <span style="min-width:0"><b class="one" style="display:block"><i class="dot k-${vkind(type, R.s('outcome', i))}" aria-hidden="true"></i>${esc(jobLab(R.s('job_category', i)))}</b><small>${esc(TYPE_L[type] || human(type))} · ${esc(R.fromLab[R.cols.from_party_id.c[i]])} → ${esc(R.toLab[R.cols.to_party_id.c[i]])}</small></span>
+      const by = helped && helped.get(i);
+      return `<button class="mr${by ? ' helpin' : ''}" data-open="record-${R.s('record_id', i)}"><span class="muted">${clock(R.tmin[i])}</span>
+        <span style="min-width:0"><b class="one" style="display:block"><i class="dot k-${vkind(type, R.s('outcome', i))}" aria-hidden="true"></i>${esc(jobLab(R.s('job_category', i)))}</b><small>${by ? `<b>${by === 'circle' ? 'From the circle' : 'From another household'}</b>` : esc(TYPE_L[type] || human(type))} · ${esc(R.fromLab[R.cols.from_party_id.c[i]])} → ${esc(R.toLab[R.cols.to_party_id.c[i]])}</small></span>
         <span class="num ${R.fail[i] ? 'bad' : ''}">${a > 0 ? usd(a) : type === 'non_monetary_job' ? mins(tm[i]) : ''}${R.fail[i] ? `<small class="bad">${esc(OUT_L[R.s('outcome', i)] || '')}</small>` : ''}</span></button>`; }).join('')}</div>
       ${idxs.length > limit ? `<p class="muted">Showing ${limit} of ${fmt(idxs.length)}.</p>` : ''}`;
   }
   function recordsWhere(test) { const R = D.rec, out = []; for (let i = 0; i < R.n; i++) if (test(i)) out.push(i); return out; }
+  // help from others in a household's day, by the city's rule (helpedBy in ../index.html): completed help another household
+  // gave someone here, money that answers something, or its turn at a savings circle's pot. Map of record -> 'other' | 'circle'
+  const HELP_JOBS = /^(community\.(help_other_household|neighbor_help|mutual_aid)|care_and_household\.(caregiving_visit|caregiving_purchase_for_family_member|escort_to_appointment|covered_missed_aide_shift|hospital_visit_to_relative|hospital_bedside_time))$/;
+  let HHSHOW = {}; // the day's filter, for the household it was set on
+  function helpFor(h) {
+    const R = D.rec, out = new Map(), jc = R.cols.job_category, kind = jc.d.map((j) => (HELP_JOBS.test(j) ? 1 : j === 'money_services.p2p_transfer' ? 2 : j === 'money_services.savings_circle_payout' ? 3 : 0));
+    const at = (p) => (p >= 0 ? D.per.hh[p] : -1), tc = R.cols.to_party_id.c, bc = R.cols.beneficiary_person_id.c;
+    for (let i = 0; i < R.n; i++) {
+      const k = kind[jc.c[i]]; if (!k || R.fail[i]) continue;
+      if (R.hh[i] === h) { if (k === 3) out.set(i, 'circle'); continue; }
+      if (k === 1 ? at(R.toP[tc[i]]) === h || at(R.benP[bc[i]]) === h : k === 2 && at(R.toP[tc[i]]) === h && R.s('related_record_id', i)) out.set(i, 'other');
+    }
+    return out;
+  }
   function scopeTest(type, id) {
     const R = D.rec;
-    if (type === 'household') { const h = D.hh.row(id); return (i) => R.hh[i] === h; }
+    if (type === 'household') { const h = D.hh.row(id), help = helpFor(h); return (i) => R.hh[i] === h || help.has(i); }
     if (type === 'org') { const c1 = R.cols.from_party_id.m.get(id), c2 = R.cols.to_party_id.m.get(id); return (i) => R.cols.from_party_id.c[i] === c1 || R.cols.to_party_id.c[i] === c2; }
     if (type === 'person') {
       const cs = ['actor_person_id', 'beneficiary_person_id', 'from_party_id', 'to_party_id'].map((c) => [R.cols[c].c, R.cols[c].m.get(id)]).filter((x) => x[1] !== undefined);
@@ -1236,6 +1300,7 @@ html.embed .ext { display:none; }
     const related = s('related_record_id'), relRow = related ? R.row(related) : -1;
     const backRefs = recordsWhere((k) => R.relRow[R.cols.related_record_id.c[k]] === i);
     const fr = s('friction_tags').split(';').filter(Boolean), ln = s('lens_tags').split(';').filter(Boolean);
+    const ok = R.okd ? s('worked_tags').split(';').filter(Boolean) : [];
     const actor = s('actor_person_id'), ben = s('beneficiary_person_id'), hid = s('household_id');
     const fee = num('fee_amount');
     return `<div class="eyebrow"><span><i class="dot k-${vk}" aria-hidden="true"></i>${esc(TYPE_L[type] || human(type))}</span><span>· ${esc(id)}</span>${hw ? '<span class="hw">✎ Hand-written</span>' : ''}</div>
@@ -1253,6 +1318,7 @@ html.embed .ext { display:none; }
         ['Sales tax', usd(num('sales_tax'))], ['Fee', fee > 0 ? `${usd(fee)} <span class="muted">${esc(human(s('fee_type')))}</span>` : '—'], ['Channel', esc(human(s('channel')))], ['Payment method', esc(human(s('payment_method')))]])}
       <h3 class="sec">Time and travel</h3>
       ${kv([['Started', clock(R.tmin[i])], ['Time spent', mins(num('time_minutes'))], ['Waiting', mins(num('wait_minutes'))], ['Travel', num('travel_miles') > 0 ? NF1.format(num('travel_miles')) + ' mi' + (s('travel_mode') ? ' · ' + esc(human(s('travel_mode'))) : '') : '—']])}
+      ${ok.length ? `<h3 class="sec">What worked</h3><div class="tags">${ok.map((t) => `<span class="tag">✓ ${esc(workedLab(t))}</span>`).join('')}</div>` : ''}
       ${fr.length || ln.length ? `<h3 class="sec">Tags</h3><div class="tags">${fr.map((t) => `<span class="tag f">${esc(human(t))}</span>`).join('')}${ln.map((t) => `<span class="tag">${esc(human(t))}</span>`).join('')}</div>` : ''}
       ${lensHTML(R, i)}
       <h3 class="sec">People</h3>
@@ -1266,7 +1332,8 @@ html.embed .ext { display:none; }
     const HH = D.hh, h = HH.row(id); if (h < 0) return '';
     const s = (c) => HH.s(c, h), num = (c) => HH.v(c, h), L = D.led, l = HH.led[h];
     const members = []; const pc = D.per.cols.household_id, code = pc.m.get(id); if (code !== undefined) for (let p = 0; p < D.per.n; p++) if (pc.c[p] === code) members.push(p);
-    const recs = recordsWhere((i) => D.rec.hh[i] === h);
+    const own = recordsWhere((i) => D.rec.hh[i] === h), helped = helpFor(h), day = helped.size ? recordsWhere((i) => D.rec.hh[i] === h || helped.has(i)) : own;
+    const show = (helped.size && HHSHOW.id === id && HHSHOW.show) || 'all', recs = show === 'own' ? own : show === 'help' ? day.filter((i) => helped.has(i)) : day;
     const lv = (c) => (l >= 0 ? L.v(c, l) : NaN);
     const notes = s('notes').split(';').filter(Boolean);
     return `<div class="eyebrow"><span>Household · ${esc(id)}</span><span class="badge">${esc(TIER_L[HH.tier[h]])}</span></div>
@@ -1280,10 +1347,11 @@ html.embed .ext { display:none; }
         ['Checking', usd(lv('open_checking')) + ' → ' + usd(lv('close_checking'))], ['Cash', usd(lv('open_cash')) + ' → ' + usd(lv('close_cash'))], ['Savings', usd(lv('close_savings'))], ['Card debt', usd(lv('close_card_debt'))],
         ['SNAP balance', lv('snap_open') > 0 || lv('snap_close') > 0 ? usd(lv('snap_open')) + ' → ' + usd(lv('snap_close')) : ''], ['Could cover $400', esc(human(L.s('could_cover_400_emergency', l)))], ['Reconciles', esc(human(L.s('reconciles', l)))]])}` : ''}
       <h3 class="sec">Who lives here</h3>${members.map((p) => partyBtn(D.per.s('person_id', p), D.personShort(p), human(D.per.s('relationship_to_head', p)) + ' · ' + D.per.s('person_id', p))).join('') || '<p class="muted">No members listed.</p>'}
-      <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
+      <h3 class="sec">Today: ${fmt(own.length)} records${helped.size ? `, and help from others` : ''}</h3>
       ${kv([["Didn't work", fmt(HH.nfail[h])], ['Fees', usd(HH.fees[h])], ['Unpaid work', mins(HH.unpaid[h])]])}
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('household=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
-      ${recList(recs)}`;
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button>${day.length ? cityLink('household=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
+      ${helped.size ? `<div class="dayshow" role="group" aria-label="Show in this day">${[['all', 'Everything'], ['own', 'This household'], ['help', 'Help from others']].map(([k, l]) => `<button type="button" class="btn" data-dayshow="${k}" aria-pressed="${k === show}">${l}</button>`).join('')}</div>` : ''}
+      ${recList(recs, 120, helped)}`;
   }
   function personHTML(id) {
     const P = D.per, p = P.row(id); if (p < 0) return '';
@@ -1301,7 +1369,7 @@ html.embed .ext { display:none; }
       ${emp ? partyBtn(emp, D.partyLabel(emp), 'Employer · ' + emp) : ''}
       ${care && care !== 'none' ? care.split(';').map((c) => partyBtn(c, D.partyLabel(c), 'Cares for · ' + c)).join('') : ''}
       <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="person-${esc(id)}">Show these in Records</button></div>
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="person-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('person=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
       ${recList(recs)}`;
   }
   function orgHTML(id) {
@@ -1313,7 +1381,7 @@ html.embed .ext { display:none; }
       ${kv([['Employees', Number.isFinite(O.v('size_employees', o)) ? fmt(O.v('size_employees', o)) : '—'], ['Hours', esc(s('hours'))], ['Accepts', esc(s('accepts').split(';').filter(Boolean).map(human).join(', '))], ['Notes', esc(s('notes'))]])}
       <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
       ${kv([['Records received', fmt(O.nin[o])], ['Money received', usd0(O.ain[o])], ['Records paid out', fmt(O.nout[o])], ['Money paid out', usd0(O.aout[o])], ["Didn't work here", fmt(O.nfail[o])]])}
-      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="org-${esc(id)}">Show these in Records</button></div>
+      <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="org-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('org=' + encodeURIComponent(id), 'See it in the city') : ''}</div>
       ${recList(shown)}`;
   }
 
@@ -1325,6 +1393,25 @@ html.embed .ext { display:none; }
     const m = /^(record|household|person|org)-([A-Za-z0-9]+)$/.exec(h);
     if (m) { if (!view.innerHTML) show(cur); openEntity(m[1], m[2], true); return; }
     if (!sheet.hidden) { stack.length = 0; sheet.hidden = true; $('#scrim').hidden = true; }
+    // the city's "Compare all six districts": the records grouped by district, over the whole hours the city had played (#by-district-<minute>)
+    const by = /^by-district-(\d{1,4})$/.exec(h);
+    if (by) {
+      const v = V.records, min = Math.min(1439, +by[1]), to = Math.max(1, Math.floor(min / 60));
+      for (const f of v.facets) f.sel.clear();
+      Object.assign(v, { q: '', scope: null, page: 0, mode: 'group', group: 'district', gsortUser: false, time: [0, to], city: { min, to } });
+      show('records'); $('#toolbar').scrollIntoView({ block: 'center' }); return;
+    }
+    // a link to a set of rows (the Externalities page): #<table>?<filter>=<value>,<value>&..., in the filters' ids and the data's own values
+    const pick = /^(records|households|people|organizations)\?(.+)$/.exec(h);
+    if (pick) {
+      const v = V[pick[1]]; for (const f of v.facets) f.sel.clear();
+      Object.assign(v, { q: '', scope: null, page: 0, mode: 'rows' }); if (v.time) v.time = [0, 24];
+      for (const part of pick[2].split('&')) {
+        const [id, vals = ''] = part.split('='), f = v.facets.find((x) => x.id === id); if (!f || !f.raw) continue;
+        for (const x of vals.split(',')) { let s = x; try { s = decodeURIComponent(x); } catch (e) { /* as written */ } const k = f.raw.indexOf(s); if (k >= 0) { f.sel.add(k); f.open = true; } }
+      }
+      show(pick[1]); return;
+    }
     show(['records', 'households', 'people', 'organizations', 'summary'].includes(h) ? h : 'records');
   }
   function show(name) {
@@ -1343,6 +1430,7 @@ html.embed .ext { display:none; }
     $('#retry').hidden = true; $('#status').classList.remove('err');
     try {
       await loadScript(FFLATE);
+      await loadScript(TRUSTJS, () => !!window.MVTrust, 'the words for trust records').catch(() => {}); // without it, the Trust filter stays away
       await pickRun();
       $('#load-h').textContent = 'Loading ' + dayLong();
       $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";

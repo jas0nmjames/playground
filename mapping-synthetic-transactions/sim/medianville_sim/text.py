@@ -10,7 +10,9 @@ METHODS = {"cash": "cash", "debit": "the debit card", "credit": "a credit card",
 OWN_FAIL = {"missed_bus", "car_wont_start", "grocery_item_out_of_stock", "sent_home_early", "shift_cancelled_short_notice", "missed_shift_for_sick_child",
             "late_or_missed_shift", "overdue_invoice_follow_up", "snap_benefits_stolen", "wic_item_rejected_at_register", "power_outage", "public_school_day",
             "repair_estimate_too_high", "check_not_cashed_yet", "appointment_rescheduled_no_free_time", "shutoff_notice_received", "eviction_notice_received",
-            "card_charge_dispute", "online_order_return_dropoff", "payday_loan_rollover", "housing_case_management_meeting"}
+            "card_charge_dispute", "online_order_return_dropoff", "payday_loan_rollover", "housing_case_management_meeting",
+            "theft_from_home", "break_in", "car_stolen", "dispute_answered", "scam_claim_answered", "pay_came_up_short",
+            "appointment_missed_no_ride"}
 FR_TEXT = {"insufficient_funds": "there was not enough money to cover it", "hours_mismatch": "the hours did not line up with a workday", "missing_document": "a required document was missing",
            "outage": "the system was down", "vehicle_lost": "the car was taken by the lender", "out_of_stock": "it was out of stock", "wait": "the wait was too long", "no_transit": "there was no way to get there",
            "paperwork": "the paperwork was not accepted", "digital_barrier": "it could only be done online", "caregiving_conflict": "nobody else could watch the family",
@@ -71,11 +73,17 @@ def fit(kind, c, who, hh):
     if kind == "p2p_transfer" and c.get("why"):
         owed = c["why"].startswith(P2P_OWED)
         return ([T["p2p_transfer"][1][0 if owed else 1]], None)
+    if kind == "ride_search" and c.get("gas"):
+        return ["When the tank is empty and payday is days off, I want to find a ride, so I can get to {where}."], None
+    if kind == "savings_circle_payment" and c.get("own"):
+        return None, ["{own}. Round {round} of {of}."]
     if kind in ("help_other_household", "neighbor_help") and c.get("school"):
         return None, ["Picked up a child (age {age}) from {school} when a parent could not make it.", "School pickup at {school} for a child aged {age}, so a parent could stay where they were."]
     if kind == "caregiving_visit" and c.get("friend"):
         return (["When a friend of mine lives alone and needs help, I want to stop by, so I can make sure they are all right."],
-                ["Drove over to help a friend ({age}) with {tasks}.", "Visit to a friend for {tasks}."])
+                ["{went} to help a friend ({age}) with {tasks}.", "Visit to a friend for {tasks}."])
+    if kind == "neighbor_help" and c.get("who", "").startswith("a friend"):
+        return [T["neighbor_help"][1][2]], None
     if who is not None:
         if who.emp == "self_employed" and kind in SELF_EMP:
             return SELF_EMP[kind], None
@@ -120,9 +128,16 @@ def want_to(js):
     return "%s, I want to have %s, so %s" % (head, mot, tail)
 
 
-def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None):
+# how the helper got there, for "Drove over" (the U7 review found it on transit trips and on rides from someone else)
+WENT = {"car": "Drove over", "walk": "Walked over", "bike": "Biked over", "transit": "Took the bus over", "ride_from_family_or_friend": "Got a ride over"}
+# the no-transit tail by how the trip was made (it said "took a ride" on bike and walk trips); one draw either way
+NO_TRANSIT = {"walk": " No bus goes there, so it was on foot.", "bike": " No bus goes there, so it was by bike."}
+
+
+def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mode=""):
     spec = T.get(kind)
     c = _D(ctx)
+    c["went"] = WENT.get(mode, "Went over")
     if c.get("occ"):
         c["an_occ"] = ("an " if c["occ"][:1].lower() in "aeiou" else "a ") + c["occ"]
     if isinstance(c.get("n"), int) and kind in ("school_dropoff", "school_pickup", "pickup_arranged_with_someone_else"):
@@ -199,6 +214,6 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None):
     if len(tails) < 2 and kind not in OWN_FAIL:
         for t in F:
             if t in TAIL and rng.random() < .6:
-                tails.append(TAIL[t])
+                tails.append(NO_TRANSIT.get(mode, TAIL[t]) if t == "no_transit" else TAIL[t])
                 break
     return want_to(js), narr + "".join(tails[:2])

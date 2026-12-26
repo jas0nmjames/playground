@@ -18,7 +18,8 @@ Every day in the typed-day set must be there. Each zip holds, under medianville_
 manifest.json lists every published run, v1 first: id, version, date, label, class, weather, weight, records, bytes,
 sha256 and path (relative to mapping-synthetic-transactions/), and names the default run the viewers open. It also keeps
 "block_households" and each v2 run's "tags"/"tags_sha256" (the stable-block sidecars written by tools/retag_blocks.py,
-which are not part of a zip); run that tool again after repacking.
+which are not part of a zip); run that tool again after repacking. Each v2 run's "legs"/"legs_sha256"/"legs_for" (legs.csv
+gzipped beside the zip, data/runs/v2/legs/<date>.csv.gz, read by Full scale) are kept the same way: run tools/pack_legs.py after repacking.
 
 Deterministic: entries sorted, every timestamp the run's date at 00:00, permissions 644, deflate level 9. A zip's SHA-256
 depends on the zlib that compresses it; SHA256SUMS does not.
@@ -222,9 +223,10 @@ def main():
     old = {r["id"]: r for r in prev.get("runs", [])}
     for e in entries:       # a sidecar outlives a repack only if the zip it was made for is unchanged
         o = old.get(e["id"], {})
-        if o.get("tags_for") and o["tags_for"] == e["sha256"]:
-            for k in ("tags", "tags_sha256", "tags_for"):
-                e[k] = o[k]
+        for side in ("tags", "legs"):
+            if o.get(side + "_for") and o[side + "_for"] == e["sha256"]:
+                for k in (side, side + "_sha256", side + "_for"):
+                    e[k] = o[k]
     v1 = []
     for e in V1:
         e = dict(e)

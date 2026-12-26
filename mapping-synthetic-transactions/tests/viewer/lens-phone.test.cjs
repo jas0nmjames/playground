@@ -1,7 +1,7 @@
 // The systems lens on phones (decision 5.6, option B, Dec 16): under 700px the stack fills the screen under the
 // What hurt / What helped / Both switch and a Layers button, and the details ride in a bottom sheet at peek, half or full.
 // Picking a pattern raises the sheet to half; a circumstance opened from it stays at half with a way back to the pattern.
-// Desktop is untouched: the switch and tools go back where they were when the window widens.
+// The switch and tools go back where they were when the window widens.
 const assert = require('assert');
 const { chromium, serve, open } = require('./helper.cjs');
 
@@ -39,9 +39,19 @@ const { chromium, serve, open } = require('./helper.cjs');
     await page.click('#layersbtn'); await page.waitForTimeout(400);
     assert.strictEqual(await snap(), 'half', 'Layers opens the sheet at the layer list');
 
+    // laptops (decision 4.13) put the switch over the stage in the city's overlay and the tools in a drawer; wider windows keep the column
     await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);
+    assert.ok(await page.$eval('#sideseg', (s) => !!s.closest('#stageside')), 'the switch goes over the stage on a laptop');
+    assert.ok(await page.$eval('#platelist', (s) => !!s.closest('.tools')), 'the layers go back to the tools');
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+    assert.ok(await page.$eval('#phonebar', (b) => !!b.querySelector('#sideseg')), 'back on a phone the switch returns above the stack');
+    await page.setViewportSize({ width: 1700, height: 950 }); await page.waitForTimeout(300);
     assert.ok(await page.$eval('#sideseg', (s) => !!s.closest('.tools')), 'the switch goes back to the tools on a wide window');
     assert.strictEqual(await page.$eval('#plates', (s) => s.getAttribute('viewBox')), '0 0 1158 930');
+    // the lens opened as its own page, with its header, fits a phone's width too
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url + 'systems-lens/'); await page.waitForSelector('body.phone #layersbtn', { timeout: 30000 });
+    assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'its own page does not scroll sideways');
     assert.deepStrictEqual(log.errors, [], 'console clean');
     await ctx.close();
     console.log('lens on phones: ok');

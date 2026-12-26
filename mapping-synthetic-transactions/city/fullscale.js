@@ -15,10 +15,11 @@ import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
 import { lampPools, POOL_ORDER } from './fs-lights.js';
 import { Atlas } from './fs-atlas.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
+import { fieldsHi } from './fs-fields.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
-const DEG = Math.PI / 180, CH = 300, FOV = 30;
+const DEG = Math.PI / 180, CH = 300, FOV = 30, LOOK_SIGN = 1;
 // Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
 // below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
 let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
@@ -113,8 +114,16 @@ async function buildWorld() {
   V.plaza = W.plaza; V.deck = W.deck;
   for (const [name, geo] of Object.entries(W.layers)) { if (name === 'deckMark') continue; const m = addLayer(name, geo, name === 'ground' ? { cull: false } : name === 'solid' ? { key: 'county-solid' } : {}); if (m && name === 'marking') V.markMesh = m; }
   V.meshes.get('ground').material = V.mats.ground;
+  showFields();
   // rivers and parks and the like are scenery for picking
   V.scenery = { water: county.water, parks: county.parks, landmarks: county.landmarks.filter((l) => l.org === 'scenery') };
+}
+
+// Balanced and High draw the fields as they look on the day (fs-fields.js), built the first time one of them is on, so Light never holds them
+function showFields() {
+  if (!V.county) return;
+  if (V.q !== 'light' && !V.meshes.get('fieldsHi')) { const g = new Geo(); fieldsHi(g, V.county.fields, LAYERS.fieldsHi.y); addLayer('fieldsHi', g); }
+  for (const [n, light] of [['fields', true], ['fieldsHi', false]]) { const m = V.meshes.get(n); if (m) m.visible = (V.q === 'light') === light; }
 }
 
 // ---------- chunk streaming ----------
@@ -351,6 +360,7 @@ function applyQuality() {
   const q = QUAL[V.q]; resize();
   V.renderer.shadowMap.enabled = q.shadow > 0;
   if (q.shadow) { V.sun.castShadow = true; if (V.sun.shadow.mapSize.x !== q.shadow) { V.sun.shadow.mapSize.set(q.shadow, q.shadow); if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } } } else V.sun.castShadow = false;
+  showFields();
   for (const m of V.scene.children) if (m.userData && m.userData.layer === 'detail-fur') m.visible = V.q === 'high'; else if (m.userData && m.userData.layer === 'detail-own') m.visible = V.q !== 'light'; else if (m.userData && m.userData.tier) m.visible = TIER[V.q] >= m.userData.tier[0] && TIER[V.q] <= m.userData.tier[1];
   V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
 }
@@ -566,10 +576,13 @@ const FullView = {
   followMover: (id) => !!V.movers && !(window.App && App.S && App.S.rm) && V.movers.follow(id),
   stopFollow: () => !!V.movers && V.movers.stopFollow(),
   moverStats: () => (V.movers ? V.movers.stats() : null),
+  _moverTiming: () => (V.movers ? V.movers.timing() : null), // ms a frame: all the movers' work, and the walks' (legs.csv) share
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),
   _movers: () => (V.movers ? V.movers.list() : []),
+  _moverSpacing: (on) => V.movers && V.movers._spacing(on),
+  _parkDebug: () => (V.movers ? V.movers.parkDebug() : []),
   project(x, y, z) { const p = tmpV.set(x, y, z).project(V.camera); return [(p.x * 0.5 + 0.5) * V.W, (-p.y * 0.5 + 0.5) * V.H, p.z]; },
   panPx(dx, dy) {
     if (V.fly) V.fly = null; if (V.movers) V.movers.stopFollow();
@@ -580,18 +593,45 @@ const FullView = {
     const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
-    V.fly = null; const before = groundHit(px, py), e0 = V.cam.h < HLOW ? eyeXZ() : null;
-    const h0 = V.cam.h; V.cam.h = clamp(h0 / f, HMIN, HMAX);
-    if (e0) pinEye(e0); // low down the eye goes straight down or up where it stands; a step along the street is a one-finger drag
-    if (Math.min(h0, V.cam.h) < HLOW && V.cam.h !== h0) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
+    V.fly = null; placeCamera(); const before = groundHit(px, py), h0 = V.cam.h, h1 = clamp(h0 / f, HMIN, HMAX);
+    if (h1 === h0) return;
+    const low = Math.min(h0, h1) < HLOW;
+    let e1 = null;
+    if (low) {
+      // below 40 m the eye glides toward the ground spot under the cursor (Jason's pick, Dec 23: option A in project files street-zoom/): each
+      // step moves the eye along the line to that spot by the same share as the height, so you land a few metres short of it, facing it, and
+      // zooming out retraces the path. Near the horizon a few pixels are tens of metres, so the spot is taken no further than 6 heights (60 m
+      // at least) along the cursor's line; a far aim arrives in stages and the eye never flings down the street
+      // The spot is held for the rest of a wheel or pinch burst while the cursor stays put: the pitch lifting toward the horizon moves the
+      // ground under a still cursor further out, and taking it afresh each step carried the eye on past the spot along the street. A pause
+      // between steps keeps the spot too, as long as nothing but the zoom has moved the camera since
+      const e0 = eyeXZ(), cap = Math.max(h0 * 6, 60), now = performance.now(), z = V.zoomSpot, inward = h1 < h0;
+      const still = z && z.eye && Math.hypot(e0[0] - z.eye[0], e0[1] - z.eye[1]) < 15 && Math.abs(V.headingT - z.heading) < 0.02 && Math.abs(V.pitchT - z.pitch) < 0.5;
+      const held = z && (now - z.t < 1500 || still) && z.inward === inward && Math.abs(px - z.px) + Math.abs(py - z.py) < 24 ? z.pt : null;
+      const spot = held || before;
+      V.zoomSpot = spot ? { pt: spot, px, py, inward, t: now } : null;
+      let dx, dz, L;
+      if (spot) { dx = spot[0] - e0[0]; dz = spot[1] - e0[1]; L = Math.hypot(dx, dz); } else { const d = RC.ray.direction; dx = d.x; dz = d.z; L = Infinity; }
+      if (L > cap) { const n = Math.hypot(dx, dz); if (n < 1e-9) { dx = -Math.sin(V.cam.heading); dz = -Math.cos(V.cam.heading); } else { dx /= n; dz /= n; } dx *= cap; dz *= cap; }
+      const k = h1 / h0; e1 = [e0[0] + dx * (1 - k), e0[1] + dz * (1 - k)];
+    }
+    V.cam.h = h1;
+    if (low) { // the pitch follows the street curve (down toward the horizon, back up on the way up) and keeps
       // any tilt the visitor added on top, so the small zoom jitter of a two-finger tilt no longer snaps the tilt back down
       V.pitchT = clamp(V.pitchT + streetPitch(V.cam.h) - streetPitch(h0), pitchMin(V.cam.h), PMAX);
+      pinEye(e1);
     }
     placeCamera();
+    if (low && V.zoomSpot) { V.zoomSpot.eye = eyeXZ(); V.zoomSpot.heading = V.headingT; V.zoomSpot.pitch = V.pitchT; }
+    // above 40 m the ground point under the fingers stays under them
     const after = groundHit(px, py);
-    // above 40 m the ground point under the fingers stays under them; low down that point is near the horizon, where a few pixels of finger
-    // drift are tens of metres, so the eye keeps its place instead
-    if (before && after && Math.min(h0, V.cam.h) >= HLOW) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+    if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+  },
+  // decision 3.72: at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
+  look(dx, dy) {
+    V.fly = null; if (V.movers) V.movers.stopFollow();
+    const fv = V.fov * DEG, fh = 2 * Math.atan(Math.tan(fv / 2) * V.W / V.H);
+    FullView.turn(LOOK_SIGN * dx * fh / V.W, true); FullView.tilt(-dy * V.fov / V.H, true);
   },
   turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
   tilt(deg, direct) {

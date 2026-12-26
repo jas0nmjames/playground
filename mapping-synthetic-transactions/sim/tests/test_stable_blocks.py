@@ -120,6 +120,16 @@ def test_blocks_json_gains_plan_coordinates_only():
             b["contexts"] = [c for c in b["contexts"] if not (c.get("side") == "helped" and "left" in c)]
             for c in b["contexts"]:
                 c.pop("side", None)
+    # decision 3.80 (Dec 24) added one circumstance to Larkin, "Weak odds of getting lost pay back" (P5). The rebuild (decision 5.19)
+    # gave it a pattern, "Pay that comes up short" (R11), and let the savings circle pattern (R6) match the circle's records
+    for d in (stripped, before):
+        for b in d["blocks"]:
+            if b["id"] == "larkin":
+                b["contexts"] = [c for c in b["contexts"] if c["id"] != "P5"]
+                b["patterns"] = [p for p in b["patterns"] if p["id"] != "R11"]
+                for p in b["patterns"]:
+                    if p["id"] == "R6":
+                        p["match"] = []
     # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
     DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text", "t"}  # "t" is also a draw type, which is a small loss of strictness that the spelling sweep (3.27) accepted for one thread line
     def blank(o):
@@ -218,9 +228,9 @@ def test_sidecars_list_exactly_the_rows_whose_tags_change_and_block_ids_hold_sti
         with zipfile.ZipFile(p) as z, z.open(zip_member(z, "records.csv")) as f:
             rd = csv.reader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
             head = next(rd)
-            assert head[-3:] == ["block_id", "block_pattern", "context_ids"]
+            assert head[31:] == ["block_id", "block_pattern", "context_ids", "worked_tags"]
             for row in rd:
-                old, new = row[-3:], retag(row, pats, pin)
+                old, new = row[31:34], retag(row, pats, pin)
                 if row[0] in side:
                     assert side[row[0]] == new and old != new, (p, row[0])
                     changed += 1

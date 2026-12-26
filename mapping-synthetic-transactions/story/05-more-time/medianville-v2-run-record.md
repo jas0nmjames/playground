@@ -1,34 +1,34 @@
 # Medianville run record: v2, the published days
 
-**Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
+**Rebuilt 2026-12-24 for the first release** (decision [5.19](../decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)) with the trust records, the missing community help, a broader mix of jobs, the "What worked" tags and plan 2.5's evidence; see "The Dec 24 rebuild" at the end. The table below is that build. **Rebuilt 2026-12-23** (plan 2.4, decision [5.14](../decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)) on the next simulator run: help text that fits its record, money from family after a bill shortfall, sick children covered by a relative or neighbor, and a hand-written sample redone; see "The Dec 23 rebuild" at the end. Earlier that day the **baseline day was repacked** with U7's fixes to 47 hand-written records; see "The U7 fresh review" at the end. **Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
 
 Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase5`, as the [data update plan](../03-grounding-in-evidence/medianville-data-update-plan.md)'s phase 5. Nineteen one-day runs of the same city: the baseline day, Wednesday, March 3, 2027, with 300 hand-written records, and the 18 typed days that stand for 2027 (`sim/evidence/typed_days.py`). Seed 20270303, full city (41,400 households plus group quarters, 99,743 residents), records tagged with the systems lens's mapped blocks. Each day is its own run: nothing carries from one to the next (the carried month is the [month run record](medianville-2027-03-month-run-record.md)).
 
 ## Where they are
 
-`data/runs/v2/medianville_<date>.zip`, listed with v1 in `data/runs/manifest.json`, which the viewers read (`runs.js`). The latest viewer and the explorer open the baseline day; `?run=v2-<date>` or the day menu opens another. 321 MB together, 14.0 to 20.6 MB each (283 MB, 11.9 to 18.6 MB, before the rebuild).
+`data/runs/v2/medianville_<date>.zip`, listed with v1 in `data/runs/manifest.json`, which the viewers read (`runs.js`). The latest viewer and the explorer open the baseline day; `?run=v2-<date>` or the day menu opens another. 334 MB together, 14.6 to 21.4 MB each (321 MB before the Dec 24 rebuild and before the Dec 23 one; 283 MB before U6).
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 211,974 | 18.2 MB | `409176d51a31…` |
-| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,164 | 14.0 MB | `3127ef2660e1…` |
-| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,342 | 15.4 MB | `718c3778b9ff…` |
-| Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,753 | 14.4 MB | `9d2b795031ce…` |
-| Sun, Oct 10 | Sunday | ordinary | 52.00 | 150,060 | 14.8 MB | `223ea3ac1b21…` |
-| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 187,580 | 16.6 MB | `7ac9228325c4…` |
-| Wed, Sep 1 | SSI day | ordinary | 11.00 | 249,416 | 19.9 MB | `d69afadd3b87…` |
-| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 209,177 | 17.9 MB | `e1e2cc295f5b…` |
-| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 209,939 | 17.6 MB | `9c65aaf9c64f…` |
-| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 215,224 | 17.9 MB | `87cf94154977…` |
-| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 208,459 | 17.5 MB | `5818aee1cb37…` |
-| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 257,851 | 19.6 MB | `52b6edaa3f47…` |
-| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 281,949 | 20.6 MB | `a729283884e5…` |
-| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 191,562 | 16.6 MB | `e6d50ec66dc0…` |
-| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 194,318 | 16.9 MB | `d4272d16f025…` |
-| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 197,673 | 16.9 MB | `1df09b27b28c…` |
-| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 181,792 | 16.1 MB | `f3dcabd45d9d…` |
-| Tue, Jan 19 | Storm | storm | 1.36 | 147,087 | 14.4 MB | `8dd2b13ee43e…` |
-| Thu, Jul 22 | Heat | heat | 8.27 | 154,441 | 15.2 MB | `9209b68bd7e7…` |
+| Wed, Mar 3 | Baseline day | ordinary | — | 212,795 | 18.9 MB | `d32acd682a48…` (was `261de379d8df…` before the Dec 26 wording fixes) |
+| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,280 | 14.6 MB | `2db133e600af…` (was `05edb9597c66…`) |
+| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,704 | 16.0 MB | `6ab3806d26e7…` (was `c051cdfeb7d5…`) |
+| Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,834 | 14.9 MB | `26831f2c8346…` (was `cbc0dcf99805…`) |
+| Sun, Oct 10 | Sunday | ordinary | 52.00 | 149,982 | 15.4 MB | `e8ad4c548bc5…` (was `2f430b412649…`) |
+| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 187,959 | 17.2 MB | `5b65a8a94af0…` (was `4864cc16ed3d…`) |
+| Wed, Sep 1 | SSI day | ordinary | 11.00 | 251,434 | 20.7 MB | `b52f8cd3aea3…` (was `24ddefad4441…`) |
+| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 209,894 | 18.6 MB | `8a5e75199762…` (was `1e54cc235e0c…`) |
+| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 210,941 | 18.3 MB | `fe3a36169e56…` (was `7cfa650a9ad2…`) |
+| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 216,623 | 18.6 MB | `f4042764f321…` (was `5c9a89059075…`) |
+| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 209,093 | 18.2 MB | `95186fd77773…` (was `a57477830c75…`) |
+| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 259,043 | 20.4 MB | `d5269c4dff78…` (was `96f238a76b9a…`) |
+| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 283,310 | 21.4 MB | `e3f8c1f28934…` (was `bc9d7f47ac89…`) |
+| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 192,772 | 17.3 MB | `28d7edfb6c89…` (was `d5462531f158…`) |
+| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 194,421 | 17.5 MB | `48f22fb7d30d…` (was `29adfa2beba7…`) |
+| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 198,436 | 17.6 MB | `10a9e52eaba3…` (was `ef2326511787…`) |
+| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 182,677 | 16.8 MB | `190cfd5f3828…` (was `ff15128ff7e6…`) |
+| Tue, Jan 19 | Storm | storm | 1.36 | 147,752 | 15.0 MB | `f51776099f74…` (was `7a3e8a7364cf…`) |
+| Thu, Jul 22 | Heat | heat | 8.27 | 155,271 | 15.9 MB | `e220060db66f…` (was `67c37aeba53f…`) |
 
 The weights add up to 365. The full SHA-256 of each zip is in the manifest.
 
@@ -93,3 +93,76 @@ python3 ../tools/pack_runs.py RUNS_DIR --commit "4c4cfc44 (U6: help between hous
 python3 ../tools/retag_blocks.py
 python3 ../tools/build_agent_pages.py
 ```
+
+## The U7 fresh review (2026-12-23)
+
+As [decision 2.12](../decisions.md#212-two-readers-and-a-second-reader-for-the-hand-written-text) did for the first 300, a separate Claude agent that saw only the cards (no code, no repository, no web) checked the 237 records written for U6 against their own fields. Its report is [medianville-v2-u7-fresh-reader.md](medianville-v2-u7-fresh-reader.md): 19 must-fix items, 26 should-fix, 27 on the help records and 22 record problems. Then Claude Code, which had seen the code, reran the baseline day without the hand-written text to see the simulator's own line for each record, and checked each finding against it and against `persons.csv` and `households.csv`.
+
+**Kept.** Like 2.12's reader, this one saw only the hand-written narrative, so details that come from the simulator's own line read to it as invented: refundable credits on a refund, a SNAP balance after a purchase, a school's name, an invoice's age, a payroll's staff count, gallons of gas, net pay after withholding, "eaten in the car", "the bus never came", "the check includes the tip", "a long drive each way", and every relationship on the help records ("my granddaughter (13)"). These are kept. The spouses' sexes it questioned match `persons.csv`, and the 11-year-old in card 186 is the carer's own child, with an ambulatory disability the card didn't show.
+
+**Fixed: 47 records, 71 edits** (`sim/detail_parts/part2.txt` to `part5.txt`):
+- contradictions with the record: a nursing-home resident's statement in a child's voice; a hospital worker paid "from the nursing home"; "gas" for a student with no car; "we need groceries" for three women who live alone; a part-time assembler "after retiring from the line"; "my child's refill" for a mother's own prescription; TANF counted twice; "lot rent" not on the record; a full-time worker "between jobs"; an unemployed man going over "after work"; "a friend" on a neighbor-help record;
+- help records that drove on a walk (two "rides" to the pharmacy and a doctor, 0.6 and 0.8 miles on foot), a woman with low vision who "drove", and "after school" or "for the afternoon" at 7:38 a.m., 8:31 a.m., 9:23 a.m., 1:18 p.m. and 8:06 p.m.;
+- details no field and no generated line supports: "dementia", "heart pill", "generic", "the truck", "the warehouse" for a packaging plant, "a long month" and "the restaurant on the lake", "from my cart" (four food vendors) and "from my home" (a stylist), "each way" on four trips the simulator gives one distance for, "four-generation" for a household of four;
+- "so I can not ...", which reads as "cannot", on 11 statements.
+
+The fixed text was merged (`tools/merge_detailed.py`), the baseline day rerun with it, and only the baseline zip repacked (`pack_runs.pack_day`, the same zlib 1.3 and Python 3.13.18 as U6). Checks: repacking the published run with the old text reproduced the published zip byte for byte (`409176d5…`); the new run differs from it only in `job_statement` and `narrative`, on exactly the 47 records; every other table is identical; the stable-block sidecar is still header-only; `sim/tests/test_handwritten.py --run-slow` passes. The 18 typed days have no hand-written text and are not touched.
+
+**Help records' generated text, across the whole day.** The seams the U6 notes listed are measured here on the baseline day's 10,751 help records (4,364 volunteering, 2,527 help to another household, 2,191 caregiving visits, 1,669 neighbor help). They come from the simulator's text, so they can be fixed only with the simulator, and stay as v2's known limits:
+
+| Seam | Records |
+|---|---|
+| "them"/"their" for one named relative ("my son (8): watching them after school") | 934 |
+| "a ride" or "drove" on a walk | 365 |
+| a school pickup or "after school" outside 2 to 6:30 p.m. | 313 |
+| school, homework or practice for a child under 5 ("my son (0): picking them up from school") | 199 |
+| a neighbor more than 5 miles away (inner suburbs up to 8.4 mi, outer suburbs 12.5, satellite city 6.9, open country 25.5) | 182 |
+| "practice" before 2:30 p.m. | 109 |
+| "for the evening" before 4 p.m. | 99 |
+| "a ride" or "drove" by transit | 67 |
+| "Drove over" when the helper got a ride from someone | 35 |
+| "a ride" given by a helper with a vision disability | 11 |
+| "no bus goes there, so it took a ride" on a bike trip | 8 |
+
+The ages behind the relationships now hold: every child is at least 20 years younger than a parent, every grandchild at least 40 years younger, and siblings are within 8 years, so the U6 notes' "43-year-old mother" and "25-year-old granddaughter" no longer occur. The care-at-home job also describes "a ride and an errand" on records with no trip (card 198 keeps it).
+
+**Record problems the reading surfaced, listed as limits rather than hidden** (section 4 of the report): times too short for the distance (45.2 miles in 8 minutes; `time_minutes` still leaves out travel, as 2.12 found); help and caregiving at hours that clash with the school day; SSI, full Medicaid and free school meals at incomes that rule them out; property-tax escrow paid by no one; full-time health workers with no coverage; an 18-year-old with a veteran's benefit.
+
+**Patterns.** As in 2.12, the text is samey within a record type: 76 of 237 statements end "so I can keep", nine school-day statements share one template, and "almost two hours" appears 15 times. The help records are framed without charity or stereotype, but reciprocity is said outright on only a few; varying both is left for the next hand-written sample.
+
+To rebuild the baseline day: `python3 tools/merge_detailed.py`, `python3 sim/simulate.py --out RUN/medianville_2027-03-03`, `python3 tools/merge_detailed.py --sample RUN/medianville_2027-03-03`, then pack only that day with `tools/pack_runs.py`'s `pack_day` and the commit string `4c4cfc44 (U6: help between households and a new hand-written sample); hand-written text revised in U7`, and run `tools/retag_blocks.py` and `tools/build_agent_pages.py`.
+
+## The Dec 23 rebuild (plan 2.4)
+
+| | |
+|---|---|
+| Simulator | `sim/` at development `559c0cb1` ([#249](https://github.com/jas0nmjames/playground/pull/249)), with `FAMILY_MONEY` and `SICK_CHILD_COVER` on (`config.PARAMS`) |
+| Built with | Python 3.13.18, zlib 1.3, Linux, in a Claude Code cloud session on branch `claude/project-thread-i4vgno`; about 40 s a day |
+| Commit string | `559c0cb1 (next run: help text, sick-child cover, family money; hand-written text redone)` |
+| Checks | Every day's record count matches a second, separate run of the typed-day evidence (`sim/evidence/results/v2_next_run_typed_days_2027`). The baseline day holds exactly 300 hand-written records, and `tools/merge_detailed.py --sample` on it leaves `sim/detailed_sample.csv` unchanged. All 19 stable-block sidecars are still header-only. |
+
+**What changed in the days.** Each day gains a few dozen to a few hundred records (Mar 3: 211,974 to 212,215) and its ids are renumbered, so a link to a record id in an older day points elsewhere. Together the zips are about the same size (321 MB); the history grows by that much once more ([5.5](../decisions.md#55-the-typed-day-zips-go-in-the-repo-once)).
+
+**The hand-written sample.** 74 of the 300 records came through with their fields unchanged and keep their text under new ids (`tools/remap_overrides.py`); 226 were drawn fresh (`tools/sample_records.py`, salt 700) and written in `sim/detail_parts/part6.txt`. A fresh reader then read the 226 as U7 did, and 55 were corrected ([report](medianville-next-run-fresh-reader.md)).
+
+**Not in the zips.** The trip legs (`legs.csv`: ways home, walks to and from stops, walks from parking downtown) are written by every run but left out of the zips (Jason, Dec 23): the viewer doesn't read them yet, and they go in as separate files, about 50 MB, when it does.
+
+To rebuild: run the 19 days as in "Rebuilding them" above at `559c0cb1`, then `python3 tools/merge_detailed.py --sample RUN/2027-03-03`, `python3 tools/pack_runs.py RUN --commit "<the commit string above>"`, `python3 tools/retag_blocks.py` and `python3 tools/build_agent_pages.py`.
+
+## The Dec 24 rebuild for the first release
+
+| | |
+|---|---|
+| Simulator | The commit named in the manifest's `simulator_commit`, with every waiting switch on (`config.PARAMS`): `TRUST`, `HELP_GAPS`, `BROAD_JOBS`, `WORKED_TAGS`, `HELP_BY_HOUSEHOLD`, `HELP_KIN_SPLIT`, `ELDER_NONKIN` 0.24, `DEATHS_2024`, `DIRECT_EXPRESS_CFPB` and `SUMMARY_DISPARITY` |
+| Built with | Python 3.13.18, zlib 1.3, Linux, in a Claude Code cloud session on branch `claude/project-thread-334a2o`; about 50 s a day, four at a time |
+| Checks | Every day's record count matches a second, separate run (`sim/evidence/results/v2_first_release_typed_days_2027`, [scorecard](../../sim/evidence/results/v2_first_release_typed_days_2027/scorecard.md)). Every household reconciles on every day. The baseline day holds exactly 320 hand-written records. All 19 stable-block sidecars are still header-only |
+
+**What changed in the days.** March 3 goes from 212,215 records to 212,795, and `records.csv` gains one last column, `worked_tags`. Record ids are renumbered. The trip legs were written again beside the zips (`data/runs/v2/legs/`), since they name records by id.
+
+**The hand-written sample.** 296 of the 300 records came through with their fields unchanged and keep their text under new ids (`tools/remap_overrides.py`). The other four (R0079772, R0086778, R0122228 and R0131398 in the old numbering) were volunteering or neighbor help that the new rates redrew, and were dropped. 24 were written in `sim/detail_parts/part7.txt`: 12 about trust and 12 about community help. Each was written from its record and its person's row. Claude read them once more against those fields and corrected five, but no separate fresh reader has read them.
+
+**Found on the way.** On days when the senior center is closed, the community help step takes home-delivered meals out and the rows after them move up. In a carried run (the March month) the links between days still pointed at the old rows. Fixed in `carry.py`; one-day runs, which are what is published here, were never affected.
+
+**Wording fixes, Dec 26.** Claude read all 320 hand-written records for how they sound and Jason approved rewording 19 of them. Only March 3 was rebuilt, with the same simulator: 19 records differ, each in its job statement or its narrative and nothing else. The day's zip therefore carries newer hand-written text than the manifest's `simulator_commit`.
+
+To rebuild: as in "The Dec 23 rebuild" above at the manifest's commit, then run `python3 tools/pack_legs.py`, which writes each day's walks to `data/runs/v2/legs/<date>.csv.gz` from its zip and names them in the manifest.

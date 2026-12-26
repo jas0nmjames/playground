@@ -68,6 +68,7 @@
   const V = { cx: 0, cz: 600, k: 0.1 };
   let fitK = 0.02, baseDirty = true, lastFrame = 0, raf = 0, hoverId = null, wash = -1, lastFp = null;
   let drawn = [], stat = { paths: 0, failures: 0 }, footprint = null, card = null, cardRef = null;
+  let cardFrom = null, heldPin = null, pinListAt = 0; // the list button a card was opened from, the pin picked in the list (its key), and when the list was last checked
   const ctl = []; // mounted controls
   let ctlState = { district: null, footprint: null };
   let roadIdx = null, bldGrid = null, gridDone = false, nameCache = new Map();
@@ -130,6 +131,7 @@ body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:112px; }
 .mv-places:focus-within button { display:block; width:100%; min-height:36px; text-align:left; background:transparent; border:0; border-radius:8px; font:400 14px/1.3 ${UI}; color:${INK}; cursor:pointer; }
 .mv-places:focus-within button:focus-visible { outline:2px solid ${ORANGE}; outline-offset:-2px; }
 .mv-places ul { list-style:none; margin:0; padding:0; }
+.mv-places:focus-within .none { font:400 14px/1.3 ${UI}; color:${INK2}; padding:4px 6px; }
 /* the control: the Miniature's button, Full scale's thumbnail */
 .mv-mapcard { background:var(--surface,#fff); border-radius:var(--r,12px); box-shadow:var(--shadow); padding:4px; display:flex; }
 .mv-mapbtn { width:44px; height:44px; padding:0; border:1px solid var(--ctrl,#7D8797); border-radius:10px; background:#fff; color:${INK}; cursor:pointer; display:grid; place-items:center; }
@@ -508,17 +510,30 @@ body.mv-page #scene { cursor:default; }
     drawn.push({ F, pts, end: endXY });
     return true;
   }
+  let busPath = null;
+  function pinCount(c, p, x, y) {
+    c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
+    const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x, y); c.fillStyle = PIN; c.fillText(t, x, y);
+  }
   function drawPin(c, p) {
-    if (!(p.vis > 0)) return;
+    const held = p.key === heldPin, vis = held ? 1 : p.vis; // a pin picked from the list stays up while it's picked
+    if (!(vis > 0)) return;
     const x = sx(p.x), y = sy(p.z); if (x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
     const small = V.k < 0.06, s = small ? 0.6 : 1;
-    c.globalAlpha = p.vis;
+    c.globalAlpha = vis;
+    if (held) { for (const [w, col] of [[6, PAPER], [3, ORANGE]]) { c.beginPath(); c.arc(x, y - 1, p.stop ? 18 : 15, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
+    if (p.stop) { // a missed bus: the bus sign, at its stop
+      c.save(); c.translate(x, y - 1); c.scale(s, s);
+      for (const [r, col] of [[12, PAPER], [10, PIN]]) { c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(-r, -r, 2 * r, 2 * r, r / 2) : c.rect(-r, -r, 2 * r, 2 * r); c.fill(); }
+      c.fillStyle = PAPER; c.fill(busPath || (busPath = new Path2D(MVPlan.BUS_PATH))); c.restore();
+      if (!small) pinCount(c, p, x + 14, y);
+      c.globalAlpha = 1; return;
+    }
     c.fillStyle = PAPER; c.beginPath(); c.moveTo(x, y - 11 * s); c.lineTo(x + 9 * s, y + 6 * s); c.lineTo(x - 9 * s, y + 6 * s); c.closePath(); c.fill();
     c.fillStyle = PIN; c.beginPath(); c.moveTo(x, y - 8 * s); c.lineTo(x + 7 * s, y + 4.5 * s); c.lineTo(x - 7 * s, y + 4.5 * s); c.closePath(); c.fill();
     if (!small) {
       c.fillStyle = PAPER; c.beginPath(); c.arc(x, y + 0.5, 1.6, 0, 7); c.fill();
-      c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
-      const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x + 9, y - 2); c.fillStyle = PIN; c.fillText(t, x + 9, y - 2);
+      pinCount(c, p, x + 9, y - 2);
     }
     c.globalAlpha = 1;
   }
@@ -546,6 +561,7 @@ body.mv-page #scene { cursor:default; }
     S = S || App().S; if (!S) return;
     if (baseDirty) drawBase();
     drawRecords(S);
+    const now = performance.now(); if (now - pinListAt > 1000) { pinListAt = now; syncPinList(); }
     const wsh = clamp(((S.dark || 0) - 0.25) / 0.5, 0, 1) * 0.3;
     if (Math.abs(wsh - wash) > 0.01) { root.querySelector('.mv-wash').style.opacity = wsh; wash = wsh; }
   }
@@ -631,6 +647,10 @@ body.mv-page #scene { cursor:default; }
     if (r.t === 'lm') { const l = r.lm; return { title: l.name, lines: [`Landmark · ${l.neighbourhood}, ${dname(l.district)}` + sq(l)] }; }
     if (r.t === 'nb') return { title: r.nb, lines: [`Neighborhood in ${dname(r.d)}`] };
     if (r.t === 'dist') return { title: dname(r.d), lines: ['District'] };
+    if (r.t === 'pin' && r.pin.stop) {
+      const n = r.pin.recs.length, s = r.pin.stop;
+      return { title: s.name, lines: [`${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today`, `${s.nb ? s.nb + ', ' : ''}${dname(s.d)}` + sq(s), MVPlan.STOP_NOTE] };
+    }
     if (r.t === 'pin') {
       const n = r.pin.recs.length, b = r.pin.key !== 'OUT' && MVPlan.buildingInfo(r.pin.key);
       const place = b ? ((b.orgs && b.orgs[0] && orgName(b.orgs[0])) || b.address) : 'Out of town';
@@ -649,14 +669,14 @@ body.mv-page #scene { cursor:default; }
     card.innerHTML = `<h3>${esc(d.title)}</h3>${d.lines.filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')}<div class="row"></div><button type="button" class="mv-btn x" aria-label="Close card">×</button>`;
     const row = card.querySelector('.row');
     const btn = (label, fn, pri) => { const b = el('button', 'mv-btn' + (pri ? ' pri' : ''), esc(label)); b.type = 'button'; b.addEventListener('click', fn); row.appendChild(b); return b; };
-    const ref = r.t === 'pin' ? (r.pin.key !== 'OUT' ? { building: r.pin.key } : null) : refOf(r);
+    const ref = r.t === 'pin' ? (r.pin.stop ? { stop: r.pin.key } : r.pin.key !== 'OUT' ? { building: r.pin.key } : null) : refOf(r);
     if (r.t === 'rec') {
       const id = r.F.id;
       btn('Show in Activity', () => { a.showInActivity && a.showInActivity(id); closeCard(); }, true);
       btn('Open record', () => { a.select && a.select(id, root); closeCard(); });
     } else if (ref && pageMode) {
       btn('Show details', () => {
-        if (ref.building) a.openPlace && a.openPlace(ref.building, root);
+        if (ref.building || ref.stop) a.openPlace && a.openPlace(ref.building || ref.stop, root);
         else if (ref.landmark) { const l = r.lm, b0 = l.building_ids && l.building_ids[0]; if (b0 && a.openPlace) a.openPlace(b0, root); else a.openNeighbourhood && a.openNeighbourhood(l.district, l.neighbourhood, root); }
         else if (ref.neighbourhood) a.openNeighbourhood && a.openNeighbourhood(ref.neighbourhood[0], ref.neighbourhood[1], root);
         else if (ref.district) a.openDistrict && a.openDistrict(ref.district, root);
@@ -674,7 +694,12 @@ body.mv-page #scene { cursor:default; }
     if (focus) { const f = card.querySelector('.pri') || card.querySelector('.mv-btn'); f && f.focus(); }
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  function closeCard(refocus) { if (card) { card.remove(); card = null; cardRef = null; if (refocus && surface) surface.focus(); } }
+  // focus goes back to where the card was opened from: its button in the list, or the map
+  function closeCard(refocus) {
+    if (!card) return;
+    const from = cardFrom; card.remove(); card = null; cardRef = null; cardFrom = null; heldPin = null;
+    if (refocus) (from && root.contains(from) ? from : surface).focus();
+  }
 
   function click(px, py) {
     const a = App();
@@ -702,7 +727,7 @@ body.mv-page #scene { cursor:default; }
   ];
   function keyHTML() {
     const Hn = H(), recs = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'].map((k) => `<div>${Hn.keyLine(k, 'map')}<span>${esc(Hn.REC[k].label)}</span></div>`).join('');
-    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place</span></div>`;
+    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
     return `<h3>The day’s records</h3>${recs}${pin}<h3>The map</h3>${SYM_ROWS.map((r) => `<div>${r[1]}<span>${r[2]}</span></div>`).join('')}`;
   }
   function build() {
@@ -712,14 +737,14 @@ body.mv-page #scene { cursor:default; }
     // a dialog, but not modal: the header and the clock stay live while it's open (decision 3.16)
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-labelledby', 'mv-sheet-h');
     root.innerHTML = `
-      <div class="mv-surface" tabindex="0" role="group" aria-label="Map. Arrow keys move the map, plus and minus zoom, zero shows the whole county."><canvas class="mv-base"></canvas><canvas class="mv-rec"></canvas><div class="mv-wash"></div></div>
+      <div class="mv-surface" tabindex="0" role="group" aria-label="Map. Arrow keys move the map, plus and minus zoom, zero shows the whole county. The failures and places on it are listed after the map’s buttons."><canvas class="mv-base"></canvas><canvas class="mv-rec"></canvas><div class="mv-wash"></div></div>
       <div class="mv-ui mv-title"><h2 id="mv-sheet-h">Map of Medianville</h2><p>Simulated city sheet · 2027</p></div>
       <div class="mv-ui mv-tools"><button type="button" class="mv-btn mv-close" aria-label="Close the map"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Close</button>
         <div class="zoom" role="group" aria-label="Zoom"><button type="button" class="mv-btn sq" data-z="in" aria-label="Zoom in">+</button><button type="button" class="mv-btn sq" data-z="out" aria-label="Zoom out">−</button><button type="button" class="mv-btn sq" data-z="fit" aria-label="Show the whole county" title="Whole county"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 6V2.5H6M12 2.5h3.5V6M15.5 12v3.5H12M6 15.5H2.5V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
       <details class="mv-ui mv-key"><summary>Key</summary><div class="kb"></div></details>
       <div class="mv-ui mv-note"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1L12 16 7 13 2 16Z" fill="${INK}"/></svg><span class="scale">Distances not to scale</span></div>
       <div class="mv-load mv-ui" role="status">Drawing the map…</div>
-      <nav class="mv-places" aria-label="Places on the map"></nav>`;
+      <nav class="mv-places" aria-label="Failures and places on the map"></nav>`;
     scene.appendChild(root);
     surface = root.querySelector('.mv-surface'); bcv = root.querySelector('.mv-base'); rcv = root.querySelector('.mv-rec');
     bctx = bcv.getContext('2d'); rctx = rcv.getContext('2d');
@@ -803,7 +828,24 @@ body.mv-page #scene { cursor:default; }
       if (used) { e.preventDefault(); e.stopPropagation(); }
     });
   }
-  // the places as buttons, for screen readers and keyboards
+  // The failure pins as buttons, first in the places list: the ones standing now, nearest the middle of the map first.
+  // Checked once a second. Left alone while focus is in the list or on a card opened from it, so nothing moves under a
+  // keyboard; a button is kept for as long as its pin stands, so a screen reader doesn't lose its place either.
+  function syncPinList() {
+    const ul = root.querySelector('.mv-pins'); if (!ul || cardFrom || ul.closest('.mv-places').contains(document.activeElement)) return;
+    const far = (p) => Math.hypot(p.x - V.cx, p.z - V.cz), up = [...MVPlan.pins.values()].filter((p) => p.vis > 0.4).sort((a, b) => far(a) - far(b));
+    const had = new Map([...ul.querySelectorAll('button')].map((b) => [b.dataset.id, b.parentNode])), want = up.map((p) => {
+      let li = had.get(p.key);
+      if (!li) { li = el('li'); const b = el('button'); b.type = 'button'; b.dataset.k = 'p'; b.dataset.id = p.key; li.appendChild(b); }
+      const d = describe({ t: 'pin', pin: p }), i = p.stop || (p.key !== 'OUT' && MVPlan.buildingInfo(p.key)), n = p.recs.length;
+      const t = `${d.title.replace(/, Medianville$/, '')}${i ? `, ${dname(i.d)}` : ''}: ${n.toLocaleString('en-US')} ${p.stop ? (n === 1 ? 'missed bus' : 'missed buses') : n === 1 ? 'failure' : 'failures'} today`;
+      if (li.firstChild.textContent !== t) li.firstChild.textContent = t;
+      return li;
+    });
+    if (!want.length) { if (!ul.querySelector('.none')) ul.replaceChildren(el('li', 'none', 'None showing right now')); return; }
+    if (want.length !== ul.children.length || want.some((li, i) => ul.children[i] !== li)) ul.replaceChildren(...want);
+  }
+  // the pins and places as buttons, for screen readers and keyboards
   function buildList() {
     const nav = root.querySelector('.mv-places'); if (nav.dataset.done) return; nav.dataset.done = '1';
     const sect = (title, items) => `<h3>${title}</h3><ul>${items.join('')}</ul>`;
@@ -811,14 +853,22 @@ body.mv-page #scene { cursor:default; }
     const ds = Object.values(MVPlan.districts).map((d) => b('d', d.id, d.name));
     const ns = []; for (const d of Object.values(MVPlan.districts)) for (const n of d.neighbourhoods) if (n.name !== 'Open country') ns.push(b('n', d.id + '|' + n.name, `${n.name}, ${d.name}`));
     const ls = C.landmarks.map((l) => b('l', l.landmark_id, `${l.name}, ${l.neighbourhood}`));
-    nav.innerHTML = sect('Districts', ds) + sect('Neighbourhoods', ns) + sect('Landmarks', ls);
+    nav.innerHTML = '<h3>Failures showing now</h3><ul class="mv-pins"></ul>' + sect('Districts', ds) + sect('Neighborhoods', ns) + sect('Landmarks', ls);
     nav.addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return; const kd = t.dataset.k, id = t.dataset.id; let r, x, z;
+      if (kd === 'p') {
+        const pin = MVPlan.pins.get(id); if (!pin) return;
+        centreOn(pin.x, pin.z, 0.15); showCard({ t: 'pin', pin }, sx(pin.x), sy(pin.z), true); cardFrom = t; heldPin = id; drawBase(); frame(); return;
+      }
       if (kd === 'd') { r = { t: 'dist', d: id }; [x, z] = (MVPlan.districts[id].centre || DC[id]); }
       else if (kd === 'n') { const [d, name] = id.split('|'), n = MVPlan.neighbourhood(d, name); r = { t: 'nb', d, nb: name }; [x, z] = n.centre; }
       else { const l = C.landmarks.find((q) => q.landmark_id === id); r = { t: 'lm', lm: l }; x = l.x; z = l.z; }
-      centreOn(x, z, kd === 'd' ? 0.04 : 0.15); drawBase(); frame(); showCard(r, W / 2, Hh / 2 - 30, true);
+      centreOn(x, z, kd === 'd' ? 0.04 : 0.15); drawBase(); frame(); showCard(r, W / 2, Hh / 2 - 30, true); cardFrom = t;
     });
+    // the pin whose button has focus is ringed on the map
+    nav.addEventListener('focusin', (e) => { heldPin = e.target.dataset.k === 'p' ? e.target.dataset.id : null; });
+    nav.addEventListener('focusout', () => { if (!cardFrom) heldPin = null; });
+    syncPinList();
   }
 
   // ---------- open and close ----------

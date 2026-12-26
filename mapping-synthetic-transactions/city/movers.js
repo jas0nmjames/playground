@@ -63,6 +63,50 @@
   // pick radius in screen px: generous, since a figure is a few px
   const pickRadius = (touch) => (touch ? 22 : 14);
 
-  const API = { SKIN, CLOTH, TROUSERS, CAR_COLORS, CAR_KINDS, DIS, mix, heightOf, look, destParty, phone, CAPS, fullCap, miniCap, pickRadius, SPEED_CAR: 11, MAX_WALK_MIN: 200, MAX_CAR_MIN: 75, MARK_MIN: 10, CAM_H_MAX: 1500 };
+  // A moving car's line from the centre line: half the half-width, except where that leaves no room for a car parked at the kerb (its inner
+  // side is about 2.2 m in from the edge). On streets 9-12 m wide it keeps 3.4 m clear of the edge, never nearer the centre than 1.2 m, so
+  // cars going opposite ways still pass. Avenues (half-width 7 and up) and the 7 m country roads are unchanged. (M8 review)
+  const carLane = (half) => (half >= 4.5 ? Math.min(half * 0.5, Math.max(1.2, half - 3.4)) : half * 0.5);
+  // The line a car drives on a Full scale route (plan 1.3): from the kerb beside its door, pulling out into its lane (on the right), round
+  // each corner, and in to the kerb beside the place's door. The door legs of the route (door to street) are not driven: a car is parked
+  // at the kerb, not in the building. Where along the kerb it starts and stops is spread a little by the record's seed, so the cars of one
+  // household, or of everyone arriving at one shop, do not stand on one spot. Needs city/route.js (MVRoute.Drive).
+  // A route with its ends cut back along it: `cut1` metres off the end (a driver who parks short of the door and walks the rest, legs.csv's
+  // walk from parking) and `cut0` off the start (one who walked to the car first). The doors stay as the route's first and last points, so
+  // the car still parks on the side of the street its door is on; the street between is the route's own, up to the cut.
+  function trimRoute(route, cut0, cut1) {
+    const p = route.pts, hf = route.half, n = p.length; if (n < 4 || (!(cut0 > 0) && !(cut1 > 0))) return route;
+    const cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const L = cum[n - 1], s0 = Math.min(L * 0.45, Math.max(cum[1], cut0 || 0)), s1 = Math.max(L * 0.55, Math.min(cum[n - 2], L - (cut1 || 0)));
+    const at = (s) => { let i = 1; while (i < n - 1 && cum[i] < s) i++; const l = cum[i] - cum[i - 1] || 1, f = (s - cum[i - 1]) / l; return { i, x: [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f] }; };
+    const A = at(s0), B = at(s1), pts = [p[0], A.x], half = [hf[0]];
+    for (let i = A.i; i < B.i; i++) { pts.push(p[i]); half.push(hf[i - 1]); }
+    pts.push(B.x); half.push(hf[B.i - 1]); pts.push(p[n - 1]); half.push(hf[n - 2]);
+    return { pts, half, len: L };
+  }
+  function carLine(route, seed, speed = 11, cut0 = 0, cut1 = 0) {
+    const Drive = (typeof MVRoute !== 'undefined' ? MVRoute : require('./route.js')).Drive;
+    route = trimRoute(route, cut0, cut1);
+    const p = route.pts, hf = route.half, n = p.length; if (n < 4) return null;
+    const st = p.slice(1, n - 1), half = hf.slice(1, n - 2); // the street part, sa … sb, and its legs' half widths
+    if (st.length < 2) return null;
+    const dir = (a, b) => { const x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z) || 1; return [x / l, z / l, l]; };
+    const kerbOf = (h) => Math.max(0.9, h - 1.2); // a parked car's centre, in from the kerb
+    const [ax, az, al] = dir(st[0], st[1]), [bx, bz, bl] = dir(st[st.length - 2], st[st.length - 1]);
+    const side = (dx, dz, at, door) => ((door[0] - at[0]) * -dz + (door[1] - at[1]) * dx >= 0 ? 1 : -1); // + is the right of travel
+    const k0 = side(ax, az, st[0], p[0]) * kerbOf(half[0]), k1 = side(bx, bz, st[st.length - 1], p[n - 1]) * kerbOf(half[half.length - 1]);
+    // (a car parked where its driver's walk starts or ends parks right there, not spread along the kerb)
+    const u0 = cut0 > 0 ? 0 : (mix(seed, 21) % 1000) / 1000, u1 = cut1 > 0 ? 0 : (mix(seed, 22) % 1000) / 1000;
+    const one = st.length === 2, room0 = one ? al / 2 : al, room1 = one ? bl / 2 : bl;
+    const j0 = u0 * Math.min(8, room0 * 0.25), m0 = Math.min(14, Math.max(2, (room0 - j0) * 0.45)), j1 = u1 * Math.min(8, room1 * 0.25), m1 = Math.min(14, Math.max(2, (room1 - j1) * 0.45));
+    const pts = [[st[0][0] + ax * j0, st[0][1] + az * j0], [st[0][0] + ax * (j0 + m0), st[0][1] + az * (j0 + m0)]], off = [k0];
+    for (let i = 1; i < st.length - 1; i++) { pts.push(st[i]); off.push(carLane(half[i - 1])); }
+    const e = st[st.length - 1];
+    pts.push([e[0] - bx * (j1 + m1), e[1] - bz * (j1 + m1)]); off.push(carLane(half[half.length - 1]));
+    pts.push([e[0] - bx * j1, e[1] - bz * j1]); off.push(k1);
+    return { D: Drive(pts, off, { w: 6, wb: 2.8, v: speed, a: 2, lat: 3.2, v0: 0, v1: 0 }), kerb0: k0, kerb1: k1 };
+  }
+
+  const API = { carLane, carLine, trimRoute, SKIN, CLOTH, TROUSERS, CAR_COLORS, CAR_KINDS, DIS, mix, heightOf, look, destParty, phone, CAPS, fullCap, miniCap, pickRadius, SPEED_CAR: 11, MAX_WALK_MIN: 200, MAX_CAR_MIN: 75, MARK_MIN: 10, CAM_H_MAX: 1500 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MVMovers = API;
 })(typeof window !== 'undefined' ? window : globalThis);

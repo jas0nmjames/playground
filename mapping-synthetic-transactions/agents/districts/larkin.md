@@ -4,7 +4,7 @@
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `larkin`, on Larkin Ave. Red-rated in 1938, split by the interstate spur in 1961, and left with check cashers when the branches closed.
+Block id `larkin`, on Larkin Ave. Marked red, the riskiest grade for lenders, on a 1938 federal map; split by the interstate spur in 1961; and left with check cashers when the branches closed.
 
 The simulator puts 420 of the district's households on this block (`block_id = larkin` in households.csv and records.csv).
 
@@ -58,6 +58,8 @@ The simulator puts 420 of the district's households on this block (`block_id = l
   - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
 - **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
   - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
+- **P5** · today · Weak odds of getting lost pay back. An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
+  - Types: political, economic. Rests on: EC1, Hourly work, short-notice schedules. Evidence: E201, E205.
 
 **Built & natural** (changes over generations)
 
@@ -77,7 +79,7 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. A federal appraisal map graded the Larkin Avenue blocks red in 1938, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
+- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
   - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending. Evidence: E139, E141. Source: HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47).
 - **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.
@@ -93,9 +95,10 @@ A record from the block's households that matches a pattern (the first that matc
 - **R2** Paychecks cashed for a fee (income): links P1, P2; tagged when job_category matches `check_cashing|paycheck_paper_check`.
 - **R3** Payday loan renewals (bill): links P2, EC1; tagged when job_category matches `payday_loan`.
 - **R4** Overdrafts and declined cards (fail): links EC1; tagged when fee_type matches `overdraft_fee|returned_payment_fee` or job_category matches `^food\.dollar_store$` and outcome matches `^(declined|failed|partial|abandoned|rescheduled)$`.
-- **R6** Savings circle payments (unpaid): links S2; no match rule, so no record carries it.
+- **R6** Savings circle payments (unpaid): links S2; tagged when job_category matches `^money_services\.savings_circle_`.
 - **R5** Money sent abroad (bill): links S1, P1; tagged when job_category matches `remittance_sent`.
 - **RH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
+- **R11** Pay that comes up short (fail): links P5, EC1; tagged when job_category matches `^income\.pay_came_up_short$`.
 
 ## Loops (hypotheses, not findings)
 

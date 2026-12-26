@@ -1,4 +1,4 @@
-// Movers from real trips (decision 3.37): every mover is a record with a travel mode and a time; no ambient filler in either city; a tap opens
+// Movers from real trips (decision 3.37): every mover is a record with a travel mode and a time, or a walk of its journey (legs.csv); no ambient filler in either city; a tap opens
 // the right record; reduced motion draws no moving figures; live movers stay under the cap (none on Light); the failure counts do not move.
 const assert = require('assert'), path = require('path');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
@@ -33,7 +33,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
       return { n: H.records.length, fail: f.length, failedAttempts: H.records.filter((r) => r.record_type === 'failed_attempt').length, d1: H.records.filter((r) => r.record_type === 'failed_attempt' && r.district === 'D1').length, walk: H.movers.walk.length, car: H.movers.car.length };
     });
     console.log('day', JSON.stringify(nums));
-    assert.strictEqual(nums.n, 211974, 'the published record count (U6 rebuild)'); assert.strictEqual(nums.failedAttempts, 5677, 'failed attempts are unchanged'); assert.strictEqual(nums.d1, 1994, 'Downtown failed attempts are unchanged');
+    assert.strictEqual(nums.n, 212795, 'the published record count (Dec 24 rebuild, decision 5.19)'); assert.strictEqual(nums.failedAttempts, 5847, 'failed attempts, as summary.md counts them'); assert.strictEqual(nums.d1, 2063, 'Downtown failed attempts, as summary.md counts them');
     const mini0 = await page.evaluate(() => { const v = App.views.mini; return v && v.moverStats ? v.moverStats() : null; });
     assert.ok(mini0, 'the Miniature reports its movers');
 
@@ -54,9 +54,17 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     // figures must draw after every flat ground layer: those skip the depth test, so a figure drawn first is painted over (it was, in the first build)
     const ord = await page.evaluate(() => { const flat = FullView._layers().filter((l) => !l.depthTest).map((l) => l.order); return { flatMax: Math.max(...flat), movers: Object.values(FullView._moverDebug()).map((m) => m.order) }; });
     assert.ok(ord.movers.length && ord.movers.every((o) => o > ord.flatMax), 'movers draw after the ground layers: ' + JSON.stringify(ord));
-    const chk = await page.evaluate((ids) => ids.map((id) => { const r = H.recById.get(id); return !!r && ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratransit'].includes(r.travel_mode) && !!r.timestamp_local && !!r.household_id; }), st.list.map((m) => m.id));
-    assert.ok(chk.every(Boolean), 'every mover is a record that exists, with a travel mode, a time and a household');
-    assert.ok(new Set(st.list.map((m) => m.id)).size === st.list.length, 'one mover per record');
+    // a mover is a record in motion, or a walk its journey implies (legs.csv: the way home, a walk at a bus stop or a parked car), drawn as
+    // that record's person on foot: then the record's own mode may be one that draws no figure (a bus ride), but the walk must be in the day's legs
+    const chk = await page.evaluate((list) => {
+      const walks = new Set(); if (H.legs) for (const l of [H.legs.short, H.legs.ret]) for (const g of l) walks.add(g.rec.record_id);
+      return list.map((m) => { const r = H.recById.get(m.id); if (!r || !r.timestamp_local || !r.household_id) return 'missing ' + m.id;
+        const drawn = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratransit'].includes(r.travel_mode), walk = m.kind === 1 && walks.has(m.id);
+        return drawn || walk ? '' : m.id + ' ' + r.travel_mode + ' kind ' + m.kind; });
+    }, st.list.map((m) => ({ id: m.id, kind: m.kind })));
+    assert.ok(chk.every((c) => !c), 'every mover is a record that exists, with a time and a household, moving by its own travel mode or walking a leg of its journey: ' + chk.filter(Boolean).slice(0, 3).join('; '));
+    // one figure per record at a time: a driver who parks and walks to the door is the car until it parks, then the walker (never both)
+    assert.ok(new Set(st.list.map((m) => m.id)).size === st.list.length, 'one mover per record: ' + st.list.filter((m, i) => st.list.findIndex((q) => q.id === m.id) !== i).map((m) => m.id).slice(0, 3).join(', '));
 
     // ---- tap a mover: its record opens ----
     // (none may be on screen from the district centre: look at one first)

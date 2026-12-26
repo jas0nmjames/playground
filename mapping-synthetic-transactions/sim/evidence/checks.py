@@ -47,7 +47,25 @@ def money(s):
 
 
 REPLACEMENT_RATE = 36.14   # dollars an hour for volunteer and help time (E106); an estimate, reported after the hours (D7)
-HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help")   # the jobs that count as help to another household
+# Task wages where the task is clear (plan 2.5; OEWS May 2025 medians, sources/derived/oews_task_wages_2025.csv, E184, A):
+# help with a child is childcare workers' wage, a ride is shuttle drivers and chauffeurs', care of an older adult on a visit
+# is home health and personal care aides'. Other help to adults and organizational volunteering keep $36.14, an average
+# replacement cost by construction. These are wages for paid work, not what the help is worth to the people helped.
+TASK_WAGE = {"child": 16.82, "ride": 17.93, "eldercare": 17.21}
+
+
+def task_rate(r, age):
+    """Dollars an hour for one completed help or volunteering record, by task (TASK_WAGE), else REPLACEMENT_RATE."""
+    kd = kind(r)
+    if kd == "caregiving_visit":
+        return TASK_WAGE["eldercare"]
+    if kd in ("help_other_household", "neighbor_help"):
+        if age.get(r["beneficiary_person_id"], 99) < 16:
+            return TASK_WAGE["child"]
+        if "a ride to" in r["narrative"]:
+            return TASK_WAGE["ride"]
+    return REPLACEMENT_RATE
+HELP_JOBS = ("caregiving_visit", "help_other_household", "neighbor_help", "mutual_aid")   # the jobs that count as help to another household
 VOL_BANDS = ((15, 19), (20, 24), (25, 34), (35, 44), (45, 54), (55, 64), (65, 200))
 WEEKEND_CLASSES = ("holiday_major", "holiday_minor", "saturday", "sunday")
 # Help metrics pooled over the typed days that are Monday-Friday and not holidays (design section 7 states them for a weekday).
@@ -134,6 +152,13 @@ def measure_help(records, persons):
     m["help_counterpart_records"] = sum(1 for r in records if r["job_category"].startswith("community.") and r["related_record_id"])
     m["help_replacement_value"] = round(sum(money(r["time_minutes"]) for r in records if r["record_type"] == "non_monetary_job"
                                             and r["outcome"] == "completed" and (kind(r) in HELP_JOBS or kind(r) == "volunteering")) / 60.0 * REPLACEMENT_RATE, 0)
+    m["help_replacement_value_task"] = round(sum(money(r["time_minutes"]) / 60.0 * task_rate(r, age) for r in records if r["record_type"] == "non_monetary_job"
+                                                 and r["outcome"] == "completed" and (kind(r) in HELP_JOBS or kind(r) == "volunteering")), 0)
+    # every eldercare pair (care_for to someone 65+ plus the added ties), and the share to a non-relative: the older care_for
+    # ties carry no kinship and are counted as relatives, so this is the city's floor (plan 2.5, eldercare 11% or 24%)
+    pairs = sum(1 for p in persons for t in ([] if p["caregiver_for"] == "none" else p["caregiver_for"].split(";")) if age.get(t, 0) >= 65) + new_n
+    m["eldercare_pairs"] = pairs
+    m["eldercare_nonrelative_share_all"] = round(new_friend / pairs, 4) if pairs else 0
     return m
 
 
@@ -143,6 +168,50 @@ def _u_shape(m):
         n = m.get("people_%d_%s" % (lo, hi), 0)
         return m.get("vol_hours_%d_%s" % (lo, hi), 0) / n if n else 0
     return int(pp(15, 19) > .15 and pp(65, "up") > .15 and pp(25, 34) < .07)
+
+
+# --- when trust breaks, and who repairs it (TR- targets; reference/medianville-trust-design.md section 3) ---------------
+THEFTS = ("theft_from_home", "break_in", "car_stolen")
+PLACES = {"D1": "urban", "D2": "suburban", "D3": "suburban", "D4": "suburban", "D5": "rural", "D6": "rural"}
+# pooled over the typed days: metric -> (numerator, denominator)
+TRUST_RATIOS = {"scam_not_whole_share": ("scam_claims_short", "scam_claims"), "theft_reported_share": ("thefts_reported", "thefts"),
+                "short_pay_share": ("short_pay", "paychecks"), "short_pay_per_week": ("short_pay_dollars", "short_pay_weeks"),
+                "disputes_not_whole_share": ("dispute_answers_short", "dispute_answers")}
+PAY_WEEKS = {"weekly": 1.0, "biweekly": 2.0, "semimonthly": 52 / 24.0, "monthly": 52 / 12.0}
+
+
+def measure_trust(records, households, persons):
+    """Counts for the TR- targets. All zero, apart from the disputes and scam losses the simulator always made, with TRUST off."""
+    m = Counter()
+    cadence = {p["person_id"]: p["pay_cadence"] for p in persons or ()}
+    thefts = set()
+    for r in records:
+        k = kind(r)
+        if k == "card_charge_dispute" and "scam_attempt" in r["friction_tags"]:
+            m["fraud_disputes"] += 1
+        elif k == "scam_claim_answered":
+            m["scam_claims"] += 1
+            m["scam_claims_short"] += r["outcome"] != "completed"
+        elif k == "dispute_answered":
+            m["dispute_answers"] += 1
+            m["dispute_answers_short"] += r["outcome"] != "completed"
+        elif k in THEFTS:
+            thefts.add(r["record_id"])
+            m["thefts"] += 1
+            m["thefts_" + PLACES[r["district"]]] += 1
+        elif k.startswith("paycheck_") and r["record_type"] == "income":
+            m["paychecks"] += 1
+        elif k == "pay_came_up_short":
+            m["short_pay"] += 1
+            m["short_pay_dollars"] += money(r["amount_gross"])
+            m["short_pay_weeks"] += PAY_WEEKS.get(cadence.get(r["actor_person_id"]), 2.0)
+    m["thefts_reported"] = sum(1 for r in records if kind(r) == "police_report" and r["related_record_id"] in thefts)
+    for h in households:
+        if not h["household_type"].startswith("group_quarters"):
+            m["homes_" + PLACES[h["district"]]] += 1
+    keys = ["fraud_disputes", "scam_claims", "scam_claims_short", "dispute_answers", "dispute_answers_short", "thefts", "thefts_urban", "thefts_suburban", "thefts_rural",
+            "thefts_reported", "paychecks", "short_pay", "short_pay_dollars", "short_pay_weeks", "homes_urban", "homes_suburban", "homes_rural"]
+    return {k: round(m[k], 2) for k in keys}
 
 
 def measure_rows(records, households, S=None, persons=None):
@@ -192,7 +261,56 @@ def measure_rows(records, households, S=None, persons=None):
         m["rural_payments"], m["rural_cash_payments"] = n, round(share * n)
     m["records"] = len(records)
     m.update(measure_help(records, persons))
+    m.update(measure_trust(records, households, persons))
+    m.update(measure_gaps(records, households, persons))
     return m
+
+
+# --- the community help that was missing (CG- targets; reference/medianville-community-help-gaps-design.md, section 5) --------
+# pooled over the typed days: metric -> (numerator, denominator)
+GAPS_RATIOS = {"ride_driver_share": ("health_riders_driven", "health_riders"), "tax_volunteers_per_return": ("tax_volunteers", "tax_returns_free")}
+
+
+def measure_gaps(records, households, persons):
+    """Counts for the CG- targets. Nothing here but riders, tax volunteers and closed-day meals happens with HELP_GAPS off."""
+    m = Counter()
+    cars = {h["household_id"]: int(float(h["vehicles"] or 0)) for h in households if not h["household_type"].startswith("group_quarters")}
+    driven = {r["related_record_id"] for r in records if kind(r) in HELP_JOBS and r["related_record_id"] and "a ride to " in r["narrative"]}
+    riders, helped, paid, pot = set(), set(), 0.0, 0.0
+    for r in records:
+        k = kind(r)
+        if r["travel_mode"] == "ride_from_family_or_friend" and r["job_category"].startswith("health.") and k != "health_premium" and cars.get(r["household_id"]) == 0:
+            riders.add(r["actor_person_id"])
+            if r["record_id"] in driven:
+                helped.add(r["actor_person_id"])
+        elif k == "appointment_missed_no_ride":
+            m["missed_no_ride"] += 1
+            m["missed_no_ride_" + ("car" if cars.get(r["household_id"]) else "no_car")] += 1
+        elif k == "free_tax_preparation" and r["outcome"] == "completed":
+            m["tax_returns_free"] += 1
+        elif k == "volunteering" and r["outcome"] == "completed":
+            m["volunteer_shifts"] += 1
+            m["tax_volunteers"] += "Free Tax Help" in r["narrative"]
+        elif k == "home_delivered_meal":
+            m["meals_delivered"] += 1
+        elif k == "savings_circle_payment" and r["outcome"] == "completed":
+            paid += money(r["amount_gross"])
+        elif k == "savings_circle_payout":
+            pot += money(r["amount_gross"])
+            m["circles_met"] += 1
+        elif k == "mutual_aid":
+            m["mutual_aid"] += 1
+    m["health_riders"], m["health_riders_driven"] = len(riders), len(helped)
+    m["circle_gap"] = abs(round(paid - pot, 2))
+    age = {p["person_id"]: int(p["age"]) for p in persons or ()}
+    for p in persons or ():
+        if age[p["person_id"]] >= 18 and p["household_id"] in cars:
+            m["adults_" + ("car" if cars[p["household_id"]] else "no_car")] += 1
+    senior = any(kind(r) == "volunteering" and "Senior Services" in r["narrative"] for r in records)
+    m["meals_without_volunteers"] = 0 if senior else m["meals_delivered"]
+    keys = ["health_riders", "health_riders_driven", "missed_no_ride", "missed_no_ride_car", "missed_no_ride_no_car", "adults_car", "adults_no_car", "tax_returns_free", "tax_volunteers",
+            "volunteer_shifts", "meals_delivered", "meals_without_volunteers", "circles_met", "circle_gap", "mutual_aid"]
+    return {k: m[k] for k in keys}
 
 
 def read_csv(path):
@@ -220,6 +338,23 @@ def year_value(metric, days):
                     "help_hours_per_helper": ("help_hours", "helpers"), "vol_hours_pp": ("vol_hours", "people_15plus"),
                     "vol_share": ("volunteers", "people_15plus")}[metric]
         return P(num) / P(den) if P(den) else None
+    if metric in TRUST_RATIOS:
+        num, den = (sum(d["weight"] * d["m"].get(k, 0) for d in days) for k in TRUST_RATIOS[metric])
+        return num / den if den else None
+    if metric in ("theft_urban_ratio", "theft_rural_ratio"):
+        # every day counts the same: theft doesn't vary by kind of day, and there are too few a day to weight
+        rate = lambda p: sum(d["m"].get("thefts_" + p, 0) for d in days) / max(1, days[0]["m"].get("homes_" + p, 0))
+        return rate(metric.split("_")[1]) / rate("suburban") if rate("suburban") else None
+    if metric in GAPS_RATIOS:
+        num, den = (sum(d["weight"] * d["m"].get(k, 0) for d in days) for k in GAPS_RATIOS[metric])
+        return num / den if den else 0.0
+    if metric in ("missed_no_ride_weekday", "missed_no_ride_ratio"):
+        wk = [d for d in days if d.get("cls") not in WEEKEND_CLASSES]
+        P = lambda k: sum(d["weight"] * d["m"].get(k, 0) for d in wk)
+        if metric == "missed_no_ride_weekday":
+            return P("missed_no_ride") / sum(d["weight"] for d in wk) if wk else 0.0
+        with_car = P("missed_no_ride_car") / max(1, P("adults_car"))
+        return P("missed_no_ride_no_car") / max(1, P("adults_no_car")) / with_car if with_car else 0.0
     if metric == "cash_share_rural":
         num = sum(d["weight"] * d["m"]["rural_cash_payments"] for d in days)
         den = sum(d["weight"] * d["m"]["rural_payments"] for d in days)
@@ -271,7 +406,7 @@ def fmt(metric, v):
         return "yes" if v >= 1 else "no"
     if metric.endswith("_pp"):
         return "%.3f" % v
-    if metric.endswith("_per_helper"):
+    if metric.endswith(("_per_helper", "_per_return", "_ratio")):
         return "%.2f" % v
     return "{:,.1f}".format(v) if abs(v) < 1000 else "{:,.0f}".format(v)
 
@@ -361,10 +496,13 @@ def help_section(days, baseline=None):
         sum(d["weight"] * d["m"].get("help_counterpart_records", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk)))]
     L.append("- replacement value of the hands-on help and volunteering time, weekday (an estimate at ${:,.2f} an hour, E106): ${:,.0f}".format(
         REPLACEMENT_RATE, sum(d["weight"] * d["m"].get("help_replacement_value", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk))))
+    L.append("- the same at task wages where the task is clear (OEWS May 2025 medians, E184: childcare ${:.2f}, rides ${:.2f}, eldercare ${:.2f}; other help and volunteering ${:.2f}): ${:,.0f}".format(
+        TASK_WAGE["child"], TASK_WAGE["ride"], TASK_WAGE["eldercare"], REPLACEMENT_RATE,
+        sum(d["weight"] * d["m"].get("help_replacement_value_task", 0) for d in wk) / max(1e-9, sum(d["weight"] for d in wk))))
     return L
 
 
-def run(out, households=None, keep=False, label="v2 in progress (`sim/`)"):
+def run(out, households=None, keep=False, label="v2 in progress (`sim/`)", flags=()):
     import simulate
     from medianville_sim.config import PARAMS
     os.makedirs(out, exist_ok=True)
@@ -377,6 +515,16 @@ def run(out, households=None, keep=False, label="v2 in progress (`sim/`)"):
         cfg["WEATHER"] = row["weather"]
         if households:
             cfg["N_HOUSEHOLDS"] = households
+        for k in flags:          # trial switches, e.g. FAMILY_MONEY, SICK_CHILD_COVER; KEY=VALUE sets a value (ELDER_NONKIN=0.11, DEATHS_2024=false)
+            if k == "NEXT_RUN":
+                from medianville_sim.config import NEXT_RUN
+                cfg.update(NEXT_RUN)
+            elif "=" in k:
+                k, v = k.split("=", 1)
+                cfg[k] = json.loads(v)
+            else:
+                cfg[k] = True
+        cfg.setdefault("TRIP_LEGS", False)
         d_out = os.path.join(out, row["date"] + ("" if row["weather"] == "ordinary" else "_" + row["weather"]))
         sim, S = simulate.run_day(cfg, d_out, overrides=None, log=lambda *a: None)
         m = measure_dir(d_out, S)
@@ -409,7 +557,8 @@ def main(argv):
     elif argv[:1] == ["run"]:
         hh = int(argv[argv.index("--households") + 1]) if "--households" in argv else None
         label = argv[argv.index("--label") + 1] if "--label" in argv else "v2 in progress (`sim/`)"
-        run(argv[1], hh, "--keep" in argv, label)
+        flags = [argv[i + 1] for i, x in enumerate(argv) if x == "--flag"]
+        run(argv[1], hh, "--keep" in argv, label, flags)
     else:
         print(__doc__)
 

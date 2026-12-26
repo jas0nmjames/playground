@@ -102,7 +102,7 @@ export function light(t, L) {
 
 // ---------- the surface: one material for the whole city ----------
 // aP.x is a surface kind, aP.y a per-part random (0 to 255). Colours are stored as sRGB bytes.
-export const KIND = { plain: 0, siding: 1, brick: 2, roof: 3, grass: 4, asphalt: 5, conc: 6, glass: 7, leaf: 8, water: 9, crop: 10, dirt: 11, metal: 12, lamp: 13, wood: 14, paint: 15, curtain: 16, stone: 17, flatroof: 18 };
+export const KIND = { plain: 0, siding: 1, brick: 2, roof: 3, grass: 4, asphalt: 5, conc: 6, glass: 7, leaf: 8, water: 9, crop: 10, dirt: 11, metal: 12, lamp: 13, wood: 14, paint: 15, curtain: 16, stone: 17, flatroof: 18, cornStubble: 19, beanStubble: 20, wheat: 21, grainStubble: 22, plowed: 23, meadow: 24 };
 
 // a curtain wall's panes (kind 16): width and floor height in metres, the spandrel's share of the floor, at its foot, and the share of panes lit against a punched window's (an office empties in the evening)
 // coarse and fine: the anti-alias frequencies (per metre) for a pane or a floor's band, and for a mullion
@@ -154,6 +154,25 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ c *= .68 + .55 * vn(P.xz * .8 + P.y * 1.3); c *= mix(.6, 1.05, smoothstep(-.5, .6, ny)); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1); }
       else if (fk == 9) { c *= .85 + .25 * fbm(P.xz * .05); c = mix(c, uSkyHor * .5, .12); }
       else if (fk == 10) { float row = abs(fract(P.x / .76 + vPh * 3.) - .5); float fa = aa(1.3); c *= mix(1., mix(.78, 1.1, smoothstep(.1, .32, row)), fa); c *= .84 + .28 * fbm(P.xz * .03); }
+      else if (fk >= 19 && fk <= 24) { /* fields on Balanced and High, as on 3 March (fs-world.js fieldsHi): the low bit of the part number turns the rows */
+        float dr = mod(floor(vPh * 255. + .5), 2.); vec2 q = dr > .5 ? P.zx : P.xz; /* q.x runs across the rows */
+        vec3 soil = vec3(.36, .27, .19);
+        if (fk == 19) { /* corn stubble: 30-inch rows of cut stalks on pale residue */
+          float row = abs(fract(q.x / .76) - .5); c *= mix(1., mix(.7, 1.08, smoothstep(.05, .2, row)), aa(1.3)); c *= 1. + (h12(floor(P.xz * 5.)) - .5) * .3 * aa(5.); }
+        else if (fk == 20) { /* bean stubble: 15-inch rows, fine residue, soil showing through */
+          float row = abs(fract(q.x / .38) - .5); c *= mix(1., mix(.84, 1.05, smoothstep(.08, .25, row)), aa(2.6)); c *= .9 + .16 * fbm(P.xz * .12); }
+        else if (fk == 21) { /* winter wheat greening: drilled rows on soil, thin in patches, two tramlines every 24 m */
+          float row = abs(fract(q.x / .19) - .5); c = mix(c, mix(soil, c, .55), (1. - smoothstep(.15, .3, row)) * aa(5.));
+          c = mix(c, mix(soil, c, .4), smoothstep(.6, .85, fbm(P.xz * .025)) * .55);
+          float tl = fract(q.x / 24.) * 24., tr = min(abs(tl - 11.1), abs(tl - 12.9)); c = mix(c, soil * 1.25, (1. - smoothstep(.22, .34, tr)) * aa(1.2) * .8); }
+        else if (fk == 22) { /* small-grain stubble: straw rows, the combine's 9 m swaths a shade apart */
+          float row = abs(fract(q.x / .19) - .5); c *= mix(1., mix(.86, 1.06, smoothstep(.1, .3, row)), aa(5.)); c *= mix(1., step(.5, fract(q.x / 9.)) > .5 ? 1.05 : .94, aa(.2)); }
+        else if (fk == 23) { /* plowed: furrows of turned soil, a lit and a shaded face, clods */
+          float f = fract(q.x / .42); c *= mix(1., .66 + .5 * smoothstep(0., .45, f) * (1. - smoothstep(.55, 1., f)), aa(2.4)); c *= 1. + (h12(floor(P.xz * 9.)) - .5) * .3 * aa(9.); c *= .9 + .2 * fbm(P.xz * .05); }
+        else { /* hay and pasture: dormant grass, tussocks, worn and bare spots */
+          float b = h12(floor(P.xz * 20.)); c *= mix(1., .82 + .36 * b, aa(20.)); c *= 1. - smoothstep(.55, .78, vn(P.xz * 1.1)) * .2 * aa(1.1);
+          c = mix(c, c * vec3(1.18, 1.02, .7), smoothstep(.5, .8, fbm(P.xz * .03)) * .45); }
+        c *= .88 + .24 * fbm(P.xz * .011); /* wetter and drier ground across a field */ }
       else if (fk == 11) { c *= .8 + .4 * fbm(P.xz * .6); c *= 1. + (h12(floor(P.xz * 14.)) - .5) * .2 * aa(14.); }
       else if (fk == 12) { c *= .84 + .24 * vn(vec2(along * 2., P.y * .3)); }
       else if (fk == 14) { float pl = floor(along / .16); c *= .84 + .26 * h12(vec2(pl, 3.)); }

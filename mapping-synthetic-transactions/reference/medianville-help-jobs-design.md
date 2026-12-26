@@ -19,7 +19,7 @@ Figures marked *estimate* have no source behind them; they are proposals for Jas
 | D3 | Day type to use | **Monday–Friday non-holiday**, not Wednesday alone | A Wednesday-only figure rests on 613 diaries in 2025 (2,233 pooled) and moves by ±25%; it is within noise of the weekday figure |
 | D4 | Job categories | Keep `care_and_household.caregiving_visit` for eldercare across households; add `community.help_other_household` (relatives in another household), `community.neighbor_help` (friends and neighbors) and `community.volunteering` | Keeps the existing eldercare records and their links; splits pass E's single proposed category by relationship, so PE-07 and PE-09 can be checked |
 | D5 | Eldercare ties | Raise the share of eldercare providers whose care crosses households from **49.5% now to 79%** (PE-08) by adding about 6,500 cross-household ties | Lands eldercare providers at ≈13.9% of people 15+, which matches ATUS's 14% (E094) without being tuned to it |
-| D6 | Kin and non-kin split of informal help | *Estimate*: children 75% kin / 25% friends and neighbors; adults 60% / 40%; eldercare 89% / 11% (PE-09) | No source splits ATUS help by relationship (gap, section 9) |
+| D6 | Kin and non-kin split of informal help | *Estimate*: children 75% kin / 25% friends and neighbors; adults 60% / 40%; eldercare 89% / 11% (PE-09) | No source splits ATUS help by relationship (gap, section 9)  *Dec 23, 2026: ATUS who-was-there (gap F-d, `sources/derived/atus_help_who.csv`) gives 83% kin for children and 62% for adults; ATUS eldercare recipients are 76% relatives (all recipients) against AARP's 89% (main recipient).* |
 | D7 | Replacement value (PE-11) | A context field on each record (`replacement_value`), **not** an amount column | Keeps every dollar total in the run unchanged and puts hours first, as plan principle 2 asks |
 | D8 | Random stream | Draw help jobs from **their own seeded stream**, after the day's other jobs | Every existing record stays byte-identical, so v2's hand-written records and checks still line up |
 | D9 | Annual checks (PE-06, PE-07) | Person-level yearly flags: 31% of residents 16+ are "volunteers this year", 54% "neighbor helpers this year" (10% of them frequent); only flagged people draw daily | One day can't show a yearly share; the flags make it checkable from persons.csv |
@@ -208,7 +208,7 @@ Help also has its own frictions, as caregiving visits already do: a helper whose
 | PE-06 | residents 16+ flagged as volunteers this year | share | 28% | 31% | persons.csv | E098, E101 |
 | PE-07 | residents 16+ flagged as neighbor helpers this year | share | 52% | 54% | persons.csv | E097 |
 | PE-08 | eldercare providers whose care crosses households | share | 79% | 81% | persons.csv | E094 |
-| PE-09 | caregivers caring for a non-relative | share | 9% | 13% | persons.csv | E096 (B) |
+| PE-09 | caregivers caring for a non-relative | share | 9% | 13% | persons.csv | E096 (A since Dec 23, 2026: read at the source) |
 | PE-10 | households short on a bill that get money from family or friends | share per month | 11% | 27% | month run | E107 |
 | PE-12 | volunteering by age, weekday | hours per person | U-shape: 15–19 and 65+ above 0.15; 25–34 below 0.07 | | shape | E092; section 2 |
 

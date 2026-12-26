@@ -19,7 +19,30 @@ PARAMS = dict(
     BENEFITS_PORTAL_OUTAGE=(640, 805),      # 10:40-13:25 state benefits portal down
     CARD_READER_OUTAGE=(1025, 1070),        # 17:05-17:50 at one grocery store
     BUS_BREAKDOWN=(435, 500),               # 07:15-08:20 one trunk route short a bus
+    # help as counterpart (plan "U5 follow-ups", 2.4; on for the next published run, Jason, Dec 23): family or friends send
+    # money after some bill shortfalls, and a relative or neighbor takes some sick children so the parent can work
+    FAMILY_MONEY=True,
+    SICK_CHILD_COVER=True,
+    # on since the Dec 24, 2026 rebuild (decision 5.19). Each was costed on its own first: see sim/evidence/results/
+    # v2_evidence_run_trial, v2_trust_trial and v2_help_gaps_trial. Turn one off with simulate.py --set KEY=false.
+    HELP_BY_HOUSEHOLD=True,      # volunteering and neighbor help by household type (CEV 2025), daily help to relatives by household type (ATUS)
+    HELP_KIN_SPLIT=True,         # relatives' share of help: 83% for children, 62% for adults (ATUS who was there)
+    ELDER_NONKIN=0.24,           # added eldercare ties to a non-relative (ATUS 2025 roster; Jason, Dec 23); 0.11 (AARP, main recipient) before
+    DEATHS_2024=True,            # NCHS 2024 deaths, 2.48 a day (gap F-3)
+    DIRECT_EXPRESS_CFPB=True,    # Direct Express calls and failures from the CFPB complaint (gap F-5e)
+    TRUST=True,                  # card fraud, scams, theft, short pay and their repair (trust.py; decision 5.17)
+    BROAD_JOBS=True,             # about 340 more kinds of job, by exact title only (jobs.py, plan 2.6)
+    HELP_GAPS=True,              # the community help that was missing: named drivers, savings circles, mutual aid (help_gaps.py, plan 2.7)
+    SUMMARY_DISPARITY=True,      # the disparity table in summary.md (equity audit I2c); output only
+    WORKED_TAGS=True,            # the worked_tags column in records.csv: what worked, beside friction_tags (worked.py); output only
+    # left out of that rebuild
+    BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day, so it waits for simulator v3
+    LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
 )
+
+# Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
+# together before they move into PARAMS. Empty since the Dec 24, 2026 rebuild.
+NEXT_RUN = {}
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt

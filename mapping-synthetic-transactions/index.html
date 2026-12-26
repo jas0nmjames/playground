@@ -109,6 +109,10 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .feed { list-style:none; margin:0; padding:0 8px 16px; overflow:auto; flex:1; min-height:0; }
 .row { display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:12px; align-items:center; width:100%; border:0; background:none; text-align:left; padding:9px 12px; border-radius:10px; color:inherit; cursor:pointer; min-height:56px; }
 .row:hover { background:var(--page); }
+.dayseg { margin:0 0 6px; max-width:100%; }
+.seg.dayseg label { padding:4px 9px; font-size:13px; white-space:nowrap; }
+.helpin { background:var(--page); border-radius:10px; box-shadow:inset 3px 0 0 var(--ink2); margin:3px 0; }
+.helpin .giver { margin:0; padding:0 12px 9px 56px; font-size:13px; color:var(--ink2); }
 .row.sel { background:#E8EEFE; box-shadow:inset 3px 0 0 var(--blue); }
 .row .main { min-width:0; }
 .row .cp { display:flex; align-items:center; gap:6px; font-weight:500; font-size:14.5px; min-width:0; }
@@ -121,9 +125,15 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .pill { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 8px; line-height:1.35; flex:none; }
 .pill.fail { background:var(--fail); color:#fff; }
 .pill.ok { background:#E2F0E8; color:#08663F; }
+.pill.open { background:#E9ECF2; color:#3A4558; }
 .sheet { position:absolute; inset:0; background:var(--surface); transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; z-index:3; }
 .sheet.open { transform:none; }
 .sheet-top { display:flex; align-items:center; gap:8px; padding:12px 12px 0; }
+#sheet-back { min-width:0; max-width:calc(100% - 56px); }
+#sheet-back svg { flex:none; }
+#sheet-back-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#sheet-close { margin-left:auto; flex:none; width:44px; min-height:44px; padding:0; justify-content:center; border-radius:999px; background:var(--page); }
+#sheet-close:hover { background:var(--ctrl); }
 #sheet-body { overflow:auto; padding:6px 20px 28px; }
 #sheet-title:focus { outline:none; }
 #sheet-title:focus-visible { outline:2px solid var(--blue); }
@@ -152,6 +162,7 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .mini-tiles .lbl { display:block; font-size:12.5px; color:var(--ink2); }
 .mini-tiles .v { font-weight:700; font-size:17px; }
 .feed.inline { padding:0; overflow:visible; margin:0 -12px; }
+.row.tnext { grid-template-columns:24px minmax(0,1fr) auto; } .row.tnext .nm { font-weight:600; font-size:14.5px; } .row.tnext .sub { white-space:normal; } .row.tnext .tm { font-size:13px; color:var(--ink2); align-self:start; }
 .chip.warn { color:var(--fail); border-color:#F0C3CE; background:#FCEFF2; }
 /* the day control: the day on top, its record count (or loading state) under it, a chevron, and the native select
    stretched invisibly over all of it */
@@ -252,6 +263,7 @@ a.go { text-decoration:none; }
 .hdlink { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 8px; border:0; border-radius:8px; background:none; font:600 14px var(--ui); color:var(--ink); cursor:pointer; text-decoration:none; text-underline-offset:3px; }
 .hdlink:hover { text-decoration:underline; }
 .hdlink svg { color:var(--ink2); }
+@media (min-width:1280px) and (max-width:1439px) { .hdlink svg { display:none; } .hdlink { padding:0 6px; } .lensbtn { white-space:nowrap; } } /* room for Externalities with "Systems lens" on one line */
 @media (max-width:1639px) { .kbdhint { display:none; } }
 /* first-visit intro: a dialog over the city, which keeps running behind it */
 .intro { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:24px 16px; }
@@ -270,7 +282,23 @@ a.go { text-decoration:none; }
 #intro-go.loading { background:var(--ink); border-color:var(--ink); }
 #intro-go .bar { position:absolute; left:0; bottom:0; height:3px; width:0; background:#8FB0FF; transition:width .3s; }
 #intro-go:not(.loading) .bar { display:none; }
-.intro-more { font-weight:600; font-size:15px; color:var(--blue); text-decoration:none; padding:10px 4px; }
+.intro-key { display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:6px 10px; font-size:13.5px; font-weight:600; }
+.intro-key span { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.intro-hh { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
+.intro-hh[hidden] { display:none; }
+.intro-story { background:var(--page); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px 6px; margin:0; }
+.intro-card .intro-story .who { font-weight:600; font-size:15px; line-height:1.35; margin:0 0 8px; }
+.intro-story ol { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.4; }
+.intro-story li { display:grid; grid-template-columns:26px 78px 1fr; gap:6px; padding:5px 0; }
+.intro-story li i { display:flex; align-items:center; height:1.4em; color:var(--blue); }
+.intro-story .btn { min-height:44px; padding:10px 18px; font-size:15px; margin-top:12px; }
+.intro-why { border-top:1px solid var(--line); margin:14px -14px 0; padding:12px 14px 0; } /* the lens, under a rule across the box, after the household's own button */
+.intro-card .intro-why p { font-size:14px; line-height:1.4; margin:0; }
+.intro-story time { color:var(--ink2); }
+.intro-story .bad { color:var(--fail); font-weight:600; }
+.intro-link { font:inherit; font-size:15px; font-weight:600; color:var(--blue); background:none; border:0; padding:0; min-height:44px; text-align:left; cursor:pointer; white-space:nowrap; }
+.intro-link:hover { text-decoration:underline; }
+.intro-more { font-weight:600; color:var(--blue); text-decoration:none; padding:10px 0; white-space:nowrap; }
 .intro-more:hover { text-decoration:underline; }
 .intro-card p.intro-agents { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--ink2); }
 .intro-agents a { color:var(--ink2); font-weight:600; }
@@ -279,7 +307,12 @@ a.go { text-decoration:none; }
   .intro-card { width:100%; max-height:88vh; border-radius:var(--r) var(--r) 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); animation-name:intro-up; }
   .intro-card h2 { font-size:24px; margin-right:40px; }
   .intro-card p { font-size:15px; }
-  .intro-acts .btn { flex:1 1 auto; justify-content:center; }
+  .intro-acts .btn { flex:1 1 auto; justify-content:center; padding:10px 12px; white-space:nowrap; }
+  .intro-acts #intro-go { min-width:150px; }
+  .intro-key { grid-template-columns:1fr 1fr; justify-content:stretch; }
+  .intro-story { padding-left:12px; padding-right:12px; }
+  .intro-why { margin-left:-12px; margin-right:-12px; padding-left:12px; padding-right:12px; }
+  .intro-story .btn { width:100%; }
 }
 @keyframes intro-up { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .intro-card { animation:none; } #intro-go .bar { transition:none; } }
@@ -303,19 +336,42 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
+/* a district beside the others (decision 3.77) */
+.cmp-lead { margin:4px 0 6px; }
+.cmp { list-style:none; margin:0 0 8px; padding:0; }
+.cmp li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.cmp small { display:block; color:var(--ink2); font-size:12.5px; }
+.cmp b { font-weight:600; text-align:right; flex:0 0 auto; max-width:52%; }
 /* search and fly-to (decision 3.23) */
 .findwrap { position:absolute; left:12px; top:12px; z-index:6; max-width:calc(100% - 24px); }
 .findwrap[data-v="full"] { top:60px; }
 .find-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
 .find-btn:hover { background:var(--page); }
 .find-btn svg { color:var(--ink2); flex:none; }
-.find-pop { margin-top:6px; width:min(380px, calc(100vw - 24px)); background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:8px; }
-.find-pop input { width:100%; box-sizing:border-box; min-height:44px; border:1px solid var(--ctrl); border-radius:10px; padding:0 12px; font:16px var(--ui); color:var(--ink); background:#fff; }
-#find-list { list-style:none; margin:6px 0 0; padding:0; max-height:min(46vh, 360px); overflow:auto; }
-#find-list li { display:flex; flex-direction:column; padding:8px 10px; min-height:44px; box-sizing:border-box; justify-content:center; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
-#find-list li small { font-weight:400; color:var(--ink2); font-size:12.5px; }
-#find-list li[aria-selected="true"], #find-list li:hover { background:var(--page); outline:2px solid var(--blue); outline-offset:-2px; }
-.find-note { margin:6px 4px 2px; }
+.findwrap.open .find-btn { display:none; } /* the button becomes the field: one thing in one place */
+.find-pop { width:min(380px, calc(100vw - 24px)); background:var(--surface); border-radius:20px; box-shadow:0 10px 30px rgba(14,27,46,.22); overflow:hidden; display:flex; flex-direction:column; } .find-pop[hidden] { display:none; }
+.find-pop.none .find-note { order:1; } .find-pop.none #find-list { order:2; border-top:0; padding-top:0; } /* nothing matched: say so first, then offer something to try */
+.find-f { display:flex; align-items:center; gap:8px; padding:0 4px 0 14px; min-height:48px; }
+.find-f > svg { color:var(--ink2); flex:none; }
+.find-f input { flex:1; min-width:0; min-height:44px; border:0; padding:0; font:16px var(--ui); color:var(--ink); background:none; outline:none; } /* the blinking caret and the open card show where typing goes */
+.find-x { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:var(--ink2); cursor:pointer; } .find-x:hover { background:var(--page); color:var(--ink); }
+#find-list { list-style:none; margin:0; padding:4px 8px 8px; border-top:1px solid var(--line); max-height:min(46vh, 360px); overflow:auto; overscroll-behavior:contain; }
+.find-g { display:flex; justify-content:space-between; gap:12px; padding:10px 10px 2px; font-size:12.5px; font-weight:600; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.find-o { display:flex; flex-direction:column; padding:8px 10px; min-height:44px; box-sizing:border-box; justify-content:center; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
+.find-o small { font-weight:400; color:var(--ink2); font-size:12.5px; }
+.find-o .row { padding:0; min-height:0; font-weight:400; } .find-o .row, .find-o .row:hover { background:none; }
+.find-act { color:var(--blue); }
+.find-o:hover { background:var(--page); } .find-o[aria-selected="true"] { background:var(--page); box-shadow:inset 3px 0 0 var(--blue); }
+@media (forced-colors:active) { .find-o[aria-selected="true"] { outline:2px solid Highlight; outline-offset:-2px; } }
+.find-tag { display:flex; justify-content:space-between; align-items:center; gap:12px; } .find-tag small { display:block; } .find-tag i { flex:none; font-style:normal; font-weight:400; font-size:13px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.find-ok { display:block; width:fit-content; margin-top:4px; padding:1px 8px; border:1px solid var(--ink); border-radius:999px; font-size:11.5px; font-weight:600; color:var(--ink); }
+.find-try { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+#find-list:empty { display:none; }
+.find-note { margin:0; padding:10px 18px; border-top:1px solid var(--line); } .find-note:empty { display:none; }
+/* the way between the cities at street level: the same bottom-centre slot as find-open, one button */
+.find-open.hop { padding:5px; gap:0; }
+.find-open.hop .btn { border-radius:999px; white-space:nowrap; }
+.find-open.hop { bottom:calc(122px + env(safe-area-inset-bottom, 0px)); } /* clear of the key strip (desktop) and the "one home stands for" line (phones) */
 .find-open { position:absolute; z-index:7; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:12px; padding:6px 6px 6px 14px; background:var(--surface); border-radius:999px; box-shadow:0 10px 30px rgba(14,27,46,.22); font-size:14px; max-width:calc(100% - 24px); }
 @media (max-width:1279px) { .findwrap { top:calc(var(--slb, 58px) + 8px); } .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 58px); } .find-l { display:none; } .find-btn { width:44px; min-height:44px; padding:0; justify-content:center; } }
 /* the key: a strip along the bottom of the city; where that won't fit (phones, short windows), a Key button opens it as
@@ -421,6 +477,11 @@ body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a
 .hh-list button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 4px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
 .hh-list button:hover { background:var(--page); }
 .hh-list small { color:var(--ink2); font-size:12.5px; }
+.hh-list button > span:first-child small { display:block; }
+/* a person named on a record's sheet: opens their day */
+.kv button.who, .giver button.who { border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--blue); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:right; }
+.giver button.who { text-align:left; }
+@media (pointer: coarse) { .kv button.who, .giver button.who { min-height:44px; } }
 .stands { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink2); }
 /* printed map sheet */
 svg.quad text { font-family:var(--ui); }
@@ -477,7 +538,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 /* touch screens: every control at least 44 px on its shorter side, the size Apple and Google give for a fingertip
    (mice keep the tighter sizes above). Last in the sheet so it wins over the layout rules. */
 @media (pointer: coarse) {
-  .seg label, .card .seg label { min-height:38px; } /* with the 3 px track the switch is 44 tall, level with the buttons */
+  .seg label, .card .seg label, .seg.dayseg label { min-height:38px; } /* with the 3 px track the switch is 44 tall, level with the buttons */
   #speedseg label { min-width:44px; }
   .iconbtn, .compass { width:44px; height:44px; }
   .btn, .lensbtn, .sndbtn, .hdlink, #menu-btn, #drawer-btn { min-height:44px; }
@@ -512,7 +573,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <button type="button" class="lensbtn" id="data-btn" aria-pressed="false" aria-controls="dataov" title="Data: the records as tables"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Data</button>
   <span class="dim small kbdhint" aria-hidden="true"><b>M</b> switches · <b>L</b> opens the lens · <b>S</b> sound</span>
   <div class="hdlinks">
+    <a class="hdlink" id="externalities-btn" href="externalities/" title="How a day’s transactions affect people and places that had no say in them"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.8c1.3 1.7 2 2.8 2 3.8a2 2 0 0 1-4 0c0-1 .7-2.1 2-3.8z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="9" cy="12" rx="3" ry="1.3"/><ellipse cx="9" cy="12" rx="7.2" ry="4"/></g></svg>Externalities</a>
     <button type="button" class="hdlink" id="about-btn" aria-haspopup="dialog" aria-controls="intro"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8v4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="5.4" r="1.05" fill="currentColor"/></svg>About</button>
+    <!-- opens the form over the city (feedback/feedback.js); in a new tab, its own page -->
+    <a class="hdlink" id="feedback-btn" data-feedback href="feedback/"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8.5L5 15.5v-3H3a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Feedback</a>
   </div>
   <button class="btn" id="drawer-btn" aria-controls="rail" aria-expanded="false">Activity</button>
   <button type="button" class="iconbtn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="hdmenu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -532,15 +596,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <button type="button" class="dchip" id="dchip" aria-haspopup="true" aria-expanded="false" aria-controls="dlist" aria-label="District: Downtown. Choose a district"><span id="dchip-l">Downtown</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="dlist" id="dlist" role="group" aria-label="Districts" hidden></div>
     </div>
-    <!-- Find a place, street or address: both cities (decision 3.23) -->
+    <!-- Find a transaction, person or place: both cities (decision 3.23) -->
     <div class="findwrap" id="findwrap" data-v="mini">
-      <button type="button" class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find-pop" aria-keyshortcuts="/" aria-label="Find a place, street or address" title="Find a place, street or address (/)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="find-l">Find a place, street or address</span></button>
+      <button type="button" class="find-btn" id="find-btn" aria-expanded="false" aria-controls="find-pop" aria-keyshortcuts="/" aria-label="Find a transaction, person or place" title="Find a transaction, person or place (/)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="find-l">Find a transaction, person or place</span></button>
       <div class="find-pop" id="find-pop" hidden>
-        <input type="text" id="find-in" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" aria-label="Find a place, street or address" placeholder="Find a place, street or address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <div class="find-f"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.4 11.4L15.6 15.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="text" id="find-in" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" aria-label="Find a transaction, person or place" placeholder="Find a transaction, person or place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="find-x" id="find-x" aria-label="Close search"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
         <ul id="find-list" role="listbox" aria-label="Results"></ul>
         <p class="find-note dim small" id="find-note" role="status"></p>
       </div>
     </div>
+    <div class="find-open hop" id="hop-go" hidden><button type="button" class="btn primary" id="hop-go-b">See this street in Full scale <span aria-hidden="true">→</span></button></div>
+    <div class="find-open hop" id="hop-back" hidden><button type="button" class="btn" id="hop-back-b"><span aria-hidden="true">←</span> Back to the Miniature</button></div>
     <div class="find-open" id="find-open" hidden><span id="find-open-l"></span><button type="button" class="btn" id="find-open-b">Open in Full scale</button></div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
@@ -634,10 +700,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <div class="feed-top"><h3 class="feed-h" id="feed-h">Latest records</h3><button type="button" class="feed-new" id="feed-new" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button></div>
         <ul id="feed" class="feed" aria-labelledby="feed-h"></ul>
       </div>
-      <p class="credit">Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="about/">About</a> · <a href="llms.txt">For agents</a> · <a href="explorer/">Data</a> · <a href="archive/">Archive</a> · <a href="systems-lens/" data-lens-open>Systems lens</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions#claude">Environmental impact</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">Data and method</a></p>
+      <p class="credit">Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="about/">About</a> · <a href="llms.txt">For agents</a> · <a href="explorer/">Data</a> · <a href="archive/">Archive</a> · <a href="systems-lens/" data-lens-open>Systems lens</a> · <a href="externalities/">Externalities</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions#claude">Environmental impact</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">Code and data on GitHub</a></p>
     </div>
     <section id="sheet" class="sheet" hidden aria-labelledby="sheet-title">
-      <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></div>
+      <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sheet-back-l">Back</span></button><button class="btn ghost" id="sheet-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div id="sheet-body"></div>
     </section>
   </aside>
@@ -690,15 +756,32 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <div class="intro-dim" data-intro-close></div>
   <section class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-h" aria-describedby="intro-d">
     <button type="button" class="iconbtn intro-x" data-intro-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <span class="chip">Simulated city · no real people</span>
+    <span class="chip">Simulated transactions · no real people</span>
     <h2 id="intro-h" tabindex="-1">One day in Medianville</h2>
-    <p id="intro-d">Medianville is a fictitious American city of about 100,000 people. Built with publicly available research, it simulates representative days of financial life and beyond, including government services and unpaid labor. It shows the human goal behind each transaction and maps the surrounding societal contexts.</p>
+    <p id="intro-d">A made-up American city of about 100,000 people, built from public research. Each line in the city is a transaction:</p>
+    <div class="intro-key" id="intro-key" role="group" aria-label="Key"></div>
     <div class="intro-acts">
       <button type="button" class="btn primary loading" id="intro-go" data-intro-close><span id="intro-go-l">Loading the day…</span><span class="bar" aria-hidden="true"></span></button>
       <a class="btn" id="intro-data" data-intro-close href="explorer/">Explore the data</a>
-      <a class="intro-more" href="about/">About the project →</a>
     </div>
-    <p class="intro-cred">By Jason James, built with Claude.</p>
+    <!-- one household's real records from the baseline day (decision 3.75). The intro script checks them against the loaded day and
+         hides the story on any other day, or if a rebuilt run no longer holds them -->
+    <div class="intro-hh" id="intro-hh">
+      <p>Or start with one household:</p>
+      <div class="intro-story">
+        <p class="who">A 32-year-old packaging operator with two children, 5 and 3</p>
+        <ol>
+          <li><i data-key="bill"></i><time datetime="02:15">2:15 a.m.</time><span>Child care tuition drafts, $717.05</span></li>
+          <li><i data-key="fail"></i><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+        </ol>
+        <button type="button" class="btn" id="intro-follow">Follow their day</button>
+        <div class="intro-why">
+          <p>See how people’s choices can be shaped by layers of history, policy, money and place.</p>
+          <button type="button" class="intro-link" id="intro-lens">Open the Systems lens →</button>
+        </div>
+      </div>
+    </div>
+    <p class="intro-cred">By Jason James, built with Claude. <a class="intro-more" href="about/">About the project →</a></p>
     <p class="intro-agents">An AI agent or LLM? Start at <a href="llms.txt">llms.txt</a>: what to read first, the data dictionary, every day’s summary and how to cite it.</p>
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
@@ -1692,7 +1775,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (tag.includes('other')) return 'Card declined · card locked after a fraud alert';
     return 'Card declined · not enough in checking';
   };
-  H.counterparty = (r) => (r._vk === 'income' ? r._from : r._to);
+  // the party a row is named after: who paid an income, otherwise who was paid. A public service runs from its
+  // provider to the household, so its "to" is the household itself: name the school, bus or library instead.
+  H.counterparty = (r) => { const p = r._vk === 'income' ? r._from : r._to; return p === r._hh && r._from && r._from !== r._hh ? r._from : p; };
   H.fmtMoney = (v, sign) => {
     const s = '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return sign && v < 0 ? '−' + s : sign && v > 0 ? '+' + s : s;
@@ -1712,6 +1797,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // Live: the simulated day runs at the visitor's own time of day, one minute a minute
   const LIVE = 1 / 60;
   const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+  // where a visit with no time in its link opens (Jason, Dec 23): 7:30 AM, in daylight with the school walks and buses under way, playing
+  // at 1 min/s; Live (the visitor's own clock at real speed) is one tap away in the speed menu. OPEN_DARK_ONLY = true would keep Live
+  // for daytime visitors and open at 7:30 AM only when their clock is in the dark (H.dark > 0.5, about 6:30 PM to 6:30 AM).
+  const OPEN_AT = 7.5 * 60, OPEN_DARK_ONLY = false;
+  const openLive = OPEN_DARK_ONLY && H.dark(nowMinutes()) <= 0.5;
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
   // simulated minutes, so Live shows where the last few minutes of the city's activity went; the marks can be clicked,
   // and hovering one draws its path again. At 5 or 20 min/s a mark is gone in a blink. A failure raises a red flag at
@@ -1720,7 +1810,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const MARK_MIN = 3, FAIL_HOLD = 8, FAIL_HOLD_SEC = 4, FLAG_DOWN_SEC = 0.7;
 
   const S = {
-    t: nowMinutes(), playing: !rmQuery.matches, speed: LIVE, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
+    t: openLive ? nowMinutes() : OPEN_AT, playing: !rmQuery.matches, speed: openLive ? LIVE : 1, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
     filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
@@ -1822,6 +1912,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${s}" fill="${c}" fill-opacity=".12"/><circle cx="${s}" cy="${s}" r="${s - 0.75}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/>${H.headSVG(REC[vk].head, c, s)}</svg>`;
   }
   function amountOf(r) {
+    if (trusted(r)) { // what came back on an answer; what was lost on a loss (trust.js)
+      const back = MVTrust.back(r), lost = MVTrust.lost(r);
+      if (back != null) return back ? { txt: H.fmtMoney(back, true), cls: 'in', sr: `${H.fmtMoney(back)} came back` } : { txt: H.fmtMoney(0), cls: 'muted', sr: 'nothing came back' };
+      if (r._vk === 'fail' && lost) return { txt: H.fmtMoney(lost), cls: 'muted', sr: `${H.fmtMoney(lost)} lost` };
+    }
+    if (r._vk === 'unpaid' && trusted(r) && r.time_minutes < 59.5) { const m = Math.round(r.time_minutes); return { txt: `${m} min`, cls: '', sr: `${m} ${m === 1 ? 'minute' : 'minutes'} unpaid` }; } // a spotted scam takes a minute or two: "0.0 hr" says nothing
     if (r._vk === 'unpaid') return { txt: H.fmtHours(r.time_minutes), cls: '', sr: `${H.fmtHours(r.time_minutes).replace('hr', 'hours')} unpaid` };
     if (r._vk === 'fail') { const lost = r.wait_minutes || r.time_minutes; return r.record_type === 'failed_attempt' && !r.amount_gross ? { txt: `${lost} min`, cls: 'muted', sr: `${lost} minutes lost` } : { txt: H.fmtMoney(r.amount_gross), cls: 'muted', sr: `${H.fmtMoney(r.amount_gross)} not paid` }; }
     if (r._vk === 'service' && !(r.amount_paid_by_user > 0)) return { txt: 'No charge', cls: 'muted', sr: 'no charge to the household' };
@@ -1829,7 +1925,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const out = r.amount_paid_by_user > 0 ? r.amount_paid_by_user : r.amount_gross;
     return { txt: H.fmtMoney(-out, true), cls: '', sr: `minus ${H.fmtMoney(out)}` };
   }
-  const cpName = (r) => (r._stop ? `Medianville Transit · ${H.STOP_NAME(r._stop)}` : H.counterparty(r).name);
+  // a missed bus's stop by name. The Miniature's board has stops of its own; Full scale and the map sheet place one on the
+  // main street nearest the home, so each names the stop it marks
+  const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.street : H.STOP_NAME(r._stop); };
+  const trusted = (r) => !!(r._real && MVTrust.is(r));
+  // a theft has no other party, so its row is named for what the person found
+  const cpName = (r) => (trusted(r) && MVTrust.THEFT.has(MVTrust.kind(r)) ? MVTrust.headline(r) : r._stop ? `Medianville Transit · ${stopName(r)}` : H.counterparty(r).name);
   // a row's second line: what and how; for a failure, why (its badge already says Declined, Abandoned and so on).
   // The time sits under the amount, where a long line can't cut it off.
   function subLine(r) {
@@ -1930,7 +2031,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (this.doc) return this.doc;
       try { const res = await fetch('systems-lens/blocks.json'); if (res.ok) this.doc = await res.json(); } catch (e) { /* the lens says so when opened */ }
       try { const res = await fetch('data/plan/v2/lens-footprints.json'); if (res.ok) this.foot = (await res.json()).blocks; } catch (e) { /* no outline on the board, nothing else changes */ }
-      if (this.doc) $('#lens-block').innerHTML = this.doc.blocks.map((b) => `<option value="${b.id}">${esc(b.name)} · ${b.district}</option>`).join('');
+      if (this.doc) $('#lens-block').innerHTML = this.doc.blocks.map((b) => `<option value="${b.id}">${esc(b.name)} · ${esc((b.districtName || b.district).split(' and ')[0])}</option>`).join('');
       return this.doc;
     },
     block(id) { return this.doc && this.doc.blocks.find((b) => b.id === id); },
@@ -1988,7 +2089,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       this.last = b.id; this.cur = { block: b.id, pattern: p ? p.id : null, fromId: r && (p || dm) ? r.record_id : null, hhId: hhId || null, district: dm };
       $('#lens-block').value = b.id;
       $('#lens-ctx').innerHTML = dm ? `<b>Opened from ${!r && hhId ? 'a household' : 'a record'} elsewhere in ${esc(b.districtName)}</b> · ${esc(b.name)} is its mapped block`
-        : `${esc(b.district)} ${esc(b.districtName)}` + (p ? ` · <b>${esc(p.title)}</b>` : hhId ? ` · <b>${esc(hhId)}</b>’s records here` : ' · pick a pattern to trace');
+        : `${esc(b.districtName)}` + (p ? ` · <b>${esc(p.title)}</b>` : hhId ? ` · <b>${esc(hhId)}</b>’s records here` : ' · pick a pattern to trace');
       $('#lens-ctx').title = $('#lens-ctx').textContent;
       this.load(b.id);
       this.post({ type: 'open', district: dm, pattern: this.cur.pattern, record: this.cur.fromId ? this.payload(r) : null, household: dm && !r ? this.cur.hhId : null,
@@ -2076,7 +2177,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
   };
 
-  // ---------- find a place, street or address (decision 3.23; the lookup is city/search.js) ----------
+  // ---------- find a transaction, person or place (decisions 3.23 and 3.76; the lookup is city/search.js) ----------
+  const PAGE_FIND = 50;
+  const FIND_TRY = [['missed bus', 'what happened'], ['lawyer', 'what someone does'], ['library', 'a place or service']]; // offered before anything is typed, and when nothing matches
   const Find = {
     idx: null, loading: null, res: [], cur: -1, opener: null,
     load() {
@@ -2085,23 +2188,153 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     open(v) {
       const pop = $('#find-pop'); if (v === !pop.hidden) return;
-      pop.hidden = !v; $('#find-btn').setAttribute('aria-expanded', String(v));
-      if (v) { $('#find-in').focus(); this.load().catch(() => { $('#find-note').textContent = 'The search index didn’t load.'; }); this.draw(); }
+      pop.hidden = !v; $('#findwrap').classList.toggle('open', v); $('#find-btn').setAttribute('aria-expanded', String(v));
+      if (v) { $('#find-open').hidden = true; $('#find-in').focus(); $('#find-in').select(); if (!this.found) this.list(); this.load().catch(() => { $('#find-note').textContent = 'The list of places didn’t load.'; }); this.read(); this.fit(); }
       else { $('#find-in').setAttribute('aria-expanded', 'false'); }
     },
+    // ---- the day's transactions, by their words: the index is built the first time Find opens, a few milliseconds at a time ----
+    reading: null,
+    read() {
+      if (!H.realLoaded || this.reading) return;
+      const recs = H.records, ix = MVSearch.textIndex(), job = (this.reading = { ix, recs, n: 0, ready: false });
+      const step = () => {
+        const end = performance.now() + 10;
+        while (job.n < recs.length && performance.now() < end) for (let k = 0; k < 40 && job.n < recs.length; k++) ix.add(H.searchText(recs[job.n++]));
+        if (job.n < recs.length) { setTimeout(step); return; }
+        ix.done(); job.ready = true; if (!$('#find-pop').hidden) this.search();
+      };
+      step();
+    },
+    // ---- two ways in, before anything is typed (decision 3.79): what worked, and what got in the way. Both or neither: a day built
+    // before the worked_tags column has no "what worked", and the frictions are not offered alone. ----
+    tag: null, tagN: null,
+    SIDES: { ok: ['What worked', 'a second try, help, a program that paid'], way: ['What got in the way', 'fees, long waits, not enough money'] },
+    tags() { // each side's reasons with their counts over the whole day, or null when the day can't say what worked
+      if (!H.realLoaded || !H.WORKED || !H.WORKED.length) return null;
+      if (this.tagN && this.tagN.recs === H.records) return this.tagN;
+      const T = { recs: H.records, ok: { n: 0, of: [] }, way: { n: 0, of: [] } }, ok = new Array(H.WORKED.length).fill(0), way = new Array(H.WHYS.length).fill(0);
+      const tally = (bits, side, n) => { if (!bits) return; side.n++; for (let b = 0; b < n.length; b++) if (bits >>> b & 1) n[b]++; };
+      for (const r of H.records) { tally(r._ok, T.ok, ok); tally(r._way, T.way, way); }
+      T.ok.of = H.WORKED.map((w, bit) => ({ kind: 'tag', side: 'ok', bit, name: w.label, what: w.what, n: ok[bit] })).filter((o) => o.n);
+      T.way.of = H.WHYS.map((w, bit) => ({ kind: 'tag', side: 'way', bit, name: w.id === 'other' ? 'Something else' : w.label, n: way[bit] })).filter((o) => o.n).sort((a, b) => (a.name === 'Something else') - (b.name === 'Something else') || b.n - a.n);
+      return (this.tagN = T);
+    },
+    // the reasons whose own words hold everything typed ("second try", "long wait")
+    tagsFor(t) {
+      const T = this.tags(), want = MVSearch.terms(t), say = MVSearch.whySay(t); if (!T || !want.length || t.trim().length < 3) return [];
+      return [...T.ok.of, ...T.way.of].filter((o) => { if (o.side === 'way' && say.includes(H.WHYS[o.bit].id)) return true; const has = MVSearch.terms(o.name); return want.every((w) => has.some((h) => h.startsWith(w))); });
+    },
+    showSide(side) { this.turn++; this.tag = { side }; this.found = null; this.all = null; this.q = $('#find-in').value = ''; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; },
+    showTag(o) {
+      this.turn++; this.tag = o; this.q = $('#find-in').value = o.name;
+      const recs = H.records, hit = []; for (let i = 0; i < recs.length; i++) if ((o.side === 'ok' ? recs[i]._ok : recs[i]._way) >>> o.bit & 1) hit.push(i);
+      let k = 0; while (k < hit.length && recs[hit[k]]._t <= S.t) k++;
+      this.found = { place: [], person: [], soFar: k, record: hit.slice(0, k).reverse().concat(hit.slice(k)) };
+      this.all = 'record'; this.lim = PAGE_FIND; this.cur = 1; this.list(); $('#find-list').scrollTop = 0;
+    },
+    q: '', all: null, lim: 0, found: null, groups: [], turn: 0,
     async search() {
-      const t = $('#find-in').value; let idx;
-      try { idx = await this.load(); } catch (e) { return; }
-      this.res = MVSearch.query(idx, t, 8); this.cur = this.res.length ? 0 : -1; this.draw(t);
+      const t = $('#find-in').value, turn = ++this.turn; let idx = null;
+      if (t !== this.q) { this.q = t; this.all = null; }
+      if (t.trim().length >= 2 && this.res.some((r) => r.kind === 'try')) { this.groups = []; this.res = []; this.cur = -1; this.draw(); } // the suggestions go as soon as there is something to look up
+      this.read();
+      if (this.tag) return; // a reason's list needs no words
+      try { idx = await this.load(); } catch (e) { /* the note says so; the day's own words still work */ }
+      if (turn !== this.turn) return;
+      const one = MVSearch.idQuery(t), who = !one && H.realLoaded && H.works ? MVSearch.peopleQuery(H.works, t) : null;
+      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [], tags: one ? [] : this.tagsFor(t) };
+      // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
+      const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
+      this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
+      // a job typed in full comes before places that only start with it ("nurse" before a nursery)
+      const top = this.found.place[0], names = top && MVSearch.terms(top.name);
+      this.found.order = who && who.whole && top && !MVSearch.terms(t).every((w) => names.includes(w)) ? ['person', 'record', 'place'] : ['place', 'person', 'record'];
+      this.cur = this.q.trim().length < 2 ? -1 : 0; this.list();
     },
-    draw(t) {
-      const ul = $('#find-list'), dn = MVPlan.DNAME || {};
-      ul.innerHTML = this.res.map((r, i) => `<li role="option" id="find-o${i}" data-i="${i}" aria-selected="${i === this.cur}">${esc(r.name)}<small>${esc(MVSearch.sub(r, dn))}</small></li>`).join('');
+    // the options in view: a few of each kind, or everything of one kind ("Show all"), a page at a time
+    list() {
+      const F = this.found || { place: [], person: [], record: [] }, G = [], num = (n) => n.toLocaleString('en-US');
+      const opt = { place: (r) => r, person: (pid) => ({ kind: 'person', ref: pid }), record: (i) => ({ kind: 'record', ref: H.records[i].record_id, rec: H.records[i] }) };
+      const NAME = { place: ['Places and streets', 'places and streets'], person: ['People', 'people'], record: ['Transactions', 'transactions'] };
+      if (this.tag && this.tag.bit == null) {
+        G.push({ head: '', opts: [{ kind: 'home', name: '‹ Back' }] }, { head: this.SIDES[this.tag.side][0], n: 'in the whole day', opts: this.tags()[this.tag.side].of });
+      } else if (F.one) G.push({ head: '', opts: [F.one] });
+      else if (this.all) {
+        const k = this.all, L = F[k], shown = Math.min(this.lim, L.length), back = { head: '', opts: [this.tag ? { kind: 'side', side: this.tag.side, name: '‹ ' + this.SIDES[this.tag.side][0] } : { kind: 'back', name: '‹ All results' }] };
+        G.push(back);
+        const cut = k === 'record' ? Math.min(F.soFar, shown) : shown;
+        if (cut) G.push({ head: k === 'record' ? 'Transactions so far' : NAME[k][0], n: num(k === 'record' ? F.soFar : L.length), opts: L.slice(0, cut).map(opt[k]) });
+        if (shown > cut) G.push({ head: 'Later today', n: num(L.length - F.soFar), opts: L.slice(cut, shown).map(opt[k]) });
+        if (shown < L.length) G.push({ head: '', opts: [{ kind: 'more', name: `Show ${num(Math.min(PAGE_FIND, L.length - shown))} more` }] });
+      } else {
+        for (const s of ['ok', 'way']) { const L = (F.tags || []).filter((o) => o.side === s).slice(0, 3); if (L.length) G.push({ head: this.SIDES[s][0], n: '', opts: L }); }
+        for (const k of F.order || []) {
+        const L = F[k]; if (!L.length) continue;
+        const few = ['place', 'person', 'record'].filter((q) => F[q].length).length > 1 ? 3 : 6;
+        const capped = k === 'place' && L.length >= 200, opts = L.slice(0, few).map(opt[k]);
+        if (L.length > few) opts.push({ kind: 'all', of: k, name: capped ? 'Show more places and streets' : `Show all ${num(L.length)} ${NAME[k][1]}` });
+        G.push({ head: NAME[k][0], n: capped ? '200+' : num(L.length) + (k === 'record' ? ' in the whole day' : ''), opts });
+        }
+      }
+      const T = !G.length && this.q.trim().length < 2 && this.tags();
+      if (T) G.push({ head: 'Look for', n: '', opts: ['ok', 'way'].map((s) => ({ kind: 'side', side: s, name: this.SIDES[s][0], what: this.SIDES[s][1], n: T[s].n })) });
+      if ((T || !G.length) && (this.q.trim().length < 2 || (H.realLoaded && this.reading && this.reading.ready))) G.push({ head: 'Try searching for', n: '', opts: FIND_TRY.map(([name, what]) => ({ kind: 'try', name, what })) });
+      this.groups = G; this.res = G.flatMap((g) => g.opts); if (this.cur >= this.res.length) this.cur = this.res.length - 1;
+      this.draw();
+    },
+    optHTML(r) {
+      if (r.kind === 'tag' || (r.kind === 'side' && r.n != null)) return `<span class="find-tag"><span>${esc(r.name)}${r.what ? `<small>${esc(r.what)}</small>` : ''}</span><i>${r.n.toLocaleString('en-US')} ›</i></span>`;
+      if (r.kind === 'all' || r.kind === 'back' || r.kind === 'more' || r.kind === 'side' || r.kind === 'home') return `<span class="find-act">${esc(r.name)}</span>`;
+      if (r.kind === 'try') return `<span class="find-try"><span>${esc(r.name)}</span><small>${esc(r.what)}</small></span>`;
+      if (r.rec) {
+        const q = r.rec, a = amountOf(q), on = this.tag && this.tag.side === 'ok' ? this.tag.bit : q._ok ? 31 - Math.clz32(q._ok & -q._ok) : -1; // the reason being listed, or the record's first
+        return `<span class="row">${iconSVG(q._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(q))}</span>${q._vk === 'fail' ? `<span class="pill fail">${H.outcomeWord(q)}</span>` : ''}</span><span class="sub">${esc(subLine(q))}</span>${on >= 0 ? `<span class="find-ok">✓ ${esc(H.WORKED[on].label)}</span>` : ''}</span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(q._t)}</span></span></span>`;
+      }
+      if (r.kind === 'person' && !r.name) {
+        const hh = H.personHH && H.personHH.get(r.ref), rel = H.personRel ? H.personRel(r.ref) : '';
+        return `${esc(personName(r.ref))}<small>${esc([hh ? (MVPlan.DNAME || {})[hh.dist] || hh.where : '', rel && hh ? `${rel} in ${hh.id}` : r.ref].filter(Boolean).join(' · '))}</small>`;
+      }
+      return `${esc(r.name)}<small>${esc(MVSearch.sub(r, MVPlan.DNAME || {}))}</small>`;
+    },
+    draw() {
+      const ul = $('#find-list'); let i = 0;
+      ul.innerHTML = this.groups.map((g) => `<li role="group"${g.head ? ` aria-label="${esc(g.head)}${g.n ? ', ' + g.n : ''}"` : ''}>${g.head ? `<div class="find-g" aria-hidden="true"><span>${esc(g.head)}</span><span>${g.n}</span></div>` : ''}${g.opts.map((r) => `<div role="option" class="find-o" id="find-o${i}" data-i="${i}" aria-selected="${i++ === this.cur}">${this.optHTML(r)}</div>`).join('')}</li>`).join('');
+      this.mark(); this.note(); this.fit();
+    },
+    mark() {
       const inp = $('#find-in'); inp.setAttribute('aria-expanded', String(this.res.length > 0));
+      for (const o of document.querySelectorAll('#find-list [role=option]')) o.setAttribute('aria-selected', String(+o.dataset.i === this.cur));
       if (this.cur >= 0) inp.setAttribute('aria-activedescendant', 'find-o' + this.cur); else inp.removeAttribute('aria-activedescendant');
-      $('#find-note').textContent = t && t.trim().length >= 2 && !this.res.length ? 'No match. Try a street, a place, a neighborhood or an address.' : '';
     },
-    move(d) { if (!this.res.length) return; this.cur = (this.cur + d + this.res.length) % this.res.length; this.draw(); const o = $('#find-o' + this.cur); o && o.scrollIntoView({ block: 'nearest' }); },
+    note() {
+      const t = $('#find-in').value.trim(), n = $('#find-note'), W = this.reading; let m = '';
+      if (t.length >= 2 && !this.tag && !(this.found && this.found.one)) {
+        if (!H.realLoaded) m = 'Transactions and people can be found once the day has loaded.';
+        else if (W && !W.ready) m = 'Reading the day’s transactions…';
+        else if (this.groups[0] && this.groups[0].opts[0].kind === 'try') m = `Nothing in this day matches “${t}”.`;
+        if (H.realLoaded && W && W.ready && MVSearch.violent(t)) m = `${m} Violent crime isn’t in Medianville’s records.`.trim();
+      }
+      $('#find-pop').classList.toggle('none', m.startsWith('Nothing'));
+      if (n.textContent !== m) n.textContent = m;
+    },
+    // the list ends above the timeline and, on a phone, above the keyboard
+    fit() {
+      const ul = $('#find-list'), box = $('#findwrap').offsetParent, vv = window.visualViewport; if ($('#find-pop').hidden || !box) return;
+      const low = Math.min(box.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight);
+      ul.style.maxHeight = Math.max(140, Math.min(560, low - ul.getBoundingClientRect().top - ($('#find-note').textContent ? 56 : 24))) + 'px';
+    },
+    move(d) { if (!this.res.length) return; this.cur = (this.cur + d + this.res.length) % this.res.length; this.mark(); const o = $('#find-o' + this.cur); o && o.scrollIntoView({ block: 'nearest' }); },
+    pick(r) {
+      if (!r) return;
+      if (r.kind === 'try') { const i = $('#find-in'); this.tag = null; i.value = r.name; i.focus(); this.search(); }
+      else if (r.kind === 'side') this.showSide(r.side);
+      else if (r.kind === 'tag') this.showTag(r);
+      else if (r.kind === 'home') { this.tag = null; this.cur = -1; this.list(); $('#find-list').scrollTop = 0; }
+      else if (r.kind === 'all') { this.all = r.of; this.lim = PAGE_FIND; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; }
+      else if (r.kind === 'back') { this.all = null; this.cur = 0; this.list(); $('#find-list').scrollTop = 0; }
+      else if (r.kind === 'more') { const ul = $('#find-list'), y = ul.scrollTop; this.lim += PAGE_FIND; this.list(); ul.scrollTop = y; }
+      else this.choose(r);
+    },
     async choose(r) {
       if (!r) return;
       this.open(false); $('#find-btn').focus({ preventScroll: true }); $('#find-open').hidden = true;
@@ -2115,6 +2348,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (p && p.type === 'household') openHouseholdDay(r.ref);
         if (smallScreen() && p) openDrawer(true);
         ok = ok || !!p;
+      } else if (r.kind === 'person') {
+        const p = H.personHH && H.personHH.get(r.ref); if (!p) { toast(`${r.ref} isn’t in this day.`); return; }
+        const a = A && A.hh && A.hh[p.id]; if (a) { await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
+        openHouseholdDay(p.id, r.ref); if (smallScreen()) openDrawer(true);
+        r = { ...r, name: `${personName(r.ref)}’s home` }; ok = true;
       } else if (r.kind === 'record') {
         const rec = H.recById.get(r.ref); if (!rec) { toast(`${r.ref} isn’t in this day.`); return; }
         setPlaying(false); if (rec._t > S.t) seek(rec._t + 0.01); selectRecord(r.ref, opener); ok = true;
@@ -2137,15 +2375,17 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     init() {
       const inp = $('#find-in');
-      $('#find-btn').addEventListener('click', () => this.open($('#find-pop').hidden));
-      inp.addEventListener('input', () => this.search());
+      $('#find-btn').addEventListener('click', () => this.open(true));
+      $('#find-x').addEventListener('click', () => { this.open(false); $('#find-btn').focus(); });
+      inp.addEventListener('input', () => { this.tag = null; this.search(); });
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
-        else if (e.key === 'Enter') { e.preventDefault(); this.choose(this.res[this.cur]); }
+        else if (e.key === 'Enter') { e.preventDefault(); this.pick(this.res[this.cur]); }
         else if (e.key === 'Escape') { e.stopPropagation(); this.open(false); $('#find-btn').focus(); }
         else e.stopPropagation();
       });
-      $('#find-list').addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) this.choose(this.res[+li.dataset.i]); });
+      $('#find-list').addEventListener('click', (e) => { const o = e.target.closest('[role=option]'); if (o) { this.pick(this.res[+o.dataset.i]); e.stopPropagation(); } }); // a "Show all" redraws the list, so the click must not reach the page as one outside it
+      if (window.visualViewport) visualViewport.addEventListener('resize', () => this.fit());
       document.addEventListener('click', (e) => { if (!$('#find-pop').hidden && !$('#findwrap').contains(e.target)) this.open(false); });
       $('#findwrap').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#find-pop').hidden) { this.open(false); $('#find-btn').focus(); e.stopPropagation(); } });
       $('#find-open-b').addEventListener('click', async () => {
@@ -2196,15 +2436,33 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb']);
   const Sheet = {
     stack: [], opener: null,
-    open(view, opener) { if (!this.stack.length) this.opener = opener || document.activeElement; this.stack.push(view); this.render(); },
+    // a sheet already in the trail is gone back to, not stacked again, so loops (person → household → the same person…) can't grow it (decision 3.73)
+    // where each sheet in the trail was scrolled to, so Back lands where you left it and a new sheet starts at its top
+    keepScroll() { const t = this.stack[this.stack.length - 1]; if (t) t.scroll = $('#sheet-body').scrollTop; },
+    open(view, opener) {
+      if (!this.stack.length) this.opener = opener || document.activeElement;
+      this.keepScroll();
+      const at = this.stack.findIndex((v) => sameSheet(v, view));
+      if (at < 0) { this.stack.push(view); return this.render(); }
+      while (this.stack.length > at + 1) this.drop(this.stack.pop());
+      this.render();
+    },
     replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
-    back() {
-      const top = this.stack.pop();
+    drop(top) {
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
       if (top && top.type === 'hhday') unpinHousehold();
       if (top && top.type === 'pin') S.selPin = null;
+    },
+    back() {
+      this.drop(this.stack.pop());
       if (!this.stack.length) return this.close();
       this.render();
+    },
+    // the ✕: out of the whole trail at once; on a phone, the drawer shuts too, back to the city
+    closeAll() {
+      const phone = smallScreen();
+      this.close(phone);
+      if (phone) { openDrawer(false); $('#drawer-btn').focus(); }
     },
     close(noFocus) {
       for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
@@ -2226,12 +2484,29 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         body.innerHTML = '<p class="eyebrow"><span>Details</span></p><h2 id="sheet-title" tabindex="-1" class="title">Loading…</h2><p class="dim">Fetching the plan’s addresses.</p>';
         MVPlan.loadAddresses().then(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) Sheet.render(true); }).catch(() => { body.innerHTML = '<h2 id="sheet-title" tabindex="-1" class="title">The plan’s addresses didn’t load</h2>'; });
       } else body.innerHTML = bodyOf(v);
-      $('#sheet-back').setAttribute('aria-label', this.stack.length > 1 ? 'Back' : 'Close and return to activity');
+      if (v.type === 'hhday' && S.hhDay !== v.id) { unpinHousehold(); S.hhDay = v.id; pinHousehold(v.id); } // back onto a household's day keeps its paths drawn
+      const t0 = $('#sheet-title'); if (t0 && !(NEEDS_ADDR.has(v.type) && !MVPlan.addr)) v.label = sheetLabel(v, t0);
+      // Back names where it goes (decision 3.73)
+      const prev = this.stack[this.stack.length - 2], to = prev ? prev.label || 'Back' : 'Activity';
+      $('#sheet-back-l').textContent = to;
+      $('#sheet-back').setAttribute('aria-label', prev ? `Back to ${to}` : 'Close and return to activity');
+      $('#sheet-close').setAttribute('aria-label', smallScreen() ? 'Close and go back to the city' : 'Close');
+      if (!noFocus) body.scrollTop = v.scroll || 0;
       if (noFocus) { body.scrollTop = keep; if (hadTitle) { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); } } else { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); }
       S.place = v.type === 'place' ? v.b || (placeModel(v) || {}).b || null : null;
       applyHighlight(); syncChrome();
     },
   };
+  function sameSheet(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    for (const k of ['id', 'person', 'b', 'mini', 'key', 'd', 'nb', 'name', 'home', 'v3', 'kind']) if ((a[k] || '') !== (b[k] || '')) return false;
+    return true;
+  }
+  // the short name Back shows: a record by its category, anything else by its title
+  function sheetLabel(v, h) {
+    if (v.type === 'record') { const r = H.recById.get(v.id); if (r) return H.catLabel(r); }
+    return h.textContent.replace(/\s+/g, ' ').trim();
+  }
   function bodyOf(v) {
     switch (v.type) {
       case 'record': return recordHTML(H.recById.get(v.id));
@@ -2240,8 +2515,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'place': return placeHTML(v);
       case 'group': return groupHTML(v);
       case 'district': case 'nb': return areaHTML(v);
+      case 'stop': return stopHTML(v);
       case 'scenery': return sceneryHTML(v);
-      default: return hhDayHTML(v.id);
+      default: return hhDayHTML(v.id, v.person, v.show);
     }
   }
   // ring on the Miniature's building, or in Full scale the ring and the tint (item 4)
@@ -2284,13 +2560,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     parse() {
       const q = new URLSearchParams(location.hash.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
       const cam = q.get('cam');
-      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
+      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
     build() {
       const top = Sheet.stack[Sheet.stack.length - 1], p = [];
       p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
-      else if (top && top.type === 'hhday') p.push('household=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'hhday') p.push(top.person ? 'person=' + encodeURIComponent(top.person) : 'household=' + encodeURIComponent(top.id));
+      else if (top && top.type === 'party' && isRealOrg(H.party.get(top.id))) p.push('org=' + encodeURIComponent(top.id));
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b), 'plan=' + MVPlan.PLAN); }
       else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b), 'plan=' + MVPlan.PLAN); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
@@ -2312,6 +2589,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   async function openPlace(b, opener) {
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
     if (!MVPlan.buildingInfo(b)) {
+      if (MVPlan.stopInfo(b)) { pushSheet({ type: 'stop', key: b }, opener); return; }
       if (b === 'OUT') { pushSheet({ type: 'scenery', name: 'Out of town', note: 'Organizations outside Medianville: federal agencies, card networks, online services. Their failures are counted here.' }, opener); return; }
       const lm = MVPlan.county && MVPlan.county.landmarks.find((l) => (l.building_ids || []).includes(b));
       if (lm) App.openScenery(lm.name, lm.landmark_id, opener); else toast('Nothing is recorded at this building.');
@@ -2337,7 +2615,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (lm.building_ids && lm.building_ids[0] && MVPlan.buildingInfo(lm.building_ids[0])) ref = { building: lm.building_ids[0] };
       else { pt = { x: lm.x, z: lm.z }; h = 380; sheet = { type: 'scenery', name: lm.name, landmark: lm.landmark_id }; }
     }
-    if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
+    if (ref.stop) { const s = MVPlan.stopInfo(ref.stop); if (!s) return false; pt = { x: s.x, z: s.z }; h = 260; sheet = { type: 'stop', key: s.key }; }
+    else if (ref.building) { const bi = MVPlan.buildingInfo(ref.building); if (!bi) return false; building = ref.building; pt = { x: bi.x, z: bi.z }; h = 260; }
     else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; if (view === 'full' && views.full && views.full.districtFrame) { fr = views.full.districtFrame(ref.district); if (fr) { pt = { x: fr.x, z: fr.z }; h = fr.h; } } }
     else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
     if (!pt) return false;
@@ -2347,7 +2626,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const a = building ? miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]) : null;
       if (a) App.camTo(a[0], a[a.length > 2 ? 2 : 1], 1.6); else { const m = MVPlan.planToMini(pt.x, pt.z); App.camTo(m[0], m[1], building ? 1.6 : 1.1); }
     }
-    if (o.noSheet) { say(`${sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''}.`); return true; }
+    if (o.noSheet) { const w = sheet ? sheet.name || MVPlan.DNAME[sheet.d] || '' : ''; if (w) say(`${w}.`); return true; }
     say(`${sheet ? (sheet.name || (sheet.type === 'nb' ? sheet.name : MVPlan.DNAME[sheet.d])) : (placeModel(Sheet.stack[Sheet.stack.length - 1]) || {}).name || 'Place'} open.`);
     return true;
   };
@@ -2366,21 +2645,42 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function hhInfo(p) {
     const i = p.info; if (!i) return '';
     const type = HHTYPE[i.type] || String(i.type || '').replace(/_/g, ' ').replace(/^group_quarters:/, 'Group quarters: ');
-    return [type, i.size ? `${i.size} ${i.size === 1 ? 'person' : 'people'}` : '', i.income ? `${H.fmtMoney(i.income).replace(/\.00$/, '')} a year` : '', i.alice === 'alice' ? 'ALICE' : i.alice === 'poverty' ? 'in poverty' : '', i.bank && i.bank !== 'banked' ? i.bank : ''].filter(Boolean).join(' · ');
+    return [type, i.size ? `${i.size} ${i.size === 1 ? 'person' : 'people'}` : '', i.income ? `${H.fmtMoney(i.income).replace(/\.00$/, '')} a year` : '', i.alice === 'alice' ? 'ALICE (working, short of basic costs)' : i.alice === 'poverty' ? 'below the poverty line' : '', i.bank && i.bank !== 'banked' ? i.bank : ''].filter(Boolean).join(' · ');
+  }
+  // a record's person (who did it; who it was for, when someone else): their name opens their day
+  function recWho(r, col, label) {
+    if (!r._real || !H.personHH) return null;
+    const pid = r[col]; if (!pid || (col === 'beneficiary_person_id' && pid === r.actor_person_id)) return null;
+    const h = H.personHH.get(pid); return h ? [label, whoBtn(pid, h.id)] : null;
+  }
+  // When trust breaks, and who repairs it (Jason's pick, Dec 24: the ledger): what it cost, then what happened next
+  function trustHTML(r) {
+    const head = trusted(r) && MVTrust.headline(r); if (!head) return null;
+    const next = H.trustNext(r), before = r.related_record_id ? H.recById.get(r.related_record_id) : null;
+    const spent = [r, ...next.filter((q) => q.household_id === r.household_id)].reduce((s, q) => s + (q.time_minutes || 0) + (q.wait_minutes || 0), 0);
+    const [, tone] = MVTrust.ended(r), note = MVTrust.note(r);
+    const link = (q) => `<li><button class="row tnext" data-id="${q.record_id}">${iconSVG(q._vk, 24)}<span class="main"><span class="nm">${esc(MVTrust.is(q) && MVTrust.headline(q) || H.catLabel(q))}</span><span class="sub">${esc(q.narrative || H.catLabel(q))}</span></span><span class="tm">${H.fmt(q._t)}</span></button></li>`;
+    const list = (t, qs) => (qs.length ? `<h3>${t}</h3><ul class="feed inline">${qs.map(link).join('')}</ul>` : '');
+    const answer = MVTrust.ANSWER.has(MVTrust.kind(r));
+    return { head, eye: answer ? 'An answer' : REC[r._vk].label, pill: `<span class="pill ${r._vk === 'fail' ? 'fail' : tone === 'ok' ? 'ok' : 'open'}">${esc(MVTrust.pill(r))}</span>`,
+      body: `<h3>What it cost</h3>${kv(MVTrust.ledger(r, spent, before && before.amount_gross).map(([k, v]) => [k, esc(v)]))}${note ? `<p class="dim small">${esc(note)}</p>` : ''}${list(MVTrust.kind(r) === 'pay_came_up_short' ? 'The paycheck' : 'What came before', before ? [before] : [])}${list('What happened next', next)}` };
   }
   function recordHTML(r) {
+    const tr = trustHTML(r);
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
     const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
-    const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(H.STOP_NAME(r._stop))} stop</span>` : partyLine(r._to);
+    const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(stopName(r))} stop</span>` : partyLine(r._to);
     const money = (v) => H.fmtMoney(v);
     const bd = vk === 'unpaid' ? kv([['Time spent', `${r.time_minutes} min`], ['Getting there', r.travel_mode ? `${r.travel_mode[0].toUpperCase() + r.travel_mode.slice(1)}${r.travel_miles ? `, ${r.travel_miles} mi` : ''}` : '']])
       : r.record_type === 'failed_attempt' && !r.amount_gross ? kv([['Time waiting', `${r.wait_minutes} min`], ['Time lost in all', `${r.time_minutes} min`]])
-      : kv([['Gross', money(r.amount_gross)], r.sales_tax ? ['Sales tax (in gross)', money(r.sales_tax)] : null, r.fee_amount ? [`Fee · ${r.fee_type.replace(/_/g, ' ')}`, money(r.fee_amount)] : null, ['Paid by the household', money(r.amount_paid_by_user)], r.amount_paid_by_third_party ? [`Paid by ${esc(r.third_party_payer)}`, money(r.amount_paid_by_third_party)] : null, r.imputed_public_cost ? ['Public cost', money(r.imputed_public_cost)] : null]);
-    return `<p class="eyebrow">${iconSVG(vk, 24)}<span>${REC[vk].label}</span></p>
-      <h2 id="sheet-title" tabindex="-1" class="big ${a.cls}">${a.txt}</h2>
-      <p class="status">${status}${fail ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
-      ${kv([['From', partyLine(r._from)], ['To', to], ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
-      <h3>Breakdown</h3>${bd}
+      : kv([['Gross', money(r.amount_gross)], r.sales_tax ? ['Sales tax (in gross)', money(r.sales_tax)] : null, r.fee_amount ? [`Fee · ${r.fee_type.replace(/_/g, ' ')}`, money(r.fee_amount)] : null, ['Paid by the household', money(r.amount_paid_by_user)], r.amount_paid_by_third_party ? [`Paid by ${esc(r.third_party_payer)}`, money(r.amount_paid_by_third_party)] : null, r.imputed_public_cost ? ['Full public cost', money(r.imputed_public_cost)] : null]);
+    const alone = tr && MVTrust.THEFT.has(MVTrust.kind(r)); // no one is named for a theft, on either side
+    return `<p class="eyebrow">${iconSVG(vk, 24)}<span>${tr ? tr.eye : REC[vk].label}</span></p>
+      <h2 id="sheet-title" tabindex="-1" class="${tr ? 'title trust' : `big ${a.cls}`}">${tr ? esc(tr.head) : a.txt}</h2>
+      <p class="status">${tr ? tr.pill : status}${fail && !tr ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
+      ${tr ? tr.body + '<h3>Details</h3>' : ''}
+      ${kv([alone ? null : ['From', partyLine(r._from)], alone ? null : ['To', to], recWho(r, 'actor_person_id', 'Who'), recWho(r, 'beneficiary_person_id', 'For'), ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
+      ${tr ? '' : `<h3>Breakdown</h3>${bd}`}
       <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
       ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
       ${closerHTML(r)}`;
@@ -2388,8 +2688,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const CLOCK_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const TABLE_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   // the explorer's own addresses: #record-<id> and #household-<id>
-  const explorerGo = (kind, id, sub) => `<a class="go" href="explorer/#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  // the data explorer, on the day that is open here (its ?run=, when that is not the default day)
+  const explorerAt = () => { const run = new URL(Data.href, location.href).searchParams.get('run'); return 'explorer/' + (run ? '?run=' + encodeURIComponent(run) : ''); };
+  const explorerGo = (kind, id, sub) => `<a class="go" href="${explorerAt()}#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  const SPEECH_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8.5L5 15.5v-3H3a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const LAYERS_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L16 5.5 9 9 2 5.5z M2 9l7 3.5 7-3.5 M2 12.5L9 16l7-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   // the block's circumstances by layer, as one line under "Open in systems lens" (decision 4.11): what the lens holds, in counts
   const LAYER_WORDS = [['econ', 'economic'], ['pol', 'political'], ['env', 'built and natural'], ['soc', 'social'], ['hist', 'historical']];
@@ -2408,7 +2711,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     else lens = `<div class="go off"><span class="gi">${LAYERS_ICON}</span><span><b>Open in systems lens</b><small>This record has no district, so there is no mapped block to open.</small></span></div>`;
     const data = r._real ? explorerGo('record', r.record_id, `${esc(r.record_id)} with every field, as a table`) : '';
     const ai = r._real ? `<button class="go" data-copyai="${esc(r.record_id)}"><span class="gi">${COPY_ICON}</span><span><b>Copy for AI</b><small>${esc(r.record_id)} as JSON, with context for an assistant</small></span></button>` : '';
-    return `<h3>Look closer</h3><div class="closer">${day}${lens}${data}${ai}</div>`;
+    const fb = r._real ? `<a class="go" data-feedback href="feedback/?record=${encodeURIComponent(r.record_id)}${App.dayIso ? '&day=' + App.dayIso : ''}"><span class="gi">${SPEECH_ICON}</span><span><b>Something look off?</b><small>Send feedback about ${esc(r.record_id)}</small></span><span class="chev" aria-hidden="true">›</span></a>` : '';
+    return `<h3>Look closer</h3><div class="closer">${day}${lens}${data}${ai}${fb}</div>`;
   }
   function recentFor(pred, n = 25) { const out = []; for (let i = S.idx - 1; i >= 0 && out.length < n; i--) if (pred(H.records[i])) out.push(H.records[i]); return out; }
   function partyHTML(p) {
@@ -2442,8 +2746,49 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <ul class="feed inline">${p.recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>${n > 60 ? '<p class="dim small">Showing the latest 60.</p>' : ''}
       <div class="closer" style="margin-top:12px">${lensRow(p.recs[0] ? p.recs[0].district : 'D1', null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
   }
-  function hhDayHTML(id) {
-    const p = H.party.get(id), all = H.records.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx), later = all.filter((r) => r._i >= S.idx);
+  // a missed bus's stop on the plan (Full scale and the map sheet): the stop is placed for the record, and says so
+  function stopHTML(v) {
+    const s = MVPlan.stopInfo(v.key); if (!s) return '<h2 id="sheet-title" tabindex="-1">No missed buses here</h2>';
+    Idx.extendPlan(); const recs = Idx.list(Idx.b.get(s.key)).map((i) => H.records[i]), n = recs.length;
+    return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Missed buses at a stop</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(s.name)}</h2><p class="dim">${esc(s.nb ? `${s.nb}, ` : '')}${esc(MVPlan.DNAME[s.d] || '')} · ${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today</p><p class="dim small">${esc(MVPlan.STOP_NOTE)}</p>
+      <ul class="feed inline">${recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>
+      <div class="closer" style="margin-top:12px">${lensRow(s.d, null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
+  }
+  // a person's day (#person=, the explorer's "See their day in the city"): the household's day sheet, kept to the records where
+  // they act, benefit, pay or are paid. Their household's paths stay drawn, as for the household's day.
+  const isRealOrg = (p) => !!(p && p.type === 'org' && H.realLoaded && !String(p.id).startsWith('ORG-'));
+  function personRecords(pid, hh) {
+    const p = H.party.get(hh), mine = (r) => r.actor_person_id === pid || r.beneficiary_person_id === pid || r.from_party_id === pid || r.to_party_id === pid;
+    return H.records.filter((r) => (r.household_id === hh || r._from === p || r._to === p) && mine(r));
+  }
+  // help from others is part of a household's day (design: reference/medianville-community-help-gaps-design.md, 2.2). It is
+  // completed help another household gave someone here, or its turn at a savings circle's pot, which is on its own record.
+  // The explorer's household page keeps the same rule (helpFor).
+  const HELP_JOBS = /^(community\.(help_other_household|neighbor_help|mutual_aid)|care_and_household\.(caregiving_visit|caregiving_purchase_for_family_member|escort_to_appointment|covered_missed_aide_shift|hospital_visit_to_relative|hospital_bedside_time))$/;
+  const isPot = (r) => r.job_category === 'money_services.savings_circle_payout';
+  function helpedBy(r, p) { // 'other' (another household), 'circle' or ''
+    if (r._vk === 'fail') return '';
+    if (r._hh === p) return isPot(r) ? 'circle' : '';
+    const job = r.job_category;
+    if (HELP_JOBS.test(job)) return r._to === p || (H.personHH && H.personHH.get(r.beneficiary_person_id) === p) ? 'other' : '';
+    // money sent by phone counts only when it answers something, such as a bill that came up short; the rest is rent shares and gifts
+    return job === 'money_services.p2p_transfer' && r._to === p && r.related_record_id ? 'other' : '';
+  }
+  function hhRecords(id) { const p = H.party.get(id); return H.records.filter((r) => r.household_id === id || helpedBy(r, p)); }
+  // a row of the day: the household's own as anywhere else; help from others marked, with the person who gave it a tap away
+  function dayRow(r, p) {
+    const by = helpedBy(r, p); if (!by) return rowHTML(r);
+    const mins = Math.round(r.time_minutes), amt = r._vk === 'unpaid' ? (mins < 60 ? `${mins} min` : H.fmtHours(mins)) : H.fmtMoney(r.amount_gross), src = by === 'circle' ? 'From the circle' : 'From another household', what = H.catLabel(r);
+    const g = by === 'other' && H.personHH ? H.personHH.get(r.actor_person_id) : null;
+    return `<li class="helpin"><button class="row" data-id="${r.record_id}" aria-label="${esc(sentence(`${what}. ${src}. ${amt}. ${H.fmt(r._t)}`))}">${iconSVG(r._vk)}<span class="main"><span class="cp"><span class="nm">${esc(what)}</span></span><span class="sub"><b>${src}</b></span></span><span class="amt ${by === 'circle' ? 'in' : ''}">${amt}<span class="tm">${H.fmt(r._t)}</span></span></button>${g ? `<p class="giver">Given by ${/^(8|11-|18-)/.test(personName(r.actor_person_id)) ? 'an' : 'a'} ${whoBtn(r.actor_person_id, g.id)}</p>` : ''}</li>`;
+  }
+  const DAY_SHOW = [['all', 'Everything'], ['own', 'This household'], ['help', 'Help from others']];
+  function hhDayHTML(id, person, show = 'all') {
+    if (person) return personDayHTML(id, person);
+    const p = H.party.get(id), full = hhRecords(id), any = full.some((r) => helpedBy(r, p)), all = full.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx);
+    if (!any) show = 'all';
+    const list = show === 'own' ? all : show === 'help' ? full.filter((r) => helpedBy(r, p)) : full, now = list.filter((r) => r._i < S.idx), later = list.filter((r) => r._i >= S.idx);
+    const pick = any ? `<fieldset class="seg dayseg"><legend>Show in this day</legend>${DAY_SHOW.map(([k, l]) => `<input type="radio" name="dayshow" id="ds-${k}" value="${k}"${k === show ? ' checked' : ''}><label for="ds-${k}">${l}</label>`).join('')}</fieldset>` : '';
     const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
     const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
     const db = !p.block && Lens.districtBlock(p.dist);
@@ -2451,9 +2796,32 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
       ${standsLine(p)}
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
+      ${membersHTML(id)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
-      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
-      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => rowHTML(r)).join('')}</ul>` : ''}`;
+      <h3>So far today</h3>${pick}${now.length ? `<ul class="feed inline">${now.slice().reverse().map((r) => dayRow(r, p)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => dayRow(r, p)).join('')}</ul>` : ''}`;
+  }
+  const personName = (pid) => (H.personLabel ? H.personLabel(pid) : 'Person ' + pid);
+  const whoBtn = (pid, hid) => `<button type="button" class="who" data-person="${esc(pid)}" data-hh="${esc(hid)}">${esc(personName(pid))}</button>`;
+  // the household's people, each opening their own day (the city's way into #person=)
+  function membersHTML(id, except) {
+    const ids = H.membersOf ? H.membersOf(id).filter((q) => q !== except) : []; if (!ids.length) return '';
+    return `<h3>${except ? 'Lives with' : 'Who lives here'}</h3><ul class="hh-list">${ids.map((q) => `<li><button type="button" data-person="${esc(q)}" data-hh="${esc(id)}"><span>${esc(personName(q))}<small>${esc([H.personRel ? H.personRel(q) : '', q].filter(Boolean).join(' · '))}</small></span><small>Their day ›</small></button></li>`).join('')}</ul>`;
+  }
+  function personDayHTML(id, pid) {
+    const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), own = so.filter((r) => helpedBy(r, p) !== 'other'), later = all.filter((r) => r._i >= S.idx);
+    const inn = own.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = own.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
+    const un = own.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = own.filter((r) => r._vk === 'fail').length;
+    const db = !p.block && Lens.districtBlock(p.dist);
+    return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(personName(pid))}</h2><p class="dim">${esc([H.personRel ? H.personRel(pid) : '', whereOf(p)].filter(Boolean).join(' · '))} · so far, to ${H.fmt(S.t)}</p>
+      <div class="mini-tiles"><div><span class="lbl">Money in</span><span class="v in">${H.fmtMoney(inn, true)}</span></div><div><span class="lbl">Money out</span><span class="v">${H.fmtMoney(-out, true)}</span></div><div><span class="lbl">Unpaid</span><span class="v">${H.fmtHours(un)}</span></div><div><span class="lbl">Failures</span><span class="v">${fails}</span></div></div>
+      ${standsLine(p)}
+      <ul class="hh-list" style="margin-top:10px"><li><button type="button" data-hhday="${esc(id)}"><span>Lives in ${esc(p.name)}${p.info ? `<small>${esc(hhInfo(p))}</small>` : ''}</span><small>Everyone’s day ›</small></button></li></ul>
+      <p class="dim small">Their household’s paths stay drawn on the city while this is open.</p>
+      ${membersHTML(id, pid)}
+      <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${explorerGo('person', pid, `${esc(pid)}: who they are and every record`)}</div>
+      <h3>So far today</h3>${so.length ? `<ul class="feed inline">${so.slice().reverse().map((r) => dayRow(r, p)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => dayRow(r, p)).join('')}</ul>` : ''}`;
   }
   function hhLensHTML(p, so) {
     const b = Lens.block(p.block), n = so.filter((r) => r._pat).length;
@@ -2469,9 +2837,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
     return '';
   }
-  function openHouseholdDay(id) {
+  function openHouseholdDay(id, person) {
     unpinHousehold(); S.hhDay = id; pinHousehold(id);
-    Sheet.open({ type: 'hhday', id });
+    Sheet.open(person ? { type: 'hhday', id, person } : { type: 'hhday', id });
   }
   function unpinHousehold() {
     if (!S.hhDay) return;
@@ -2489,7 +2857,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     extendDist() {
       if (!H.realLoaded) return;
       for (; this.dn < S.idx; this.dn++) {
-        const r = H.records[this.dn], d = (r._hh && r._hh.dist) || ''; if (!d) continue;
+        const r = H.records[this.dn], d = r._dc || (r._hh && r._hh.dist) || ''; if (!d) continue; // the record's own district, so the counts match the data explorer's
         (this.dist[d] || (this.dist[d] = [])).push(this.dn);
         if (r._vk === 'fail') (this.distF[d] || (this.distF[d] = [])).push(this.dn);
       }
@@ -2527,7 +2895,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (vk === 'fail') { o.fails++; o.hf[hr]++; const w = H.reason(r); o.reasons.set(w, (o.reasons.get(w) || 0) + 1); }
       const d = r._hh && r._hh.dist; if (d) o.from.set(d, (o.from.get(d) || 0) + 1);
       const j = H.catLabel(r); o.jobs.set(j, (o.jobs.get(j) || 0) + 1);
-      if (r._hh) o.hh.add(r._hh.id);
+      if (r._hh && r._hh.type === 'household') o.hh.add(r._hh.id);
     }
     return o;
   }
@@ -2578,7 +2946,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
 
   // ---------- the two rows every details sheet ends with: Open in systems lens, Open in data explorer ----------
-  const explorerRoot = (sub) => `<a class="go" href="explorer/"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
+  const explorerRoot = (sub) => `<a class="go" href="${explorerAt()}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   function lensRow(d, pt, extra = '') {
     // a place on a mapped block opens that block; anything else opens its district's tier (4.6)
     let blk = null;
@@ -2637,6 +3005,37 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `<p class="eyebrow"><span>${v.note ? 'Place' : 'Landmark'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(v.name)}</h2><p class="dim">${esc(v.note || 'Scenery: no organization is based here, so there are no records.')}</p>${v.note ? '' : hist || '<p class="hist-note">No history from the Systems lens is attached to this place.</p>'}${rows}`;
   }
 
+  // ---------- how a district compares (decision 3.77) ----------
+  // Failures are about as common in every district; the reasons are what differ. A reason is listed only when the gap is wide (half as
+  // many again, or 40% fewer), it rests on ten records here or more, and it is too big for chance: the ratio's log is at least 2.5 standard errors from zero.
+  const Compare = {
+    of(d) {
+      const D = Object.keys(MVPlan.DNAME || {}), W = H.WHYS || [], T = {};
+      for (const k of D) { const t = (T[k] = { n: Idx.upto(Idx.dist[k]), f: 0, why: new Array(W.length).fill(0) }); for (const i of Idx.list(Idx.distF[k])) { t.f++; const b = H.records[i]._whys; for (let q = 0; b >>> q; q++) if ((b >>> q) & 1) t.why[q]++; } }
+      const me = T[d], o = { n: 0, f: 0, why: new Array(W.length).fill(0) }; if (!me) return null;
+      for (const k of D) if (k !== d) { o.n += T[k].n; o.f += T[k].f; T[k].why.forEach((c, q) => (o.why[q] += c)); }
+      const out = { here: me.n ? 1 - me.f / me.n : null, else: o.n ? 1 - o.f / o.n : null, enough: me.n >= 500 && me.f >= 20 && o.f >= 100, more: [], less: [] };
+      if (!out.enough) return out;
+      W.forEach((w, q) => {
+        const a = me.why[q], b = o.why[q]; if (w.id === 'other' || a < 10 || !b) return;
+        const x = (a / me.n) / (b / o.n), sure = Math.abs(Math.log(x)) / Math.sqrt(1 / a + 1 / b) >= 2.5;
+        if (sure && x >= 1.5) out.more.push({ w: w.label, n: a, x }); else if (sure && x <= 0.6) out.less.push({ w: w.label, n: a, x });
+      });
+      out.more = out.more.sort((p, q) => q.x - p.x).slice(0, 3); out.less = out.less.sort((p, q) => p.x - q.x).slice(0, 1);
+      return out;
+    },
+    times: (x) => (x >= 1.75 ? `About ${x >= 2.75 ? Math.round(x) : Math.round(x * 2) / 2}× as common` : x >= 1 ? 'About 1.5× as common' : x > 0.4 ? 'About half as common' : 'Less than half as common'),
+    html(d) {
+      const c = this.of(d); if (!c || c.here == null) return '';
+      const p = (v) => Math.round(v * 100), rows = [...c.more, ...c.less];
+      const lead = !c.enough ? 'Too early in the day to compare.' : `${p(c.here)} in 100 transactions here have gone through, ${p(c.here) === p(c.else) || Math.abs(c.here - c.else) < 0.01 ? 'about the same as' : `against ${p(c.else)} in 100`} in the other districts. ${rows.length ? 'What differs is why the rest didn’t.' : 'No reason for the rest stands out.'}`;
+      const hr = Math.floor(S.t / 60), sub = hr < 1 ? 'In the data explorer, the first hour of the day' : `In the data explorer, ${hourName(0)} to ${hourName(hr)}`;
+      return `<h3>Compared with the other districts</h3><p class="dim cmp-lead">${lead}</p>${rows.length ? `<ul class="cmp">${rows.map((r) => `<li><span>${esc(r.w)}<small>${num(r.n)} so far</small></span><b>${this.times(r.x)}</b></li>`).join('')}</ul>` : ''}
+        <div class="closer"><a class="go" href="${explorerAt()}#by-district-${Math.floor(S.t)}"><span class="gi">${TABLE_ICON}</span><span><b>Compare all six districts</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a></div>`;
+    },
+  };
+  const hourName = (h) => (h % 24 === 0 ? '12 a.m.' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
+
   // ---------- district and neighbourhood details ----------
   function areaHTML(v) {
     Idx.extendDist(); Idx.extendPlan();
@@ -2650,6 +3049,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
     return `<p class="eyebrow"><span>${nb ? 'Neighborhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
       <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
+      ${nb || !H.realLoaded ? '' : Compare.html(d)}
       ${reasonsHTML(st)}
       ${jobs.length ? `<h3>The top jobs</h3>${jobs.map(([j, n]) => `<div class="bar-row"><span>${esc(j)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : ''}
       ${nbs}
@@ -2745,6 +3145,23 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // two fingers move one at a time (a pointermove each), so a drag with both read as a pinch and back again on every step, and the zoom's
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
+  // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.72): both cities zoom toward the
+  // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
+  // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
+  // a flick keeps the map gliding, slowing over about a third of a second
+  let glide = null;
+  function stopGlide() { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } }
+  function startGlide(vx, vy) {
+    stopGlide(); const sp = Math.hypot(vx, vy); if (sp < 0.25) return; // px per ms
+    const k = Math.min(1, 3 / sp); glide = { vx: vx * k, vy: vy * k, t: performance.now(), raf: 0 };
+    const step = (now) => {
+      if (!glide) return; const dt = Math.min(50, now - glide.t); glide.t = now;
+      active().panPx(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
+      if (Math.hypot(glide.vx, glide.vy) < 0.02) { glide = null; return; }
+      glide.raf = requestAnimationFrame(step);
+    };
+    glide.raf = requestAnimationFrame(step);
+  }
   let twoReq = 0;
   function twoStep() {
     twoReq = 0; if (!drag || !drag.two || ptrs.size < 2 || !pinch) return;
@@ -2771,7 +3188,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     sc.addEventListener('contextmenu', (e) => { if (!e.target.closest(CTRL_SEL)) e.preventDefault(); });
     sc.addEventListener('pointerdown', (e) => {
       if (e.target.closest(CTRL_SEL)) return;
-      camTw = null;
+      camTw = null; stopGlide();
       // a new gesture starts clean: iOS can end a touch without a pointerup, and a stale second pointer would turn a one-finger drag into a pinch
       if (e.isPrimary) { ptrs.clear(); pinch = null; drag = null; }
       ptrs.set(e.pointerId, [e.clientX, e.clientY]); try { sc.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
@@ -2786,7 +3203,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
         if (drag.moved) {
           const m = mini();
-          if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); } else active().panPx(dx, dy);
+          if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); }
+          else if (S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
+          else {
+            active().panPx(dx, dy);
+            { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
+          }
           drag.x = e.clientX; drag.y = e.clientY; hideChip();
         }
         return;
@@ -2801,6 +3223,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
+      if (d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
       if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
@@ -2821,7 +3244,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     sc.addEventListener('wheel', (e) => {
       if (e.target.closest('.scene-key,.brctrls,.dlist')) return; // the key and the sound panel scroll themselves
-      e.preventDefault(); const m = mini();
+      e.preventDefault(); stopGlide(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
       if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
@@ -2856,7 +3279,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   function showChip(r, px, py, n) {
     const c = $('#hoverchip'), a = amountOf(r);
-    const fromN = r._from.type === 'household' ? r._from.name : r._from.name, toN = r._stop ? `${H.STOP_NAME(r._stop)} stop` : r._to.name;
+    const fromN = r._from.type === 'household' ? r._from.name : r._from.name, toN = r._stop ? `${stopName(r)} stop` : r._to.name;
     c.innerHTML = `${iconSVG(r._vk, 20)}<span><b>${REC[r._vk].label}</b> · <span class="${a.cls}">${a.txt}</span>${r._vk === 'fail' ? ` · ${H.outcomeWord(r)}` : ''}<br><span class="dim">${esc(fromN)} → ${esc(toN)}</span>${n > 1 ? `<br><span class="dim">${n} records here · click to choose</span>` : ''}</span>`;
     placeChip(c, px, py);
   }
@@ -2866,7 +3289,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     c.innerHTML = `${iconSVG('fail', 20)}<span><b>${esc(pinName(p))}</b><br><span class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here today · latest ${H.fmt(last._t)}</span></span>`;
     placeChip(c, px, py);
   }
-  function pinName(p) { if (p.name) return p.name; const bi = MVPlan.buildingInfo(p.key), o = bi && bi.orgs[0] && H.party.get(bi.orgs[0]); return o ? o.name : bi ? bi.address : 'Out of town'; }
+  function pinName(p) { if (p.name) return p.name; if (p.stop) return p.stop.name; const bi = MVPlan.buildingInfo(p.key), o = bi && bi.orgs[0] && H.party.get(bi.orgs[0]); return o ? o.name : bi ? bi.address : 'Out of town'; }
   function hideChip() { $('#hoverchip').hidden = true; }
   function openChooser(hits, px, py) {
     const c = $('#chooser');
@@ -2882,7 +3305,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
     if (k === 'ArrowLeft') v.panPx(step, 0); else if (k === 'ArrowRight') v.panPx(-step, 0); else if (k === 'ArrowUp') v.panPx(0, step); else if (k === 'ArrowDown') v.panPx(0, -step);
-    else if (k === '+' || k === '=') v.zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') v.zoomAt(1 / 1.2);
+    else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
     else if (k === '[' || k === ']') {
       const list = activeFlights(); if (!list.length) { say('No records in flight right now.'); e.preventDefault(); return; }
@@ -2953,7 +3376,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function selectionPhrase() {
     const t = Sheet.stack[Sheet.stack.length - 1]; if (!t) return '';
     if (t.type === 'record') return `Record ${t.id} open.`;
-    if (t.type === 'hhday') return `Household ${t.id} open.`;
+    if (t.type === 'hhday') return t.person ? `Person ${t.person}'s day open.` : `Household ${t.id} open.`;
     if (t.type === 'place') { const m = placeModel(t); return m ? `${m.name} open.` : ''; }
     if (t.type === 'district') return `${MVPlan.DNAME[t.d]} details open.`;
     if (t.type === 'nb') return `${t.name} details open.`;
@@ -2998,6 +3421,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
+    if (!opts.street) Hop.back = null; // a switch by hand (or a link) ends the way back
     const from = S.view, seq = ++viewSeq;
     const mapWas = !opts.keepMap && window.MapSheet && S.mapOpen;
     if (mapWas) { try { MapSheet.close({ keepHistory: true, noFocus: true }); } catch (e) { /* a missing sheet just stays shut */ } S.mapOpen = false; }
@@ -3039,13 +3463,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (opts.cam) { v === 'full' ? views.full.setCam(opts.cam) : Object.assign(App.cam, opts.cam); }
     else if (v === 'full') {
       const top = Sheet.stack[Sheet.stack.length - 1];
-      let tx = aim && aim.x, tz = aim && aim.z, h = 900;
+      let tx = aim && aim.x, tz = aim && aim.z, h = opts.street ? HOP_H : 900;
       if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
       else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
       // the first frame of Full scale, with nothing carried over: framed low and oblique inside the full-detail range (Downtown: Courthouse Square and its towers)
       const first = tx != null && !fullFlown && h === 900 && views.full.firstFrame ? views.full.firstFrame(tx, tz) : null;
       if (first) { tx = first.x; tz = first.z; }
-      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }, { instant: !fullFlown });
+      if (tx != null) views.full.flyTo(first ? { x: tx, z: tz, h: first.h, heading: first.heading, pitch: first.pitch } : { x: tx, z: tz, h, heading: views.full.sunHeading && views.full.sunHeading(S.t), ...(opts.street ? { pitch: HOP_PITCH } : {}) }, { instant: !fullFlown });
+      if (opts.street && tx != null) { Hop.spot = { x: tx, z: tz }; Hop.near = false; }
       fullFlown = true; spot = tx != null ? { x: tx, z: tz } : null;
     } else if (aim) {
       let wx = aim.wx, wz = aim.wz; const a = miniAnchorOf(Sheet.stack[Sheet.stack.length - 1]);
@@ -3182,6 +3607,34 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function turnBy(deg) { const m = mini(); if (!m) return; m.turn((deg * Math.PI) / 180); announceAngle(); }
   // street level (decision 3.67): the Back up control shows below about 40 m in Full scale; B and the button fly the camera back up over where it stood
   function backUp() { const v = views.full; if (S.view !== 'full' || !v || !v.backUp) return; v.backUp(); say('Back up to the city view.'); const s = scene(); if (document.activeElement === $('#rise')) s.focus({ preventScroll: true }); }
+  // ---------- the way between the cities up close (Jason, Dec 23): at the Miniature's closest zoom, "See this street in Full scale"
+  // flies Full scale to the street in the middle of the view, low and oblique; there "Back to the Miniature" returns to the exact
+  // Miniature view left behind. A tap each way, not a zoom-through (dropped in 3.72: jarring, and no way back out on a phone).
+  // The way back goes once the camera is well away from that street, or on any other switch between the cities. ----------
+  const HOP_H = 70, HOP_PITCH = 24, HOP_AWAY = 900; // metres above the street, degrees below the horizon, metres before the way back goes
+  const Hop = { back: null, spot: null, near: false }; // near: the camera has reached the street (a fly from far off starts away)
+  function showOnly(id, on) { const c = $('#' + id); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
+  function syncHop() {
+    const free = !Lens.on && !Data.on && !S.mapOpen;
+    showOnly('hop-go', free && S.view === 'mini' && !!views.mini && App.cam.zoom >= App.ZMAX * 0.98 && $('#find-open').hidden && !noGL);
+    if (S.view === 'full' && Hop.back && Hop.spot && views.full) {
+      const [x, z] = views.full.target(), d = Math.hypot(x - Hop.spot.x, z - Hop.spot.z);
+      if (d < HOP_AWAY / 2) Hop.near = true; else if (Hop.near && d > HOP_AWAY) Hop.back = null;
+    }
+    showOnly('hop-back', free && S.view === 'full' && !!Hop.back);
+  }
+  async function hopToStreet() {
+    const back = { x: App.cam.x, z: App.cam.z, zoom: App.cam.zoom };
+    const ok = await setView('full', { street: true });
+    if (ok === false || S.view !== 'full') return;
+    Hop.back = back; say('Full scale, at street height. Back to the Miniature returns to where you were.');
+  }
+  async function hopBack() {
+    const c = Hop.back; Hop.back = null; if (!c) return;
+    const ok = await setView('mini');
+    if (ok === false || S.view !== 'mini') return;
+    Object.assign(App.cam, c); camTw = null; say('Back in the Miniature, where you were.');
+  }
   function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
   function northUp() { const m = mini(); if (!m) return; m.northUp(); setTimeout(() => say('North up.'), 30); }
   function smallScreen() { return window.innerWidth < 1280; }
@@ -3214,6 +3667,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       await setView(b.dataset.view);
       b.focus({ preventScroll: true }); // focus stays on the switch
     }));
+    // a household's day: everything, its own records, or help from others. The choice lasts while its sheet is in the trail
+    $('#sheet-body').addEventListener('change', (e) => {
+      if (e.target.name !== 'dayshow') return;
+      const v = Sheet.stack[Sheet.stack.length - 1]; if (!v || v.type !== 'hhday') return;
+      v.show = e.target.value; Sheet.render(true); const n = $('#ds-' + v.show); n && n.focus({ preventScroll: true });
+    });
     $$('input[name="blur"]').forEach((i) => i.addEventListener('change', () => { S.blur = i.value; views.mini && views.mini.setBlur(i.value); }));
     $$('input[name="speed"]').forEach((i) => i.addEventListener('change', () => {
       if (i.value === 'live') { S.speed = LIVE; seek(nowMinutes()); say(`Live: playing at real speed from ${H.fmt(S.t)}.`); }
@@ -3224,9 +3683,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
     $('#rise').addEventListener('click', backUp);
+    $('#hop-go-b').addEventListener('click', hopToStreet); $('#hop-back-b').addEventListener('click', hopBack);
     $('#drawer-btn').addEventListener('click', () => openDrawer(!$('#rail').classList.contains('open')));
     $('#drawer-close').addEventListener('click', () => { openDrawer(false); $('#drawer-btn').focus(); });
     $('#sheet-back').addEventListener('click', () => Sheet.back());
+    $('#sheet-close').addEventListener('click', () => Sheet.closeAll());
     $('#lens-btn').addEventListener('click', (e) => Lens.toggle(e.currentTarget));
     Find.init();
     $('#data-btn').addEventListener('click', (e) => Data.toggle(e.currentTarget));
@@ -3247,7 +3708,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // link would (#record= / #household=, openFromHash), without reloading the day. The link replaces the overlay's #data entry.
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data || e.data.source !== 'medianville-explorer' || e.data.type !== 'city') return;
-      const h = String(e.data.hash || ''); if (!/^(record|household)=[^&#]+$/.test(h)) return;
+      const h = String(e.data.hash || ''); if (!/^(record|household|person|org)=[^&#]+$/.test(h)) return;
       if (Data.on) Data.close(true);
       try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (err) { /* a sandboxed frame */ }
       Hash.ready = false; Hash.last = null; openFromHash();
@@ -3268,6 +3729,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     document.addEventListener('click', (e) => {
       const row = e.target.closest('button.row, #chooser button[data-id]');
       if (row) { closeChooser(); selectRecord(row.dataset.id, row.closest('#chooser') ? scene() : row); return; }
+      const pe = e.target.closest('[data-person]'); if (pe) { openHouseholdDay(pe.dataset.hh, pe.dataset.person); return; }
       const hd = e.target.closest('[data-hhday]'); if (hd) { openHouseholdDay(hd.dataset.hhday); return; }
       const cp = e.target.closest('[data-copyplace]'); if (cp) { copyText(aiNow, cp).then((ok) => toast(ok ? 'Copied for AI' : 'Couldn’t copy here')); return; }
       const nbk = e.target.closest('[data-nb]'); if (nbk) { const [d0, ...nm] = nbk.dataset.nb.split('/'); App.openNeighbourhood(d0, nm.join('/'), nbk); return; }
@@ -3492,7 +3954,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let tickAt = 0, tickN = 0, refreshAt = 0;
   function chromeTick(now) {
     if (now - tickAt < 250) return; tickAt = now; tickN++;
-    syncRise();
+    syncRise(); syncHop();
     let d = null;
     if (S.view === 'full' && views.full && views.full.getCam) {
       App.camFull = views.full.getCam();
@@ -3507,7 +3969,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // open place, district and neighbourhood details count the day so far: refresh them while it plays, unless a control in them has focus
     if (S.playing && now - refreshAt > 8000) {
       refreshAt = now; const v = Sheet.stack[Sheet.stack.length - 1], body = $('#sheet-body');
-      if (v && (v.type === 'place' || v.type === 'district' || v.type === 'nb') && MVPlan.addr && (!body.contains(document.activeElement) || document.activeElement.id === 'sheet-title')) Sheet.render(true);
+      if (v && (v.type === 'place' || v.type === 'stop' || v.type === 'district' || v.type === 'nb') && MVPlan.addr && (!body.contains(document.activeElement) || document.activeElement.id === 'sheet-title')) Sheet.render(true);
     }
   }
 
@@ -3609,6 +4071,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     seek(S.t); updateSceneLabel(true); // the label still counted the sample day until the minute changed
     if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) { Lens.fromHash(true); Hash.ready = true; } else { Lens.refresh(); openFromHash(); }
   };
+  // a household's day, paused just after its last record so the sheet lists the whole day (keepTime: a link's own t= stands)
+  function followHousehold(id, keepTime) {
+    const last = hhRecords(id).pop() || null;
+    setPlaying(false); if (last && !keepTime) seek(last._t + 0.01);
+    openHouseholdDay(id);
+    if (smallScreen()) openDrawer(true);
+  }
+  App.followHousehold = followHousehold;
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
   // day, paused just after its last record; #place=<building id>&plan=v2 opens the place (without plan=, a plan-v1 id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
@@ -3622,9 +4092,30 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     } else if (hp.household) {
       const p = H.party.get(hp.household);
       if (p && p.type === 'household') {
-        let last = null; for (const r of H.records) if (r.household_id === hp.household) last = r;
+        followHousehold(hp.household, hp.t != null);
+      }
+    } else if (hp.person) {
+      // a person's day: paused on their last record, as a household's day is, in the household's day sheet kept to them
+      const hh = H.personHH && H.personHH.get(hp.person);
+      if (hh) {
+        const all = personRecords(hp.person, hh.id), last = all[all.length - 1];
         setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
-        openHouseholdDay(hp.household);
+        openHouseholdDay(hh.id, hp.person);
+        if (smallScreen()) openDrawer(true);
+      }
+    } else if (hp.org) {
+      // an organization: its own sheet (its latest records), paused at the end of its busiest hour (its last record in that
+      // hour; the last record is often a midnight settlement), and the camera on its building when it has one
+      const p = H.party.get(hp.org);
+      if (isRealOrg(p)) {
+        const n = new Int32Array(24), lastIn = []; for (const r of H.records) if (r._from === p || r._to === p) { const h = Math.floor(r._t / 60); n[h]++; lastIn[h] = r; }
+        let bh = 0; for (let h = 1; h < 24; h++) if (n[h] > n[bh]) bh = h;
+        const last = lastIn[bh] || null;
+        setPlaying(false); if (last && hp.t == null) seek(last._t + 0.01);
+        try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet still opens */ }
+        const site = MVPlan.partySite(p.id);
+        if (site && !site.outside && site.b && !hp.cam4 && !hp.cam3) await App.flyToPlace({ building: site.b }, { noSheet: true }).catch(() => {});
+        Sheet.stack.length ? Sheet.replace({ type: 'party', id: p.id }) : Sheet.open({ type: 'party', id: p.id }, scene());
         if (smallScreen()) openDrawer(true);
       }
     }
@@ -3657,6 +4148,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   document.getElementById('filters').innerHTML = order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
+  document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key
+  document.querySelectorAll('.intro-story [data-key]').forEach((i) => { i.innerHTML = line(i.dataset.key); }); // and its marks beside the two records
   document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
@@ -3724,12 +4217,27 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }, true);
   window.addEventListener('keyup', (e) => { if (!root.hidden) e.stopImmediatePropagation(); }, true);
 
+  // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
+  // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
+  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149501', 986, 58.81, 'declined']] };
+  const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
+  const showStory = (on) => { story.hidden = !on; };
+  const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
+  let wantFollow = false;
+  const followNow = () => { wantFollow = false; close(); App.followHousehold(STORY.hh); };
+  follow.addEventListener('click', () => { if (H.realLoaded) followNow(); else { wantFollow = true; follow.textContent = 'Loading their day…'; } });
+  // the lens on what holds across this household's district, as the household's own sheet opens it; Back to the city closes it
+  document.getElementById('intro-lens').addEventListener('click', () => { wantFollow = false; close(); App.Lens.open(STORY.district, null, null, null, STORY.hh, true); });
+  const onRuns = App.onRuns;
+  App.onRuns = (sel) => { onRuns(sel); if (!sel || sel.run.id !== STORY.run) showStory(false); };
   // the primary button follows the real day's download
   const prev = App.status;
   App.status = (st) => {
     prev(st);
     if (st.state === 'loading') { bar.style.width = Math.round(st.p * 100) + '%'; goL.textContent = 'Loading the day…'; return; }
     if (ready) return; ready = true;
+    follow.textContent = 'Follow their day';
+    if (st.state !== 'real' || !holds()) showStory(false); else if (wantFollow && !root.hidden) followNow();
     go.classList.remove('loading'); goL.textContent = 'Enter the city';
     if (!root.hidden) document.getElementById('intro-live').textContent = 'The day has loaded.';
   };
@@ -3772,7 +4280,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); if (!menu.hidden && e.detail === 0) { const f = [...menu.querySelectorAll('select:not([hidden]), button, a[href], input')].find((el) => el.getClientRects().length); f && f.focus(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) open(false); });
   // leaving for About, the drawer or another page closes the menu
-  for (const id of ['about-btn', 'drawer-btn', 'data-btn']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
+  for (const id of ['about-btn', 'feedback-btn', 'drawer-btn', 'data-btn']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
   // Escape closes the menu
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || menu.hidden) return;
@@ -3795,8 +4303,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="city/movers.js"></script>
 <script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
+<script src="trust.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
+<script src="feedback/feedback.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">// ===== Medianville in Motion v3 · Miniature view: photographic light and surface, the board edge as the map's margin, turns and tilts =====
 // From the realism lab (Nov 19, 2026): sun and sky through the day, filmic tone, contact shadows, night lights,
@@ -4827,8 +5337,25 @@ function tripPath(r) {
   const from = r._hh && r._hh.tile, dp = MVMovers.destParty(r), to = r._vk === 'fail' ? r._place : dp && dp.tile;
   const p = from && to && from !== to ? H.path(from, to) : null; return (r._mpath = p && p.length >= 2 ? p : null);
 }
+// A Miniature car used to move tile centre to tile centre and turn a corner in one frame, its lane offset jumping to the new side. It now
+// drives the same kind of line as Full scale (MVRoute.Drive), in tile units: its lane a little right of the centre line, corners rounded,
+// easing off for them, starting at the kerb on its home's side of the street and stopping at the kerb on the place's side. The trip still
+// takes as long as before (tripMin): the line only decides where along it the car is at each moment of that time.
+const FADING = [], CAR_AT = {}, CAR_EASE = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+function carDrive(r, path) {
+  if (!path || path.length < 2) return null;
+  const P = path.map(W2), n = P.length, LANE = 0.15, KERB = 0.3;
+  const sideOf = (a, b, t) => { if (!t) return 1; const [tx, tz] = W2(t), dx = b[0] - a[0], dz = b[1] - a[1]; return (tx - a[0]) * -dz + (tz - a[1]) * dx >= 0 ? 1 : -1; };
+  const dp = MVMovers.destParty(r), home = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile;
+  const k0 = sideOf(P[0], P[1], home) * KERB, k1 = sideOf(P[n - 2], P[n - 1], to) * KERB, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const pts = [P[0], mid(P[0], P[1])], off = [k0];
+  for (let i = 1; i < n - 1; i++) { pts.push(P[i]); off.push(LANE); }
+  if (n > 2) { pts.push(mid(P[n - 2], P[n - 1])); off.push(LANE); } else { pts.push(mid(pts[1], P[1])); off.push(LANE); }
+  pts.push(P[n - 1]); off.push(k1);
+  return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, wb: 0.1, v: 1, a: 0.6, lat: 1.6, v0: 0, v1: 0 });
+}
 function syncTrips(S) {
-  if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); return; }
+  if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
   const cap = MVMovers.miniCap(), want = new Map();
   for (const [list, max, lim] of [[H.movers.walk, 45, Math.ceil(cap * 0.6)], [H.movers.car, 30, cap]]) {
     for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max && want.size < lim; i++) {
@@ -4837,17 +5364,25 @@ function syncTrips(S) {
       if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
     }
   }
-  for (const [id, a] of TRIPS) if (!want.has(id)) { kill(a); TRIPS.delete(id); }
+  // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before
+  const now = performance.now();
+  for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm) { a.fade = now; FADING.push(a); } else kill(a); }
+  for (let i = FADING.length - 1; i >= 0; i--) { const a = FADING[i], e = 1 - CAR_EASE((now - a.fade) / 300); if (e <= 0 || S.rm) { kill(a); FADING.splice(i, 1); } else a.obj.scale.setScalar(e); }
   for (const [id, { r, f }] of want) {
     let a = TRIPS.get(id);
     if (!a) {
       const look = r._look || (r._look = MVMovers.look(r._who, r._mk));
       a = r._mk === 1 ? spawn(r._mpath, 'peg', { rec: r, look, clk: true }) : spawn(r._mpath, 'car', { rec: r, look, clk: true, color: MVMovers.CAR_COLORS[look.car] });
-      if (!a) continue; TRIPS.set(id, a);
+      if (!a) continue; TRIPS.set(id, a); a.born = now;
+      if (a.kind === 'car') a.drive = carDrive(r, a.path);
     }
     if (!a.cum) { a.cum = [0]; for (let j = 1; j < a.path.length; j++) { const [px, pz] = W2(a.path[j - 1]), [qx, qz] = W2(a.path[j]); a.cum.push(a.cum[j - 1] + Math.hypot(qx - px, qz - pz)); } }
     const k = f * (a.path.length - 1); a.i = Math.min(a.path.length - 2, Math.floor(k)); a.u = k - a.i; a.arrived = f >= 1; a.walkW = a.cum[a.i] + (a.cum[a.i + 1] - a.cum[a.i]) * a.u;
     if (a.arrived && a.kind === 'peg' && r._vk === 'fail' && !a.primed) { primerize(a); a.primed = true; }
+    if (a.drive) { // a car on its driven line: round the corner, slowing for it, from the kerb to the kerb (plan 1.3)
+      MVRoute.Drive.at(a.drive, f * a.drive.T, CAR_AT); a.obj.rotation.y = Math.atan2(-CAR_AT.dz, CAR_AT.dx); a.obj.position.set(CAR_AT.x, Y0, CAR_AT.z);
+      a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300))); continue;
+    }
     const [x, z] = pathPos(a); if (a.dir) a.obj.rotation.y = Math.atan2(-a.dir[1], a.dir[0]);
     a.obj.position.set(x, Y0 + (a.kind === 'peg' && !a.arrived ? Math.abs(Math.sin(Math.PI * a.walkW / STRIDE_W)) * 0.003 : 0), z); // a small bob, one per step, in time with the legs
   }
@@ -5240,6 +5775,11 @@ function resize() {
   renderer.setSize(W, Hh, false);
 }
 const ray = new THREE.Raycaster();
+function miniGround(px, py) { // where a screen point meets the board's ground (y = 0), with the camera as it stands now
+  ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
+  const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null;
+  const t = -o.y / d.y; return [o.x + d.x * t, o.z + d.z * t];
+}
 function pickPlace(px, py, S) {
   const fp = flagAt(px, py, S); if (fp) return { type: 'pin', pin: fp };
   ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / Hh) * 2 + 1), camera);
@@ -5263,7 +5803,7 @@ window.MiniView = {
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
   followMover(id) { const a = agents.find((q) => q.rec && !q.dead && q.rec.record_id === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
-  moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id), walkers: list.filter((a) => a.kind === 'peg' && a.rec && a.obj.userData.leg).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ph: a.obj.userData.leg.phNow, w: a.walkW || 0, stride: STRIDE_W })), cars: list.filter((a) => a.kind === 'car' && a.rec).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, v: a.cum ? a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) : 0 })), paces: list.filter((a) => a.rec && a.cum).map((a) => ({ kind: a.kind, v: a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) })) }; },
+  moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead && !a.fade); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id), walkers: list.filter((a) => a.kind === 'peg' && a.rec && a.obj.userData.leg).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ph: a.obj.userData.leg.phNow, w: a.walkW || 0, stride: STRIDE_W })), cars: list.filter((a) => a.kind === 'car' && a.rec).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ry: a.obj.rotation.y, v: a.cum ? a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) : 0 })), paces: list.filter((a) => a.rec && a.cum).map((a) => ({ kind: a.kind, v: a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) })) }; },
   pathPoint(F, s) { const [x, y] = project(pathPointWorld(F, s)); return [x, y]; },
   project(x, y, z) { const [a, b] = project(new THREE.Vector3(x, y, z)); return [a, b]; },
   panPx(dx, dy) {
@@ -5272,7 +5812,14 @@ window.MiniView = {
     App.cam.x += -dx * k * Math.cos(hd) - dy * k * v * Math.sin(hd);
     App.cam.z += dx * k * Math.sin(hd) - dy * k * v * Math.cos(hd);
   },
-  zoomAt(f) { App.cam.zoom = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f)); },
+  zoomAt(f, px, py) {
+    const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
+    // the point under the fingers or cursor stays under them, as in Full scale (decision 3.72); with no point given (keys, buttons) the zoom is about the middle
+    const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
+    App.cam.zoom = z1;
+    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }
+  },
+  groundAt: (px, py) => miniGround(px, py),
   // turn: positive turns the board clockwise on screen. direct: follow a drag without easing
   turn(rad, direct) { VIEW.headingT += rad; if (direct) VIEW.heading = VIEW.headingT; },
   tilt(deg, direct) { VIEW.pitchT = Math.max(PITCH_MIN, Math.min(PITCH_MAX, VIEW.pitchT + deg)); if (direct) VIEW.pitch = VIEW.pitchT; },
@@ -5286,7 +5833,8 @@ window.MiniView = {
   // outline({ tiles, district } | null): the selected record's lens block on the board (decision 4.11)
   outline: setOutline,
   outlined: () => (outlineObj ? { ...outlineObj.userData } : null),
-  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
+  // a seek clears the board; the trips map goes with it, or the trips under way stayed in it unseen and no car showed until they ended (plan 1.3)
+  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; TRIPS.clear(); FADING.length = 0; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
   labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
   labelBytes: () => { let b = 0; for (const l of labelList) { const i = l.material.map.image; b += i.width * i.height * 4 * (4 / 3); } return { n: labelList.length, bytes: b }; }, // the chips' textures, mipmaps included, for the tests and the notes

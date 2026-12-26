@@ -10,11 +10,14 @@ from medianville_sim.carry import LINK_COLS, Carry
 # typed-day year is checked the same way at full scale. Phase 4 pinned it at development 7013a0f; phase 5's fixes from
 # the v2 close reading (reference/medianville-v2-close-reading.md) re-pin it, one commit per fix. U5 (Dec 2026) re-pins it
 # again: the help jobs add records, and CARE_AT_HOME_CARING_SHARE, SHOP_HOURS and GAS_HOURS move. U6 re-pins records.csv: six
-# organizations renamed and a helped pattern added to every block (text and block columns only).
+# organizations renamed and a helped pattern added to every block (text and block columns only). The next-run prep (Dec 23)
+# re-pins all three: the help records' text fits their time, mode and age, family money after a bill shortfall, and sick
+# children covered by a relative or neighbor (both on from Dec 23, Jason). The Dec 24 rebuild re-pins all three again: every
+# waiting switch is on (decision 5.19).
 ONE_DAY_SHA256 = {
-    "records.csv": "5c249ac48127e796e3c27d0f707db96c3961144469498d7d59a18d64688ea25c",
-    "household_ledger.csv": "e74d41a824ca40fabe5bb8623b4515d654a206eeaaca89dbc877e2f9d2b38908",
-    "summary.md": "eb897e36e0640c970dcf27c1d222f2cd0337789152b3dcac70cc216edc98969e",
+    "records.csv": "1f17fa76ac7aa109670972dad1ec6ebaea3a491aedbf8ff537212de66d35625f",
+    "household_ledger.csv": "d835340b1b306c76fb7be710e4c9c9314843b13752971aff669248738478bfc1",
+    "summary.md": "fad3b6190a418d4201739fa3f6a675ca93eedd9291441b8b46c4b882e7742f6d",
 }
 
 

@@ -37,8 +37,8 @@ const STAGE_TOP = 270, STAGE_H = SIZE - STAGE_TOP;   // the caption on top, the 
 const NAVY = '0x0E1B2E';
 const RUN = 'v2-2027-03-03';
 const HH = 'H20525';      // the household the video follows: a working family of four in the Inner suburbs (ALICE, not in poverty)
-const DRIVE = 'R0168202'; // its 6:07 p.m. drive to the store, followed in Full scale
-const REPAIR = 'R0141224'; // its 3:28 p.m. car repair, put off for want of money
+const DRIVE = 'R0169163'; // its 6:07 p.m. drive to the store, followed in Full scale
+const REPAIR = 'R0141833'; // its 3:28 p.m. car repair, put off for want of money
 const SLOW = Number(process.env.SLOW) || 6;   // how much 13-smooth slows Chrome's CPU to bring on the step-down
 const SITE = 'medianville.jasonjames.works';
 

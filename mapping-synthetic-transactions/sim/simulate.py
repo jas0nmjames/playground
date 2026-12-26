@@ -15,8 +15,8 @@ import json
 import os
 import time
 
-from medianville_sim import blocks, carry, context, help_jobs, main, output
-from medianville_sim.config import PARAMS
+from medianville_sim import blocks, carry, context, disparity, help_jobs, main, output, trips
+from medianville_sim.config import NEXT_RUN, PARAMS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -90,14 +90,17 @@ def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path
     n_ov = sim.write_records(os.path.join(out, "records.csv"), ov, tagger)
     if sim.carry is not None:
         sim.carry.after_write(sim, out)
+    n_legs = trips.write(out) if cfg.get("TRIP_LEGS", True) else 0      # legs.csv: the way home, walks to stops and from parking (a sidecar)
     S = output.summarize(sim)
     context.write_context(sim, os.path.join(out, "public_services_context.csv"))
     context.write_assumptions(sim, os.path.join(out, "assumptions.csv"), S)
     with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
         f.write(output.write_summary(sim, S, None, n_ov))
+    if cfg.get("SUMMARY_DISPARITY"):
+        disparity.append(out)       # outcomes by group (equity audit I2c), read back from the tables just written
     if state_out:
         save_state(sim, state_out)
-    log("  wrote %d records to %s (%d with hand-written text) in %.0fs" % (len(sim.rows), out, n_ov, time.time() - t0))
+    log("  wrote %d records to %s (%d with hand-written text) and %d legs in %.0fs" % (len(sim.rows), out, n_ov, n_legs, time.time() - t0))
     return sim, S
 
 
@@ -118,10 +121,25 @@ def cli():
     ap.add_argument("--blocks", default=blocks.find_blocks(HERE + "/medianville_sim/x"), help="the systems lens's mapped blocks (blocks.json); tags records with block_id, block_pattern and context_ids")
     ap.add_argument("--block-households", default="auto", help="fixed block households (systems-lens/block-households.csv): 'auto' uses it for the full 41,400-household city on the default seed when the file exists, 'none' selects from the day, or a path")
     ap.add_argument("--no-blocks", action="store_true", help="leave the block columns out")
+    ap.add_argument("--no-family-money", action="store_true", help="leave out money from family or friends after a bill shortfall (plan, U5 follow-ups); it adds records at the end, so ids move but no other field does")
+    ap.add_argument("--no-sick-child-cover", action="store_true", help="leave out sick children covered by a relative or neighbor (plan, U5 follow-ups); it changes the parents' days and so most of the run")
+    ap.add_argument("--no-legs", action="store_true", help="leave out legs.csv, the trips the records imply (medianville_sim/trips.py)")
+    ap.add_argument("--next-run", action="store_true", help="turn on the evidence proposed for the next published run (config.NEXT_RUN, plan 2.5)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="change one setting in config.PARAMS for this run, e.g. ELDER_NONKIN=0.11 or DEATHS_2024=false (JSON values)")
     ap.add_argument("--overrides", default=os.path.join(HERE, "detailed_overrides.csv"), help="hand-written text for sampled records")
     a = ap.parse_args()
     cfg = dict(PARAMS)
     cfg.update(RANDOM_SEED=a.seed, N_HOUSEHOLDS=a.households, WEATHER=a.weather, GAS_PRICE=a.gas_price, GROCERY_PRICE_MULT=a.grocery_price_mult)
+    cfg["TRIP_LEGS"] = not a.no_legs
+    cfg["FAMILY_MONEY"] = not a.no_family_money
+    cfg["SICK_CHILD_COVER"] = not a.no_sick_child_cover
+    if a.next_run:
+        cfg.update(NEXT_RUN)
+    for kv in a.set:
+        k, v = kv.split("=", 1)
+        if k not in PARAMS:
+            ap.error("--set: no setting %s in config.PARAMS" % k)
+        cfg[k] = json.loads(v)
     cfg["BENEFITS_PORTAL_OUTAGE"] = (-1, -1) if a.portal_outage == "none" else tuple(int(x) for x in a.portal_outage.split("-"))
     bh = a.block_households
     if bh == "auto":

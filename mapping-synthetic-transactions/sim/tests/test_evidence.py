@@ -41,9 +41,11 @@ def test_every_target_metric_is_measured(run10):
     day = [dict(date="x", cls="x", weather="ordinary", weight=1.0, m=m)]
     with open(checks.TARGETS, newline="") as f:
         targets = list(csv.DictReader(f))
-    assert len(targets) == 26
+    assert len(targets) == 43
     for t in targets:
         v = checks.year_value(t["metric"], day)
+        if t["target_id"] in ("TR-05", "TR-06") and v is None:
+            continue               # one day of a 10% city has about one theft, so a rate by place can have nothing to divide by; test_trust.py measures both
         assert v is not None, t["metric"]
         assert checks.verdict(t, v) != "?", t["target_id"]
 

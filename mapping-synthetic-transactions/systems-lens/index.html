@@ -121,6 +121,12 @@ aside.rail{background:var(--surface);border-left:1px solid var(--line);display:f
 /* the district tier: a stack swatch (every layer), a dark "Across <district>" pill, the record it was opened from, the block collapsed */
 .pbtn .sw.dist,.ic.dist{background:linear-gradient(180deg,var(--c-econ) 0 20%,var(--c-pol) 20% 40%,var(--c-env) 40% 60%,var(--c-soc) 60% 80%,var(--c-hist) 80% 100%)}
 .tools .distlist{margin-top:10px}
+/* where the block stands on the Miniature (decision 4.11): the whole 24 × 18 board with the block's tiles, and those tiles with a ring of neighbours */
+.where{margin:10px 8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.where svg{display:block;flex:none}
+.where figcaption{flex:1 1 100%;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.where figcaption b{color:var(--ink);font-weight:600}
+@media (min-width:1100px) and (max-height:720px){.where svg.close{display:none}}
 .pill.dist{background:var(--ink);color:#fff}
 .from{display:flex;flex-direction:column;gap:2px;margin:2px 0 12px;padding:10px 12px;background:var(--page);border-left:3px solid var(--ink);border-radius:0 10px 10px 0}
 .from .lab{font-size:12.5px;font-weight:600;color:var(--ink2)}
@@ -195,12 +201,51 @@ body.embed #plates{max-height:calc(100vh - 24px)}
   #plates{max-height:none;min-width:640px}
 }
 
+/* laptops (1,100 to 1,599px of the lens's own width, decision 4.13): the tools ride in a drawer behind a Layers button, so the
+   stack gets their width; the switch sits in the block bar (over the stage in the city's overlay, which has no bar) */
+.drawerbtn,.drawerx,.caption,.stageside{display:none}
+.pbtn .sw{display:grid;place-items:center}
+.pbtn .sw svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#plates .namehit{fill:transparent}
+#plates .pname[role]{cursor:pointer}
+#plates .pname:focus{outline:none}
+#plates .pname:hover .namehit{fill:rgba(14,27,46,.05)}
+#plates .pname:focus-visible .namehit{stroke:#1F5AF0;stroke-width:3}
+.soloNote .btn{min-height:32px;padding:2px 8px;margin:-4px -6px -4px 4px;color:var(--blue)}
+body.lap main.body{grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);position:relative;overflow:hidden;height:calc(100vh - var(--topbars,114px))}
+body.lap.embed main.body{height:100%}
+body.lap .stage{padding:0;overflow:hidden}
+body.lap #plates{width:100%;height:100%;max-height:none;margin:0}
+body.lap .tools{gap:14px;position:absolute;left:0;top:0;bottom:0;width:280px;z-index:5;box-shadow:8px 0 24px rgba(14,27,46,.14);transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+body.lap.drawer .tools{transform:none;visibility:visible;transition:transform .28s ease}
+body.lap .tools .showsec{display:none}
+body.lap #blockname{margin-right:44px}
+body.lap .drawerx{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:8px;top:6px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+body.lap .drawerx:hover{background:var(--page)}
+body.lap .drawerx:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+body.lap .stagetop{position:absolute;left:12px;top:10px;z-index:4;display:flex;align-items:center;gap:10px}
+body.lap .drawerbtn{display:inline-flex;min-height:44px;gap:9px;padding:6px 14px;border-radius:12px}
+body.lap .drawerbtn:hover{background:var(--page)}
+body.lap.drawer .drawerbtn{visibility:hidden}
+body.lap .soloNote{position:static;padding:9px 12px}
+body.lap.drawer .stagetop{left:182px}
+body.lap .stageside{position:absolute;right:14px;top:10px;z-index:3;width:250px;display:block;pointer-events:none}
+body.lap .stageside .sideseg{pointer-events:auto;background:var(--surface);margin:0 0 10px}
+body.lap.embed .stageside{width:300px}
+body.lap .caption{display:block;font-size:13px;line-height:1.4;color:var(--ink2)}
+body.lap .caption b{display:block;font-size:15px;color:var(--ink)}
+body.lap.drawer .caption{visibility:hidden}
+body.lap.embed .caption,body.lap .caption.off{display:none}
+body.lap .ctxbar .place{display:none}
+body.lap .ctxbar .sideseg{width:330px;margin:0 0 0 auto}
+body.lap .ctxbar .sideseg button{min-height:32px;white-space:nowrap}
+
 /* phones (under 700px wide), option B: full-height stack, the switch and a Layers button above it, details in a bottom sheet */
 .grab,.peek,.phonebar,.pph,.phonenote,.sheettitle{display:none}
 body.phone .pph{display:inline}
 body.phone .pdesk,body.phone .flabel.pdesk{display:none}
 body.phone .plate .flabel{display:none}
-body.phone .app{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+body.phone .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
 body.phone header.top{padding:8px 12px;gap:8px;flex-wrap:nowrap}
 body.phone .brand{gap:6px}
 body.phone .brand .chip,body.phone .about{display:none}
@@ -308,12 +353,14 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
     <span class="muted small place" id="place"></span>
   </div>
   <main class="body">
-    <nav class="tools" aria-label="Layers and loops">
+    <nav class="tools" id="tools" aria-label="Layers and loops">
+      <button type="button" class="drawerx" id="drawerx" aria-label="Close layers"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <section>
         <h2 id="blockname">Block</h2>
         <p class="hint" id="blocksum"></p>
+        <figure class="where" id="where" hidden></figure>
       </section>
-      <section>
+      <section class="showsec">
         <h2>Show</h2>
         <p class="hint">What made life here harder, what helped, or both. Every “helped” says who it left out.</p>
         <div class="sideseg" role="group" aria-label="Show circumstances" id="sideseg">
@@ -338,7 +385,11 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
     <div class="stage">
       <div class="phonebar" id="phonebar"><button type="button" class="btn layersbtn" id="layersbtn">Layers</button></div>
       <div class="peek" id="peek" role="group" aria-label="Pick a pattern to trace"></div>
-      <div class="soloNote" id="soloNote" hidden>One layer shown. Links and loops return with all layers.</div>
+      <div class="stagetop">
+        <button type="button" class="btn drawerbtn" id="drawerbtn" aria-expanded="false" aria-controls="tools"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Layers</button>
+        <div class="soloNote" id="soloNote" hidden>One layer shown. Links and loops return with all layers.<button type="button" class="btn ghost" id="soloall">Show all layers</button></div>
+      </div>
+      <div class="stageside" id="stageside"><div class="caption" id="caption"><b></b><span></span></div></div>
       <svg id="plates" viewBox="0 0 1158 930" role="group" aria-roledescription="exploded layers" aria-label="Exploded view of a block as six aligned layers"></svg>
     </div>
     <aside id="rail" class="rail" aria-labelledby="rail-h">
@@ -354,6 +405,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
   <footer class="bar" id="legend"></footer>
 </div>
 
+<script src="../data/plan/v2/miniature.js"></script>
 <script>
 (async function(){
 "use strict";
@@ -375,6 +427,14 @@ function h(tag, attrs, parent){
 // subtree, which left every swatch, plate tint and legend dot blank. The CSS stays the single source.
 const ROOT_VARS = (() => { const m = {}; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === ':root') for (const p of r.style) if (p.startsWith('--')) m[p] = r.style.getPropertyValue(p).trim(); } return m; })();
 const css = n => ROOT_VARS[n] || getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* text on a colour fill: white or ink, whichever has more contrast (decision 4.7 review: the mid-tier layers, Economic, Built & natural and Cultural, take ink, 4.6:1, where white was 3.75:1) */
+const INK = "#0E1B2E";
+function textOn(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()); if(!m) return "#FFFFFF";
+  const lum = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  const L = .2126 * lum[0] + .7152 * lum[1] + .0722 * lum[2], Lk = .0108; // relative luminance of INK
+  return (1.05) / (L + .05) >= (L + .05) / (Lk + .05) ? "#FFFFFF" : INK;
+}
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function label(g, x, y, text, opt){
   opt = opt || {};
@@ -401,8 +461,11 @@ let DOC;
 try { const res = await fetch("blocks.json"); if(!res.ok) throw new Error("the server answered " + res.status); DOC = await res.json(); }
 catch(err){ document.getElementById("detail").textContent = "The mapped blocks could not load (" + err.message + "). Open this page from a web server."; return; }
 const BLOCK = DOC.blocks.find(b => b.id === QS.get("block")) || DOC.blocks.find(b => b.id === "larkin") || DOC.blocks[0];
+/* where the block stands on the Miniature: its tiles, from the same file the board outlines (decision 4.11). Without it the lens draws as before. */
+let FOOT = null;
+try { const res = await fetch("../data/plan/v2/lens-footprints.json"); if(res.ok) FOOT = ((await res.json()).blocks || {})[BLOCK.id] || null; } catch(err){ FOOT = null; }
 const CONTEXT = BLOCK.contexts.map(c => Object.assign({}, c));
-/* what helped in every block: the 'citywide' list, set beside this block's own circumstances */
+/* what helped, or did both, in every block: the 'citywide' list, set beside this block's own circumstances */
 (DOC.citywide || []).forEach(c => CONTEXT.push(Object.assign({}, c, {scope:"city", beside:(c.beside || {})[BLOCK.id] || []})));
 CONTEXT.forEach(c => { c.side = c.side || "hurt"; c.beside = c.beside || []; });
 /* each pattern stands on the Today layer as a numbered pin; its example is a composite record written for it */
@@ -459,6 +522,10 @@ function loopPlates(k){
 /* state */
 /* phones (under 700px wide): the stack fills the screen and the details ride in a bottom sheet; filled in under "phones" */
 const PHONE = {on:false, prev:null, picked(){}, snapTo(){}};
+/* laptops (1,100 to 1,599px): the tools ride in a drawer over the stage; filled in under "laptops". MIN is the smallest type
+   the stack may use, in drawing units: 11px on screen at the current scale (0 leaves every size as drawn) */
+const LAP = {on:false, open:false, MIN:0, top:14, sync(){}, set(){}};
+const fs = n => Math.max(n, LAP.MIN);
 const state = {sel:BLOCK.start.pattern, loop:BLOCK.start.loop, hover:null, solo:null, rec:null, district:false, from:null,
   side:["hurt", "helped", "both"].includes(QS.get("side")) ? QS.get("side") : "both"};
 let LIVE = null; // from v3 when embedded: {counts:{pattern:n}, recs:{pattern:[record…]}, household:{id, recs:[record…]}}
@@ -510,7 +577,8 @@ function inkG(parent){ return s("g", {filter:"url(#ink)", fill:"none", stroke:"#
 /* ================================================================ exploded plates */
 const svgP = document.getElementById("plates");
 const COLS = 12, ROWS = 7, TW = 60, TH = 26, OX = 432;
-const CX = 922, CW = 230; // callout column
+const CX0 = 922, CW0 = 230;
+let CX = CX0, CW = CW0; // callout column; laptops widen it when the type grows
 const PH = (COLS + ROWS) * TH / 2; // projected plate height, 247
 const TOP = 30;
 let BOTTOM = 900; // phones set it from the stage's height (see "phones" below)
@@ -540,14 +608,67 @@ svgP.setAttribute("aria-label", `Exploded view of ${BLOCK.name} as six aligned l
 document.title = `Medianville Systems Lens · ${BLOCK.name}`;
 (function(){
   const sel = document.getElementById("blocksel");
-  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
+  DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.districtName ? b.districtName.split(" and ")[0] : b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
   sel.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("block", sel.value); q.delete("rec"); location.search = q.toString(); });
-  document.getElementById("place").textContent = `${BLOCK.district} ${BLOCK.districtName} · Wed, Mar 3, 2027`;
+  document.getElementById("place").textContent = `${BLOCK.districtName} · Wed, Mar 3, 2027`;
   document.getElementById("blockname").textContent = BLOCK.name;
   document.getElementById("blocksum").textContent = BLOCK.summary;
   overCity();
 })();
-function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; }
+function overCity(){ document.getElementById("overcity").href = `../#lens=${BLOCK.id}${state.district ? "/district" : ""}`; drawWhere(); }
+/* where the block stands on the Miniature (decision 4.11), drawn from the board's own tiles (MV_BOARD) and the same footprints
+   the board outlines, in the block's section of the tools (the sheet on phones), never over the stack (Jason, Dec 23: the
+   stack's corner was too crowded): a locator, the whole 24 × 18 board with the block's tiles blue inside one outline, and
+   those tiles close up with a ring of neighbours, with how many households live on them. Off the block (the district tier)
+   the district's cells are shaded. No street name and no number on the land. */
+function drawWhere(){
+  const fig = document.getElementById("where"), B = window.MV_BOARD;
+  if(!fig) return;
+  if(!FOOT || !B || !B.tiles || !FOOT.tiles.length){ fig.hidden = true; return; }
+  fig.hidden = false; fig.textContent = "";
+  const NXb = B.nx, NYb = B.ny, AX = "ABCDEFGHIJKLMNOPQRSTUVWX", dist = state.district;
+  const FILL = {road:"#CFCBC2", lot:"#EEE8DA", farm:"#E7ECD9", field:"#E7ECD9", water:"#BFD3E0", park:"#D2E2C8", rail:"#B8B3A9"};
+  const tileAt = (x, y) => B.tiles[y * NXb + x] || {};
+  const inDistrict = (x, y) => { const c = B.cells.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); return !!c && c.district === FOOT.district; };
+  const has = new Set(FOOT.tiles.map(([x, y]) => x + "," + y));
+  // the outline of a set of tiles: only the edges no other tile in the set shares; (bx, by) is the tile drawn at (ox, oy)
+  function ring(g, ox, oy, t, sw, bx, by){
+    let d = "";
+    FOOT.tiles.forEach(([x, y]) => {
+      const X = ox + (x - bx) * t, Y = oy + (y - by) * t;
+      if(!has.has(x + "," + (y - 1))) d += `M${X} ${Y}h${t}`;
+      if(!has.has(x + "," + (y + 1))) d += `M${X} ${Y + t}h${t}`;
+      if(!has.has((x - 1) + "," + y)) d += `M${X} ${Y}v${t}`;
+      if(!has.has((x + 1) + "," + y)) d += `M${X + t} ${Y}v${t}`;
+    });
+    s("path", {d, fill:"none", stroke:"#FFFFFF", "stroke-width":sw + 2, "stroke-linecap":"square"}, g);
+    s("path", {d, fill:"none", stroke:"#0E1B2E", "stroke-width":sw, "stroke-linecap":"square"}, g);
+  }
+  // the locator: the whole board, in the block's section (the sheet on phones), never over the stack
+  const xs = FOOT.tiles.map(t => t[0]), ys = FOOT.tiles.map(t => t[1]);
+  const x0 = Math.max(0, Math.min(...xs) - 1), x1 = Math.min(NXb - 1, Math.max(...xs) + 1), y0 = Math.max(0, Math.min(...ys) - 1), y1 = Math.min(NYb - 1, Math.max(...ys) + 1);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, span = `${AX[x0]}\u2013${AX[x1]} ${y0 + 1}\u2013${y1 + 1}`;
+  const PT = 4.5;
+  const pm = s("svg", {id:"whereMini", class:"loc", viewBox:`-2 -2 ${NXb * PT + 4} ${NYb * PT + 4}`, width:NXb * PT + 4, height:NYb * PT + 4, role:"img", "aria-label":`Locator: ${BLOCK.name} on the Miniature's 24 by 18 board, ${FOOT.ref}`}, fig);
+  for(let y = 0; y < NYb; y++) for(let x = 0; x < NXb; x++)
+    s("rect", {x:x * PT, y:y * PT, width:PT, height:PT, fill:dist && inDistrict(x, y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, pm);
+  s("rect", {x:0, y:0, width:NXb * PT, height:NYb * PT, fill:"none", stroke:"#7D8797", "stroke-width":1}, pm);
+  FOOT.tiles.forEach(([x, y]) => s("rect", {x:x * PT, y:y * PT, width:PT, height:PT, fill:"#1F5AF0"}, pm));
+  ring(pm, 0, 0, PT, 1.4, 0, 0);
+  // close up, in the block's section
+  const CT = Math.min(16, Math.floor(81 / ch), Math.floor(84 / cw));
+  const svg = s("svg", {class:"close", viewBox:`-2 -2 ${cw * CT + 4} ${ch * CT + 4}`, width:cw * CT + 4, height:ch * CT + 4, role:"img",
+    "aria-label":`${BLOCK.name}'s tiles on the Miniature, ${FOOT.ref}, with their neighbours, ${span}`}, fig);
+  for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+    const X = (x - x0) * CT, Y = (y - y0) * CT, a = {x:X + .5, y:Y + .5, width:CT - 1, height:CT - 1, rx:1.5};
+    s("rect", Object.assign({fill:dist && inDistrict(x, y) && !has.has(x + "," + y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, a), svg);
+    if(has.has(x + "," + y)) s("rect", Object.assign({fill:"#1F5AF0", opacity:.3}, a), svg);
+  }
+  ring(svg, 0, 0, CT, 1.6, x0, y0);
+  const cap = h("figcaption", null, fig);
+  h("b", {text:`On the Miniature: ${FOOT.ref}.`}, cap);
+  h("span", {text:dist ? " The district\u2019s cells are shaded on the locator." : ` ${FOOT.on_tiles} of its ${FOOT.households} households live here.`}, cap);
+}
 const stack = s("g", null, svgP);
 const overlay = s("g", {"pointer-events":"none"}, svgP);
 const calloutLayer = s("g", {id:"calloutLayer"}, svgP);
@@ -581,7 +702,10 @@ PLATES.forEach((P, p) => {
   label(nameG, tx - 42, ty + 2, P.name, {cls:"disp pdesk", size:18, anchor:"end", fill:"#0E1B2E", weight:700});
   // phones draw the stack at about half size, so the name is larger and sits closer, with no pace line
   label(nameG, tx - 10, ty + 8, P.name, {cls:"disp pph", size:25, anchor:"end", fill:"#0E1B2E", weight:700});
-    label(nameG, tx - 42, ty + 19, P.pace, {size:13.5, anchor:"end", fill:"#1F5AF0", weight:600}).classList.add("flabel");
+  label(nameG, tx - 42, ty + 19, P.pace, {size:13.5, anchor:"end", fill:"#1F5AF0", weight:600}).classList.add("flabel", "pace");
+  // the name is a button too: point at it to lift its layer, select it to see the layer alone
+  nameG.insertBefore(s("rect", {x:tx - 220, y:ty - 21, width:202, height:44, rx:8, class:"namehit pdesk"}), nameG.firstChild);
+  nameG.dataset.p = p;
   plateEls[p] = {g, content:s("g", null, g)};
 });
 const flab = (g, x, y, t, opt) => { const e = label(g, x, y, t, Object.assign({size:14}, opt || {})); e.classList.add("flabel"); return e; };
@@ -619,7 +743,7 @@ const ICON = {
   },
   sign(g, x, y, f){
     s("rect", {x:x - 12, y:y - 18, width:24, height:18, rx:4, fill:"#FFFFFF", stroke:"#0E1B2E", "stroke-width":1.1}, g);
-    s("text", {x, y:y - 5, "text-anchor":"middle", class:"ui", "font-size":11.5, "font-weight":700, fill:"#0E1B2E", text:(f && f.text) || "•"}, g);
+    s("text", {x, y:y - 5, "text-anchor":"middle", class:"ui", "font-size":11.5, "font-weight":700, fill:"#0E1B2E", text:(f && f.text) || "•"}, g).dataset.badge = [x - 12, y - 18, 24].join(" ");
   },
   toll(g, x, y){
     s("path", {d:`M${x - 14} ${y + 4} v-24 M${x + 14} ${y + 4} v-24 M${x - 17} ${y - 20} h34`, fill:"none", stroke:"#0E1B2E", "stroke-width":1.8}, g);
@@ -650,8 +774,10 @@ function drawFeat(g, f){
   else if(f.t === "icon"){ const [x, y] = lp(f.c, f.r); (ICON[f.kind] || ICON.sign)(g, x, y, f); }
   else if(f.t === "badge"){
     const [bx, by] = lp(f.c, f.r);
-    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:colr(f.fill || "--c-pol"), class:"focusring"}, g);
-    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:"#FFFFFF"});
+    const bf = colr(f.fill || "--c-pol");
+    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:bf, class:"focusring"}, g);
+    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:textOn(bf)});
+    g.lastChild.dataset.badge = [bx + f.dx, by + f.dy, f.w].join(" ");
   }
   else if(f.t === "box") box(g, f.c0, f.r0, f.c1, f.r1, f.h, KIT[f.k] || KIT.house);
 }
@@ -715,8 +841,16 @@ CONTEXT.forEach(c => {
   s("path", {d:`M${x} ${y - 8} v12 M${x - 6} ${y - 2} h12`, stroke:"#08663F", "stroke-width":2.6, "stroke-linecap":"round"}, g);
   reg(c.id, g, c.plate);
 });
+/* a citywide circumstance that hurt and helped has nothing drawn either: it wears a plain "±" */
+CONTEXT.forEach(c => {
+  if(c.scope !== "city" || c.side !== "mixed" || Object.keys(c.draw || {}).length) return;
+  const g = s("g", {class:"mixmark"}, plateEls[c.plate].content), [x, y] = lp(c.rep[0] + .5, c.rep[1] + .5);
+  s("circle", {cx:x, cy:y - 2, r:11, fill:"#FFFFFF", stroke:"#0E1B2E", "stroke-width":1.8, class:"focusring"}, g);
+  s("path", {d:`M${x} ${y - 9} v9 M${x - 4.5} ${y - 4.5} h9 M${x - 4.5} ${y + 4} h9`, stroke:"#0E1B2E", "stroke-width":2.2, "stroke-linecap":"round"}, g);
+  reg(c.id, g, c.plate);
+});
 
-const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:13, fill:"#5B6676", cls:"ui"});
+const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:16, fill:"#5B6676", cls:"ui"});
 FOOTNOTE.classList.add("pdesk");
 
 /* ---------------- layout and motion */
@@ -732,7 +866,7 @@ function activePlates(){
 function targetLayout(){
   const y = [], sc = [], op = [], quiet = [];
   if(state.solo != null){
-    const p = state.solo, S = 1.1, ph = PH * S;
+    const p = state.solo, S = LAP.on ? 1 : 1.1, ph = PH * S;
     const yp = Math.max(TOP + 16 * p + 10, (BOTTOM + TOP - ph) / 2 - 20);
     for(let i = 0; i < 6; i++){
       if(i === p){ y[i] = yp; sc[i] = S; op[i] = 1; quiet[i] = false; }
@@ -745,7 +879,7 @@ function targetLayout(){
   const w = [];
   for(let p = 0; p < 6; p++){
     // phones keep quiet layers a little apart, so their names, drawn larger there, do not overlap
-    w[p] = !act ? 1 : (act.has(p) ? 1.55 : PHONE.on ? .8 : .42);
+    w[p] = !act ? 1 : (act.has(p) ? 1.55 : PHONE.on ? .8 : LAP.MIN > 15 ? .62 : .42);
     if(state.hover === p) w[p] += 1.3;
     sc[p] = 1;
     op[p] = act && !act.has(p) && state.hover !== p ? .5 : 1;
@@ -821,6 +955,7 @@ function drawOverlay(){
   }));
   document.getElementById("soloNote").hidden = state.solo == null;
   if(state.solo != null){
+    calloutLayer.innerHTML = ""; // links return with all layers, and so do their callouts
     if(placed){
       const it = BY[state.sel], cell = it.kindOf === "record" ? it.cell : it.rep, p = state.solo;
       s("polygon", {points:pts([gpt(p, cell[0], cell[1]), gpt(p, cell[0] + 1, cell[1]), gpt(p, cell[0] + 1, cell[1] + 1), gpt(p, cell[0], cell[1] + 1)]), fill:"#1F5AF0", opacity:.16, stroke:"#1F5AF0", "stroke-width":1}, overlay);
@@ -855,10 +990,16 @@ function drawOverlay(){
 }
 /* Biesty-style callouts: full text for the circumstances in the selected story, in a column beside the stack */
 function drawCallouts(set){
-  calloutLayer.innerHTML = "";
+  calloutLayer.innerHTML = ""; document.getElementById("caption").classList.remove("off");
   if(!set || state.solo != null) return;
   const items = [...set].filter(id => BY[id].kindOf === "context").map(id => ({id, a:anchor(id)})).sort((p, q) => p.a[1] - q.a[1]);
-  const TH2 = 66, GAP = 8, TOPY = 14, BOTY = 900;
+  // when the type grows the whole card grows with it; a long column gives some of that back before it runs off the drawing
+  const GAP = 8, BOTY = LAP.on ? BOTTOM : 900, n = items.length, cap = document.getElementById("caption");
+  const q = Math.min(CW / CW0, Math.max(1, ((BOTY - 14 + GAP) / (n || 1) - GAP) / 66)), TH2 = 66 * q, S = v => Math.max(v * q, LAP.MIN);
+  // the block's caption stands above the column while there is room for both
+  const clear = n * (TH2 + GAP) - GAP <= BOTY - LAP.top;
+  cap.classList.toggle("off", !clear);
+  const TOPY = LAP.on && clear ? LAP.top : LAP.on && LAP.floor ? LAP.floor : 14;
   let last = TOPY - GAP;
   items.forEach(o => { o.y = Math.max(o.a[1] - TH2 / 2, last + GAP); last = o.y + TH2; });
   let next = BOTY + GAP;
@@ -872,17 +1013,17 @@ function drawCallouts(set){
     const help = c.side === "helped";
     const g = s("g", {class:"hit", tabindex:0, role:"button", "aria-label":`${help ? "What helped: " : ""}${c.title}, ${c.year}${c.scope === "district" ? `, across ${DNAME}` : c.scope === "city" ? ", across Medianville" : ""}`}, calloutLayer);
     s("rect", {x:CX, y, width:CW, height:TH2, rx:10, fill:"#FFFFFF", stroke: state.sel === o.id ? "#1F5AF0" : help ? "#08663F" : "#DDE2EA", "stroke-width": state.sel === o.id ? 2 : help ? 1.4 : 1, "stroke-dasharray": help && state.sel !== o.id ? "5 3" : null, filter:"url(#liftsm)", class:"focusring"}, g);
-    c.types.forEach((ty, j) => s("rect", {x:CX + 10 + j * 14, y:y + 9, width:10, height:10, rx:3, fill:col(ty)}, g));
-    const mx = CX + 14 + c.types.length * 14;
+    c.types.forEach((ty, j) => s("rect", {x:CX + (10 + j * 14) * q, y:y + 9 * q, width:10 * q, height:10 * q, rx:3 * q, fill:col(ty)}, g));
+    const mx = CX + (14 + c.types.length * 14) * q;
     if(c.scope === "district" || c.scope === "city" || help){
       // "Across <district>" (or "Helped", "Across Medianville") pill, then the year when it fits
-      const tx = c.scope === "district" ? `Across ${DSHORT}` : c.scope === "city" ? "Helped citywide" : "Helped", pt = s("text", {x:mx + 7, y:y + 18, class:"ui", "font-size":11.5, "font-weight":700, fill:"#FFFFFF", text:tx}, g);
-      const w = (pt.getComputedTextLength() || tx.length * 6.6) + 14;
-      g.insertBefore(s("rect", {x:mx, y:y + 5.5, width:w, height:17, rx:8.5, fill:c.scope === "district" ? "#0E1B2E" : "#08663F"}), pt);
-      if(mx + w + 8 + c.year.length * 7.4 < CX + CW - 6) s("text", {x:mx + w + 7, y:y + 18, class:"ui", "font-size":13, "font-weight":600, fill:"#5B6676", text:c.year}, g);
-    } else s("text", {x:mx, y:y + 18, class:"ui", "font-size":13, "font-weight":600, fill:"#5B6676", text:`${c.year} \u00b7 ${PLATES[c.plate].name}`}, g);
-    label(g, CX + 10, y + 38, c.lines[0], {size:15, weight:500});
-    label(g, CX + 10, y + 56, c.lines[1], {size:15, weight:500});
+      const tx = c.scope === "district" ? `Across ${DSHORT}` : c.scope === "city" ? (help ? "Helped citywide" : "Both, citywide") : "Helped", pt = s("text", {x:mx + 7 * q, y:y + 18 * q, class:"ui", "font-size":S(11.5), "font-weight":700, fill:"#FFFFFF", text:tx}, g);
+      const w = (pt.getComputedTextLength() || tx.length * 6.6 * q) + 14 * q;
+      g.insertBefore(s("rect", {x:mx, y:y + 5.5 * q, width:w, height:17 * q, rx:8.5 * q, fill:c.scope === "district" || !help ? "#0E1B2E" : "#08663F"}), pt);
+      if(mx + w + 8 + c.year.length * 7.4 * q < CX + CW - 6) s("text", {x:mx + w + 7, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:c.year}, g);
+    } else s("text", {x:mx, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:`${c.year} \u00b7 ${PLATES[c.plate].name}`}, g);
+    label(g, CX + 10 * q, y + 38 * q, c.lines[0], {size:S(15), weight:500});
+    label(g, CX + 10 * q, y + 56 * q, c.lines[1], {size:S(15), weight:500});
     onActivate(g, () => select(o.id));
   });
 }
@@ -904,7 +1045,7 @@ function drawLoop(key){
     s("circle", {cx:A[0], cy:A[1], r:4, fill:"#5B6676"}, drvG);
     const sx = .25 * A[0] + .5 * mx + .25 * B[0], sy = .25 * A[1] + .5 * my + .25 * B[1];
     s("circle", {cx:sx, cy:sy, r:9, fill:"#FFFFFF", stroke:"#5B6676", "stroke-width":1.2}, drvG);
-    s("text", {x:sx, y:sy + 4.5, "text-anchor":"middle", "font-size":13, "font-weight":700, fill:"#5B6676", class:"ui", text:d.sign}, drvG);
+    s("text", {x:sx, y:sy + 4.5, "text-anchor":"middle", "font-size":fs(13), "font-weight":700, fill:"#5B6676", class:"ui", text:d.sign}, drvG);
   });
   (L.cross || []).forEach(x => {
     const L2 = LOOPS[x.to[0]], A = nodePt(L, x.from), B = nodePt(L2, x.to[1]);
@@ -912,7 +1053,7 @@ function drawLoop(key){
     const dd = `M${A[0]} ${A[1]} Q${(A[0] + B[0]) / 2} ${Math.min(A[1], B[1]) - 60} ${B[0]} ${B[1]}`;
     s("path", {d:dd, stroke:LC, "stroke-width":1.6, fill:"none", "stroke-dasharray":"2 4", opacity:.8, "marker-end":"url(#drv)"}, drvG);
     s("circle", {cx:B[0], cy:B[1], r:5, fill:"#FFFFFF", stroke:LC, "stroke-width":1.5}, drvG);
-    haloSvg(drvG, B[0] + 10, B[1] + 18, `${n2.t} (loop ${x.to[0]}) ${x.sign}`, {size:12.5, fill:LC});
+    haloSvg(drvG, B[0] + 10, B[1] + 18, `${n2.t} (loop ${x.to[0]}) ${x.sign}`, {size:fs(12.5), fill:LC});
   });
   // the loop itself: closed Catmull-Rom through the nodes
   const segs = [];
@@ -931,9 +1072,9 @@ function drawLoop(key){
     const sp = bez(...q, .4), sd = bezD(...q, .4);
     const len = Math.hypot(sd[0], sd[1]) || 1; let nx = -sd[1] / len, ny = sd[0] / len;
     if((sp[0] + nx - cx) ** 2 + (sp[1] + ny - cy) ** 2 < (sp[0] - cx) ** 2 + (sp[1] - cy) ** 2){ nx = -nx; ny = -ny; }
-    const lx = sp[0] + nx * 15, ly = sp[1] + ny * 15;
+    const lx = sp[0] + nx * 15, ly = LAP.on ? Math.max(14, sp[1] + ny * 15) : sp[1] + ny * 15;
     s("circle", {cx:lx, cy:ly, r:10, fill:"#FFFFFF", stroke:LC, "stroke-width":1.5}, g);
-    s("text", {x:lx, y:ly + 5, "text-anchor":"middle", "font-size":15, "font-weight":700, fill:LC, class:"ui", text:L.links[i][2]}, g);
+    s("text", {x:lx, y:ly + 5, "text-anchor":"middle", "font-size":fs(15), "font-weight":700, fill:LC, class:"ui", text:L.links[i][2]}, g);
   });
   // loop marker at the centroid, with the turning direction
   const area2 = P.reduce((a, q, i) => { const r2 = P[(i + 1) % n]; return a + (q[0] * r2[1] - r2[0] * q[1]); }, 0);
@@ -942,15 +1083,22 @@ function drawLoop(key){
   s("circle", {r:22, fill:"#FFFFFF", stroke:"none", opacity:.95}, mk);
   s("path", {d: cw ? "M15 -12 A18 18 0 1 1 4 -18" : "M-15 -12 A18 18 0 1 0 -4 -18", fill:"none", stroke:LC, "stroke-width":1.8}, mk);
   arrowHead(mk, cw ? 4 : -4, -18, cw ? -0.35 : Math.PI + 0.35, LC, 6);
-  s("text", {y:5.5, "text-anchor":"middle", class:"ui", "font-size":15, "font-weight":700, fill:LC, text:key}, mk);
+  s("text", {y:5.5, "text-anchor":"middle", class:"ui", "font-size":fs(15), "font-weight":700, fill:LC, text:key}, mk);
   // node chips
+  const chips = [];
   L.nodes.forEach((nd, i) => {
-    const [x, y] = P[i];
+    const x = P[i][0]; let y = P[i][1];
     s("circle", {cx:x, cy:y, r:5.5, fill:LC, stroke:"#FFFFFF", "stroke-width":2}, g);
-    const w = nd.t.length * 7.4 + 18, right = x >= cx ? (x + 10 + w < RB) : (x - 10 - w < LB);
+    const z = fs(13.5) / 13.5, w = nd.t.length * 7.4 * z + 18, right = x >= cx ? (x + 10 + w < RB) : (x - 10 - w < LB);
     const bx = right ? x + 10 : x - 10 - w;
-    s("rect", {x:bx, y:y - 13, width:w, height:26, rx:13, fill:"#FFFFFF", stroke:LC, "stroke-width":1.4, filter:"url(#liftsm)"}, g);
-    s("text", {x:bx + w / 2, y:y + 4, "text-anchor":"middle", "font-size":13.5, "font-weight":600, fill:"#0E1B2E", class:"ui", text:nd.t}, g);
+    // on laptops the larger chips can meet: the later one steps clear of the one it would cover
+    if(LAP.on){
+      const hit = chips.find(c => bx < c.x + c.w && c.x < bx + w && Math.abs(y - c.y) < 27 * z);
+      if(hit) y = hit.y + (y < hit.y ? -1 : 1) * 29 * z;
+      chips.push({x:bx, w, y});
+    }
+    s("rect", {x:bx, y:y - 13 * z, width:w, height:26 * z, rx:13 * z, fill:"#FFFFFF", stroke:LC, "stroke-width":1.4, filter:"url(#liftsm)"}, g);
+    s("text", {x:bx + w / 2, y:y + 4 * z, "text-anchor":"middle", "font-size":fs(13.5), "font-weight":600, fill:"#0E1B2E", class:"ui", text:nd.t}, g);
   });
 }
 function haloSvg(g, x, y, t, opt){
@@ -968,6 +1116,7 @@ function icon(id){
   const sp = document.createElement("span");
   sp.className = "ic" + (it.kindOf === "context" ? " sq" : "") + (it.kindOf === "context" && it.side === "helped" ? " helped" : "");
   sp.style.background = swatchFor(id);
+  if(!sp.classList.contains("helped")) sp.style.color = textOn(swatchFor(id));
   sp.textContent = it.kindOf === "record" ? String(it.n) : it.side === "helped" ? "+" : TYPES[it.types[0]].name[0];
   sp.setAttribute("aria-hidden", "true");
   return sp;
@@ -1128,20 +1277,20 @@ function renderDetail(){
     h("p", {class:"note", text: it.matched ? `Written for the lens. Records like it in the run are tagged “${it.pattern}”; open the lens from the city to see them.` : "Written for the lens. The simulator does not produce records like this."}, sh);
     h("h3", {text:"Shaped by"}, sh);
     rowList(sh, parents(id));
-  } else if(it.side === "helped" && it.left){
-    const city = it.scope === "city";
-    h("span", {text:`What helped · ${PLATES[it.plate].name} layer`}, eb);
+  } else if((it.side === "helped" || it.scope === "city") && it.left){
+    const city = it.scope === "city", both = it.side === "mixed";
+    h("span", {text:`${both ? "Hurt and helped" : "What helped"} · ${PLATES[it.plate].name} layer`}, eb);
     h("h3", {class:"title", text:it.title}, sh);
     const st = h("div", {class:"status"}, sh);
-    h("span", {class:"pill " + (city ? "city" : "helped"), text: city ? "Helped across Medianville" : "Helped"}, st);
-    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); });
+    h("span", {class:"pill " + (both ? "mixed" : city ? "city" : "helped"), text: both ? "Both, across Medianville" : city ? "Helped across Medianville" : "Helped"}, st);
+    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     h("p", {class:"why", text:it.body}, sh);
-    h("h3", {text:"Who was left out"}, sh);
+    h("h3", {text: both ? "The other side" : "Who was left out"}, sh);
     h("p", {class:"left", text:it.left}, sh);
     if(it.contested){ h("h3", {text:"Contested"}, sh); h("p", {class:"contest", text:it.contested}, sh); }
     kv(sh, [["When", it.year], ["Layer", PLATES[it.plate].name], ["Evidence", (it.evidence_ids || []).join(", ")]]);
     h("p", {class:"note", text:`National figures from the project’s research, not Medianville’s${city ? ". True in every block" : ""}. The evidence ids are rows in evidence/evidence.csv.`}, sh);
-    h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside);
+    if(!both){ h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside); }
   } else {
     const dist = it.scope === "district";
     h("span", {text:`${dist ? "District circumstance" : "Circumstance"} · ${PLATES[it.plate].name} layer`}, eb);
@@ -1150,7 +1299,7 @@ function renderDetail(){
     if(it.side === "helped") h("span", {class:"pill helped", text:"Helped"}, st);
     if(it.side === "mixed") h("span", {class:"pill mixed", text:"Hurt and helped"}, st);
     if(dist) h("span", {class:"pill dist", text:`Across ${DNAME}`}, st);
-    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); });
+    it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     if(dist) h("span", {class:"pill neutral", text:"Composite"}, st);
     h("p", {class:"why", text:it.body}, sh);
     kv(sh, [["When", it.year === "today" ? "Now" : it.year], ["Layer", PLATES[it.plate].name], ["Pace", PLATES[it.plate].pace.replace(/^./, c => c.toUpperCase())]].concat(dist ? [["Holds across", DNAME]] : []));
@@ -1202,9 +1351,18 @@ function renderLoopCard(){
 /* ================================================================ tools */
 const plateList = document.getElementById("platelist"), loopList = document.getElementById("looplist");
 const plateBtns = [], loopBtns = {};
+/* one line icon per layer, for the list (24 by 24): receipt, coin, scales, building and tree, two people, clock turning back */
+const PLATE_ICON = [
+  '<path d="M5 3l2 1.5L9 3l2 1.5L13 3l2 1.5L17 3l2 1.5V21l-2-1.5L15 21l-2-1.5L11 21l-2-1.5L7 21l-2-1.5z"/><path d="M9 9h6M9 13h6"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M15 9c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .8-3 2.200 0 3.200 6 1.400 6 4.600 0 1.400-1.300 2.200-3 2.200-1.400 0-2.600-.6-3.100-1.700M12 5.500v2M12 16.500v2"/>',
+  '<path d="M12 3v18M7 21h10M4 7h16M4 7l-2.500 7a3 3 0 0 0 5 0zM20 7l-2.500 7a3 3 0 0 0 5 0z"/>',
+  '<path d="M3 21V6l7-3v18M2 21h20M6 9h1M6 13h1M6 17h1M17 21v-6"/><path d="M17 7a4 4 0 0 1 1.500 7.700h-3A4 4 0 0 1 17 7z"/>',
+  '<circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200c2.500.8 4 3 4 5.800"/>',
+  '<path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3 8.500M3 4v4.500h4.500M12 7.500V12l3.200 2"/>'];
 PLATES.forEach((P, p) => {
   const b = h("button", {type:"button", class:"pbtn", "aria-pressed":"false"}, h("li", null, plateList));
-  const sw = h("span", {class:"sw"}, b); sw.style.background = P.color ? css(P.color) : "#C3CBD7";
+  const tone = P.color ? css(P.color) : "#C3CBD7", sw = h("span", {class:"sw", html:`<svg viewBox="0 0 24 24" aria-hidden="true">${PLATE_ICON[p]}</svg>`}, b);
+  sw.style.background = tone; sw.style.color = textOn(tone);
   h("span", {html:`<b>${P.name}</b><small>${P.sub}</small>`}, b);
   b.addEventListener("mouseenter", () => setHover(p)); b.addEventListener("mouseleave", () => setHover(null));
   b.addEventListener("focus", () => setHover(p)); b.addEventListener("blur", () => setHover(null));
@@ -1230,6 +1388,26 @@ if(DISTRICT.length){
   distBtn.addEventListener("click", () => setDistrict(!state.district));
 }
 document.getElementById("allplates").addEventListener("click", () => setSolo(null));
+document.getElementById("soloall").addEventListener("click", () => { setSolo(null); if(LAP.on && !LAP.open) document.getElementById("drawerbtn").focus(); });
+/* the names beside the stack do the same as the list. Lifting a layer moves its name, so a lifted name holds for as long as
+   the pointer stays where it was, or on the name where it went; phones keep the names as plain labels */
+PLATES.forEach((P, p) => {
+  const g = plateEls[p].g.querySelector(".pname");
+  g.addEventListener("click", () => { if(!PHONE.on) setSolo(state.solo === p ? null : p); });
+  g.addEventListener("keydown", e => { if(!PHONE.on && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); setSolo(state.solo === p ? null : p); } });
+  g.addEventListener("focus", () => { if(!PHONE.on && g.matches(":focus-visible")) setHover(p); });
+  g.addEventListener("blur", () => { if(!PHONE.on && nameHold == null) setHover(null); });
+});
+let nameHold = null;
+svgP.addEventListener("pointermove", e => {
+  if(PHONE.on || e.pointerType === "touch") return;
+  const g = e.target.closest ? e.target.closest(".pname") : null, p = g ? +g.dataset.p : null;
+  if(nameHold && Math.abs(e.clientY - nameHold.y) < 20 && Math.abs(e.clientX - nameHold.x) < 160) return;
+  if(p == null){ if(nameHold){ nameHold = null; setHover(null); } return; }
+  if(nameHold && nameHold.p === p) return;
+  nameHold = {p, x:e.clientX, y:e.clientY}; setHover(p);
+});
+svgP.addEventListener("pointerleave", () => { if(nameHold){ nameHold = null; setHover(null); } });
 document.getElementById("noloop").addEventListener("click", () => setLoop(null));
 let hoverTimer = null;
 function setHover(p){
@@ -1265,11 +1443,18 @@ function syncTools(){
   document.querySelectorAll("#sideseg [data-side]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.side === state.side)));
   plateBtns.forEach((b, p) => { b.setAttribute("aria-pressed", String(state.solo === p)); b.classList.toggle("inchain", !!act && act.has(p)); });
   Object.entries(loopBtns).forEach(([k, b]) => b.setAttribute("aria-pressed", String(state.loop === k)));
+  plateEls.forEach(({g}, p) => {
+    const nm = g.querySelector(".pname");
+    if(PHONE.on){ ["role", "tabindex", "aria-pressed", "aria-label"].forEach(k => nm.removeAttribute(k)); return; }
+    nm.setAttribute("role", "button"); nm.setAttribute("tabindex", LAP.open ? "-1" : "0"); nm.setAttribute("aria-pressed", String(state.solo === p)); nm.setAttribute("aria-label", `${PLATES[p].name} layer, ${PLATES[p].pace}`);
+  });
   document.getElementById("allplates").disabled = state.solo == null;
   document.getElementById("noloop").disabled = !state.loop;
 }
 document.addEventListener("keydown", e => {
+  if(e.key.toLowerCase() === "l" && LAP.on && !EMBED && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)){ LAP.set(!LAP.open); return; }
   if(e.key !== "Escape") return;
+  if(LAP.open){ LAP.set(false); return; }
   if(EMBED){ if(state.solo != null) setSolo(null); else toParent({type:"close"}); return; }
   if(state.solo != null) setSolo(null); else if(state.sel && state.district) select(null); else if(state.loop) setLoop(null); else if(state.sel) select(null); else if(state.district) setDistrict(false);
 });
@@ -1327,7 +1512,7 @@ window.addEventListener("message", e => {
   // nothing picked on the block itself: the sheet holds the block, layers, loops and key, and patterns are picked from the card above it
   const bare = () => !state.sel && !state.district && state.side !== "helped";
   function setView(){
-    if(!PHONE.on){ svgP.setAttribute("viewBox", "0 0 1158 930"); svgP.style.height = ""; BOTTOM = 900; LB = 20; RB = CX - 12; BG.setAttribute("x", 0); BG.setAttribute("width", 1158); BG.setAttribute("height", 930); return; }
+    if(!PHONE.on){ svgP.setAttribute("viewBox", "0 0 1158 930"); svgP.style.height = ""; BOTTOM = 900; LB = 20; RB = CX - 12; BG.setAttribute("x", 0); BG.setAttribute("y", 0); BG.setAttribute("width", 1158); BG.setAttribute("height", 930); return; }
     // the stack sits between the bar and the sheet (at most half up), cropped to the plates and their names
     const hs = heights(), top = bar.offsetHeight + 12, card = peek.classList.contains("off") || !peek.firstChild ? 0 : peek.offsetHeight + 10;
     const vis = Math.max(160, H - Math.min(rail.offsetHeight || hs.peek, hs.half) - top - card);
@@ -1374,7 +1559,8 @@ window.addEventListener("message", e => {
   function setPhone(on){
     PHONE.on = on; document.body.classList.toggle("phone", on);
     move(on);
-    if(!on){ rail.style.height = ""; svgP.style.marginTop = ""; PHONE.prev = null; lastVis = 0; setView(); relayout(); renderPeek(); renderDetail(); return; }
+    if(!on){ rail.style.height = ""; svgP.style.marginTop = ""; PHONE.prev = null; lastVis = 0; setView(); relayout(); renderPeek(); renderDetail(); LAP.sync(); syncTools(); return; }
+    LAP.sync(); syncTools();
     H = main.clientHeight; snap = state.sel ? "half" : "peek";
     apply(heights()[snap]); renderPeek(); setView();
   }
@@ -1406,6 +1592,120 @@ window.addEventListener("message", e => {
   // re-render the peek when the switch or district changes
   document.querySelectorAll("#sideseg [data-side]").forEach(b => b.addEventListener("click", renderPeek));
   if(distBtn) distBtn.addEventListener("click", renderPeek);
+})();
+
+/* ================================================================ laptops
+   From 1,100 to 1,599px the tools column becomes a drawer behind a Layers button (decision 4.13), so the stack is drawn as
+   large as the stage allows. The open drawer lies over the stack, which keeps its size and place. No type in the stack goes
+   under 11px: sizes grow as the scale shrinks, and the callout cards grow with them. */
+(function(){
+  const mq = window.matchMedia("(min-width: 1100px) and (max-width: 1599px)");
+  const DRAWER = 280, NAMES = OX + lp(0, ROWS)[0] - 42, HT = 936;
+  const stage = document.querySelector(".stage"), side = document.getElementById("stageside"), cap = document.getElementById("caption"), main = document.querySelector("main.body");
+  const seg = document.getElementById("sideseg"), segHome = seg.closest(".showsec") || document.querySelector(".showsec"), ctx = document.querySelector(".ctxbar");
+  const btn = document.getElementById("drawerbtn"), x = document.getElementById("drawerx"), tools = document.getElementById("tools");
+  const FULLNOTE = FOOTNOTE.textContent, SHORTNOTE = "Composite circumstances on invented blocks. Loops are hypotheses, not findings.";
+  cap.firstChild.textContent = BLOCK.name; cap.lastChild.textContent = BLOCK.summary;
+  const KEEP = "lens-drawer", kept = () => { try { return sessionStorage.getItem(KEEP) === "1"; } catch(e){ return false; } };
+  // every label drawn once keeps its own size, and is raised to the smallest type when that is larger
+  function type(){
+    svgP.querySelectorAll("text").forEach(el => {
+      if(el.closest("#calloutLayer") || overlay.contains(el) || el.classList.contains("pph")) return;
+      const own = +(el.dataset.fs || (el.dataset.fs = el.getAttribute("font-size")));
+      const name = el.closest(".pname") && !el.classList.contains("pace");
+      el.setAttribute("font-size", name ? Math.max(own, LAP.MIN * 1.18) : fs(own));
+      if(el.classList.contains("pace")) el.setAttribute("y", lp(0, ROWS)[1] + 19 + Math.max(0, LAP.MIN - own) * .8);
+      if(el.dataset.badge){
+        // a label inside a filled box takes its box with it
+        const [bx, by, w] = el.dataset.badge.split(" ").map(Number), z = fs(own) / own, box = el.previousElementSibling;
+        const hh = +(box.dataset.h || (box.dataset.h = box.getAttribute("height"))), oy = +(el.dataset.y || (el.dataset.y = el.getAttribute("y")));
+        box.setAttribute("x", bx - w * (z - 1) / 2); box.setAttribute("width", w * z); box.setAttribute("y", by - hh * (z - 1) / 2); box.setAttribute("height", hh * z);
+        el.setAttribute("y", oy + own * .36 * (z - 1));
+      }
+    });
+  }
+  // two place names on one layer that the larger type makes meet: the lower one steps down, with its white halo
+  function part(){
+    plateEls.forEach(({content}) => {
+      const seen = [];
+      content.querySelectorAll("text.flabel").forEach(el => {
+        if(el.dataset.at) el.setAttribute("y", el.dataset.at); else el.dataset.at = el.getAttribute("y");
+        if(!el.hasAttribute("stroke-width")) seen.push({el, b:el.getBBox()});
+      });
+      if(!LAP.on) return;
+      seen.sort((p, q) => p.b.y - q.b.y).forEach(({el, b}, i) => {
+        const up = seen.slice(0, i).find(o => o.b.x < b.x + b.width && b.x < o.b.x + o.b.width && o.b.y + o.b.height * .8 > b.y);
+        if(!up) return;
+        b.y = up.b.y + up.b.height * .82;
+        const y = b.y + b.height * .8, halo = el.previousElementSibling;
+        el.setAttribute("y", y); if(halo && halo.hasAttribute("stroke-width")) halo.setAttribute("y", y);
+      });
+    });
+  }
+  const paceLen = () => Math.max(...plateEls.map(({g}) => { const e = g.querySelector(".pace"), z = +e.getAttribute("font-size"); return (e.getComputedTextLength() || 160) / z; }));
+  // the open drawer would cut the footnote's first words, so a shorter one starts beside it
+  function note(){
+    const [vx, , vw] = svgP.getAttribute("viewBox").split(" ").map(Number);
+    FOOTNOTE.textContent = LAP.open ? SHORTNOTE : FULLNOTE;
+    FOOTNOTE.setAttribute("x", LAP.open ? vx + (DRAWER + 16) * vw / (stage.clientWidth || vw) : 24);
+  }
+  function view(){
+    const W = stage.clientWidth, H = stage.clientHeight; if(!W || !H) return;
+    const room = W - 20, pace = paceLen();
+    let k = Math.min(room / 1150, H / HT), left = 0, gap = 0;
+    for(let i = 0; i < 8; i++){
+      LAP.MIN = 11.1 / k; CW = CW0 * Math.max(1, LAP.MIN / 13);
+      gap = 8 * Math.max(0, LAP.MIN - 14); // larger labels reach further right of the stack
+      left = NAMES - Math.max(13.5, LAP.MIN) * pace - 6;
+      k = Math.min(room / (CX0 + gap + CW + 6 - left), H / HT);
+    }
+    // spare width goes between the stack and the callouts first, then to both sides
+    const spare = room / k - (CX0 + gap + CW + 6 - left);
+    CX = CX0 + gap + Math.min(70, Math.max(0, spare));
+    const rest = Math.max(0, spare - (CX - CX0 - gap)) / 2;
+    const to = [left - rest - 10 / k, -3, W / k, H / k];
+    LB = NAMES + 24; RB = CX - 12; BOTTOM = 900 + Math.max(0, H / k - HT); // a tall stage spreads the layers
+    BG.setAttribute("x", -3000); BG.setAttribute("y", -3000); BG.setAttribute("width", 8000); BG.setAttribute("height", 8000);
+    svgP.setAttribute("viewBox", to.map(n => n.toFixed(2)).join(" "));
+    FOOTNOTE.setAttribute("y", BOTTOM + 22); note();
+    type(); part();
+    // where the callouts may start: under the switch in the city's overlay, and under the caption when both fit
+    const at = el => (el.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 10) / k + to[1];
+    cap.classList.remove("off");
+    LAP.floor = EMBED ? at(seg) : 14;
+    LAP.top = cap.offsetHeight ? at(cap) : LAP.floor;
+    relayout();
+  }
+  function paint(){
+    document.body.classList.toggle("drawer", LAP.on && LAP.open);
+    btn.setAttribute("aria-expanded", String(LAP.on && LAP.open));
+  }
+  LAP.set = function(open){
+    if(!LAP.on || LAP.open === open) return;
+    LAP.open = open; paint(); syncTools();
+    try { sessionStorage.setItem(KEEP, open ? "1" : "0"); } catch(e){}
+    if(open) x.focus({preventScroll:true}); else btn.focus({preventScroll:true});
+    note();
+  };
+  LAP.sync = function(){
+    const on = mq.matches && !PHONE.on, was = LAP.on;
+    LAP.on = on; document.body.classList.toggle("lap", on);
+    if(on){
+      if(!was) LAP.open = kept();
+      paint(); if(EMBED) side.insertBefore(seg, side.firstChild); else ctx.appendChild(seg);
+      main.style.setProperty("--topbars", (EMBED ? 0 : main.offsetTop) + "px");
+      view();
+    } else if(was){
+      LAP.open = false; LAP.MIN = 0; LAP.top = 14; CX = CX0; CW = CW0; paint(); type(); part();
+      FOOTNOTE.textContent = FULLNOTE; FOOTNOTE.setAttribute("x", 24); FOOTNOTE.setAttribute("y", 922); BOTTOM = 900; cap.classList.remove("off");
+      if(!PHONE.on){ segHome.appendChild(seg); svgP.setAttribute("viewBox", "0 0 1158 930"); LB = 20; RB = CX - 12; relayout(); }
+    }
+  };
+  btn.addEventListener("click", () => LAP.set(true)); x.addEventListener("click", () => LAP.set(false));
+  mq.addEventListener("change", () => LAP.sync());
+  new ResizeObserver(() => { if(LAP.on) LAP.sync(); }).observe(stage);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(LAP.on) view(); });
+  LAP.sync();
 })();
 
 syncTools(); renderDetail(); renderLoopCard(); relayout();

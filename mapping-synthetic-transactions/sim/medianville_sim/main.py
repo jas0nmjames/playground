@@ -7,7 +7,7 @@ from .engine import Sim
 from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
-from . import day_a, day_b, day_c, day_e, help_jobs
+from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, trust
 
 
 def build(cfg, log=print):
@@ -18,6 +18,9 @@ def build(cfg, log=print):
     sim.by_name = {o.name: o for o in sim.orgs}
     sim.X = {k: v[0] for k, v in sim.by_kind.items() if k.startswith("x_")}
     build_population(sim)
+    if cfg.get("BROAD_JOBS"):
+        got = jobs.assign(sim)     # more exact job titles; its own streams, and nothing the day reads changes
+        log("  broader jobs: %d of %d places filled" % (sum(g for _, _, g in got), sum(n for _, n, _ in got)))
     for o in sim.orgs:
         if o.district != "EXT" and not o.kind.startswith("school_e") and o.kind not in ("school_mid", "school_high"):
             o.size = max(1, int(round(o.emp * 1.045 + .3))) if o.emp else max(1, min(o.size, 2))
@@ -66,5 +69,11 @@ def simulate(sim, log=print):
     n_help = help_jobs.run_day(sim)   # last, on its own streams: every record above is exactly as before
     if n_help:
         log("  help between households: %d records" % n_help)
+    n_trust = trust.run_day(sim)     # off unless TRUST is set; after the help jobs, on its own streams
+    if n_trust:
+        log("  trust broken and repaired: %d records" % n_trust)
+    n_gaps = help_gaps.run_day(sim)   # off unless HELP_GAPS is set; last of all, on its own streams
+    if n_gaps:
+        log("  rides, savings circles and mutual aid: %d records" % n_gaps)
     log("  settled: %d records (%.1fs)" % (len(sim.rows), time.time() - t0))
     return sim

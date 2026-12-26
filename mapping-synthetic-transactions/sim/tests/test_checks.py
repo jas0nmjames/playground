@@ -24,9 +24,11 @@ FUNDING_LEVELS = {"", "federal", "state", "local", "mixed", "private", "philanth
 FRICTION_TAGS = {"wait", "distance", "no_transit", "hours_mismatch", "missing_document", "language", "disability_access",
                  "digital_barrier", "fee", "insufficient_funds", "pending_hold", "benefits_cliff", "eligibility_confusion",
                  "out_of_stock", "outage", "caregiving_conflict", "schedule_volatility", "scam_attempt", "price_spike",
-                 "paperwork", "repeat_trip", "other"}
+                 "paperwork", "repeat_trip", "other", "theft", "short_pay"}      # the last two only with TRUST (trust.py)
 LENS_TAGS = {"consumer_finance", "labor", "aging", "farmworker", "land_use", "disability", "rural", "housing", "health_cost",
-             "education", "small_business", "public_finance", "family_care", "digital_access", "community"}
+             "education", "small_business", "public_finance", "family_care", "digital_access", "community", "trust"}   # "trust" only with TRUST
+# evidence files only (decision E4, plan 2.3 I1b): who a finding speaks to; never on a record
+EVIDENCE_ONLY_TAGS = {"race_ethnicity", "gender", "immigration"}
 # evidence/README.md's relation_to_sim vocabulary; "counterpart" (pass E) marks what absorbs a friction, such as help between households
 RELATION_TO_SIM = {"", "confirms", "contradicts", "sizes_differently", "adds_missing_job", "adds_texture", "counterpart"}
 DISTRICTS = {"", "D1", "D2", "D3", "D4", "D5", "D6"}
@@ -191,4 +193,4 @@ def test_evidence_uses_the_same_vocabularies():
     path = os.path.join(os.path.dirname(SIM_DIR), "evidence", "evidence.csv")
     rows = read_csv(path)
     assert {r["relation_to_sim"] for r in rows} <= RELATION_TO_SIM
-    assert {t for r in rows for t in r["lens_tags"].split(";") if t} <= LENS_TAGS
+    assert {t for r in rows for t in r["lens_tags"].split(";") if t} <= LENS_TAGS | EVIDENCE_ONLY_TAGS

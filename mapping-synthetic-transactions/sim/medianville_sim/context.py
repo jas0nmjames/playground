@@ -164,7 +164,7 @@ def assumption_rows(sim, S=None):
       "allowed amounts; billed charges are not modeled separately", "estimate")
     a("prescriptions", "generic cash price median $28, brand $520; plans pay on 45% / 82% of cash price; copays by coverage", "amount_gross shows the cash price, with copay and plan payment beside it", "estimate")
     a("health care use", "doctor visits 1.8 to 7.5 a year by age; emergency visits 0.42 per person a year; about 24 admissions a day", "national ambulatory and hospital use rates", "estimate")
-    a("vital and moving rates", "births 10.7 and deaths 9.2 per 1,000 a year; marriages about 6 and divorces 2.4 per 1,000; 9 household moves and 4.4 eviction filings a day", "national rates applied to 100,000 residents; counts rounded at random to the nearest whole event", "estimate")
+    a("vital and moving rates", "births 10.7 and deaths %s per 1,000 a year; marriages about 6 and divorces 2.4 per 1,000; 9 household moves and 4.4 eviction filings a day" % ("9.1 (NCHS 2024 final)" if sim.cfg.get("DEATHS_2024") else "9.2"), "national rates applied to 100,000 residents; counts rounded at random to the nearest whole event", "estimate")
     a("overdraft", "13% / 5% of non-affluent / affluent accounts opted in; fee $25 to $34; returned-payment fee $15 to $35", "sets how short accounts fail", "estimate")
     a("ATM fees", "22% of withdrawals out of network (47% rural, 57% online-bank customers); $5.50 to $7.00 combined", "bank deserts raise out-of-network use", "estimate")
     a("small-dollar credit", "payday loans $200 to $500 at $15 to $17.50 per $100; title loans 25% a month; pawn 22% a month; earned-wage advances $40 to $150 for $2.99 to $5.99", "typical storefront terms", "estimate")
@@ -186,7 +186,37 @@ def assumption_rows(sim, S=None):
     a("scam attempts", "0.42% of adults (0.67% of those 65 and older) deal with one; 1.4% lose money", "frequency of fraud contacts", "estimate")
     a("consumer expenditure shares", "housing 33.9%, transportation 16.5%, food 13.0%, insurance and pensions 12.4% (2025); healthcare 7.9%, entertainment 4.6%, apparel 2.5%, education 2.0% (2024)",
       "comparison targets in summary.md", "BLS Consumer Expenditure Surveys")
+    if P.get("TRUST"):
+        trust_assumptions(a)
+    if P.get("HELP_GAPS"):
+        gaps_assumptions(a)
     return A
+
+
+def trust_assumptions(a):
+    """Rows for the trust records (trust.py; reference/medianville-trust-design.md). Written only when TRUST is on."""
+    a("card fraud", "16% of adults a year; 27% first hear from their bank; 9.4% (credit) and 18.5% (bank card) not made whole",
+      "one answer for every dispute that starts; the people who hear today are not the people who filed today", "SHED 2025; BJS 2021")
+    a("scam losses", "8% of adults a year have non-card fraud and 65% of them lose money; not fully repaid: debit 40%, payment app 66%, bank transfer 51%, crypto 83%",
+      "varies by income and by age (60 and older 14% less often, larger losses); a loss cannot be more than the person has", "SHED 2025; FTC 2024")
+    a("scam details", "spread of losses, how much a part refund returns, and the story told", "no source sets these", "estimate")
+    a("household theft", "thefts from home 85.2, break-ins 10.5, cars 6.3 per 1,000 households a year; urban, suburban and rural ratios 181.6 : 96.1 : 48.3",
+      "varies only by urban, suburban and rural; never by race, income or single district; violent crime and vandalism are left out", "BJS NCVS 2025 (preliminary) and 2024")
+    a("what was stolen", "bikes, packages, tools, phones; $15 to $900; cars around $11,000; $500 deductible", "no source sets these", "estimate")
+    a("police reports", "19% of thefts, 43% of break-ins and 72% of car thefts are reported; 17% solved", "police appear only as somewhere people may report to", "BJS NCVS 2024; FBI 2025")
+    a("shorted pay", "4.4% of workers, 11.5% in the lowest-paid third; about $110 for each week of pay, at most 35% of the check",
+      "partial: the source counts pay below the minimum wage and misses unpaid overtime and kept tips; government employers left out", "Cleveland Fed 2025; estimate for the cap and the split")
+    a("people who step in", "2 scams stopped, 6 packages taken in and about 3 visits after a loss a day", "no rate exists; the visits are existing neighbor help with a new reason", "estimate")
+
+
+def gaps_assumptions(a):
+    """Rows for the community help that was missing (help_gaps.py). Written only when HELP_GAPS is on."""
+    a("rides to health care", "someone from a home with no car who is driven to care is driven by a relative or neighbor with a car who is free then", "where nobody is, the trip names no driver", "estimate")
+    a("appointments missed for lack of a ride", "5% of adults a year: 13% without a car, 4% with one", "varies only by having a car; the survey asked about care gone without, not booked appointments", "Urban Institute, June 2022 (read in news coverage)")
+    a("savings circles", "10% of immigrant households and 1% of others belong; ten members; $100 in, $1,000 out", "no national count exists, so membership is an estimate; the amounts are the study's typical ones", "estimate; U.S. Financial Diaries for amounts")
+    a("mutual aid", "6% of adults, in groups of about 20 neighbors; each gives or receives about once a month", "no national count exists", "estimate")
+    a("help after a birth or a hospital admission", "one household in three gets a meal, child care or a hand with the house that day", "no rate exists", "estimate")
+    a("free tax help volunteers", "one for every three returns; the rest volunteer elsewhere", "34 returns a volunteer in a season, over about ten shifts", "IRS 2026; estimate for the shifts")
 
 
 def write_assumptions(sim, path, S=None):

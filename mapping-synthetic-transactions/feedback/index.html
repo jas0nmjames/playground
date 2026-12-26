@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send feedback · Medianville</title>
+<meta name="description" content="Tell Jason James, who made Medianville, what looks wrong, confusing or missing.">
+<link rel="canonical" href="https://medianville.jasonjames.works/feedback/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../feedback/page.css">
+<link rel="stylesheet" href="../feedback/feedback.css">
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+  <div class="brand">
+    <b>Medianville</b>
+    <span class="chip">Simulated city · no real people</span>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">The city</a>
+    <a href="../explorer/">Data</a>
+    <a href="../externalities/">Externalities</a>
+    <a href="../about/">About</a>
+    <a href="../feedback/" aria-current="page">Feedback</a>
+  </nav>
+</header>
+
+<main id="content">
+<article>
+  <h1>Send feedback</h1>
+  <p class="fb-lede">What looks wrong, confusing or missing? It goes to Jason James, who made Medianville.</p>
+  <!-- The one copy of the form. Netlify reads it from this file when it deploys (data-netlify) and takes the messages; feedback.js
+       lifts it from here to open it over the city. Renaming a field hides the older messages' values in Netlify's list. -->
+  <form class="fb-form" name="feedback" method="POST" action="/feedback/sent/" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="feedback">
+    <input type="hidden" name="subject" value="Medianville feedback">
+    <p class="fb-trap" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="fb-about" hidden>
+      <p><b></b><span>Sent with your message, so Jason can find it</span></p>
+      <button type="button">Remove</button>
+      <input type="hidden" name="about" value="">
+    </div>
+    <fieldset>
+      <legend>What kind of feedback? <span>(optional)</span></legend>
+      <div class="fb-kinds">
+        <label><input type="radio" name="kind" value="Something looks wrong"><span>Something looks wrong</span></label>
+        <label><input type="radio" name="kind" value="Something’s confusing"><span>Something’s confusing</span></label>
+        <label><input type="radio" name="kind" value="An idea"><span>An idea</span></label>
+        <label><input type="radio" name="kind" value="Something else"><span>Something else</span></label>
+      </div>
+    </fieldset>
+    <label class="fb-field"><b>Your message</b><textarea name="message" rows="4" maxlength="5000" required></textarea></label>
+    <label class="fb-field"><b>Email <span>(optional, only if you’d like a reply)</span></b><input type="email" name="email" autocomplete="email" maxlength="254"></label>
+    <p class="fb-use"><b>How this is used.</b> Only to improve Medianville and to reply if you leave an email. It won’t be published. Netlify, which hosts this site, stores it along with your IP address and browser type, and it’s checked for spam by Akismet. Please leave out private details, yours or anyone else’s.</p>
+    <p class="fb-error" role="alert"></p>
+    <button type="submit" class="fb-send">Send</button>
+  </form>
+</article>
+<footer>
+  <p>Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="../">The city</a> · <a href="../explorer/">Data</a> · <a href="../about/">About</a> · <a href="../impact/">Impact</a></p>
+  <p>Privacy-friendly analytics by <a href="https://plausible.io/">Plausible</a></p>
+</footer>
+</main>
+<script src="feedback.js"></script>
+</body>
+</html>

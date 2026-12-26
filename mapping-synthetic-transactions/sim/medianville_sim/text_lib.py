@@ -536,7 +536,7 @@ T["caregiving_at_home"] = k("care for a family member", ["When someone in my hom
                             ["Helped my {rel} ({age}) with {tasks}.", "Unpaid care at home: {tasks}."])
 T["caregiving_visit"] = k("check on a relative", ["When my relative lives alone and needs help, I want to stop by, so I can make sure they are all right.",
                                                 "When I am the one family member nearby, I want to visit after work, so I can handle what they cannot."],
-                          ["Drove over to help my relative ({age}) with {tasks}.", "Visit for {tasks}."])
+                          ["{went} to help my relative ({age}) with {tasks}.", "Visit for {tasks}."])
 T["escort_to_appointment"] = k("take a family member to an appointment", "When my relative cannot get to the doctor alone, I want to take them, so I can hear what the doctor says.",
                                ["Took my {rel} to {org}.", "Drove and waited at {org}."])
 T["hospital_bedside_time"] = k("be at the hospital with family", "When someone I love is admitted, I want to be at the bedside, so I can speak for them.", "At {org} with my {rel}.")
@@ -668,3 +668,39 @@ T["volunteering"] = k("volunteer", ["When an organization I believe in needs han
                                    "When there is a shift to fill, I want to sign up, so I can do my part for the place I live.",
                                    "When I have a few free hours, I want to put them toward something that matters, so I can feel part of the community."],
                       ["Volunteered at {org}: {role}.", "A shift at {org}, {role}.", "Gave a few hours to {org} by {role}."])
+# ------------------------------------------------------------------------------------------------ when trust breaks, and who repairs it
+# (medianville_sim/trust.py; reference/medianville-trust-design.md). Say what the person was trying to do and what came back. No
+# "fell for" or "should have", nothing about how it was done or who did it, and no hope added where nothing came back.
+T["fraud_alert"] = k("answer a fraud alert", "When my bank asks about a charge, I want to answer right away, so I can stop the next one.",
+                     ["{org} asked about a ${amt} charge. It was not theirs.", "A message from {org} about a ${amt} charge; answered no."])
+T["dispute_answered"] = k("settle a disputed charge", "When I have disputed a charge, I want to get a final answer, so I can know what is in my account.", "{say}")
+T["replacement_card_set_up"] = k("set up a new card", "When my old card number is shut off, I want to move my bills to the new one, so I can keep them paid on time.",
+                                 ["The new card from {org} came. Moved the automatic payments to it.", "Set up the replacement card from {org} and updated the bills that use it."])
+T["scam_reported_to_bank"] = k("report a scam payment", "When money has gone to a scam, I want to tell {org} fast, so I can have a chance of getting it back.", "Told {org} about the ${amt}. A claim is open.")
+T["scam_claim_answered"] = k("hear back about a scam claim", "When I have reported a scam, I want to hear what can be returned, so I can plan around what is gone.",
+                             "{say} The answer came from {org}, on a payment made with {via}.")
+T["scam_interrupted"] = k("check before sending money", "When someone says I have to pay right now, I want to check with somebody first, so I can keep my money.",
+                          "Was about to send ${amt} after {how}. {say}, and nothing was sent.")
+T["theft_from_home"] = k("use something of mine", "When I reach for something I own, I want to find it where I keep it, so I can get on with the day.", "{doing}. {gone}, worth about ${amt}.{told}")
+T["break_in"] = k("come home", "When I come home, I want to find it the way I left it, so I can rest.", "Came home and someone had been inside. {missing}{told}")
+T["car_stolen"] = k("get to the car", "When I head out, I want to find the car where I parked it, so I can get where I need to be.", "Went out to the car. It was gone, worth about ${amt}.{told}")
+T["police_report"] = k("report a theft", "When something of mine is stolen, I want to report it, so I can have it on record.", "Reported {thing} to police and got a report number. Nothing back yet.")
+T["police_report_followup"] = k("ask about a police report", "When I have reported a theft, I want to know if anything came of it, so I can stop wondering.", "Asked about the report on {thing}. {say}")
+T["car_theft_claim"] = k("file a claim for the car", "When my car is stolen, I want to file the claim today, so I can replace it sooner.", "Filed a claim for the stolen car with {org}. No answer yet.")
+T["car_theft_claim_paid"] = k("get paid for a stolen car", "When my car is not coming back, I want to have the claim paid, so I can buy another.", "{org} paid ${amt} for a stolen car, after the ${ded} deductible.")
+T["pay_came_up_short"] = k("get paid for my hours", "When I check my pay against my hours, I want to see every hour paid, so I can cover what I planned to.",
+                           ["The check from {org} was ${paid} before taxes. The hours came to ${due}, so ${amt} is missing.", "Pay from {org} was ${amt} short of the hours worked."])
+T["back_pay"] = k("get back pay", "When I was paid less than I earned, I want to get the difference, so I can catch up.", "${amt} from {org} for earlier work, after a Labor Department case.")
+T["snap_theft_call"] = k("report stolen SNAP benefits", "When my benefits are gone, I want to know what the state can do, so I can feed my family this month.",
+                         "Called about ${amt} in stolen SNAP benefits. A new card is coming. The money will not be replaced.")
+# ------------------------------------------------------------------------------------------------ the community help that was missing
+# (medianville_sim/help_gaps.py; reference/medianville-community-help-gaps-design.md)
+T["appointment_missed_no_ride"] = k("get to an appointment", "When I have an appointment and no way to drive there, I want to find a ride, so I can get the care I need.",
+                                    ["Could not get to an appointment at {org}: nobody was free to drive.", "Called around for a ride to {org}. Nobody was free, so the appointment was missed."])
+T["savings_circle_payment"] = k("pay into the savings circle", "When a payment is due in our savings circle, I want to put in my share, so I can count on the whole pot when my turn comes.",
+                                "Paid ${amt} into the savings circle, round {round} of {of}.{front}")
+T["savings_circle_payout"] = k("take my turn at the pot", "When my turn comes in our savings circle, I want to receive the whole pot, so I can pay for something bigger than one check covers.",
+                               "Round {round} of {of} in the savings circle, and my turn. The pot was ${pot}.")
+T["mutual_aid"] = k("help through the neighborhood group", ["When someone in our group asks for something I have, I want to pass it along, so I can ask when it is my turn.",
+                                                          "When a message goes around our group, I want to answer the ones I can, so I can keep help moving in both directions."],
+                    ["{did} after someone in the neighborhood group asked.", "A message in the neighborhood group. {did}."])
