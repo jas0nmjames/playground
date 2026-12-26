@@ -1857,7 +1857,8 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // No random draws: the buildings and everything numbered from them are unchanged.
 const LIMITED = new Set(['interstate', 'spur', 'ramp', 'toll']);
 // what a connector needs to know of the drawn roads: the segments near a box, a segment's road, and whether a link p -> q may be drawn
-function linkTools(R, maxLen) {
+// under: the raised highways a link may pass beneath (streets have always run under the spur's deck; nothing goes under a ramp or the Parkway)
+function linkTools(R, maxLen, under = '') {
   const S = R._seg;
   const segsNear = (x0, z0, x1, z1) => { const out = []; const C = 200; const seen = new Set();
     for (let i = Math.floor(Math.min(x0, x1) / C); i <= Math.floor(Math.max(x0, x1) / C); i++) for (let j = Math.floor(Math.min(z0, z1) / C); j <= Math.floor(Math.max(z0, z1) / C); j++) { const l = R._grid.get(R._ck(i, j)); if (l) for (const s of l) if (!seen.has(s)) { seen.add(s); out.push(s); } }
@@ -1865,7 +1866,7 @@ function linkTools(R, maxLen) {
   const roadOf = (s) => ROADS[S.RD[s]];
   const ok = (p, q, fromRoad) => { // the connector p -> q: clear of buildings, limited-access roads, keep-outs; water only as allowed
     const L = hyp(q[0] - p[0], q[1] - p[1]); if (L < 1 || L > maxLen) return false;
-    for (const s of segsNear(p[0] - 5, p[1] - 5, q[0] + 5, q[1] + 5)) { const r = roadOf(s); if (LIMITED.has(r.kind) && segsCross(p, q, [S.X0[s], S.Z0[s]], [S.X1[s], S.Z1[s]])) return false; }
+    for (const s of segsNear(p[0] - 5, p[1] - 5, q[0] + 5, q[1] + 5)) { const r = roadOf(s); if (LIMITED.has(r.kind) && r.kind !== under && segsCross(p, q, [S.X0[s], S.Z0[s]], [S.X1[s], S.Z1[s]])) return false; }
     const half = 6.5, x0 = Math.min(p[0], q[0]) - 40, x1 = Math.max(p[0], q[0]) + 40, z0 = Math.min(p[1], q[1]) - 40, z1 = Math.max(p[1], q[1]) + 40;
     for (let i = Math.floor(x0 / BHC); i <= Math.floor(x1 / BHC); i++) for (let j = Math.floor(z0 / BHC); j <= Math.floor(z1 / BHC); j++) { const l = BH.get(bhk(i, j)); if (l) for (const b of l) if (b._poly && segPolyDist(p[0], p[1], q[0], q[1], b._poly) < half) return false; }
     let river = 0, creek = 0; const n = Math.max(2, Math.ceil(L / 4));
@@ -1932,20 +1933,24 @@ async function connectIslands() {
 }
 
 // ================= main roads that stop short =================
-// A main road that ends within REACH of a street it should meet left a gap the router could not cross (it only bridges separate pieces), so
+// A main road that ends within NEAR metres of a street it should meet left a gap the router could not cross (it only bridges separate pieces), so
 // Downtown to Garfield Park, 1.5 miles apart, was a 7.5 mile drive. Each such end is carried on to that street: straight on if it can be, else by the
 // shortest clear link, by the same rules as the connectors above. An end whose street is already a short drive away is left alone.
-const REACH = 130, MAIN_KINDS = new Set(['section', 'county', 'state', 'route', 'avenue', 'arterial', 'boulevard']);
-async function joinShortEnds() {
+// The spur stands on a deck, so an avenue it cut off may pass under it: the inner suburbs are one place either side of it.
+const NEAR = 130, MAIN_KINDS = new Set(['section', 'county', 'state', 'route', 'avenue', 'arterial', 'boulevard']);
+// A second pass reaches further (FAR) for the few ends that leave whole neighborhoods apart: only where the way round is over DETOUR metres.
+const FAR = 420, DETOUR = 6000;
+async function joinShortEnds(REACH = NEAR, least = 0) {
   const { Router } = createRequire(import.meta.url)(path.join(ROOT, 'city', 'route.js'));
   const added = [], blocked = new Set();
-  for (let round = 0; round < 8; round++) { // a join can shorten the way round for the next one, so each round looks again
+  for (let round = 0; round < 60; round++) { // a join can shorten the way round for the next one, so each round looks again
     const R = new Router(ROADS); await R.build(1e9, () => Promise.resolve());
-    const g = R.g, S = R._seg, { segsNear, roadOf, ok } = linkTools(R, REACH), links = [];
+    const g = R.g, S = R._seg, { segsNear, roadOf, ok } = linkTools(R, REACH, 'spur'), links = [];
     for (let i = 0; i < g.V; i++) {
-      if (g.deg[i + 1] - g.deg[i] !== 1) continue;
-      const e = g.adj[g.deg[i]]; if (g.seg[e] < 0) continue;
-      const from = roadOf(g.seg[e]); if (!MAIN_KINDS.has(from.kind)) continue;
+      // a dead end; on the second pass also a main road's own last corner, where only a side street goes on
+      const mains = []; for (let k = g.deg[i]; k < g.deg[i + 1]; k++) { const e2 = g.adj[k]; if (g.seg[e2] >= 0 && MAIN_KINDS.has(roadOf(g.seg[e2]).kind)) mains.push(e2); }
+      if (mains.length !== 1 || (!least && g.deg[i + 1] - g.deg[i] !== 1)) continue;
+      const e = mains[0], from = roadOf(g.seg[e]);
       const x = g.nx[i], z = g.nz[i], o = g.from[e] === i ? g.to[e] : g.from[e], dl = hyp(x - g.nx[o], z - g.nz[o]) || 1, ux = (x - g.nx[o]) / dl, uz = (z - g.nz[o]) / dl;
       const cand = [];
       for (const s of segsNear(x - REACH, z - REACH, x + REACH, z + REACH)) {
@@ -1958,17 +1963,18 @@ async function joinShortEnds() {
       cand.sort((a, b) => a.cost - b.cost || a.q[0] - b.q[0] || a.q[1] - b.q[1]);
       let hit = null, shut = false;
       for (const k of cand) {
-        const way = R._route(x, z, k.q[0], k.q[1]); if (way && way.len < k.L * 4 + 60) { hit = null; shut = false; break; } // already a short drive
+        const way = R._route(x, z, k.q[0], k.q[1]); if (!way) continue; // (the router finds no street piece at the very corner)
+        if (way.len < Math.max(k.L * 4 + 60, least)) { if (least) continue; hit = null; shut = false; break; } // already a short drive
         if (ok([x, z], k.q, from)) { hit = k; break; } shut = true;
       }
       if (hit) links.push({ p: [x, z], q: hit.q, from, L: hit.L }); else if (shut) blocked.add(from.name + ' at ' + Math.round(x) + ', ' + Math.round(z));
     }
     if (!links.length) break;
     links.sort((a, b) => a.L - b.L || a.p[0] - b.p[0] || a.p[1] - b.p[1]);
-    const used = []; // one join a round near any spot, so two ends that face each other are not joined twice
-    for (const k of links) { if (used.some((u) => hyp(u[0] - k.p[0], u[1] - k.p[1]) < REACH * 2)) continue; used.push(k.p); added.push(addRoad(STREETS.get(k.from.street_id), [k.p, k.q], {}, true)); }
+    const used = []; // one join a round near any spot, so two ends that face each other are not joined twice (the second pass: one at a time, the shortest first, since each can spare many others)
+    for (const k of links) { if (least && used.length) break; if (used.some((u) => hyp(u[0] - k.p[0], u[1] - k.p[1]) < REACH * 2)) continue; used.push(k.p); added.push(addRoad(STREETS.get(k.from.street_id), [k.p, k.q], {}, true)); }
   }
-  console.log(`  main roads carried on to the street they stop short of: ${added.length} (${added.map((r) => r.name).join('; ')})`);
+  console.log(`  main roads carried on to the street they stop short of (within ${REACH} m): ${added.length} (${added.map((r) => r.name).join('; ')})`);
   if (blocked.size) console.log(`  left short, something stands in the way: ${[...blocked].join('; ')}`);
 }
 
@@ -1982,6 +1988,7 @@ async function main() {
   for (const G of GRIDS) drawGridRoads(G);
   await connectIslands();
   await joinShortEnds();
+  await joinShortEnds(FAR, DETOUR);
   attachStreets();
   for (const b of B) { b.cell = cellFor(b); delete b._poly; delete b._rad; delete b._st; delete b._pr; }
   checkCapacity();
