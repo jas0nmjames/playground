@@ -1,4 +1,4 @@
-// The lights follow the records (decision 3.92): opening hours read as written, then on the storm day that a home without power is dark for exactly its
+// The lights follow the records (decision 3.93): opening hours read as written, then on the storm day that a home without power is dark for exactly its
 // outage in both cities, that businesses close, that night-shift homes keep other hours, and that Full scale draws fewer lit windows because of it.
 const assert = require('assert'), path = require('path');
 const { chromium, serve, open } = require('./helper.cjs');
@@ -37,6 +37,15 @@ const { chromium, serve, open } = require('./helper.cjs');
     const lit = async (name) => { await p.waitForTimeout(2500); const shot = await p.locator('#L-full canvas').first().screenshot(process.env.SHOTS ? { path: path.join(process.env.SHOTS, name + '.png') } : {}); return p.evaluate(async (b64) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(im.width, im.height).getContext('2d'); c.drawImage(im, 0, 0); const d = c.getImageData(0, 0, im.width, im.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i] - d[i + 2] > 40) n++; return n; }, shot.toString('base64')); };
     const now = await lit('records'); await p.evaluate(() => FullView._unlit()); const before = await lit('hour-alone');
     console.log('homes out in view', f, 'warm pixels', now, 'against', before); assert.ok(now < before - 8, 'fewer windows are lit where the power is out');
-    assert.deepStrictEqual(o.log.errors, []);
+    assert.deepStrictEqual(o.log.errors, []); await o.ctx.close();
+
+    // a phone lets go of a chunk's arrays once they are drawn (decision 3.92): chunks shown before the day's data came in still get their lights
+    const ph = await open(url, browser, { width: 390, height: 844, throttle: false, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), q = ph.page; let go; const held = new Promise((r) => { go = r; });
+    await q.route('**/*.zip', async (rt) => { await held; await rt.continue(); }); await q.goto(url + '?intro=0&run=v2-2027-01-19'); await q.waitForFunction(() => window.App && App.views && App.views.mini, null, { timeout: 60000 });
+    await q.evaluate(async () => { App.setPlaying(false); await App.setView('full'); }); await q.waitForFunction(() => App.views.full._litChunks().shown >= 2, null, { timeout: 90000 });
+    const early = await q.evaluate(() => ({ ...App.views.full._litChunks(), real: !!H.realLoaded })); go();
+    await q.waitForFunction(() => { const c = App.views.full._litChunks(); return H.realLoaded && c.lit >= 2 && c.lit === c.shown; }, null, { timeout: 120000 });
+    console.log('phone', JSON.stringify(early), JSON.stringify(await q.evaluate(() => App.views.full._litChunks()))); assert.ok(!early.real && early.lit === 0 && early.shown >= 2, 'nothing is lit by record before the day is in');
+    assert.deepStrictEqual(ph.log.errors, []);
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

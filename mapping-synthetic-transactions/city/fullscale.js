@@ -237,16 +237,33 @@ function showDetail(k, d) {
   addFineMeshes(k, d, meshes);
   return meshes;
 }
-function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true); }
-// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
+function hideDetail(k) {
+  const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true);
+  if (e.lean) { V.cache.splice(V.cache.indexOf(e.entry), 1); V.cacheBytes -= e.entry.bytes; } // nothing of it is left to keep
+}
+// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB (a phone has its own rule, below).
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
 // textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
+// A phone (decision 3.92) keeps no copy on the CPU: a chunk's arrays are let go as they reach the GPU, and a chunk that leaves is built again
+// if the camera comes back. Its budget, 96 MB, then also limits what is shown: past PHONE_NEAR metres a chunk stays as far-city boxes until there is room.
+const PHONE_NEAR = 450;
 const phoneScreen = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; /* no matchMedia */ } };
-export const cacheBudget = () => (phoneScreen() ? 48 : 120) * 1048576;
+export const cacheBudget = () => (phoneScreen() ? 96 : 120) * 1048576;
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
 const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.pool) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
 const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
+const letGo = function () { this.array = null; };
+// a phone's chunk: count what its new meshes hold, and drop each array once the GPU has it
+function lean(entry, meshes) {
+  for (const m of meshes) if (m.userData.bytes == null) {
+    const g = m.geometry, at = [...Object.values(g.attributes), g.index]; m.userData.bytes = at.reduce((n, a) => n + a.array.byteLength, 0);
+    for (const a of at) a.onUpload(letGo);
+  }
+  const d = entry.data; entry.data = { tier: d.tier, carsDecor: d.carsDecor, stale: d.stale, litRev: d.litRev, flat: [] };
+  entry.bytes = meshes.reduce((n, m) => n + m.userData.bytes, 0);
+  V.cacheBudget = V.cacheBudget || cacheBudget(); V.cacheBytes = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
+}
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -266,26 +283,35 @@ function depthLayers() {
 }
 function detailTick() {
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
-  const Rin = q.kit, Rout = Rin * 1.4;
+  const phone = phoneScreen(), Rin = q.kit, Rout = Rin * (phone ? 1.15 : 1.4);
   if (!near) { for (const k of [...V.detail.keys()]) hideDetail(k); return; }
   if (!V.vehSeen && vehReady()) { V.vehSeen = true; for (const e of V.cache) if (e.data && e.data.carsDecor) e.data.stale = true; } // the household data is in: driveway cars follow it
+  // the day's data has come in: a phone kept no arrays to fill, so a chunk shown before it is built again, one a frame (city/day-lights.js)
+  const unlit = (e) => e.lean && e.entry.data && e.entry.data.litRev !== MVLights.rev && vehReady();
+  for (const [k, e] of V.detail) if (unlit(e)) { hideDetail(k); break; }
   const tier = TIER[V.q];
   for (const [k, e] of V.detail) { // one shown chunk a frame is brought up to the quality (or refreshed)
-    const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale)) continue;
+    const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale) || unlit(e)) continue;
     upgradeData(e.entry); for (const m of e.meshes.filter((m) => m.userData.tier)) { V.scene.remove(m); m.geometry.dispose(); } e.meshes = e.meshes.filter((m) => !m.userData.tier);
-    relight(e.entry); addFineMeshes(k, e.entry.data, e.meshes); trimCache(e.entry); break;
+    relight(e.entry); addFineMeshes(k, e.entry.data, e.meshes); if (phone) lean(e.entry, e.meshes); else trimCache(e.entry); break;
   }
-  for (const e of V.detail.values()) if (e.entry && relight(e.entry)) { // one shown chunk a frame, when the day's data has come in
+  for (const e of V.detail.values()) if (!e.lean && e.entry && relight(e.entry)) { // one shown chunk a frame, when the day's data has come in
     for (const [f, layer] of LIT) { const p = e.entry.data[f], m = p && p.lit && e.meshes.find((x) => x.userData.layer === layer); if (m) m.geometry.setAttribute('aL', new THREE.BufferAttribute(p.lit, 4)); }
     break;
   }
-  let want = null, wd = 1e18;
+  let want = null, wd = 1e18, last = null, ld = 0; // the nearest chunk to add, and the farthest one shown
   for (const [k, c] of V.chunks) {
     const d = Math.hypot((c.cx + 0.5) * CH - cam.x, (c.cz + 0.5) * CH - cam.z);
-    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); continue; }
+    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); else if (d > ld) { ld = d; last = k; } continue; }
     if (d < Rin + 100 && d < wd && c.list.length) { wd = d; want = k; }
   }
   if (!want) return;
+  if (phone) {
+    if (V.cacheBytes > V.cacheBudget) { if (ld > Math.max(wd + 150, PHONE_NEAR)) hideDetail(last); else if (wd > PHONE_NEAR) return; } // full: a nearer chunk takes the farthest one's place
+    const e = { k: want, data: buildDetail(want), bytes: 0 }; relight(e); const meshes = e.data ? showDetail(want, e.data) : [];
+    V.cache.push(e); if (e.data) lean(e, meshes);
+    V.detail.set(want, { meshes, entry: e, lean: true }); V.farCity.show(want, false); return;
+  }
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
   if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
@@ -582,6 +608,13 @@ const FullView = {
     return V.loadP;
   },
   frame,
+  // the other city is on screen: give back the picture's buffers and the street detail. The next frame drawn makes them again (decision 3.92)
+  rest() {
+    if (!V.built) return;
+    for (const k of [...V.detail.keys()]) hideDetail(k);
+    if (V.post) for (const t of Object.values(V.post.RT)) t.dispose();
+    if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } V.shadowKey = '';
+  },
   onRecord() {},
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
@@ -749,7 +782,8 @@ const FullView = {
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
   _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.87)
-  _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.92)
+  _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.93)
+  _litChunks: () => { let n = 0; for (const e of V.detail.values()) if (e.meshes.some((m) => m.userData.layer === 'detail' && m.geometry.attributes.aL)) n++; return { lit: n, shown: V.detail.size }; }, // tests
   _unlit: () => { for (const e of V.detail.values()) for (const m of e.meshes) m.geometry.deleteAttribute('aL'); }, // tests: the hour alone decides
   _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },

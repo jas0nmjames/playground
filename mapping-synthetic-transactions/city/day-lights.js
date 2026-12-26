@@ -1,4 +1,4 @@
-// ===== Medianville · lights that follow the records (decision 3.92) =====
+// ===== Medianville · lights that follow the records (decision 3.93) =====
 // After dark, a lit window stands for someone. Both cities ask this file whose window it is and whether it is lit:
 //   a home      goes dark while its household's power is out (the day's utilities.power_outage records: start, and minutes until it came back),
 //               and keeps other hours when someone in it works nights (persons.csv, work_schedule = night);
