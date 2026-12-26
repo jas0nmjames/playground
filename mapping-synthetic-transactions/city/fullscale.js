@@ -746,7 +746,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
-  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.84)
+  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.87)
   _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.88)
   _unlit: () => { for (const e of V.detail.values()) for (const m of e.meshes) m.geometry.deleteAttribute('aL'); }, // tests: the hour alone decides
   _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)

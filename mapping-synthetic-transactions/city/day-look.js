@@ -1,4 +1,4 @@
-// ===== Medianville · how a day looks (decision 3.84) =====
+// ===== Medianville · how a day looks (decision 3.87) =====
 // One place for what the calendar and the weather change in the picture, read by both cities (the Miniature in index.html, Full scale in
 // fs-look.js and fullscale.js): the sun's path, how much leaf the trees hold and what colour it is, lawns, fields, snow, cloud and haze.
 // It only reads a run's own date and weather (data/runs/manifest.json). The simulator says "storm" and "heat" and no more, so the snow, the
