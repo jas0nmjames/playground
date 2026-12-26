@@ -808,17 +808,6 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
 - **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
 
-### 3.88 The 1965–90 growth era is built along the roads
-- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
-- **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
-- **A call made by eye:** Jason picked the layout along the roads over one belt to the south, and the colors of today, fifty years on, over the colors of the year they were built: original wood and brick beside homes that have since been painted, re-sided and re-roofed.
-- **People move once, on paper:** 9,389 households change address, inside their own district, and none of their records change. Everyone whose building still stands keeps their address. That is more than the 3,000 homes, because reshaping the inner suburbs moves most of their households too; doing both at once means nobody moves twice.
-- **What stays put:** the six mapped blocks of the Systems lens, Larkin Avenue included. The number of homes in each district is the same as before: the new homes come from outer-suburb phases dated 1991–92 and 2006 on, whose land goes back to fields.
-- **Old links still work:** a link made on either earlier plan opens the building that now holds the same people or organization. Plan-v2 stays published for the archived viewers.
-- **Not built:** the mall and the low offices of the time.
-- **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
-- **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
-
 ### 3.85 The street at eye level: signs name who is there, and cars look like cars
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** On Balanced and High, a building is lettered with its landmark's name, or else with the name of the organization at its address, the same name its records carry. This widens 3.36, where only landmarks were lettered: 137 of the 1,820 organizations stood in a named landmark, and the other storefronts were blank. All 1,736 buildings that hold an organization now have a sign. The branch is left off ("Copper Kettle Coffee", not "Copper Kettle Coffee – Eastgate"), and a chain has one look everywhere.
@@ -836,6 +825,17 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Far flags drawn small but through buildings; flags close together joined into one with their total.
 - **Cost:** A sight line is worked out for flags within 420 m, again only when the eye has moved half a meter. Test: tests/viewer/street-flags.test.cjs.
 - **Who:** Jason, option A from pictures of all three side by side; built by Claude. **When:** 2026-12-26.
+
+### 3.88 The 1965–90 growth era is built along the roads
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
+- **A call made by eye:** Jason picked the layout along the roads over one belt to the south, and the colors of today, fifty years on, over the colors of the year they were built: original wood and brick beside homes that have since been painted, re-sided and re-roofed.
+- **People move once, on paper:** 9,389 households change address, inside their own district, and none of their records change. Everyone whose building still stands keeps their address. That is more than the 3,000 homes, because reshaping the inner suburbs moves most of their households too; doing both at once means nobody moves twice.
+- **What stays put:** the six mapped blocks of the Systems lens, Larkin Avenue included. The number of homes in each district is the same as before: the new homes come from outer-suburb phases dated 1991–92 and 2006 on, whose land goes back to fields.
+- **Old links still work:** a link made on either earlier plan opens the building that now holds the same people or organization. Plan-v2 stays published for the archived viewers.
+- **Not built:** the mall and the low offices of the time.
+- **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
+- **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
 
 ### 3.89 Every bus meets Downtown, and its riders are matched, not recorded
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
