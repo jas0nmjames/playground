@@ -6,10 +6,10 @@ import pytest
 
 import simulate
 from conftest import TEST_HOUSEHOLDS, read_csv
-from medianville_sim import cardtiming, day_a, day_b, mapmiles, seasonal
+from medianville_sim import cardtiming, day_a, day_b, mapmiles, seasonal, trips
 from medianville_sim.config import NEXT_RUN, PARAMS
 
-SWITCHES = ("SEASONAL_BILLS", "HABITS", "MAP_MILES", "COMMUTE_LEGS", "TRANSIT_HOURS", "CARD_TIMING", "NIGHT_STUDENTS")
+SWITCHES = ("SEASONAL_BILLS", "HABITS", "MAP_MILES", "COMMUTE_LEGS", "TRANSIT_RULES", "CARD_TIMING", "NIGHT_STUDENTS")
 
 
 def run(tmp_path_factory, name, date="2027-03-03", **switches):
@@ -99,11 +99,12 @@ def test_commute_legs_and_usual_shift(all_on):
     recs = {r["record_id"]: r for r in read_csv(os.path.join(out, "records.csv"))}
     assert list(legs[0])[-1] == "org_id"
     work = [x for x in legs if x["leg"] in ("to_work", "from_work")]
-    assert work and all(x["org_id"] for x in work)
+    assert work and all(x["org_id"] and x["person_id"] and not x["record_id"] for x in work)
     for x in work:
-        assert x["mode"] in ("car", "carpool", "transit", "walk", "bike", "rideshare")
-        if x["record_id"]:
-            assert recs[x["record_id"]]["job_category"] == "transportation.transit_ride"
+        assert x["mode"] in ("car", "carpool", "walk", "bike", "rideshare")
+        assert x["end"] == ("place" if x["leg"] == "to_work" else "home")
+    rides = {r for r, v in recs.items() if v["job_category"] == "transportation.transit_ride"}
+    assert rides == {x["record_id"] for x in legs if x["leg"] == "bus_ride"}
     moving = {}
     for x in work:
         moving.setdefault(x["person_id"], []).append((minute(x["start_local"]), minute(x["start_local"]) + int(x["minutes"])))
@@ -119,8 +120,20 @@ def test_commute_legs_and_usual_shift(all_on):
 def test_no_bus_outside_service(all_on):
     _, out = all_on
     times = [minute(r["timestamp_local"]) for r in read_csv(os.path.join(out, "records.csv")) if r["job_category"] == "transportation.transit_ride"]
-    assert times and min(times) >= day_b.FIRST_BUS and max(times) < day_b.LAST_BUS
-    assert day_b.service_time(285) == 300 and day_b.service_time(1390) == 1379 and day_b.service_time(10) is None
+    assert times and min(times) >= day_b.FIRST_BUS and max(times) <= day_b.LAST_BUS
+    assert day_b.service_time(285) == 300 and day_b.service_time(1360) == 1350 and day_b.service_time(1375) is None and day_b.service_time(10) is None
+
+
+def test_bus_only_where_served(all_on):
+    sim, _ = all_on
+    assert not sim.bus_ok("D3", "D3", "D3") and not sim.bus_ok("D1", "D1", "D4") and sim.bus_ok("D4", "D4", "D4") and sim.bus_ok("D2", "D1", "D2")
+    home = {p.pid: p.hh.district for p in sim.persons}
+    assert {home[v[0]] for v in sim.rides.values()} <= {"D1", "D2", "D4"}
+
+
+def test_legs_from_the_simulator_are_kept(all_on):
+    _, out = all_on
+    assert trips.from_simulator(os.path.join(out, "legs.csv")) and trips.had_commutes(out)
 
 
 def test_card_timing(all_on):
@@ -128,16 +141,19 @@ def test_card_timing(all_on):
     rows = read_csv(os.path.join(out, "card_timing.csv"))
     recs = {r["record_id"]: r for r in read_csv(os.path.join(out, "records.csv"))}
     assert list(rows[0]) == cardtiming.COLS
-    pumps = [x for x in rows if x["hold_released_at"]]
+    pumps = [x for x in rows if recs[x["record_id"]]["job_category"] == "transportation.gas_fill_up"]
     tips = [x for x in rows if x["tip_amount"]]
-    assert pumps and tips
-    for x in pumps:
-        assert float(recs[x["record_id"]]["amount_paid_by_user"]) <= float(x["authorized_amount"]) <= max(175, float(recs[x["record_id"]]["amount_paid_by_user"]))
-    for x in tips:
-        assert float(x["authorized_amount"]) + float(x["tip_amount"]) == pytest.approx(float(recs[x["record_id"]]["amount_paid_by_user"]), abs=.011)
+    assert pumps and tips and len({x["record_id"] for x in rows}) == len(rows)
     for x in rows:
-        if x["caused_record_id"]:
-            assert recs[x["caused_record_id"]]["household_id"] == recs[x["record_id"]]["household_id"]
+        r = recs[x["record_id"]]
+        assert r["timestamp_local"] <= x["charged_at"] <= x["posted_at"]
+        assert not x["held_amount"] or float(x["held_amount"]) != float(r["amount_paid_by_user"])
+        if x["led_to"]:
+            assert recs[x["led_to"]]["household_id"] == r["household_id"]
+    for x in pumps:
+        assert not x["held_amount"] or float(x["held_amount"]) > float(recs[x["record_id"]]["amount_paid_by_user"])
+    for x in tips:
+        assert float(x["held_amount"]) + float(x["tip_amount"]) == pytest.approx(float(recs[x["record_id"]]["amount_paid_by_user"]), abs=.011)
 
 
 def test_a_pump_hold_keeps_money_off_the_account():
