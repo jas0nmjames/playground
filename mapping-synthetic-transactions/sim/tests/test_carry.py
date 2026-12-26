@@ -12,11 +12,12 @@ from medianville_sim.carry import LINK_COLS, Carry
 # again: the help jobs add records, and CARE_AT_HOME_CARING_SHARE, SHOP_HOURS and GAS_HOURS move. U6 re-pins records.csv: six
 # organizations renamed and a helped pattern added to every block (text and block columns only). The next-run prep (Dec 23)
 # re-pins all three: the help records' text fits their time, mode and age, family money after a bill shortfall, and sick
-# children covered by a relative or neighbor (both on from Dec 23, Jason).
+# children covered by a relative or neighbor (both on from Dec 23, Jason). The Dec 24 rebuild re-pins all three again: every
+# waiting switch is on (decision 5.19).
 ONE_DAY_SHA256 = {
-    "records.csv": "5f508f0e4c4dc3eb66fe67b3e0e095d36f34557de45c0f858cd7aa4d48887be1",
-    "household_ledger.csv": "5ab4e7c3ef6afe5af72c62a70627bfed14496601dd77329ac677e62d83e16b6b",
-    "summary.md": "0d88495cdad67c8d637e29cae7b02a28ce4b6988af10d317452fb00edb64e6dd",
+    "records.csv": "1f17fa76ac7aa109670972dad1ec6ebaea3a491aedbf8ff537212de66d35625f",
+    "household_ledger.csv": "d835340b1b306c76fb7be710e4c9c9314843b13752971aff669248738478bfc1",
+    "summary.md": "fad3b6190a418d4201739fa3f6a675ca93eedd9291441b8b46c4b882e7742f6d",
 }
 
 

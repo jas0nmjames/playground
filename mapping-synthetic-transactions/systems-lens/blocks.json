@@ -2971,7 +2971,11 @@
      "links": [
       "S2"
      ],
-     "match": [],
+     "match": [
+      {
+       "cat": "^money_services\\.savings_circle_"
+      }
+     ],
      "example": {
       "time": "19:00",
       "title": "Savings circle, $100 paid in",
@@ -3037,6 +3041,35 @@
       "status": "Done · unpaid",
       "type": "Unpaid work",
       "with": "Neighbor"
+     }
+    },
+    {
+     "id": "R11",
+     "n": 11,
+     "cell": [
+      10,
+      2
+     ],
+     "kind": "fail",
+     "title": "Pay that comes up short",
+     "links": [
+      "P5",
+      "EC1"
+     ],
+     "match": [
+      {
+       "cat": "^income\\.pay_came_up_short$"
+      }
+     ],
+     "example": {
+      "time": "07:40",
+      "title": "Paycheck short by $96",
+      "body": "The hours on the stub are six fewer than the hours worked. The rest of the check goes to rent.",
+      "amt": "$96.00",
+      "status": "Not paid",
+      "type": "Short pay",
+      "with": "Employer",
+      "fail": true
      }
     }
    ],

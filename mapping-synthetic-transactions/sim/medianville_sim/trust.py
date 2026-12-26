@@ -1,7 +1,7 @@
 """When trust breaks, and who repairs it (design and targets: reference/medianville-trust-design.md; decision 5.17).
 
 Card fraud, scam losses, household theft, pay that comes up short, and what people and institutions do about them.
-Switch: config TRUST, off until the next rebuild of the published days.
+Switch: config TRUST, on since the rebuild of Dec 24, 2026 (decision 5.19).
 
 Every draw comes from streams of its own (config.side_rng with a "trust" key) and the stage runs after the help jobs, so
 no other record's figures change. Three kinds of existing record change on purpose, in words, tags or links only:

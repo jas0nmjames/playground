@@ -23,27 +23,26 @@ PARAMS = dict(
     # money after some bill shortfalls, and a relative or neighbor takes some sick children so the parent can work
     FAMILY_MONEY=True,
     SICK_CHILD_COVER=True,
-    # the next run's evidence (plan 2.5, Dec 23): all off here, so this simulator still makes the published days byte for
-    # byte; NEXT_RUN below is the set proposed for the next published run (simulate.py --next-run, checks.py --flag NEXT_RUN).
-    # Each is costed on its own in sim/evidence/results/v2_evidence_run_trial_typed_days_2027/scorecard.md.
-    HELP_BY_HOUSEHOLD=False,     # volunteering and neighbor help by household type (CEV 2025), daily help to relatives by household type (ATUS)
-    HELP_KIN_SPLIT=False,        # relatives' share of help: 83% for children, 62% for adults (ATUS who was there)
-    ELDER_NONKIN=0.11,           # added eldercare ties to a non-relative: 0.11 (AARP, main recipient) until the rebuild; 0.24 in NEXT_RUN (Jason, Dec 23)
-    DEATHS_2024=False,           # NCHS 2024 deaths, 2.48 a day (gap F-3)
-    BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day
-    DIRECT_EXPRESS_CFPB=False,   # Direct Express calls and failures from the CFPB complaint (gap F-5e)
+    # on since the Dec 24, 2026 rebuild (decision 5.19). Each was costed on its own first: see sim/evidence/results/
+    # v2_evidence_run_trial, v2_trust_trial and v2_help_gaps_trial. Turn one off with simulate.py --set KEY=false.
+    HELP_BY_HOUSEHOLD=True,      # volunteering and neighbor help by household type (CEV 2025), daily help to relatives by household type (ATUS)
+    HELP_KIN_SPLIT=True,         # relatives' share of help: 83% for children, 62% for adults (ATUS who was there)
+    ELDER_NONKIN=0.24,           # added eldercare ties to a non-relative (ATUS 2025 roster; Jason, Dec 23); 0.11 (AARP, main recipient) before
+    DEATHS_2024=True,            # NCHS 2024 deaths, 2.48 a day (gap F-3)
+    DIRECT_EXPRESS_CFPB=True,    # Direct Express calls and failures from the CFPB complaint (gap F-5e)
+    TRUST=True,                  # card fraud, scams, theft, short pay and their repair (trust.py; decision 5.17)
+    BROAD_JOBS=True,             # about 340 more kinds of job, by exact title only (jobs.py, plan 2.6)
+    HELP_GAPS=True,              # the community help that was missing: named drivers, savings circles, mutual aid (help_gaps.py, plan 2.7)
+    SUMMARY_DISPARITY=True,      # the disparity table in summary.md (equity audit I2c); output only
+    WORKED_TAGS=True,            # the worked_tags column in records.csv: what worked, beside friction_tags (worked.py); output only
+    # left out of that rebuild
+    BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day, so it waits for simulator v3
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
-    TRUST=False,                 # card fraud, scams, theft, short pay and their repair (trust.py; decision 5.17); joins NEXT_RUN once its trial is reviewed
-    BROAD_JOBS=False,            # about 340 more kinds of job, by exact title only (jobs.py, plan 2.6): all 300 hand-written records stay
-    HELP_GAPS=False,             # the community help that was missing: named drivers, savings circles, mutual aid (help_gaps.py, plan 2.7)
-    SUMMARY_DISPARITY=False,     # the disparity table in summary.md (equity audit I2c); output only
-    WORKED_TAGS=False,           # the worked_tags column in records.csv: what worked, beside friction_tags (worked.py); output only
 )
 
-# For the next published run (plan 2.5; Jason, Dec 23: eldercare 0.24, rebuild with the next release). Costs to the 300 hand-written records on Mar 3: 4 of 300 for the help
-# switches together, 0 for the rest. BIRTH_AGES_2024 (133 of 300) and LATE_BY_LOAN (a floor, not a rate) are left out.
-NEXT_RUN = dict(HELP_BY_HOUSEHOLD=True, HELP_KIN_SPLIT=True, ELDER_NONKIN=0.24, DEATHS_2024=True, DIRECT_EXPRESS_CFPB=True,
-                SUMMARY_DISPARITY=True, BROAD_JOBS=True, WORKED_TAGS=True)
+# Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
+# together before they move into PARAMS. Empty since the Dec 24, 2026 rebuild.
+NEXT_RUN = {}
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt

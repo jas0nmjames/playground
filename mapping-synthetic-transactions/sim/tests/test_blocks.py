@@ -170,7 +170,7 @@ def test_old_and_new_blocks_tag_the_same(run10, tmp_path):
 
 
 def test_records_carry_block_columns(run10, records):
-    assert list(records[0].keys())[-3:] == BLOCK_COLS
+    assert list(records[0].keys())[-4:] == BLOCK_COLS + ["worked_tags"]
 
 
 def test_tags_agree_with_households_and_blocks(run10, records):

@@ -95,9 +95,10 @@ A record from the block's households that matches a pattern (the first that matc
 - **R2** Paychecks cashed for a fee (income): links P1, P2; tagged when job_category matches `check_cashing|paycheck_paper_check`.
 - **R3** Payday loan renewals (bill): links P2, EC1; tagged when job_category matches `payday_loan`.
 - **R4** Overdrafts and declined cards (fail): links EC1; tagged when fee_type matches `overdraft_fee|returned_payment_fee` or job_category matches `^food\.dollar_store$` and outcome matches `^(declined|failed|partial|abandoned|rescheduled)$`.
-- **R6** Savings circle payments (unpaid): links S2; no match rule, so no record carries it.
+- **R6** Savings circle payments (unpaid): links S2; tagged when job_category matches `^money_services\.savings_circle_`.
 - **R5** Money sent abroad (bill): links S1, P1; tagged when job_category matches `remittance_sent`.
 - **RH** Help between households (unpaid): links HC4; tagged when job_category matches `^community\.`.
+- **R11** Pay that comes up short (fail): links P5, EC1; tagged when job_category matches `^income\.pay_came_up_short$`.
 
 ## Loops (hypotheses, not findings)
 

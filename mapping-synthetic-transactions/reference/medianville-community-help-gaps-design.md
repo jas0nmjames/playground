@@ -1,6 +1,6 @@
 # The community help still missing: design
 
-December 24, 2026. **Approved by Jason and built the same day** ([decision 5.18](../story/decisions.md#518-help-from-others-is-part-of-a-households-day)). The household's day is in the city and the data explorer; the new records are behind the `HELP_GAPS` switch, off until the rebuild, and [their trial is here](../sim/evidence/results/v2_help_gaps_trial_typed_days_2027/scorecard.md). It compares the Dec 2 plan ([help between households and blind spots](medianville-community-help-and-blind-spots-plan.md)) with what the simulator and the city have now, and says what to add in the release's one rebuild. The [project plan](medianville-project-plan.md) wins where the two disagree.
+December 24, 2026. **Approved by Jason and built the same day** ([decision 5.18](../story/decisions.md#518-help-from-others-is-part-of-a-households-day)). The household's day is in the city and the data explorer; the new records (`HELP_GAPS`) are in the published days since the Dec 24 rebuild ([decision 5.19](../story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026))../sim/evidence/results/v2_help_gaps_trial_typed_days_2027/scorecard.md). It compares the Dec 2 plan ([help between households and blind spots](medianville-community-help-and-blind-spots-plan.md)) with what the simulator and the city have now, and says what to add in the release's one rebuild. The [project plan](medianville-project-plan.md) wins where the two disagree.
 
 **Labels:** *counted* = read from the published days. *Sourced* = from a source, scaled to Medianville. *Estimate* = no source sets it.
 
@@ -183,6 +183,6 @@ Checked against the trust design (`reference/medianville-trust-design.md`, in [#
 
 ## 7. How sure the sources are
 
-The IRS page was read at the source. The Urban Institute, European, Financial Diaries and Harvard figures were read in search excerpts or news coverage, because those sites refuse this cloud session. The Urban and Financial Diaries figures set numbers here, so they should be read at the source and given evidence ids before the build. The CDC's [5.7% of adults without reliable transportation in 2022](https://www.cdc.gov/nchs/products/databriefs/db490.htm) was read at the source and is in line with them, though it covers work and errands as well as care.
+The IRS page was read at the source. The Urban Institute, European, Financial Diaries and Harvard figures were read in search excerpts or news coverage, because those sites refuse this cloud session. The Urban and Financial Diaries figures set numbers here, so they have evidence ids (E236 and E237, added at the rebuild) that say so. Reading them at the source still waits for a session those sites allow. The CDC's [5.7% of adults without reliable transportation in 2022](https://www.cdc.gov/nchs/products/databriefs/db490.htm) was read at the source and is in line with them, though it covers work and errands as well as care.
 
 Model / effort / fan-out: Opus 5.6, low effort, no subagents.

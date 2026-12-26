@@ -4217,7 +4217,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 
   // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
-  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149057', 986, 58.81, 'declined']] };
+  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149501', 986, 58.81, 'declined']] };
   const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });

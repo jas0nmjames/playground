@@ -61,6 +61,11 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#281](https://github.com/jas0nmjames/playground/pull/281) | A visitor feedback form, over the city and on its own page ([6.11](../decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)) |
 | 2026-12-24 | [#280](https://github.com/jas0nmjames/playground/pull/280) | The trust records behind a switch, their trial, the city ledger, the explorer's Trust filter and four lens entries ([3.80](../decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)) |
 | 2026-12-24 | [#282](https://github.com/jas0nmjames/playground/pull/282) | Externalities: a page on how a day's transactions harm people and places that had no say in them, and who carries it ([6.12](../decisions.md#612-externalities-have-a-page-of-their-own)) |
+| 2026-12-24 | [#275](https://github.com/jas0nmjames/playground/pull/275) | One milestone with two releases, and what goes in each |
+| 2026-12-24 | [#277](https://github.com/jas0nmjames/playground/pull/277) | Tags for what worked, offered in Find and the data explorer beside what got in the way ([3.79](../decisions.md#379-find-offers-what-worked-beside-what-got-in-the-way)) |
+| 2026-12-24 | [#276](https://github.com/jas0nmjames/playground/pull/276) | Community help that was missing: savings circles, mutual aid, rides to a doctor, and help from others in a household's day ([5.18](../decisions.md#518-help-from-others-is-part-of-a-households-day)) |
+| 2026-12-24 | [#283](https://github.com/jas0nmjames/playground/pull/283), [#284](https://github.com/jas0nmjames/playground/pull/284) | Externalities' sources opened and checked; the 16 nobody could open come off the page |
+| 2026-12-24 | [#285](https://github.com/jas0nmjames/playground/pull/285) | The 19 published days rebuilt once, for the first release, with everything that was waiting ([5.19](../decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)) |
 
 ## Who did what
 

@@ -1,6 +1,6 @@
 """When trust breaks, and who repairs it (trust.py, behind the TRUST switch; reference/medianville-trust-design.md).
 
-That the switch leaves the one-day run alone while it is off is test_carry.py's test_one_day_path_unchanged."""
+The switch is on in the published days since decision 5.19; the comparisons here turn it off."""
 import csv
 import datetime as dt
 import os
@@ -24,7 +24,7 @@ def kind(r):
 
 def trust_cfg(**k):
     from medianville_sim.config import PARAMS
-    return dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, TRUST=True, **k)
+    return dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, **dict(dict(TRUST=True, HELP_GAPS=False), **k))      # help_gaps.py runs after this stage and has its own tests
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +40,7 @@ def busy(tmp_path_factory):
         m.setattr(trust, "CARD_FRAUD", trust.CARD_FRAUD * 4)
         m.setattr(trust, "BACK_PAY_A_YEAR", trust.BACK_PAY_A_YEAR * 500)
         for name in ("INTERRUPTED_A_DAY", "PACKAGES_A_DAY", "SAT_WITH_A_DAY", "CAME_BY_A_DAY"):
-            m.setattr(trust, name, getattr(trust, name) * 10)
+            m.setattr(trust, name, getattr(trust, name) * (30 if name == "INTERRUPTED_A_DAY" else 10))
         sim, _ = simulate.run_day(trust_cfg(), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
     return sim, out
 
@@ -55,8 +55,10 @@ def ours(rows):
     return [r for r in rows if "trust" in r["lens_tags"].split(";")]
 
 
-def test_only_the_allowed_records_change(run10, busy):
-    off, on = run10[0], busy[0]
+def test_only_the_allowed_records_change(busy):
+    from medianville_sim import main
+    quiet = lambda *a: None
+    off, on = main.simulate(main.build(trust_cfg(TRUST=False), log=quiet), log=quiet), busy[0]
     assert len(on.rows) > len(off.rows) + 50 and on.trust_start == len(off.rows)
     changed = Counter()
     for a, b in zip(off.rows, on.rows):
@@ -70,7 +72,8 @@ def test_only_the_allowed_records_change(run10, busy):
 def test_every_kind_of_record_is_made(ours):
     want = THEFTS | {"fraud_alert", "card_charge_dispute", "dispute_answered", "replacement_card_set_up", "scam_loss", "scam_reported_to_bank", "scam_claim_answered",
                      "scam_interrupted", "police_report", "police_report_followup", "car_theft_claim", "car_theft_claim_paid", "pay_came_up_short", "back_pay", "neighbor_help"}
-    assert not want - {kind(r) for r in ours}
+    missing = want - {kind(r) for r in ours}
+    assert not missing, missing
 
 
 def test_vocabularies_and_forms(rows, ours):

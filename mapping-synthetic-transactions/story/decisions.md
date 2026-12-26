@@ -1025,6 +1025,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The new records wait for the release's one rebuild, behind the `HELP_GAPS` switch.
 - **Who:** Jason. **When:** 2026-12-24.
 
+### 5.19 The published days are rebuilt once, for the first release (Dec 24, 2026)
+- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Decided:** All 19 published days are rebuilt with everything that was waiting: the trust records ([5.17](#517-what-the-crime-fraud-and-trust-work-covers)), the missing community help ([5.18](#518-help-from-others-is-part-of-a-households-day)), a broader mix of jobs, the "What worked" tags, and plan 2.5's evidence with 24% of cross-household eldercare going to non-relatives. Births by mother's age stay out: they would replace 133 of the hand-written records.
+- **Hand-written records:** 320 on the baseline day, up from 300. 296 kept their text under new ids. The four whose figures changed were dropped, and 24 were written from the trust and community help records.
+- **A ninth tag,** `money_returned`: a disputed charge refunded, a scam claim paid at least in part, or back pay.
+- **Why:** One rebuild with the release instead of one per feature, so the zips, the tests and the hand-written sample change once (Jason, Dec 23 and 24).
+- **Cost:** A fourth full copy of the zips in the history, about 334 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)), and record ids renumber again, so links to a record from before Dec 24 can open a different one.
+- **Who:** Jason (the rebuild and its contents); Build (the ninth tag and the size of the hand-written sample). **When:** 2026-12-24. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-dec-24-rebuild-for-the-first-release).
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay

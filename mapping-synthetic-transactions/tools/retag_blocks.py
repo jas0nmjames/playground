@@ -65,10 +65,11 @@ def sidecar(zip_path, pats, pin):
             rd = csv.reader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
             head = next(rd)
             # rows are read by position (household_id, and the match fields blocks.FIELD names), so the header must be the engine's
-            assert head == engine.COLS + ["block_id", "block_pattern", "context_ids"], head
+            k = len(engine.COLS)  # the three tag columns follow the engine's; worked_tags comes after them where a day has it
+            assert head[:k + 3] == engine.COLS + ["block_id", "block_pattern", "context_ids"] and head[k + 3:] in ([], ["worked_tags"]), head
             for row in rd:
                 new = retag(row, pats, pin)
-                if row[-3:] != new:
+                if row[k:k + 3] != new:
                     w.writerow([row[0]] + new)
                     n += 1
     return out.getvalue().encode("utf-8"), n

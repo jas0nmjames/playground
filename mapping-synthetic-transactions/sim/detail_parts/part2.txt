@@ -19,4 +19,4 @@ R0021293|the gym dues come out every month|keep my membership running|stay in sh
 R0021611|my Social Security comes on the third|have it load to my card at the nursing home|pay what I owe for my care|A 101-year-old nursing home resident with no bank account received $4,018.92 in Social Security on a prepaid card.
 R0023816|my Social Security comes on the third|have the whole deposit go to our account|keep the two of us going|Social Security deposited $1,126.23 for a 77-year-old in the rural town; Medicaid pays his Part B premium.
 R0026764|the automatic contribution comes out|keep putting money into the brokerage account|save for retirement and college|A 46-year-old construction foreman put $1,500.00 into his Northgate Brokerage account automatically.
-R0032292|my pay goes to a paycard|have the tax withheld from it|avoid owing when I file|$50.92 in income tax came out of a 22-year-old fast food worker's pay: $31.38 federal and $19.54 state.
+R0032291|my pay goes to a paycard|have the tax withheld from it|avoid owing when I file|$50.92 in income tax came out of a 22-year-old fast food worker's pay: $31.38 federal and $19.54 state.

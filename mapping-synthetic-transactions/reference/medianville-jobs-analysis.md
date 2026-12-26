@@ -1,6 +1,6 @@
 # Medianville's jobs, against the country's (Dec 24, 2026)
 
-Jason asked (Dec 24) for an analysis of the city's professions, and for all sorts of jobs to be there, not only dentists. This is the analysis, what was built, and what is still off. **Status:** built, switched off (`BROAD_JOBS`), on the plan's list for the next rebuild.
+Jason asked (Dec 24) for an analysis of the city's professions, and for all sorts of jobs to be there, not only dentists. This is the analysis, what was built, and what is still off. **Status:** built (`BROAD_JOBS`) and in the published days since the Dec 24 rebuild ([decision 5.19](../story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)).
 
 ## What was wrong
 

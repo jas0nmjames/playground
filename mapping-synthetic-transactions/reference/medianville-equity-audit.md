@@ -128,3 +128,34 @@ Files: [`evidence/equity-audit/before_after.md`](../evidence/equity-audit/before
 What's working: adding help between households and then rewriting it in PR 253 did not open or close any gap by race, district or language; the city's gaps are still the ones 5.2 describes, with single parents, people living alone and households without internet the hardest hit. What's breaking: help, like money, is flat across race in the run, where the surveys it rests on are not.
 
 Next: run `tools/equity_audit.py` again on the next rebuild (plan 2.5's evidence, "Waiting for the next rebuild" in the plan), then `tools/equity_compare.py` with this state as "before". Plan 2.5 changes help by household type and the eldercare kin share, so the help columns are the ones to watch.
+
+### 5.5 The rebuild for the first release (Dec 24)
+
+The 19 days were rebuilt with the trust records, the missing community help, a broader mix of jobs and plan 2.5's evidence ([decision 5.19](../story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)). `tools/equity_audit.py` was run on them and set beside the days they replace, which are kept in `evidence/equity-audit/history/2026-12-24-before-first-release/`.
+
+**No gap by race, district or language opened or closed.** Failures per attempt, households with a failed record, fees, attempts and help each moved by less than the audit's threshold for every such group. Bank access, "cannot cover $400" and income are unchanged, because the households are the same.
+
+**By household type, help moved toward its sources.** Married parents give more help (men heading them, 0.28 to 0.32 visits a day), and homes with grown children or several generations give less (0.44 to 0.38, and 0.46 to 0.41). That is what `HELP_BY_HOUSEHOLD` is for: it follows the Current Population Survey's volunteering supplement and the time-use survey by household type.
+
+**The new records, per 1,000 households a day over the 19 days:**
+
+| Group | Thefts | Card charges disputed | Scam losses | Paychecks short | Appointments missed, no ride | Savings circle payments |
+|---|---|---|---|---|---|---|
+| White, non-Hispanic | 0.24 | 1.78 | 0.21 | 3.89 | 0.24 | 1.43 |
+| Hispanic | 0.26 | 1.79 | 0.40 | 4.02 | 0.19 | 4.20 |
+| Black, non-Hispanic | 0.33 | 1.80 | 0.20 | 4.29 | 0.26 | 1.96 |
+| Asian, non-Hispanic | 0.26 | 1.62 | 0.22 | 3.41 | 0.35 | 4.97 |
+| Multiracial or other | 0.34 | 1.92 | 0.23 | 3.49 | 0.14 | 1.34 |
+| Downtown (D1) | 0.44 | 1.66 | 0.25 | 3.72 | 0.24 | 2.54 |
+| Inner suburbs (D2) | 0.16 | 1.80 | 0.20 | 4.33 | 0.26 | 2.92 |
+| Outer suburbs (D3) | 0.19 | 1.89 | 0.34 | 3.61 | 0.20 | 1.50 |
+| Satellite city (D4) | 0.25 | 1.81 | 0.16 | 4.40 | 0.21 | 1.97 |
+| Rural town (D5) | 0.11 | 1.77 | 0.25 | 4.05 | 0.22 | 2.36 |
+| Open country (D6) | 0.02 | 1.94 | 0.28 | 3.38 | 0.30 | 1.68 |
+
+American Indian or Alaska Native households (243) are left out: they had no thefts at all in the 19 days, which is too few households to read.
+
+- **Theft is higher for Black households (0.33 against 0.24) only because more of them live Downtown.** No race term exists. It rests on 34 thefts, so read it as an echo of the map, not a finding. In life these gaps have causes the run doesn't model.
+- **The three suburban districts share one rate.** Their differences (0.16 to 0.25) are chance.
+- **Savings circles follow immigrant households,** which is the one measured difference in the study they come from, applied as an estimate.
+- **What the run cannot show:** any effect of discrimination on fraud, credit, pay or policing. The surveys behind the trust records do find some. That waits for v3 with the other mechanisms, and About says so.
