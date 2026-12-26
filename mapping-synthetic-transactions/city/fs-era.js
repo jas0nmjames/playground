@@ -15,10 +15,11 @@ import fox from './fs-era-fox.js';
 import ashford from './fs-era-ashford.js';
 import dunmore from './fs-era-dunmore.js';
 import route9 from './fs-era-route9.js';
+import growth from './fs-era-growth.js';
 import { PORCH } from './fs-fine.js';
 import { roadLamps } from './fs-lights.js';
 
-export const ERA = { pelham, larkin, fox, ashford, dunmore, route9 };
+export const ERA = { pelham, larkin, fox, ashford, dunmore, route9, growth };
 export function eraBuilding(fine, cars, b, rec, county) { roofWear(fine, b, rec); const e = ERA[b.era_kit]; if (e && e.building) e.building(fine, cars, b, rec, county); }
 export function eraChunk(fine, cars, list, cx, cz, county) { const tarps = roofChunk(fine, list); for (const e of Object.values(ERA)) if (e.chunk) e.chunk(fine, cars, list, cx, cz, county); roadLamps(fine, list, cx, cz, county); return tarps; } // returns the ids that got a tarp (for the tests)
 export function eraSigns(plan, list, cx, cz, county) { for (const e of Object.values(ERA)) if (e.signs) e.signs(plan, list, cx, cz, county); }

@@ -1,5 +1,5 @@
 /* MVSearch: the lookup behind "Find a transaction, person or place" (decision 3.23). Pure functions over
-   the plan's search_index.json (MVPlan.BASE: data/plan/v2 since wave 3v) and over the day's own words, no DOM, so tests can load it in Node.
+   the plan's search_index.json (MVPlan.BASE: data/plan/v3 since the growth era) and over the day's own words, no DOM, so tests can load it in Node.
    Positions and building ids are the plan's; old plan-v1 place links go through plan-v2's id map (city/plan.js). */
 (function (root) {
   const KIND_RANK = { place: 0, landmark: 1, neighbourhood: 2, district: 3, street: 4, address: 5 };
