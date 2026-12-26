@@ -820,11 +820,21 @@ New decisions go at the end of their section with a date. A reversed decision st
 ### 3.86 On the street, failure flags are real flags
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** At eye level a failure's flag stands at its building's door or its bus stop, 3.4 m tall, so it gets smaller with distance, buildings hide the ones behind them, and none is drawn past 400 m. From above nothing changes: every flag that is up shows, at one size. Between 40 m and 12 m up, each flag moves from one form to the other.
-- **Why:** Every flag in the county used to line up along the horizon and hide the street. On a Downtown street at 2:08 pm, 126 flags are up and 3 stand in sight.
+- **Why:** Every flag in the county used to line up along the horizon and hide the street. On a Downtown street at 2:08 pm, 122 flags are up and 2 stand in sight.
 - **Still counted:** The Failures number counts every failure, drawn or not, and all the flags are there again from above and on the map sheet.
 - **Considered:** Far flags drawn small but through buildings; flags close together joined into one with their total.
 - **Cost:** A sight line is worked out for flags within 420 m, again only when the eye has moved half a meter. Test: tests/viewer/street-flags.test.cjs.
 - **Who:** Jason, option A from pictures of all three side by side; built by Claude. **When:** 2026-12-26.
+
+### 3.87 Each day has its own sun, season and weather
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Both cities draw the date and weather of the day they show. Until now all 19 days were drawn as March 3. One file, `city/day-look.js`, reads the run's date and weather from the manifest and gives both cities the sun's path at 39° N (with daylight time), the leaves, lawns, crops and fallen leaves of that week, and the storm's or the heat wave's sky.
+- **What changes:** January 19 has snow on the ground and roofs, falling snow and a gray sky, with sunset at 5:23 PM. July 22 has dry lawns, haze and sunset at 8:39 PM. The October days turn from green to orange as the month goes on. March 3 keeps its sun, but its trees are now bare, to match the winter fields it already had.
+- **What is data and what isn't:** the date and "storm" or "heat" are the simulator's. The snow, the haze and how far the leaves have turned are drawing choices, and nothing is counted from them. Days marked ordinary get fair weather.
+- **Opening time:** still 7:30 AM ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), or about 35 minutes after sunrise on days when the sun is up later than that.
+- **Shade at noon:** in Full scale, walls in shade took their light from the deep blue overhead and looked like early evening. They now take it from haze and the sunlit ground.
+- **Cost:** colours and light in the existing shaders, with no new shapes on Light. Only days with bare or thinning trees use a second material, for the gaps in the branches. Reduced motion shows the snow lying, not falling. Test: tests/viewer/day-look.test.cjs.
+- **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
 
 ### 3.88 The 1965–90 growth era is built along the roads
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
