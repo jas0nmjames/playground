@@ -1067,6 +1067,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Excusing only the sick days.
 - **Who:** Jason, on a finding from a newcomer’s review of the first release. **When:** 2026-12-26.
 
+### 5.22 The second release is the last, and takes in the fidelity ideas
+- **Milestone:** The second release, not built yet
+- **Decided:** The next release is Medianville's last, so its rebuild of the published days is the final one. Six ideas join it: each day drawn in its own season and weather (plan 1.7); bills that follow the season, regular places and trip miles from the map (2.8); a street that holds up at eye level (1.8); buses and the trip to work (1.9, 2.9); lights that follow the records (1.10); and itemized receipts with how a card payment settles (1.11, 2.9).
+- **Why:** An analysis of what would raise fidelity further found that the biggest gaps are where the picture and the records disagree. All 19 days are drawn as March 3, the winter storm and the heat wave included; the median gas bill is about $132 in January, March and July; and a household's next main grocery trip lands at the same store 12% of the time.
+- **Considered:** Adding only the top three, or those plus trips to work and card timing, which Claude recommended; Jason took the whole list. Photo-real textures and room interiors, left out because they cost the most speed and work against the model look.
+- **Cost:** A bigger last release. Anything that needs new records and misses this rebuild is dropped.
+- **Who:** Jason, on Claude's analysis. **When:** 2026-12-26. **Source:** [Raising Medianville's fidelity further](https://claude.ai/artifact/Gw59XKj6CXBaYvFXhJfNLm).
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
