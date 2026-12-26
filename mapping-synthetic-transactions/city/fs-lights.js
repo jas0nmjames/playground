@@ -55,19 +55,19 @@ export function roadLamps(fine, list, cx, cz, county) {
 // geos: Geo objects of the chunk (fine, solid). cap: most pools in the chunk (the tallest lamps first); a phone also drops porch lamps.
 export function lampPools(geos, cap = 192, phone = false) {
   const cells = new Map(), all = [];
-  for (const g of geos) {
-    if (!g) continue;
+  for (let gi = 0; gi < geos.length; gi++) {
+    const g = geos[gi]; if (!g) continue;
     for (let i = 0; i < g.n; i++) {
       if (g.pk[i * 2] !== 13) continue;
       const x = g.pos[i * 3], y = g.pos[i * 3 + 1], z = g.pos[i * 3 + 2], kx = Math.floor(x / 1.5), kz = Math.floor(z / 1.5);
       let hit = null;
       for (let a = -1; a <= 1 && !hit; a++) for (let b = -1; b <= 1 && !hit; b++) for (const q of cells.get((kx + a) + '_' + (kz + b)) || []) if (Math.abs(q.x / q.n - x) < 1 && Math.abs(q.z / q.n - z) < 1 && Math.abs(q.y / q.n - y) < 1.5) { hit = q; break; }
       if (hit) { hit.x += x; hit.y += y; hit.z += z; hit.n++; }
-      else { const q = { x, y, z, n: 1 }; all.push(q); const k = kx + '_' + kz; if (cells.has(k)) cells.get(k).push(q); else cells.set(k, [q]); }
+      else { const q = { x, y, z, n: 1, src: [gi, i] }; all.push(q); const k = kx + '_' + kz; if (cells.has(k)) cells.get(k).push(q); else cells.set(k, [q]); }
     }
   }
-  const lamps = all.map((q) => ({ x: q.x / q.n, y: q.y / q.n, z: q.z / q.n })).filter((l) => !phone || l.y > 2.8).sort((a, b) => b.y - a.y || a.x - b.x || a.z - b.z).slice(0, cap);
-  const out = new Geo(), W = [255, 255, 255];
+  const lamps = all.map((q) => ({ x: q.x / q.n, y: q.y / q.n, z: q.z / q.n, src: q.src })).filter((l) => !phone || l.y > 2.8).sort((a, b) => b.y - a.y || a.x - b.x || a.z - b.z).slice(0, cap);
+  const out = new Geo(), W = [255, 255, 255]; out.src = lamps.map((l) => l.src); // the lamp each pool is under: [which of geos, vertex], so it goes dark with it
   for (const l of lamps) {
     const r = Math.max(3.2, Math.min(10.5, 1.7 * l.y + 0.6)), amp = Math.round(255 * (l.y < 2.8 ? 0.6 : 1));
     const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, w]) => out.vert(l.x + u * r, POOL_Y, l.z + w * r, u, 0, w, W, 13, amp));

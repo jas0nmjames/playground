@@ -787,6 +787,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   </section>
 </div>
 <script src="city/day-look.js"></script>
+<script src="city/day-lights.js"></script>
 <script src="data/plan/v2/miniature.js"></script>
 <script>// ===== Medianville in Motion v3 · shared city plan, parties, placeholder day, record language =====
 // Everything here is deterministic, so the Miniature and the Map draw the same city.
@@ -891,7 +892,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const litTbl = [.2, .12, .07, .06, .08, .2, .45, .4, .2, .1, .1, .1, .1, .1, .1, .1, .2, .45, .62, .66, .62, .55, .42, .3];
   H.litFrac = (m) => { const h = (m / 60) % 24, i = Math.floor(h), f = h - i; return litTbl[i] * (1 - f) + litTbl[(i + 1) % 24] * f; };
   H.workLit = (m) => { const hr = m / 60; return hr >= 7 && hr < 18 ? 0.6 : hr >= 18 && hr < 20 ? 0.6 - (hr - 18) * 0.22 : hr >= 6 && hr < 7 ? 0.25 : 0.1; };
-  H.winLit = (w, m) => w.seed < (w.work ? H.workLit(m) : H.litFrac(m));
+  H.winLit = MVLights.winLit; // a window's own household or business decides, once the day is in (city/day-lights.js)
 
   // ---------- the plan: one list of parts, footprints and anchors ----------
   const W2 = (H.W2 = (t) => [t.x - (NX - 1) / 2, t.y - (NY - 1) / 2]);
@@ -939,7 +940,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         const u = ((c + 0.5) / cols - 0.5) * (span - 0.06), yy = y0 + f * fh + fh * 0.32;
         const m = face === 0 ? [x + u, yy, z + wz / 2 + 0.003, ws, wh, 0.006] : face === 1 ? [x - wx / 2 - 0.003, yy, z + u, 0.006, wh, ws]
           : face === 2 ? [x + u, yy, z - wz / 2 - 0.003, ws, wh, 0.006] : [x + wx / 2 + 0.003, yy, z + u, 0.006, wh, ws];
-        PLAN.wins.push({ m, face, tile, fi: back ? -1 : fi, back, seed: rnd(), work: !!o.work, glass: o.glass || '#56606e', refl: rnd() < 0.25 });
+        PLAN.wins.push({ m, face, tile, rep: CUR && CUR.rep ? CUR.rep.id : '', fi: back ? -1 : fi, back, seed: rnd(), work: !!o.work, glass: o.glass || '#56606e', refl: rnd() < 0.25 });
       }
     }
   }
@@ -5664,7 +5665,7 @@ function light(t) {
   LIGHT = { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))) * (1 - 0.22 * snow * (1 - dk)), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze) };
   updateEnv(DAY.D.rev + '|' + Math.round(t / 6));
   // windows, lamps, car lights: emissive after dark
-  const key = Math.round(dk * 24) + '|' + Math.floor(t);
+  const key = Math.round(dk * 24) + '|' + Math.floor(t) + '|' + MVLights.rev;
   if (key !== lastWinKey) {
     lastWinKey = key;
     const c = new THREE.Color(), glowF = sm(0.12, 0.6, dk);

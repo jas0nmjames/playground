@@ -43,6 +43,7 @@ function toGeometry(p, lat) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3, true));
   g.setAttribute('color', new THREE.BufferAttribute(p.col, 3, true)); g.setAttribute('aP', new THREE.BufferAttribute(p.pk, 2));
+  if (p.lit) g.setAttribute('aL', new THREE.BufferAttribute(p.lit, 4));
   if (lat) g.setAttribute('aLat', new THREE.BufferAttribute(lat, 3));
   g.setIndex(new THREE.BufferAttribute(p.idx, 1));
   g.computeBoundingSphere();
@@ -170,15 +171,16 @@ PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // drivew
 function runDetail(k, tier, base) {
   const c = V.chunks.get(k); if (!c) return null;
   const out = { solid: new Geo(), flat: [0, 1, 2, 3, 4, 5].map(() => new Geo()), own: new Geo(), carL: new Geo(), treeL: new Geo(), lobe: tier >= 1 ? new Geo() : null, rec: null }, fur = new Geo(), poles = [];
-  const fine = tier >= 1 ? new Geo() : null, cars = tier >= 1 ? new Geo() : null; let decor = false;
+  const fine = tier >= 1 ? new Geo() : null, cars = tier >= 1 ? new Geo() : null, marks = { solid: [], fine: [], own: [] }; let decor = false;
   c.list.forEach((b, i) => {
     if (b.use === 'scenery' && !b.h) return;
     out.rec = { win: [], cars: [], lots: [], cond: 0 }; out.solid.rec = out.rec.win;
     buildBuilding(out, b, mulberry((b.recipe ^ (i * 2654435761)) >>> 0 || 1)); furniture(fur, b, mulberry((b.recipe ^ 0x5bd1e995) >>> 0 || 1), tier >= 2 ? poles : null);
-    if (tier >= 1) { decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor; eraBuilding(fine, cars, b, out.rec, MVPlan.county); }
+    if (tier >= 1) { decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor; eraBuilding(fine, cars, b, out.rec, MVPlan.county); marks.fine.push([fine.n, b.building_id]); }
+    marks.solid.push([out.solid.n, b.building_id]); marks.own.push([out.own.n, b.building_id]); // whose windows are whose (city/day-lights.js)
   });
   if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county); // fidelity 3: each era kit's street-side detail
-  const r = { tier, carsDecor: decor, stale: false };
+  const r = { tier, carsDecor: decor, stale: false, marks, litRev: 0 };
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack() });
   // the lab's lobed trees are drawn on Balanced and High only, so Light no longer builds them (M8 review: Light chunks were 24% bigger);
   // a chunk first built on Light gets them on its upgrade, from the same tree phases
@@ -187,17 +189,27 @@ function runDetail(k, tier, base) {
     const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
     r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
     const pools = lampPools([fine, out.solid], POOL_CAP[phoneScreen() ? 1 : 0], phoneScreen()); // decision 3.66: one soft warm pool under each lit lamp
-    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack(); r.pool = pools.empty ? null : pools.pack();
+    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack(); r.pool = pools.empty ? null : pools.pack(); marks.pool = pools.src;
   }
   if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
   return r;
+}
+// the lights follow the records (city/day-lights.js): four bytes a vertex say whose window or lamp it is; filled when a chunk is shown, and once more
+// for the chunks on screen when the day's data arrives. Returns whether there was anything to fill.
+const LIT = [['solid', 'detail'], ['fine', 'detail-fine'], ['own', 'detail-own'], ['pool', 'detail-pool']];
+function relight(e) {
+  const d = e.data; if (!d || d.litRev === MVLights.rev || !vehReady()) return false;
+  d.litRev = MVLights.rev; e.bytes = null;
+  for (const f of ['solid', 'fine', 'own']) if (d[f]) d[f].lit = MVLights.attribute(d[f], d.marks[f]);
+  if (d.pool && d.marks.pool) { const src = [d.fine, d.solid], out = new Uint8Array(d.pool.n * 4); d.marks.pool.forEach(([g, i], p) => { const a = src[g] && src[g].lit; for (let v = p * 16; v < p * 16 + 16; v++) out[v] = a ? a[i * 4 + (v & 3)] : (v & 3) === 3 ? 1 : 0; }); d.pool.lit = out; }
+  return true;
 }
 const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
   const r = runDetail(e.k, TIER[V.q], false); if (!r) return;
   for (const f of ['fine', 'cars', 'wire', 'sign', 'pool', 'lobe']) if (r[f] !== undefined) e.data[f] = r[f];
-  e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
+  e.data.marks = r.marks; e.data.litRev = 0; e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
 }
 // decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High
 const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
@@ -261,7 +273,11 @@ function detailTick() {
   for (const [k, e] of V.detail) { // one shown chunk a frame is brought up to the quality (or refreshed)
     const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale)) continue;
     upgradeData(e.entry); for (const m of e.meshes.filter((m) => m.userData.tier)) { V.scene.remove(m); m.geometry.dispose(); } e.meshes = e.meshes.filter((m) => !m.userData.tier);
-    addFineMeshes(k, e.entry.data, e.meshes); trimCache(e.entry); break;
+    relight(e.entry); addFineMeshes(k, e.entry.data, e.meshes); trimCache(e.entry); break;
+  }
+  for (const e of V.detail.values()) if (e.entry && relight(e.entry)) { // one shown chunk a frame, when the day's data has come in
+    for (const [f, layer] of LIT) { const p = e.entry.data[f], m = p && p.lit && e.meshes.find((x) => x.userData.layer === layer); if (m) m.geometry.setAttribute('aL', new THREE.BufferAttribute(p.lit, 4)); }
+    break;
   }
   let want = null, wd = 1e18;
   for (const [k, c] of V.chunks) {
@@ -273,7 +289,7 @@ function detailTick() {
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
   if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
-  V.cache.push(d); trimCache(d);
+  relight(d); V.cache.push(d); trimCache(d);
   V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [], entry: d }); V.farCity.show(want, false);
 }
 
@@ -731,6 +747,8 @@ const FullView = {
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
   _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.84)
+  _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.88)
+  _unlit: () => { for (const e of V.detail.values()) for (const m of e.meshes) m.geometry.deleteAttribute('aL'); }, // tests: the hour alone decides
   _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
   _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test

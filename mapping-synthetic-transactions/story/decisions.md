@@ -818,6 +818,16 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** colours and light in the existing shaders, with no new shapes on Light. Only days with bare or thinning trees use a second material, for the gaps in the branches. Reduced motion shows the snow lying, not falling. Test: tests/viewer/day-look.test.cjs.
 - **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
 
+### 3.88 The city's lights follow the records
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** After dark, a lit window belongs to a household or a business in the day's records, in both cities. Until now each window was lit by chance and the hour alone. One file, `city/day-lights.js`, holds the rules.
+- **What the records decide:** a home is dark while its power is out. On January 19 that is 3,995 homes, each for the start and length in its own record, porch lamp included. A business is lit while it is open that day of the week (`hours` in organizations.csv) and nearly dark once it closes. A home with a night worker (`work_schedule` in persons.csv) keeps other hours: dark in the late evening if they live alone, lit before a shift if they don't.
+- **What stays a drawing choice:** which of a home's windows is lit, how many are lit at each hour, and the hours a night worker is up. The records don't say when anyone turns a light on.
+- **In Full scale,** a building uses its own households and businesses. In a building with both, the ground floor is the business's. An office tower is lit while any of its businesses is open. Street lights stay on, because the records only have outages at homes.
+- **In the Miniature,** one home stands for about 150 households, so each window belongs to one of them, and a home goes partly dark when some of them lose power.
+- **Cost:** no new shapes. Four bytes for each corner of the detailed buildings near the camera, filled once when the day's records are in. Test: tests/viewer/day-lights.test.cjs.
+- **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
