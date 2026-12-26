@@ -74,7 +74,9 @@ export function buildCounty(county) {
   const B = county.bounds, M = 70000;
   // ground: one plane well past the county, so the horizon is land
   const gc = rgb(season('#6a8a4c'));
-  G('ground').quad([-M, 0, -M], [M, 0, -M], [M, 0, M], [-M, 0, M], [0, 1, 0], gc, 4, 128);
+  // in 5 km squares: as one 140 km square, seen from eye height, half of it could drop out of the picture and leave the sky's colour where grass should be
+  const g0 = G('ground'), CELL = 5000;
+  for (let x = -M; x < M; x += CELL) for (let z = -M; z < M; z += CELL) g0.quad([x, 0, z], [x + CELL, 0, z], [x + CELL, 0, z + CELL], [x, 0, z + CELL], [0, 1, 0], gc, 4, 128);
 
   // farm fields (muted by crop), woodlots (a dark floor and a low canopy mound)
   const f = G('fields'), fy = LAYERS.fields.y;

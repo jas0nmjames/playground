@@ -16,15 +16,17 @@ export const CAR_KINDS = ['sedan', 'compact', 'suv', 'pickup', 'van', 'old', 'bo
 const MODERN = ['#e8e8e8', '#1f2328', '#7d8590', '#b8bcc2', '#8c1c1c', '#1e3a66', '#f2f2f0', '#2b2b2b', '#5a6b4a', '#3a3f45', '#9a9fa6', '#3b4c63'];
 const OLDC = ['#7a2e2a', '#c9b48a', '#5a5f3a', '#6d6a64', '#2e4a6b', '#b9b2a2', '#8a5a3a', '#3d3a36'];
 export const FARMC = ['#8c1c1c', '#e8e8e8', '#1e3a66', '#5a6b4a', '#c0a060', '#3a3f45'];
-// body: y0 and height; cab: offset along the long axis (toward the nose is +), length, width, height
-const SHAPES = {
-  sedan: { L: 4.7, W: 1.8, y0: 0.25, h: 0.6, cab: [-0.2, 2.5, 1.6, 0.52], wb: 1.45 },
-  compact: { L: 4.1, W: 1.74, y0: 0.25, h: 0.6, cab: [-0.4, 2.3, 1.58, 0.56], wb: 1.25 },
-  suv: { L: 4.8, W: 1.92, y0: 0.28, h: 0.82, cab: [-0.35, 3.15, 1.82, 0.66], wb: 1.5 },
-  pickup: { L: 5.6, W: 1.98, y0: 0.3, h: 0.72, cab: [0.55, 1.95, 1.88, 0.72], wb: 1.8 },
-  van: { L: 5.1, W: 1.96, y0: 0.28, h: 0.95, cab: [-0.35, 3.8, 1.9, 0.66], wb: 1.6 },
-  old: { L: 5.1, W: 1.86, y0: 0.25, h: 0.58, cab: [-0.15, 2.6, 1.7, 0.5], wb: 1.6 },
-  box: { L: 6.2, W: 2.1, y0: 0.4, h: 0.3, cab: null, wb: 2.3 },
+// One side view per kind, nose toward +. L, W: length and width; wb: axles at ± wb; r: wheel radius. body: the outline of the lower body over its
+// top, tail to nose, as [along, height] pairs (it is closed down to the sills at 0.3 m). cab: the glasshouse, [tail foot, tail top, front top,
+// front foot] along the car, then the height of its foot and its roof. box: the van body behind a truck's cab.
+export const SHAPES = {
+  sedan: { L: 4.7, W: 1.8, wb: 1.4, r: 0.33, body: [[-2.35, 0.42], [-2.3, 0.86], [-1.5, 0.95], [0.95, 0.93], [2.15, 0.74], [2.35, 0.46]], cab: [-1.75, -1.05, 0.35, 1.15, 0.92, 1.43] },
+  compact: { L: 4.1, W: 1.74, wb: 1.25, r: 0.31, body: [[-2.05, 0.42], [-2.0, 0.9], [-1.6, 0.96], [0.9, 0.93], [1.85, 0.76], [2.05, 0.46]], cab: [-1.95, -1.5, 0.25, 1.05, 0.93, 1.48] },
+  suv: { L: 4.8, W: 1.92, wb: 1.42, r: 0.38, body: [[-2.4, 0.46], [-2.36, 1.02], [-2.0, 1.08], [0.95, 1.06], [2.15, 0.94], [2.4, 0.52]], cab: [-2.3, -2.02, 0.3, 1.05, 1.05, 1.74] },
+  pickup: { L: 5.6, W: 1.98, wb: 1.72, r: 0.39, body: [[-2.8, 0.5], [-2.78, 1.06], [-0.75, 1.06], [1.45, 1.06], [2.6, 0.98], [2.8, 0.54]], cab: [-0.75, -0.62, 0.85, 1.5, 1.05, 1.8], bed: [-2.65, -0.85] },
+  van: { L: 5.1, W: 1.96, wb: 1.55, r: 0.35, body: [[-2.55, 0.44], [-2.52, 1.02], [-2.2, 1.06], [1.35, 1.02], [2.35, 0.84], [2.55, 0.5]], cab: [-2.48, -2.3, 0.75, 1.75, 1.02, 1.78] },
+  old: { L: 5.1, W: 1.86, wb: 1.5, r: 0.33, body: [[-2.55, 0.44], [-2.52, 0.82], [-1.5, 0.92], [0.75, 0.92], [2.45, 0.82], [2.55, 0.48]], cab: [-1.65, -1.1, 0.25, 0.85, 0.91, 1.41] },
+  box: { L: 6.2, W: 2.1, wb: 2.05, r: 0.42, body: [[1.45, 0.55], [1.46, 1.25], [2.0, 1.25], [2.6, 1.25], [3.05, 1.12], [3.1, 0.5]], cab: [1.5, 1.52, 2.15, 2.65, 1.24, 2.1], box: [-3.1, 1.4] },
 };
 // what is parked, by era kit: the 1990s plans lean to SUVs and vans, the older streets to sedans and pickups. How old the cars
 // are is the same everywhere (decision 3.36): car age is not drawn as a mark of a district.
@@ -44,24 +46,68 @@ export function carLook(kit, R, heavy) {
   if (kind === 'box') c = pickOf(R, ['#e8e8e8', '#b8bcc2', '#1e3a66', '#8c1c1c']);
   return { kind, age, c };
 }
-// al: the long axis runs along 'v' (nose to the house or street) or 'u' (parallel to the curb); dir: which way the nose points
+const SILL = 0.3, NOLIT = 200; // a car's glass takes a phase byte of 200 and up, which the night windows never light
+// al: the long axis runs along 'v' (nose to the house or street) or 'u' (parallel to the curb); dir: which way the nose points.
+// Two forms of one car, the same length, width and height. addCar draws the far one, about 20 triangles (a body, a tapered cabin, a dark
+// underside), and notes the car on g.parked, so the chunk can draw the near one (nearCars, below) while the camera is close (fullscale.js).
 export function addCar(g, T, cu, cv, al, dir, look, ph) {
-  const S = SHAPES[look.kind], c = rgb(look.c), glass = rgb('#2c3640'), dark = rgb('#1b1b1d');
-  const part = (lo, y0, long, wide, h, col, k, o) => { const a = al === 'v'; box(g, T, a ? cu : cu + dir * lo, a ? cv + dir * lo : cv, y0, a ? wide : long, a ? long : wide, h, col, k, ph, o); };
-  for (const s of [-1, 1]) for (const e of [-1, 1]) { // four wheels
-    const a = al === 'v', lo = e * S.wb, x = s * (S.W / 2 - 0.1);
-    box(g, T, a ? cu + x : cu + dir * lo, a ? cv + dir * lo : cv + x, 0, a ? 0.22 : 0.7, a ? 0.7 : 0.22, 0.62, dark, 0, 0);
+  (g.parked || (g.parked = [])).push([T, cu, cv, al, dir, look, ph]);
+  const S = SHAPES[look.kind] || SHAPES.sedan, c = rgb(look.c), glass = rgb('#2c3640'), av = al === 'v', hw = S.W / 2, gph = NOLIT + (ph % 56);
+  const P = (lo, s, y) => (av ? WU(T, cu + s, cv + dir * lo, y) : WU(T, cu + dir * lo, cv + s, y)), part = (x0, x1, y0, h, col, k, p, o) => { const m = cu + (av ? 0 : (dir * (x0 + x1)) / 2), n = cv + (av ? (dir * (x0 + x1)) / 2 : 0), L = x1 - x0; box(g, T, m, n, y0, av ? S.W : L, av ? L : S.W, h, col, k, p, o); };
+  const O = S.body, x0 = O[0][0], x1 = O[O.length - 1][0], [a0, a1, b1, b0, yf, yr] = S.cab;
+  part(x0 + 0.05, x1 - 0.05, 0.14, yf - 0.14 - 0.06, c, 12, ph);
+  const wf = hw - 0.06, wr = hw - 0.2, N = (lo, s, y) => { const n = av ? NU(T, s, dir * lo) : NU(T, dir * lo, s), L = Math.hypot(lo, s, y) || 1; return [n[0] / L, y / L, n[2] / L]; }, y0 = yf - 0.07;
+  g.quad(P(a0, -wf, y0), P(a0, wf, y0), P(a1, wr, yr), P(a1, -wr, yr), N(-(yr - y0), 0, a1 - a0), glass, 7, gph); g.quad(P(b0, -wf, y0), P(b0, wf, y0), P(b1, wr, yr), P(b1, -wr, yr), N(yr - y0, 0, b0 - b1), glass, 7, gph);
+  for (const s of [-1, 1]) g.quad(P(a0, s * wf, y0), P(b0, s * wf, y0), P(b1, s * wr, yr), P(a1, s * wr, yr), N(0, s, 0.2), glass, 7, gph);
+  g.quad(P(a1, -wr, yr), P(a1, wr, yr), P(b1, wr, yr), P(b1, -wr, yr), [0, 1, 0], c, 12, ph);
+  if (S.box) part(S.box[0], S.box[1], 0.6, 2.45, rgb('#eeeeea'), 12, ph, { topC: rgb('#d9d9d4') });
+}
+// the near form of every car noted on g.parked, as one packed mesh, or null
+export function nearCars(parked) { const g = new Geo(); for (const c of parked || []) carNear(g, ...c); return g.empty ? null : g.pack(); }
+// About 120 triangles: a shaped body, a tapered glasshouse with a body-coloured frame, round wheels and lights. Seen from the curb it reads as a
+// car; the kinds differ by outline, not by colour.
+export function carNear(g, T, cu, cv, al, dir, look, ph) {
+  const S = SHAPES[look.kind] || SHAPES.sedan, c = rgb(look.c), glass = rgb('#2c3640'), dark = rgb('#1b1b1d'), av = al === 'v', hw = S.W / 2, gph = NOLIT + (ph % 56);
+  const P = (lo, s, y) => (av ? WU(T, cu + s, cv + dir * lo, y) : WU(T, cu + dir * lo, cv + s, y));
+  const N = (lo, s, y) => { const n = av ? NU(T, s, dir * lo) : NU(T, dir * lo, s), L = Math.hypot(lo, s, y) || 1; return [n[0] / L, y / L, n[2] / L]; };
+  // across the car between two points of its outline (a hood, a lid, a windscreen), w0 and w1 its half-widths there
+  const across = (x0, y0, w0, x1, y1, w1, col, k, p) => g.quad(P(x0, -w0, y0), P(x0, w0, y0), P(x1, w1, y1), P(x1, -w1, y1), N(-(y1 - y0), 0, x1 - x0), col, k, p);
+  // ---- the lower body: sides down to the sill, and one strip over the top ----
+  const O = S.body, n = O.length;
+  for (let i = 1; i < n; i++) {
+    const [x0, y0] = O[i - 1], [x1, y1] = O[i];
+    across(x0, y0, hw, x1, y1, hw, c, 12, ph);
+    for (const s of [-1, 1]) g.quad(P(x0, s * hw, SILL), P(x1, s * hw, SILL), P(x1, s * hw, y1), P(x0, s * hw, y0), N(0, s, 0), c, 12, ph);
   }
-  if (look.kind === 'box') {
-    part(0, S.y0, S.L, S.W - 0.3, S.h, dark, 12);
-    part(-0.8, 0.7, 5.0, S.W, 2.5, rgb('#eeeeea'), 12, { topC: rgb('#d9d9d4') });
-    part(2.5, 0.55, 1.7, S.W - 0.1, 1.2, c, 12, { topC: c }); part(2.7, 1.75, 1.2, S.W - 0.14, 0.6, glass, 7, { topC: c });
-    return;
+  g.quad(P(O[0][0], -hw, SILL), P(O[0][0], hw, SILL), P(O[0][0], hw, O[0][1]), P(O[0][0], -hw, O[0][1]), N(-1, 0, 0), dark, 0, 0); // the bumpers, dark
+  g.quad(P(O[n - 1][0], -hw, SILL), P(O[n - 1][0], hw, SILL), P(O[n - 1][0], hw, O[n - 1][1]), P(O[n - 1][0], -hw, O[n - 1][1]), N(1, 0, 0), dark, 0, 0);
+  // ---- the glasshouse: a tapered frame in the body's colour, its panes a finger proud of it ----
+  const [a0, a1, b1, b0, yf, yr] = S.cab, wf = hw - 0.06, wr = hw - 0.2, o = 0.015, at = (t, lo, hi) => lo + (hi - lo) * t;
+  across(a0, yf, wf, a1, yr, wr, c, 12, ph); across(b1, yr, wr, b0, yf, wf, c, 12, ph);
+  g.quad(P(a1, -wr, yr), P(a1, wr, yr), P(b1, wr, yr), P(b1, -wr, yr), [0, 1, 0], c, 12, ph);
+  const pane = (x0, y0, w0, x1, y1, w1, e) => { const t0 = 0.12, t1 = 0.88; across(at(t0, x0, x1) + e * o, at(t0, y0, y1), at(t0, w0, w1) - 0.09, at(t1, x0, x1) + e * o, at(t1, y0, y1), at(t1, w0, w1) - 0.09, glass, 7, gph); };
+  pane(a0, yf, wf, a1, yr, wr, -1); pane(b1, yr, wr, b0, yf, wf, 1);
+  const post = S.box || S.bed ? null : at(0.52, a1, b1); // the middle pillar; a truck's cab has one side window
+  for (const s of [-1, 1]) {
+    const ns = N(0, s * (yr - yf), wf - wr);
+    g.quad(P(a0, s * wf, yf), P(b0, s * wf, yf), P(b1, s * wr, yr), P(a1, s * wr, yr), ns, c, 12, ph);
+    const lo = 0.1, hi = 0.86, y0 = at(lo, yf, yr), y1 = at(hi, yf, yr), w0 = at(lo, wf, wr) + o, w1 = at(hi, wf, wr) + o, t0 = at(lo, a0, a1) + 0.12, t1 = at(hi, a0, a1) + 0.1, f0 = at(lo, b0, b1) - 0.14, f1 = at(hi, b0, b1) - 0.1;
+    const side = (x0, x1, x2, x3) => g.quad(P(x0, s * w0, y0), P(x1, s * w0, y0), P(x2, s * w1, y1), P(x3, s * w1, y1), ns, glass, 7, gph);
+    if (post == null) side(t0, f0, f1, t1); else { side(t0, post - 0.05, post - 0.05, t1); side(post + 0.05, f0, f1, post + 0.05); }
   }
-  part(0, S.y0, S.L, S.W, S.h, c, 12, { topC: c });
-  const [lo, long, wide, ch] = S.cab; part(lo, S.y0 + S.h, long, wide, ch, glass, 7, { topC: c });
-  if (look.kind === 'pickup') part(-1.35, S.y0 + S.h, 2.5, S.W - 0.3, 0.04, rgb('#1c1d20'), 12);
-  if (look.kind === 'old') for (const e of [-1, 1]) part(e * (S.L / 2 + 0.03), 0.3, 0.1, S.W + 0.02, 0.18, rgb('#c8ccd0'), 12);
+  // ---- wheels: a dark tyre just proud of the side, with a pale hub; a dark underbody fills in behind them ----
+  const tyre = rgb('#141416'), hub = rgb(look.kind === 'box' || look.age === 'old' ? '#8c9094' : '#a9adb2'), tail = S.box ? S.box[0] : O[0][0];
+  const disc = (lo, s, r, m, off, col, k) => { const nn = N(0, s, 0), i0 = g.n; for (let i = 0; i < m; i++) { const t = ((i + 0.5) / m) * Math.PI * 2, q = P(lo + Math.cos(t) * r, s * (hw + off), S.r + Math.sin(t) * r); g.vert(q[0], q[1], q[2], nn[0], nn[1], nn[2], col, k, 0); }
+    for (let i = 1; i < m - 1; i++) if (s * dir * (av ? 1 : -1) < 0) g.idx.push(i0, i0 + i, i0 + i + 1); else g.idx.push(i0, i0 + i + 1, i0 + i); };
+  for (const s of [-1, 1]) for (const e of [-1, 1]) { disc(e * S.wb, s, S.r, 10, 0.012, tyre, 0); disc(e * S.wb, s, S.r * 0.58, 6, 0.024, hub, 0); }
+  for (const e of [-1, 1]) { const x = e * S.wb; for (const f of [-1, 1]) g.quad(P(x + f * S.r * 0.8, -hw + 0.02, 0), P(x + f * S.r * 0.8, hw - 0.02, 0), P(x + f * S.r * 0.8, hw - 0.02, 0.36), P(x + f * S.r * 0.8, -hw + 0.02, 0.36), N(f, 0, 0), tyre, 0, 0); }
+  for (const s of [-1, 1]) g.quad(P(tail + 0.15, s * (hw - 0.12), 0.16), P(O[n - 1][0] - 0.15, s * (hw - 0.12), 0.16), P(O[n - 1][0] - 0.15, s * (hw - 0.12), 0.36), P(tail + 0.15, s * (hw - 0.12), 0.36), N(0, s, 0), dark, 0, 0);
+  // ---- lights: pale at the nose, red at the tail ----
+  const lamp = (x, e, s, y, col) => { const w = 0.34, h = 0.13, u = s * (hw - 0.27); g.quad(P(x, u - w / 2, y), P(x, u + w / 2, y), P(x, u + w / 2, y + h), P(x, u - w / 2, y + h), N(e, 0, 0), rgb(col), 0, 0); };
+  for (const s of [-1, 1]) { const [xn, yn] = O[n - 2], [xe, ye] = O[n - 1]; lamp(at(0.62, xn, xe) + 0.09, 1, s, at(0.62, yn, ye) - 0.06, '#e9ecec'); lamp((S.box ? S.box[0] : O[0][0]) - 0.02, -1, s, S.box ? 0.62 : at(0.55, O[0][1], O[1][1]), '#8f1d1d'); }
+  // ---- what a truck carries ----
+  if (S.bed) g.quad(P(S.bed[0], -hw + 0.16, 1.072), P(S.bed[0], hw - 0.16, 1.072), P(S.bed[1], hw - 0.16, 1.072), P(S.bed[1], -hw + 0.16, 1.072), [0, 1, 0], rgb('#1c1d20'), 0, 0); // the bed's floor, in shadow
+  if (S.box) { const [x0, x1] = S.box, L = x1 - x0, mid = (x0 + x1) / 2, a = av; box(g, T, a ? cu : cu + dir * mid, a ? cv + dir * mid : cv, 0.6, a ? S.W : L, a ? L : S.W, 2.45, rgb('#eeeeea'), 12, ph, { topC: rgb('#d9d9d4') }); }
 }
 
 // ---------- half-full lots ----------
@@ -262,9 +308,10 @@ export function wiresOf(poles) {
   return { geo: g, wires: n };
 }
 
-// ---------- lettered signs: shop and place names from the plan's landmarks, street-name blades from its roads ----------
-// Nothing is invented: a shop sign is the name of a landmark whose building stands here, a post sign the name of a scenery landmark
-// with no building, and a blade the name of a road. A building with no landmark gets no sign.
+// ---------- lettered signs: shop and place names from the plan's landmarks and the day's organizations, street-name blades from its roads ----------
+// Nothing is invented: a building's sign is the name of the landmark that stands here, or else of the organization at its address (the
+// same name its records carry), a post sign the name of a scenery landmark with no building, and a blade the name of a road. A building
+// with neither gets no sign.
 const NO_BLADE = ['service', 'interstate', 'toll', 'spur', 'ramp'];
 const idx = new WeakMap();
 // a grid of the county's road segments, built once (300 m cells)
@@ -292,15 +339,48 @@ export const signText = (name) => {
   const t = (name || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(); return proper(t) ? t : null;
 };
 const SHOP_STYLES = [['#1d2b36', '#f2e9d0'], ['#f2efe6', '#2e4f3f'], ['#2e4f3f', '#f2efe6'], ['#1d1f21', '#e3c27a'], ['#e8dcc4', '#3b2a20'], ['#f2f2ee', '#1f4e8a'], ['#5b3f6e', '#ffffff'], ['#7a2e2e', '#ffe7a0']];
-export const shopStyle = (text) => SHOP_STYLES[h32(text) % SHOP_STYLES.length];
-// every sign of the chunk (cx, cz): { type: 'shop' | 'post' | 'blade', text, x, y, z, nx, nz, w, h }
-export function planSigns(cx, cz, list, county) {
-  const I = roadIndex(county), out = [], posts = [];
+// offices, churches, schools and workshops letter their names quietly; shops in colour. One name has one look, so a chain's branches match.
+const PLAIN_STYLES = [['#f2efe6', '#2b2f33'], ['#e4e6e4', '#24384a'], ['#2f3a40', '#eceae2'], ['#ece5d4', '#4a3426'], ['#33473c', '#efece0']];
+export const shopStyle = (text, look) => { const S = look === 'plain' ? PLAIN_STYLES : SHOP_STYLES; return S[h32(text) % S.length]; };
+// what an organization letters on its front: its name without the branch ("Copper Kettle Coffee – Eastgate", "Arepa Parade (Courthouse Square)")
+// and without the number that tells two of the same name apart in the data ("Stonebridge Gymnastics 2", but not "Local 77")
+export const orgSignText = (name) => {
+  const t = (name || '').split(/\s+[–—]\s+/)[0].replace(/\s*\([^)]*\)/g, '').trim();
+  return t.replace(/(?<!\b(?:Local|No\.|Route|District))\s+\d$/, '') || null;
+};
+const STOREFRONT = ['shop', 'strip_bay', 'grocery', 'bank', 'department_store', 'theatre', 'office', 'clinic'], WORKS = ['warehouse', 'bigbox', 'mill', 'garage', 'hangar', 'terminal', 'packing_shed', 'bus_terminal'];
+const LAWN_SIGN = ['church', 'school', 'nursing_home', 'assisted_living', 'clinic', 'college', 'hospital', 'shelter', 'jail', 'bunkhouse', 'barn', 'quarry', 'elevator'];
+const LOUD = ['shop', 'strip_bay', 'grocery', 'bank', 'department_store', 'theatre', 'bigbox', 'gas_station', 'farmstand'];
+// where a building's sign goes, in its own frame, by how the kits draw its front (fs-kits.js buildBuilding): { u, v, y, w, h, lawn }
+export function signSpot(b, county) {
+  const face = -b.d / 2, wide = (w, most) => { const h = Math.min(w / 8, most); return { w: h * 8, h }; };
+  if (b.era_kit === 'growth' && b.kind === 'strip_bay') return { u: 0, v: face - 2.72, y: 4.25, ...wide(b.w * 0.6, 1) }; // on its canopy's panel
+  if (LAWN_SIGN.includes(b.kind)) { // a low sign on two posts, beside the walk, where the front yard is deep enough
+    const gap = county ? frontGap(county, b) : 0;
+    if (gap >= 3.2) return { u: Math.min(3.8, b.w / 2), v: face - Math.min(gap - 1.4, 5), y: 1.5, w: 4.2, h: 0.525, lawn: true };
+  }
+  if (WORKS.includes(b.kind)) { // above the row of high windows, or between the two loading doors when the wall is too low for that
+    if (b.h >= 7.4) return { u: 0, v: face - 0.2, y: (6.05 + b.h) / 2, ...wide(b.w * 0.6, Math.min(1.5, b.h - 6.35)) };
+    return { u: -b.w * 0.025, v: face - 0.2, y: 3.5, ...wide(Math.max(2.4, b.w * 0.45 - 5.5), 1) };
+  }
+  if (STOREFRONT.includes(b.kind) && b.h < 9) return { u: 0, v: face - 0.25, y: b.h - 0.4, ...wide(Math.min(b.w * 0.7, 9), 1.13), board: b.era_kit !== 'pelham' }; // over the kit's blank board
+  return { u: 0, v: face - 0.2, y: b.h < 4.6 ? Math.max(2.9, b.h - 0.6) : 3.6, ...wide(Math.min(b.w * 0.5, 9), b.h > 17 ? 0.7 : 1) }; // between the ground floor's windows and the next
+}
+// every sign of the chunk (cx, cz): { type: 'shop' | 'post' | 'blade', text, look, x, y, z, nx, nz, w, h }. namesOf(b): the names of the
+// organizations at a building, or null while they are not loaded (then only landmarks are lettered)
+export function planSigns(cx, cz, list, county, namesOf = null) {
+  const I = roadIndex(county), out = [], posts = [], panels = [];
   for (const b of list) {
-    if (!b.landmark_id || (b.use === 'scenery' && !b.h)) continue;
-    const l = I.lm.get(b.landmark_id); if (!l || !l.name || l.org === 'scenery' || !signText(l.name) || (l.building_ids && l.building_ids.length && l.building_ids[0] !== b.building_id)) continue;
-    const T = frameOf(b), sw = Math.min(b.w * 0.7, 9), y = b.h < 9 ? Math.max(2.7, b.h - 1.6) : Math.min(3.6, b.h * 0.4), [x, , z] = WU(T, 0, -b.d / 2 - 0.2, 0), n = NU(T, 0, -1);
-    out.push({ type: 'shop', text: signText(l.name), x, y, z, nx: n[0], nz: n[2], w: sw, h: sw / 8, id: b.building_id });
+    if (b.use === 'scenery' && !b.h) continue;
+    const l = b.landmark_id ? I.lm.get(b.landmark_id) : null;
+    let text = l && l.name && l.org !== 'scenery' && !(l.building_ids && l.building_ids.length && l.building_ids[0] !== b.building_id) ? signText(l.name) : null;
+    if (!text && namesOf) { const n = namesOf(b); text = n && n.length ? orgSignText(n[0]) : null; } // five buildings hold two organizations: the first is lettered
+    if (!text) continue;
+    const T = frameOf(b), p = signSpot(b, county), [x, , z] = WU(T, p.u, p.v, 0), n = NU(T, 0, -1), look = LOUD.includes(b.kind) ? 'loud' : 'plain';
+    out.push({ type: p.lawn ? 'post' : 'shop', text, look, x, y: p.y, z, nx: n[0], nz: n[2], w: p.w, h: p.h, id: b.building_id });
+    if (p.lawn) posts.push({ x, z, nx: n[0], nz: n[2], w: p.w, h: 1.85 });
+    // a two-storey storefront's board hangs over its upper windows: a panel in the sign's colour runs down to their sills, so none shows as a sliver
+    if (p.board && b.h > 5 && b.h < 6.7) panels.push({ kind: 'panel', b, v: p.v, w: p.w, y0: 3.96, y1: p.y + p.h / 2, c: shopStyle(text, look)[0] });
   }
   for (const l of county.landmarks) { // scenery with no building: a name on two posts, turned to the nearest road
     if (l.org !== 'scenery' || (l.building_ids && l.building_ids.length) || Math.floor(l.x / 300) !== cx || Math.floor(l.z / 300) !== cz || !signText(l.name)) continue;
@@ -323,7 +403,7 @@ export function planSigns(cx, cz, list, county) {
     bladePosts.push({ x, z });
     out.push({ type: 'blade', text: ra.name, x, y: 2.75, z, nx: ta[1], nz: -ta[0], w: 1.5, h: 0.3, id: ra.street_id }, { type: 'blade', text: rb.name, x, y: 2.43, z, nx: tb[1], nz: -tb[0], w: 1.5, h: 0.3, id: rb.street_id });
   }
-  return { items: out, posts: [...posts.map((p) => ({ kind: 'post', ...p })), ...bladePosts.map((p) => ({ kind: 'blade', ...p }))] };
+  return { items: out, posts: [...posts.map((p) => ({ kind: 'post', ...p })), ...bladePosts.map((p) => ({ kind: 'blade', ...p })), ...panels] };
 }
 // a sign quad facing (nx, nz), centred at (x, y, z); `cellOf(item)` gives { atlas, page, u0, v0, u1, v1 }; blades and posts show on both faces
 export function signGeometry(plan, cellOf) {
@@ -344,8 +424,9 @@ export function signGeometry(plan, cellOf) {
 export function signPosts(g, plan) {
   const post = rgb('#6b7176');
   for (const p of plan.posts) {
+    if (p.kind === 'panel') { box(g, frameOf(p.b), 0, p.v + 0.13, p.y0, p.w, 0.22, p.y1 - p.y0, rgb(p.c), 0, 128); continue; }
     const T = frameOf({ x: p.x, z: p.z, ry: 0 });
     if (p.kind === 'blade') box(g, T, 0, 0, 0, 0.08, 0.08, 3.0, post, 12, 0);
-    else for (const s of [-1, 1]) { const T2 = frameOf({ x: p.x + -p.nz * s * (p.w / 2 - 0.2), z: p.z + p.nx * s * (p.w / 2 - 0.2), ry: 0 }); box(g, T2, 0, 0, 0, 0.1, 0.1, 2.4, rgb('#6e5b47'), 14, 0); }
+    else for (const s of [-1, 1]) { const T2 = frameOf({ x: p.x + -p.nz * s * (p.w / 2 - 0.2), z: p.z + p.nx * s * (p.w / 2 - 0.2), ry: 0 }); box(g, T2, 0, 0, 0, 0.1, 0.1, p.h || 2.4, rgb('#6e5b47'), 14, 0); }
   }
 }

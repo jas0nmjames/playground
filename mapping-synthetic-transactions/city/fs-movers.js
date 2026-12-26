@@ -7,6 +7,8 @@
 // each trip is a still end mark at the place. Drawn with the same care everywhere: no faces, no caricature.
 import * as THREE from 'three';
 import { FID } from './fs-look.js';
+import { Geo, frameOf } from './fs-kits.js';
+import { SHAPES, carNear } from './fs-fine.js';
 
 const HIP = 0.88, MAXPOP = 320, TEMP = {};
 const col = (h) => new THREE.Color(h);
@@ -27,6 +29,25 @@ function merge(list) {
 }
 const M4 = (x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(sx, sy, sz));
 const box = (w, h, d, c, x, y, z, ry, rz) => part(new THREE.BoxGeometry(w, h, d), c, M4(x, y, z, 1, 1, 1, ry, rz));
+
+// the parked sedan's near form as two geometries of a car 1 long and 1 wide: `car` (the paint, white, tinted per car) and `carTrim` (glass, wheels, lights)
+function unitCar() {
+  const g = new Geo(), S = SHAPES.sedan, PAINT = '#ff00ff', H = S.cab[5] * 0.72; carNear(g, frameOf({ x: 0, z: 0, ry: 0 }), 0, 0, 'u', 1, { kind: 'sedan', c: PAINT }, 0);
+  const pick = (paint) => {
+    const pos = [], nrm = [], colr = [], c = new THREE.Color(), n = new THREE.Vector3();
+    for (let i = 0; i < g.idx.length; i += 3) {
+      const o = g.idx[i] * 3; if ((g.col[o] === 255 && g.col[o + 1] === 0 && g.col[o + 2] === 255) !== paint) continue;
+      for (let j = i; j < i + 3; j++) {
+        const q = g.idx[j] * 3; pos.push(g.pos[q] / S.L, g.pos[q + 1] / H, g.pos[q + 2] / S.W);
+        n.set(g.nrm[q] * S.L, g.nrm[q + 1] * H, g.nrm[q + 2] * S.W).normalize(); nrm.push(n.x, n.y, n.z);
+        if (paint) c.set(0xffffff); else c.setRGB(g.col[q] / 255, g.col[q + 1] / 255, g.col[q + 2] / 255, THREE.SRGBColorSpace); colr.push(c.r, c.g, c.b);
+      }
+    }
+    const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); out.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+    out.computeBoundingSphere(); return out;
+  };
+  return { car: pick(true), carTrim: pick(false) };
+}
 
 function geometries() {
   const G = {};
@@ -54,9 +75,8 @@ function geometries() {
   ]);
   // a car faces +x, origin on the ground at its middle; the instance matrix scales length, width and height (unit body 1 × 1 × 1).
   // The body takes the instance colour; glass and wheels are their own mesh so a red car does not get red windows.
-  G.car = merge([box(1, 0.46, 1, '#ffffff', 0, 0.38, 0), box(0.5, 0.3, 0.86, '#ffffff', -0.06, 0.76, 0)]);
-  G.carTrim = merge([box(0.52, 0.2, 0.9, '#8fa3b2', -0.06, 0.76, 0), // 0.52: the glass stands proud of the cabin's ends, so no flicker
-    ...[[0.31, 0.5], [0.31, -0.5], [-0.31, 0.5], [-0.31, -0.5]].map(([x, z]) => part(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 10), '#18191c', new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 0.11, z)))]);
+  // The shape is the parked cars' near one (fs-fine.js), brought to a unit car; 0.72 is the height scale the instance matrix applies below.
+  Object.assign(G, unitCar());
   G.mark = part(new THREE.OctahedronGeometry(1, 0), '#ffffff', M4(0, 1, 0, 0.6, 1, 0.6));
   return G;
 }
