@@ -16,7 +16,8 @@ import math
 
 from .config import DIST, INTRA, side_rng
 
-STICK = {"grocery": .88, "gas": .70, "coffee": .82, "pharmacy": .95, "church": .975, "laundromat": .95, "doctor": .975, "dentist": .975}
+FILL_AT_MAIN = .8
+STICK = {"grocery": .84, "gas": .70, "coffee": .89, "pharmacy": .95, "church": .975, "laundromat": .95, "doctor": .975, "dentist": .975}
 
 
 def _draw(sim, rng, kinds, origin, scale, who, needs):
@@ -62,9 +63,16 @@ def usual(sim, cat, key, origin, kinds, scale, who=None):
     return o
 
 
-def usual_grocery(sim, H, kindw, scale, kinds=None, needs=()):
-    """The household's usual grocery store for this visit, or None. `kindw`: the household's (kind, weight) table for a
-    main trip, from which the usual store's kind is drawn; `kinds`: the kinds this visit can go to."""
+def usual_grocery(sim, H, kindw, scale):
+    """The household's usual grocery store for a main trip, or None to draw one as before. `kindw`: the household's
+    (kind, weight) table for a main trip, from which the usual store's kind is drawn."""
+    o = _grocer(sim, H, kindw, scale)
+    if o is None or o.open is None or not goes(sim, "grocery", H.hid):
+        return None
+    return o
+
+
+def _grocer(sim, H, kindw, scale):
     memo = ("grocery", H.hid)
     if memo not in sim.usual:
         rng = side_rng(sim.cfg["RANDOM_SEED"], "habit", "grocery", H.hid)
@@ -74,7 +82,18 @@ def usual_grocery(sim, H, kindw, scale, kinds=None, needs=()):
         must = (("ebt_snap",) if H.snap else ()) + (("wic",) if H.wic else ())
         sim.usual[memo] = (_draw(sim, rng, (k,), H.district, scale, None, must) or _draw(sim, rng, (k,), H.district, scale, None, must[:1])
                            or _draw(sim, rng, (k,), H.district, scale, None, ()))
-    o = sim.usual[memo]
-    if o is None or o.open is None or (kinds is not None and o.kind not in kinds) or any(n not in o.acc for n in needs) or not goes(sim, "grocery", H.hid):
+    return sim.usual[memo]
+
+
+def same_kind(sim, H, drawn, kindw, scale, kinds, needs=()):
+    """For a fill-in, pickup or WIC trip that was going to `drawn`, one of `kinds`: the household's usual main store if it is
+    one of those kinds (always when the kinds match, otherwise with FILL_AT_MAIN), else its usual store of drawn's kind,
+    else `drawn`."""
+    if drawn is None:
         return None
+    o = _grocer(sim, H, kindw, scale)
+    if o is None or o.kind not in kinds or (o.kind != drawn.kind and not (o.open is not None and side_rng(sim.cfg["RANDOM_SEED"], "habit_fill", H.hid, sim.cal["iso"]).random() < FILL_AT_MAIN)):
+        o = favourite(sim, "grocery_" + drawn.kind, H.hid, H.district, (drawn.kind,), scale)
+    if o is None or o.open is None or any(n not in o.acc for n in needs) or not goes(sim, "grocery", H.hid):
+        return drawn
     return o

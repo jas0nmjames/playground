@@ -369,13 +369,13 @@ def gen_food(sim, H, q):
     def shopper():
         return rng.choices(ad, [1.5 if not p.works else 1.0 for p in ad])[0]
 
-    def usual(kinds=None, needs=()):       # HABITS: the household's usual store, if this visit goes there
-        if not sim.cfg.get("HABITS"):
-            return None
-        return habits.usual_grocery(sim, H, kindw, 6.0 * RURAL_GROCERY_SCALE.get(H.district, 1.0), kinds, needs)
+    shop_scale = 6.0 * RURAL_GROCERY_SCALE.get(H.district, 1.0)
+
+    def regular(o, kinds, needs=()):       # HABITS: a usual store of the household's in place of the one drawn
+        return habits.same_kind(sim, H, o, kindw, shop_scale, kinds, needs) if sim.cfg.get("HABITS") else o
 
     def store(scale=6.0):
-        o = usual()
+        o = habits.usual_grocery(sim, H, kindw, shop_scale) if sim.cfg.get("HABITS") else None
         if o is not None:
             return o
         k = rng.choices([x[0] for x in kindw], [x[1] for x in kindw])[0]
@@ -390,7 +390,7 @@ def gen_food(sim, H, q):
         amt = round((40 + 28 * eq) * math.exp(rng.gauss(0, .33)) * inc(H, .78, .95, 1.15) * sim.cfg["GROCERY_PRICE_MULT"], 2)
         r = rng.random()
         if r < .09 * inc(H, .2, .7, 1.4) and H.internet != "no" and (W0.bank is not None or W0.cc_limit):
-            org = usual(("grocery_full", "supercenter")) or sim.pick(("grocery_full", "supercenter"), H.district, 6.0)
+            org = regular(sim.pick(("grocery_full", "supercenter"), H.district, 6.0), ("grocery_full", "supercenter"))
             t = sim.slot(P, 14, ((960, 1200, 2), (600, 900, 1)), org.open, org.close)
             if t is not None:
                 sub = rng.random() < .22
@@ -452,7 +452,7 @@ def gen_food(sim, H, q):
     if rng.random() < .09 * wx["trips"]:
         P = shopper()
         kinds = ("grocery_full", "grocery_indep", "dollar", "supercenter", "gas", "grocery_discount")
-        org = usual(kinds) or sim.pick(kinds, H.district, 3.5 * (2 if H.district == "D6" else 1))
+        org = regular(sim.pick(kinds, H.district, 3.5 * (2 if H.district == "D6" else 1)), kinds)
         amt = round(rng.uniform(6, 38), 2)
         if H.snap_bal > amt and org is not None and "ebt_snap" in org.acc and rng.random() < .7:
             miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True, to=org)
@@ -471,8 +471,7 @@ def gen_food(sim, H, q):
     # WIC
     if H.wic and H.wic_bal > 10 and rng.random() < (.30 if H.wic_day == cal["dom"] else .11):
         P = shopper()
-        org = (usual(("grocery_full", "supercenter", "grocery_indep"), ("wic",))
-               or sim.pick(("grocery_full", "supercenter", "grocery_indep"), H.district, 5.0))
+        org = regular(sim.pick(("grocery_full", "supercenter", "grocery_indep"), H.district, 5.0), ("grocery_full", "supercenter", "grocery_indep"), ("wic",))
         if org is not None and "wic" in org.acc:
             amt = round(min(H.wic_bal, rng.uniform(14, 52)), 2)
             miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True, to=org)
