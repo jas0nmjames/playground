@@ -154,6 +154,8 @@
     if (!chunks.has(k)) chunks.set(k, getJSON('chunks/' + k + '.json').then((j) => j.buildings).catch(() => []));
     return chunks.get(k);
   };
+  // every building as Full scale draws it from a distance (far.json, tools/far_city.mjs; city/fs-far.js reads it)
+  P.loadFar = once(() => getJSON('far.json'));
   // a building's full record (footprint, kind, era kit, recipe…), from its chunk. Needs its position, which the address
   // files give for every building that opens a record; other ids return null.
   P.building = async (id) => {
