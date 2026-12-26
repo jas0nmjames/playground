@@ -4,7 +4,8 @@ The simulator otherwise takes miles from a district-to-district table with noise
 home and the destination. Here: street miles m = straight-line miles x 1.2. The countryside and suburbs are drawn
 compressed while records keep true miles (city plan decision C20), so only short trips use the map as it is: up to 0.9
 miles is m itself; beyond that miles = 0.9 + (m - 0.9) x k, with k solved for each pair of districts so that the pair's
-average is the table's (config.DIST and INTRA). Households or organizations with no position in their district (small
+average is the table's (config.DIST and INTRA); within one district k is at most K_WITHIN, so there the average can
+fall short of the table's. Households or organizations with no position in their district (small
 test cities, other ids) fall back to the table.
 """
 import csv
@@ -17,6 +18,7 @@ from .config import DIST, DISTRICTS
 STREET = 1.2       # street miles per straight-line mile (estimate)
 NEAR = 0.9         # miles the map is taken at face value, the engine's walking limit
 METRES_PER_MILE = 1609.344
+K_WITHIN = 3.0     # the most a same-district trip is stretched: no long tails in a compact town, at the cost of its average
 SAMPLE = 300       # households a district used to solve k
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -59,7 +61,8 @@ class Geo:
                     far += float((np.maximum(m - NEAR, 0.0) * wt).sum())
                     n += 1
                 if n:
-                    k[(a, b)] = k[(b, a)] = max(0.0, (DIST[(a, b)] - near / n) / (far / n)) if far else 1.0
+                    v = max(0.0, (DIST[(a, b)] - near / n) / (far / n)) if far else 1.0
+                    k[(a, b)] = k[(b, a)] = min(v, K_WITHIN) if a == b else v
         return k
 
     def street(self, a, b):
