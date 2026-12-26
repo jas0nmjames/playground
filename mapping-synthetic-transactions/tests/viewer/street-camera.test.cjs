@@ -7,8 +7,8 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
 async function loadFull(page) {
   await page.goto(page.__url + '?intro=0', { timeout: 180000 }); await waitDay(page);
   await page.evaluate(async () => {
-    await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full');
-    await v.load(); v.autoQuality = false; App.setPlaying(false); App.seek(720); v.setQuality('light');
+    await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; const shown = App.setView('full');
+    await v.load(); await shown; /* the switch ends with a flight to its first view, once the addresses are in: a camera set before that is flown away from */ v.autoQuality = false; App.setPlaying(false); App.seek(720); v.setQuality('light');
   });
 }
 const wait = (page, f, arg, ms = 120000) => page.waitForFunction(f, arg, { timeout: ms, polling: 500 });
