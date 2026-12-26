@@ -5,8 +5,8 @@ const assert = require('assert'); const { chromium, serve, open } = require('./h
   const { srv, url } = await serve(), browser = await chromium.launch();
   try {
     const o = await open(url, browser, { width: 900, height: 600 }), page = o.page; await page.goto(url + '?intro=0'); await page.waitForFunction(() => window.H && H.realLoaded, null, { timeout: 120000 });
-    await page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; App.setPlaying(false); v.setQuality('light'); await MVPlan.loadAddresses(); });
-    // Pelham Street Downtown at 2:08 pm on the baseline day: missed buses at stops on both sides, and dozens of flags beyond
+    await page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; const shown = App.setView('full'); await v.load(); await shown; v.autoQuality = false; App.setPlaying(false); v.setQuality('light'); await MVPlan.loadAddresses(); });
+    // Pelham Street Downtown at 2:08 pm on the baseline day: a missed bus at a stop nearby, and dozens of flags beyond
     const at = async (h) => {
       await page.evaluate((h) => { App.seek(848); const ex = 297, ez = 480, hd = Math.atan2(-13, -59), p = h < 10 ? 2 : 42, back = h / Math.tan(Math.max(4, p) * Math.PI / 180); FullView.setCam({ x: ex - Math.sin(hd) * back, z: ez - Math.cos(hd) * back, h, heading: hd, pitch: p }); }, h);
       await page.waitForFunction(() => { const s = FullView._state(); return s.pending === 0 || s.detail.length >= 4; }, null, { timeout: 90000 }); await page.waitForTimeout(2500);
@@ -17,8 +17,10 @@ const assert = require('assert'); const { chromium, serve, open } = require('./h
     assert.ok(low.flags.length >= 1 && low.flags.length < low.up / 2, `on the street only the ones in sight are drawn: ${low.flags.length} of ${low.up}`);
     assert.ok(low.flags.every((f) => f.d < 400 && f.k >= 0.3 && f.k <= 1.6), 'at a real size'); const byD = low.flags.filter((f) => f.q[2] < 1 && f.q[0] > 0 && f.q[0] < low.size[0]).sort((a, b) => a.d - b.d); assert.ok(byD.length < 2 || byD[0].k > byD[byD.length - 1].k * 0.95, 'nearer is larger: ' + JSON.stringify(byD));
     for (const s of [high, low]) assert.strictEqual(s.total, s.cum, 'every failure is still counted'); assert.strictEqual(high.total, low.total);
+    // turn on the spot to face the nearest flag: which stop holds one depends on the bus lines
+    await page.evaluate(() => { const [ex, , ez] = FullView.eye(), f = FullView._flags().sort((a, b) => a.d - b.d)[0], hd = Math.atan2(ex - f.at[0], ez - f.at[2]), back = 2 / Math.tan(4 * Math.PI / 180); FullView.setCam({ x: ex - Math.sin(hd) * back, z: ez - Math.cos(hd) * back, h: 2, heading: hd, pitch: 2 }); }); await page.waitForTimeout(1500);
     const hit = await page.evaluate(() => { const S = App.S, f = FullView._flags().map((f) => ({ f, q: FullView.project(...f.at) })).filter((o) => o.q[2] < 1 && o.q[0] > 20 && o.q[0] < innerWidth - 60)[0]; if (!f) return null; const p = FullView.pickPin(f.q[0] + 10 * f.f.k, f.q[1] - 20 * f.f.k, S); return { want: f.f.key, got: p && p.key }; });
     assert.ok(hit, 'a flag is in view'); assert.ok(hit.got, 'and can be tapped');
-    assert.deepStrictEqual(o.log.errors, []); console.log(`street-flags ok: ${high.up} up, ${low.flags.length} in sight on the street, nearest ${Math.round(byD[0].d)} m`);
+    assert.deepStrictEqual(o.log.errors, []); console.log(`street-flags ok: ${high.up} up, ${low.flags.length} in sight on the street, nearest ${Math.round(Math.min(...low.flags.map((f) => f.d)))} m`);
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
