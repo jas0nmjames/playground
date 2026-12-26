@@ -14,7 +14,7 @@
 //   7  backs       fire escapes, back extensions, roof hatches and skylights
 //   9  back yards  a small paved or dirt yard behind each rowhouse and three-flat, with a low fence, now and then a shed or cans
 import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf, brickWalls, cyl, LAB_LEAF } from './fs-kits.js';
-import { carLook, frontGap, roadIndex, signText } from './fs-fine.js';
+import { addCar, carLook, frontGap, roadIndex, signText } from './fs-fine.js';
 
 // the lab's D1 palettes (D1P)
 const D1P = {
@@ -224,7 +224,7 @@ export default {
       const T = frameOf(b), n = NU(T, 0, -1), name = namedOf(b, county);
       if (name && inf.panel && b.h >= 6) { // the landmark's name again on its stepped parapet panel
         const [x, , z] = WU(T, 0, inf.panel.v - 0.02, 0), hh = Math.min(0.9, inf.panel.w / 8);
-        plan.items.push({ type: 'shop', text: name, x, y: inf.panel.y, z, nx: n[0], nz: n[2], w: hh * 8, h: hh, id: b.building_id + '#panel' });
+        plan.items.push({ type: 'shop', text: name, look: 'loud', x, y: inf.panel.y, z, nx: n[0], nz: n[2], w: hh * 8, h: hh, id: b.building_id + '#panel' });
       }
       if (b.number) { // the street number, small, on the shop's transom or above a rowhouse door
         let u = null, y = 0, off = 0.2;
@@ -266,14 +266,6 @@ function lightTree(g, T, cu, cv, s, lc, ph) {
   };
   lobe(0, 0, 2.9 * s + 0.6, 1.9 * s + 0.4, 1.7 * s + 0.4, lc); lobe(0.6 * s, 0.4 * s, 3.9 * s + 0.6, 1.3 * s + 0.3, 1.2 * s + 0.3, lc.map((v) => v * 1.06));
 }
-// a parked car as three boxes: the body, a glass cabin with a body-coloured roof, and a dark skirt that stands for wheels and shadow
-const MINI = { sedan: [4.7, 1.8, 0.6, [-0.2, 2.5, 0.52]], compact: [4.1, 1.74, 0.6, [-0.4, 2.3, 0.56]], suv: [4.8, 1.92, 0.82, [-0.35, 3.15, 0.66]], pickup: [5.6, 1.98, 0.72, [0.55, 1.95, 0.72]], van: [5.1, 1.96, 0.95, [-0.35, 3.8, 0.66]], old: [5.1, 1.86, 0.58, [-0.15, 2.6, 0.5]], box: [6.2, 2.1, 1.6, null] };
-function miniCar(g, T, cu, cv, dir, look, ph) {
-  const [L, W, h, cab] = MINI[look.kind] || MINI.sedan, c = rgb(look.c), y0 = look.kind === 'box' ? 0.4 : 0.25;
-  box(g, T, cu, cv, 0.13, L, W, y0 + h - 0.13, c, 12, ph, { topC: c }); // the body reaches down to the wheels' height
-  if (cab) box(g, T, cu + dir * cab[0], cv, y0 + h, cab[1], W - 0.2, cab[2], rgb('#2c3640'), 7, ph, { topC: c });
-}
-
 const nearRoadAt = (county, x, z, pad) => {
   const I = roadIndex(county);
   for (const s of I.cell.get(Math.floor(x / 300) + '_' + Math.floor(z / 300)) || []) {
@@ -352,7 +344,7 @@ function streetLife(fine, cars, list, cx, cz, county, foots, inFoot) {
         const q = mulberry(h32(id + '|bay' + k + '|' + sg)), s = 6.6 * k + (q() - 0.5) * 0.6;
         if (q() >= 0.68) continue;
         const a = at(s, sg, hw - 1.05); if (!inChunk(a.x, a.z) || nearCrossing(I, ri, a.x, a.z, 8) || onDrive(a.x, a.z)) continue;
-        miniCar(cars, frame(a.p), 0, sg * (hw - 1.05), sg, carLook('pelham', q, false), 200 + Math.floor(q() * 55)); // a high phase byte: a parked car's glass never lights at night
+        addCar(cars, frame(a.p), 0, sg * (hw - 1.05), 'u', sg, carLook('pelham', q, false), 200 + Math.floor(q() * 55)); // a high phase byte: a parked car's glass never lights at night
       }
     }
   }
