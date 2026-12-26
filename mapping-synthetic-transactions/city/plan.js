@@ -284,7 +284,7 @@
   // v3 building (household or org party with .tile) → the representative ids drawn there
   P.repsAt = (v3) => (v3 && (v3.reps || [])) || [];
   // the v3 party (home or building) that shows a party's representative in today's Miniature
-  P.miniBuildingOf = (party) => (party ? party.home || party.v3 || (party.tile && party.tile.org) || party : null);
+  P.miniBuildingOf = (party) => (party ? party.home || party.v3 || (party.reps && party.anchor ? party : null) || (party.tile && party.tile.org) || party : null);
   // Miniature world point [x, z] (v3 tile units, board centred on 0) → plan { district, neighbourhood, x, z }.
   // A tile with representative homes or places on it gives their district and neighbourhood; otherwise the v3 district
   // gives the plan district, and the point's place in its v3 region gives the same relative place in the district.

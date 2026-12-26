@@ -4757,6 +4757,7 @@ function updateLabels(S) {
     LBL.v.copy(s.position).project(camera);
     const sx = (LBL.v.x * 0.5 + 0.5) * Wc, sy = (-LBL.v.y * 0.5 + 0.5) * Hc, hpx = em * u.chk, wpx = em * u.cwk;
     u.x0 = sx - wpx / 2 - 3; u.x1 = sx + wpx / 2 + 3; u.y0 = sy - hpx - 2; u.y1 = sy + 2; u.em = em; u.sx = sx; u.sy = sy; u.depth = depth;
+    if (u.x1 < 0 || u.x0 > Wc || u.y1 < 0 || u.y0 > Hc) { u.on = s.visible = false; if (u.stem) u.stem.visible = u.dot.visible = false; continue; } // off the screen: nothing to draw or to make room for
     order.push(s);
   }
   order.sort((p, q) => p.userData.rank - q.userData.rank || q.userData.y1 - p.userData.y1);
