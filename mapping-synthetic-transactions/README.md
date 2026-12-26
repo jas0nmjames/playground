@@ -117,7 +117,7 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn't work* counts what the run's summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel's Failures in the city count the same 7,012.
 
-**Compare a day with an ordinary weekday.** The Summary says what was breaking and what was working more than usual on the open day, and which district changed most ([3.81](story/decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday)).
+**Compare a day with an ordinary weekday.** The Summary says what was breaking and what was working more than usual on the open day, and which district changed most ([3.81](story/decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday)). Below that, all 19 days show at once on one subject, such as *Not enough money*, and each opens its own comparison ([3.82](story/decisions.md#382-all-19-days-at-once-one-subject-at-a-time)).
 
 ![The data explorer on the baseline day. Ticking Didn't work narrows 211,974 records to 6,840, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
 

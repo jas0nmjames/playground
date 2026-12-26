@@ -783,14 +783,22 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 3.81 A day's summary sets it next to an ordinary weekday
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
-- **Decided:** The data explorer's Summary opens with "Next to an ordinary weekday": how many records didn't work on the open day and on four ordinary weekdays, up to three reasons that were more common than usual beside what was working, and the district that changed most. Each row opens its records. A view of all 19 days, one subject at a time, comes next and will open into this.
+- **Decided:** The data explorer's Summary opens with "Next to an ordinary weekday": how many records didn't work on the open day and on four ordinary weekdays, up to three reasons that were more common than usual beside what was working, and the district that changed most. Each row opens its records. The view of all 19 days (3.82) opens into this.
 - **What counts as usual:** The four published weekdays with no holiday, payday, storm, heat or benefit date (March 16, October 5, 14 and 26). The default day isn't one of them: Social Security and tax refunds land on it. An ordinary weekday is compared with the other three.
 - **The bar for being listed:** a quarter or more from the ordinary days' average, a tenth or more past their range, and at least 75 records apart. "Someone helped" is always shown, so there is something on the working side. "Other" never is.
 - **Why counts, not rates:** Nearly the same households live every day, so counts compare directly. A payday adds so many deposits and tax records that its failure rate looks low while more things fail.
 - **What it can't say:** Each day is simulated on its own, so nothing here is before and after, and the page says so. Only the March month carries days forward.
-- **Considered:** All 19 days at once (next), and one household on two days (a second full download, and one family's day is partly chance). Wireframes: project files compare-days/.
+- **Considered:** All 19 days at once (built next, 3.82), and one household on two days (a second full download, and one family's day is partly chance). Wireframes: project files compare-days/.
 - **Cost:** One small file, `data/runs/v2/compare.json` (17 KB), written by `tools/compare_days.cjs` after each rebuild. A day whose zip has changed since is left out. Test: tests/viewer/compare-day.test.cjs.
 - **Who:** Jason chose "A first, then B" from the wireframes; built by Claude. **When:** 2026-12-26.
+
+### 3.82 All 19 days at once, one subject at a time
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Under 3.81's comparison, the Summary shows every published day's count for one subject: everything that didn't work, a reason, or something that worked. Days are grouped by kind, as columns on a wide screen and rows on a phone. Selecting a day opens its comparison with the same subject showing (`?run=<id>#compare=<subject>`). It starts on "Not enough money".
+- **What stands out:** a day is coloured, and its number bold, when it clears 3.81's bar against the four ordinary weekdays: red for what was breaking, green for what was working. For money only September 1, the first of the month, does: 5,123 against 2,292 to 2,928.
+- **What it can't say:** the days are samples of kinds of day, and most kinds have one or two. The card says so, and doesn't put them in date order or join them with a line.
+- **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
+- **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
 
 ## 4. The systems lens
 

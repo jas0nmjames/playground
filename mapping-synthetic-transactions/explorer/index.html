@@ -183,6 +183,21 @@ details.facet > summary .n { margin-left:auto; background:var(--blue); color:#ff
 .cmp-less { margin:6px 6px 0; line-height:1.4; }
 .cmp-where { margin:16px 6px 0; font-size:13.5px; line-height:1.45; }
 .cmp-where .linkbtn { padding:0; white-space:normal; }
+/* every published day on one subject (decision 3.82): columns on a wide screen, rows on a phone */
+.days-pick { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:600; font-size:13.5px; margin:0 0 8px; }
+.days-pick select { min-width:0; max-width:100%; }
+.days { display:flex; gap:14px; margin-top:14px; }
+.dg { display:flex; flex-direction:column; min-width:0; }
+.dg h4 { order:2; font-size:12.5px; line-height:1.25; margin:6px 0 0; padding-top:6px; border-top:1px solid var(--line); flex:1; }
+.dg > div { display:flex; gap:4px; }
+.day { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; border-radius:8px; padding:4px 0; color:var(--ink); text-decoration:none; font-size:12px; }
+.day:hover { background:var(--page); }
+.day .bar { order:1; height:130px; width:100%; display:flex; align-items:flex-end; justify-content:center; }
+.day .bar i { display:block; width:min(26px,70%); height:var(--p); min-height:1px; background:var(--ink3); border-radius:4px 4px 0 0; }
+.day .n { order:0; } .day .d { order:2; margin-top:4px; white-space:nowrap; } .day .wd { display:none; }
+.day.up .bar i { background:var(--fail); } .days.ok .day.up .bar i { background:var(--green); }
+.day.up .n { font-weight:700; }
+.day[aria-current] .d { font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 table.mini { width:100%; border-collapse:collapse; font-size:13.5px; }
 table.mini th { text-align:right; color:var(--ink2); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding:6px 8px; border-bottom:1px solid var(--line); }
 table.mini th:first-child, table.mini td:first-child { text-align:left; }
@@ -253,6 +268,13 @@ a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink);
   .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .g-hh { grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) 90px 70px 70px; }
   .g-hh .c-tier, .g-hh .c-fee { display:none; }
+}
+@media (max-width: 1000px) {
+  .days, .dg > div { flex-direction:column; gap:0; } .days { gap:12px; }
+  .dg { flex:none !important; } .dg h4 { order:0; border:0; margin:0; padding:0; font-size:14px; }
+  .day { display:grid; grid-template-columns:92px minmax(0,1fr) 52px; gap:8px; align-items:center; min-height:36px; padding:0; font-size:13.5px; }
+  .day .d, .day .bar, .day .n { order:0; margin:0; } .day .d { grid-area:1/1; } .day .bar { grid-area:1/2; height:auto; justify-content:flex-start; } .day .n { grid-area:1/3; text-align:right; } .day .wd { display:inline; }
+  .day .bar i { width:var(--p); min-width:1px; height:11px; border-radius:0 4px 4px 0; }
 }
 @media (max-width: 900px) {
   :root { --head: 0px; }
@@ -1144,13 +1166,14 @@ html.embed .ext { display:none; }
   const WHY_L = { wait: 'long wait', distance: 'too far', no_transit: 'no transit', hours_mismatch: 'closed when they got there', missing_document: 'missing document', language: 'language barrier', disability_access: 'not accessible', digital_barrier: 'online barrier', fee: 'fee', insufficient_funds: 'not enough money', pending_hold: 'money on hold', benefits_cliff: 'benefits cliff', eligibility_confusion: 'eligibility confusion', out_of_stock: 'out of stock', outage: 'outage', caregiving_conflict: 'caregiving conflict', schedule_volatility: 'schedule changed', scam_attempt: 'scam attempt', price_spike: 'price spike', paperwork: 'paperwork', repeat_trip: 'repeat trip', other: 'other', theft: 'stolen', short_pay: 'pay came up short' };
   const whyLab = (t) => { const s = WHY_L[t]; return s ? s[0].toUpperCase() + s.slice(1) : human(t); };
   // what stands out: a tenth or more past the ordinary days' range, a quarter or more from their average, and 75 or more records from it
+  const isUp = (r) => r.n >= 1.1 * r.hi && r.n >= 1.25 * r.avg && r.n - r.avg >= 75;
   function against(today, days, part) {
     const keys = new Set(Object.keys(today)); for (const d of days) for (const k in d[part]) keys.add(k);
     const rows = [...keys].filter((k) => k !== 'other').map((k) => {
       const u = days.map((d) => d[part][k] || 0), avg = u.reduce((a, b) => a + b, 0) / u.length;
       return { k, n: today[k] || 0, lo: Math.min(...u), hi: Math.max(...u), avg };
     });
-    return { rows, more: rows.filter((r) => r.n >= 1.1 * r.hi && r.n >= 1.25 * r.avg && r.n - r.avg >= 75).sort((a, b) => (b.n - b.avg) - (a.n - a.avg)),
+    return { rows, more: rows.filter(isUp).sort((a, b) => (b.n - b.avg) - (a.n - a.avg)),
       less: rows.filter((r) => r.n <= 0.9 * r.lo && r.n <= 0.75 * r.avg && r.avg - r.n >= 75).sort((a, b) => (a.n - a.avg) - (b.n - b.avg)) };
   }
   function compareCard(failN) {
@@ -1174,6 +1197,35 @@ html.embed .ext { display:none; }
       <div class="cmp-cols"><div><h4>What was breaking</h4>${why.more.length ? why.more.slice(0, 3).map((r) => row(r, whyLab, 'why', '')).join('') : '<p class="cmp-less">No reason was much more common than usual.</p>'}${less(why.less, whyLab)}</div>
       <div><h4>What was working</h4>${good.map((r) => row(r, workedLab, 'ok', 'ok')).join('')}${less(ok.less.filter((r) => r.k !== 'someone_helped'), workedLab)}</div></div>${where}
       <p class="cmp-less" style="margin-top:14px">The gray bar is the ordinary days’ average. Each day is simulated on its own, so this shows how days differ, not what happened before or after.</p></div>`;
+  }
+
+  // ---------- every published day on one subject (decision 3.82) ----------
+  const DAY_GROUPS = [['Ordinary weekdays', ORDINARY], ['First of the month', ['ssi_first']], ['Benefit and refund days', ['baseline', 'eitc_wave', 'ss_third', 'ss_wednesday']], ['Friday paydays', ['friday']],
+    ['Weekends and holidays', ['saturday', 'sunday', 'holiday_major', 'holiday_minor']], ['Storm and heat', ['storm', 'heat']]];
+  let daysOn = 'insufficient_funds'; // the subject: 'all', a reason or a what-worked tag
+  const daySubject = (k) => (k === 'all' ? { lab: 'Everything that didn’t work', of: (d) => d.failed }
+    : Object.values(DAYS).some((d) => k in d.worked) ? { lab: workedLab(k), ok: true, of: (d) => d.worked[k] || 0 }
+    : Object.values(DAYS).some((d) => k in d.reasons) ? { lab: whyLab(k), of: (d) => d.reasons[k] || 0 } : null);
+  function daysCard() {
+    if (!DAYS || !D.rec.okd || Object.values(DAYS).filter((d) => ORDINARY.includes(d.cls)).length < 3) return '';
+    const all = Object.values(DAYS), top = (part) => [...new Set(all.flatMap((d) => Object.keys(d[part])))].filter((k) => k !== 'other').map((k) => [k, Math.max(...all.map((d) => d[part][k] || 0))]).filter((x) => x[1] >= 100).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    const opt = (k) => `<option value="${k}" ${k === daysOn ? 'selected' : ''}>${esc(daySubject(k).lab)}</option>`;
+    return `<div class="card wide" id="days"><h3>All ${all.length} days at once</h3><p class="cap">Sample days, grouped by kind. They aren’t a timeline, and most kinds have only one or two. Select a day to open it.</p>
+      <label class="days-pick">Show <select id="days-on">${opt('all')}<optgroup label="What was breaking">${top('reasons').map(opt).join('')}</optgroup><optgroup label="What was working">${top('worked').map(opt).join('')}</optgroup></select></label>
+      <div id="days-body">${daysBody()}</div></div>`;
+  }
+  function daysBody() {
+    const s = daySubject(daysOn), dates = Object.keys(DAYS).sort(), mx = Math.max(...dates.map((d) => s.of(DAYS[d])), 1);
+    const usual = dates.filter((d) => ORDINARY.includes(DAYS[d].cls)), md = (iso, o) => MedianvilleRuns.dateLabel(iso, Object.assign({ month: 'short', day: 'numeric' }, o));
+    // a day stands out by the same bar as above, against the range of all the ordinary weekdays (so none of them does)
+    const u = usual.map((d) => s.of(DAYS[d])), hi = Math.max(...u), avg = u.reduce((a, b) => a + b, 0) / u.length, up = (d) => isUp({ n: s.of(DAYS[d]), hi, avg });
+    const ups = dates.filter(up).sort((a, b) => s.of(DAYS[b]) - s.of(DAYS[a]));
+    const say = ups.length ? `${md(ups[0], { weekday: 'long', month: 'long' })} stands out${ups.length > 1 ? ' most' : ''}, with ${fmt(s.of(DAYS[ups[0]]))}.` : 'No day stands out.';
+    const link = (d) => { const run = RUNSEL.manifest.runs.find((r) => r.version === 'v2' && r.date === d), q = new URL(location.href); if (run.id === RUNSEL.manifest.default) q.searchParams.delete('run'); else q.searchParams.set('run', run.id); q.hash = 'compare=' + daysOn; return q.toString(); };
+    const rest = dates.filter((d) => !DAY_GROUPS.some((g) => g[1].includes(DAYS[d].cls)));
+    return `<p class="cap" id="days-say" aria-live="polite">${say} Ordinary weekdays have ${fmt(Math.min(...u))} to ${fmt(hi)}.</p><div class="days ${s.ok ? 'ok' : ''}">${DAY_GROUPS.map(([n, c]) => [n, dates.filter((d) => c.includes(DAYS[d].cls))]).concat([['Other days', rest]]).filter((g) => g[1].length).map(([n, ds]) =>
+      `<section class="dg" style="flex:${ds.length} 1 0"><h4>${n}</h4><div>${ds.map((d) => { const v = s.of(DAYS[d]);
+        return `<a class="day ${up(d) ? 'up' : ''}" href="${esc(link(d))}" data-day="${d}" ${d === DAY ? 'aria-current="true"' : ''} aria-label="${md(d, { weekday: 'long', month: 'long' })}: ${fmt(v)}${d === DAY ? ', the open day' : ''}"><span class="n">${fmt(v)}</span><span class="bar"><i style="--p:${(100 * v) / mx}%"></i></span><span class="d"><span class="wd">${md(d, { weekday: 'short', month: undefined, day: undefined })}, </span>${md(d)}</span></a>`; }).join('')}</div></section>`).join('')}</div>`;
   }
 
   // ---------- summary ----------
@@ -1223,6 +1275,7 @@ html.embed .ext { display:none; }
       </div>
       <div class="cards">
         ${compareCard(failN)}
+        ${daysCard()}
         <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out). ALICE (Asset Limited, Income Constrained, Employed) is United For ALICE’s name for households that earn above the poverty line but less than the basic cost of living.</p>
           ${bars([0, 1, 2], (t) => tierFail[t] / tierHH[t], (t) => TIER_L[t], (t) => `${pct(tierFail[t], tierHH[t])}<small>${fmt(tierFail[t])}</small>`, (t) => 'hhfail:' + t, true)}</div>
         <div class="card"><h3>Fees by income tier</h3><p class="cap">Fees charged on records of households in each tier, and the fee type that cost them most.</p>
@@ -1241,6 +1294,7 @@ html.embed .ext { display:none; }
       </div>
       <p class="note">Everything here is synthetic: one simulated day in an invented city of about 100,000 people. Synthetic data suggests where to look; it isn't evidence.</p>
     </div></div>`;
+    const on = $('#days-on'); if (on) on.onchange = () => { daysOn = on.value; $('#days-body').innerHTML = daysBody(); };
     view.onclick = (e) => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const [a, x] = b.dataset.act.split(':'), k = +x;
@@ -1480,6 +1534,9 @@ html.embed .ext { display:none; }
       }
       show(pick[1]); return;
     }
+    // a day picked in "All 19 days at once" opens on its comparison, with the same subject showing: #compare or #compare=<subject>
+    const cmp = /^compare(?:=([a-z_]+))?$/.exec(h);
+    if (cmp) { if (cmp[1] && DAYS && daySubject(cmp[1])) daysOn = cmp[1]; show('summary'); const c = $('#compare'); if (c) c.scrollIntoView(); return; }
     show(['records', 'households', 'people', 'organizations', 'summary'].includes(h) ? h : 'records');
   }
   function show(name) {
