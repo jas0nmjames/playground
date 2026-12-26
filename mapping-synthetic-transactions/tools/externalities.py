@@ -4,7 +4,7 @@
     python3 tools/externalities.py           # count the default run and write externalities/index.html and externalities/externalities.csv
     python3 tools/externalities.py --check   # write nothing; exit 1 if either file is stale
 
-The 32 harms, who carries them, what could build each back up, and their sources are the GROUPS list below: edit them here,
+The 34 harms, who carries them, what could build each back up, and their sources are the GROUPS list below: edit them here,
 not in the page. Every count is taken from the default run's zip (data/runs/manifest.json), so run this again after a rebuild.
 A harm's `pick` is a filter in the data explorer's own terms (view, facet ids, raw values); the count beside a link is made
 with the same filter, so the explorer opens on exactly that many rows (tests/viewer/externalities.test.cjs checks each one).
@@ -118,12 +118,18 @@ GROUPS = [
         ("Penalties for running short", "Late, overdraft, payday and similar fees", "Households with the least room", "Credit unions, savings circles, limits on fees",
          "{n} such fees, about ${short_usd}. Households earning less than the basics cost were {short_ratio} as likely to be charged one", "short",
          "More than a quarter of US consumers live in a household charged an overdraft or bounced-payment fee in the past year.", "Consumer Financial Protection Bureau, 2023", "https://www.consumerfinance.gov/about-us/newsroom/cfpb-issues-report-showing-many-americans-are-surprised-by-overdraft-fees"),
+        ("Pay that comes up short", "Unpaid hours, pay below the minimum", "Workers, their families, employers who pay in full", "Back-pay claims, enforcement, unions",
+         "{n} paychecks came up short, by about ${gap_usd} in all", ("records", {"job": ["income.pay_came_up_short"]}),
+         "5% of workers covered by minimum wage rules in the ten largest states were paid less than the minimum in 2025.", "Federal Reserve Bank of Cleveland, 2026", "https://www.clevelandfed.org/publications/economic-commentary/2026/ec-202619-a-fracturing-wage-floor-below-minimum-wages-in-the-twenty-first-century"),
         ("The cost of taking cards", "Card networks and processors", "Shops, and everyone through prices", "Cash and bank payments, limits on fees",
          "{n} businesses’ card sales cost them ${card_usd} in fees that day", ("records", {"job": ["business.card_settlement_batch"]}),
          "Stores usually pass the cost of cards on to every customer, including those who pay cash.", "Federal Reserve Bank of Boston, 2020", "https://econpapers.repec.org/RePEc:fip:fedbwp:89226"),
         ("Trust worn thin", "Scams, junk fees, fine print", "Honest businesses, and people who stop answering", "Refunds, clear prices, keeping one’s word",
          "{n} scam attempts turned away, and {scam_lost} that took money", ("records", {"job": ["money_services.scam_attempt_handled"]}),
          "Relying only on self-interest can wear away the honesty that markets need.", "Samuel Bowles", "https://sites.santafe.edu/~simon/Bowles_Machiavelli.pdf"),
+        ("Theft from homes", "Packages, phones and bikes taken", "The household that has to replace it, and neighbors who grow wary", "Neighbors who look out for each other, safe places for deliveries",
+         "{n} thefts, worth about ${theft_usd}; {theft_quiet} weren’t reported to police", ("records", {"job": ["housing.theft_from_home"]}),
+         "Only about a quarter of US property crimes were reported to police in 2024, not counting vandalism.", "Bureau of Justice Statistics", "https://bjs.ojp.gov/document/verncvsi24.pdf"),
         ("Little say at work", "Schedules and pay set by someone else", "Workers", "Unions, worker ownership",
          "{n} people are in a union, {union_pct}% of employees", ("people", {"union": ["yes"]}),
          None, None, None),
@@ -166,6 +172,10 @@ def measure(t):
     kids = {p["household_id"] for p in per if int(p["age"]) < 18}
     v["sched_kids"] = num(sum(p["work_schedule"] in ("variable", "night") and p["household_id"] in kids for p in per))
     v["vol_hours"] = about(sum(f(r["time_minutes"]) for r in rec if r["job_category"] == "community.volunteering" and done(r)) / 60, 10)
+    v["gap_usd"] = about(sum(f(r["amount_gross"]) for r in rec if r["job_category"] == "income.pay_came_up_short"), 100)
+    theft = [r for r in rec if r["job_category"] == "housing.theft_from_home"]
+    v["theft_usd"] = about(sum(f(r["amount_gross"]) for r in theft), 100)
+    v["theft_quiet"] = num(sum(any(w in r["narrative"].lower() for w in ("not report", "not call the police")) for r in theft))
     v["scam_lost"] = num(sum(r["job_category"] == "money_services.scam_loss" for r in rec))
     v["card_usd"] = num(sum(f(r["fee_amount"]) for r in rec if r["job_category"] == "business.card_settlement_batch"))
     chain, gro = {}, next(c for g in GROUPS for c in g[2] if c[0] == "Few places to choose from")[5]
