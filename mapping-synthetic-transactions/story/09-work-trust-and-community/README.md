@@ -1,10 +1,10 @@
 # M9 Work, trust and community, and a city refined
 
-> Draft until the release ships. Jason named the milestone on 2026-12-26 ([decision 5.20](../decisions.md#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)); until then it was "The city in motion".
+> Jason named the milestone on 2026-12-26 ([decision 5.20](../decisions.md#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)); until then it was "The city in motion".
 
 ## When
 
-From 2026-12-17, the day viewer v7 reached `main` ([#233](https://github.com/jas0nmjames/playground/pull/233)) and closed [M8](../08-realistic-city/). The work resumed on 2026-12-22. **Ships as viewer v8** when `development` is next promoted to `main` ([decision 5.15](../decisions.md#515-v8-opens-m9-the-city-in-motion-and-v7-is-frozen)).
+From 2026-12-17, the day viewer v7 reached `main` ([#233](https://github.com/jas0nmjames/playground/pull/233)) and closed [M8](../08-realistic-city/). The work resumed on 2026-12-22. **Shipped as viewer v8** on 2026-12-26 ([#293](https://github.com/jas0nmjames/playground/pull/293), commit [`adee68a`](https://github.com/jas0nmjames/playground/commit/adee68a)), the first of the milestone's two releases ([decision 5.15](../decisions.md#515-v8-opens-m9-the-city-in-motion-and-v7-is-frozen)).
 
 ## What I wanted
 
@@ -71,6 +71,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-26 | [#288](https://github.com/jas0nmjames/playground/pull/288) | Full refunds, district comparisons, spotted scams and Find's words for crime read more clearly |
 | 2026-12-26 | [#289](https://github.com/jas0nmjames/playground/pull/289) | Release checks: the lens's own page fits a phone, and the release texts brought up to date |
 | 2026-12-26 | [#291](https://github.com/jas0nmjames/playground/pull/291) | The milestone gets its name |
+| 2026-12-26 | [#293](https://github.com/jas0nmjames/playground/pull/293), [#294](https://github.com/jas0nmjames/playground/pull/294) | Viewer v8 reaches `main`, and its commit and date are filled in |
 
 ## Who did what
 
@@ -78,4 +79,4 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 
 ## What it set up next
 
-TODO, at release.
+The milestone stays open for its second release: the 1965-90 growth era, simulator v3 (where race and other circumstances affect what happens to people), comparing across days, the evals, lens blocks in Full scale, faster loading of distant buildings, and era detail on Light after a speed check on an iPhone ([the plan](../../reference/medianville-project-plan.md)). The README's GIFs are retaken on Jason's Mac first, since they still show v7's days.
