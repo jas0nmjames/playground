@@ -133,7 +133,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 
 ## Externalities
 
-**Externalities**, in the header, is about how a day's transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 32 harms in five groups (pollution, using up what can't be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source where one has been checked, and links to the day's records where there are any ([6.12](story/decisions.md#612-externalities-have-a-page-of-their-own)).
+**Externalities**, in the header, is about how a day's transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 34 harms in five groups (pollution, using up what can't be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source where one has been checked, and links to the day's records where there are any ([6.12](story/decisions.md#612-externalities-have-a-page-of-their-own)).
 
 [Try it →](https://medianville.jasonjames.works/externalities/)
 
@@ -294,7 +294,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `index.html` | The latest viewer (v8): the Miniature and Full scale over the city plan, the map sheet each opens, the activity panel, playback, the systems lens overlay and the first-visit intro |
 | `about/index.html` | The About page: what the project is, where it came from, how it was made, sources, limits and credits. Plain HTML and CSS. Its feature and limits sections are generated from `docs/features.md`. |
 | `impact/index.html`, `impact/milestones.csv` | Environmental and societal impact: energy, carbon and water with ranges, the labeler note, open-source and data credits, and tokens per milestone. Plain HTML and CSS; the table's data is the CSV. Each new milestone adds a row to both |
-| `externalities/index.html`, `externalities/externalities.csv` | Externalities: 32 harms in five groups, who carries each, what could build it back up, its source where one has been checked, and links into the data explorer. Written by `tools/externalities.py` from its list, `externalities/page.template` and the default run; run it again after a rebuild |
+| `externalities/index.html`, `externalities/externalities.csv` | Externalities: 34 harms in five groups, who carries each, what could build it back up, its source where one has been checked, and links into the data explorer. Written by `tools/externalities.py` from its list, `externalities/page.template` and the default run; run it again after a rebuild |
 | `docs/features.md` | The one source for the feature docs: the opening, the city, the data explorer, the systems lens, what's real and the main limits. `node scripts/build.js` (from the repository root) writes it into this README and `about/index.html` between their `features-` markers and into the viewer line of `llms.txt`; `node scripts/build.js --check` fails when they drift. Edit it, not the generated blocks. `tools/features.js` does the writing ([decision 6.9](story/decisions.md#69-the-feature-docs-have-one-source)). |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
