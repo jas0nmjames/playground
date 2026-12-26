@@ -1,4 +1,4 @@
-// ===== Medianville · how a day looks (decision 3.83) =====
+// ===== Medianville · how a day looks (decision 3.88) =====
 // One place for what the calendar and the weather change in the picture, read by both cities (the Miniature in index.html, Full scale in
 // fs-look.js and fullscale.js): the sun's path, how much leaf the trees hold and what colour it is, lawns, fields, snow, cloud and haze.
 // It only reads a run's own date and weather (data/runs/manifest.json). The simulator says "storm" and "heat" and no more, so the snow, the
@@ -31,13 +31,13 @@
   const at = (stops, d) => { let i = 0; while (i < stops.length - 2 && d > stops[i + 1][0]) i++; const [a, x] = stops[i], [b, y] = stops[i + 1], t = clamp((d - a) / (b - a), 0, 1); return Array.isArray(x) ? x.map((v, k) => mix(v, y[k], t)) : mix(x, y, t); };
   const LEAF = [[1, 0], [74, 0], [85, 0.12], [110, 0.7], [130, 1], [284, 1], [299, 0.88], [307, 0.66], [324, 0.1], [335, 0], [366, 0]]; // share of the leaf still on the trees
   const TURN = [[1, 0], [263, 0], [274, 0.1], [281, 0.27], [288, 0.45], [293, 0.62], [300, 0.85], [307, 1], [334, 1], [335, 0], [366, 0]]; // how far the leaves have turned
-  const DORM = [[1, 0.8], [62, 0.62], [75, 0.4], [100, 0], [175, 0], [203, 0.15], [244, 0.25], [265, 0.08], [290, 0.05], [307, 0.2], [340, 0.6], [366, 0.8]]; // straw in the lawns
+  const DORM = [[1, 0.8], [62, 0.45], [75, 0.3], [100, 0], [175, 0], [203, 0.15], [244, 0.25], [265, 0.08], [290, 0.05], [307, 0.2], [340, 0.6], [366, 0.8]]; // straw in the lawns
   const LITTER = [[1, 0], [272, 0], [288, 0.25], [300, 0.6], [307, 0.85], [335, 0.5], [366, 0]]; // fallen leaves on the grass
   // the fields by crop, as [colour, how far toward it] from the colours of 3 March (fs-fields.js), which are the stops at 0
   const F = (hex, k) => [...lin(hex), k];
   const crop = (mar, jul, sep, oct, nov) => [[1, mar], [100, mar], [165, jul], [215, jul], [244, sep], [278, oct], [300, oct], [312, nov], [366, mar]];
-  const CORN = crop(F('#4f7a35', 0), F('#4c7a33', 1), F('#8d9048', 1), F('#b49a60', 1), F('#a59570', 0.3));
-  const SOY = crop(F('#5f8a3c', 0), F('#5b8a3a', 1), F('#7f9445', 1), F('#a5875a', 0.9), F('#b3a47e', 0.2));
+  const CORN = crop(F('#4f7a35', 0), F('#587a42', 1), F('#8d9048', 1), F('#ab9768', 1), F('#a59570', 0.3));
+  const SOY = crop(F('#5f8a3c', 0), F('#64874a', 1), F('#7f9445', 1), F('#a08a64', 0.9), F('#b3a47e', 0.2));
   const WHEAT = crop(F('#c9b26a', 0), F('#c6b06a', 1), F('#a99a68', 1), F('#86744f', 0.9), F('#7f8f50', 0.5));
   const GRAIN = crop(F('#a9b060', 0), F('#b3a765', 0.6), F('#9a9c60', 0.6), F('#93935a', 0.5), F('#a59a68', 0.3));
   const HAY = crop(F('#7d9a4c', 0), F('#789a48', 0.9), F('#83964c', 0.8), F('#7f9549', 0.8), F('#8b954f', 0.4));
@@ -96,17 +96,17 @@
   const GLSL = `
 uniform float mvLeafy; uniform float mvTurn; uniform float mvDorm; uniform float mvLitter; uniform float mvSnow; uniform vec4 mvField[6]; uniform vec4 mvCrop; uniform vec4 mvRow;
 float mvLum(vec3 c){ return dot(c, vec3(.3, .59, .11)); }
-// a crown: r is a number that holds across one tree, so neighbours turn and drop at their own pace. An evergreen's green leans blue, and keeps.
+// a crown: r is a number that holds (or barely moves) across one tree, q one per part of it, so neighbours turn and drop at their own pace. An evergreen's green leans blue, and keeps.
 float mvBare(float r){ return 1. - smoothstep(r * .5, r * .5 + .5, mvLeafy); }
 vec3 mvLeafC(vec3 c, float r, float q){
-  float l = mvLum(c), t = smoothstep(r * .85, r * .85 + .3, mvTurn * 1.15), k = fract(r * 7.31 + q * .22);
+  float l = mvLum(c), t = smoothstep(r * .85, r * .85 + .3, mvTurn * 1.15), k = fract(r * 1.7 + q * .3);
   vec3 a = k < .34 ? mix(vec3(1.5, .98, .16), vec3(1.65, .72, .1), k / .34) : k < .72 ? mix(vec3(1.65, .72, .1), vec3(1.75, .4, .1), (k - .34) / .38) : mix(vec3(1.1, .62, .3), vec3(1.35, .3, .14), (k - .72) / .28);
-  c = mix(c, a * l * 1.12, t * .92);
-  return mix(c, vec3(.92, .74, .6) * (l * .55 + .045), mvBare(r) * .95); }
+  c = mix(c, a * (l * 1.35 + .015), t * .92);
+  return mix(c, vec3(.98, .82, .68) * (l * .7 + .075), mvBare(r) * .95); }
 // what is left of a bare crown: a mesh of branches. True where there is a gap; near is 1 close by and 0 where a gap would be under a pixel.
 bool mvGap(vec3 p, float r, float near){
   float a = abs(vn(vec2(p.x + p.z * .6, p.y * .55)) - .5), b = abs(vn(vec2(p.z - p.x * .6, p.y * .55) * 1.7 + 9.) - .5);
-  return min(a, b * 1.15) > mix(.6, .055, mvBare(r) * near); }
+  return min(a, b * 1.15) > mix(.6, .05, mvBare(r) * near); }
 vec3 mvGrass(vec3 c, vec2 p, float near){
   float l = mvLum(c); c = mix(c, vec3(1.42, 1.0, .5) * l * 1.12, clamp(mvDorm * (.7 + .6 * vn(p * .05)), 0., .95) * .85);
   if (mvLitter > 0.) { float f = smoothstep(1. - mvLitter * .32, 1., vn(p * 2.7)) * smoothstep(.35, .7, vn(p * .09 + 4.)); c = mix(c, mix(vec3(.42, .2, .04), vec3(.36, .1, .03), vn(p * 1.3)), f * mix(.35, .8, near)); }

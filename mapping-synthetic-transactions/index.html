@@ -1801,7 +1801,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // where a visit with no time in its link opens (Jason, Dec 23): 7:30 AM, in daylight with the school walks and buses under way, playing
   // at 1 min/s; Live (the visitor's own clock at real speed) is one tap away in the speed menu. OPEN_DARK_ONLY = true would keep Live
   // for daytime visitors and open at 7:30 AM only when their clock is in the dark (H.dark > 0.5, about 6:30 PM to 6:30 AM).
-  const OPEN_AT = 7.5 * 60, OPEN_DARK_ONLY = false;
+  // On a day whose sun is up later than that (autumn, the January storm), it opens about 35 minutes after sunrise, so it is still daylight.
+  const OPEN_AT = Math.max(7.5 * 60, Math.round((MVDay.D.rise + 0.6) * 12) * 5), OPEN_DARK_ONLY = false;
   const openLive = OPEN_DARK_ONLY && H.dark(nowMinutes()) <= 0.5;
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
   // simulated minutes, so Live shows where the last few minutes of the city's activity went; the marks can be clicked,
@@ -4434,15 +4435,15 @@ function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
       float gust = 0.55 + 0.45 * sin(uTime * 0.45 + ir * 6.0);
       transformed.x += sin(uTime * 1.9 + ir * 20.0) * 0.07 * uLife * gust * (transformed.y + 1.0) * crown;
       transformed.z += cos(uTime * 1.4 + ir * 13.0) * 0.05 * uLife * gust * (transformed.y + 1.0) * crown;` : '#include <begin_vertex>';
-    sh.vertexShader = (sway ? 'uniform float uTime; uniform float uLife;\n' : '') + 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <begin_vertex>', swayGLSL).replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 wp0 = vec4(transformed, 1.0);
+    sh.vertexShader = (sway ? 'uniform float uTime; uniform float uLife;\n' : '') + 'varying vec3 vWPos; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', swayGLSL).replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp0 = vec4(transformed, 1.0); vTree = 0.5;
       #ifdef USE_INSTANCING
-        wp0 = instanceMatrix * wp0;
+        wp0 = instanceMatrix * wp0;${kind === 'leaf' ? ' vTree = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453); /* one number a crown */' : ''}
       #endif
       vWPos = (modelMatrix * wp0).xyz;`);
     const cloudFn = `uniform float uTime; uniform float uCloud;
       ${VN_GLSL}`;
-    sh.fragmentShader = 'uniform sampler2D uNoise; uniform float uGrain; uniform float uGScale; varying vec3 vWPos;\n' + cloudFn + DAY.GLSL + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    sh.fragmentShader = 'uniform sampler2D uNoise; uniform float uGrain; uniform float uGScale; varying vec3 vWPos; varying float vTree;\n' + cloudFn + DAY.GLSL + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if (uCloud > 0.001) {
         float cl = 1.0 - uCloud * 0.58 * smoothstep(0.46, 0.66, fbm(vWPos.xz * ${CLOUD_K.toFixed(3)} + vec2(uTime * 0.03, uTime * 0.012)));
         reflectedLight.directDiffuse *= cl; reflectedLight.directSpecular *= cl;
@@ -4453,11 +4454,11 @@ function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
       diffuseColor.rgb *= max(0.2, 1.0 + gr * uGrain);`).replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 P = vWPos, N = normalize(cross(dFdx(P), dFdy(P))), c = diffuseColor.rgb; float fw = length(fwidth(P)), cover = 0.96;
-        ${kind === 'leaf' ? `float tr = vn(P.xz * 4.0 + 3.0);
+        ${kind === 'leaf' ? `float tr = vTree;
         #ifdef MV_BARE
           if (mvGap(P * 20.0, tr, 1.0 - smoothstep(0.2, 0.7, fw * 20.0))) discard;
         #endif
-        c = mvLeafC(c, tr, 0.5); cover = 0.4;` : kind === 'evergreen' ? 'cover = 0.55;' : kind === 'crop' ? 'c = mvCropC(c, mvRow); cover = 0.8;' : kind === 'any' ? `
+        c = mvLeafC(c, tr, fract(tr * 5.7)); cover = 0.4;` : kind === 'evergreen' ? 'cover = 0.55;' : kind === 'crop' ? 'c = mvCropC(c, mvRow); cover = 0.8;' : kind === 'any' ? `
         float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
         if (N.y > 0.6 && P.y < 0.12) { // near the ground: grass by its green, and the roads by their gray, which are driven clear in places
           c = mix(c, mvGrass(c, P.xz * 14.0, 1.0 - smoothstep(0.2, 0.7, fw * 38.0)), smoothstep(0.02, 0.1, c.g - max(c.r, c.b)));
@@ -4475,13 +4476,13 @@ function leafShadow() {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, DAY.U);
-    sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 wp0 = vec4(transformed, 1.0);
+    sh.vertexShader = 'varying vec3 vWPos; varying float vTree;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp0 = vec4(transformed, 1.0); vTree = 0.5;
       #ifdef USE_INSTANCING
-        wp0 = instanceMatrix * wp0;
+        wp0 = instanceMatrix * wp0; vTree = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
       #endif
       vWPos = (modelMatrix * wp0).xyz;`);
-    sh.fragmentShader = 'varying vec3 vWPos;\n' + VN_GLSL + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (mvGap(vWPos * 20.0, vn(vWPos.xz * 4.0 + 3.0), 0.85)) discard;');
+    sh.fragmentShader = 'varying vec3 vWPos; varying float vTree;\n' + VN_GLSL + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (mvGap(vWPos * 20.0, vTree, 0.85)) discard;');
   };
   return m;
 }
@@ -5629,7 +5630,7 @@ function flagAt(px, py, S) {
   return best;
 }
 
-// ---------- light: the sun on the run's own date near 39° N (city/day-look.js, decision 3.83); north is up on the Map (-z), east is +x ----------
+// ---------- light: the sun on the run's own date near 39° N (city/day-look.js, decision 3.88); north is up on the Map (-z), east is +x ----------
 const DAY = window.MVDay, solar = DAY.solar;
 // sky colours keyed to the sun's height: [elevation, zenith, horizon, sun colour, sun disc]
 const SKYK = [

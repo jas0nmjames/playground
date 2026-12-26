@@ -9,7 +9,7 @@ export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b 
 export const lerp = (a, b, t) => a + (b - a) * t;
 const col = (h) => new THREE.Color(h);
 
-// ---------- light: the sun on the run's own date near 39° N, shared with the Miniature (city/day-look.js, decision 3.83) ----------
+// ---------- light: the sun on the run's own date near 39° N, shared with the Miniature (city/day-look.js, decision 3.88) ----------
 const DAY = window.MVDay;
 export const solar = DAY.solar;
 // The heading that keeps the sun behind or beside the camera (decision 3.47). The camera stands on the +(sin h, cos h) side of the point it looks at,
@@ -33,7 +33,8 @@ function skyAt(el) {
   return { zen: col(a[1]).lerp(col(b[1]), f), hor: col(a[2]).lerp(col(b[2]), f), sunc: col(a[3]).lerp(col(b[3]), f), si: lerp(a[4], b[4], f) };
 }
 
-export const SKY = { zen: new THREE.Color(), hor: new THREE.Color(), gnd: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color() };
+export const SKY = { zen: new THREE.Color(), hor: new THREE.Color(), gnd: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color(), day: 0, bounce: new THREE.Color() };
+const PALE = new THREE.Color();
 export function makeSky(scene) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
@@ -64,8 +65,14 @@ export function makeEnv(renderer, scene, sky) {
     update(t, now = performance.now()) {
       const d = Math.abs(t - at);
       if (dead || d <= 5 || (d < 60 && now - real < ENV_GAP)) return; at = t; real = now;
-      try { const n = pm.fromScene(envScene, 0, 0.1, 50); if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
-      catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
+      // What lights a wall in the shade at noon is mostly haze and the sunlit ground, not the deep blue overhead: the light image takes a paler sky and a
+      // warm, bright ground by day, and the dome you see keeps its own colours (put back below)
+      const keep = [SKY.zen, SKY.hor, SKY.gnd].map((c) => c.clone()), day = SKY.day; let n = null;
+      SKY.zen.lerp(PALE.setScalar((keep[0].r + keep[0].g + keep[0].b) / 3 * 1.15), 0.6 * day); SKY.hor.lerp(PALE.setScalar((keep[1].r + keep[1].g + keep[1].b) / 3), 0.4 * day);
+      SKY.gnd.lerp(PALE.copy(SKY.bounce), day);
+      try { n = pm.fromScene(envScene, 0, 0.1, 50); } catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
+      SKY.zen.copy(keep[0]); SKY.hor.copy(keep[1]); SKY.gnd.copy(keep[2]);
+      if (n) { if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
     },
     dispose() { if (rt) rt.dispose(); pm.dispose(); scene.environment = null; },
   };
@@ -85,16 +92,17 @@ export function light(t, L) {
   else { L.sunDir.set(-0.4, 0.85, 0.45).normalize(); L.sun.color.setRGB(0.55, 0.66, 1.0); L.sun.intensity = moonI; }
   // Fill light, ported from the era kits lab (decision 3.46): the hemisphere is the lab's (sky tint lifted toward white, a warm dark ground,
   // 0.62 by day at 0.78 gain), and the sky also lights every surface as an image (makeEnv, below). Night keeps Full scale's own.
-  L.hemi.color.copy(k.zen).lerp(col('#ffffff'), 0.35); L.hemi.groundColor.copy(col('#5a4a3a')).lerp(col('#141418'), dk);
+  L.hemi.color.copy(k.zen).lerp(col('#ffffff'), lerp(0.62, 0.35, dk)); L.hemi.groundColor.copy(col('#75685a')).lerp(col('#141418'), dk);
   L.hemi.intensity = lerp(lerp(0.62, 0.12, dk) * 0.78, 0.4 + 0.18 * (1 - dk) + 0.25 * golden, dk) * (1 + 1.1 * cloud * (1 - dk));
   if (snow) L.hemi.groundColor.lerp(col('#a8adb8'), 0.7 * (1 - dk)); // light comes back up off the snow
   const gain = lerp(1.0, 0.06, dk);
   SKY.zen.copy(k.zen).multiplyScalar(gain * 0.9); SKY.hor.copy(k.hor).multiplyScalar(gain * 1.05); SKY.gnd.copy(col('#3a3a34')).multiplyScalar(gain * 0.5);
+  SKY.day = 1 - dk; SKY.bounce.setRGB(0.2, 0.18, 0.15).multiplyScalar(0.25 + 0.75 * sm(0, 30, el) * through); if (snow) SKY.bounce.setRGB(0.42, 0.44, 0.48).multiplyScalar(sm(-4, 20, el));
   SKY.sunDir.copy(dir); SKY.sunCol.copy(k.sunc); L.sky.mat.uniforms.uSunI.value = k.si * (el > -3 ? 1 : 0);
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   FID.uNight.value = sm(0.12, 0.6, dk); FID.uLamp.value = sm(0.25, 0.55, dk); FID.uLit.value = 0.78 * sm(0.12, 0.6, dk);
   FID.uSkyHor.value.copy(SKY.hor);
-  return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95, Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze), el, fog: 1 + 5 * cloud + 1.6 * haze };
+  return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95 * (1 + 0.16 * cloud), Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze), el, fog: 1 + 5 * cloud + 1.6 * haze };
 }
 
 // ---------- the surface: one material for the whole city ----------
@@ -136,8 +144,8 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
     {
       vec3 P = vWP; vec3 N = normalize(cross(dFdx(P), dFdy(P))); bool top = abs(N.y) > .6;
       float along = abs(N.x) > abs(N.z) ? P.z : P.x; vec3 c = diffuseColor.rgb;
-      bool mvEver = vColor.b >= vColor.r; float mvR = vn(P.xz * .11 + 3.); /* an evergreen's green leans blue; mvR holds across one crown */
-      ${leafy ? 'if (fk == 8 && !mvEver && mvLeafy < .97 && mvGap(P * 1.5, mvR, aa(1.1))) discard;' : ''}
+      bool mvEver = vColor.b >= vColor.r; float mvR = vn(P.xz * .05 + 3.); /* an evergreen's green leans blue; mvR holds across one crown */
+      ${leafy ? 'if (fk == 8 && !mvEver && mvLeafy < .97 && mvGap(P * 1.35, mvR, aa(.55))) discard;' : ''}
       if (fk >= 19 && fk <= 24) c = mvCropC(c, mvField[fk - 19]); else if (fk == 10) c = mvCropC(c, mvCrop);
       c *= 1. + (vPh - .5) * .12;
       if (fk == 1) { if (!top) { float l = fract(P.y / .2); float fa = aa(5.); c *= mix(1., mix(.88, 1., smoothstep(0., .3, l)), fa); c *= mix(.8, 1., smoothstep(0., 1.4, P.y)); } }
@@ -184,7 +192,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         if (fk == 16 && !top && uFid > .5) { /* curtain wall on Balanced and High: mullions and a spandrel band per floor (the panes of CURTAIN, above) */
           vec2 f = fract(vec2(along / ${CURTAIN.w}, P.y / ${CURTAIN.h})); float mul = max(1. - step(.04, f.x) * step(f.x, .96), 1. - step(.02, f.y) * step(f.y, .98)), spd = 1. - step(${CURTAIN.sill}, f.y);
           c *= mix(1., mul > .5 ? 1.35 : 1., aa(${CURTAIN.fine})) * mix(1., spd > .5 ? .72 : 1., aa(${CURTAIN.coarse})); } }
-      if (mvSnow > 0. && fk != 7 && fk != 13 && fk != 16) {
+      if (mvSnow > 0. && fk != 13) {
         float up = N.y, cover = .96;
         if (fk == 5) cover = mix(.3, .8, smoothstep(.35, .62, fbm(P.xz * .16))); /* driven roads: gray, with packed snow in patches */
         else if (fk == 6) cover = .6 + .36 * smoothstep(.3, .55, fbm(P.xz * .3 + 5.));
@@ -240,7 +248,7 @@ export function makeLeafyShadow() {
     Object.assign(sh.uniforms, DAY.U);
     sh.vertexShader = 'attribute vec2 aP; attribute vec3 color; varying vec3 vWP; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vTree = aP.x > 7.5 && aP.x < 8.5 && color.b < color.r ? 1. : 0.;`);
-    sh.fragmentShader = 'varying vec3 vWP; varying float vTree;\n' + NOISE + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vTree > .5 && mvGap(vWP * 1.5, vn(vWP.xz * .11 + 3.), .85)) discard;');
+    sh.fragmentShader = 'varying vec3 vWP; varying float vTree;\n' + NOISE + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vTree > .5 && mvGap(vWP * 1.35, vn(vWP.xz * .05 + 3.), .85)) discard;');
   };
   m.customProgramCacheKey = () => 'fs-leafy-depth';
   return m;
