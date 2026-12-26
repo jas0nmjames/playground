@@ -145,7 +145,7 @@ function stream() {
   }
   while (V.inflight < 6 && V.pending.length) {
     const [cx, cz] = V.pending.shift(), k = ckey(cx, cz); V.asked.add(k); V.inflight++;
-    MVPlan.chunk(cx, cz).then((list) => { V.chunks.set(k, { cx, cz, list }); }).finally(() => { V.inflight--; });
+    MVPlan.chunk(cx, cz).then((list) => { V.chunks.set(k, { cx, cz, list }); }).finally(() => { V.inflight--; stream(); }); // the next one goes at once, not at the next frame: a slow frame would hold the fetching up
   }
 }
 // a mesh that never moves: its place in the scene is worked out once, not every frame
