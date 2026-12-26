@@ -49,7 +49,7 @@
     push(c) { if (this.n + c.length > this.b.length) { const nb = new Uint8Array(Math.max(this.b.length * 2, this.n + c.length)); nb.set(this.b.subarray(0, this.n)); this.b = nb; } this.b.set(c, this.n); this.n += c.length; }
     done() { return this.n === this.b.length ? this.b : this.b.subarray(0, this.n); }
   }
-  const WANT = { 'records.csv': 'records', 'organizations.csv': 'organizations', 'households.csv': 'households', 'persons.csv': 'persons' };
+  const WANT = { 'records.csv': 'records', 'organizations.csv': 'organizations', 'households.csv': 'households', 'persons.csv': 'persons', 'card_timing.csv': 'timing' };
   async function download(prog) {
     if (!window.fflate) throw new Error('the unzip helper did not load');
     const res = await fetch(RUN); if (!res.ok) throw new Error('the server answered ' + res.status);
@@ -196,6 +196,7 @@
         p._kind = kind; (stands.get(v3) || stands.set(v3, []).get(v3)).push(p);
         if (e) (v3.reps || (v3.reps = [])).includes(e.rep) || v3.reps.push(e.rep);
       }
+      p.dry = /dollar|gas station|independent station|truck stop|convenience/i.test(o.notes || ''); // little or no fresh food (receipt.js)
       ORG.set(o.org_id, p); H.party.set(o.org_id, p);
     }
     await tick();
@@ -233,6 +234,9 @@
     H.works = WORKS;
     H.peopleWho = (set, age) => { const out = []; for (const [pid, v] of PW) if (set.has(v & 0xffff) && PI.has(pid) && (age == null || PI.get(pid) >> 4 === age)) out.push(pid); return out; };
     b.persons = null;
+    // how a card payment settled, for the records where the timing matters (receipt.js); a day built before the file has none
+    H.cardTiming = new Map();
+    if (b.timing) { eachRow(b.timing, (R, Hd) => { const o = {}; for (const k in Hd) o[k] = R.str(Hd[k]); H.cardTiming.set(o.record_id, o); }); b.timing = null; }
     await tick();
 
     // records
