@@ -1917,6 +1917,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (back != null) return back ? { txt: H.fmtMoney(back, true), cls: 'in', sr: `${H.fmtMoney(back)} came back` } : { txt: H.fmtMoney(0), cls: 'muted', sr: 'nothing came back' };
       if (r._vk === 'fail' && lost) return { txt: H.fmtMoney(lost), cls: 'muted', sr: `${H.fmtMoney(lost)} lost` };
     }
+    if (r._vk === 'unpaid' && trusted(r) && r.time_minutes < 59.5) { const m = Math.round(r.time_minutes); return { txt: `${m} min`, cls: '', sr: `${m} ${m === 1 ? 'minute' : 'minutes'} unpaid` }; } // a spotted scam takes a minute or two: "0.0 hr" says nothing
     if (r._vk === 'unpaid') return { txt: H.fmtHours(r.time_minutes), cls: '', sr: `${H.fmtHours(r.time_minutes).replace('hr', 'hours')} unpaid` };
     if (r._vk === 'fail') { const lost = r.wait_minutes || r.time_minutes; return r.record_type === 'failed_attempt' && !r.amount_gross ? { txt: `${lost} min`, cls: 'muted', sr: `${lost} minutes lost` } : { txt: H.fmtMoney(r.amount_gross), cls: 'muted', sr: `${H.fmtMoney(r.amount_gross)} not paid` }; }
     if (r._vk === 'service' && !(r.amount_paid_by_user > 0)) return { txt: 'No charge', cls: 'muted', sr: 'no charge to the household' };
@@ -2220,8 +2221,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     // the reasons whose own words hold everything typed ("second try", "long wait")
     tagsFor(t) {
-      const T = this.tags(), want = MVSearch.terms(t); if (!T || !want.length || t.trim().length < 3) return [];
-      return [...T.ok.of, ...T.way.of].filter((o) => { const has = MVSearch.terms(o.name); return want.every((w) => has.some((h) => h.startsWith(w))); });
+      const T = this.tags(), want = MVSearch.terms(t), say = MVSearch.whySay(t); if (!T || !want.length || t.trim().length < 3) return [];
+      return [...T.ok.of, ...T.way.of].filter((o) => { if (o.side === 'way' && say.includes(H.WHYS[o.bit].id)) return true; const has = MVSearch.terms(o.name); return want.every((w) => has.some((h) => h.startsWith(w))); });
     },
     showSide(side) { this.turn++; this.tag = { side }; this.found = null; this.all = null; this.q = $('#find-in').value = ''; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; },
     showTag(o) {
@@ -2311,6 +2312,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (!H.realLoaded) m = 'Transactions and people can be found once the day has loaded.';
         else if (W && !W.ready) m = 'Reading the day’s transactions…';
         else if (this.groups[0] && this.groups[0].opts[0].kind === 'try') m = `Nothing in this day matches “${t}”.`;
+        if (H.realLoaded && W && W.ready && MVSearch.violent(t)) m = `${m} Violent crime isn’t in Medianville’s records.`.trim();
       }
       $('#find-pop').classList.toggle('none', m.startsWith('Nothing'));
       if (n.textContent !== m) n.textContent = m;
@@ -3005,7 +3007,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 
   // ---------- how a district compares (decision 3.77) ----------
   // Failures are about as common in every district; the reasons are what differ. A reason is listed only when the gap is wide (half as
-  // many again, or 40% fewer) and too big for chance on counts this small: the ratio's log is at least 2.5 standard errors from zero.
+  // many again, or 40% fewer), it rests on ten records here or more, and it is too big for chance: the ratio's log is at least 2.5 standard errors from zero.
   const Compare = {
     of(d) {
       const D = Object.keys(MVPlan.DNAME || {}), W = H.WHYS || [], T = {};
@@ -3015,9 +3017,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const out = { here: me.n ? 1 - me.f / me.n : null, else: o.n ? 1 - o.f / o.n : null, enough: me.n >= 500 && me.f >= 20 && o.f >= 100, more: [], less: [] };
       if (!out.enough) return out;
       W.forEach((w, q) => {
-        const a = me.why[q], b = o.why[q]; if (w.id === 'other' || !a || !b) return;
+        const a = me.why[q], b = o.why[q]; if (w.id === 'other' || a < 10 || !b) return;
         const x = (a / me.n) / (b / o.n), sure = Math.abs(Math.log(x)) / Math.sqrt(1 / a + 1 / b) >= 2.5;
-        if (sure && x >= 1.5 && a >= 10) out.more.push({ w: w.label, n: a, x }); else if (sure && x <= 0.6) out.less.push({ w: w.label, n: a, x });
+        if (sure && x >= 1.5) out.more.push({ w: w.label, n: a, x }); else if (sure && x <= 0.6) out.less.push({ w: w.label, n: a, x });
       });
       out.more = out.more.sort((p, q) => q.x - p.x).slice(0, 3); out.less = out.less.sort((p, q) => p.x - q.x).slice(0, 1);
       return out;

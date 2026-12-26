@@ -41,7 +41,7 @@ function trustZip() {
     const pick = await page.evaluate(() => {
       const T = MVTrust, first = {}; let lossKind = '';
       for (const r of H.records) {
-        if (!/pay_came|_answered|scam_loss|theft_from|car_stolen|break_in|card_charge/.test(r.job_category) || !T.is(r)) continue;
+        if (!/pay_came|_answered|scam_loss|theft_from|car_stolen|break_in|card_charge|scam_attempt_handled/.test(r.job_category) || !T.is(r)) continue;
         const k = T.kind(r);
         if (!first[k]) first[k] = r.record_id;
         if (k === 'scam_claim_answered' && r.outcome === 'partial') first.partial = r.record_id;
@@ -62,6 +62,10 @@ function trustZip() {
     }
     t = await sheet(page, F.dispute_answered);
     for (const w of ['An answer', 'Lost, earlier', 'Came back']) assert.ok(t.includes(w), `an answer says ${w}`);
+    // paid back in full says so: the city keeps the loss as a 32-bit float, which must not read as a cent short
+    const short = await page.evaluate(() => H.records.filter((r) => MVTrust.is(r) && /^(dispute|scam_claim)_answered$/.test(MVTrust.kind(r)) && r.outcome === 'completed').map((r) => MVTrust.headline(r) + ' | ' + MVTrust.ledger(r, 0).map((x) => x[0]).join()).filter((h) => !/^All /.test(h) || /Not recovered/.test(h)));
+    assert.deepStrictEqual(short, [], 'a full repayment is "All … came back"');
+    if (F.scam_attempt_handled) { t = await sheet(page, F.scam_attempt_handled); assert.ok(t.includes('A scam was spotted') && t.includes('Nothing lost') && !t.includes('0.0 hr'), 'a spotted scam says so'); }
     const theft = F.car_stolen || F.theft_from_home;
     if (theft) {
       t = await sheet(page, theft); assert.ok(/gone/.test(t), 'a theft says what was gone');
