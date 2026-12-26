@@ -1,5 +1,5 @@
 // Full scale's framing (M8 track C2): the Downtown tab and the first frame look at the courthouse's square from low and oblique, inside High
-// quality's full-detail radius, with the sun behind or beside the camera; all of it from plan-v2. The framing's pure helpers are checked too.
+// quality's full-detail radius, with the sun behind or beside the camera; all of it from the city plan. The framing's pure helpers are checked too.
 const assert = require('assert');
 const { chromium, serve, open } = require('./helper.cjs');
 
@@ -51,7 +51,7 @@ const { chromium, serve, open } = require('./helper.cjs');
     assert.deepStrictEqual([r.dense.x, r.dense.z], [10, 10].map((x) => x), 'the thickest spot of a few buildings');
     for (const t of Object.keys(r.out)) {
       const o = r.out[t];
-      assert.ok(o.atLandmark, 'Downtown looks at the courthouse landmark of plan-v2');
+      assert.ok(o.atLandmark, 'Downtown looks at the courthouse landmark of the city plan');
       assert.strictEqual(o.nb, 'Courthouse Square', 'which stands in Courthouse Square');
       assert.ok(o.f.pitch < 30, 'low and oblique: ' + o.f.pitch);
       assert.ok(o.dist <= 720 + 1e-6, 'inside High quality\'s full-detail radius (0.9 x 800 m): ' + o.dist);

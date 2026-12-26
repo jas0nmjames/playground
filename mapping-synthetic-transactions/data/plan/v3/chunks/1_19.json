@@ -1,0 +1,5 @@
+{"plan_version":"plan-v3","chunk":[1,19],"buildings":[
+{"building_id":"D3-006047","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":578.8,"z":5729.8,"ry":0.071,"w":14.2,"d":12.2,"h":6.4,"era_kit":"fox","model":"carlisle-A","recipe":3717600080,"street_id":"d3-se-31-s3-0","street":"Green East Way","number":101,"side":"R","along":21.4,"tenure_class":"house","units":[""]},
+{"building_id":"D3-006128","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":598.6,"z":5810.9,"ry":0.059,"w":11.6,"d":13.3,"h":6.4,"era_kit":"fox","model":"brookfield-A","recipe":2214192866,"street_id":"d3-se-31-s4-0","street":"Green West Way","number":101,"side":"R","along":21.4,"tenure_class":"house","units":[""]},
+{"building_id":"D3-006165","district":"D3","neighbourhood":"Highland Meadows","kind":"house","use":"home","x":596.2,"z":5770.3,"ry":-3.082,"w":13.1,"d":12.1,"h":6.4,"era_kit":"fox","model":"dalton-A","recipe":2707905885,"street_id":"d3-se-31-s4-0","street":"Green West Way","number":100,"side":"L","along":21.4,"tenure_class":"house","units":[""]}
+]}

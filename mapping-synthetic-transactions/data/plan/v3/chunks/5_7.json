@@ -1,0 +1,4 @@
+{"plan_version":"plan-v3","chunk":[5,7],"buildings":[
+{"building_id":"D2-012346","district":"D2","neighbourhood":"Southgate","kind":"house","use":"home","x":1519.1,"z":2124.8,"ry":-2.922,"w":9.3,"d":10.5,"h":6,"era_kit":"larkin","model":"cape","recipe":3311884193,"street_id":"D2-southgate-ew08","street":"Southgate Avenue","number":804,"side":"L","along":1579,"cell":[7,7],"tenure_class":"house","units":[""]},
+{"building_id":"D2-012347","district":"D2","neighbourhood":"Southgate","kind":"house","use":"home","x":1538.6,"z":2120.2,"ry":-2.922,"w":11.4,"d":11.2,"h":6,"era_kit":"larkin","model":"infill","recipe":1715175605,"street_id":"D2-southgate-ew08","street":"Southgate Avenue","number":806,"side":"L","along":1599,"cell":[7,7],"tenure_class":"house","units":[""]}
+]}

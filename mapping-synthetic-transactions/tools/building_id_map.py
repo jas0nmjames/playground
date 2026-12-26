@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Map every plan-v1 building that holds a record to a plan-v2 building (wave 3v).
+"""Map the buildings of an older plan to the plan the viewer reads, so an old #place= link still opens.
 
-    python3 tools/building_id_map.py [--v1 data/plan/v1] [--v2 data/plan/v2] [--out FILE]
+    python3 tools/building_id_map.py                 both maps of data/plan/v3, from plan-v1 and from plan-v2
+    python3 tools/building_id_map.py --old DIR --new DIR --out FILE       one map
 
-Writes <v2>/building-id-map-v1.csv (or --out, a test aid) with the header v1_building_id,v2_building_id,why, one row per plan-v1
-building that holds a household (v1 addresses.csv), an organization (v1 org_sites.csv) or a landmark (v1 county.json
-landmarks[].building_ids), sorted by natural building id. why is household, organization or landmark (a building that holds both
-a household and an organization is "household"; any record beats a landmark).
+Writes building-id-map-v1.csv and building-id-map-v2.csv with the header old_building_id,building_id,why, one row per old building
+that holds a household (addresses.csv), an organization (org_sites.csv) or a landmark (county.json landmarks[].building_ids), sorted
+by natural building id. The plan-v2 map leaves out every building that keeps its id: from plan-v2 to plan-v3 an id never names two
+buildings, so a link whose id isn't listed opens as it is. why is household, organization or landmark (a building that holds both a
+household and an organization is "household"; any record beats a landmark).
 
-Target of a household or organization building: the v2 building that holds the most of that v1 building's households and
-organizations (v2 addresses.csv and org_sites.csv); ties go to the smaller v2 id by natural order. Target of a landmark-only
-building: the v2 building with the same landmark_id nearest the v1 building's position (a landmark renamed in spec-v2 is looked up
-under its new id); a landmark with no v2 building falls back to the nearest v2 building of the same district and use, and the
-fallback is printed. An organization outside the county has no building and no row.
+Target of a household or organization building: the new building that holds the most of the old building's households and
+organizations; ties go to the smaller new id by natural order. Target of a landmark-only building: the new building with the same
+landmark_id nearest the old building's position (a landmark renamed since is looked up under its new id); a landmark with no new
+building falls back to the nearest new building of the same district and use, and the fallback is printed. An organization outside
+the county has no building and no row.
 
 Standard library only, deterministic.
 """
@@ -52,18 +54,13 @@ def dist(a, b):
     return math.sqrt((a["x"] - b["x"]) ** 2 + (a["z"] - b["z"]) ** 2)
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--v1", default=os.path.join(ROOT, "data", "plan", "v1"))
-    ap.add_argument("--v2", default=os.path.join(ROOT, "data", "plan", "v2"))
-    ap.add_argument("--out", help="the file to write (default <v2>/building-id-map-v1.csv; a test aid)")
-    a = ap.parse_args()
-    B1, B2 = load_buildings(a.v1), load_buildings(a.v2)
-    with open(os.path.join(a.v1, "county.json"), encoding="utf-8") as f:
+def write_map(old, new, out, changed_only):
+    B1, B2 = load_buildings(old), load_buildings(new)
+    with open(os.path.join(old, "county.json"), encoding="utf-8") as f:
         landmarks = json.load(f)["landmarks"]
-    v1_hh, v1_org = read_csv(os.path.join(a.v1, "addresses.csv")), read_csv(os.path.join(a.v1, "org_sites.csv"))
-    v2_hh = {r["household_id"]: r["building_id"] for r in read_csv(os.path.join(a.v2, "addresses.csv"))}
-    v2_org = {r["org_id"]: r["building_id"] for r in read_csv(os.path.join(a.v2, "org_sites.csv"))}
+    v1_hh, v1_org = read_csv(os.path.join(old, "addresses.csv")), read_csv(os.path.join(old, "org_sites.csv"))
+    v2_hh = {r["household_id"]: r["building_id"] for r in read_csv(os.path.join(new, "addresses.csv"))}
+    v2_org = {r["org_id"]: r["building_id"] for r in read_csv(os.path.join(new, "org_sites.csv"))}
 
     held = collections.defaultdict(collections.Counter)     # v1 building -> v2 building -> records held
     why = {}
@@ -91,17 +88,30 @@ def main():
             cands = by_landmark.get(RENAMED.get(l["landmark_id"], l["landmark_id"]))
             if not cands:
                 cands = [b for b in B2.values() if b["district"] == src["district"] and b["use"] == src["use"]]
-                print("no v2 building for landmark %s: %s -> nearest %s building of %s" % (l["landmark_id"], b1, src["use"], src["district"]))
+                print("no new building for landmark %s: %s -> nearest %s building of %s" % (l["landmark_id"], b1, src["use"], src["district"]))
             best = min(cands, key=lambda b: (dist(src, b), natural(b["building_id"])))
             rows[b1] = (best["building_id"], "landmark")
 
-    out = a.out or os.path.join(a.v2, "building-id-map-v1.csv")
     with open(out, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["v1_building_id", "v2_building_id", "why"])
+        w.writerow(["old_building_id", "building_id", "why"])
+        rows = {b1: r for b1, r in rows.items() if not changed_only or b1 not in B2}
         for b1 in sorted(rows, key=natural):
             w.writerow([b1, rows[b1][0], rows[b1][1]])
     print("%d rows -> %s" % (len(rows), out))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--old", help="an older plan's folder (a test aid; needs --new and --out)")
+    ap.add_argument("--new", default=os.path.join(ROOT, "data", "plan", "v3"))
+    ap.add_argument("--out", help="the file to write (with --old)")
+    ap.add_argument("--changed-only", action="store_true", help="with --old: leave out the buildings that keep their ids")
+    a = ap.parse_args()
+    if a.old:
+        return write_map(a.old, a.new, a.out, a.changed_only)
+    for v, changed in (("v1", False), ("v2", True)):
+        write_map(os.path.join(ROOT, "data", "plan", v), a.new, os.path.join(a.new, "building-id-map-%s.csv" % v), changed)
 
 
 if __name__ == "__main__":
