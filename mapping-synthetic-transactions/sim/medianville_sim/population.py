@@ -1024,6 +1024,7 @@ def build_population(sim):
 
     # ---------- 12. caregiving links
     pool = [p for p in PP if 32 <= p.age <= 70 and p.dis == "none" and not p.hh.gq]
+    at_home = .65 if v3 else .85       # v3's fuller households hold more possible helpers: tuned so 4 in 5 who care for an older adult care across households (PE-08)
     by_d = {}
     for p in pool:
         by_d.setdefault(p.hh.district, []).append(p)
@@ -1037,7 +1038,7 @@ def build_population(sim):
             if not need:
                 continue
             inside = [q for q in H.members if q is not p and q.age >= 18 and q.dis in ("none", "hearing", "vision")]
-            if inside and rng.random() < .85:
+            if inside and rng.random() < (.85 if p.age < 60 else at_home):
                 q = inside[0] if p.age < 18 else rng.choice(inside)
                 q.care_for.append(p)
                 p.cared_by.append(q)

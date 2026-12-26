@@ -7,6 +7,7 @@ from . import seasonal
 # estimate: child care prices have outrun general inflation). v1 used 290/255/215 for centers and 80% of that for family
 # child care; centers were close, family care for preschoolers was low.
 OD_OPT_IN, OD_OPT_IN_ABOVE = .099, .038
+OD_OPT_IN_V3 = .73           # simulator v3 multiplies both: bills paid into overdraft (ACH_OVERDRAFT) and pump holds now carry part of T01's 120-180 fees a day
 CC_WEEKLY = {("center", "infant"): 288.0, ("center", "toddler"): 247.0, ("center", "preschool"): 226.0,
              ("family", "infant"): 222.0, ("family", "toddler"): 209.0, ("family", "preschool"): 207.0}
 
@@ -228,7 +229,7 @@ def build_finance(sim):
                 W.bank_org = banks[k]
                 W.od_fee = {"first": 28, "corbel": 34, "cu": 25, "online": 0}[k]
                 # opted in to debit-card overdraft coverage; v2 x .76 (v1 .13 and .05) toward T01's 120-180 fees a day
-                W.od = k != "online" and rng.random() < (OD_OPT_IN if st != "above" else OD_OPT_IN_ABOVE)
+                W.od = k != "online" and rng.random() < (OD_OPT_IN if st != "above" else OD_OPT_IN_ABOVE) * (OD_OPT_IN_V3 if sim.cfg.get("V3_PEOPLE") else 1.0)
                 W.od_ach = k != "online" and bool(sim.cfg.get("ACH_OVERDRAFT"))
             else:
                 W.bank_org, W.od_fee, W.od = None, 0, False

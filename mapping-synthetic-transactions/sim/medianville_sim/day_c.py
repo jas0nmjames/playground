@@ -200,8 +200,9 @@ def gen_school(sim, H, q):
             if p.absent or p.inpatient:
                 why, tag = rng.choices([("home sick", "other"), ("at a medical appointment", "other"), ("without a ride after missing the bus", "no_transit"),
                                         ("needed at home to help with family", "caregiving_conflict"), ("out for a family matter", "other")], [.55, .12, .08, .08, .17])[0]
+                excused = tag == "other" and sim.cfg.get("RECORD_FIXES")      # sick, a medical appointment or a family matter: nothing failed (decision 5.21)
                 emit(470, "public_service_encounter", "children_education", "public_school_day", p, H, sd, p, ben=p, gross=cost, third=0.0, payer=payer, fund="mixed",
-                     imputed=cost, outcome="failed", fr=(tag,), ctx=dict(school=p.school.name, grade=g, reason=why))
+                     imputed=cost, outcome="excused" if excused else "failed", fr=() if excused else (tag,), ctx=dict(school=p.school.name, grade=g, reason=why))
                 continue
             hours = sim.school_hours.get(p.pid) if sim.cfg.get("NIGHT_STUDENTS") else (p.shift[0] if p.shift else None)
             if not hours:

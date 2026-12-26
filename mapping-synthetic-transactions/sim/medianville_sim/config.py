@@ -45,6 +45,7 @@ PARAMS = dict(
     CARD_TIMING=False,           # card_timing.csv, and pump holds that can cause a later decline or overdraft (cardtiming.py)
     NIGHT_STUDENTS=False,        # school children keep school hours and never work overnight on a school night (day_a.py)
     # simulator v3 (people_v3.py): the people drawn again, and the ways race, sex and place reach their money, one switch each
+    RECORD_FIXES=False,          # ordinary school absences end "excused", not "failed" (decision 5.21); no access note on thefts and scams
     V3_PEOPLE=False,             # households at their real size, schooling, work, jobs and pay from the ACS; needed by the V3 switches below
     V3_JOB_SORTING=True,         # who works in which occupation, by race and sex
     V3_PAY_GAP=True,             # pay in the same occupation, schooling, age and hours, by race and sex
@@ -60,7 +61,7 @@ PARAMS = dict(
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
 NEXT_RUN = dict(SEASONAL_BILLS=True, HABITS=True, MAP_MILES=True, ADDRESSES_DIR="data/plan/v2", COMMUTE_LEGS=True,
-                TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True, V3_PEOPLE=True, ACH_OVERDRAFT=.12, BIRTH_AGES_2024=True)
+                TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True, V3_PEOPLE=True, ACH_OVERDRAFT=.10, RECORD_FIXES=True, BIRTH_AGES_2024=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt

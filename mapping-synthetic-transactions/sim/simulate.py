@@ -99,7 +99,7 @@ def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path
     with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
         f.write(output.write_summary(sim, S, None, n_ov))
     if cfg.get("SUMMARY_DISPARITY"):
-        disparity.append(out)       # outcomes by group (equity audit I2c), read back from the tables just written
+        disparity.append(out, cfg.get("V3_PEOPLE"))       # outcomes by group (equity audit I2c), read back from the tables just written
     if state_out:
         save_state(sim, state_out)
     log("  wrote %d records to %s (%d with hand-written text) and %d legs in %.0fs" % (len(sim.rows), out, n_ov, n_legs, time.time() - t0))

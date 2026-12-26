@@ -300,7 +300,7 @@ def _fit(P, lines, T, sorting):
             w = w * np.where(e >= x["edu"], 1.0, np.where(e == x["edu"] - 1, .3, .02))
         if x["edu"] > MINOR_MAX_EDU:
             w = np.where(old < 18, 0, w)
-        lo = MIN_AGE.get(x["t"], 26 if x["edu"] == 5 else 22 if x["edu"] == 4 else 0)
+        lo = 18 if x["t"] == "public safety aide" else MIN_AGE.get(x["t"], 26 if x["edu"] == 5 else 22 if x["edu"] == 4 else 0)
         A[:, j] = np.where(old < lo, 0, w) * x["w"]
     return A
 

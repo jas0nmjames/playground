@@ -90,10 +90,12 @@ def run_day(sim):
     sim.rng = side_rng(seed, "trust", "day", iso, sim.cfg["WEATHER"])
     sim.trng = side_rng(seed, "trust", "text", iso)
     start = sim.trust_start = len(sim.rows)
+    sim.placeless = True
     try:
         _Day(sim).run()
     finally:
         sim.rng, sim.trng = saved
+        sim.placeless = False
     return len(sim.rows) - start
 
 

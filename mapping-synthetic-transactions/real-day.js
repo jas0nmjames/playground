@@ -109,7 +109,7 @@
 
   // ---------- record kinds and words ----------
   const TYPES = ['purchase', 'bill_payment', 'income', 'benefit_issuance', 'benefit_redemption', 'transfer', 'tax', 'b2b', 'public_service_encounter', 'insurance_claim', 'non_monetary_job', 'failed_attempt', 'other'];
-  const OUTS = ['completed', 'partial', 'declined', 'abandoned', 'failed', 'rescheduled'];
+  const OUTS = ['completed', 'partial', 'declined', 'abandoned', 'failed', 'rescheduled', 'excused'];
   // A failure is what the run's summary counts: any failed attempt, and anything declined, abandoned, failed or rescheduled. Partial counts as done.
   const isFail = (ty, oc) => ty === 11 || oc === 2 || oc === 3 || oc === 4 || oc === 5;
   const vkOf = (ty, oc) => isFail(ty, oc) ? 'fail' : ty === 10 ? 'unpaid' : ty === 2 || ty === 3 ? 'income' : ty === 1 || ty === 6 || ty === 9 ? 'bill' : ty === 8 ? 'service' : 'purchase';
@@ -403,11 +403,11 @@
     for (const [a, b] of JOIN) s = s.replace(new RegExp('\\b' + a + '\\b', 'g'), b);
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
-  const OUTWORD = { declined: 'Declined', abandoned: 'Abandoned', failed: 'Failed', rescheduled: 'Rescheduled', partial: 'Partly done' };
+  const OUTWORD = { declined: 'Declined', abandoned: 'Abandoned', failed: 'Failed', rescheduled: 'Rescheduled', partial: 'Partly done', excused: 'Excused' };
   function patchWords() {
     const cat = H.catLabel, out = H.outcomeWord, why = H.reason, meth = H.methodLabel;
     H.catLabel = (r) => (r._real ? nice(r.job_category) : cat(r));
-    H.outcomeWord = (r) => (!r._real ? out(r) : r._vk !== 'fail' ? 'Completed' : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
+    H.outcomeWord = (r) => (!r._real ? out(r) : r.outcome === 'excused' ? OUTWORD.excused : r._vk !== 'fail' ? 'Completed' : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
     H.reason = (r) => {
       if (!r._real) return why(r);
       if (r._vk !== 'fail') return '';

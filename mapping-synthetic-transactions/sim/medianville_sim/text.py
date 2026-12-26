@@ -185,7 +185,7 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
         if outcome == "rescheduled":
             narr += rng.choice([" Will try again another day.", " Put off to another day.", ""])
         return want_to(js), narr
-    if bad and kind in FAIL_NARR:
+    if (bad or outcome == "excused") and kind in FAIL_NARR:
         return want_to(js), _cap(_f(rng.choice(FAIL_NARR[kind]), c))
     if kind == "transit_ride" and ctx.get("free"):
         nss = ["Rode the bus for {purpose} on a monthly pass.", "Bus ride for {purpose}; tapped the pass."]

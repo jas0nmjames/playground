@@ -12,6 +12,7 @@ Reads  sources/derived/job_crosswalk.csv   Medianville title -> BLS occupation n
        sim/medianville_sim/v3_tables.json  the Census occupations (ACS 2024 PUMS codes, from v3_tables.py)
        sources/derived/oews_jobs_2025.csv  pay by BLS occupation
 Writes sim/medianville_sim/v3_jobs.json     the lines, and {title: Census occupation code}
+       sources/derived/job_crosswalk_v3.csv the BLS occupation of each title added here, for tools/job_mix.py
 
 BLS and Census names mostly match word for word. FIX holds the ones that don't, decided by hand.
 """
@@ -50,7 +51,7 @@ TITLE_FIX = {
     "janitor": "4220", "school custodian": "4220", "church custodian": "4220", "window cleaner": "4220", "preschool teacher": "2300", "kindergarten teacher": "2300",
     "benefits caseworker": "5250", "rideshare and delivery driver": "9142", "general contractor": "220", "active-duty service member": "9830", "elected official": "10",
     "mental health counselor": "2004", "hand packer": "9640", "grocery deli worker": "4030", "high school teacher": "2320", "machine operator": "7950",
-    "music teacher": "2310", "art teacher": "2310", "physical education teacher": "2310", "quarry equipment operator": "6305", "farm manager": "205",
+    "quarry equipment operator": "6305", "farm manager": "205",
 }
 # Titles for the Census occupations no Medianville job covered in some sector: (title, BLS occupation for its pay, usual schooling 0-5, shift).
 NEW = {
@@ -209,6 +210,8 @@ def main():
     for r in csv.DictReader(open(os.path.join(ROOT, "sources", "derived", "job_crosswalk.csv"), encoding="utf-8")):
         code[r["job"]] = TITLE_FIX.get(r["job"]) or FIX.get(r["oews_occupation"]) or best(r["oews_occupation"], W)
     code.update({t: c for t, c in TITLE_FIX.items()})
+    known_titles, added = set(code), {"elected official": "Legislators", "active-duty service member": ""}
+    known_titles -= set(added)
     pay = {}
     for r in csv.DictReader(open(os.path.join(ROOT, "sources", "derived", "oews_jobs_2025.csv"), encoding="utf-8")):
         h, m = r["median_hourly"], r["mean_annual"]
@@ -219,6 +222,12 @@ def main():
         for c, s in v["sectors"].items():
             k = (c, MERGE.get(o, o))
             cell[k] = cell.get(k, 0) + 1000 * v["share"] * s
+    # people call themselves managers more freely than employers do: the three broadest management occupations keep the Census's total in
+    # each sector and are split among themselves as employers report them (OEWS: chief executives 5%, general managers 80%, others 15%)
+    for c, _, _ in C.SECTORS:
+        n = sum(cell.get((c, o), 0) for o in ("10", "20", "440"))
+        if c != "self" and n:
+            cell[(c, "10")], cell[(c, "20")], cell[(c, "440")] = .05 * n, .80 * n, .15 * n
     secn = {c: 10.0 * s for c, _, s in C.SECTORS}               # per 1,000 workers
     # the titles we already have: config.OCC's, and the more exact ones jobs.py gives at certain workplaces
     have, home = {}, {}
@@ -264,6 +273,8 @@ def main():
         base = SELF_DAY.get(o, "independent consultant" if edu >= 4 else "shop owner") if c == "self" else t
         lines.append(dict(s=c, t=t, base=base, pay=wage, edu=edu, sched="gig" if base.startswith("rideshare") else sched, tip=0, kinds=list(kinds), match="", occ=o, w=n))
         code[t] = o
+        if t not in known_titles:
+            added.setdefault(t, NEW[o][1] or "")
         known.add((c, o))
     # each occupation's count in a sector, shared among its titles there; then each sector to its size
     by = {}
@@ -275,6 +286,27 @@ def main():
         n = n if n is not None else min(s, .25)                  # the survey saw almost nobody: a few people at most
         for x in xs:
             x["w"] = x["w"] / s * n
+    # one Census occupation can hold several BLS ones (heavy and light truck drivers): across the city its titles follow their BLS numbers
+    us = {r["occupation"]: float(r["employment"] or 0) for r in csv.DictReader(open(os.path.join(ROOT, "sources", "derived", "oews_jobs_2025.csv"), encoding="utf-8"))}
+    names = {r["job"]: r["oews_occupation"] for r in csv.DictReader(open(os.path.join(ROOT, "sources", "derived", "job_crosswalk.csv"), encoding="utf-8"))}
+    names.update(added)
+    for _ in range(25):
+        have = {}
+        for x in lines:
+            if x["s"] != "self":
+                k = have.setdefault(x["occ"], {})
+                k[names.get(x["t"], "")] = k.get(names.get(x["t"], ""), 0) + x["w"]
+        for x in lines:
+            k = have.get(x["occ"], {})
+            m = names.get(x["t"], "")
+            if x["s"] != "self" and len(k) > 1 and all(us.get(y) for y in k):
+                x["w"] *= min(3.0, max(.33, us[m] / sum(us[y] for y in k) / (k[m] / sum(k.values()))))
+        for k, xs in by.items():
+            n = cell.get(k)
+            s = sum(x["w"] for x in xs)
+            n = n if n is not None else min(s, .25)
+            for x in xs:
+                x["w"] = x["w"] / s * n
     for c in secn:
         s = sum(x["w"] for x in lines if x["s"] == c)
         for x in lines:
@@ -284,6 +316,10 @@ def main():
     print("not covered:", sorted(missing, reverse=True)[:20])
     with open(os.path.join(folder, "v3_jobs.json"), "w", encoding="utf-8") as f:
         f.write('{"codes": %s,\n"lines": [\n%s\n]}\n' % (json.dumps(dict(sorted(code.items()))), ",\n".join(json.dumps(x) for x in lines)))
+    with open(os.path.join(ROOT, "sources", "derived", "job_crosswalk_v3.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["job", "oews_occupation"])
+        w.writerows(sorted((t, b) for t, b in added.items() if b))
     print("%d jobs, %d titles" % (len(lines), len({x["t"] for x in lines})))
 
 

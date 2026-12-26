@@ -77,6 +77,7 @@ class Sim:
         self.passholders, self.skimmed = set(), set()
         # daily-life switches: usual places (habits.py), map positions (mapmiles.py, set by main.build), pump holds
         # (cardtiming.py) and what the legs need to know about bus rides (trips.py)
+        self.placeless = False                          # trust.py sets it while it writes
         self.usual, self.habit_n, self.geo = {}, {}, None
         self.holds, self.pumps, self.hold_caused = {}, {}, {}
         self.rides, self.no_bus, self.school_hours = {}, {}, {}
@@ -310,7 +311,8 @@ class Sim:
                 (top in ("health", "civic_legal", "public_services") and channel in ("in_person", "phone")) or (top in ("utilities", "money_services", "housing") and channel == "phone")):
             if (n * 37 + t) % 100 < 18:
                 F.append("language")
-        if P is not None and "disability_access" not in F:
+        placeless = self.placeless and self.cfg.get("RECORD_FIXES")       # a theft or a scam isn't a place that was hard to use
+        if P is not None and "disability_access" not in F and not placeless:
             if P.dis in ("ambulatory", "multiple", "vision") and channel == "in_person" and miles > 0 and top in ("health", "civic_legal", "public_services", "transportation", "food", "discretionary") and (n * 53 + t) % 100 < 6:
                 F.append("disability_access")
             elif P.dis == "hearing" and channel == "phone" and (n * 29 + t) % 100 < 30:
