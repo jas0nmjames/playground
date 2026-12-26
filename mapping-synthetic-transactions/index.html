@@ -149,6 +149,22 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .kv dd { margin:0; text-align:right; font-weight:500; }
 #sheet h3 { font-size:13px; font-weight:700; color:var(--ink2); margin:18px 0 6px; }
 .job { margin:0 0 10px; padding:12px 14px; background:var(--page); border-left:3px solid var(--ctrl); border-radius:0 10px 10px 0; font-size:15px; line-height:1.45; }
+/* a grocery record's receipt, and the steps of a card payment (receipt.js) */
+.paper { background:var(--page); border-radius:10px; padding:8px 14px; margin:0; }
+.paper div { display:flex; justify-content:space-between; gap:12px; font-size:14px; line-height:1.35; padding:6px 0; }
+.paper dt small { display:block; font-size:12.5px; color:var(--ink2); }
+.paper dd { margin:0; font-weight:600; }
+.paper .tot { border-top:1px solid var(--ctrl); margin-top:4px; padding-top:9px; font-weight:700; }
+.paper .s { display:inline-block; font-size:11px; font-weight:700; color:#08663F; background:#E2F0E8; border-radius:4px; padding:0 5px; margin-left:3px; }
+.steps { list-style:none; margin:6px 0 0; padding:0 0 0 24px; }
+.steps li { position:relative; padding:0 0 16px; font-size:14px; line-height:1.4; }
+.steps li::before { content:''; position:absolute; left:-24px; top:3px; width:13px; height:13px; box-sizing:border-box; border:2px solid var(--blue); border-radius:50%; background:var(--surface); }
+.steps li.done::before { background:var(--blue); }
+.steps li:not(:last-child)::after { content:''; position:absolute; left:-18.5px; top:18px; bottom:-1px; width:2px; background:var(--line); }
+.steps .at { display:block; font-size:12.5px; color:var(--ink2); }
+.steps b { font-size:15px; }
+.steps p { margin:2px 0 0; color:var(--ink2); }
+.steps-call { background:var(--page); border-radius:10px; padding:10px 14px; font-size:14px; line-height:1.45; margin:0; }
 .narr { color:var(--ink2); font-size:13.5px; line-height:1.45; }
 .btn { min-height:40px; border-radius:10px; font-weight:600; font-size:14px; padding:8px 14px; cursor:pointer; border:1px solid var(--ctrl); background:#fff; color:var(--ink); }
 .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
@@ -2665,7 +2681,25 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return { head, eye: answer ? 'An answer' : REC[r._vk].label, pill: `<span class="pill ${r._vk === 'fail' ? 'fail' : tone === 'ok' ? 'ok' : 'open'}">${esc(MVTrust.pill(r))}</span>`,
       body: `<h3>What it cost</h3>${kv(MVTrust.ledger(r, spent, before && before.amount_gross).map(([k, v]) => [k, esc(v)]))}${note ? `<p class="dim small">${esc(note)}</p>` : ''}${list(MVTrust.kind(r) === 'pay_came_up_short' ? 'The paycheck' : 'What came before', before ? [before] : [])}${list('What happened next', next)}` };
   }
+  // what was in the cart, on one paper receipt for the whole trip (receipt.js); null when the record isn't groceries
+  function receiptHTML(r) {
+    if (!r._real || !window.MVReceipt || !MVReceipt.has(r)) return null;
+    const info = r._hh && r._hh.info, after = (q) => { const out = []; for (let i = q._i + 1; i < H.records.length && H.records[i]._t < q._t + 20; i++) if (H.records[i].household_id === q.household_id) out.push(H.records[i]); return out; };
+    const t = MVReceipt.trip(r, { get: (id) => H.recById.get(id), after, size: info && !/^group_quarters/.test(info.type || '') ? info.size : 1, dry: r._to.dry }); if (!t) return null;
+    const usd = (c) => H.fmtMoney(c / 100), mark = (p) => (p.by === 'SNAP' ? ' <span class="s" title="Paid by SNAP"><span aria-hidden="true">S</span><span class="sr-only">, paid by SNAP</span></span>' : '');
+    const line = (l, p) => `<div><dt>${esc(l.name)}${mark(p)}${l.lb ? `<small>${l.lb.toFixed(2)} lb at ${H.fmtMoney(l.unit)}</small>` : l.qty > 1 ? `<small>${l.qty} at ${usd(l.cents / l.qty)}</small>` : l.other ? '<small>Not itemized</small>' : ''}</dt><dd>${usd(l.cents)}</dd></div>`;
+    const by = (p) => (p.by ? `${p.by} paid${p.by === 'SNAP' ? ' <span class="s" aria-hidden="true">S</span>' : ''}` : p.rec.payment_method === 'cash' ? 'Paid in cash' : `Paid by ${esc((H.methodLabel(p.rec) || 'the household').replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))}`);
+    return `<h3>${t.parts.length > 1 ? 'Receipt for the whole trip' : 'Receipt'}</h3><dl class="paper">${t.parts.map((p) => p.lines.map((l) => line(l, p)).join('')).join('')}<div class="tot"><dt>Total</dt><dd>${usd(t.cents)}</dd></div>${t.parts.map((p) => `<div><dt>${by(p)}</dt><dd>${usd(p.cents)}</dd></div>`).join('')}</dl>
+      <p class="dim small">The total is from the record. The items are an estimate that adds up to it, at U.S. average prices (Bureau of Labor Statistics, November 2026).</p>`;
+  }
+  // how a card payment settled, step by step (receipt.js); nothing on a day without card_timing.csv
+  function settleHTML(r) {
+    const s = r._real && H.cardTiming && window.MVReceipt && MVReceipt.settle(r, H.cardTiming.get(r.record_id)); if (!s) return '';
+    const q = s.ledTo ? H.recById.get(s.ledTo) : null;
+    return `<h3>How this payment settled</h3><ol class="steps">${s.steps.map((x) => `<li${x.done ? ' class="done"' : ''}><span class="at">${x.at}</span><b>${x.head}</b><p>${x.text}</p></li>`).join('')}</ol>${s.call ? `<p class="steps-call">For ${s.call.time}, <b>${s.call.more}</b> ${s.call.end}</p>` : ''}${q ? `<h3>What the hold led to</h3><ul class="feed inline">${rowHTML(q)}</ul>` : ''}`;
+  }
   function recordHTML(r) {
+    const rc = receiptHTML(r);
     const tr = trustHTML(r);
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
     const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
@@ -2680,7 +2714,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <p class="status">${tr ? tr.pill : status}${fail && !tr ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
       ${tr ? tr.body + '<h3>Details</h3>' : ''}
       ${kv([alone ? null : ['From', partyLine(r._from)], alone ? null : ['To', to], recWho(r, 'actor_person_id', 'Who'), recWho(r, 'beneficiary_person_id', 'For'), ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
-      ${tr ? '' : `<h3>Breakdown</h3>${bd}`}
+      ${rc || ''}${settleHTML(r)}
+      ${tr || (rc && !r.fee_amount) ? '' : `<h3>Breakdown</h3>${bd}`}
       <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
       ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
       ${closerHTML(r)}`;
@@ -4304,6 +4339,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
 <script src="trust.js"></script>
+<script src="receipt.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
 <script src="feedback/feedback.js"></script>
