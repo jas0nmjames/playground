@@ -17,6 +17,7 @@ import math
 
 from .config import TRANSIT_SERVED, side_rng
 from . import text as TX
+from . import cardtiming
 from . import help_jobs as HJ
 
 # ---- rides to health care (2.1)
@@ -421,6 +422,8 @@ def drop_meals(sim):
             r[29] = new.get(r[29])
     if sim.carry is not None:
         sim.carry.moved(new)
+    cardtiming.moved(sim, new)
+    sim.rides = {new[i]: v for i, v in sim.rides.items()}
     for k in ("help_start", "trust_start", "gaps_start"):
         if hasattr(sim, k):
             setattr(sim, k, getattr(sim, k) - gone)

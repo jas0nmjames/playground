@@ -156,6 +156,24 @@ def test_card_timing(all_on):
         assert float(x["held_amount"]) + float(x["tip_amount"]) == pytest.approx(float(recs[x["record_id"]]["amount_paid_by_user"]), abs=.011)
 
 
+def test_a_day_that_loses_rows_keeps_its_holds_and_rides_on_the_right_records(tmp_path_factory):
+    """On a Saturday the closed senior center's meals are taken out after the day has run (help_gaps.drop_meals)."""
+    sim, out = run(tmp_path_factory, "daily_sat", date="2027-10-09", **NEXT_RUN)
+    recs = {r["record_id"]: r for r in read_csv(os.path.join(out, "records.csv"))}
+    assert not any(r["job_category"] == "food.home_delivered_meal" for r in recs.values())
+    rows = read_csv(os.path.join(out, "card_timing.csv"))
+    holds = [x for x in rows if x["held_amount"] and not x["tip_amount"]]
+    assert holds and all(recs[x["record_id"]]["job_category"] == "transportation.gas_fill_up" for x in holds)
+    fills = {k for k, r in recs.items() if r["job_category"] == "transportation.gas_fill_up" and r["outcome"] == "completed"
+             and r["payment_method"] in ("debit", "credit") and r["channel"] == "in_person"}
+    assert fills <= {x["record_id"] for x in rows}
+    for x in rows:
+        if x["led_to"]:
+            assert recs[x["led_to"]]["household_id"] == recs[x["record_id"]]["household_id"]
+    legs = [x for x in read_csv(os.path.join(out, "legs.csv")) if x["leg"] == "bus_ride"]
+    assert legs and all(recs[x["record_id"]]["travel_mode"] == "transit" for x in legs if x["record_id"])
+
+
 def test_a_pump_hold_keeps_money_off_the_account():
     class W:
         wid = "W1"

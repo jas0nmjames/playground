@@ -75,6 +75,13 @@ def blame(sim, W, method, t, idx):
             return
 
 
+def moved(sim, new):
+    """Rows were taken out of the day (help_gaps.drop_meals): new maps each kept row's old position to its new one."""
+    sim.pumps = {new[i]: h for i, h in sim.pumps.items()}
+    sim.hold_caused = {new[p]: new[i] for p, i in sim.hold_caused.items()}
+    sim.holds = {k: [(a, b, x, new[p]) for a, b, x, p in v] for k, v in sim.holds.items()}
+
+
 def _next_bank_day(d):
     d += dt.timedelta(days=1)
     while not bank_day(d):
