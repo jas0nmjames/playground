@@ -70,6 +70,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-26 | [#287](https://github.com/jas0nmjames/playground/pull/287) | 19 hand-written records reworded, and March 3 repacked with only that text changed |
 | 2026-12-26 | [#288](https://github.com/jas0nmjames/playground/pull/288) | Full refunds, district comparisons, spotted scams and Find's words for crime read more clearly |
 | 2026-12-26 | [#289](https://github.com/jas0nmjames/playground/pull/289) | Release checks: the lens's own page fits a phone, and the release texts brought up to date |
+| 2026-12-26 | [#291](https://github.com/jas0nmjames/playground/pull/291) | The milestone gets its name |
 
 ## Who did what
 
