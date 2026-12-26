@@ -165,7 +165,8 @@ def test_a_day_that_loses_rows_keeps_its_holds_and_rides_on_the_right_records(tm
     holds = [x for x in rows if x["held_amount"] and not x["tip_amount"]]
     assert holds and all(recs[x["record_id"]]["job_category"] == "transportation.gas_fill_up" for x in holds)
     fills = {k for k, r in recs.items() if r["job_category"] == "transportation.gas_fill_up" and r["outcome"] == "completed"
-             and r["payment_method"] in ("debit", "credit") and r["channel"] == "in_person"}
+             and r["payment_method"] in ("debit", "credit")
+             and "pending_hold" not in recs.get(r["related_record_id"], {}).get("friction_tags", "")}     # the pump refused: paid inside, no hold
     assert fills <= {x["record_id"] for x in rows}
     for x in rows:
         if x["led_to"]:
