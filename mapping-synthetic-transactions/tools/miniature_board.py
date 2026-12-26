@@ -406,7 +406,7 @@ def build():
         cxy = ((x0 + x1) / 2, (y0 + y1) / 2)
         cand = [(abs(x - cxy[0]) + abs(y - cxy[1]), y, x) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
         free = [c for c in cand if tiles[c[1] * nx + c[2]]['k'] in ('park', 'farm', 'field')]
-        best = min(free or cand)
+        best = min([c for c in free if c[0] <= 2] or cand)  # a free tile near the middle, else the middle
         return [best[2], best[1]]
     out_cells = []
     for c in cells:
