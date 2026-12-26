@@ -9,7 +9,7 @@ export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b 
 export const lerp = (a, b, t) => a + (b - a) * t;
 const col = (h) => new THREE.Color(h);
 
-// ---------- light: the sun on the run's own date near 39° N, shared with the Miniature (city/day-look.js, decision 3.88) ----------
+// ---------- light: the sun on the run's own date near 39° N, shared with the Miniature (city/day-look.js, decision 3.84) ----------
 const DAY = window.MVDay;
 export const solar = DAY.solar;
 // The heading that keeps the sun behind or beside the camera (decision 3.47). The camera stands on the +(sin h, cos h) side of the point it looks at,

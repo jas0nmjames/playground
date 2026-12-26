@@ -1,4 +1,4 @@
-// ===== Medianville · how a day looks (decision 3.88) =====
+// ===== Medianville · how a day looks (decision 3.84) =====
 // One place for what the calendar and the weather change in the picture, read by both cities (the Miniature in index.html, Full scale in
 // fs-look.js and fullscale.js): the sun's path, how much leaf the trees hold and what colour it is, lawns, fields, snow, cloud and haze.
 // It only reads a run's own date and weather (data/runs/manifest.json). The simulator says "storm" and "heat" and no more, so the snow, the
@@ -101,7 +101,7 @@ float mvBare(float r){ return 1. - smoothstep(r * .5, r * .5 + .5, mvLeafy); }
 vec3 mvLeafC(vec3 c, float r, float q){
   float l = mvLum(c), t = smoothstep(r * .85, r * .85 + .3, mvTurn * 1.15), k = fract(r * 1.7 + q * .3);
   vec3 a = k < .34 ? mix(vec3(1.5, .98, .16), vec3(1.65, .72, .1), k / .34) : k < .72 ? mix(vec3(1.65, .72, .1), vec3(1.75, .4, .1), (k - .34) / .38) : mix(vec3(1.1, .62, .3), vec3(1.35, .3, .14), (k - .72) / .28);
-  c = mix(c, a * (l * 1.35 + .015), t * .92);
+  c = mix(c, a * (min(l, .12) * 1.35 + .015), t * .92);
   return mix(c, vec3(.98, .82, .68) * (l * .7 + .075), mvBare(r) * .95); }
 // what is left of a bare crown: a mesh of branches. True where there is a gap; near is 1 close by and 0 where a gap would be under a pixel.
 bool mvGap(vec3 p, float r, float near){

@@ -89,7 +89,9 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 [Try it: Miniature →](https://medianville.jasonjames.works/?intro=0) · [Try it: Full scale →](https://medianville.jasonjames.works/?intro=0#view=full) · [Try it: the map →](https://medianville.jasonjames.works/?intro=0#view=map)
 
-**Playback speed.** The day opens at 7:30 a.m., playing at 1 minute a second. Live jumps to your own clock and plays at real speed; 5 and 20 minutes a second go faster.
+**Each day's own look.** Both cities follow the date: when the sun rises and sets, whether the trees are bare, green or turning, and what stands in the fields. The January storm brings snow, and the July heat wave brings haze and dry lawns ([3.84](story/decisions.md#384-each-day-has-its-own-sun-season-and-weather)). The simulator only says "storm" or "heat", so the snow, haze and leaves are drawing choices, not data.
+
+**Playback speed.** The day opens at 7:30 a.m. (a little later when the sun rises late), playing at 1 minute a second. Live jumps to your own clock and plays at real speed; 5 and 20 minutes a second go faster.
 
 ![Playback in Live at 7:41 a.m., when the city is taking children to school; the pointer switches to 5 and then 20 minutes a second, and drags the timeline into the evening.](readme-media/04-speed.gif)
 

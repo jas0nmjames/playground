@@ -11,6 +11,7 @@ decision 3.16 (one map control per view) overrides it for the map controls.
 | File | Kind | Loaded | Owns |
 |---|---|---|---|
 | `plan.js` | classic script, no WebGL | with the page | plan loaders, lookups, record ends on the plan, failure flags by building, the bridge to today's Miniature |
+| `day-look.js` | classic script, no WebGL | with the page, before the city | how a day looks: the sun by date, season, snow, cloud and haze, and the shader code both cities include |
 | `fullscale.js` (+ helpers it imports) | ES module (three.js) | on the first switch to Full scale, never on first load | the Full scale 3D city |
 | `mapsheet.js` | classic script, 2D only (SVG + Canvas 2D) | with the page (small); its data on first open | the full map sheet, the Full scale minimap, the Miniature's map button, the no-WebGL page |
 
