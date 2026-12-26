@@ -50,6 +50,9 @@ def base_cash(a):
     return .38 if a < 5 else .30 if a < 10 else .20 if a < 25 else .13 if a < 50 else .08 if a < 100 else .04
 
 
+MAP_WALK = .65     # MAP_MILES: the walking limit that keeps walk and bus shares near the district table's (map trips cluster short)
+
+
 class Sim:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -198,7 +201,7 @@ class Sim:
             mode = "car"
         else:
             ts = min(TRANSIT_SERVED.get(o_d, 0), TRANSIT_SERVED.get(d_d, 0))
-            if base <= .9:
+            if base <= (MAP_WALK if self.geo is not None else .9):
                 mode = "walk"
             elif rng.random() < ts * .8:
                 mode = "transit"

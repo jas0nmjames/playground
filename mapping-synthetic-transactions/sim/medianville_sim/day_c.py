@@ -215,9 +215,9 @@ def gen_school(sim, H, q):
             miles = round(sim.dist(d, p.school.district) * rng.uniform(.5, 1.2), 1)
             if mode == "walk":
                 miles = round(rng.uniform(.2, 1.1), 1)
-            m = mapmiles.one_way(sim, H, p.school)         # MAP_MILES: nobody is taken to walk more than 1.5 miles to school
+            m = mapmiles.one_way(sim, H, p.school)         # MAP_MILES: nobody is taken to walk more than 2 miles to school
             if m is not None:
-                mode = "school_bus" if (mode == "walk" and m > 1.5) else mode
+                mode = "school_bus" if (mode == "walk" and m > 2.0) else mode
                 miles = round(m, 1)
             fr = ("distance",) if (mode == "school_bus" and miles > 14) else ()
             emit(s, "public_service_encounter", "children_education", "public_school_day", p, H, sd, p, ben=p, gross=cost, third=cost, payer=payer, fund="mixed",

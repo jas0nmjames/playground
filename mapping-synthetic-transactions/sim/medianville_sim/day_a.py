@@ -65,7 +65,7 @@ def pupil_shift(p, iv, cal, school_on):
     opens = 960 if (school_on and pupil) else 420          # 16:00, after the latest school day and the way over
     closes = 1320
     s, e = iv[-1] if iv[0][0] == 0 else iv[0]
-    length = min(300, e - s)
+    length = min(300, sum(b - a for a, b in iv))      # an overnight job's two pieces are one evening shift
     s = max(opens, min(s, closes - length))
     e = min(closes, s + length)
     return [(s, e)] if e - s >= 120 else []

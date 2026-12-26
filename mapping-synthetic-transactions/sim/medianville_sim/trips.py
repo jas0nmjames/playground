@@ -26,7 +26,7 @@ org_id, the organization at the non-home end, on every leg that has one. Added l
                       the transit_ride when the commute is by bus, else empty. An errand on the way home ends from_work early.
   bus_ride            a transit_ride that is not a commute, with org_id the place the ride was for
 Every bus ride with a record also gets its walk_to_stop and walk_from_stop. An errand run during a shift has no return_home
-(the person goes back to work), and neither does one that runs into the start of the trip to work.
+(the person goes back to work), and neither does one whose time on the way home would overlap a commute.
 
 Columns: leg_id, record_id, person_id, leg, start_local, minutes, miles, mode, end (home | place: the end of the trip the
 walk is at), district (where the leg starts: the place's district for a return home or a walk at the place, the home's for a walk at home).
@@ -171,10 +171,9 @@ def build(run_dir, sim=None):
     rides, work, at_work = commutes(sim) if more else ({}, [], {})
     ridden = {(pid, oid, back) for pid, purpose, oid, back in rides.values() if purpose != "commute" and oid}
     other = {(pid, oid): mode for (pid, oid), mode in sim.no_bus.items()} if more else {}
-    going = {}                         # person -> minutes their trips to work start
+    moving = {}                        # person -> (start, end) of each commute
     for c in work:
-        if c["kind"] == "to_work":
-            going.setdefault(c["pid"], []).append(c["start"])
+        moving.setdefault(c["pid"], []).append((c["start"], c["start"] + max(1, c["minutes"])))
     org_d, hh_d = {}, {}
     with open(os.path.join(run_dir, "organizations.csv"), newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -210,6 +209,8 @@ def build(run_dir, sim=None):
     def leg(rid, pid, kind, start, minutes, miles, mode, end, d, oid=""):
         if start < 0 or start + minutes > 1440:      # a leg that falls before midnight or after it belongs to another day
             return
+        if kind == "return_home" and any(a < start + int(round(minutes)) and start < b for a, b in moving.get(pid, ())):
+            return                                   # they are on the way to or from work then
         out.append([None, rid, pid, kind, start, int(round(minutes)), round(miles, 2), mode, end, d] + ([oid] if more else []))
 
     for pid, lst in trips.items():
@@ -223,7 +224,7 @@ def build(run_dir, sim=None):
             chained = nxt is not None and nxt["t"] - one_way_minutes(nxt["miles"], nxt["mode"]) < home_at + CHAIN_GAP
             goes_home = not chained and leave < 1440
             # with commutes: an errand run from work goes back to work, not home; one just before work goes straight there
-            if any(s <= leave < e for s, e in at_work.get(pid, ())) or any(leave <= g < home_at for g in going.get(pid, ())):
+            if any(s <= leave < e for s, e in at_work.get(pid, ())) or any(a < home_at and leave < b for a, b in moving.get(pid, ())):
                 goes_home = False
             if mode == "transit":
                 lo, hi = STOP_MILES.get(x["place"], (.12, .45))
