@@ -32,14 +32,14 @@ a { color:var(--blue); }
 .sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 
 /* header */
-header.top { position:relative; display:flex; align-items:center; gap:10px 18px; padding:10px 20px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header.top { position:relative; display:flex; align-items:center; gap:10px 14px; padding:10px 20px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap; }
 .brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-right:auto; min-width:0; }
 h1 { font-size:18px; font-weight:700; margin:0; letter-spacing:-.01em; }
 .chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; }
-.runpick { border-radius:999px; min-height:32px; padding:4px 10px; font-size:13px; cursor:pointer; max-width:220px; } /* the longest day name would push About onto a second line */
+.runpick { border-radius:999px; min-height:32px; padding:4px 10px; font-size:13px; cursor:pointer; max-width:200px; } /* the longest day name would push the last links onto a second line */
 .chip.err { color:var(--fail); border-color:var(--fail); background:var(--fail-soft); }
 nav.tabs { display:flex; gap:2px; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); overflow-x:auto; max-width:100%; }
-nav.tabs a { text-decoration:none; color:var(--ink2); font-weight:600; font-size:14px; padding:6px 13px; border-radius:999px; white-space:nowrap; min-height:32px; display:flex; align-items:center; }
+nav.tabs a { text-decoration:none; color:var(--ink2); font-weight:600; font-size:14px; padding:6px 11px; border-radius:999px; white-space:nowrap; min-height:32px; display:flex; align-items:center; }
 nav.tabs a[aria-current="page"] { background:var(--ink); color:#fff; }
 .ext { font-weight:600; font-size:14px; text-decoration:none; white-space:nowrap; }
 .ext:hover { text-decoration:underline; }
@@ -686,7 +686,7 @@ html.embed .ext { display:none; }
   // ---------- views ----------
   const V = {};
   let cur = 'records';
-  const PAGE = 50;
+  const PAGE = 50, OPENS = 450; // 7:30 a.m.
 
   function buildViews() {
     const R = D.rec, HH = D.hh, P = D.per, O = D.org, L = D.led;
@@ -727,6 +727,8 @@ html.embed .ext { display:none; }
         { id: 'user', label: 'Paid by the person, largest first', key: user }, { id: 'fee', label: 'Fee, largest first', key: fee },
         { id: 'tm', label: 'Time spent, longest first', key: tm }, { id: 'wt', label: 'Wait, longest first', key: wt },
       ], sort: 'time', time: [0, 24], scope: null,
+      // the first look at the table opens on the page holding 7:30 a.m., where the city opens (opening); openAt is that page. Nothing is filtered out.
+      opening: true, openAt: null,
       placeholder: 'Search narratives, jobs, people and places, or a record id',
       grid: 'g-rec',
       head: '<span>Time</span><span>Kind</span><span>Job and narrative</span><span>From → to</span><span class="num">Amount</span><span>Outcome</span>',
@@ -1001,6 +1003,7 @@ html.embed .ext { display:none; }
       const r = e.target.closest('[data-i]'); if (r) { v.open(+r.dataset.i); return; }
       const g = e.target.closest('[data-g]'); if (g) { groupClick(v, +g.dataset.g); return; }
       const sh = e.target.closest('[data-gs]'); if (sh) { v.gsort = sh.dataset.gs; v.gsortUser = true; renderResults(v); return; }
+      if (e.target.closest('[data-first]')) { v.page = 0; v.openAt = null; renderResults(v); return; }
       const p = e.target.closest('[data-page]'); if (p) { v.page += +p.dataset.page; renderResults(v); $('#content').scrollTop = $('#toolbar').offsetTop - 70; return; }
       const x = e.target.closest('[data-export]'); if (x) exportCSV(v);
     });
@@ -1016,6 +1019,13 @@ html.embed .ext { display:none; }
   function refresh(focusKey) {
     const v = V[cur]; const t0 = performance.now();
     run(v); v.ms = performance.now() - t0;
+    if (v.opening) { // once, and only for the table as it comes: a link or a choice made first keeps its own start
+      v.opening = false;
+      if (v.mode === 'rows' && v.sort === 'time' && !v.page && !v.q && !v.scope && !activeCount(v)) {
+        const k = v.idx.findIndex((i) => v.T.tmin[i] >= OPENS);
+        if (k >= PAGE) v.page = v.openAt = Math.floor(k / PAGE);
+      }
+    }
     renderFacets(v, focusKey); renderChips(v); renderTiles(v); renderToolbar(v); renderResults(v);
     $('#filters-btn').textContent = 'Filters' + (activeCount(v) ? ` (${activeCount(v)})` : '');
   }
@@ -1075,7 +1085,9 @@ html.embed .ext { display:none; }
     const exp = v.exportable ? (framed
       ? `<button class="btn" data-export="1" ${n > 5000 ? 'disabled' : ''}>Copy as CSV</button>${n > 5000 ? '<span class="muted">Narrow to 5,000 rows or fewer to copy</span>' : ''}`
       : `<button class="btn" data-export="1">Download ${fmt(n)} as CSV</button>`) : '';
-    host.innerHTML = `<div class="rows"><div class="rhead ${look.grid}" aria-hidden="true">${look.head}</div>${rows}</div>
+    const from = v.openAt != null && v.page === v.openAt && v.sort === 'time' && !v.q && !v.scope && !activeCount(v)
+      ? `<p class="fromcity">Showing the day from about ${clock(OPENS)}, when the city opens. Earlier records are on the previous pages. <button class="linkbtn" data-first="1">Start at midnight</button></p>` : '';
+    host.innerHTML = `${from}<div class="rows"><div class="rhead ${look.grid}" aria-hidden="true">${look.head}</div>${rows}</div>
       <div class="pager"><span class="muted">${fmt(a + 1)}–${fmt(b)} of ${fmt(n)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${exp}
       <button class="btn" data-page="-1" ${v.page === 0 ? 'disabled' : ''}>‹ Previous</button><button class="btn" data-page="1" ${v.page >= pages - 1 ? 'disabled' : ''}>Next ›</button></span></div>`;
   }
@@ -1513,6 +1525,7 @@ html.embed .ext { display:none; }
     if (!D) return;
     const h = location.hash.slice(1);
     const m = /^(record|household|person|org)-([A-Za-z0-9]+)$/.exec(h);
+    if (m || /^(records\?|by-district-)/.test(h)) V.records.opening = false;
     if (m) { if (!view.innerHTML) show(cur); openEntity(m[1], m[2], true); return; }
     if (!sheet.hidden) { stack.length = 0; sheet.hidden = true; $('#scrim').hidden = true; }
     // the city's "Compare all six districts": the records grouped by district, over the whole hours the city had played (#by-district-<minute>)
@@ -1578,7 +1591,7 @@ html.embed .ext { display:none; }
       applyTags(raw, await tagging);
       $('#load-sub').textContent = 'Linking records to households, people and places…'; await tick();
       D = derive(raw); buildViews(); await daysReady; setBar(1);
-      $('#status').textContent = fmt(D.rec.n) + ' records · ' + dayLong(false);
+      $('#status').textContent = fmt(D.rec.n) + ' records' + ($('#runpick').hidden ? ' · ' + dayLong(false) : ''); // the day picker already names the day
       $('#loading').hidden = true; $('#view').hidden = false;
       setTimeout(() => ($('#progress i').style.opacity = 0), 400);
       if (!location.hash) { try { history.replaceState(null, '', '#records'); } catch (e) { /* ignore */ } }
