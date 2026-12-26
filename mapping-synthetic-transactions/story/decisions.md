@@ -782,7 +782,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
 
 ### 3.81 A day's summary sets it next to an ordinary weekday
-- **Milestone:** [M9 The city in motion](09-city-in-motion/), second release
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** The data explorer's Summary opens with "Next to an ordinary weekday": how many records didn't work on the open day and on four ordinary weekdays, up to three reasons that were more common than usual beside what was working, and the district that changed most. Each row opens its records. A view of all 19 days, one subject at a time, comes next and will open into this.
 - **What counts as usual:** The four published weekdays with no holiday, payday, storm, heat or benefit date (March 16, October 5, 14 and 26). The default day isn't one of them: Social Security and tax refunds land on it. An ordinary weekday is compared with the other three.
 - **The bar for being listed:** a quarter or more from the ordinary days' average, a tenth or more past their range, and at least 75 records apart. "Someone helped" is always shown, so there is something on the working side. "Other" never is.
