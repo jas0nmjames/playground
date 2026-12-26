@@ -808,6 +808,16 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
 - **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
 
+### 3.87 Each day has its own sun, season and weather
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Both cities draw the date and weather of the day they show. Until now all 19 days were drawn as March 3. One file, `city/day-look.js`, reads the run's date and weather from the manifest and gives both cities the sun's path at 39° N (with daylight time), the leaves, lawns, crops and fallen leaves of that week, and the storm's or the heat wave's sky.
+- **What changes:** January 19 has snow on the ground and roofs, falling snow and a gray sky, with sunset at 5:23 PM. July 22 has dry lawns, haze and sunset at 8:39 PM. The October days turn from green to orange as the month goes on. March 3 keeps its sun, but its trees are now bare, to match the winter fields it already had.
+- **What is data and what isn't:** the date and "storm" or "heat" are the simulator's. The snow, the haze and how far the leaves have turned are drawing choices, and nothing is counted from them. Days marked ordinary get fair weather.
+- **Opening time:** still 7:30 AM ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), or about 35 minutes after sunrise on days when the sun is up later than that.
+- **Shade at noon:** in Full scale, walls in shade took their light from the deep blue overhead and looked like early evening. They now take it from haze and the sunlit ground.
+- **Cost:** colours and light in the existing shaders, with no new shapes on Light. Only days with bare or thinning trees use a second material, for the gaps in the branches. Reduced motion shows the snow lying, not falling. Test: tests/viewer/day-look.test.cjs.
+- **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
+
 ### 3.88 The 1965–90 growth era is built along the roads
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
@@ -818,16 +828,6 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Not built:** the mall and the low offices of the time.
 - **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
 - **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
-
-### 3.87 Each day has its own sun, season and weather
-- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
-- **Decided:** Both cities draw the date and weather of the day they show. Until now all 19 days were drawn as March 3. One file, `city/day-look.js`, reads the run's date and weather from the manifest and gives both cities the sun's path at 39° N (with daylight time), the leaves, lawns, crops and fallen leaves of that week, and the storm's or the heat wave's sky.
-- **What changes:** January 19 has snow on the ground and roofs, falling snow and a gray sky, with sunset at 5:23 PM. July 22 has dry lawns, haze and sunset at 8:39 PM. The October days turn from green to orange as the month goes on. March 3 keeps its sun, but its trees are now bare, to match the winter fields it already had.
-- **What is data and what isn't:** the date and "storm" or "heat" are the simulator's. The snow, the haze and how far the leaves have turned are drawing choices, and nothing is counted from them. Days marked ordinary get fair weather.
-- **Opening time:** still 7:30 AM ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), or about 35 minutes after sunrise on days when the sun is up later than that.
-- **Shade at noon:** in Full scale, walls in shade took their light from the deep blue overhead and looked like early evening. They now take it from haze and the sunlit ground.
-- **Cost:** colours and light in the existing shaders, with no new shapes on Light. Only days with bare or thinning trees use a second material, for the gaps in the branches. Reduced motion shows the snow lying, not falling. Test: tests/viewer/day-look.test.cjs.
-- **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
 
 ### 3.89 Every bus meets Downtown, and its riders are matched, not recorded
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
