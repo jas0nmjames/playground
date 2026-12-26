@@ -1928,7 +1928,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   // a missed bus's stop by name. The Miniature's board has stops of its own; Full scale and the map sheet place one on the
   // main street nearest the home, so each names the stop it marks
-  const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.street : H.STOP_NAME(r._stop); };
+  const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.name.replace('Bus stop on ', '') : H.STOP_NAME(r._stop); };
   const trusted = (r) => !!(r._real && MVTrust.is(r));
   // a theft has no other party, so its row is named for what the person found
   const cpName = (r) => (trusted(r) && MVTrust.THEFT.has(MVTrust.kind(r)) ? MVTrust.headline(r) : r._stop ? `Medianville Transit · ${stopName(r)}` : H.counterparty(r).name);

@@ -365,16 +365,18 @@ export function makeMovers(scene, view, env) {
   }
   // the trips to and from work under way about now and near the camera (legs.csv, from simulator v3): tens of thousands a day, so the near
   // ones are looked for a few times a second rather than every frame. None while the visitor is filtering records.
-  let workNear = [], workKey = '';
+  const WORK_KEEP = 200; let workNear = [], workKey = '';
   function commutesNear(S, cam, viewR) {
     const L = window.H.legs && window.H.legs.work; if (!L || !L.length || S.filters.size < Object.keys(window.H.REC).length) return [];
     const g = viewR * 0.15, key = [Math.floor(S.t * 2), Math.round(cam.x / g), Math.round(cam.z / g), Math.round(viewR / 200), L.length].join('|'); if (key === workKey) return workNear;
-    workKey = key; workNear = [];
+    workKey = key; const all = [];
     for (let i = lowerBound(L, S.t - 1); i < L.length && L[i]._t <= S.t + 90; i++) {
       const w = L[i]; if (w._t - Math.max(6, w.minutes * 1.6) > S.t + 1) continue;
-      const tr = tripOf(w); if (tr && !tr.bad && dseg(cam.x, cam.z, tr.a, tr.b) <= viewR * 1.5) workNear.push(w);
+      const tr = tripOf(w); if (tr && !tr.bad && dseg(cam.x, cam.z, tr.a, tr.b) <= viewR * 1.5) all.push(w);
     }
-    return workNear;
+    // thousands can be under way at once and a few dozen are drawn: the same few people are followed all the way, picked by their own seed
+    if (all.length > WORK_KEEP) { const mix = window.MVMovers.mix; all.sort((p, q) => mix(p._who.seed, 31) - mix(q._who.seed, 31)); all.length = WORK_KEEP; all.sort((p, q) => p._t - q._t); }
+    return (workNear = all);
   }
   function capped(out, cap) {
     if (out.length <= cap) return out;
