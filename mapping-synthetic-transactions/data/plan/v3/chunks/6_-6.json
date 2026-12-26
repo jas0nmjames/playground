@@ -1,0 +1,4 @@
+{"plan_version":"plan-v3","chunk":[6,-6],"buildings":[
+{"building_id":"D3-009190","district":"D3","neighbourhood":"Whippletree","kind":"house","use":"home","x":1813.2,"z":-1733.7,"ry":1.271,"w":11.3,"d":12.6,"h":6.6,"era_kit":"growth","model":"garagefront","recipe":2277118114,"street_id":"ge-wt-1-k1-0-c1","street":"Old Heron Court","number":102,"side":"L","along":73.2,"tenure_class":"house","units":[""]},
+{"building_id":"D3-009195","district":"D3","neighbourhood":"Whippletree","kind":"house","use":"home","x":1809.6,"z":-1757.7,"ry":2.168,"w":11.5,"d":12.9,"h":6.6,"era_kit":"growth","model":"garagefront","recipe":3644738466,"street_id":"ge-wt-1-k1-0-c1","street":"Old Heron Court","number":104,"side":"L","along":73.2,"tenure_class":"house","units":[""]}
+]}

@@ -127,7 +127,7 @@ function fillLot(g, b, lot, i, heavy, county) {
 }
 
 // ---------- driveway and curb cars, following the household's vehicles ----------
-const HOME_KINDS = ['house', 'rural_house', 'farmhouse', 'millhouse', 'rowhouse', 'threeflat', 'mobile_home', 'group_home'];
+const HOME_KINDS = ['house', 'rural_house', 'farmhouse', 'millhouse', 'rowhouse', 'threeflat', 'mobile_home', 'group_home', 'townhouse'];
 function spotsOf(b, rec, R, real) {
   const H = rec.house, w = b.w, d = b.d, gap = real != null ? real : (GAP[b.era_kit] || {})[b.kind], sgn = R() < 0.5 ? -1 : 1;
   // a nose-to-street car's far end stays 0.8 m short of the road: its centre is at most gap - 3.1 in front of the face, and a spot

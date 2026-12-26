@@ -1,7 +1,7 @@
-"""Wave 3v: plan-v2 on spec-v2 (A5, the valley city; decisions 3.39-3.43).
+"""Wave 3v: the plan on A5, the valley city (spec-v2 and spec-v3; decisions 3.39-3.43).
 
 What must still be true on the land, and the new rules spec-v2 adds. The wave 2 and 3a suites
-(test_city_plan, test_addresses, test_rep_buildings, test_stable_blocks) run against plan-v2 as well.
+(test_city_plan, test_addresses, test_rep_buildings, test_stable_blocks) run against it as well.
 """
 import collections
 import json
@@ -13,8 +13,8 @@ import pytest
 from plan_common import (MILE, PLAN, PLAN_DIR, PLAN_V1_DIR, addresses, buildings, by_id, corners, county, in_any, in_poly, org_sites,
                          poly_dist, pt_seg, polyline_len, read_csv, spec)
 
-pytestmark = [pytest.mark.skipif(PLAN != "v2", reason="plan-v2 only"),
-              pytest.mark.skipif(not os.path.exists(os.path.join(PLAN_DIR, "county.json")), reason="data/plan/v2 not built")]
+pytestmark = [pytest.mark.skipif(PLAN == "v1", reason="the valley city only"),
+              pytest.mark.skipif(not os.path.exists(os.path.join(PLAN_DIR, "county.json")), reason="the plan is not built")]
 ID_MAP = os.path.join(PLAN_DIR, "building-id-map-v1.csv")
 D3_STREET_KINDS_ALLOWED_ACROSS_MILES = {"arterial", "boulevard", "ramp", "toll", "interstate", "spur", "state", "route", "county", "section"}
 
@@ -50,7 +50,7 @@ def roads_named(name):
 # ---------- the file and its versions ----------
 def test_plan_v2_is_written_beside_an_untouched_plan_v1():
     m = json.load(open(os.path.join(PLAN_DIR, "manifest.json"), encoding="utf-8"))
-    assert m["plan_version"] == "plan-v2" and m["spec_version"] == "spec-v2"
+    assert m["plan_version"] == "plan-" + PLAN and m["spec_version"] == "spec-" + PLAN
     v1 = json.load(open(os.path.join(PLAN_V1_DIR, "manifest.json"), encoding="utf-8"))
     assert v1["plan_version"] == "plan-v1" and v1["spec_version"] == "spec-v1.1"
 
@@ -109,7 +109,7 @@ def test_no_phase_street_crosses_a_mile_road():
 
 def test_every_d3_home_is_in_a_spec_phase_or_an_apartment_site():
     form = spec()["districts"]["D3"]["form"]
-    phases = [p["outline"] for p in form["phases"]]
+    phases = [p["outline"] for p in form["phases"]] + [p["outline"] for t in spec().get("growth_era", {}).get("tracts", []) for p in t["phases"]]
     sites = [s["outline"] for s in form["sites"] if s["kind"] == "apartments"]
     for b in buildings():
         if b["district"] == "D3" and b["use"] == "home":
@@ -140,9 +140,13 @@ def test_the_works_is_at_the_north_end_of_larkin_s_tract():
     gp = [b for b in buildings() if b["district"] == "D2" and b["neighbourhood"] == "Garfield Park"]
     zs = sorted(b["z"] for b in gp)
     north_tenth = zs[len(zs) // 10]
+    at = next(l for l in spec()["landmarks"] if l["id"] == "d2-medianville-works-site")["at"].get("xz")
     for b in works:
         assert b["neighbourhood"] == "Garfield Park", b["building_id"]
-        assert b["z"] <= north_tenth + 150, (b["building_id"], b["z"], north_tenth)
+        if PLAN == "v2":
+            assert b["z"] <= north_tenth + 150, (b["building_id"], b["z"], north_tenth)
+        else:  # since spec-v3 the tract reaches further north-east, and the Works keeps its corner by the rail and Brannock Run
+            assert math.hypot(b["x"] - at[0], b["z"] - at[1]) < 700, (b["building_id"], b["x"], b["z"])
     larkin_z = sum(p[1] for r in roads_named("Larkin Avenue") for p in r["pts"]) / sum(len(r["pts"]) for r in roads_named("Larkin Avenue"))
     assert max(b["z"] for b in works) < larkin_z - 800
 
@@ -258,7 +262,8 @@ def test_no_real_place_history_is_labelled_on_the_land():
 # ---------- the building id map ----------
 def test_every_v1_building_with_a_record_maps_to_a_v2_building():
     rows = read_csv(ID_MAP)
-    m = {r["v1_building_id"]: r for r in rows}
+    old, new = list(rows[0])[:2]
+    m = {r[old]: r for r in rows}
     need = set()
     v1_addr = read_csv(os.path.join(PLAN_V1_DIR, "addresses.csv"))
     v1_org = [r for r in read_csv(os.path.join(PLAN_V1_DIR, "org_sites.csv")) if r["building_id"]]  # outside organizations have none
@@ -270,7 +275,7 @@ def test_every_v1_building_with_a_record_maps_to_a_v2_building():
     assert not missing, sorted(missing)[:20]
     B = by_id()
     for r in rows:
-        assert r["v2_building_id"] in B, r
+        assert r[new] in B, r
     # a household's or an organization's v1 building maps to the v2 building that holds it, where it is one building
     v2_hh = {r["household_id"]: r["building_id"] for r in addresses()}
     v2_org = {r["org_id"]: r["building_id"] for r in org_sites()}
@@ -280,7 +285,7 @@ def test_every_v1_building_with_a_record_maps_to_a_v2_building():
     for r in v1_org:
         by_v1[r["building_id"]].add(v2_org[r["org_id"]])
     for v1b, targets in by_v1.items():
-        assert m[v1b]["v2_building_id"] in targets, (v1b, m[v1b]["v2_building_id"], sorted(targets)[:5])
+        assert m[v1b][new] in targets, (v1b, m[v1b][new], sorted(targets)[:5])
 
 
 def test_the_roads_are_one_network_for_the_viewers_router():

@@ -1,4 +1,4 @@
-// The lights follow the records (decision 3.88): opening hours read as written, then on the storm day that a home without power is dark for exactly its
+// The lights follow the records (decision 3.92): opening hours read as written, then on the storm day that a home without power is dark for exactly its
 // outage in both cities, that businesses close, that night-shift homes keep other hours, and that Full scale draws fewer lit windows because of it.
 const assert = require('assert'), path = require('path');
 const { chromium, serve, open } = require('./helper.cjs');

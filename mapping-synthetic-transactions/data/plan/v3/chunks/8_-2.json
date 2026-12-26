@@ -1,0 +1,4 @@
+{"plan_version":"plan-v3","chunk":[8,-2],"buildings":[
+{"building_id":"D2-011159","district":"D2","neighbourhood":"Kettle Creek","kind":"house","use":"home","x":2410,"z":-597.3,"ry":0,"w":9.2,"d":11.5,"h":6,"era_kit":"larkin","model":"two","recipe":2893239745,"street_id":"D2-kettle-creek-ew07","street":"Oleander Street","number":411,"side":"R","along":785,"cell":[3,7],"tenure_class":"house","units":[""]},
+{"building_id":"D2-011160","district":"D2","neighbourhood":"Kettle Creek","kind":"house","use":"home","x":2428,"z":-597.4,"ry":0,"w":10.2,"d":11.1,"h":3.4,"era_kit":"larkin","model":"cape","recipe":1368894523,"street_id":"D2-kettle-creek-ew07","street":"Oleander Street","number":413,"side":"R","along":803,"cell":[3,7],"tenure_class":"house","units":[""]}
+]}

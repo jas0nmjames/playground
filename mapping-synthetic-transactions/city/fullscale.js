@@ -146,7 +146,7 @@ function stream() {
   }
   while (V.inflight < 6 && V.pending.length) {
     const [cx, cz] = V.pending.shift(), k = ckey(cx, cz); V.asked.add(k); V.inflight++;
-    MVPlan.chunk(cx, cz).then((list) => { V.chunks.set(k, { cx, cz, list }); }).finally(() => { V.inflight--; });
+    MVPlan.chunk(cx, cz).then((list) => { V.chunks.set(k, { cx, cz, list }); }).finally(() => { V.inflight--; stream(); }); // the next one goes at once, not at the next frame: a slow frame would hold the fetching up
   }
 }
 // a mesh that never moves: its place in the scene is worked out once, not every frame
@@ -596,6 +596,8 @@ const FullView = {
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),
+  _moverSync: (S) => V.movers && V.movers.sync(S), // one frame's movers and nothing drawn, to time
+  _buses: () => (V.movers ? { ...V.movers.buses.stats(), list: V.movers.buses.list().map((m) => ({ id: m.id, x: m.x, z: m.z, v: m.v, at: m.at })) } : null),
   _movers: () => (V.movers ? V.movers.list() : []),
   _moverSpacing: (on) => V.movers && V.movers._spacing(on),
   _parkDebug: () => (V.movers ? V.movers.parkDebug() : []),
@@ -747,7 +749,7 @@ const FullView = {
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
   _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.87)
-  _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.88)
+  _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.92)
   _unlit: () => { for (const e of V.detail.values()) for (const m of e.meshes) m.geometry.deleteAttribute('aL'); }, // tests: the hour alone decides
   _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
