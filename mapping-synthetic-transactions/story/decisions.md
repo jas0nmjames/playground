@@ -741,7 +741,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason (the combination, the order and the words); Claude found the household. **When:** 2026-12-23.
 
 ### 3.76 Find looks up transactions and people, not only places
-- **Milestone:** [M9 The city in motion](09-city-in-motion/), from the plan's "Activity as the hub" note
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), from the plan's "Activity as the hub" note
 - **Decided:** The Find button (3.23) stays where it is and now reads "Find a transaction, person or place". Results come in groups: places and streets, people, and transactions. A few of each show first, and "Show all" opens one group, 50 at a time. Transactions are found by the words of their own story, what they were for, who they were with and, for one that failed, why ("missed bus"). They cover the whole day: the latest so far first, then "Later today". Choosing a later one moves the clock to it, as a record's id already did. People have no names, so they are found by what they do, with an age if wanted ("nurse", "34 nurse"), or by id; choosing one opens their day (1.4p). When a job is typed in full, people come before places that only start with the same letters, so "nurse" lists nurses before a plant nursery. Everyday names for a job work too: "lawyer" finds the attorneys and "doctor" the physicians. The button turns into the field in the same place, with a few searches to try before anything is typed and when nothing matches.
 - **Why:** A visitor who wondered "who missed a bus today?" could look up only a place, a street, an address or an exact id. The rest had to be caught in the feed or searched for in the data explorer.
 - **Considered:** Making Activity the hub, with search inside it and a Latest, Places and Money flows switch (the view architecture's note after the tree test); a search bar in the header; a full-screen board of the day. A second field below the button (the first build; Jason found it clunky, and "lawyer" finding nobody looked as if the city had none). Jason chose to improve the Find people already have, and to treat "how do the districts compare?" as its own question. Mockups: project files search-and-activity/.
@@ -749,7 +749,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason, on Claude's mockups. Built by Claude. **When:** 2026-12-24.
 
 ### 3.77 A district's details say how it compares, by reason
-- **Milestone:** [M9 The city in motion](09-city-in-motion/), with 3.76
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), with 3.76
 - **Decided:** A district's details (3.19) gain "Compared with the other districts", under the counts. It says how many in 100 transactions have gone through, here and elsewhere, and then lists the reasons for failure that stand out: up to three that are more common than in the other districts and one that is less common, each with its count so far. "Compare all six districts" opens the data explorer with records grouped by district over the same whole hours, and a line there says which hours those are.
 - **Why reasons, not rates:** On the baseline day to 4 p.m. the share that fails is 2.8% to 3.1% in every district, so ranking districts by failures would say almost nothing. The reasons differ: in Open country "too far" is about four times as common as elsewhere and "closed when they got there" about three times, while long waits are about half as common.
 - **The bar for being listed:** at least half again as common on 10 or more failures here, or at most 0.6 times as common, and in both cases a gap of at least 2.5 standard errors on the log of the ratio. A reason that doesn't clear it isn't shown, "other" never is, and before a district has 500 records and 20 failures the section says it's too early to compare. These are patterns in a simulated day, not findings about real places.
@@ -759,7 +759,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason suggested the district's details and a summary in the data table with links from the city; Claude proposed joining the two and comparing reasons. Built by Claude. **When:** 2026-12-24.
 
 ### 3.78 A missed bus is marked at a stop on the nearest main street
-- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** On the map sheet and in Full scale, a missed bus's × and marker sit at a bus stop instead of at the person's home (they waited at home until "wave 3b", 3.3 as revised). The marker carries a bus sign: a rounded badge on the map sheet, a bus on the flag in Full scale. The records don't say which stop, so the stop is placed: on the main street (arterial, avenue, boulevard, or a state or county road) nearest the home, one about every 250 m, on the home's side, clear of crossings and water. The stop's card and details say "Placed on the nearest main street. The record doesn't name a stop."
 - **Numbers:** On the baseline day 265 missed buses land at 159 stops, half within 91 m of the home and the farthest 294 m. On the January storm day, 911 land at 324 stops, half within 94 m and the farthest 774 m.
 - **Considered:** The same place with the usual failure marker (nothing says "bus" until it is opened), and the nearest of the three stops the plan maps (half the homes are more than 900 m away). Mockups: project files missed-bus/.
@@ -767,7 +767,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason picked from three sketches; built by Claude. **When:** 2026-12-24.
 
 ### 3.79 Find offers what worked beside what got in the way
-- **Milestone:** [M9 The city in motion](09-city-in-motion/), with 3.76
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), with 3.76
 - **Decided:** Before anything is typed, Find offers "What worked" and "What got in the way", with how many of the day's transactions carry each. Either opens its reasons with their counts, and a reason opens its transactions: so far, then later today. Typing a reason's words ("second try") offers the same list. A transaction in Find says what worked, with a check. The data explorer gains a "What worked" filter after "Didn't work", and a record's details there name it. The words come from the simulator's `worked_tags` ([the tags](../reference/medianville-worked-tags.md)) and live once, in runs.js.
 - **Why:** The project says to appreciate what's working as well as find what's breaking, but only failure could be looked up. Side by side, neither is the default story.
 - **Considered:** Reaching the lists only by typing (B: people would have to guess the words), and an All, Worked, Got in the way switch above every result (C: a row taken from every search, and "Worked" would leave out ordinary purchases that went fine). Wireframes: project files what-worked-wireframes/.
@@ -775,7 +775,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason chose A from the wireframes; Claude added the matching explorer filter. **When:** 2026-12-24.
 
 ### 3.80 A trust record opens as a ledger, then what happened next
-- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** A scam, a theft, a disputed charge or a short paycheck opens in the city as "What it cost" (lost, came back, time spent), then "What happened next", with links to the records that followed. An answer to an older loss uses the same layout. In the data explorer, a Trust filter with three parts (Broke, Held, Repair) shows a table of what was lost, what came back and how it ended.
 - **Considered:** Steps from loss to repair in time order (mostly blank for an answer, since the earlier steps fall on days the record can't show), and three cards above every topic in the explorer. Jason compared the versions side by side at phone size (project files trust-wireframes/side-by-side/).
 - **When it shows:** Only on days that carry the trust records, so nothing changes until the rebuild. The lens's four entries (the right to dispute a charge, social trust, congregations and youth leagues, weak odds of getting lost pay back) don't depend on the days and show once merged.
@@ -988,7 +988,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason. **When:** 2026-12-23. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-dec-23-rebuild-plan-24).
 
 ### 5.15 v8 opens M9, The city in motion, and v7 is frozen
-- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** The next release is viewer v8, and it opens a new milestone, M9 The city in motion, for the work since v7: cars that drive kerb to kerb and turn through their corners, the day's real walks, one set of movement rules for both cities, people and organizations in the city, Open country, the lens's half on the Miniature, the published days rebuilt on the next simulator run, and the impact page. As [5.10](#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships) decided, v7 is frozen now as `archive/v7-city-with-crowd/` (taken from the `viewer-v7` tag, with only its relative paths and an "Archived version" link changed, its own README, a card, and `v7/` redirecting to it), and v8 is listed as the latest.
 - **Why:** M8 was closed on 2026-12-17 with v7, and the plan already filed car movement under M9.
 - **Considered:** Reopening M8, as [5.12](#512-v7-ships-inside-m8-and-v6-is-frozen) kept v7 inside it; that would move M8's closing date and add a second round of work to its chapter.
@@ -996,14 +996,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Draft, on a proposal in the release thread; Jason picks the milestone's name when the work is finished ([5.16](#516-one-big-release-instead-of-v8-and-then-v9)). **When:** 2026-12-23.
 
 ### 5.16 One big release instead of v8 and then v9
-- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** The work since v7 and the crime, fraud and trust work planned as v9 ship together, as viewer v8, in one merge of `development` into `main`. The published days are rebuilt once for it. The milestone is named when the work is finished, and the README's GIFs are retaken after it ships.
 - **Cost:** `main` keeps showing v7 until all of it is ready.
 - **Who:** Jason. **When:** 2026-12-24.
 - *Extended later the same day:* the milestone gets two releases. The one above comes first, now with a review of the city's jobs, a visitor feedback form and the community help and lens work started on Dec 24; the 1965-90 growth era, left out of it, is the second, with simulator v3, comparing across days, the evals, and the viewer work that depends on which buildings stand. The research landscape goes with the case study. Making Activity the hub (passed over in [3.76](#376-find-looks-up-transactions-and-people-not-only-places)) and "H2 design" are dropped from the plan. The full split is in [the plan](../reference/medianville-project-plan.md#the-next-release-jason-dec-24-one-milestone-two-releases). **Who:** Jason.
 
 ### 5.17 What the crime, fraud and trust work covers
-- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** The eight questions in section 8 of [the brief](../reference/medianville-v9-crime-fraud-trust-brief.md):
   1. **One rebuild.** This work and the evidence already waiting share one rebuild of the published days. Births by mother's age stays out, because it would replace 133 of the 300 hand-written records.
   2. **No violent crime,** and the About page says so. It needs its own research and care.
@@ -1017,7 +1017,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
 
 ### 5.18 Help from others is part of a household's day
-- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** Two things, from [the community help design](../reference/medianville-community-help-gaps-design.md):
   1. **One list.** Help another household gave is mixed into the household's day in time order, marked, with the person who gave it a tap away. A filter (Everything, This household, Help from others) shows only on days when someone helped. The tiles count the household's own records.
   2. **Savings circles and mutual aid are in,** though no national count of either exists. How many people belong is set low and labeled an estimate.
@@ -1026,13 +1026,20 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason. **When:** 2026-12-24.
 
 ### 5.19 The published days are rebuilt once, for the first release (Dec 24, 2026)
-- **Milestone:** [M9 The city in motion](09-city-in-motion/) (placeholder name)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** All 19 published days are rebuilt with everything that was waiting: the trust records ([5.17](#517-what-the-crime-fraud-and-trust-work-covers)), the missing community help ([5.18](#518-help-from-others-is-part-of-a-households-day)), a broader mix of jobs, the "What worked" tags, and plan 2.5's evidence with 24% of cross-household eldercare going to non-relatives. Births by mother's age stay out: they would replace 133 of the hand-written records.
 - **Hand-written records:** 320 on the baseline day, up from 300. 296 kept their text under new ids. The four whose figures changed were dropped, and 24 were written from the trust and community help records.
 - **A ninth tag,** `money_returned`: a disputed charge refunded, a scam claim paid at least in part, or back pay.
 - **Why:** One rebuild with the release instead of one per feature, so the zips, the tests and the hand-written sample change once (Jason, Dec 23 and 24).
 - **Cost:** A fourth full copy of the zips in the history, about 334 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)), and record ids renumber again, so links to a record from before Dec 24 can open a different one.
 - **Who:** Jason (the rebuild and its contents); Build (the ninth tag and the size of the hand-written sample). **When:** 2026-12-24. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-dec-24-rebuild-for-the-first-release).
+
+### 5.20 The milestone is named Work, trust and community, and a city refined
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
+- **Decided:** M9 is "Work, trust and community, and a city refined". It replaces "The city in motion", the placeholder from [5.15](#515-v8-opens-m9-the-city-in-motion-and-v7-is-frozen), in the version tables, the archive, the release notes and the milestone script. The chapter's folder is renamed to match.
+- **Why:** "The city in motion" didn't describe enough of the release. "Work, trust and community" names what's new in the records, and "a city refined" says that the cars, walks and zoom are fixes and added fidelity, not a new feature.
+- **Considered:** About twenty names, among them "The people behind the transactions", "Who a transaction touches" and "Work, trust and community in a truer city". "Refined" echoes [M4](04-the-refined-city/), The refined city.
+- **Who:** Jason. **When:** 2026-12-26.
 
 ## 6. Explaining the project (2026-11-20)
 
@@ -1101,7 +1108,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason. **When:** 2026-12-17.
 
 ### 6.11 Feedback opens over the city, and has its own page
-- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** **Feedback** sits beside About in the header, inside the menu below 1,280 px, and each record ends with "Something look off?", which attaches the record's id and day; the form shows that line and can remove it. The form opens over the city, and the same form is a page at `/feedback/` for About, the data explorer, the impact page, new tabs and browsers without JavaScript. It asks for a message, and optionally what kind it is and an email for a reply. It says how the message is used: only to improve Medianville and to reply, never published, stored by Netlify with the sender's IP address and browser type, checked for spam by Akismet.
 - **How it's sent:** Netlify Forms, with a field hidden from people that catches bots. There is one copy of the form, in `feedback/index.html`, which Netlify reads when it deploys; `feedback/feedback.js` lifts it from there into the dialog, and nothing of it loads until someone opens it. A message that fails to send stays in the form.
 - **Why:** People can say what looks wrong while they are looking at it, without losing their place or loading the day again, and nothing is added on top of the city, which is already full on a phone.
@@ -1110,7 +1117,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason asked for it and chose this version from sketches, on a proposal. **When:** 2026-12-24.
 
 ### 6.12 Externalities have a page of their own
-- **Milestone:** [M9 The city in motion](09-city-in-motion/)
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
 - **Decided:** A page at `/externalities/`, **Externalities**, says how a day's transactions affect people and places that had no say in them. It lists 34 harms in five groups: pollution, using up what can't be replaced, relationships and community, health, and fair markets and power. Each says who carries it, what could build it back up, what the baseline day's records can show, and a source. A harm with no records is listed and says so. A second part counts who carries several at once: a tight budget, caring for someone, night or changing hours, no car, and a disability in a city not built around it. The page starts from the harm, not the transaction.
 - **Where it opens from:** **Externalities** in the header, beside About and Feedback (in the menu below 1,280 px), and in the header of Data, About and the other pages. At first it was linked only inside About, and Jason couldn't find it.
 - **The name:** It was first "What the day wears down", with "Costs" in the header. Jason found the phrase too vague, and "costs" too close to the transactions themselves. He chose "Externalities" over "Side effects" and "Who else is affected", with a plain explanation under the title. The items are called harms, and "cost" is kept for money.
