@@ -3457,6 +3457,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
 
   let viewSeq = 0;
+  let restTimer = 0;
   async function setView(v, opts) {
     if (opts === true) opts = { force: true };
     opts = opts || {};
@@ -3481,6 +3482,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const sk = document.getElementById('lg-stands'); if (sk) sk.hidden = v !== 'mini';
     const sf = document.getElementById('lg-flows'); if (sf) sf.hidden = v !== 'mini';
     fading = true; clearTimeout(fadeTimer); fadeTimer = setTimeout(() => (fading = false), S.rm ? 200 : 340);
+    // a phone hasn't the memory for both cities' buffers: once the fade is over, the one left behind lets go of its own (decision 3.92)
+    clearTimeout(restTimer); if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) restTimer = setTimeout(() => { const o = views[S.view === 'full' ? 'mini' : 'full']; if (o && o.rest) o.rest(); }, 800);
     S.hoverId = null; hideChip(); closeChooser();
     chromeFor(v);
     if (v === 'full' && !views.full) {
@@ -5372,9 +5375,10 @@ function updateLegs() {
 function addCar(kind, color, ribbon, band) {
   const g = new THREE.Group(), bus = kind === 'bus';
   const body = new THREE.Mesh(G.box, mat(color)); body.scale.set(bus ? 0.42 : 0.17, bus ? 0.11 : 0.05, bus ? 0.12 : 0.085); body.position.y = 0.012; body.castShadow = true; g.add(body);
-  if (bus) { const w = new THREE.Mesh(G.flat, mat('#2b2f38')); w.scale.set(0.36, 0.035, 0.122); w.position.y = 0.075; g.add(w); }
+  // a bus's glass, as [x, y, length, height, width]: the side windows, the windshield, and a smaller window at the back
+  if (bus) for (const [x, y, l, h, w] of [[0, 0.075, 0.36, 0.035, 0.122], [0.21, 0.066, 0.006, 0.046, 0.102], [-0.21, 0.075, 0.006, 0.034, 0.08]]) { const p = new THREE.Mesh(G.flat, mat('#2b2f38')); p.scale.set(l, h, w); p.position.set(x, y, 0); g.add(p); }
   if (band) { const b = new THREE.Mesh(G.flat, mat('#1d6a72')); b.scale.set(0.422, 0.022, 0.123); b.position.y = 0.042; g.add(b); }
-  else { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
+  if (!bus) { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const wh = new THREE.Mesh(G.wheel, mat('#222')); wh.position.set(x * (bus ? 0.14 : 0.052), 0.018, z * (bus ? 0.06 : 0.044)); g.add(wh); }
   if (ribbon) { const rb = new THREE.Mesh(G.flat, mat('#ffffff', { emissive: col('#555') })); rb.scale.set(0.028, 0.008, 0.09); rb.position.set(-0.012, 0.098, 0); g.add(rb); }
   // headlights, tail lights and a pool of headlight on the road: shared materials, lit after dark
@@ -5460,9 +5464,10 @@ function boardWork(S) {
 // The buses on the board (plan 1.9), from the same timetable as Full scale's: each city route runs between the Transit center's tile and its
 // farthest stop's and back, and a few school runs stand for the rest. Placed from the clock, like the trips.
 const BUSES = new Map(), CITY_BUS = '#f1efe6', BUS_AT = {};
+// How far right of the middle a bus drives: clear of the cars parked at the curb, which on a narrow street leaves less room.
 function busLine(t) {
   const o = t.line.board && (t.kind === 'city' ? t.route : t.run); if (!o) return null; const key = t.pm ? '_miniPm' : '_mini'; if (o[key] !== undefined) return o[key];
-  const b = o.board, drive = (path) => { const P = path.map(W2), n = P.length, off = P.slice(1).map((_, i) => (i === 0 || i === n - 2 ? 0.24 : 0.16)); return MVRoute.Drive(P, off, { w: 0.3, wk: 1.6, wb: 0.24, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 }); };
+  const b = o.board, drive = (path) => { const P = path.map(W2), n = P.length, off = P.slice(1).map((_, i) => (path[i].narrow || path[i + 1].narrow ? 0.09 : i === 0 || i === n - 2 ? 0.2 : 0.16)); return MVRoute.Drive(P, off, { w: 0.3, wk: 1.6, wb: 0.24, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 }); };
   const path = t.kind === 'city' ? H.path(H.transit.tile, H.T(b[0], b[1])) : t.pm ? H.path(H.T(b[2], b[3]), H.T(b[0], b[1])) : H.path(H.T(b[0], b[1]), H.T(b[2], b[3]));
   return (o[key] = path.length < 2 ? null : t.kind === 'city' ? [drive(path), drive(path.slice().reverse())] : [drive(path)]);
 }
@@ -5924,6 +5929,8 @@ window.MiniView = {
   // o.quality: the view settings' quality level; Light draws the board's collar at 1024² instead of 2048²
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
+  // Full scale is on screen: give back the picture's buffers and the shadow map. The next frame drawn makes them again
+  rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); },
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
   followMover(id) { const a = agents.find((q) => !q.dead && id && idOf(q) === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
