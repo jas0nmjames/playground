@@ -811,6 +811,17 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
 - **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
 
+### 3.85 Every bus meets Downtown, and its riders are matched, not recorded
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Buses run in both cities. Six routes leave the Transit center every 30 minutes, the last just before 11 p.m., with eight buses in all, and school buses run to 71 schools on days with school rides. Jason picked this shape, "Everything meets Downtown", over three long lines or a grid, from maps shown side by side.
+- **What a bus is:** a vehicle on a timetable, not a record. The records are its riders. A ride's record names no route or stop, so riders are matched by the stop nearest their home and by time, and the bus's sheet says so. On March 3, 87% of the rides that start or end at a home fit a bus. The rest are left off rather than put on a bus that doesn't go there: Ashford, whose bus was cut in 2015, the outer suburbs, and rides outside bus hours.
+- **What it follows:** the Systems lens. Route 6 goes to Larkin Avenue every 30 minutes, night buses end about 11 p.m., and no bus goes to Fox Hollow, Ashford or Dunmore.
+- **Trips to work:** from the next simulator version, people drive and walk to work and home again. No money moves on the way, so they are drawn as movement and never as records, and their sheet says "Trip, not a transaction". Records fill the streets first.
+- **No filler:** this keeps 3.37. The buses the Miniature used to send to a random street after a missed bus are gone, and a missed bus is now marked at the real stop nearest the home (3.78 still holds for homes far from any route).
+- **Roads that stopped short:** 61 main roads ended a few yards before the street they should meet, so a drive from Downtown to Garfield Park took 7.5 miles instead of 1.9. They now meet, for cars as well as buses. No building moved.
+- **Cost:** Two files (about 53 KB to download) and about half a millisecond a frame. No rebuild of the published days for the buses. Test: tests/viewer/buses.test.cjs.
+- **Who:** Jason, the routes; built by Claude. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

@@ -32,6 +32,7 @@ The source of truth for geography, districts, landmarks, streets and the address
 | 1. The plan | `tools/city_plan.mjs` (Node 20+, standard library only) | the spec JSON | `manifest.json`, `county.json`, `chunks/<cx>_<cz>.json` | the lab's seeded generator (mulberry32) only; no `Math.random`, no clock |
 | 2. Addresses | `tools/assign_addresses.py` (Python 3, standard library only) | the plan, the 19 v2 zips (`households.csv` and `organizations.csv` only), `systems-lens/block-households.csv`, `systems-lens/blocks.json` (each block's `plan.extent`) | `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, `search_index.json`, `assignment.json` | none: every order and tie-break is `sha256("medianville-address-v1|" + id)` read as hex |
 | 3. The Miniature's board (M8) | `tools/miniature_board.py` (Python 3, standard library only) | the spec JSON's `miniature.cells`, `rep_buildings.csv`, the chunks and `county.json` | `miniature.js` | none: a cheapest-path router with fixed tie-breaks |
+| 4. The buses | `tools/transit_plan.mjs` (Node 20+; the site's own `route.js`, `transit.js` and `fflate.js`) | `county.json`, the chunks, `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, one day's zip (its school bus rides) | `transit.json` (six city routes: line, stops, seconds between stops), `school-runs.json` (one bus run per line: school building, bell, stops) | none; `--check` reports a stale file |
 
 The plan is versioned separately from the runs (`plan-v1`), so a change to the plan doesn't mean a new run, and a new run doesn't move the city. Addresses are drawn **after** the simulation, from fields that are the same on every day, so a household's address is the same on every day it appears.
 
@@ -175,6 +176,7 @@ python3 tools/assign_addresses.py        # writes the address files into data/pl
 python3 tools/building_id_map.py         # writes data/plan/v3/building-id-map-v1.csv and -v2.csv
 python3 tools/miniature_board.py         # writes data/plan/v3/miniature.js (the Miniature's board)
 python3 tools/lens_footprints.py         # writes data/plan/v3/lens-footprints.json
+node tools/transit_plan.mjs              # writes data/plan/v3/transit.json and school-runs.json (needs the addresses and the March 3 zip)
 python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 ```
 
