@@ -144,6 +144,18 @@
     return out.size ? { works: out, age: ages.length ? +ages[0] : null, whole: ws.every((t) => vocab.has(t)) } : null;
   }
 
-  const api = { build, query, norm, idQuery, sub, stem, terms, textIndex, peopleQuery, JOB_SAY };
+  // Everyday words for what got in the way, beside the reason's own name (decision 3.76): "wage theft" is pay that came up short. A phrase
+  // needs two of its words, so "theft" alone doesn't bring short pay. → the ids of the reasons meant (friction tags)
+  const WHY_SAY = { theft: ['crime', 'burglary', 'robbery', 'larceny'], short_pay: ['wage theft', 'pay theft', 'stolen wages', 'stolen pay', 'unpaid wages'], scam_attempt: ['crime'] };
+  function whySay(typed) {
+    const ts = terms(typed); if (!ts.length || norm(typed).length < 4) return [];
+    const says = (phrase) => { const ws = terms(phrase); return ts.length === ws.length && ts.every((t) => ws.some((w) => w.startsWith(t))) && ws.every((w) => ts.some((t) => w.startsWith(t))); };
+    return Object.keys(WHY_SAY).filter((id) => WHY_SAY[id].some(says));
+  }
+  // words for crimes the records leave out (decision 5.17), so Find can say so
+  const VIOLENT = new Set(terms('crime violence violent robbery mugging assault murder homicide shooting'));
+  const violent = (typed) => terms(typed).some((t) => VIOLENT.has(t));
+
+  const api = { build, query, norm, idQuery, sub, stem, terms, textIndex, peopleQuery, JOB_SAY, whySay, violent };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MVSearch = api;
 })(typeof window !== 'undefined' ? window : globalThis);

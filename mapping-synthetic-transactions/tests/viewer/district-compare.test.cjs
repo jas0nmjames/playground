@@ -23,6 +23,8 @@ const shots = process.env.MV_SHOTS;
     if (shots) { await page.waitForTimeout(3000); await page.evaluate(() => document.querySelector('.cmp-lead').scrollIntoView({ block: 'center' })); await page.screenshot({ path: shots + '/district.png' }); }
     // on another day, the sheet's links to the data explorer stay on that day
     assert.strictEqual(await page.evaluate(() => { const was = App.Data.href; App.Data.href = 'explorer/?embed=1&run=v2-2027-01-19'; App.Sheet.render(true); const h = [...document.querySelectorAll('#sheet-body a[href^="explorer/"]')].map((a) => a.getAttribute('href')); App.Data.href = was; return h.length > 1 && h.every((x) => /^explorer\/\?run=v2-2027-01-19(#|$)/.test(x)); }), true);
+    // at the hour the site opens, no reason rests on a handful of records
+    for (const d of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6']) { const m = await sheet(d, 450); assert.ok(m.rows.every((r) => r[1] >= 10), d + ' at 7:30: ' + JSON.stringify(m.rows)); }
     // too early: nothing is claimed
     const e = await sheet('D6', 60); assert.ok(/Too early/.test(e.lead)); assert.strictEqual(e.rows.length, 0);
     assert.deepStrictEqual(log.errors, []); await page.close();

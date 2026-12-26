@@ -17,6 +17,9 @@ const jobs = ['attorney', 'physician', 'police officer', 'paralegal', 'mail carr
 for (const [q, i] of [['lawyer', 0], ['lawyers', 0], ['lawy', 0], ['attorney', 0], ['doctor', 1], ['cop', 2], ['police', 2], ['mailman', 4]]) assert.deepStrictEqual([...S.peopleQuery(jobs, q).works], [i], q);
 const law = S.textIndex(); for (const t of ['Legal aid consultation', 'Retainer at Reyes Law Office', 'Notarized a power of attorney', 'Pay as a physician']) law.add(t); law.done();
 assert.deepStrictEqual(law.find('lawyer'), [0, 1], 'a lawyer is legal aid and law offices, not a power of attorney'); assert.deepStrictEqual(law.find('doctor'), [3]);
+// everyday words for theft and short pay find the reasons; violent crime isn't in the records, and Find says so
+for (const [q, ids] of [['crime', ['theft', 'scam_attempt']], ['burglaries', ['theft']], ['robbery', ['theft']], ['wage theft', ['short_pay']], ['unpaid wages', ['short_pay']], ['theft', []], ['unpaid', []], ['wage', []]]) assert.deepStrictEqual(S.whySay(q), ids, q);
+assert.ok(S.violent('robbery') && S.violent('crimes') && !S.violent('burglary') && !S.violent('wage theft'));
 assert.deepStrictEqual(S.idQuery('p012345'), { kind: 'person', name: 'P012345', ref: 'P012345' });
 
 // ---- the page ----
@@ -66,6 +69,8 @@ async function pass(url, browser, size) {
   v = await search('lawyer'); console.log(v.groups, v.opts.slice(0, 1)); await shot('lawyer');
   assert.ok(/^People, /.test(v.groups[0]) && /attorney/.test(v.opts[0]), 'a lawyer is an attorney in the records');
   v = await search('library'); console.log(v.groups); await shot('library'); assert.strictEqual(v.groups.length, 3, 'places, people and transactions');
+  v = await search('crime'); console.log(v.groups, v.opts, v.note); await shot('crime'); assert.ok(v.opts.some((o) => /^Stolen/.test(o)), 'crime finds the thefts'); assert.ok(/Violent crime isn’t/.test(v.note), 'and says what is left out');
+  v = await search('wage theft'); assert.ok(v.opts.some((o) => /^Pay came up short/.test(o)), 'wage theft finds short pay'); await shot('wage-theft');
   v = await search('zzzzqqq'); assert.ok(/Nothing in this day/.test(v.note)); assert.deepStrictEqual(v.groups, ['Try searching for'], 'nothing found offers something to try'); await shot('none');
   await click(/^missed bus/); await until(() => document.querySelector('#find-list .row')); assert.ok((await view()).open, 'a suggestion fills the field');
   assert.deepStrictEqual(log.errors, [], 'no page errors');
