@@ -432,11 +432,13 @@
     const RD = new Reader(D.bytes), cN = D.H.narrative, cF = D.H.friction_tags, CAT = new Map();
     H.searchText = (r) => {
       RD.p = D.off[r._i]; RD.row();
-      const c = r.job_category, out = [cN == null ? '' : RD.str(cN).replace(/^\[detailed\]/, ''), CAT.get(c) || CAT.set(c, nice(c)).get(c)];
+      const c = r.job_category, what = [CAT.get(c) || CAT.set(c, nice(c)).get(c)], out = [cN == null ? '' : RD.str(cN).replace(/^\[detailed\]/, '')];
       for (const p of [r._from, r._to]) if (p.type === 'org') out.push(p.name);
       if (r._stop) out.push(H.STOP_NAME(r._stop));
-      if (r._vk === 'fail') { out.push(H.outcomeWord(r)); if (cF != null) for (const t of RD.str(cF).split(';')) if (t && t !== 'other') out.push(FRICTION[t] || t.replace(/_/g, ' ')); }
-      return out.join(' ');
+      if (r._vk === 'fail') { what.push(H.outcomeWord(r)); if (cF != null) for (const t of RD.str(cF).split(';')) if (t && t !== 'other') what.push(FRICTION[t] || t.replace(/_/g, ' ')); }
+      // a line per field: two typed words count most when one field says both (city/search.js). What it was for, how it ended and why are one.
+      out.push(what.join(' '));
+      return out.join('\n');
     };
   }
 

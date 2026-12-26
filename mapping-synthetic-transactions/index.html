@@ -2242,7 +2242,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       try { idx = await this.load(); } catch (e) { /* the note says so; the day's own words still work */ }
       if (turn !== this.turn) return;
       const one = MVSearch.idQuery(t), who = !one && H.realLoaded && H.works ? MVSearch.peopleQuery(H.works, t) : null;
-      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [], tags: one ? [] : this.tagsFor(t) };
+      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t, (i) => H.searchText(this.reading.recs[i])) : [], tags: one ? [] : this.tagsFor(t) };
       // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
       const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
       this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
