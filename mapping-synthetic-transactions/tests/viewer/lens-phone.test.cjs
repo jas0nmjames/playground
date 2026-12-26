@@ -48,6 +48,10 @@ const { chromium, serve, open } = require('./helper.cjs');
     await page.setViewportSize({ width: 1700, height: 950 }); await page.waitForTimeout(300);
     assert.ok(await page.$eval('#sideseg', (s) => !!s.closest('.tools')), 'the switch goes back to the tools on a wide window');
     assert.strictEqual(await page.$eval('#plates', (s) => s.getAttribute('viewBox')), '0 0 1158 930');
+    // the lens opened as its own page, with its header, fits a phone's width too
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url + 'systems-lens/'); await page.waitForSelector('body.phone #layersbtn', { timeout: 30000 });
+    assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'its own page does not scroll sideways');
     assert.deepStrictEqual(log.errors, [], 'console clean');
     await ctx.close();
     console.log('lens on phones: ok');
