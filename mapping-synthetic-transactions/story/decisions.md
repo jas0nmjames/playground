@@ -858,6 +858,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Two files (about 53 KB to download) and about half a millisecond a frame. No rebuild of the published days for the buses. Test: tests/viewer/buses.test.cjs.
 - **Who:** Jason, the routes; built by Claude. **When:** 2026-12-26.
 
+### 3.92 A phone holds one city at a time, and one copy of its streets
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a touch device with a small screen: (1) a Full scale chunk's arrays are let go as they reach the GPU, and a chunk that leaves the view is built again if the camera comes back; (2) the budget of [3.21](#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default) is now 96 MB of that single copy (it was 48 MB of two) and also limits what is shown: chunks within 450 m of the camera's target are always drawn, and past that a chunk stays as far-city boxes until there is room; (3) 0.8 s after a switch between the Miniature and Full scale, the city left behind gives back its picture buffers and shadow map, and Full scale its street detail. A laptop is unchanged.
+- **Why:** The page closed several times on Jason's iPhone 16 Pro. The old cap only dropped chunks that were out of view, so a phone Downtown stood at five to seven times its budget. In a phone-sized Chromium test, the memory held after moving around Full scale on High fell from about 970 MB to about 660 MB, and the highest total from about 1,400 MB to about 1,170 MB. `development` measured the same as this branch before the change, so the buses did not cause it.
+- **Considered:** Starting phones on Balanced (a plainer picture for everyone, and the hidden city's buffers would stay), and a smaller shadow map (a visible change).
+- **Cost:** Going back to Full scale on a phone fills the near streets in again over a second or more. Measured in Chromium, not on an iPhone. Test: `tests/viewer/fidelity2-browser.test.cjs`.
+- **Who:** Jason (report), Build. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

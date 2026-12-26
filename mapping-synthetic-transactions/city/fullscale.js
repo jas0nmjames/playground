@@ -231,12 +231,18 @@ function showDetail(k, d) {
   addFineMeshes(k, d, meshes);
   return meshes;
 }
-function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true); }
-// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
+function hideDetail(k) {
+  const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true);
+  if (e.lean) { V.cache.splice(V.cache.indexOf(e.entry), 1); dropLettering(); V.cacheBytes = V.cache.reduce((n, o) => n + o.bytes, 0) + atlasBytes(); } // nothing of it is left to keep
+}
+// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB (a phone has its own rule, below).
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
 // textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
+// A phone (decision 3.92) keeps no copy on the CPU: a chunk's arrays are let go as they reach the GPU, and a chunk that leaves is built again
+// if the camera comes back. Its budget, 96 MB, then also limits what is shown: past PHONE_NEAR metres a chunk stays as far-city boxes until there is room.
+const PHONE_NEAR = 450;
 const phoneScreen = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; /* no matchMedia */ } };
-export const cacheBudget = () => (phoneScreen() ? 48 : 120) * 1048576;
+export const cacheBudget = () => (phoneScreen() ? 96 : 120) * 1048576;
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
 const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.pool) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
@@ -247,6 +253,18 @@ function dropLettering() {
   const used = { shop: new Set(), street: new Set(), num: new Set() };
   for (const e of V.cache) for (const g of (e.data && e.data.sign) || []) used[g.atlas].add(g.page);
   for (const [n, set] of Object.entries(used)) V.atlas[n].release(set);
+}
+const letGo = function () { this.array = null; };
+// a phone's chunk: count what its new meshes hold, and drop each array once the GPU has it
+function lean(entry, meshes) {
+  for (const m of meshes) if (m.userData.bytes == null) {
+    const g = m.geometry, at = [...Object.values(g.attributes), g.index]; m.userData.bytes = at.reduce((n, a) => n + a.array.byteLength, 0);
+    for (const a of at) a.onUpload(letGo);
+  }
+  // kept: the list of parked cars, for their near form (carTick), and which lettering pages the signs are on (dropLettering)
+  const d = entry.data; entry.data = { tier: d.tier, carsDecor: d.carsDecor, noNames: d.noNames, stale: d.stale, parked: d.parked, sign: (d.sign || []).map((g) => ({ atlas: g.atlas, page: g.page })), flat: [] };
+  entry.bytes = meshes.reduce((n, m) => n + m.userData.bytes, 0);
+  V.cacheBudget = V.cacheBudget || cacheBudget(); V.cacheBytes = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
 }
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
@@ -269,22 +287,28 @@ function depthLayers() {
 function detailTick() {
   carTick();
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
-  const Rin = q.kit, Rout = Rin * 1.4;
+  const phone = phoneScreen(), Rin = q.kit, Rout = Rin * (phone ? 1.15 : 1.4);
   if (!near) { for (const k of [...V.detail.keys()]) hideDetail(k); return; }
   if (!V.vehSeen && vehReady()) { V.vehSeen = true; for (const e of V.cache) if (e.data && (e.data.carsDecor || e.data.noNames)) e.data.stale = true; } // the day's data is in: driveway cars and signs follow it
   const tier = TIER[V.q];
   for (const [k, e] of V.detail) { // one shown chunk a frame is brought up to the quality (or refreshed)
     const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale)) continue;
     upgradeData(e.entry); for (const m of e.meshes.filter((m) => m.userData.tier)) { V.scene.remove(m); m.geometry.dispose(); } e.meshes = e.meshes.filter((m) => !m.userData.tier);
-    addFineMeshes(k, e.entry.data, e.meshes); trimCache(e.entry); break;
+    addFineMeshes(k, e.entry.data, e.meshes); if (phone) { lean(e.entry, e.meshes); dropLettering(); } else trimCache(e.entry); break;
   }
-  let want = null, wd = 1e18;
+  let want = null, wd = 1e18, last = null, ld = 0; // the nearest chunk to add, and the farthest one shown
   for (const [k, c] of V.chunks) {
     const d = Math.hypot((c.cx + 0.5) * CH - cam.x, (c.cz + 0.5) * CH - cam.z);
-    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); continue; }
+    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); else if (d > ld) { ld = d; last = k; } continue; }
     if (d < Rin + 100 && d < wd && c.list.length) { wd = d; want = k; }
   }
   if (!want) return;
+  if (phone) {
+    if (V.cacheBytes > V.cacheBudget) { if (ld > Math.max(wd + 150, PHONE_NEAR)) hideDetail(last); else if (wd > PHONE_NEAR) return; } // full: a nearer chunk takes the farthest one's place
+    const e = { k: want, data: buildDetail(want), bytes: 0 }, meshes = e.data ? showDetail(want, e.data) : [];
+    V.cache.push(e); if (e.data) lean(e, meshes);
+    V.detail.set(want, { meshes, entry: e, lean: true }); V.farCity.show(want, false); return;
+  }
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
   if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
@@ -304,6 +328,7 @@ function carTick() {
       const g = nearCars(d.parked); built = true;
       if (g) { near = new THREE.Mesh(toGeometry(g), V.mats.solid); near.renderOrder = 10; near.castShadow = near.receiveShadow = true; near.userData.layer = 'detail-cars-near'; near.userData.tier = [1, 2]; V.scene.add(near); e.meshes.push(near); }
     } else if (!want && near) { V.scene.remove(near); near.geometry.dispose(); e.meshes = e.meshes.filter((m) => m !== near); near = null; }
+    if (e.lean && near !== (e.near || null)) lean(e.entry, e.meshes); // counted, and let go once drawn, like the rest of a phone's chunk
     e.near = near; for (const m of e.meshes) if (m.userData.layer === 'detail-cars') m.visible = V.q !== 'light' && !near;
   }
 }
@@ -613,6 +638,13 @@ const FullView = {
     return V.loadP;
   },
   frame,
+  // the other city is on screen: give back the picture's buffers and the street detail. The next frame drawn makes them again (decision 3.92)
+  rest() {
+    if (!V.built) return;
+    for (const k of [...V.detail.keys()]) hideDetail(k);
+    if (V.post) for (const t of Object.values(V.post.RT)) t.dispose();
+    if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } V.shadowKey = '';
+  },
   onRecord() {},
   street: () => 1 - sstep(12, HLOW, V.cam.h), // how far down on the street the camera is, for the failure flags
   streetPin: flagOnStreet,
