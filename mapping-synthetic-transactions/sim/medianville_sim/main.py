@@ -7,6 +7,7 @@ from .engine import Sim
 from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
+from .mapmiles import Geo
 from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, trust
 
 
@@ -29,6 +30,9 @@ def build(cfg, log=print):
     log("  finance: %d wallets, %d recurring obligations (%.1fs)" % (len(sim.wallets), sim.n_bills, time.time() - t0))
     from .orgs import add_cbp_outlets
     log("  added %d storefronts to reach County Business Patterns rates" % add_cbp_outlets(sim))
+    if cfg.get("MAP_MILES") and cfg.get("ADDRESSES_DIR"):
+        sim.geo = Geo(sim, cfg["ADDRESSES_DIR"])
+        log("  map positions for %d households and organizations" % len(sim.geo.pos))
     help_jobs.build_ties(sim)      # help ties and yearly flags: their own streams, so nothing above changes (decision D8)
     # everything above is date-independent given the seed; the day itself gets its own stream
     sim.rng = random.Random("%s|%s|%s" % (cfg["RANDOM_SEED"], sim.cal["iso"], cfg["WEATHER"]))

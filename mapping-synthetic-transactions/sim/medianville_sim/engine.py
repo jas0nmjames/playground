@@ -7,7 +7,7 @@ import numpy as np
 from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult
 from . import text as TX
 
-from . import worked
+from . import cardtiming, habits, mapmiles, worked
 from .blocks import COLS as BLOCK_COLS
 
 COLS = ["record_id", "timestamp_local", "record_type", "job_category", "job_statement", "actor_person_id", "household_id",
@@ -72,6 +72,11 @@ class Sim:
         self.trng = random.Random(cfg["RANDOM_SEED"] + 7)
         self.payroll, self.tanf_idx, self.delivery_orders, self.toll_draw = {}, {}, [], {}
         self.passholders, self.skimmed = set(), set()
+        # daily-life switches: usual places (habits.py), map positions (mapmiles.py, set by main.build), pump holds
+        # (cardtiming.py) and what the legs need to know about bus rides (trips.py)
+        self.usual, self.habit_n, self.geo = {}, {}, None
+        self.holds, self.pumps, self.hold_caused = {}, {}, {}
+        self.rides, self.no_bus, self.school_hours = {}, {}, {}
         self.carry = None             # carry.Carry in a carried run (several days); None in a one-day run
 
     # ------------------------------------------------------------------ helpers
@@ -82,9 +87,14 @@ class Sim:
     NOT_FOR = {"adult_f": ("Pediatric",), "adult_m": ("Pediatric", "Women's Health"),
                "child": ("Internal Medicine", "Women's Health", "Cardiology")}
 
-    def pick(self, kinds, origin, scale=7.0, who=None):
+    def pick(self, kinds, origin, scale=7.0, who=None, habit=None):
         """One draw, weighted by size and distance. `who` ('child', 'adult_f', 'adult_m') leaves out practices that don't
-        see that patient; the draw count is the same either way."""
+        see that patient; the draw count is the same either way. `habit` (category, household or person id): with HABITS, the usual place for
+        this visit if there is one to go to, and no draw."""
+        if habit is not None and self.cfg.get("HABITS"):
+            o = habits.usual(self, habit[0], habit[1], origin, kinds, scale, who)
+            if o is not None:
+                return o
         if origin not in INTRA:
             origin = "D2"
         key = (kinds, origin, scale, who)
@@ -171,13 +181,16 @@ class Sim:
                           ctx=dict(hrs=hrs, lost="%.2f" % lost, why="the car would not start"))
         push(q, t, run)
 
-    def trip(self, P, H, o_d, d_d, chained=False):
+    def trip(self, P, H, o_d, d_d, chained=False, to=None, frm=None):
         rng = self.rng
         if o_d not in INTRA:
             o_d = H.district
         if d_d not in INTRA:
             d_d = o_d
         base = INTRA[d_d] * rng.uniform(.35, 1.5) if o_d == d_d else DIST[(o_d, d_d)] * rng.uniform(.92, 1.08)
+        if self.geo is not None and to is not None:      # MAP_MILES: from home, or from `frm` (the workplace for a trip that starts there)
+            m = mapmiles.one_way(self, frm if frm is not None else H, to)
+            base = base if m is None else m
         miles = base * 2 * (.6 if chained else 1.0)
         car = H.vehicles > 0 and P.age >= 16 and not (P.age >= 86 and P.dis != "none")
         fr = []
@@ -308,6 +321,8 @@ class Sim:
                 ad("farmworker")
         if H is not None and H.district in ("D5", "D6") and (F or miles >= 8 or top in ("health", "public_services", "civic_legal", "utilities", "business", "income", "work")):
             ad("rural")
+        if kind in ("gas_bill", "electric_bill") and self.cfg.get("SEASONAL_BILLS") and 4 <= self.cal["month"] <= 9:
+            ctx = dict(ctx or {}, warm="1")
         js, narr = TX.make(self.trng, kind, ctx or {}, outcome, F, wait, fee, fee_type, who=P, hh=H, mode=mode)
         frm = frm.pid if hasattr(frm, "pid") else frm.oid if hasattr(frm, "oid") else frm
         to = to.pid if hasattr(to, "pid") else to.oid if hasattr(to, "oid") else to
@@ -402,6 +417,9 @@ class Sim:
             m = meths[k]
             k += 1
             have = W.avail(m)
+            held = cardtiming.held(self, W, m, t) if self.holds else 0.0
+            clear = have                 # what the account would hold without the pump's hold
+            have -= held
             tech = (not tech_done) and m in CARDS and rng.random() < (.022 if channel in ("online", "app") else .0055)
             down = m in CARDS and org is not None and org is self.down_org and self.cfg["CARD_READER_OUTAGE"][0] <= t <= self.cfg["CARD_READER_OUTAGE"][1]
             f2type, f2 = ftype, famt
@@ -411,6 +429,8 @@ class Sim:
                 f2type, f2 = (ftype + "+overdraft_fee" if ftype else "overdraft_fee"), famt + W.od_fee
             if (have >= need or od) and not tech and not down:
                 paid = need + (W.od_fee if od else 0)
+                if od and held and clear >= need:
+                    cardtiming.blame(self, W, m, t, len(self.rows))
                 W.take(m, paid)
                 if org is not None:
                     org.ntx += 1
@@ -445,6 +465,8 @@ class Sim:
             last_fail = self.emit(t, "failed_attempt", cat, kind, P, H, P, to, ben, channel=channel, method=m, gross=total, tax=tax,
                                   tmin=max(1, min(6, tmin // 2 + 1)), wait=wait, miles=miles, mode=mode, outcome="declined",
                                   fr=tuple(fr) + (why,), lens=lens, related=prev, ctx=c2)
+            if why == "insufficient_funds" and held and clear >= need:
+                cardtiming.blame(self, W, m, t, last_fail)
             self.bump("declined_" + why)
             prev = last_fail
             t += rng.randint(1, 4)

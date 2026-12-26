@@ -120,6 +120,21 @@ def income_mix(H):
     return ";".join("%s:%.2f" % (k, v / tot) for k, v in sorted(parts.items(), key=lambda x: -x[1]) if v / tot >= .005)
 
 
+def usual_shift(p, cfg):
+    """When the person's job usually runs, from the standing schedule, so it is the same on every day: day, evening, night,
+    varies or none. With NIGHT_STUDENTS a school child's night job counts as evening, since they never work overnight on a
+    school night."""
+    if p.emp not in ("employed_full_time", "employed_part_time", "self_employed") or p.sched is None:
+        return "none"
+    if p.sched in ("night",) or (p.sched in ("shift3", "shift12") and p.slot == 3):
+        return "evening" if cfg.get("NIGHT_STUDENTS") and (p.age < 18 or p.student in ("public_k12", "private_k12")) else "night"
+    if p.sched in ("eve", "late") or (p.sched == "shift3" and p.slot == 2):
+        return "evening"
+    if p.sched in ("var", "gig"):
+        return "varies"
+    return "day"
+
+
 def write_tables(sim, out, tagger=None):
     os.makedirs(out, exist_ok=True)
     w8 = "%.3f" % (1.0 / sim.scale)
@@ -139,12 +154,13 @@ def write_tables(sim, out, tagger=None):
         w = csv.writer(f)
         w.writerow(["person_id", "household_id", "age", "birth_cohort", "sex", "race_ethnicity", "relationship_to_head", "education", "disability", "health_coverage",
                     "employment_status", "occupation", "employer_org_id", "industry_sector", "union_member", "work_schedule", "pay_cadence", "caregiver_for",
-                    "benefits_received"] + HELP_COLS)
+                    "benefits_received"] + HELP_COLS + (["usual_shift"] if sim.cfg.get("COMMUTE_LEGS") else []))
         helpcols, _ = help_jobs.person_columns(sim)
         for p in sim.persons:
             w.writerow([p.pid, p.hh.hid, p.age, "%s_%d" % (generation(p.by), p.by), p.sex, p.race, p.rel, EDU[p.edu] if p.edu is not None else "not_applicable",
                         p.dis, p.cov, p.emp, jobs.title(p), jobs.workplace(p).oid if jobs.workplace(p) is not None else "", C.SECNAME.get(p.sector, ""), "yes" if p.union else "no", p.wsched,
-                        p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"] + (helpcols[p.pid] if helpcols else ["no", "no", "none", "none", "none"]))
+                        p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"] + (helpcols[p.pid] if helpcols else ["no", "no", "none", "none", "none"])
+                       + ([usual_shift(p, sim.cfg)] if sim.cfg.get("COMMUTE_LEGS") else []))
     with open(os.path.join(out, "organizations.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["org_id", "name", "org_type", "sector", "district", "size_employees", "accepts", "hours", "notes"])

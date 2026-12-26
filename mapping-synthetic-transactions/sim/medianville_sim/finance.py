@@ -1,5 +1,6 @@
 """Household money: wallets (who pays from what) and recurring obligations."""
 import math
+from . import seasonal
 
 # Weekly child care prices, 2027: the National Database of Childcare Prices 2022 county medians, population-weighted
 # (sources/derived/ndcp_weekly_prices.csv, sources/tools/ndcp_prices.py), carried to 2027 at 4% a year (x 1.22, an
@@ -354,7 +355,9 @@ def build_bills(sim):
 
         def add(kind, org, amt, dom=None, method=None, W=None, freq="M", meta=None):
             W = W or W0
-            amt = round(amt, 2)
+            flat = round(amt, 2)
+            # SEASONAL_BILLS: the bill follows the month; accruals and balances below keep the year's average
+            amt = round(seasonal.amount(sim, H, kind, flat), 2) if sim.cfg.get("SEASONAL_BILLS") else flat
             if dom is None:
                 dom = rng.randint(1, 28)
             if method is None:
@@ -365,8 +368,8 @@ def build_bills(sim):
             g = BILL_CAT[kind][1]
             mult = 4.33 if freq == "W" else 2.17 if freq == "B" else 1.0
             if g:
-                accr[g] = accr.get(g, 0.0) + amt * mult / 30.4
-            accr["_all_" + kind] = accr.get("_all_" + kind, 0.0) + amt * mult / 30.4
+                accr[g] = accr.get(g, 0.0) + flat * mult / 30.4
+            accr["_all_" + kind] = accr.get("_all_" + kind, 0.0) + flat * mult / 30.4
 
         if H.gq:
             p = H.head

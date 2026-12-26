@@ -15,7 +15,7 @@ import json
 import os
 import time
 
-from medianville_sim import blocks, carry, context, disparity, help_jobs, main, output, trips
+from medianville_sim import blocks, cardtiming, carry, context, disparity, help_jobs, main, output, trips
 from medianville_sim.config import NEXT_RUN, PARAMS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,7 +90,9 @@ def run_day(cfg, out, state_in=None, state_out=None, overrides=None, blocks_path
     n_ov = sim.write_records(os.path.join(out, "records.csv"), ov, tagger)
     if sim.carry is not None:
         sim.carry.after_write(sim, out)
-    n_legs = trips.write(out) if cfg.get("TRIP_LEGS", True) else 0      # legs.csv: the way home, walks to stops and from parking (a sidecar)
+    n_legs = trips.write(out, sim=sim) if cfg.get("TRIP_LEGS", True) else 0      # legs.csv: the way home, walks to stops and from parking (a sidecar)
+    if cfg.get("CARD_TIMING"):
+        log("  card_timing.csv: %d card payments" % cardtiming.write(sim, out))
     S = output.summarize(sim)
     context.write_context(sim, os.path.join(out, "public_services_context.csv"))
     context.write_assumptions(sim, os.path.join(out, "assumptions.csv"), S)

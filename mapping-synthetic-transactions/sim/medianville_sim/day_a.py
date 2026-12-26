@@ -5,7 +5,7 @@ from .config import DIST, INTRA, PART_B_PREMIUM, STATE_INCOME_TAX, side_rng
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, LUNCH, MORN
 from .finance import BILL_CAT
 from .carry import bill_missed
-from . import jobs
+from . import jobs, mapmiles
 
 _ctr = itertools.count()
 
@@ -52,6 +52,25 @@ def holiday_work(p, sk, cal):
     return .9 if major else 1.0
 
 
+K12 = ("public_k12", "private_k12")
+
+
+def pupil_shift(p, iv, cal, school_on):
+    """A school child's job hours (NIGHT_STUDENTS): never overnight when today or tomorrow is a school day, and after school
+    on a school day, done by 22:00. Empty when no shift of two hours is left."""
+    eve = cal["month"] not in (6, 7) and cal["dow"] in (6, 0, 1, 2, 3)          # tomorrow is a school day
+    if not (school_on or eve):
+        return iv
+    pupil = p.student in K12
+    opens = 960 if (school_on and pupil) else 420          # 16:00, after the latest school day and the way over
+    closes = 1320
+    s, e = iv[-1] if iv[0][0] == 0 else iv[0]
+    length = min(300, e - s)
+    s = max(opens, min(s, closes - length))
+    e = min(closes, s + length)
+    return [(s, e)] if e - s >= 120 else []
+
+
 WORK_P = {"day": (.93, .62), "school": (.94, .7), "early": (.92, .6), "shift3": (.72, .55), "shift12": (.45, .35), "var": (.70, .52),
           "late": (.70, .5), "eve": (.80, .6), "night": (.72, .5), "split": (.93, .7), "gig": (.72, .5), "farm": (.88, .6)}
 
@@ -62,6 +81,7 @@ def skeleton(sim, H):
     school_on = cal["school_day"] and wx["school_open"]
     for p in H.members:
         a = p.age
+        sim.school_hours.pop(p.pid, None)
         p.busy, p.works, p.wfh, p.absent, p.lunch, p.shift, p.cm, p.night = [], False, False, False, None, [], 0, False
         wake = int(rng.gauss(405, 40)) if a >= 18 else 400
         if p.emp == "retired":
@@ -120,7 +140,12 @@ def skeleton(sim, H):
                     iv = [(330, 545), (835, 1050)]
                 elif sk == "gig":
                     iv = [(rng.randint(630, 680), rng.randint(800, 860)), (rng.randint(990, 1040), rng.randint(1200, 1290))]
-                p.night = iv[0][0] == 0
+                pupil = sim.cfg.get("NIGHT_STUDENTS") and (a < 18 or p.student in K12)
+                if pupil:
+                    iv = pupil_shift(p, iv, cal, school_on)
+                    if not iv:
+                        p.works = False
+                p.night = bool(iv) and iv[0][0] == 0
                 p.shift = iv
                 if p.mode == "work_from_home" or (p.sector in ("prof", "fin", "info", "mgmt") and sk == "day" and rng.random() < .2):
                     p.wfh = True
@@ -129,9 +154,13 @@ def skeleton(sim, H):
                     cm = rng.randint(35, 60)
                 else:
                     base = DIST[(H.district, p.wd)]
+                    m = mapmiles.one_way(sim, H, p.org)        # MAP_MILES: the commute the legs will show
+                    base = base if m is None else m
                     cm = int({"car": base * 2 + 6, "carpool": base * 2 + 14, "transit": base * 4.5 + 15, "walk": base * 18, "bike": base * 6 + 3,
                               "rideshare": base * 2 + 12}.get(p.mode, base * 2 + 6))
                     cm = min(cm, 85)
+                if not iv:
+                    cm = 0
                 p.cm = cm
                 busy = []
                 for (s, e) in iv:
@@ -150,16 +179,20 @@ def skeleton(sim, H):
                     awake = [(end_m, min(end_m + rng.randint(60, 110), 600)), (rng.randint(860, 930), st_e)]
                     p.free = subtract(awake, [])
                     continue
-                wake = min(wake, max(200, busy[0][0] - rng.randint(35, 70)))
-                bed = max(bed, min(1439, busy[-1][1] + 25))
-        if p.student in ("public_k12", "private_k12") and school_on:
+                if busy:
+                    wake = min(wake, max(200, busy[0][0] - rng.randint(35, 70)))
+                    bed = max(bed, min(1439, busy[-1][1] + 25))
+        if p.student in K12 and school_on:
             if rng.random() < .066:
                 p.absent = True
             else:
                 g = p.grade or 0
                 s, e = (500, 900) if g <= 5 else (465, 905) if g <= 8 else (450, 880)
                 p.busy.append((s - 25, e + 20))
-                p.shift = [(s, e)]
+                if sim.cfg.get("NIGHT_STUDENTS"):
+                    sim.school_hours[p.pid] = (s, e)      # p.shift stays the job, after school
+                else:
+                    p.shift = [(s, e)]
         elif p.student in ("head_start", "public_prek", "child_care_center", "family_child_care") and weekday:
             p.busy.append((480, 930))
         p.wake, p.bed = wake, min(1439, bed)
@@ -193,7 +226,7 @@ def handle_check(sim, q, P, H, W, amt, t0, what):
             sim.credit(W, amt, "cash")
             return
         fee = round(amt * rng.choice([.015, .019, .025, .03]), 2) if org.kind == "check_casher" else rng.choice([4.0, 6.0, 8.0])
-        miles, mode, mins, fr = sim.trip(P, H, H.district, org.district)
+        miles, mode, mins, fr = sim.trip(P, H, H.district, org.district, to=org)
         t = sim.slot(P, 18 + mins, SHOP, max(org.open, t0 + 10), org.close)
         if t is None:
             sim.emit(min(1380, t0 + 60), "non_monetary_job", "money_services", "check_not_cashed_yet", P, H, P, org, tmin=3,
@@ -221,7 +254,7 @@ def handle_check(sim, q, P, H, W, amt, t0, what):
         key = "first" if "First" in W.bank_org.name else "corbel" if "Corbel" in W.bank_org.name else "cu"
         br = sim.branches.get(key) or sim.branches["first"]
         org = min(br, key=lambda o: DIST[(H.district, o.district)])
-        miles, mode, mins, fr = sim.trip(P, H, H.district, org.district)
+        miles, mode, mins, fr = sim.trip(P, H, H.district, org.district, to=org)
         t = sim.slot(P, 14 + mins, OFFICE, max(org.open, t0 + 5), org.close) if org.open is not None else None
         if t is None:
             sim.credit(W, 0, "bank")
@@ -781,7 +814,7 @@ def gen_bills(sim, H, q):
             else:
                 dest = sim.pick(("check_casher", "grocery_full", "supercenter", "post_office"), H.district, 6.0) or org
             agent = dest is not org
-            miles, mode, mins, tfr = sim.trip(P, H, H.district, dest.district if dest.district != "EXT" else H.district)
+            miles, mode, mins, tfr = sim.trip(P, H, H.district, dest.district if dest.district != "EXT" else H.district, to=dest)
             o, c = (dest.open, dest.close) if dest.open is not None else (540, 1020)
             t = sim.slot(P, 12 + min(mins, 40), SHOP, o, c)
             if t is None:
