@@ -20,6 +20,13 @@ assert.deepStrictEqual(law.find('lawyer'), [0, 1], 'a lawyer is legal aid and la
 // everyday words for theft and short pay find the reasons; violent crime isn't in the records, and Find says so
 for (const [q, ids] of [['crime', ['theft', 'scam_attempt']], ['burglaries', ['theft']], ['robbery', ['theft']], ['wage theft', ['short_pay']], ['unpaid wages', ['short_pay']], ['theft', []], ['unpaid', []], ['wage', []]]) assert.deepStrictEqual(S.whySay(q), ids, q);
 assert.ok(S.violent('robbery') && S.violent('crimes') && !S.violent('burglary') && !S.violent('wage theft'));
+// two words: side by side in one field first, then both in one field, and only then anywhere
+const day = ['Bus ride to the bank\nFast food\nDeclined', 'Donation to Three Rivers Food Bank\nRecurring donation', 'The bank flagged the food order\nGrocery', 'Paying a friend back\nP2P transfer', 'Lunch bought\nFast food\nbank Declined'];
+const two = S.textIndex(); for (const t of day) two.add(t); two.done(); const near = (q) => two.find(q, (i) => day[i]);
+assert.deepStrictEqual(two.find('food bank'), [0, 1, 2, 4]); assert.deepStrictEqual(near('food bank'), [1], 'the phrase');
+assert.deepStrictEqual(near('bank food'), [1, 2], 'no phrase: one field with both'); assert.deepStrictEqual(near('bus fast'), [0], 'neither: the words anywhere');
+assert.deepStrictEqual(near('food ban'), [1], 'half a word still finds it'); assert.deepStrictEqual(near('bank'), [0, 1, 2, 4], 'one word is as before');
+assert.deepStrictEqual(near('back pay'), [], 'back pay is a name: a friend paid back is not it');
 assert.deepStrictEqual(S.idQuery('p012345'), { kind: 'person', name: 'P012345', ref: 'P012345' });
 
 // ---- the page ----
@@ -71,6 +78,10 @@ async function pass(url, browser, size) {
   v = await search('library'); console.log(v.groups); await shot('library'); assert.strictEqual(v.groups.length, 3, 'places, people and transactions');
   v = await search('crime'); console.log(v.groups, v.opts, v.note); await shot('crime'); assert.ok(v.opts.some((o) => /^Stolen/.test(o)), 'crime finds the thefts'); assert.ok(/Violent crime isn’t/.test(v.note), 'and says what is left out');
   v = await search('wage theft'); assert.ok(v.opts.some((o) => /^Pay came up short/.test(o)), 'wage theft finds short pay'); await shot('wage-theft');
+  // two words stay together: no declined fast food for "food bank", and no friend paid back for "back pay" (none on this day)
+  v = await search('food bank'); await click(/^Show all [\d,]+ transactions/); v = await view(); console.log(v.groups, v.opts.slice(1, 3)); await shot('food-bank');
+  assert.ok(v.opts.slice(1).every((o) => /Food Bank|^Show /i.test(o)), 'food bank finds the food bank');
+  v = await search('back pay'); console.log(v.groups, v.note); await shot('back-pay'); assert.ok(!v.groups.some((g) => /^Transactions/.test(g || '')), 'no payment app transfers for back pay');
   v = await search('zzzzqqq'); assert.ok(/Nothing in this day/.test(v.note)); assert.deepStrictEqual(v.groups, ['Try searching for'], 'nothing found offers something to try'); await shot('none');
   await click(/^missed bus/); await until(() => document.querySelector('#find-list .row')); assert.ok((await view()).open, 'a suggestion fills the field');
   assert.deepStrictEqual(log.errors, [], 'no page errors');
