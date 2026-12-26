@@ -649,7 +649,7 @@ body.mv-page #scene { cursor:default; }
     if (r.t === 'dist') return { title: dname(r.d), lines: ['District'] };
     if (r.t === 'pin' && r.pin.stop) {
       const n = r.pin.recs.length, s = r.pin.stop;
-      return { title: s.name, lines: [`${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today`, `${s.nb ? s.nb + ', ' : ''}${dname(s.d)}` + sq(s), MVPlan.STOP_NOTE] };
+      return { title: s.name, lines: [`${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today`, `${s.nb ? s.nb + ', ' : ''}${dname(s.d)}` + sq(s), (s.route ? MVPlan.STOP_NOTE_ROUTE : MVPlan.STOP_NOTE)] };
     }
     if (r.t === 'pin') {
       const n = r.pin.recs.length, b = r.pin.key !== 'OUT' && MVPlan.buildingInfo(r.pin.key);

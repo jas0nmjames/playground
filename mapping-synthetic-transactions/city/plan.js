@@ -115,7 +115,7 @@
   // addr.hh: household id → { b, unit, address, x, z, d, nb }; addr.org: org id → same, or { outside: true };
   // addr.bld: building id → { x, z, d, nb, households: [ids], orgs: [ids], address }
   P.loadAddresses = once(async () => {
-    const [a, o] = await Promise.all([getText('addresses.csv'), getText('org_sites.csv'), P.load(), P.loadRep()]);
+    const [a, o] = await Promise.all([getText('addresses.csv'), getText('org_sites.csv'), P.load(), P.loadRep(), window.MVTransit && MVTransit.loadLines()]); // the bus lines, for a missed bus's stop
     const hh = new Map(), org = new Map(), bld = new Map();
     const B = (id, x, z, d, nb, address) => bld.get(id) || bld.set(id, { id, x, z, d, nb, address: address.replace(/^(\d+ [^,]+)(, (Apt|Room|Bed|Unit|Lot|Pad) [^,]+)?/, '$1'), households: [], orgs: [] }).get(id);
     const ra = parseCSV(a);
@@ -200,7 +200,15 @@
   // the kerb at s on one side of the road
   const kerb = (q, s, side) => { const [x, z, nx, nz] = along(q.road.pts, s), off = q.road.half_width + 2; return [x + nx * off * side, z + nz * off * side]; };
   const clear = (q, [x, z]) => !P.county.roads.some((r) => r.street_id !== q.road.street_id && nearLine(x, z, r.pts, r.half_width + 4)) && !P.county.water.some((w) => nearLine(x, z, w.pts, w.half_width || 0));
+  // since the plan has bus routes (transit.json, plan 1.9), a missed bus is marked at their nearest stop, up to a 10 minute walk from the home;
+  // a home farther from any route keeps a stop placed on its nearest main street, as before
   P.stopFor = (x, z) => {
+    const T = window.MVTransit && MVTransit.stopNear(x, z);
+    if (T) {
+      const key = 'stop:' + T.key;
+      if (!stops.has(key)) { const nb = P.neighbourhoodAt(T.x, T.z); stops.set(key, { key, x: T.x, z: T.z, street: T.street, name: `Bus stop on ${T.name === 'Transit center' ? T.street : T.name}`, d: P.districtAt(T.x, T.z), nb: nb ? nb.name : '', route: true }); }
+      return stops.get(key);
+    }
     let q = null, bd = Infinity; for (const c of stopSlots()) { const d = (c.x - x) ** 2 + (c.z - z) ** 2; if (d < bd) { bd = d; q = c; } }
     if (!q) return null;
     const [px, pz, nx, nz] = along(q.road.pts, q.s), side = (x - px) * nx + (z - pz) * nz >= 0 ? 1 : -1;
@@ -215,6 +223,7 @@
   };
   P.stopInfo = (key) => stops.get(key) || null; // a stop some record has already been marked at
   P.STOP_NOTE = 'Placed on the nearest main street. The record doesn’t name a stop.';
+  P.STOP_NOTE_ROUTE = 'Marked at the bus stop nearest the home. The record doesn’t name a stop.';
   // the bus on a missed bus's marker, about 16 units wide around 0, 0 (its windows are cut out)
   P.BUS_PATH = 'M-6 -6.5H6A1.5 1.5 0 0 1 7.5 -5V3H-7.5V-5A1.5 1.5 0 0 1 -6 -6.5ZM-5.5 -4.5V-0.8H-0.7V-4.5ZM0.7 -4.5V-0.8H5.5V-4.5ZM-5.9 4A1.9 1.9 0 0 1 -2.1 4A1.9 1.9 0 0 1 -5.9 4ZM2.1 4A1.9 1.9 0 0 1 5.9 4A1.9 1.9 0 0 1 2.1 4Z';
 

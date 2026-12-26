@@ -2434,7 +2434,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
 
   // ---------- detail sheet ----------
-  const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb']);
+  const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb', 'bus']);
   const Sheet = {
     stack: [], opener: null,
     // a sheet already in the trail is gone back to, not stacked again, so loops (person → household → the same person…) can't grow it (decision 3.73)
@@ -2467,7 +2467,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     close(noFocus) {
       for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
-      this.stack = []; S.place = null;
+      this.stack = []; S.place = null; S.selBus = null;
       const el = $('#sheet'); el.classList.remove('open'); el.hidden = true; $('#feedwrap').inert = false; $('#feedwrap').removeAttribute('aria-hidden');
       if (S.selId) clearSelection(true);
       applyHighlight(); syncChrome();
@@ -2494,6 +2494,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       $('#sheet-close').setAttribute('aria-label', smallScreen() ? 'Close and go back to the city' : 'Close');
       if (!noFocus) body.scrollTop = v.scroll || 0;
       if (noFocus) { body.scrollTop = keep; if (hadTitle) { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); } } else { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); }
+      S.selBus = v.type === 'bus' || v.type === 'commute' ? v.id : null;
       S.place = v.type === 'place' ? v.b || (placeModel(v) || {}).b || null : null;
       applyHighlight(); syncChrome();
     },
@@ -2517,6 +2518,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'group': return groupHTML(v);
       case 'district': case 'nb': return areaHTML(v);
       case 'stop': return stopHTML(v);
+      case 'bus': return busHTML(v);
+      case 'commute': return commuteHTML(v);
       case 'scenery': return sceneryHTML(v);
       default: return hhDayHTML(v.id, v.person, v.show);
     }
@@ -2601,6 +2604,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     pushSheet(v, opener);
   }
   App.openPlace = openPlace;
+  App.openTrip = (id, opener) => pushSheet({ type: 'commute', id }, opener);
   App.openDistrict = async (d, opener) => { try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet says so */ } pushSheet({ type: 'district', d }, opener); };
   App.openNeighbourhood = async (d, name, opener) => { try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet says so */ } pushSheet({ type: 'nb', d, name }, opener); };
   App.openScenery = (name, landmark, opener) => pushSheet({ type: 'scenery', name, landmark: landmark || null }, opener);
@@ -2751,9 +2755,34 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function stopHTML(v) {
     const s = MVPlan.stopInfo(v.key); if (!s) return '<h2 id="sheet-title" tabindex="-1">No missed buses here</h2>';
     Idx.extendPlan(); const recs = Idx.list(Idx.b.get(s.key)).map((i) => H.records[i]), n = recs.length;
-    return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Missed buses at a stop</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(s.name)}</h2><p class="dim">${esc(s.nb ? `${s.nb}, ` : '')}${esc(MVPlan.DNAME[s.d] || '')} · ${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today</p><p class="dim small">${esc(MVPlan.STOP_NOTE)}</p>
+    return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Missed buses at a stop</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(s.name)}</h2><p class="dim">${esc(s.nb ? `${s.nb}, ` : '')}${esc(MVPlan.DNAME[s.d] || '')} · ${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today</p><p class="dim small">${esc(s.route ? MVPlan.STOP_NOTE_ROUTE : MVPlan.STOP_NOTE)}</p>
       <ul class="feed inline">${recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>
       <div class="closer" style="margin-top:12px">${lensRow(s.d, null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
+  }
+  // a bus (plan 1.9): its line and timetable, then the ride records that fit it. The bus itself is not a record, and says so.
+  const CAR_PATH = 'M-7 1.5V-0.5A1.5 1.5 0 0 1 -5.7 -2L-4 -5.2A2 2 0 0 1 -2.2 -6.2H2.2A2 2 0 0 1 4 -5.2L5.7 -2A1.5 1.5 0 0 1 7 -0.5V4H5V5.5H3V4H-3V5.5H-5V4H-7ZM-4.2 -2H4.2L2.8 -4.8H-2.8Z';
+  function busHTML(v) {
+    const D = MVTransit.day(), t = D && D.byId.get(v.id); if (!t) return '<h2 id="sheet-title" tabindex="-1" class="title">That bus isn’t running today</h2>';
+    const city = t.kind === 'city', on = MVTransit.ridersOf(t) || [], n = on.length, m = MVTransit.marksOf(t.line), word = city ? 'bus ride' : 'school day', dot = (x) => (x.endsWith('.') ? x : x + '.'); // “a.m.” ends a sentence by itself
+    const head = city ? `${dot(`Leaves the Transit center at ${H.fmt(t.t0)} and is back at ${H.fmt(t.t1)}`)} ${dot(`One leaves every ${t.route.headway} minutes, from ${H.fmt(t.route.first + t.route.out)} to ${H.fmt(t.route.last + t.route.out)}`)}`
+      : t.pm ? dot(`Leaves the school at ${H.fmt(t.t0)}, with its last stop at ${H.fmt(t.t1)}`) : `First stop at ${H.fmt(t.t0)}, at the school by ${H.fmt(t.t1)} for the ${H.fmt(t.run.bell)} bell.`;
+    const list = city ? `<details class="bus-stops"><summary>Stops and times</summary><ol class="dim small">${t.line.stops.map((s, k) => `<li>${H.fmt(t.t0 + m[k])} · ${esc(s.name)}</li>`).join('')}</ol></details>` : '';
+    const rows = (l) => { const recs = l.map((q) => q.rec).sort((a, b) => a._t - b._t); return `<ul class="feed inline">${recs.slice(0, 60).map((r) => rowHTML(r)).join('')}</ul>${recs.length > 60 ? '<p class="dim small">The first 60 are listed.</p>' : ''}`; };
+    const out = on.filter((q) => q.from), back = on.filter((q) => !q.from);
+    const riders = !city ? (n ? rows(on) : '') : `${out.length ? `<h3>Setting out (${out.length})</h3>${rows(out)}` : ''}${back.length ? `<h3>Going home (${back.length})</h3><p class="dim small">One record covers the ride out and the ride home, so these carry the time of the ride out.</p>${rows(back)}` : ''}`;
+    return `<p class="eyebrow">${vehicleIcon(MVPlan.BUS_PATH, 24)}<span>${city ? 'City bus' : 'School bus'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(city ? `Route ${t.route.id}, ${t.route.name}` : t.pm ? 'School bus going home' : 'School bus on its way to school')}</h2><p class="dim">${head}</p>${list}
+      <h3>${n ? `${n.toLocaleString('en-US')} ${word} ${n === 1 ? 'record fits' : 'records fit'} this bus` : `No ${word} records fit this bus`}</h3>
+      <p class="dim small">The bus is not a record. Its route and times were designed for this city. ${city ? 'A ride’s record says who rode and when, but not which bus, so riders are matched by the stop nearest their home and by time.' : 'A school day’s record says a child rode a school bus, but not which one, so children are matched by the stop nearest their home and by their school’s bell.'}</p>
+      ${riders}`;
+  }
+  // a trip to work or home from it: no money moves, so there is no record, only the trip (legs.csv, from simulator v3)
+  function commuteHTML(v) {
+    const w = H.legs && H.legs.workById && H.legs.workById.get(v.id); if (!w) return '<h2 id="sheet-title" tabindex="-1" class="title">That trip isn’t in this day</h2>';
+    const how = { car: 'by car', carpool: 'in a carpool', walk: 'on foot' }[w.mode] || '', a = w._back ? w._to : w._hh, b = w._back ? w._hh : w._to;
+    const who = (p) => (p === w._hh ? whoBtn(w.person, p.id) : esc(p.name));
+    return `<p class="eyebrow">${vehicleIcon(CAR_PATH, 24)}<span>Trip, not a transaction</span></p><h2 id="sheet-title" tabindex="-1" class="title">${tripWord(w)}</h2><p class="dim">${H.fmt(w._t0)} to ${H.fmt(w._t)}, ${w.miles.toFixed(1)} miles ${how}.</p>
+      ${kv([['From', who(a)], ['To', who(b)]])}
+      <p class="dim small">No money changes hands on the way to work, so this trip has no record of its own. The pay it leads to is a record on the day it arrives.</p>`;
   }
   // a person's day (#person=, the explorer's "See their day in the city"): the household's day sheet, kept to the records where
   // they act, benefit, pay or are paid. Their household's paths stay drawn, as for the household's day.
@@ -3232,6 +3261,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       // a mover is a record in motion: tapping it opens that record (the household is one tap further), and the camera follows for a few seconds
       const mover = active().pickMover && active().pickMover(px, py, e.pointerType !== 'mouse', { crowd: true });
       if (mover && mover.kind === 'crowd') { toast('Background crowd: added for life on the street, not a record. Turn it off in View settings.'); return; }
+      if (mover && mover.kind === 'bus') { pushSheet({ type: 'bus', id: mover.id }, sc); active().followMover && active().followMover(mover.id); return; }
+      if (mover && mover.rec._commute) { pushSheet({ type: 'commute', id: mover.id }, sc); active().followMover && active().followMover(mover.id); return; }
       if (mover) { selectRecord(mover.id, sc, { noPan: true }); active().followMover && active().followMover(mover.id); return; }
       if (hits.length === 1 || (hits.length > 1 && hits[0].head && !hits[1].head)) return selectRecord(hits[0].F.id, sc);
       if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
@@ -3261,7 +3292,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const mover = active().pickMover && active().pickMover(px, py, false);
     if (active().setMoverHover) active().setMoverHover(mover ? mover.id : null);
     if (mover) { // a mover under the pointer: highlight its ring, and its path if the record's path is up
-      S.hoverId = S.fmap.has(mover.id) ? mover.id : null; scene().style.cursor = 'pointer'; showChip(mover.rec, px, py, 1); return;
+      S.hoverId = S.fmap.has(mover.id) ? mover.id : null; scene().style.cursor = 'pointer';
+      if (mover.kind === 'bus') showBusChip(mover.bus, px, py); else if (mover.rec._commute) showTripChip(mover.rec, px, py); else showChip(mover.rec, px, py, 1);
+      return;
     }
     const id = hits.length ? hits[0].F.id : null;
     S.hoverId = id;
@@ -3285,6 +3318,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     placeChip(c, px, py);
   }
   // a failure flag: the place, its count so far today and the latest one (the flag itself carries no number until zoomed in)
+  // a bus is a vehicle on a timetable and a trip to work moves no money, so their chips name the line or the trip, not an amount
+  const vehicleIcon = (path, size) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.25" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5"/><path transform="translate(10 10) scale(.68)" fill="currentColor" d="${path}"/></svg>`;
+  const busName = (t) => (t.kind === 'city' ? `Route ${t.route.id} bus` : 'School bus'), busWay = (t) => (t.kind === 'city' ? t.route.name : t.pm ? 'Heading home from school' : `To school for the ${H.fmt(t.run.bell)} bell`);
+  function showBusChip(t, px, py) { const c = $('#hoverchip'); c.innerHTML = `${vehicleIcon(MVPlan.BUS_PATH, 20)}<span><b>${esc(busName(t))}</b><br><span class="dim">${esc(busWay(t))}</span></span>`; placeChip(c, px, py); }
+  const tripWord = (w) => (w._back ? 'Going home from work' : 'Going to work');
+  function showTripChip(w, px, py) { const c = $('#hoverchip'); c.innerHTML = `${vehicleIcon(CAR_PATH, 20)}<span><b>${tripWord(w)}</b><br><span class="dim">${esc(w._back ? w._to.name : w._hh.name)} → ${esc(w._back ? w._hh.name : w._to.name)}</span></span>`; placeChip(c, px, py); }
   function showPinChip(p, px, py) {
     const c = $('#hoverchip'), n = p.recs.length, last = p.recs[n - 1];
     c.innerHTML = `${iconSVG('fail', 20)}<span><b>${esc(pinName(p))}</b><br><span class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here today · latest ${H.fmt(last._t)}</span></span>`;
@@ -4302,6 +4341,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="city/plan.js"></script>
 <script src="city/route.js"></script>
 <script src="city/movers.js"></script>
+<script src="city/transit.js"></script>
 <script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
 <script src="trust.js"></script>
@@ -5271,10 +5311,11 @@ function updateLegs() {
   }
   legIM.count = n; legIM.instanceMatrix.needsUpdate = true; legIM.instanceColor.needsUpdate = true; legPh.needsUpdate = true;
 }
-function addCar(kind, color, ribbon) {
+function addCar(kind, color, ribbon, band) {
   const g = new THREE.Group(), bus = kind === 'bus';
   const body = new THREE.Mesh(G.box, mat(color)); body.scale.set(bus ? 0.42 : 0.17, bus ? 0.11 : 0.05, bus ? 0.12 : 0.085); body.position.y = 0.012; body.castShadow = true; g.add(body);
   if (bus) { const w = new THREE.Mesh(G.flat, mat('#2b2f38')); w.scale.set(0.36, 0.035, 0.122); w.position.y = 0.075; g.add(w); }
+  if (band) { const b = new THREE.Mesh(G.flat, mat('#1d6a72')); b.scale.set(0.422, 0.022, 0.123); b.position.y = 0.042; g.add(b); }
   else { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const wh = new THREE.Mesh(G.wheel, mat('#222')); wh.position.set(x * (bus ? 0.14 : 0.052), 0.018, z * (bus ? 0.06 : 0.044)); g.add(wh); }
   if (ribbon) { const rb = new THREE.Mesh(G.flat, mat('#ffffff', { emissive: col('#555') })); rb.scale.set(0.028, 0.008, 0.09); rb.position.set(-0.012, 0.098, 0); g.add(rb); }
@@ -5305,17 +5346,12 @@ function spawn(path, kind, o = {}) {
 function kill(a) { a.dead = true; scene.remove(a.obj); }
 const trim = (p, n) => (p.length > n ? p.slice(p.length - n) : p);
 // A mover is a record in motion (decision 3.37): only a record with a travel mode and a time becomes a figure, from the household's home to the
-// record's place. No filler people or cars. The buses (a missed bus at its stop) and the train are the transit service: they carry no household
-// and cannot be tapped.
+// record's place. No filler people or cars. The buses run on the plan's timetable (city/transit.js): a tap lists the ride records that fit one. The
+// train is scenery and cannot be tapped.
 const moverCount = () => { let n = 0; for (const a of agents) if (a.rec && !a.dead) n++; return n; };
 function onRecord(r, sampled) {
   if (App.S.rm || agents.length > 150) return;
   const vk = r._vk, mk = r._real ? r._mk : 0;
-  if (vk === 'fail' && r._stop) {
-    const stop = r._stop; let far = H.randomRoad();
-    for (let k = 0; k < 6 && Math.abs(far.x - stop.x) + Math.abs(far.y - stop.y) < 6; k++) far = H.randomRoad();
-    spawn(H.path(stop, far), 'bus', { color: '#f2c14e', speed: 1.7, side: 0.17 });
-  }
   if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
 }
 // Trips from the clock (decision 3.37, after the first look at the preview): a figure is on the street while its trip is under way, and the
@@ -5336,7 +5372,7 @@ const tripMin = (r) => {
 const firstAt = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]._t < t) lo = m + 1; else hi = m; } return lo; };
 function tripPath(r) {
   if (r._mpath !== undefined) return r._mpath;
-  const from = r._hh && r._hh.tile, dp = MVMovers.destParty(r), to = r._vk === 'fail' ? r._place : dp && dp.tile;
+  const dp = MVMovers.destParty(r); let from = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile; if (r._back) [from, to] = [to, from];
   const p = from && to && from !== to ? H.path(from, to) : null; return (r._mpath = p && p.length >= 2 ? p : null);
 }
 // A Miniature car used to move tile centre to tile centre and turn a corner in one frame, its lane offset jumping to the new side. It now
@@ -5348,13 +5384,40 @@ function carDrive(r, path) {
   if (!path || path.length < 2) return null;
   const P = path.map(W2), n = P.length, LANE = 0.15, KERB = 0.3;
   const sideOf = (a, b, t) => { if (!t) return 1; const [tx, tz] = W2(t), dx = b[0] - a[0], dz = b[1] - a[1]; return (tx - a[0]) * -dz + (tz - a[1]) * dx >= 0 ? 1 : -1; };
-  const dp = MVMovers.destParty(r), home = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile;
+  const dp = MVMovers.destParty(r); let home = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile; if (r._back) [home, to] = [to, home];
   const k0 = sideOf(P[0], P[1], home) * KERB, k1 = sideOf(P[n - 2], P[n - 1], to) * KERB, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const pts = [P[0], mid(P[0], P[1])], off = [k0];
   for (let i = 1; i < n - 1; i++) { pts.push(P[i]); off.push(LANE); }
   if (n > 2) { pts.push(mid(P[n - 2], P[n - 1])); off.push(LANE); } else { pts.push(mid(pts[1], P[1])); off.push(LANE); }
   pts.push(P[n - 1]); off.push(k1);
   return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, wb: 0.1, v: 1, a: 0.6, lat: 1.6, v0: 0, v1: 0 });
+}
+// one trip to work in so many, the same people all day, so that about 18 are out at the busiest hour; none while the visitor is filtering records
+let workOn = null, workPick = [];
+function boardWork(S) {
+  const L = H.legs && H.legs.work; if (!L || !L.length || S.filters.size < Object.keys(H.REC).length) return [];
+  if (workOn !== L) { workOn = L; const k = Math.max(1, Math.round(L.length / 2400)); workPick = L.filter((w) => w._who.seed % k === 0); }
+  return workPick;
+}
+// The buses on the board (plan 1.9), from the same timetable as Full scale's: each city route runs between the Transit center's tile and its
+// farthest stop's and back, and a few school runs stand for the rest. Placed from the clock, like the trips.
+const BUSES = new Map(), CITY_BUS = '#f1efe6', BUS_AT = {};
+function busLine(t) {
+  const o = t.line.board && (t.kind === 'city' ? t.route : t.run); if (!o) return null; const key = t.pm ? '_miniPm' : '_mini'; if (o[key] !== undefined) return o[key];
+  const b = o.board, drive = (path) => { const P = path.map(W2), n = P.length, off = P.slice(1).map((_, i) => (i === 0 || i === n - 2 ? 0.24 : 0.16)); return MVRoute.Drive(P, off, { w: 0.3, wk: 1.6, wb: 0.24, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 }); };
+  const path = t.kind === 'city' ? H.path(H.transit.tile, H.T(b[0], b[1])) : t.pm ? H.path(H.T(b[2], b[3]), H.T(b[0], b[1])) : H.path(H.T(b[0], b[1]), H.T(b[2], b[3]));
+  return (o[key] = path.length < 2 ? null : t.kind === 'city' ? [drive(path), drive(path.slice().reverse())] : [drive(path)]);
+}
+function syncBuses(S) {
+  const D = S.rm ? null : MVTransit.day(), want = new Map(), now = performance.now();
+  if (D) for (const list of [D.city, D.school]) for (const t of list) { if (t.t0 > S.t) break; if (S.t <= t.t1 && busLine(t)) want.set(t.id, t); }
+  for (const [id, a] of BUSES) if (!want.has(id) || a.dead) { BUSES.delete(id); if (!a.dead) { if (S.rm) kill(a); else { a.fade = now; FADING.push(a); } } }
+  for (const [id, t] of want) {
+    let a = BUSES.get(id);
+    if (!a) { const obj = addCar('bus', t.kind === 'city' ? CITY_BUS : '#efa51b', false, t.kind === 'city'); a = { kind: 'bus', obj, bus: t, clk: true, born: now }; agents.push(a); BUSES.set(id, a); }
+    const L = busLine(t), f = ((S.t - t.t0) / (t.t1 - t.t0)) * L.length, k = Math.min(L.length - 1, Math.floor(f)); MVRoute.Drive.at(L[k], (f - k) * L[k].T, BUS_AT);
+    a.obj.position.set(BUS_AT.x, Y0, BUS_AT.z); a.obj.rotation.y = Math.atan2(-BUS_AT.dz, BUS_AT.dx); a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300)));
+  }
 }
 function syncTrips(S) {
   if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
@@ -5366,6 +5429,9 @@ function syncTrips(S) {
       if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
     }
   }
+  // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many, after the records have their share
+  const work = boardWork(S), end = want.size + Math.round(cap * 0.2);
+  for (let i = firstAt(work, S.t); i < work.length && work[i]._t <= S.t + 45 && want.size < end; i++) { const w = work[i], f = 1 - (w._t - S.t) / tripMin(w); if (f >= 0 && tripPath(w)) want.set(w.record_id, { r: w, f }); }
   // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before
   const now = performance.now();
   for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm) { a.fade = now; FADING.push(a); } else kill(a); }
@@ -5517,23 +5583,24 @@ const moverPx = (a) => project(new THREE.Vector3(a.obj.position.x, Y0 + 0.07, a.
 function pickMover(px, py, touch) {
   let best = null, bd = MVMovers.pickRadius(touch);
   for (const a of agents) {
-    if (!a.rec || a.dead) continue;
+    if ((!a.rec && !a.bus) || a.dead) continue;
     const q = moverPx(a); if (q[2] > 1) continue;
     const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = a; }
   }
-  return best ? { id: best.rec.record_id, rec: best.rec, kind: best.kind === 'peg' ? 'walker' : 'car' } : null;
+  return best && best.bus ? { id: best.bus.id, bus: best.bus, kind: 'bus' } : best ? { id: best.rec.record_id, rec: best.rec, kind: best.kind === 'peg' ? 'walker' : 'car' } : null;
 }
+const idOf = (a) => (a.rec ? a.rec.record_id : a.bus ? a.bus.id : '');
 function syncMoverRings(S) {
   if (!moverRings) {
     const mk = (c, order) => { const g = new THREE.RingGeometry(0.8, 1, 40); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.layers.set(1); m.renderOrder = order; m.visible = false; scene.add(m); return m; };
     moverRings = { sel: mk(0xff8a1f, 40), hov: mk(0xffffff, 39) };
   }
   const place = (m, id, pulse) => {
-    const a = id && agents.find((q) => q.rec && !q.dead && q.rec.record_id === id);
+    const a = id && agents.find((q) => !q.dead && idOf(q) === id);
     if (!a) { m.visible = false; return; }
     m.visible = true; m.position.set(a.obj.position.x, Y0 + 0.02, a.obj.position.z); m.scale.setScalar(Math.max(0.12, dist() * 0.016) * (pulse && !S.rm ? 1 + 0.07 * Math.sin(clock * 5) : 1));
   };
-  place(moverRings.sel, S.selId, true); place(moverRings.hov, moverHoverId !== S.selId ? moverHoverId : null, false);
+  place(moverRings.sel, S.selId || S.selBus, true); place(moverRings.hov, moverHoverId !== S.selId ? moverHoverId : null, false);
 }
 function syncPins(S) {
   for (const [k, o] of pinObjs) if (!S.pins.has(k)) { scene.remove(o.g); o.tex.dispose(); o.cloth.material.dispose(); pinObjs.delete(k); }
@@ -5680,7 +5747,7 @@ function adaptResolution(dt) {
 function frame(S, dtAnim, dtReal = dtAnim) {
   clock += dtAnim;
   light(S.t);
-  syncTrips(S);
+  syncTrips(S); syncBuses(S);
   for (const a of agents) {
     if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
     if (a.kind === 'train') { a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
@@ -5803,7 +5870,7 @@ window.MiniView = {
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
-  followMover(id) { const a = agents.find((q) => q.rec && !q.dead && q.rec.record_id === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
+  followMover(id) { const a = agents.find((q) => !q.dead && id && idOf(q) === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
   moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead && !a.fade); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id), walkers: list.filter((a) => a.kind === 'peg' && a.rec && a.obj.userData.leg).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ph: a.obj.userData.leg.phNow, w: a.walkW || 0, stride: STRIDE_W })), cars: list.filter((a) => a.kind === 'car' && a.rec).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ry: a.obj.rotation.y, v: a.cum ? a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) : 0 })), paces: list.filter((a) => a.rec && a.cum).map((a) => ({ kind: a.kind, v: a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) })) }; },
   pathPoint(F, s) { const [x, y] = project(pathPointWorld(F, s)); return [x, y]; },
@@ -5836,7 +5903,7 @@ window.MiniView = {
   outline: setOutline,
   outlined: () => (outlineObj ? { ...outlineObj.userData } : null),
   // a seek clears the board; the trips map goes with it, or the trips under way stayed in it unseen and no car showed until they ended (plan 1.3)
-  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; TRIPS.clear(); FADING.length = 0; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
+  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; TRIPS.clear(); BUSES.clear(); FADING.length = 0; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
   labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
   labelBytes: () => { let b = 0; for (const l of labelList) { const i = l.material.map.image; b += i.width * i.height * 4 * (4 / 3); } return { n: labelList.length, bytes: b }; }, // the chips' textures, mipmaps included, for the tests and the notes

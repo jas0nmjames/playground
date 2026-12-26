@@ -41,6 +41,8 @@ const ROUTES = [
   { id: '7', name: 'Old Depot, Midtown and Millrace', via: [['West 4th Street', 'Union Avenue'], ['West 8th Street', 'Union Avenue'], ['West College Hill Avenue', 'Union Avenue'], ['Goldenrod Street', 'Lily Street'], ['Goldenrod Street', 'Millrace Road']] },
 ];
 const HEADWAY = 30, FIRST = 5 * 60, LAST = 22 * 60 + 30, LAYOVER = 3, STOP_M = 280; // minutes; metres between stops
+const BOARD_HUB = [11, 7], BOARD_RUNS = 5; // the Transit center's tile (miniature.js); school buses on the board for each bell
+const OUT = { 2: 0, 6: 5, 1: 10, 7: 15, 4: 20, 3: 25 }; // minutes after the hour and half hour each route sets off, the longest first, so they leave one at a time
 const LIMITED = new Set(['interstate', 'ramp', 'spur', 'toll']), MAIN = new Set(['arterial', 'avenue', 'boulevard', 'state', 'county', 'route']);
 
 // a router over the roads a bus may use, and a search over directed street pieces: no turning back, a small cost for each turn
@@ -87,6 +89,23 @@ function lineOf(N, states) {
 const cumOf = (pts) => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return c; };
 const pointAt = (pts, c, s) => { let i = 1; while (i < c.length - 1 && c[i] < s) i++; const t = (s - c[i - 1]) / (c[i] - c[i - 1] || 1); return { i, x: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, z: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t }; };
 const seg = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz || 1))); return hyp(px - a[0] - dx * t, pz - a[1] - dz * t); };
+// Where a line turns back on itself (a dead end, or a road met at a very sharp corner) a bus cannot spin on the spot: it swings out to the
+// right and round a circle TURN metres in radius, as buses do where a street ends. Returns the line and where each old point went.
+const TURN = 7.5;
+function swing(raw) {
+  // points a step apart are one corner: a stub a metre long points anywhere
+  const L = { pts: [raw.pts[0]], half: [], street: [], junc: [true] }, kept = [0];
+  for (let i = 1; i < raw.pts.length; i++) { const a = L.pts[L.pts.length - 1], p = raw.pts[i]; if (i < raw.pts.length - 1 && L.pts.length > 1 && hyp(p[0] - a[0], p[1] - a[1]) < 7) { kept[i] = L.pts.length - 1; L.junc[kept[i]] ||= raw.junc[i]; continue; } L.pts.push(p); L.half.push(raw.half[i - 1]); L.street.push(raw.street[i - 1]); L.junc.push(raw.junc[i]); kept[i] = L.pts.length - 1; }
+  const { pts } = L, n = pts.length, P = [pts[0]], H = [], S = [], J = [true], to = [0], ang = (i, j) => { const [a, b, c, d] = [pts[i - 1], pts[i], pts[j], pts[j + 1]], ux = b[0] - a[0], uz = b[1] - a[1], vx = d[0] - c[0], vz = d[1] - c[1]; return Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz); };
+  for (let i = 1; i < n; i++) {
+    if (i + 1 >= n || Math.abs(ang(i, i)) < 1.9) { P.push(pts[i]); H.push(L.half[i - 1]); S.push(L.street[i - 1]); J.push(L.junc[i]); to[i] = P.length - 1; continue; }
+    const a = pts[i - 1], b = pts[i], l = hyp(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, at = (f, r) => [r1(b[0] + dx * f - dz * r), r1(b[1] + dz * f + dx * r)];
+    const ring = l > 14 ? [at(-12, 0)] : []; const t = ang(i, i), o = t > 0 ? -1 : 1; // (a sharp corner that is not a turn back only needs the wide side of the street)
+    for (const [f, rt] of Math.abs(t) < 2.4 ? [[-1.4, 0.4 * o], [-0.2, 1.05 * o], [0.75, 0.6 * o]] : [[-2, 0.8], [0.45, 0.95], [1, 0], [0.45, -0.95], [-0.5, -0.8]]) ring.push(at(f * TURN, rt * TURN)); // out to the right, round, and back by the left
+    ring.forEach((q, k) => { P.push(q); H.push(k ? 2 : L.half[i - 1]); S.push(L.street[i - 1]); J.push(true); }); to[i] = P.length - ring.length;
+  }
+  return { pts: P, half: H, street: S, junc: J, to: kept.map((k) => to[k]) };
+}
 // points that bend a line by nothing are dropped (the street's half width must match either side)
 function simplify(L) {
   const { pts, half } = L, P = [pts[0]], H = [];
@@ -94,6 +113,9 @@ function simplify(L) {
   return { pts: P, half: H };
 }
 
+// a stop's sign stands on dry ground beside the road, clear of every other road: not on a bridge
+const dry = (L, c, s) => { const at = pointAt(L.pts, c, s), a = L.pts[at.i - 1], b = L.pts[at.i], l = hyp(b[0] - a[0], b[1] - a[1]) || 1, o = L.half[at.i - 1] + 1.1, x = at.x - ((b[1] - a[1]) / l) * o, z = at.z + ((b[0] - a[0]) / l) * o, near = (pts, d) => { for (let i = 1; i < pts.length; i++) if (seg(x, z, pts[i - 1], pts[i]) < d) return true; return false; };
+  return !county.water.some((w) => near(w.pts, (w.half_width || 0) + 3)) && !county.roads.some((r) => near(r.pts, r.half_width + 0.4)); };
 async function cityRoutes() {
   const N = await network((r) => !LIMITED.has(r.kind) && !['court', 'service', 'loop'].includes(r.kind)), g = N.g;
   const lm = county.landmarks.find((l) => l.landmark_id === FRONT.lm), a = N.cross(FRONT.street, FRONT.cross[0]), b = N.cross(FRONT.street, FRONT.cross[1]);
@@ -110,14 +132,14 @@ async function cityRoutes() {
     for (const n of order) leg({ node: n });
     leg({ state: front[0] }); for (const s of front.slice(1)) states.push(s); // home again, to the kerb it left from
     if (process.env.LEGS) console.log(rt.id, LG);
-    const L = lineOf(N, states), c = cumOf(L.pts), len = c[c.length - 1], fl = front.reduce((s, x) => s + g.len[x >> 1], 0);
+    const L = swing(lineOf(N, states)), c = cumOf(L.pts), len = c[c.length - 1], fl = front.reduce((s, x) => s + g.len[x >> 1], 0);
     const bay = Math.min(fl - 16, 22 + 14 * (ROUTES.length - 1 - k)); // each route's own place at the kerb, 14 m apart
     const s0 = bay, s1 = len - fl + bay;
     const corners = c.filter((s, i) => { if (!i || i === c.length - 1) return false; const u = L.pts[i - 1], v = L.pts[i], w = L.pts[i + 1], l1 = c[i] - c[i - 1], l2 = c[i + 1] - c[i]; return L.junc[i] || ((v[0] - u[0]) * (w[0] - v[0]) + (v[1] - u[1]) * (w[1] - v[1])) / (l1 * l2) < 0.97; });
     const stops = [{ s: s0 }]; let next = s0 + STOP_M;
     while (next < s1 - STOP_M * 0.6) {
       let hit = null; // the clear stretch of kerb nearest the mark
-      for (let d = 0; d <= 110 && hit === null; d += 5) for (const s of [next - d, next + d]) if (s < s1 - 120 && !corners.some((k2) => Math.abs(k2 - s) < 20)) { hit = s; break; }
+      for (let d = 0; d <= 110 && hit === null; d += 5) for (const s of [next - d, next + d]) if (s < s1 - 120 && !corners.some((k2) => Math.abs(k2 - s) < 20) && dry(L, c, s)) { hit = s; break; }
       if (hit === null) { next += 60; continue; }
       const at = pointAt(L.pts, c, hit); if (lived(at.x, at.z)) stops.push({ s: hit }); next = hit + STOP_M;
     }
@@ -131,7 +153,7 @@ async function cityRoutes() {
     // each stop's distance along the simplified line (the line is the same, with fewer points)
     const Q = simplify(L), qc = cumOf(Q.pts), scale = qc[qc.length - 1] / len, line = { pts: Q.pts, half: Q.half, stops: stops.map((s) => ({ ...s, s: r1(s.s * scale) })) };
     const legs = TR.legTimes(line, Drive, TR.BUS), run = legs.reduce((x, y) => x + y, 0) / 60 + ((stops.length - 2) * TR.DWELL) / 60, buses = Math.ceil((run + LAYOVER) / HEADWAY);
-    out.push({ id: rt.id, name: rt.name, headway: HEADWAY, first: FIRST, last: LAST, out: r1(k * 0.25), buses, minutes: r1(run), ...line, legs: legs.map(r1) });
+    out.push({ id: rt.id, name: rt.name, headway: HEADWAY, first: FIRST, last: LAST, out: OUT[rt.id], buses, minutes: r1(run), ...line, legs: legs.map(r1) });
     console.log(`  route ${rt.id} ${rt.name}: ${(len / 1609.344).toFixed(1)} mi round trip, ${stops.length - 1} stops, ${run.toFixed(0)} min, ${buses} buses`);
   });
   return out;
@@ -183,8 +205,9 @@ async function schoolRuns() {
       const states = [], ends = []; let from = { node: order[0].node }, bad = false;
       for (const n of [...order.slice(1).map((s) => s.node), home]) { const w = N.path(from, { node: n }, true); if (!w || !w.length) { bad = true; break; } states.push(...w); ends.push(states.length); from = { state: states[states.length - 1] }; }
       if (bad) { console.log('  no way for a run to ' + school.id); continue; }
-      const L = lineOf(N, states), at = (m) => { const p = N.head(states[m - 1]); return [r1(g.nx[p]), r1(g.nz[p])]; }, c = cumOf(L.pts), ss = [0]; let i = 0;
-      for (const m of ends) { const p = at(m); while (i < L.pts.length - 1 && hyp(L.pts[i][0] - p[0], L.pts[i][1] - p[1]) > 0.31) i++; ss.push(c[i]); }
+      const L0 = lineOf(N, states), L = swing(L0), at = (m) => { const p = N.head(states[m - 1]); return [r1(g.nx[p]), r1(g.nz[p])]; }, c = cumOf(L.pts), ss = [Math.min(16, c[1] * 0.4)]; let i = 0;
+      for (const m of ends) { const p = at(m); while (i < L0.pts.length - 1 && hyp(L0.pts[i][0] - p[0], L0.pts[i][1] - p[1]) > 0.31) i++; const k = L.to[i], back = c[k] - Math.min(20, (c[k] - c[k - 1]) * 0.45); if (back > ss[ss.length - 1] + 25) ss.push(back); } // short of the corner, not in it
+      if (ss.length < 2) continue;
       const Q = simplify(L), qc = cumOf(Q.pts), scale = qc[qc.length - 1] / c[c.length - 1], stopsOut = ss.map((s) => ({ s: r1(s * scale) }));
       const v = school.d === 'D5' || school.d === 'D6' ? TR.COUNTRY : TR.BUS, line = { pts: Q.pts, half: Q.half, stops: stopsOut }, legs = TR.legTimes(line, Drive, v);
       runs.push({ school: school.id, d: school.d, bell, kids: b.n, country: v === TR.COUNTRY ? 1 : 0, ...line, stops: stopsOut.map((s) => s.s), legs: legs.map(r1) });
@@ -195,14 +218,29 @@ async function schoolRuns() {
   return runs;
 }
 
-const list = (a) => '[\n' + a.map((x) => JSON.stringify(x)).join(',\n') + '\n]';
+const routes = await cityRoutes(), runs = await schoolRuns();
+
+// ---------- the Miniature's share ----------
+// The board shows each city route from the Transit center's tile to its farthest stop's and back, and a few of the school runs, each standing
+// for many. A stop's tile is where the board draws the home nearest it.
+{
+  const rep = new Map(); for (const l of rows('rep_buildings.csv')) { const f = l.split(','); if (f[1] === 'household') rep.set(f[0], [+f[5], +f[6]]); }
+  const homes = [...addr].filter(([id]) => rep.has(id)).map(([id, h]) => ({ ...h, t: rep.get(id) })), far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+  const tileOf = (x, z) => { let b = null, bd = Infinity; for (const h of homes) { const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; b = h.t; } } return b; };
+  const on = (L) => { const c = cumOf(L.pts); return L.stops.map((s) => { const p = pointAt(L.pts, c, s.s ?? s); return tileOf(p.x, p.z); }); };
+  for (const R of routes) { const t = on(R), n = new Map(); for (const p of t) n.set(p.join(), (n.get(p.join()) || 0) + 1); R.board = t.sort((p, q) => far(q, BOARD_HUB) - far(p, BOARD_HUB) || n.get(q.join()) - n.get(p.join()) || p[0] - q[0] || p[1] - q[1])[0]; }
+  const by = new Map(); for (const R of runs) { const t = on(R), a = t[0], b = t[t.length - 1], d = far(a, b); if (d >= 3 && d <= 9) (by.get(R.bell) || by.set(R.bell, []).get(R.bell)).push({ R, a, b }); }
+  for (const l of by.values()) { const ends = new Set(); let n = 0; for (const o of l.sort((p, q) => q.R.kids - p.R.kids || (p.R.school < q.R.school ? -1 : 1))) { if (n >= BOARD_RUNS || ends.has(o.b.join())) continue; ends.add(o.b.join()); o.R.board = [...o.a, ...o.b]; n++; } }
+  console.log('  on the board: ' + routes.map((R) => R.id + ' to ' + R.board).join('; ') + `; ${runs.filter((r) => r.board).length} school runs`);
+}
+
+const list = (a) => '[\n' + a.map((x) => JSON.stringify(x, (k, v) => (['cum', 'D', 'how', 'marks'].includes(k) ? undefined : v))) /* the running lengths are worked out on the page */.join(',\n') + '\n]';
 const note = 'Designed for the drawing, not recorded: a ride record names no route, stop or school.';
 let stale = false;
 function write(name, text) {
   const f = path.join(PLAN, name); if (CHECK) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== text) { console.log('stale: ' + name); stale = true; } return; }
   fs.writeFileSync(f, text); console.log(`  ${name}: ${(text.length / 1024).toFixed(0)} KB`);
 }
-const routes = await cityRoutes(), runs = await schoolRuns();
 write('transit.json', `{"plan_version":${JSON.stringify(county.plan_version)},"generator":"tools/transit_plan.mjs","note":${JSON.stringify(note)},"hub":${JSON.stringify(FRONT.lm)},"routes":${list(routes)}}\n`);
 write('school-runs.json', `{"plan_version":${JSON.stringify(county.plan_version)},"generator":"tools/transit_plan.mjs","note":${JSON.stringify(note)},"runs":${list(runs)}}\n`);
 if (stale) process.exit(1);

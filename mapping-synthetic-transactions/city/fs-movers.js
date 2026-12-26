@@ -7,6 +7,7 @@
 // each trip is a still end mark at the place. Drawn with the same care everywhere: no faces, no caricature.
 import * as THREE from 'three';
 import { FID } from './fs-look.js';
+import { makeBuses } from './fs-buses.js';
 
 const HIP = 0.88, MAXPOP = 320, TEMP = {};
 const col = (h) => new THREE.Color(h);
@@ -66,7 +67,7 @@ export function makeMovers(scene, view, env) {
   const G = geometries();
   const std = (o = {}) => new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, ...o });
   // figures draw after the flat ground layers (order 10, like the city's solid parts): the roads draw without a depth test and would paint over them
-  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; };
+  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.array.fill(1); scene.add(m); return m; };
   const flat = std(), vcol = std({ vertexColors: true });
   // legs: shared, swing in the vertex shader
   const legGeo = G.leg.clone(), legPh = new THREE.InstancedBufferAttribute(new Float32Array(MAXPOP * 2 * 2), 2); legGeo.setAttribute('aPh', legPh);
@@ -230,7 +231,7 @@ export function makeMovers(scene, view, env) {
     let t = cache.get(r); if (t !== undefined) return t;
     t = false;
     const home = MVPlan.partySite(r._hh), dp = window.MVMovers.destParty(r), site = dp && MVPlan.partySite(dp);
-    if (home && !home.outside && site && !site.outside && home.b !== site.b) t = { a: [home.x, home.z], b: [site.x, site.z], key: home.b + '>' + site.b + '|' + (r._mk === 1 ? 'w' : 'c') };
+    if (home && !home.outside && site && !site.outside && home.b !== site.b) { t = { a: [home.x, home.z], b: [site.x, site.z], key: home.b + '>' + site.b + '|' + (r._mk === 1 ? 'w' : 'c') }; if (r._back) [t.a, t.b] = [t.b, t.a]; }
     cache.set(r, t); return t;
   };
   const dseg = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz, t = L2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / L2)) : 0; return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t); };
@@ -316,10 +317,11 @@ export function makeMovers(scene, view, env) {
   const pos0 = { x: 0, z: 0, dx: 1, dz: 0, half: 6, leg: 0 };
   function scan(S, cap, cam, viewR) {
     const MV = window.MVMovers, H_ = window.H, router = S0.router, out = [], pending = [], needLine = [];
-    for (const [list, win] of [[H_.movers.walk, MV.MAX_WALK_MIN], [H_.movers.car, MV.MAX_CAR_MIN]]) {
+    const commutes = S.rm ? [] : commutesNear(S, cam, viewR);
+    for (const [list, win] of [[H_.movers.walk, MV.MAX_WALK_MIN], [H_.movers.car, MV.MAX_CAR_MIN], [commutes, MV.MAX_WALK_MIN]]) {
       // a trip ends at its record's time (it leaves `dur` before): in motion are the records due within `win`; end marks are those just past
       for (let i = lowerBound(list, S.t - (S.rm ? MV.MARK_MIN : 0)); i < list.length && list[i]._t <= S.t + (S.rm ? 0 : win); i++) {
-        const r = list[i]; if (!S.filters.has(r._vk)) continue;
+        const r = list[i]; if (!r._commute && !S.filters.has(r._vk)) continue;
         const tr = tripOf(r); if (!tr || tr.bad) continue;
         const look = r._look || (r._look = MV.look(r._who, r._mk));
         if (S.rm) { const d = Math.hypot(tr.b[0] - cam.x, tr.b[1] - cam.z); if (S.t >= r._t && S.t <= r._t + MV.MARK_MIN && d < viewR * 1.25) out.push({ d, r, id: r.record_id, tr, R: null, look }); continue; }
@@ -357,6 +359,24 @@ export function makeMovers(scene, view, env) {
       for (const [, tr] of pending) { if (performance.now() - t0 > ms) break; if (tr.R !== undefined) continue; tr.R = router.route(tr.a[0], tr.a[1], tr.b[0], tr.b[1]); if (tr.R === null) { tr.bad = true; S0.noRoute++; } else S0.routes++; }
     }
     out.sort((p, q) => p.d - q.d);
+    // people on their way to work are not records: records take the cap first, and the commutes what is left of it, or a third on top
+    if (commutes.length) { const rec = out.filter((m) => !m.r._commute); return capped(rec, cap).concat(out.filter((m) => m.r._commute).slice(0, Math.max(cap - rec.length, Math.round(cap * 0.3)))); }
+    return capped(out, cap);
+  }
+  // the trips to and from work under way about now and near the camera (legs.csv, from simulator v3): tens of thousands a day, so the near
+  // ones are looked for a few times a second rather than every frame. None while the visitor is filtering records.
+  let workNear = [], workKey = '';
+  function commutesNear(S, cam, viewR) {
+    const L = window.H.legs && window.H.legs.work; if (!L || !L.length || S.filters.size < Object.keys(window.H.REC).length) return [];
+    const g = viewR * 0.15, key = [Math.floor(S.t * 2), Math.round(cam.x / g), Math.round(cam.z / g), Math.round(viewR / 200), L.length].join('|'); if (key === workKey) return workNear;
+    workKey = key; workNear = [];
+    for (let i = lowerBound(L, S.t - 1); i < L.length && L[i]._t <= S.t + 90; i++) {
+      const w = L[i]; if (w._t - Math.max(6, w.minutes * 1.6) > S.t + 1) continue;
+      const tr = tripOf(w); if (tr && !tr.bad && dseg(cam.x, cam.z, tr.a, tr.b) <= viewR * 1.5) workNear.push(w);
+    }
+    return workNear;
+  }
+  function capped(out, cap) {
     if (out.length <= cap) return out;
     // walkers first, up to 60% of the cap: there are about 20 car trips for each walk, and nearest-first alone would show only cars
     const walk = out.filter((m) => m.r._mk === 1).slice(0, Math.ceil(cap * 0.6)), rest = out.filter((m) => m.r._mk !== 1).slice(0, cap - walk.length);
@@ -388,6 +408,7 @@ export function makeMovers(scene, view, env) {
     const run = lastSimT === null ? 0 : Math.abs(S.t - lastSimT) * 60 * 11; lastSimT = S.t;
     const cars = [], cell = 14, grid = new Map(), KINDS = window.MVMovers.CAR_KINDS;
     for (const m of list) if (m.tr && m.tr.L && !m.done) { m.lag = 0; m.len = KINDS[m.look.kind].l; cars.push(m); const k = (m.gk = Math.floor(m.x / cell) * 100003 + Math.floor(m.z / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
+    if (cars.length) for (const b of buses.list()) { const k = Math.floor(b.x / cell) * 100003 + Math.floor(b.z / cell); (grid.get(k) || grid.set(k, []).get(k)).push(b); } // a bus keeps its timetable; the cars behind it wait
     for (let it = 0; it < 80; it++) { // a queue settles one car further back each pass, so a long queue takes as many passes
       let moved = false;
       for (const f of cars) {
@@ -398,7 +419,7 @@ export function makeMovers(scene, view, env) {
             if (ld === f) continue;
             const vx = ld.x - f.x, vz = ld.z - f.z, along = vx * fx + vz * fz, side = Math.abs(vx * fz - vz * fx), need = (f.len + ld.len) / 2 + GAP;
             if (along < -0.01 || along >= need || side > 1.5 || Math.cos(ld.ry - f.ry) < 0.6) continue;
-            if (along <= 0.01 && f.id < ld.id) continue; // two on one spot (one household's cars, one route): the later id waits
+            if (along <= 0.01 && !ld.fixed && f.id < ld.id) continue; // two on one spot (one household's cars, one route): the later id waits
             push = Math.max(push, need - along);
           }
         }
@@ -428,6 +449,8 @@ export function makeMovers(scene, view, env) {
 
   const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
   const put = (im, n, x, y, z, ry, sx, sy, sz, color) => { Q.setFromAxisAngle(UPV, ry); im.setMatrixAt(n, Mx.compose(P.set(x, y, z), Q, Sc.set(sx, sy, sz))); if (color) im.setColorAt(n, color); };
+  const buses = makeBuses(scene, env, { mk, std, part, merge, box, M4, put }); // the bus lines and school buses (plan 1.9)
+  const moverOf = (id) => S0.byId.get(id) || buses.get(id);
   const mPerPx = () => 2 * env.dist() * Math.tan((env.fov * Math.PI) / 360) / (env.H() || 1);
 
   function sync(S) {
@@ -435,6 +458,7 @@ export function makeMovers(scene, view, env) {
     for (const k in I) I[k].visible = on && I[k].count >= 0;
     S0.visible = on; S0.cap = cap;
     crowdSync(S, on ? q : 'light', cam); // the crowd needs no routes: it walks the sidewalks of the street it is on
+    buses.place(S, on, cam, Math.max(300, Math.min(4500, cam.h * 3))); buses.draw(mPerPx());
     if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
     ensureRouter(); if (!S0.router) return;
     const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes, window.H && H.legs ? H.legs.n : 0].join('|');
@@ -465,11 +489,11 @@ export function makeMovers(scene, view, env) {
           if (nSt >= 48) continue; // seated count limited with the chair mesh
           put(I.torsoSeat, nSt, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.headSeat, nSt, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
           put(I.chair, nSt, m.x, y0, m.z, m.ry, sx, sx, sx); nSt++;
-          if (nTag < MAXPOP) put(I.tag, nTag++, m.x, y0 + 1.32 * sx + 0.1 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
+          if (nTag < MAXPOP && !m.r._commute) put(I.tag, nTag++, m.x, y0 + 1.32 * sx + 0.1 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
         } else {
           if (nT >= MAXPOP) continue;
           put(I.torso, nT, m.x, y0, m.z, m.ry, sx, sx, sx, c1); put(I.head, nT, m.x, y0, m.z, m.ry, sx, sx, sx, C.set(window.MVMovers.SKIN[look.skin]));
-          if (nTag < MAXPOP) put(I.tag, nTag++, m.x, y0 + 1.94 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
+          if (nTag < MAXPOP && !m.r._commute) put(I.tag, nTag++, m.x, y0 + 1.94 * sx, m.z, 0, 0.13 * sx, 0.17 * sx, 0.13 * sx, C.set(window.H.REC[m.r._vk] ? window.H.REC[m.r._vk].mini : '#ffffff'));
           nT++;
           const tc = C.set(window.MVMovers.TROUSERS[look.trousers]), sph = (m.d / STRIDE % 1) * 2 * Math.PI; m.sph = sph; // legs swing with the ground covered: one cycle per 1.4 m, so they slow and stop with the figure (paused included)
           for (let k = 0; k < 2; k++) {
@@ -508,16 +532,16 @@ export function makeMovers(scene, view, env) {
     S0.marks = nMark; S0.moving = mv; S0.drawn = nT + nSt + nCar;
     // rings
     const ring = (mesh, id, pulse) => {
-      const m = id && S0.byId.get(id);
+      const m = id && moverOf(id);
       if (!m || m.gone) { mesh.visible = false; return; }
       const R = Math.max(1.4, 15 * mpp * 0.5 + 0.6) * (pulse ? 1 + 0.06 * Math.sin(env.clock() * 5) : 1);
       mesh.visible = true; mesh.position.set(m.x, 0.3, m.z); mesh.scale.set(R, 1, R);
     };
-    ring(ringSel, S.selId, true); ring(ringHov, S0.hoverId && S0.hoverId !== S.selId ? S0.hoverId : null, false);
+    ring(ringSel, S.selId || S.selBus, true); ring(ringHov, S0.hoverId && S0.hoverId !== S.selId ? S0.hoverId : null, false);
     // follow
     const f = S0.follow;
     if (f) {
-      const m = S0.byId.get(f.id);
+      const m = moverOf(f.id);
       if (!m || m.gone || S.rm || performance.now() > f.until) S0.follow = null;
       else { const k = 1 - Math.exp(-env.dt() * 4); cam.x += (m.x - cam.x) * k; cam.z += (m.z - cam.z) * k; }
     }
@@ -532,6 +556,11 @@ export function makeMovers(scene, view, env) {
       const hh = (m.h || 1.5) * 0.5, q = view.project(m.x, 0.16 + hh, m.z); if (q[2] > 1 || q[2] < -1) continue;
       const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = m; }
     }
+    for (const m of buses.list()) { // a bus: a vehicle, not a record; a record's own figure beside it wins
+      const q = view.project(m.x, m.y + m.h * 0.5, m.z); if (q[2] > 1 || q[2] < -1) continue;
+      const d = Math.hypot(q[0] - px, q[1] - py) + (best ? 6 : 0); if (d < bd) { bd = d; best = m; }
+    }
+    if (best && best.trip) return { id: best.id, bus: best.trip, x: best.x, z: best.z, kind: 'bus' };
     if (best) return { id: best.id, rec: best.r, x: best.x, z: best.z, kind: best.r._mk === 1 ? 'walker' : 'car' };
     // no record here: with opts.crowd, say whether a crowd figure is (a tap explains it; a hover shows nothing)
     if (opts && opts.crowd) for (const m of crowdLive) {
@@ -544,7 +573,7 @@ export function makeMovers(scene, view, env) {
     // the movers' work each frame (scan, routes, placing, instance updates), a running mean in ms; legs: the walks' share of the scan
     sync(S) { const t0 = performance.now(); sync(S); S0.syncMs = S0.syncMs === undefined ? performance.now() - t0 : S0.syncMs * 0.95 + (performance.now() - t0) * 0.05; },
     timing: () => ({ syncMs: S0.syncMs || 0, legMs: S0.legMs || 0 }),
-    pick,
+    pick, buses,
     setCrowd(on) { CROWD.on = !!on; },
     crowdOn: () => CROWD.on,
     crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
@@ -561,13 +590,13 @@ export function makeMovers(scene, view, env) {
     },
     _spacing(on) { S0.noSpacing = !on; lagOf.clear(); spacedLast.clear(); },
     setHover(id) { S0.hoverId = id || null; },
-    follow(id, secs = 7) { if (!S0.byId.has(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },
+    follow(id, secs = 7) { if (!moverOf(id)) return false; S0.follow = { id, until: performance.now() + secs * 1000 }; return true; },
     stopFollow() { const was = !!S0.follow; S0.follow = null; return was; },
     isFollowing: () => !!S0.follow,
     stats() { return { unbuilt: !!S0.unbuilt, needLine: S0.needLine || 0, held: S0.held || 0, ghosts: S0.ghosts || 0, crowdDebug: { ...CD }, crowd: S0.crowd || 0, live: S0.live.length, cap: S0.cap || 0, drawn: S0.drawn || 0, moving: S0.moving || 0, marks: S0.marks || 0, building: S0.building && !S0.router, graph: S0.router ? { ...S0.router.stats, ms: S0.builtMs } : null, noRoute: S0.noRoute, routes: S0.routes, scans: S0.scans, visible: S0.visible }; },
     list() { return S0.live.map((m) => ({ id: m.id, x: m.x, z: m.z, ry: m.ry, v: m.v, lag: m.lag || 0, kl: m.r._mk !== 1 ? window.MVMovers.CAR_KINDS[m.look.kind].l : 0, done: !!m.done, kind: m.r._mk, d: m.d, sph: m.sph, acc: m.look.acc, age: m.look.age, skin: m.look.skin, len: m.R ? Math.round(m.R.len) : 0, gone: !!m.gone })); },
     debug() { return Object.fromEntries(Object.entries({ ...I, ...Object.fromEntries(Object.entries(CI).map(([k, v]) => ['crowd-' + k, v])) }).map(([k, m]) => [k, { count: m.count, visible: m.visible, order: m.renderOrder, m: Array.from(m.instanceMatrix.array.slice(0, 16)).map((v) => +v.toFixed(2)), layers: m.layers.mask }])); },
-    meshes: Object.values(I).concat(Object.values(CI), [ringSel, ringHov]), meshMap: I, crowdMap: CI,
+    meshes: Object.values(I).concat(Object.values(CI), Object.values(buses.meshes), [ringSel, ringHov]), meshMap: I, crowdMap: CI,
     reset() { cache = new Map(); S0.live = []; S0.byId.clear(); S0.lastKey = ''; },
   };
 }

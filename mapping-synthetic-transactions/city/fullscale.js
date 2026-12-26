@@ -580,6 +580,8 @@ const FullView = {
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),
+  _moverSync: (S) => V.movers && V.movers.sync(S), // one frame's movers and nothing drawn, to time
+  _buses: () => (V.movers ? { ...V.movers.buses.stats(), list: V.movers.buses.list().map((m) => ({ id: m.id, x: m.x, z: m.z, v: m.v, at: m.at })) } : null),
   _movers: () => (V.movers ? V.movers.list() : []),
   _moverSpacing: (on) => V.movers && V.movers._spacing(on),
   _parkDebug: () => (V.movers ? V.movers.parkDebug() : []),
