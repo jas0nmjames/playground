@@ -31,6 +31,7 @@ MVPlan.loadRep()            → Promise<{ party: Map(party id → {rep, kind, di
 MVPlan.load()               → Promise<county>     sets MVPlan.county, MVPlan.districts[D1…D6] {name, outline, bbox, centre, neighbourhoods[{name, outline, bbox, centre}]}, MVPlan.OUT
 MVPlan.loadAddresses()      → Promise<{hh, org, bld}>   household / org id → {b (building id), address, x, z, d, nb}; bld: building id → {x, z, d, nb, address, households[], orgs[]}
 MVPlan.chunk(cx, cz)        → Promise<building[]>       300 m chunk, cached; MVPlan.chunkKey(x, z)
+MVPlan.loadFar()            → Promise<far.json>         every building as drawn from a distance; `fs-far.js` decodes it
 MVPlan.building(id)         → Promise<building|null>    full chunk record of a record-bearing building
 MVPlan.buildingInfo(id)     → {x, z, d, nb, address, households, orgs} | null   (after loadAddresses)
 MVPlan.districtAt(x, z)     → 'D1'…'D6'                 MVPlan.neighbourhoodAt(x, z) → {district, name, centre, …}
@@ -117,13 +118,14 @@ URL hash: `view` (`mini`, `full`; `map` opens the Miniature with the sheet open 
 
 ## `fullscale.js` build notes (wave 3a, builder a)
 
-Files: `fullscale.js` (the view, camera, streaming, picking), `fs-world.js` (the coarse county and the toll plaza), `fs-kits.js` (the six district era kits, massing, the no-repeat rule), `fs-era-growth.js` (the 1965–90 homes, apartments and shop strips), `fs-look.js` (sky, sun, surface shader, post), `fs-records.js` (arcs, heads, flags).
+Files: `fullscale.js` (the view, camera, streaming, picking), `fs-world.js` (the coarse county and the toll plaza), `fs-kits.js` (the six district era kits, massing, the no-repeat rule), `fs-far.js` (the far city: one file, one mesh per cell), `fs-era-growth.js` (the 1965–90 homes, apartments and shop strips), `fs-look.js` (sky, sun, surface shader, post), `fs-records.js` (arcs, heads, flags).
 
 Additions to the view interface (nothing renamed):
 - `getCam()` / `setCam(c)` also carry `pitch` (degrees; default 42). `heading` is radians, 0 = north up, as the Miniature's.
 - `pr()` returns the pixel ratio (the records module needs it); `info()` adds `detail`, `chunks`, `quality`.
 - `autoQuality` (boolean, default true): when false the view never steps its own quality down (tests, or a shell that owns it).
-- Test hooks, prefixed `_`: `_layers()`, `_plaza()`, `_state()`, `_fps(dt)`, `_chunk(key)`.
+- Test hooks, prefixed `_`: `_layers()`, `_plaza()`, `_state()`, `_fps(dt)`, `_chunk(key)` (the full record, if fetched), `_far(key)`, `_massing()`.
+- Chunk files (full records) are fetched only within the detail's reach plus 450 m of the camera's target, and where a flight will land. Anything that asks about buildings further off (taps, the crowd, keeping the eye out of walls) reads the far city.
 - `highlight({ring, tint})` returns a Promise (it resolves building records through `MVPlan.building`).
 
 Vertical order of the ground (fs-world.js `LAYERS`): ground plane (writes depth), fields, woodlot floors, park, river banks, water, rail, building details (lawn, beds, paving, patio, parking, paint: 5.0 to 5.5), sidewalks, roads, the toll plaza apron, markings. Every flat layer has its own height and render order and is painted in that order with no depth test, so nothing can float above a road at any zoom. Only solid parts (buildings, trees, cars, viaduct decks) depth-test.
@@ -135,5 +137,5 @@ Vertical order of the ground (fs-world.js `LAYERS`): ground plane (writes depth)
 - The shell calls `MapSheet.init({scene, page: false})` once, `MapSheet.mountControl(view, #mapctl)` on every switch, `MapSheet.updateControl({district, footprint?})` four times a second while the sheet is shut, `MapSheet.open({opener, mode, centre, footprint})` to reopen the sheet over the other city on a switch, `MapSheet.close()`, `MapSheet.isOpen()` (polled each frame into `App.S.mapOpen`), `MapSheet.frame(S)` while open, and `MapSheet.enterPage()` when there is no WebGL (falling back to `open({mode: 'page'})`). The shell calls `MVPlan.syncPins(S)` once a frame in Full scale or while the sheet is open.
 - Details sheets (`App.Sheet.stack` entries): `record`, `hhday`, `party`, `pin` (Miniature flags), `place` (`{b}` a plan building, or `{mini}` a v3 building with `b` its first place), `group` (a Miniature home or building's households or places, paged, tinted in Full scale), `district`, `nb`, `scenery`. Place history reads `reference/medianville-city-plan-spec.json` (`lens_attachments`) on first use.
 - URL hash: `view` is written as `map` while the sheet is open over the Miniature. `place` is a plan building id in both cities (the Miniature writes its first place's building).
-- Full scale view settings are remembered in `localStorage['medianville-view-settings-v2']` (`full: {quality?, tilt?}`): only what the visitor sets in View settings is saved, so a `quality` there is always a choice. With none, Full scale opens on High on every device (3.59); the automatic step-down below 24 fps lasts for that visit. `v1` is read once, by `VS.migrate()` in `index.html`, for its tilt (its quality is dropped). A phone whose last Full scale load never cleared `medianville-full-loading` starts on Light, and that is saved (3.35). Tilt-shift is off by default. No prefetch of `county.json` is done (a plain first load requests nothing for Full scale).
+- Full scale view settings are remembered in `localStorage['medianville-view-settings-v2']` (`full: {quality?, tilt?}`): only what the visitor sets in View settings is saved, so a `quality` there is always a choice. With none, Full scale opens on High on every device (3.59); the automatic step-down below 24 fps lasts for that visit. `v1` is read once, by `VS.migrate()` in `index.html`, for its tilt (its quality is dropped). A phone whose last Full scale load never cleared `medianville-full-loading` starts on Light, and that is saved (3.35). Tilt-shift is off by default. A plain first load requests nothing for Full scale; once the day is in and the page is idle, `App.fetchAhead()` fetches `county.json` and `far.json` into the browser's cache, on a computer with a fast connection only (never on a phone or with Save-Data).
 - Compass needle: the shell rotates `#compass-needle` from `FullView.angle().heading` (radians) in Full scale.

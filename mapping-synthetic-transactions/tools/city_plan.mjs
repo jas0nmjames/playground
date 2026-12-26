@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Medianville city plan generator (plan-v3, from spec-v3: A5, the valley city; plan-v1 is reproducible from git commit b682375).
-// Reads reference/medianville-city-plan-spec.json and writes manifest.json, county.json and chunks/<cx>_<cz>.json.
+// Reads reference/medianville-city-plan-spec.json and writes manifest.json, county.json, far.json and chunks/<cx>_<cz>.json.
 // Format: reference/medianville-city-plan-data.md. Node 20+, standard library only.
 // Deterministic: the only source of variation is the lab's seeded generator (mulberry32); no clock, no system randomness.
 //
@@ -11,6 +11,7 @@ import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { farText, FAR_FILE } from './far_city.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -2002,6 +2003,9 @@ async function main() {
     const text = `{"plan_version":"${PLAN_VERSION}","chunk":[${c.cx},${c.cz}],"buildings":[\n` + c.list.map(buildingLine).join(',\n') + '\n]}\n';
     const bytes = writeFile(`chunks/${k}.json`, text); files.push({ path: `chunks/${k}.json`, bytes, sha256: sha(text), buildings: c.list.length });
   }
+  // ----- far.json: every building as Full scale draws it from a distance (tools/far_city.mjs)
+  const ftext = farText(PLAN_VERSION, [...chunks.keys()].sort().map((k) => chunks.get(k)));
+  files.push({ path: FAR_FILE, bytes: writeFile(FAR_FILE, ftext), sha256: sha(ftext) });
   // ----- county.json
   const { fields, woods } = fieldsAndWoods();
   const tv = TOLLPLAZA.v;

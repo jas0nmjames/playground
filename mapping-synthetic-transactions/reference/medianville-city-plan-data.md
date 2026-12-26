@@ -29,7 +29,7 @@ The source of truth for geography, districts, landmarks, streets and the address
 
 | Step | Tool | Reads | Writes | Randomness |
 |---|---|---|---|---|
-| 1. The plan | `tools/city_plan.mjs` (Node 20+, standard library only) | the spec JSON | `manifest.json`, `county.json`, `chunks/<cx>_<cz>.json` | the lab's seeded generator (mulberry32) only; no `Math.random`, no clock |
+| 1. The plan | `tools/city_plan.mjs` (Node 20+, standard library only) | the spec JSON | `manifest.json`, `county.json`, `far.json`, `chunks/<cx>_<cz>.json` | the lab's seeded generator (mulberry32) only; no `Math.random`, no clock |
 | 2. Addresses | `tools/assign_addresses.py` (Python 3, standard library only) | the plan, the 19 v2 zips (`households.csv` and `organizations.csv` only), `systems-lens/block-households.csv`, `systems-lens/blocks.json` (each block's `plan.extent`) | `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, `search_index.json`, `assignment.json` | none: every order and tie-break is `sha256("medianville-address-v1|" + id)` read as hex |
 | 3. The Miniature's board (M8) | `tools/miniature_board.py` (Python 3, standard library only) | the spec JSON's `miniature.cells`, `rep_buildings.csv`, the chunks and `county.json` | `miniature.js` | none: a cheapest-path router with fixed tie-breaks |
 | 4. The buses | `tools/transit_plan.mjs` (Node 20+; the site's own `route.js`, `transit.js` and `fflate.js`) | `county.json`, the chunks, `addresses.csv`, `org_sites.csv`, `rep_buildings.csv`, one day's zip (its school bus rides) | `transit.json` (six city routes: line, stops, seconds between stops), `school-runs.json` (one bus run per line: school building, bell, stops) | none; `--check` reports a stale file |
@@ -48,7 +48,11 @@ A building's footprint is the rectangle `w × d` centered on `(x, z)`, turned by
 
 ### `manifest.json`
 
-`plan_version`, `spec_version`, `generator`, `chunk_m` (300), `counts` (`buildings`, and per district `buildings`, `house_units`, `apartment_units`, `pads`, `gq_beds`, `place_slots` by family, `landmark_buildings`), and `files`: every other plan file (`county.json` and each chunk) with `path`, `bytes`, `sha256` and, for chunks, `buildings`. Sorted by path.
+`plan_version`, `spec_version`, `generator`, `chunk_m` (300), `counts` (`buildings`, and per district `buildings`, `house_units`, `apartment_units`, `pads`, `gq_beds`, `place_slots` by family, `landmark_buildings`), and `files`: every other plan file (`county.json`, `far.json` and each chunk) with `path`, `bytes`, `sha256` and, for chunks, `buildings`. Sorted by path.
+
+### `far.json`: every building, as seen from a distance
+
+Written by `tools/far_city.mjs`, which `city_plan.mjs` calls with the chunks (plan-v2 onward). To add it to a plan that is already built: `node tools/far_city.mjs data/plan/v2`. One file of 2.5 MB (577 KB gzipped) in place of about 2,900 requests: Full scale draws, taps and walks round every building from it, and fetches chunk files only near the camera. It holds columns, not records: `chunks` is `cx, cz, count` for each chunk in turn, and every other list has one entry per building in the same order. `x` and `z` are tenths of a metre from the chunk's corner, `id` is the step from the chunk's previous id (`D2-004512` is 2004512), `scale` says what the other numbers are multiplied by, and text columns point into `names` (-1: none). `city/fs-far.js` turns it back into the chunk files' own field names. If the distant drawing (`massing()` in `city/fs-kits.js`) starts to read another field, add it to `tools/far_city.mjs`; `tests/viewer/far-city.test.cjs` compares the two drawings vertex by vertex.
 
 ### `county.json`: everything for a coarse view and the minimap
 
@@ -198,7 +202,7 @@ The tests read plan-v3; `MEDIANVILLE_PLAN=v1` or `v2` points them at an older pl
 | D6 Open country | 5,292 | 2,163 | 236 | 48 | 71 | 1.44 MB | 119 KB |
 | **All** | **38,016** | | | | | **13.11 MB** | **1.11 MB** |
 
-Other plan-v2 files: `county.json` 1.03 MB (206 KB gzipped), `manifest.json` 388 KB, `addresses.csv` 4.26 MB, `org_sites.csv` 165 KB, `rep_buildings.csv` 2.40 MB, `search_index.json` 3.39 MB (543 KB), `building-id-map-v1.csv` 1.06 MB (187 KB).
+Other plan-v2 files: `far.json` 2.54 MB (577 KB gzipped), `county.json` 1.03 MB (206 KB gzipped), `manifest.json` 388 KB, `addresses.csv` 4.26 MB, `org_sites.csv` 165 KB, `rep_buildings.csv` 2.40 MB, `search_index.json` 3.39 MB (543 KB), `building-id-map-v1.csv` 1.06 MB (187 KB).
 
 Plan-v1, as published:
 

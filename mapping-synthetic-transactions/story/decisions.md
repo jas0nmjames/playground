@@ -800,7 +800,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
 - **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
 
-### 3.83 The 1965–90 growth era is built along the roads
+### 3.83 The far city comes from one file
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Full scale draws every distant building from one file, `far.json` (577 KB on the wire), in place of about 2,900 chunk files. Full records are fetched only near the camera and where a flight will land. A chunk's boxes are switched off where its detail stands, not rebuilt. On a computer with a fast connection the file is fetched once the day is in and the page is idle; never on a phone or with Save-Data.
+- **A bug it turned up:** since the first Full scale build, a 300 m chunk holding any building that isn't a house was missing from the distance (2,355 of 2,903 chunks, about three buildings in four), because the drawing code read a name that didn't exist and the error was swallowed. All of them are drawn now.
+- **What stays the same:** the distant buildings' shapes and colours, vertex for vertex, and which people and cars are shown.
+- **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
+- **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
+
+### 3.84 The 1965–90 growth era is built along the roads
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
 - **A call made by eye:** Jason picked the layout along the roads over one belt to the south, and the colors of today, fifty years on, over the colors of the year they were built: original wood and brick beside homes that have since been painted, re-sided and re-roofed.
@@ -811,7 +819,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
 - **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
 
-### 3.85 Every bus meets Downtown, and its riders are matched, not recorded
+### 3.89 Every bus meets Downtown, and its riders are matched, not recorded
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** Buses run in both cities. Six routes leave the Transit center every 30 minutes, the last just before 11 p.m., with eight buses in all, and school buses run to 71 schools on days with school rides. Jason picked this shape, "Everything meets Downtown", over three long lines or a grid, from maps shown side by side.
 - **What a bus is:** a vehicle on a timetable, not a record. The records are its riders. A ride's record names no route or stop, so riders are matched by the stop nearest their home and by time, and the bus's sheet says so. On March 3, 87% of the rides that start or end at a home fit a bus. The rest are left off rather than put on a bus that doesn't go there: Ashford, whose bus was cut in 2015, the outer suburbs, and rides outside bus hours.
