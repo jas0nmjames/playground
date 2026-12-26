@@ -79,4 +79,4 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 
 ## What it set up next
 
-The milestone stays open for its second release: the 1965-90 growth era, simulator v3 (where race and other circumstances affect what happens to people), comparing across days, the evals, lens blocks in Full scale, faster loading of distant buildings, and era detail on Light after a speed check on an iPhone ([the plan](../../reference/medianville-project-plan.md)). The README's GIFs are retaken on Jason's Mac first, since they still show v7's days.
+The milestone stays open for its second release: the 1965-90 growth era, simulator v3 (where race and other circumstances affect what happens to people), comparing across days, the evals, lens blocks in Full scale, faster loading of distant buildings, and era detail on Light after a speed check on an iPhone ([the plan](../../reference/medianville-project-plan.md)). The README's GIFs still show v7's days; Jason skipped retaking them for v8 (Dec 26), since the city keeps changing.

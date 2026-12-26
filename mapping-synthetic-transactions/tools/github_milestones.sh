@@ -65,10 +65,10 @@ Phase 0 and the start of 2 were commit e077162, pushed straight to development; 
 Release: medianville-m4-the-refined-city."
   "M5|Medianville · M5 More time|closed|2026-11-21|05-more-time|Nov 20–21: v2's simulator changes (phase 3), the typed-day year, the March 2027 month (phase 4), close reading and publishing (phase 5), and the lens's district tier (#82, \"phase 6\").
 Release: medianville-m5-more-time; the month is medianville-v2-month-2027-03."
-  "M6|Medianville · M6 Refinements|open||06-refinements|From Nov 21, ongoing: polish, rendering fixes, the day control, Sound on the city, the explorer header, and the story and archive.
+  "M6|Medianville · M6 Refinements|closed|2026-12-26|06-refinements|From Nov 21: polish, rendering fixes, the day control, Sound on the city, the explorer header, and the story and archive.
 Pushed straight to development on Nov 23, so not filed here: 63c8731, 384a19f, 46851e2, 9ccbd7a, a49d14c, d08935d, 175551d, 8275a2e."
-  "M7|Medianville · M7 Open to agents|open||07-open-to-agents|From Nov 24, ongoing: the site made readable by agents and LLMs. First pass: llms.txt, the agents/ pages, a data dictionary, licenses and metadata, and Copy for AI.
-Still to come: Parquet and a Hugging Face dataset, a local MCP server, Open in links and an eval set."
+  "M7|Medianville · M7 Open to agents|closed|2026-12-26|07-open-to-agents|From Nov 24: the site made readable by agents and LLMs. First pass: llms.txt, the agents/ pages, a data dictionary, licenses and metadata, and Copy for AI.
+Not built: Parquet and a Hugging Face dataset, a local MCP server and Open in links. The eval set moves to M9's second release."
   "M8|Medianville · M8 The realistic city|closed|2026-12-17|08-realistic-city|Dec 3–17: A5 and plan-v2, then one city across every view: the Miniature rebuilt on A5, the map sheet, Full scale, the lens and Data agreeing, and Full scale's light and trees from the era kits lab; then, on the same city, the crowd, the lens switch, help between households and the equity audit.
 Releases: viewer-v6 and viewer-v7."
   "M9|Medianville · M9 Work, trust and community, and a city refined|open||09-work-trust-and-community|From Dec 17: cars that drive kerb to kerb and turn through their corners, the day's real walks, one set of movement rules for both cities, people and organizations in the city, Open country, the lens's half on the Miniature, the impact page, Find for transactions and people, the Externalities page, trust records, more community help, a broader mix of jobs, and the published days rebuilt for the release.
@@ -90,7 +90,7 @@ PRS=(
   "M6|83 85 90"
   "M7|134"
   "M8|165 166 167 168 169 170 171 172 173 174 175 178 179 182 185 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 219 220 221 222 223 226 227 228 229 230 231 232 234 235"
-  "M9|238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 291 293 294"
+  "M9|238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295"
 )
 
 # ─── tags and releases ───────────────────────────────────────────────────────

@@ -72,7 +72,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - **Checked:** Jason played Full scale and zoomed slowly on his iPad on Dec 24, and it worked well.
 - **Checked after the rebuild (Dec 26, through [#285](https://github.com/jas0nmjames/playground/pull/285)):** all 55 browser test files and the simulator tests pass, one browser test at a time. The main pages load without errors at phone and desktop widths. Full scale draws three to four times v7's record walkers and cars Downtown, for about a fifth more script time a frame; the first load is about 25 MB, against about 22 in v7. Rerun the tests for anything merged later.
 - **Shipped:** the first release reached `main` on Dec 26 as viewer v8 ([#293](https://github.com/jas0nmjames/playground/pull/293), commit `adee68a`). `development` was the version tested.
-- **Still to do after it:** the README GIFs are retaken on Jason's Mac (list in [#264](https://github.com/jas0nmjames/playground/pull/264)).
+- **README GIFs:** skipped for v8 (Jason, Dec 26), since the city keeps changing; retake them on his Mac when the building slows (list in [#264](https://github.com/jas0nmjames/playground/pull/264)).
 
 ### Waiting for the next rebuild (Jason, Dec 23: rebuild the published days only with a release, all at once)
 

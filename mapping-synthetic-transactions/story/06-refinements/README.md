@@ -1,8 +1,8 @@
-# M6 Refinements (ongoing)
+# M6 Refinements
 
 ## When
 
-From 2026-11-21, in [#83](https://github.com/jas0nmjames/playground/pull/83), [#85](https://github.com/jas0nmjames/playground/pull/85), [#138](https://github.com/jas0nmjames/playground/pull/138) and [#139](https://github.com/jas0nmjames/playground/pull/139), the commits pushed straight to `development` on Nov 23, and the milestones and archive work of Nov 24. Still open. [GitHub milestone](https://github.com/jas0nmjames/playground/issues?q=milestone%3A%22Medianville+%C2%B7+M6+Refinements%22). No release yet.
+From 2026-11-21, in [#83](https://github.com/jas0nmjames/playground/pull/83), [#85](https://github.com/jas0nmjames/playground/pull/85), [#138](https://github.com/jas0nmjames/playground/pull/138) and [#139](https://github.com/jas0nmjames/playground/pull/139), the commits pushed straight to `development` on Nov 23, and the milestones and archive work of Nov 24. Closed on 2026-12-26, after viewer v8 shipped. [GitHub milestone](https://github.com/jas0nmjames/playground/issues?q=milestone%3A%22Medianville+%C2%B7+M6+Refinements%22). No release yet.
 
 ## What I asked for
 
