@@ -3,17 +3,19 @@
 // implements the view interface in city/README.md. Parts:
 //   fs-world.js    the coarse county layer (ground, fields, rivers, roads, rail, runway, toll plaza)
 //   fs-kits.js     the six era kits, per building from its era_kit / model / recipe seed, and the massing boxes
+//   fs-far.js      the far city: every building as a box from one file (far.json), switched off where the detail stands
 //   fs-look.js     look 4: sky, sun from S.t, the surface shader, the post chain
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
 import { makeSky, makeEnv, light, makeSurface, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
 import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
-import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
+import { Geo, buildBuilding, furniture, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
 import { lampPools, POOL_ORDER } from './fs-lights.js';
 import { Atlas } from './fs-atlas.js';
+import { decodeFar, makeFar } from './fs-far.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { fieldsHi } from './fs-fields.js';
 import { makeRecords } from './fs-records.js';
@@ -46,22 +48,14 @@ function toGeometry(p, lat) {
   g.computeBoundingSphere();
   return g;
 }
-function concat(list) {
-  let n = 0, ni = 0; for (const p of list) { n += p.n; ni += p.idx.length; }
-  const pos = new Float32Array(n * 3), nrm = new Int8Array(n * 3), col = new Uint8Array(n * 3), pk = new Uint8Array(n * 2), idx = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
-  let o = 0, oi = 0;
-  for (const p of list) { pos.set(p.pos, o * 3); nrm.set(p.nrm, o * 3); col.set(p.col, o * 3); pk.set(p.pk, o * 2); for (let i = 0; i < p.idx.length; i++) idx[oi + i] = p.idx[i] + o; o += p.n; oi += p.idx.length; }
-  return { pos, nrm, col, pk, idx, n };
-}
-
 const V = {
   renderer: null, scene: null, camera: null, sun: null, hemi: null, sky: null, post: null, el: null, canvas: null, W: 1, H: 1, pr: 1,
   mats: {}, meshes: new Map(), built: false, loaded: false, loadP: null,
   cam: { x: 0, z: 0, h: 900, heading: 0 }, fov: 30, pitch: PHOME, pitchT: PHOME, headingT: 0, fly: null,
   q: 'balanced', tilt: false, light: { dk: 0, exposure: 1 }, clock: 0,
-  chunks: new Map(), mass: new Map(), detail: new Map(), cache: [], pending: [], inflight: 0, supers: new Map(), dirty: new Set(), listed: [], lastSort: [1e9, 1e9], frames: 0,
+  far: new Map(), farCity: null, chunks: new Map(), detail: new Map(), cache: [], pending: [], asked: new Set(), inflight: 0, wantAt: '', frames: 0,
   county: null, world: null, plaza: null, records: null, hl: { ring: null, tint: [] }, ringMesh: null, tintMesh: null,
-  fps: { avg: 1 / 60, slow: 0, quiet: 0 }, autoQuality: true, onQualityDrop: null, shadowKey: '', stat: { detail: 0, chunks: 0, mass: 0 },
+  fps: { avg: 1 / 60, slow: 0, quiet: 0 }, autoQuality: true, onQualityDrop: null, shadowKey: '',
 };
 const RC = new THREE.Raycaster(), tmpV = new THREE.Vector3();
 
@@ -103,7 +97,7 @@ function addLayer(name, geo, opts = {}) {
   m.renderOrder = opts.order ?? spec.order; m.frustumCulled = opts.cull ?? true; m.userData.layer = name;
   if (spec.mat === 'solid') { m.castShadow = opts.cast ?? true; m.receiveShadow = true; } else m.receiveShadow = true;
   if (opts.visible === false) m.visible = false;
-  V.scene.add(m); V.meshes.set(opts.key || name, m); return m;
+  V.scene.add(still(m)); V.meshes.set(opts.key || name, m); return m;
 }
 
 // ---------- the coarse county ----------
@@ -126,43 +120,34 @@ function showFields() {
   for (const [n, light] of [['fields', true], ['fieldsHi', false]]) { const m = V.meshes.get(n); if (m) m.visible = (V.q === 'light') === light; }
 }
 
-// ---------- chunk streaming ----------
-async function listChunks() {
-  try { const m = await (await fetch(MVPlan.BASE + 'manifest.json')).json(); return m.files.filter((f) => /^chunks\//.test(f.path)).map((f) => f.path.replace(/^chunks\/|\.json$/g, '').split('_').map(Number)); }
-  catch (e) { return []; }
-}
+// ---------- the far city, and the full records near the camera ----------
 const ckey = (cx, cz) => cx + '_' + cz;
-function sortPending() {
-  const t = V.cam; V.lastSort = [t.x, t.z];
-  V.pending.sort((a, b) => ((a[0] + 0.5) * CH - t.x) ** 2 + ((a[1] + 0.5) * CH - t.z) ** 2 - (((b[0] + 0.5) * CH - t.x) ** 2 + ((b[1] + 0.5) * CH - t.z) ** 2));
-}
+// every building's place, size, kind and colours (far.json): what is drawn from a distance, tapped, and walked round. V.far has the chunks'
+// keys and order; V.chunks holds the full records of the few chunks fetched so far
+const loadFar = () => V.farP || (V.farP = MVPlan.loadFar().then((j) => { V.far = decodeFar(j); }).catch((e) => { V.farP = null; throw e; }));
+const FAR_MS = 5; // the most a frame spends building the far city while it comes in
+const AHEAD = 450; // metres past the detail's own reach that full records are fetched, so they are in when the camera gets there
+// full chunk records are fetched where detail is drawn, or is about to be: round the camera's target, and where a flight will land
 function stream() {
-  if (!V.listed.length && !V.pending.length) return;
-  if (Math.hypot(V.cam.x - V.lastSort[0], V.cam.z - V.lastSort[1]) > 250 || (V.frames % 90 === 0 && V.pending.length)) sortPending();
+  const c = V.cam, f = V.fly && V.fly.b, R = QUAL[V.q].kit + AHEAD, at = [];
+  if (f && f.h < 3000) at.push(f);
+  if (c.h < 4500 && !(f && Math.hypot(f.x - c.x, f.z - c.z) > 2 * R)) at.push(c); // a long flight fetches where it lands, not what it passes
+  const key = V.q + at.map((p) => '|' + Math.round(p.x / 60) + ',' + Math.round(p.z / 60)).join('');
+  if (key !== V.wantAt) {
+    V.wantAt = key; const want = new Map();
+    for (const p of at) for (let cx = Math.floor((p.x - R) / CH); cx <= Math.floor((p.x + R) / CH); cx++) for (let cz = Math.floor((p.z - R) / CH); cz <= Math.floor((p.z + R) / CH); cz++) {
+      const k = ckey(cx, cz); if (!V.far.has(k) || V.asked.has(k)) continue;
+      const d = Math.hypot((cx + 0.5) * CH - p.x, (cz + 0.5) * CH - p.z); if (d <= R && !(want.has(k) && want.get(k)[2] <= d)) want.set(k, [cx, cz, d]);
+    }
+    V.pending = [...want.values()].sort((a, b) => a[2] - b[2]);
+  }
   while (V.inflight < 6 && V.pending.length) {
-    const [cx, cz] = V.pending.shift(), k = ckey(cx, cz); V.inflight++;
-    MVPlan.chunk(cx, cz).then((list) => onChunk(k, cx, cz, list)).catch(() => {}).finally(() => { V.inflight--; stream(); });
+    const [cx, cz] = V.pending.shift(), k = ckey(cx, cz); V.asked.add(k); V.inflight++;
+    MVPlan.chunk(cx, cz).then((list) => { V.chunks.set(k, { cx, cz, list }); }).finally(() => { V.inflight--; });
   }
 }
-function onChunk(k, cx, cz, list) {
-  V.chunks.set(k, { cx, cz, list });
-  const g = new Geo();
-  for (const b of list) if (b.use !== 'scenery' || b.h > 0) massing(g, b);
-  V.mass.set(k, g.empty ? null : g.pack());
-  dirtySuper(cx, cz);
-}
-const superKey = (cx, cz) => Math.floor(cx / 4) + '_' + Math.floor(cz / 4);
-function dirtySuper(cx, cz) { V.dirty.add(superKey(cx, cz)); }
-// one super-cell (4 × 4 chunks) of massing per draw call; rebuilt when one of its chunks arrives or gains/loses detail
-function rebuildSuper(sk) {
-  const [sx, sz] = sk.split('_').map(Number), parts = [];
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = ckey(sx * 4 + i, sz * 4 + j); if (V.detail.has(k)) continue; const p = V.mass.get(k); if (p) parts.push(p); }
-  const old = V.supers.get(sk);
-  if (old) { V.scene.remove(old); old.geometry.dispose(); V.supers.delete(sk); }
-  if (!parts.length) return;
-  const m = new THREE.Mesh(toGeometry(concat(parts)), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'massing';
-  V.scene.add(m); V.supers.set(sk, m);
-}
+// a mesh that never moves: its place in the scene is worked out once, not every frame
+const still = (m) => { m.matrixAutoUpdate = false; return m; };
 
 // ---------- detail: the era kits, 300 m chunk by chunk ----------
 // quality tiers of the detail meshes (decision 3.36): 0 Light, 1 Balanced (mid detail, parked cars, signs), 2 High (also wires)
@@ -216,11 +201,11 @@ function upgradeData(e) {
 const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
 function addFineMeshes(k, d, meshes) {
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
-  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
-  if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m); }
+  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(still(m)); meshes.push(m); }
+  if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(still(m)); meshes.push(m); }
   for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, V.atlas[sg.atlas].page(sg.page).mat); m.renderOrder = 11; m.userData.layer = 'detail-sign'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m);
+    const m = new THREE.Mesh(g, V.atlas[sg.atlas].page(sg.page).mat); m.renderOrder = 11; m.userData.layer = 'detail-sign'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(still(m)); meshes.push(m);
   }
 }
 function showDetail(k, d) {
@@ -228,17 +213,17 @@ function showDetail(k, d) {
   // flat surfaces are painted without a depth test; chunks sharing a layer index would otherwise be sorted by camera distance, and where
   // two overlap (a lot straddling a chunk edge) the winner flipped as the camera moved. A fixed per-chunk tie-break keeps one order.
   let tie = 0; for (const ch of String(k)) tie = (tie * 31 + ch.charCodeAt(0)) % 997; tie *= 1e-5;
-  if (d.solid) { const m = new THREE.Mesh(toGeometry(d.solid), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail'; V.scene.add(m); meshes.push(m); }
+  if (d.solid) { const m = new THREE.Mesh(toGeometry(d.solid), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail'; V.scene.add(still(m)); meshes.push(m); }
   // street furniture (decision 3.27): curbs, poles and fences, one more mesh per chunk, shown on High only
-  if (d.fur) { const m = new THREE.Mesh(toGeometry(d.fur), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-fur'; m.visible = V.q === 'high'; V.scene.add(m); meshes.push(m); }
+  if (d.fur) { const m = new THREE.Mesh(toGeometry(d.fur), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-fur'; m.visible = V.q === 'high'; V.scene.add(still(m)); meshes.push(m); }
   // owner changes at Fox Hollow and grown trees (decision 3.31): one more mesh per chunk, on Balanced and High
-  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(m); meshes.push(m); }
-  d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
+  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(still(m)); meshes.push(m); }
+  d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(still(m)); meshes.push(m); });
   // decision 3.36: the old box cars (Light only), then on Balanced and High mid detail, car kinds, signs; wires on High
   addFineMeshes(k, d, meshes);
   return meshes;
 }
-function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); const c = V.chunks.get(k); if (c) dirtySuper(c.cx, c.cz); }
+function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true); }
 // The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
 // textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
@@ -255,6 +240,15 @@ function trimCache(keep) {
   let total = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
   for (let i = 0; i < V.cache.length && total > budget; ) { const e = V.cache[i]; if (e === keep || V.detail.has(e.k)) { i++; continue; } V.cache.splice(i, 1); total -= e.bytes; }
   V.cacheBytes = total;
+}
+// The contact shadows (High) draw the city's depth once more. Small parts (trim, wires, parked cars, street furniture) of a chunk this far from the eye are a pixel or less there, so they are left out of that extra pass; the picture itself still draws them
+const AO_NEAR = 700, SMALL = new Set(['detail-fine', 'detail-cars', 'detail-wire', 'detail-fur']);
+function depthLayers() {
+  const p = V.camera.position;
+  for (const [k, e] of V.detail) {
+    const c = V.far.get(k), far = Math.hypot((c.cx + 0.5) * CH - p.x, p.y, (c.cz + 0.5) * CH - p.z) - CH * 0.71 > AO_NEAR; if (e.far === far && e.farOf === e.meshes) continue;
+    e.far = far; e.farOf = e.meshes; for (const m of e.meshes) if (SMALL.has(m.userData.layer)) m.layers.set(far ? 2 : 0);
+  }
 }
 function detailTick() {
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
@@ -278,8 +272,7 @@ function detailTick() {
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
   if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
   V.cache.push(d); trimCache(d);
-  const c = V.chunks.get(want);
-  V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [], entry: d }); dirtySuper(c.cx, c.cz);
+  V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [], entry: d }); V.farCity.show(want, false);
 }
 
 // ---------- camera ----------
@@ -302,7 +295,7 @@ function keepEyeOut() {
     const p = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(p), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back;
     const cx = Math.floor(ex / CH), cz = Math.floor(ez / CH); let moved = false;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      const ch = V.chunks.get(ckey(cx + i, cz + j)); if (!ch) continue;
+      const ch = V.far.get(ckey(cx + i, cz + j)); if (!ch) continue;
       for (const b of ch.list) {
         if (!(b.h > 0) || c.h >= b.h + 0.5) continue;
         const dx = ex - b.x, dz = ez - b.z; if (dx * dx + dz * dz > (b.w + b.d + 8) ** 2) continue;
@@ -318,13 +311,14 @@ function keepEyeOut() {
     if (!moved) break;
   }
 }
-// whether a point on the ground is inside a building's footprint (plus a margin); null while its chunk has not loaded. The background crowd
+// whether a point on the ground is inside a building's footprint (plus a margin); null while the buildings have not loaded. The background crowd
 // (decision 3.68) asks this once per 10 m of sidewalk, so no one walks through a building that stands on the sidewalk's line
 function inBuilding(x, z, margin = 0.3) {
-  const cx = Math.floor(x / CH), cz = Math.floor(z / CH); let unknown = false;
+  if (!V.far.size) return null;
+  const cx = Math.floor(x / CH), cz = Math.floor(z / CH);
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     if ((i && Math.abs(x - (cx + (i > 0 ? 1 : 0)) * CH) > 60) || (j && Math.abs(z - (cz + (j > 0 ? 1 : 0)) * CH) > 60)) continue; // a neighbour only near its edge
-    const ch = V.chunks.get(ckey(cx + i, cz + j)); if (!ch) { unknown = true; continue; } // a chunk not yet in: not known yet
+    const ch = V.far.get(ckey(cx + i, cz + j)); if (!ch) continue;
     for (const b of ch.list) {
       if (!(b.h > 0)) continue;
       const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > (b.w + b.d + 4) ** 2) continue;
@@ -332,7 +326,7 @@ function inBuilding(x, z, margin = 0.3) {
       if (Math.abs(u) < b.w / 2 + margin && Math.abs(v) < b.d / 2 + margin) return true;
     }
   }
-  return unknown ? null : false;
+  return false;
 }
 function groundHit(px, py) {
   RC.setFromCamera(new THREE.Vector2((px / V.W) * 2 - 1, -(py / V.H) * 2 + 1), V.camera);
@@ -388,7 +382,7 @@ function frame(S, dtA, dt = dtA) {
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
   V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
-  if (V.loaded) { stream(); detailTick(); let n = 0; for (const sk of V.dirty) { rebuildSuper(sk); V.dirty.delete(sk); if (++n >= 2) break; } }
+  if (V.loaded) { stream(); detailTick(); V.farCity.build(V.cam.x, V.cam.z, FAR_MS); }
   updateSun();
   updateHighlights();
   V.records.sync(S, V.cam.h);
@@ -405,7 +399,8 @@ function render(S, L) {
   } else {
     const P = V.post, w = r.domElement.width, h = r.domElement.height; P.size(w, h, q.samples);
     const ao = q.ao;
-    if (ao) { cam.layers.set(0); V.scene.overrideMaterial = P.depthOnly; r.setRenderTarget(P.RT.depth); r.setClearColor(0, 1); r.clear(); r.render(V.scene, cam); V.scene.overrideMaterial = null; cam.layers.enable(2); }
+    if (ao) { depthLayers(); const su = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; cam.layers.set(0); V.scene.overrideMaterial = P.depthOnly; // (the shadow map is drawn with the picture, which sees every layer)
+      r.setRenderTarget(P.RT.depth); r.setClearColor(0, 1); r.clear(); r.render(V.scene, cam); V.scene.overrideMaterial = null; cam.layers.enable(2); r.shadowMap.needsUpdate = su; }
     r.setRenderTarget(P.RT.scene); r.render(V.scene, cam);
     let src = P.RT.scene.texture;
     if (ao) {
@@ -449,7 +444,7 @@ function rayBuilding(ray, maxT) {
     const t = (s / steps) * maxT, x = o.x + d.x * t, z = o.z + d.z * t, cx = Math.floor(x / CH), cz = Math.floor(z / CH);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const k = ckey(cx + i, cz + j); if (seen.has(k)) continue; seen.add(k);
-      const c = V.chunks.get(k); if (!c) continue;
+      const c = V.far.get(k); if (!c) continue;
       for (const b of c.list) {
         const dx = o.x - b.x, dz = o.z - b.z, cs = Math.cos(b.ry), sn = Math.sin(b.ry);
         const ou = dx * cs - dz * sn, ov = dx * sn + dz * cs, du = d.x * cs - d.z * sn, dv = d.x * sn + d.z * cs;
@@ -524,8 +519,7 @@ function focusBuildings(lm) {
   const f = V.focus || (V.focus = new Map());
   if (!f.has(lm.landmark_id)) {
     const e = { list: null }, cx = Math.floor(lm.x / CH), cz = Math.floor(lm.z / CH);
-    e.p = (V.listP || (V.listP = listChunks())).then((all) => Promise.all(all.filter(([a, b]) => Math.abs(a - cx) <= 2 && Math.abs(b - cz) <= 2).map(([a, b]) => MVPlan.chunk(a, b))))
-      .then((ls) => { e.list = ls.flat(); }).catch(() => { e.list = []; });
+    e.p = loadFar().then(() => { e.list = [...V.far.values()].filter((c) => Math.abs(c.cx - cx) <= 2 && Math.abs(c.cz - cz) <= 2).flatMap((c) => c.list); }).catch(() => { e.list = []; });
     f.set(lm.landmark_id, e);
   }
   return f.get(lm.landmark_id);
@@ -554,15 +548,16 @@ const FullView = {
     if (V.loadP) return V.loadP;
     build();
     V.loadP = (async () => {
-      const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep()]);
+      const [county] = await Promise.all([MVPlan.load(), MVPlan.loadRep(), loadFar()]);
       for (const id of Object.keys(FOCUS)) { const lm = county.landmarks.find((l) => l.landmark_id === FOCUS[id]); if (lm) await focusBuildings(lm).p; } // the first frame looks past the towers
       MVPlan.loadAddresses().catch(() => {}); // records are drawn once the addresses are in
       if (!V.camSet) { V.cam.x = MVPlan.districts.D1.centre[0]; V.cam.z = MVPlan.districts.D1.centre[1]; V.cam.heading = V.headingT = sunHeading(simMinute(), 0); V.camSet = true; }
       await buildWorld();
-      const list = await (V.listP || (V.listP = listChunks())); V.listed = list; V.pending = list.slice(); sortPending();
+      V.farCity = makeFar({ far: V.far, chunkM: CH, material: V.mats.solid, toGeometry, add: (m) => V.scene.add(m) });
       V.loaded = true; V.fps.quiet = 2; resize();
       return county;
     })();
+    V.loadP.catch(() => { if (!V.world) V.loadP = null; }); // a file that didn't arrive can be asked for again
     return V.loadP;
   },
   frame,
@@ -746,10 +741,10 @@ const FullView = {
   },
   _decor() { let n = 0, tot = 0; for (const e of V.cache) if (e.data) { tot++; if (e.data.carsDecor) n++; } return { decor: n, chunks: tot, ready: vehReady() }; },
   _focus: () => Promise.all([...(V.focus || new Map()).values()].map((e) => e.p)), // tests: the focus landmarks' buildings have loaded
-  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], supers: V.supers.size, listed: V.listed.length, fly: !!V.fly }),
+  _state: () => ({ loaded: V.loaded, chunks: V.chunks.size, pending: V.pending.length, detail: [...V.detail.keys()], listed: V.far.size, far: V.farCity ? V.farCity.stats() : null, fly: !!V.fly }),
   _lights: () => ({ env: !!V.scene.environment, hemi: V.hemi.intensity, sun: V.sun.intensity, exposure: V.light && V.light.exposure, shadowMap: V.renderer.shadowMap.enabled, shadowSize: V.sun.shadow.mapSize.x }), // tests
   _fps(dt) { fpsTick(dt); },
-  _chunk: (k) => V.chunks.get(k),
+  _chunk: (k) => V.chunks.get(k), _far: (k) => V.far.get(k), _massing: () => V.scene.children.filter((m) => m.userData.layer === 'massing'),
 };
 V.api = FullView;
 window.FullView = FullView;

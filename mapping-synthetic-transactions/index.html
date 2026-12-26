@@ -4064,7 +4064,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) });
   };
+  // Full scale's two large files (the county and the far city, about 0.8 MB on the wire), fetched into the browser's cache once the day is in
+  // and the page is idle, so the first switch opens sooner. Only on a computer with a fast connection: never on a phone, a tablet or with Save-Data
+  let fetchedAhead = false;
+  App.fetchAhead = () => {
+    const c = navigator.connection; if (fetchedAhead || fullP || noGL || !matchMedia('(hover: hover) and (pointer: fine)').matches || (c && (c.saveData || (c.effectiveType && c.effectiveType !== '4g')))) return false;
+    fetchedAhead = true; for (const f of ['county.json', 'far.json']) fetch(MVPlan.BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {});
+    return true;
+  };
   App.useDay = () => {
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => App.fetchAhead()), 4000);
     Idx.reset(); Hash.ready = false;
     if (Sheet.stack.length) Sheet.close(true);
     S.selId = null; S.hhDay = null; S.selPin = null; histDrawnAt = -1;
