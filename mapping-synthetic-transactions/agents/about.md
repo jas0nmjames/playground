@@ -117,6 +117,8 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn’t work* counts what the run’s summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter’s *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel’s Failures in the city count the same 7,012.
 
+**Compare a day with an ordinary weekday.** The Summary says what was breaking and what was working more than usual on the open day, and which district changed most ([3.81](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday)). Below that, all 19 days show at once on one subject, such as *Not enough money*, and each opens its own comparison ([3.82](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#382-all-19-days-at-once-one-subject-at-a-time)).
+
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
 ## Systems lens
