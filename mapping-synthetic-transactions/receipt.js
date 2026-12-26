@@ -96,9 +96,9 @@
   }
 
   // ----- How a card payment settled -----
-  // card_timing.csv, in the day's zip, has a row only where the timing matters: record_id, authorized_amount (when it isn't the
-  // final charge), authorized_at (empty: the record's own time), tip_amount (inside the record's amount), tip_added_at,
-  // hold_released_at (empty: when it posts), posted_at, caused_record_id (a later decline or overdraft the hold caused).
+  // card_timing.csv, in the day's zip, has a row only where the timing matters: record_id, held_amount (first authorized, when it
+  // isn't the final charge), held_at (empty: the record's own time), charged_at (the final amount known), tip_amount (inside the
+  // record's amount), posted_at (the charge posts and any hold ends), led_to (a later decline or overdraft the hold caused).
   // Times are ISO, local. A day without the file, or a record without a row, shows nothing.
   const usd = (v) => '$' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const ms = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(iso || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
@@ -106,18 +106,14 @@
   const span = (h) => (h < 1.5 ? 'about an hour' : h < 36 ? `about ${Math.round(h)} hours` : `about ${Math.round(h / 24)} days`);
   function settle(r, t) {
     if (!t || !/^(debit|credit|prepaid|paycard)$/.test(r.payment_method || '')) return null;
-    const paid = +r.amount_paid_by_user || 0, held = +t.authorized_amount || 0, tip = +t.tip_amount || 0, gas = /gas_fill_up$/.test(r.job_category), at = t.authorized_at || r.timestamp_local;
-    const posted = t.posted_at, freed = t.hold_released_at || posted;
-    if (!(paid > 0) || Number.isNaN(ms(posted))) return null;
-    const more = Math.round((held - paid) * 100) / 100, apart = more > 0 && ms(freed) !== ms(posted), use = r.payment_method === 'credit' ? 'use' : 'spend', steps = [];
-    const step = (iso, head, text, done) => steps.push({ t: ms(iso), at: clock(iso), head, text, done: !!done });
-    if (held && more) step(at, `Held: ${usd(held)}`, gas ? 'The pump set this aside before any gas flowed.' : tip ? 'The card was approved for this before the tip.' : 'Set aside before the final amount was known.');
-    step(t.tip_added_at || (ms(r.timestamp_local) > ms(at) ? r.timestamp_local : at), `Pending: ${usd(paid)}`, (gas ? `The gas came to ${usd(paid)}.` : tip ? `The tip added ${usd(tip)}.` : 'Approved, but not yet taken from the account.') + (more > 0 ? ' The full hold stayed on the account.' : ''));
-    if (apart) step(freed, 'Hold released', `The other ${usd(more)} was free to ${use} again.`);
-    step(posted, `Posted: ${usd(paid)}`, more > 0 && !apart ? `The charge went through and the other ${usd(more)} was free to ${use} again.` : 'The charge went through.', true);
-    steps.sort((a, b) => a.t - b.t); // a hold can end before the charge posts, or after
-    const hours = (ms(freed) - ms(at)) / 36e5;
-    return { steps, call: more > 0 && hours > 0 ? { time: span(hours), more: `${usd(more)} more than ${gas ? 'the gas cost' : 'the final charge'}`, end: r.payment_method === 'credit' ? 'counted against the card’s limit.' : 'couldn’t be spent.' } : null, ledTo: t.caused_record_id || '' };
+    const paid = +r.amount_paid_by_user || 0, held = +t.held_amount || 0, tip = +t.tip_amount || 0, gas = /gas_fill_up$/.test(r.job_category), at = t.held_at || r.timestamp_local;
+    if (!(paid > 0) || Number.isNaN(ms(t.posted_at))) return null;
+    const more = Math.round((held - paid) * 100) / 100, steps = [];
+    if (held && more) steps.push({ at: clock(at), head: `Held: ${usd(held)}`, text: gas ? 'The pump set this aside before any gas flowed.' : tip ? 'The card was approved for this before the tip.' : 'Set aside before the final amount was known.' });
+    steps.push({ at: clock(t.charged_at || at), head: `Pending: ${usd(paid)}`, text: (gas ? `The gas came to ${usd(paid)}.` : tip ? `The tip added ${usd(tip)}.` : 'Approved, but not yet taken from the account.') + (more > 0 ? ' The full hold stayed on the account.' : '') });
+    steps.push({ at: clock(t.posted_at), head: `Posted: ${usd(paid)}`, text: more > 0 ? `The charge went through and the other ${usd(more)} was free to ${r.payment_method === 'credit' ? 'use' : 'spend'} again.` : 'The charge went through.', done: true });
+    const hours = (ms(t.posted_at) - ms(at)) / 36e5;
+    return { steps, call: more > 0 && hours > 0 ? { time: span(hours), more: `${usd(more)} more than ${gas ? 'the gas cost' : 'the final charge'}`, end: r.payment_method === 'credit' ? 'counted against the card’s limit.' : 'couldn’t be spent.' } : null, ledTo: t.led_to || '' };
   }
   const API = { cart, trip, has, settle, PRICES, FOODS, CLOSERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else window.MVReceipt = API;
