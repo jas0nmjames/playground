@@ -765,7 +765,7 @@ O0763,D3,Sycamore Ridge,D3-007713,"109 Uplands West Corner Drive, Sycamore Ridge
 O0764,D3,Prairie Crossing,D3-007650,"12764 Prairie Crossing Parkway, Prairie Crossing, Medianville",-3460.6,6412.0
 O0765,D4,Ashford Mills,D4-000063,"607 County Avenue, Ashford Mills",10299.4,-1100.3
 O0766,D2,Garfield Park,D2-006792,"204 Fern Street, Garfield Park, Medianville",2543.6,351.2
-O0767,D5,Dunmore,D5-000306,"1502 Peachtree Street, Dunmore",-16491.9,3152.0
+O0767,D5,Dunmore,D5-000306,"1502 Medlar Street, Dunmore",-16491.9,3152.0
 O0768,D1,College Hill,D1-000500,"310 East College Hill Avenue, College Hill, Medianville",743.1,1150.5
 O0769,D1,Midtown,D1-000573,"308 West Garden Street, Midtown, Medianville",128.3,1100.4
 O0770,D1,Midtown,D1-000516,"1109 West 8th Street, Midtown, Medianville",-784.3,1041.2
@@ -883,7 +883,7 @@ O0881,D1,Midtown,D1-000534,"806 West 8th Street, Midtown, Medianville",-446.8,10
 O0882,D2,Millrace,D2-007021,"205 Foxglove Street, Millrace, Medianville",-1959.3,1621.1
 O0883,D3,Lakeshore,D3-007827,"100 Lakeshore Exit Middle Drive 2, Lakeshore, Medianville",4858.0,6491.3
 O0884,D4,Ashford Mills,D4-000090,"1409 County Avenue, Ashford Mills",11089.9,-839.7
-O0885,D5,Dunmore,D5-000269,"704 Peachtree Street, Dunmore",-17451.7,3111.1
+O0885,D5,Dunmore,D5-000269,"704 Medlar Street, Dunmore",-17451.7,3111.1
 O0886,D1,College Hill,D1-000639,"106 East College Hill Avenue, College Hill, Medianville",525.6,1197.0
 O0887,D1,Midtown,D1-000493,"707 West 8th Street, Midtown, Medianville",-334.9,940.7
 O0888,D1,College Hill,D1-000647,"201 West College Hill Avenue, College Hill, Medianville",329.8,1240.8
@@ -1107,7 +1107,7 @@ O1105,D1,Midtown,D1-000700,"702 East 5th Street, Midtown, Medianville",982.3,305
 O1106,D2,Kettle Creek,D2-007039,"407 Nasturtium Street, Kettle Creek, Medianville",2397.9,-673.0
 O1107,D3,Stonebridge,D3-007921,"102 Stonebridge School Middle Drive, Stonebridge, Medianville",495.0,5451.0
 O1108,D4,Hospital Hill,D4-000274,"1107 Pleasant Street, Hospital Hill, Ashford Mills",10457.8,-6.0
-O1109,D5,Dunmore,D5-000206,"403 Peachtree Street, Dunmore",-17811.9,3155.4
+O1109,D5,Dunmore,D5-000206,"403 Medlar Street, Dunmore",-17811.9,3155.4
 O1110,D1,Courthouse Square,D1-000674,"100 East 7th Street, Courthouse Square, Medianville",372.2,665.9
 O1111,D3,Stonebridge,D3-007909,"111 Stonebridge Exit Middle Drive, Stonebridge, Medianville",3472.0,5050.0
 O1112,D3,Sycamore Ridge,D3-007926,"101 Uplands School North Drive, Sycamore Ridge, Medianville",-518.0,-4366.0
@@ -1414,14 +1414,14 @@ O1412,D5,Dunmore,D5-000313,"1501 Ironbark Lane, Dunmore",-16488.8,2465.2
 O1413,D5,Dunmore,D5-000303,"1202 Apricot Lane, Dunmore",-16881.3,3225.7
 O1414,D5,Dunmore,D5-000301,"1003 Sourwood Street, Dunmore",-17059.5,2073.7
 O1415,D5,Dunmore Square,D5-000237,"1200 Crabapple Lane, Dunmore Square, Dunmore",-16877.1,2951.4
-O1416,D5,Dunmore,D5-000299,"1005 Peachtree Street, Dunmore",-17087.2,3179.6
+O1416,D5,Dunmore,D5-000299,"1005 Medlar Street, Dunmore",-17087.2,3179.6
 O1417,D5,Dunmore,D5-000311,"1704 Ash Street, Dunmore",-16229.7,2884.9
 O1418,D5,Dunmore,D5-000312,"1200 Quince Street, Dunmore",-16871.2,3043.3
 O1419,D5,Dunmore,D5-000308,"703 Sourwood Street, Dunmore",-17420.5,2060.8
 O1420,D5,Dunmore Square,D5-000238,"1100 Maple Street, Dunmore Square, Dunmore",-16971.3,2762.9
 O1421,D5,Dunmore,D5-000248,"504 Elm Street, Dunmore",-17675.2,2638.7
 O1422,D5,Dunmore,D5-000298,"1403 Cypress Street, Dunmore",-16580.0,2001.9
-O1423,D5,Dunmore,D5-000304,"806 Peachtree Street, Dunmore",-17302.2,3117.5
+O1423,D5,Dunmore,D5-000304,"806 Medlar Street, Dunmore",-17302.2,3117.5
 O1424,D6,Open country,D6-000428,"1533 Township Rd 24, Open country, Crossroads",14455.0,-9532.1
 O1425,D6,Tolliver Valley,D6-000429,"10687 Township Rd 6, Tolliver Valley, Crossroads",-14507.0,5197.4
 O1426,D6,Crossroads,D6-000387,"9380 County Rd 12, Crossroads",-8904.9,1583.0

@@ -257,7 +257,7 @@ def load_previous(prev_dir, B):
     same = {}
     for b in B:
         o = old.get(b["building_id"])
-        if o and all(o.get(k) == b.get(k) for k in ("x", "z", "kind", "use", "units", "family", "landmark_id", "street", "number")):
+        if o and all(o.get(k) == b.get(k) for k in ("x", "z", "kind", "use", "units", "family", "landmark_id")):  # a renamed street is still the same home
             same[b["building_id"]] = b
     homes, sites, was = {}, {}, {}
     with open(os.path.join(prev_dir, "addresses.csv"), newline="", encoding="utf-8") as f:

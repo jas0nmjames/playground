@@ -80,7 +80,7 @@ def test_the_growth_era_stands_where_the_spec_puts_it():
     for a in ge["apartment_sites"]:
         assert sum(len(b["units"]) for b in homes if in_poly((b["x"], b["z"]), a["outline"])) >= a["units"], a["id"]
     for v in ge["vacated_phases"]:
-        assert not any(b["street_id"] and b["street_id"].startswith(v + "-") for b in buildings()), v
+        assert not any((b.get("street_id") or "").startswith(v + "-") for b in buildings()), v
 
 
 def test_a_plan_v2_link_finds_every_building_that_is_gone(old):

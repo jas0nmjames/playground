@@ -149,9 +149,9 @@
  "neighbourhood_misses": [],
  "kept_from": {
   "plan": "v2",
-  "households_kept": 34131,
-  "households_moved": 9390,
-  "organizations_kept": 1396,
-  "organizations_moved": 345
+  "households_kept": 34132,
+  "households_moved": 9389,
+  "organizations_kept": 1452,
+  "organizations_moved": 289
  }
 }
