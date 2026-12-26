@@ -103,15 +103,18 @@
   const usd = (v) => '$' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const ms = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(iso || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
   const clock = (iso) => { const d = new Date(ms(iso)), h = d.getUTCHours(); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
-  const span = (h) => (h < 1.5 ? 'about an hour' : h < 36 ? `about ${Math.round(h)} hours` : `about ${Math.round(h / 24)} days`);
+  const span = (h) => (h < .75 ? `about ${Math.max(1, Math.round(h * 60))} minute${Math.round(h * 60) > 1 ? 's' : ''}` : h < 1.5 ? 'about an hour' : h < 36 ? `about ${Math.round(h)} hours` : `about ${Math.round(h / 24)} days`);
   function settle(r, t) {
     if (!t || !/^(debit|credit|prepaid|paycard)$/.test(r.payment_method || '')) return null;
     const paid = +r.amount_paid_by_user || 0, held = +t.held_amount || 0, tip = +t.tip_amount || 0, gas = /gas_fill_up$/.test(r.job_category), at = t.held_at || r.timestamp_local;
     if (!(paid > 0) || Number.isNaN(ms(t.posted_at))) return null;
     const more = Math.round((held - paid) * 100) / 100, steps = [];
     if (held && more) steps.push({ at: clock(at), head: `Held: ${usd(held)}`, text: gas ? 'The pump set this aside before any gas flowed.' : tip ? 'The card was approved for this before the tip.' : 'Set aside before the final amount was known.' });
-    steps.push({ at: clock(t.charged_at || at), head: `Pending: ${usd(paid)}`, text: (gas ? `The gas came to ${usd(paid)}.` : tip ? `The tip added ${usd(tip)}.` : 'Approved, but not yet taken from the account.') + (more > 0 ? ' The full hold stayed on the account.' : '') });
-    steps.push({ at: clock(t.posted_at), head: `Posted: ${usd(paid)}`, text: more > 0 ? `The charge went through and the other ${usd(more)} was free to ${r.payment_method === 'credit' ? 'use' : 'spend'} again.` : 'The charge went through.', done: true });
+    const came = gas ? `The gas came to ${usd(paid)}.` : tip ? `The tip added ${usd(tip)}.` : '', free = more > 0 ? `the other ${usd(more)} was free to ${r.payment_method === 'credit' ? 'use' : 'spend'} again.` : '';
+    // a charge can post the minute its final amount is known, and then it was never pending
+    const wait = ms(t.posted_at) > ms(t.charged_at || at);
+    if (wait) steps.push({ at: clock(t.charged_at || at), head: `Pending: ${usd(paid)}`, text: (came || 'Approved, but not yet taken from the account.') + (more > 0 ? ' The full hold stayed on the account.' : '') });
+    steps.push({ at: clock(t.posted_at), head: `Posted: ${usd(paid)}`, text: `${wait || !came ? '' : came + ' '}The charge went through${free ? ' and ' + free : '.'}`, done: true });
     const hours = (ms(t.posted_at) - ms(at)) / 36e5;
     return { steps, call: more > 0 && hours > 0 ? { time: span(hours), more: `${usd(more)} more than ${gas ? 'the gas cost' : 'the final charge'}`, end: r.payment_method === 'credit' ? 'counted against the card’s limit.' : 'couldn’t be spent.' } : null, ledTo: t.led_to || '' };
   }

@@ -15,6 +15,8 @@ const gas = { job_category: 'transportation.gas_fill_up', payment_method: 'debit
 const g = M.settle(gas, { held_amount: '125.00', charged_at: '2027-03-03T05:08:00', posted_at: '2027-03-04T03:00:00' });
 assert.deepStrictEqual(g.steps.map((s) => `${s.at} ${s.head}`), ['Wed 5:02 a.m. Held: $125.00', 'Wed 5:08 a.m. Pending: $44.03', 'Thu 3:00 a.m. Posted: $44.03']);
 assert.deepStrictEqual([g.call.time, g.call.more], ['about 22 hours', '$80.97 more than the gas cost']);
+const quick = M.settle(gas, { held_amount: '125.00', charged_at: '2027-03-03T05:08:00', posted_at: '2027-03-03T05:08:00' });
+assert.deepStrictEqual([quick.steps.map((s) => s.head), quick.call.time], [['Held: $125.00', 'Posted: $44.03'], 'about 6 minutes'], 'posted at once: never pending');
 const meal = M.settle({ ...gas, job_category: 'food.sit_down_restaurant', payment_method: 'credit', amount_paid_by_user: 60 }, { held_amount: '50', tip_amount: '10', posted_at: '2027-03-05T03:00:00' });
 assert.ok(/The tip added \$10\.00/.test(meal.steps[1].text) && !meal.call, 'a tip added later ties up nothing extra');
 assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle({ ...gas, payment_method: 'cash' }, { posted_at: '2027-03-04T03:00:00' }), null);
