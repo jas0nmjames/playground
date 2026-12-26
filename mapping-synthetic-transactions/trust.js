@@ -30,18 +30,20 @@
 
   const drained = (r) => { const m = /month[’']s \$([\d,]+(?:\.\d+)?)/.exec(r.narrative || ''); return m ? +m[1].replace(/,/g, '') : null; };
   const NO_LOSS = new Set(['scam_attempt_handled', 'scam_interrupted', 'fraud_alert', 'replacement_card_set_up', 'police_report', 'police_report_followup', 'back_pay', 'neighbor_help', 'p2p_transfer']);
+  // to the cent: the city keeps a record's gross as a 32-bit float (63.09 reads back as 63.0900001…), so a full repayment would look a hair short
+  const cents = (v) => Math.round((v || 0) * 100) / 100;
   // dollars lost, or null when the record isn't about an amount
   function lost(r) {
     const k = kind(r);
     if (NO_LOSS.has(k)) return null;
     if (k === 'snap_benefits_stolen') return drained(r);
-    return r.amount_gross || (k === 'break_in' ? 0 : null);
+    return cents(r.amount_gross) || (k === 'break_in' ? 0 : null);
   }
   // dollars that came back, or null when nothing has yet or the record can't say
   function back(r) {
     const k = kind(r);
-    if (ANSWER.has(k)) return r.amount_paid_by_third_party || 0;
-    return k === 'back_pay' ? r.amount_gross : null;
+    if (ANSWER.has(k)) return cents(r.amount_paid_by_third_party);
+    return k === 'back_pay' ? cents(r.amount_gross) : null;
   }
   // money that changed hands on this record: a stolen bike's value and an earlier loss did not move today
   function moved(r) {
@@ -65,11 +67,11 @@
   const usd = (v) => '$' + v.toLocaleString('en-US', v % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
   // the panel's headline: what the person found, not a label for it
   function headline(r) {
-    const k = kind(r), g = r.amount_gross || 0, b = back(r);
+    const k = kind(r), g = cents(r.amount_gross), b = back(r);
     if (k === 'theft_from_home') { const m = /\. ([^.]*? gone), worth/.exec(r.narrative || ''); return m ? m[1] : 'Something was gone'; }
     if (ANSWER.has(k)) return b >= g ? `All ${usd(g)} came back` : b ? `${usd(b)} of ${usd(g)} came back` : `None of ${usd(g)} came back`;
     return { break_in: 'Someone had been inside', car_stolen: 'The car was gone', scam_loss: `${usd(g)} went to a scam`, pay_came_up_short: 'Pay came up short', snap_benefits_stolen: 'The benefits were gone',
-      card_charge_dispute: fraud(r) ? `A ${usd(g)} charge that wasn’t theirs` : `Disputed a ${usd(g)} charge`, scam_reported_to_bank: 'Reported a scam payment', scam_interrupted: `${usd(g)} was never sent`, fraud_alert: `Asked about a ${usd(g)} charge`,
+      card_charge_dispute: fraud(r) ? `A ${usd(g)} charge that wasn’t theirs` : `Disputed a ${usd(g)} charge`, scam_reported_to_bank: 'Reported a scam payment', scam_attempt_handled: 'A scam was spotted', scam_interrupted: `${usd(g)} was never sent`, fraud_alert: `Asked about a ${usd(g)} charge`,
       police_report: 'Reported to police', police_report_followup: 'Asked about a police report', car_theft_claim: 'Filed a claim for the car', back_pay: `${usd(g)} in back pay`, snap_theft_call: 'Called about stolen benefits' }[k] || '';
   }
   // the short word on a record's pill
@@ -82,7 +84,7 @@
   // "What it cost", as [label, value] rows. `spent` is the day's minutes on this and the records that follow
   // from it; `paid` is the paycheck a short-pay record points at.
   function ledger(r, spent, paid) {
-    const k = kind(r), g = r.amount_gross || 0, L = lost(r), b = back(r), out = [];
+    const k = kind(r), g = cents(r.amount_gross), L = lost(r), b = back(r), out = [];
     const what = { car_stolen: 'Car, about ', theft_from_home: 'About ', break_in: 'About ' }[k] || '';
     if (ANSWER.has(k)) {
       out.push(['Lost, earlier', usd(g)], ['Came back', b ? usd(b) : 'Nothing']);
