@@ -117,6 +117,8 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn't work* counts what the run's summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel's Failures in the city count the same 7,012.
 
+**Compare a day with an ordinary weekday.** The Summary says what was breaking and what was working more than usual on the open day, and which district changed most ([3.81](story/decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday)).
+
 ![The data explorer on the baseline day. Ticking Didn't work narrows 211,974 records to 6,840, and the first of them, a missed bus at midnight, opens in a side sheet with its job statement, parties and money.](readme-media/06-explorer.gif)
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
@@ -309,6 +311,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `data/medianville_2027-03-03.zip` | The same run with only the name changed, in every file's contents and paths (`medianville/`). The day menu lists it as v1. |
 | `data/runs/manifest.json`, `data/runs/v2/medianville_<date>.zip` | v2's published days: the baseline day and the 18 typed days, each a zip of the day's tables, the systems lens's blocks, the simulator, a README and `SHA256SUMS` (the baseline day also carries the hand-written text). The manifest lists every run, v1 included, with its size and SHA-256. |
 | `data/runs/v2/tags-v2.1/<date>.csv`, `systems-lens/block-households.csv` | The systems lens's block households, pinned once from the baseline day, and for each v2 day the records whose block tags change because of it. The zips are not rewritten ([decision 4.8](story/decisions.md#48-block-households-pinned-once-living-on-their-blocks)); `runs.js` applies the sidecars where the viewer and the explorer read records. |
+| `data/runs/v2/compare.json`, `tools/compare_days.cjs` | Each v2 day's counts (reasons, what worked, districts), so the data explorer can compare days without a second download, and the script that writes them |
 | `data/plan/v2/` (and `data/plan/v1/`), `tools/city_plan.mjs`, `tools/assign_addresses.py`, `tools/building_id_map.py` | The city plan as data (`plan-v2`, A5; `plan-v1` kept beside it, with a building id map for old links): `county.json` for the coarse view and the minimap, buildings in 300 m chunks, and, drawn after the simulation, every household's address, every organization's site, the Miniature's representative buildings and a search index. See [the format record](reference/medianville-city-plan-data.md). |
 | `tools/rename_run.py` | Writes the renamed copy from the frozen zip. Mapping the copy back gives every file of the original byte for byte; `sim/tests/test_rename_run.py` checks it. |
 | `data/halvern/` | The frozen v1 package unpacked so it can be read on GitHub, without the four large tables (`records.csv`, 77 MB; `persons.csv`; `households.csv`; `household_ledger.csv`), which are only in the zip |
