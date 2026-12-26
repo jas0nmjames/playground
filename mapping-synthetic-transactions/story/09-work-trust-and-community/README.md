@@ -1,6 +1,6 @@
-# M9 The city in motion
+# M9 Work, trust and community, and a city refined
 
-> Draft: the name is a placeholder. Jason picks it when the work is finished, since the crime, fraud and trust work now ships in the same release ([decision 5.16](../decisions.md#516-one-big-release-instead-of-v8-and-then-v9)).
+> Draft until the release ships. Jason named the milestone on 2026-12-26 ([decision 5.20](../decisions.md#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)); until then it was "The city in motion".
 
 ## When
 
@@ -70,6 +70,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-26 | [#287](https://github.com/jas0nmjames/playground/pull/287) | 19 hand-written records reworded, and March 3 repacked with only that text changed |
 | 2026-12-26 | [#288](https://github.com/jas0nmjames/playground/pull/288) | Full refunds, district comparisons, spotted scams and Find's words for crime read more clearly |
 | 2026-12-26 | [#289](https://github.com/jas0nmjames/playground/pull/289) | Release checks: the lens's own page fits a phone, and the release texts brought up to date |
+| 2026-12-26 | [#291](https://github.com/jas0nmjames/playground/pull/291) | The milestone gets its name |
 
 ## Who did what
 
