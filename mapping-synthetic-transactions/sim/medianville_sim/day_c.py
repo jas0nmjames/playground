@@ -646,7 +646,7 @@ def gen_money(sim, H, q):
         if low and earner and W.bank is not None:
             r = rng.random()
             # v2: new small-dollar loans x 2.8 (v1 .00085), toward the T02 target set from California and Texas 2025
-            if r < PAYDAY_NEW:
+            if r < PAYDAY_NEW * H.credit:
                 amt = float(rng.choice([200, 255, 300, 300, 350, 400, 500]))
                 fee = round(amt * rng.choice([.15, .15, .175]), 2)
                 if rng.random() < .58 and sim.by_kind.get("payday"):
@@ -676,9 +676,9 @@ def gen_money(sim, H, q):
                     push(q, t, lambda t=t, P=P, W=W, amt=amt, fee=fee: (W.give("bank", amt), emit(t, "transfer", "money_services", "online_installment_loan_disbursed", P, H, X["x_cc2"], P,
                                                                                                        channel="online", method="ach", gross=amt, fee_type="finance_charge_due_at_payback",
                                                                                                        fee=round(fee * 1.6, 2), tmin=14, ctx=dict(amt="%.0f" % amt, fee="%.2f" % (fee * 1.6)))))
-            elif r < PAYDAY_NEW + PAYDAY_DUE and sim.carry is not None:
+            elif r < PAYDAY_NEW * H.credit + PAYDAY_DUE and sim.carry is not None:
                 pass        # carried runs: loans come due from the loan book (carry.py), not from a draw
-            elif r < PAYDAY_NEW + PAYDAY_DUE:
+            elif r < PAYDAY_NEW * H.credit + PAYDAY_DUE:
                 due = float(rng.choice([230, 293.25, 345, 402.5, 460, 575]))
                 feeonly = round(due - due / 1.15, 2)
                 org = sim.pick(("payday",), d, 8.0)
@@ -702,7 +702,7 @@ def gen_money(sim, H, q):
                                  fee_type="returned_payment_fee", fee=nsf, outcome="failed", fr=("insufficient_funds",),
                                  ctx=dict(org=org.name, amt="%.2f" % due, reason="the lender's debit bounced"))
                     push(q, t, run)
-            elif r < PAYDAY_NEW + PAYDAY_DUE + .004 and any(p.wsched != "fixed" or p.wage < 45000 for p in own):
+            elif r < PAYDAY_NEW * H.credit + PAYDAY_DUE + .004 and any(p.wsched != "fixed" or p.wage < 45000 for p in own):
                 amt = float(rng.choice([40, 50, 60, 75, 100, 150]))
                 fee = rng.choice([2.99, 3.49, 4.99, 5.99])
                 t = sim.slot_soft(P, 4, ANY)

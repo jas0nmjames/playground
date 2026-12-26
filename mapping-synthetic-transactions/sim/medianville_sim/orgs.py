@@ -576,11 +576,11 @@ CBP_PER_100K = {("fastfood",): 80.65, ("coffee",): 25.42, ("bank", "credit_union
                 ("car_dealer",): 14.05 - 1.5, ("hotel",): 16.69, ("gym",): 12.41, ("auto_parts",): 11.52, ("clothing",): 24.87}
 
 
-def add_cbp_outlets(sim):
+def add_cbp_outlets(sim, pop=None):
     from .config import DSHARE, side_rng
     srng = side_rng(sim.cfg["RANDOM_SEED"], "cbp_outlets")
     names = {o.name for o in sim.orgs}
-    pop = len(sim.persons)
+    pop = pop or len(sim.persons)
     added = 0
     for kinds, per in CBP_PER_100K.items():
         have = [o for o in sim.orgs if o.kind in kinds and o.district != "EXT"]

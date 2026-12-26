@@ -693,7 +693,7 @@ def gen_bills(sim, H, q):
                     W.take("ach", amt)
                     i = sim.emit(t, "bill_payment", cat, kind, P, H, P, org, channel="automatic", method="ach", gross=amt + third, user=amt, third=third,
                                  payer=payer, fund=fund, fr=fr, lens=lens, ctx=ctx)
-                elif W.od and amt - max(have, 0) < 900 and (sim.carry is None or sim.carry.od_ok(W, amt)) and rng.random() < .6:
+                elif (W.od or W.od_ach) and amt - max(have, 0) < 900 and (sim.carry is None or sim.carry.od_ok(W, amt)) and rng.random() < (.6 if W.od else sim.cfg["ACH_OVERDRAFT"]):
                     W.take("ach", amt + W.od_fee)
                     sim.bump("overdraft")
                     i = sim.emit(t, "bill_payment", cat, kind, P, H, P, org, channel="automatic", method="ach", gross=amt + third, user=amt + W.od_fee,

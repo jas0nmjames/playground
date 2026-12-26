@@ -28,12 +28,13 @@ class Geo:
         folder = folder if os.path.isabs(folder) else os.path.join(PROJECT, folder)
         hh = {H.hid: H.district for H in sim.households}
         org = {o.oid: o.district for o in sim.orgs}
-        self.pos = {}
+        self.pos, self.hood = {}, {}
         for name, key, want in (("addresses.csv", "household_id", hh), ("org_sites.csv", "org_id", org)):
             with open(os.path.join(folder, name), newline="", encoding="utf-8") as f:
                 for r in csv.DictReader(f):
                     if want.get(r[key]) == r["district"]:
                         self.pos[r[key]] = (float(r["x"]), float(r["z"]), r["district"])
+                        self.hood[r[key]] = r.get("neighbourhood")
         self.k = self._solve(sim)
 
     def _solve(self, sim):

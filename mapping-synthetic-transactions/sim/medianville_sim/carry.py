@@ -362,7 +362,7 @@ def retry_attempt(c, sim, t, e, H, W, P, b):
             if have >= need:
                 W.take("ach", need)
                 paid, oc = need, "completed"
-            elif W.od and need - max(have, 0) < 900 and c.od_ok(W, need) and c.crng.random() < .6:
+            elif (W.od or W.od_ach) and need - max(have, 0) < 900 and c.od_ok(W, need) and c.crng.random() < (.6 if W.od else sim.cfg["ACH_OVERDRAFT"]):
                 W.take("ach", need + W.od_fee)
                 sim.bump("overdraft")
                 paid, oc = need + W.od_fee, "overdraft"

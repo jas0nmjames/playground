@@ -44,6 +44,14 @@ PARAMS = dict(
     TRANSIT_RULES=False,         # buses leave 05:00-22:30 and serve Downtown, the inner suburbs and trips within the satellite city (day_b.py)
     CARD_TIMING=False,           # card_timing.csv, and pump holds that can cause a later decline or overdraft (cardtiming.py)
     NIGHT_STUDENTS=False,        # school children keep school hours and never work overnight on a school night (day_a.py)
+    # simulator v3 (people_v3.py): the people drawn again, and the ways race, sex and place reach their money, one switch each
+    V3_PEOPLE=False,             # households at their real size, schooling, work, jobs and pay from the ACS; needed by the V3 switches below
+    V3_JOB_SORTING=True,         # who works in which occupation, by race and sex
+    V3_PAY_GAP=True,             # pay in the same occupation, schooling, age and hours, by race and sex
+    V3_OWNING_GAP=True,          # owning a home at the same income, age and family, by race
+    V3_BANK_GAP=True,            # having a bank account at the same income, by race
+    ACH_OVERDRAFT=0.0,           # chance a bank pays an autopay or online bill into overdraft for someone who never opted in (gap F-o; Reg E's opt-in covers cards only)
+    V3_WEALTH_GAP=True,          # money within reach, credit cards and being turned down at the same income, by race
     # left out of that rebuild
     BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day, so it waits for simulator v3
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
@@ -52,7 +60,7 @@ PARAMS = dict(
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
 NEXT_RUN = dict(SEASONAL_BILLS=True, HABITS=True, MAP_MILES=True, ADDRESSES_DIR="data/plan/v2", COMMUTE_LEGS=True,
-                TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True)
+                TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True, V3_PEOPLE=True, ACH_OVERDRAFT=.12, BIRTH_AGES_2024=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt
@@ -282,6 +290,7 @@ OCC = {
 # Decided 2026-11-20: keep 1.23 for v2 (same people as v1). v3 rebuilds households at their real size from ACS PUMS;
 # it should then set this to wage growth alone (about 1.08) and re-check household income against SCF.
 WAGE_SCALE = 1.23
+WAGE_GROWTH = 1.08             # May 2025 to 2027, wage growth alone; what simulator v3 (V3_PEOPLE) pays by, its households being the real size
 
 # ---- federal program parameters for 2027 (see assumptions.csv for sources)
 SS_AVG_RETIRED = 2170.0        # SSA: average retired-worker benefit, Jan 2027 after 3.6% COLA

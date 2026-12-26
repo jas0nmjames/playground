@@ -32,11 +32,19 @@ def match_scf_balances(households):
     groups = [[] for _ in SCF_GROUPS]
     for i, H in enumerate(hs):
         groups[next(k for k, hi in enumerate(SCF_GROUPS) if (i + .5) / n < hi)].append(H)
-    for k, grp in enumerate(groups):
+    cells = [(k, grp, 1.0) for k, grp in enumerate(groups)]
+    if any(H.liquid != 1.0 for H in hs):           # simulator v3 (V3_WEALTH_GAP): each race to its own middle inside the income group
+        cells = []
+        for k, grp in enumerate(groups):
+            by = {}
+            for H in grp:
+                by.setdefault(H.liquid, []).append(H)
+            cells += [(k, by[r], r) for r in sorted(by)]
+    for k, grp, ratio in cells:
         banked = [H for H in grp if any(W.bank is not None for W in H.wallets)]
         cur = _median(sum(W.bank or 0.0 for W in H.wallets) for H in banked)
         if cur > 0:
-            f = SCF_CHECKING[k] / cur
+            f = SCF_CHECKING[k] * ratio / cur
             for H in banked:
                 for W in H.wallets:
                     if W.bank is not None:
@@ -45,11 +53,11 @@ def match_scf_balances(households):
         def liq(H, g):
             return sum((W.bank or 0.0) + W.savings * g + W.cash + (W.prepaid or 0.0) for W in H.wallets)
         lo, hi = 0.0, 50.0
-        if _median(liq(H, hi) for H in grp) < SCF_LIQUID[k]:
+        if _median(liq(H, hi) for H in grp) < SCF_LIQUID[k] * ratio:
             lo = hi
         for _ in range(40):
             mid = (lo + hi) / 2
-            if _median(liq(H, mid) for H in grp) < SCF_LIQUID[k]:
+            if _median(liq(H, mid) for H in grp) < SCF_LIQUID[k] * ratio:
                 lo = mid
             else:
                 hi = mid
@@ -61,7 +69,7 @@ def match_scf_balances(households):
 
 class Wallet:
     __slots__ = ("wid", "hh", "owners", "bank", "savings", "cash", "cc_limit", "cc_bal", "revolver", "prepaid", "od",
-                 "bank_org", "od_fee", "net_m", "start", "inflow", "outflow", "can400", "f", "g", "status", "ncc", "snap_start")
+                 "bank_org", "od_fee", "net_m", "start", "inflow", "outflow", "can400", "f", "g", "status", "ncc", "snap_start", "od_ach")
 
     def liquid(self):
         return (self.bank or 0.0) + self.cash + (self.prepaid or 0.0) - self.cc_bal
@@ -169,7 +177,7 @@ def build_finance(sim):
         for gi, grp in enumerate(groups):
             ad = [p for p in grp if p.age >= 18] or grp[:1]
             W = Wallet()
-            W.snap_start, W.ncc = 0.0, 0
+            W.snap_start, W.ncc, W.od_ach = 0.0, 0, False
             W.wid = "%s-W%d" % (H.hid, gi + 1)
             W.hh, W.owners = H, grp
             wages = sum(p.wage for p in grp)
@@ -198,6 +206,8 @@ def build_finance(sim):
             if (not banked and rng.random() < .55) or (under and rng.random() < .22):
                 W.prepaid = round(max(0, W.net_m * W.f * .5), 2)
             pcc = (.08 if not banked else {"poverty": .45, "alice": .72, "above": .93}[st]) - (.3 if a < 21 else 0)
+            if H.has_card is not None and banked and not H.gq:       # simulator v3: SCF 2025, by income and (V3_WEALTH_GAP) race
+                pcc = H.has_card * (1.0 if gi == 0 else .85) - (.3 if a < 21 else 0)
             if H.gq in ("jail", "nursing_home", "shelter", "group_home", "residential_treatment"):
                 pcc = .03
             if rng.random() < pcc:
@@ -219,6 +229,7 @@ def build_finance(sim):
                 W.od_fee = {"first": 28, "corbel": 34, "cu": 25, "online": 0}[k]
                 # opted in to debit-card overdraft coverage; v2 x .76 (v1 .13 and .05) toward T01's 120-180 fees a day
                 W.od = k != "online" and rng.random() < (OD_OPT_IN if st != "above" else OD_OPT_IN_ABOVE)
+                W.od_ach = k != "online" and bool(sim.cfg.get("ACH_OVERDRAFT"))
             else:
                 W.bank_org, W.od_fee, W.od = None, 0, False
             if H.gq in ("nursing_home", "assisted_living") and banked and grp[0].cov != "medicare_medicaid_dual":
@@ -316,7 +327,7 @@ def open_title_loans(sim):
     if not lenders:
         return
     cands = [H for H in sim.households if not H.gq and H.vehicles and H.wallets and H.head.age >= 18]
-    wt = [{"poverty": 3.0, "alice": 4.0, "above": .4}[H.wallets[0].status] for H in cands]
+    wt = [{"poverty": 3.0, "alice": 4.0, "above": .4}[H.wallets[0].status] * H.credit for H in cands]
     npeople = sum(len(H.members) for H in sim.households)
     for kind, per in TITLE_OPEN_PER_1000.items():
         n = int(round(per * npeople / 1000.0))
@@ -499,7 +510,7 @@ def build_bills(sim):
                 H.flags.add("uninsured_driver")
             for v in range(H.vehicles):
                 if rng.random() < {"poverty": .25, "alice": .40, "above": .42}[st]:
-                    if st == "poverty" and rng.random() < .35 and K.get("bhph_dealer"):
+                    if st == "poverty" and rng.random() < .35 * H.credit and K.get("bhph_dealer"):
                         add("bhph_car_payment", rng.choice(K["bhph_dealer"]), rng.choice([75, 85, 95, 110]), dom=rng.randint(0, 5), freq="W",
                             method="in_person")
                     else:
