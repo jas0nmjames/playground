@@ -4,7 +4,7 @@ date: 2026-12-01
 ---
 # `city/`: the two cities and the map sheet (wave 3a)
 
-The modules that draw Medianville from the city plan (`data/plan/v2/` since wave 3v; `data/plan/v1/` from wave 2), and the contracts between them and the
+The modules that draw Medianville from the city plan (`data/plan/v3/` since the growth era; `data/plan/v2/` from wave 3v; `data/plan/v1/` from wave 2), and the contracts between them and the
 app shell in `../index.html`. The design source is [the view architecture](../reference/medianville-view-architecture.md);
 decision 3.16 (one map control per view) overrides it for the map controls.
 
@@ -19,7 +19,7 @@ decision 3.16 (one map control per view) overrides it for the map controls.
 ## Coordinates
 
 - **Plan meters** (`plan.js`, `fullscale.js`, `mapsheet.js`): +x east, −z north, as `county.json` and the chunks. Ground at y = 0.
-- **Miniature world** (`index.html`'s Miniature): plan-v2's 24 × 18 board (`MV_BOARD`, `data/plan/v2/miniature.js`) in tile units, centered on 0 (`H.W2(tile)`).
+- **Miniature world** (`index.html`'s Miniature): the plan's 24 × 18 board (`MV_BOARD`, `data/plan/v3/miniature.js`) in tile units, centered on 0 (`H.W2(tile)`).
 - The bridge (`MVPlan.miniToPlan`, `MVPlan.planToMini`, `MVPlan.miniOfRep`) is the only place that converts. Wave 4 replaces it.
 
 ## `MVPlan` (`plan.js`)
@@ -115,7 +115,7 @@ URL hash: `view` (`mini`, `full`; `map` opens the Miniature with the sheet open 
 
 ## `fullscale.js` build notes (wave 3a, builder a)
 
-Files: `fullscale.js` (the view, camera, streaming, picking), `fs-world.js` (the coarse county and the toll plaza), `fs-kits.js` (the six era kits, massing, the no-repeat rule), `fs-look.js` (sky, sun, surface shader, post), `fs-records.js` (arcs, heads, flags).
+Files: `fullscale.js` (the view, camera, streaming, picking), `fs-world.js` (the coarse county and the toll plaza), `fs-kits.js` (the six district era kits, massing, the no-repeat rule), `fs-era-growth.js` (the 1965–90 homes, apartments and shop strips), `fs-look.js` (sky, sun, surface shader, post), `fs-records.js` (arcs, heads, flags).
 
 Additions to the view interface (nothing renamed):
 - `getCam()` / `setCam(c)` also carry `pitch` (degrees; default 42). `heading` is radians, 0 = north up, as the Miniature's.

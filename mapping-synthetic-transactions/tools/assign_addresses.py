@@ -4,9 +4,14 @@ and write the Miniature's representative buildings and the search index (spec se
 
     python3 tools/assign_addresses.py [--out DIR] [--plan DIR] [--spec PATH] [--blocks PATH] [--zip PATH ...]
 
-Defaults: --plan and --out are data/plan/v2; --zip is every data/runs/v2/medianville_*.zip. The spec follows the plan's manifest
-spec_version ("spec-v1.1": reference/medianville-city-plan-spec-v1.1.json, "spec-v2": reference/medianville-city-plan-spec.json);
+Defaults: --plan and --out are data/plan/v3; --zip is every data/runs/v2/medianville_*.zip. The spec follows the plan's manifest
+spec_version ("spec-v1.1": reference/medianville-city-plan-spec-v1.1.json, "spec-v2": reference/medianville-city-plan-spec-v2.json,
+"spec-v3": reference/medianville-city-plan-spec.json);
 --spec overrides that (a test aid: plan-v1's buildings with spec-v2's miniature cells).
+
+Since plan-v3 an address stays put: a household or an organization whose building in the previous plan (--previous, default the
+plan before this one) stands unchanged in this one, with the same id on the same spot, keeps it, unit and all. Only the others are
+dealt a new home by the order below, in their own neighbourhood while it has room, so a new plan version moves the households it has to and no more.
 
 Standard library only, no randomness, no simulator. Every order and tie-break is key(id) = sha256("medianville-address-v1|" + id)
 as hex, and everything is sorted explicitly, so the output depends on neither the order of --zip nor on dict or set order.
@@ -33,7 +38,8 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SPEC_BY_VERSION = {"spec-v1.1": os.path.join(ROOT, "reference", "medianville-city-plan-spec-v1.1.json"),
-                   "spec-v2": os.path.join(ROOT, "reference", "medianville-city-plan-spec.json")}
+                   "spec-v2": os.path.join(ROOT, "reference", "medianville-city-plan-spec-v2.json"),
+                   "spec-v3": os.path.join(ROOT, "reference", "medianville-city-plan-spec.json")}
 BLOCKS_JSON = os.path.join(ROOT, "systems-lens", "blocks.json")
 BLOCK_HOUSEHOLDS = os.path.join(ROOT, "systems-lens", "block-households.csv")
 ADDRESS_VERSION = "address-v1"
@@ -244,7 +250,29 @@ class Pool:
         return [u for u in self.units if u not in self.taken]
 
 
-def assign_households(hh, B, spec, blocks_doc, pinned):
+def load_previous(prev_dir, B):
+    """({household id: (building id, unit index)}, {org id: building id}) for everyone whose building in the previous plan still
+    stands, and the neighbourhood every household lived in."""
+    old = {b["building_id"]: b for b in load_plan(prev_dir)[0]}
+    same = {}
+    for b in B:
+        o = old.get(b["building_id"])
+        if o and all(o.get(k) == b.get(k) for k in ("x", "z", "kind", "use", "units", "family", "landmark_id", "street", "number")):
+            same[b["building_id"]] = b
+    homes, sites, was = {}, {}, {}
+    with open(os.path.join(prev_dir, "addresses.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            was[r["household_id"]] = r["neighbourhood"]
+            if r["building_id"] in same:
+                homes[r["household_id"]] = (r["building_id"], same[r["building_id"]]["units"].index(r["unit"]))
+    with open(os.path.join(prev_dir, "org_sites.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["building_id"] in same:
+                sites[r["org_id"]] = r["building_id"]
+    return homes, sites, was
+
+
+def assign_households(hh, B, spec, blocks_doc, pinned, stay=None, was=None):
     A = spec["addressing"]
     bid = {b["building_id"]: b for b in B}
     cls = {}
@@ -270,6 +298,11 @@ def assign_households(hh, B, spec, blocks_doc, pinned):
             pools[(d, c)] = Pool([(b["building_id"], i) for b in B if b["use"] == "home" and b["district"] == d and b["tenure_class"] == c
                                   for i in range(len(b["units"]))])
     where = {}      # household id -> (building id, unit)
+    # whoever's home still stands keeps it
+    for i, u in (stay or {}).items():
+        if i in hh and not is_gq(hh[i]):
+            where[i] = u
+            pools[(hh[i]["district"], cls[i])].taken.add(u)
     # group quarters: every resident of a facility, in household-id order, takes the facility's beds in order
     beds = collections.defaultdict(list)
     for b in B:
@@ -307,10 +340,16 @@ def assign_households(hh, B, spec, blocks_doc, pinned):
         homes = [i for i in mine if not is_gq(hh[i])]
         inside_n, over_n, over_max = 0, 0, 0.0
         for c in ("apartment", "house", "pad"):
-            want = [i for i in homes if cls[i] == c]
+            pool = pools[(d, c)]
+            stayed = [i for i in homes if cls[i] == c and i in where]
+            for i in stayed:
+                far = poly_dist((bid[where[i][0]]["x"], bid[where[i][0]]["z"]), ext)
+                inside_n += far == 0
+                over_n += far > 0
+                over_max = max(over_max, far)
+            want = [i for i in homes if cls[i] == c and i not in where]
             if not want:
                 continue
-            pool = pools[(d, c)]
             ins = [u for u in pool.units if u not in pool.taken and any(in_poly((bid[u[0]]["x"], bid[u[0]]["z"]), p) for p in ext)]
             for i, u in zip(want, ins):
                 pool.taken.add(u)
@@ -332,6 +371,17 @@ def assign_households(hh, B, spec, blocks_doc, pinned):
         for c in ("apartment", "house", "pad"):
             ids = sorted((i for i, h in hh.items() if h["district"] == d and cls[i] == c and i not in where), key=key)
             pool = pools[(d, c)]
+            if was:     # a move stays in the neighbourhood when it has room
+                near = collections.defaultdict(list)
+                for u in pool.free():
+                    near[bid[u[0]]["neighbourhood"]].append(u)
+                for free in near.values():
+                    free.reverse()
+                for i in ids:
+                    if near.get(was.get(i)):
+                        where[i] = near[was[i]].pop()
+                        pool.taken.add(where[i])
+                ids = [i for i in ids if i not in where]
             for i in ids:
                 u = pool.take_next()
                 if u is None:
@@ -360,7 +410,7 @@ def named_neighbourhood(o, spec):
     return None
 
 
-def assign_orgs(orgs, B, spec):
+def assign_orgs(orgs, B, spec, stay=None):
     """org id -> building id for every local organization, and the number of fallbacks."""
     family = spec["addressing"]["place_families"]["kind_to_family"]
     fam = {i: family[kind_of(o)] for i, o in orgs.items() if o["district"] != "outside"}
@@ -381,10 +431,15 @@ def assign_orgs(orgs, B, spec):
         if (lid, o) not in holder:
             raise ValueError("no building at %s holds %s" % (lid, o))
         site[o] = holder[(lid, o)]
+    # whoever's place still stands keeps it
+    for o, b_id in sorted((stay or {}).items()):
+        if o in fam and o not in site:
+            site[o] = b_id
+    held = set(site.values())
     # 2. assigned landmark buildings
     local = sorted((i for i in fam), key=key)
     for b in B:
-        if b["use"] != "place" or not b.get("landmark_id"):
+        if b["use"] != "place" or not b.get("landmark_id") or b["building_id"] in held:
             continue
         d = b["district"]
         pick = next((c for c in b.get("prefer_orgs") or [] if c in orgs and orgs[c]["district"] == d and c not in site), None)
@@ -436,7 +491,7 @@ class Tiles:
     BOARD = (24, 18)
 
     def __init__(self, spec, B, county):
-        self.v2 = spec.get("version") == "spec-v2"
+        self.v2 = spec.get("version") in ("spec-v2", "spec-v3")
         self.cells = collections.defaultdict(list)
         self.by_pos = {}
         self.cell_by_id = {}
@@ -692,10 +747,11 @@ def search_index(B, county, manifest, orgs, site, where, tiles, hh):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "plan", "v2"))
-    ap.add_argument("--plan", default=os.path.join(ROOT, "data", "plan", "v2"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "plan", "v3"))
+    ap.add_argument("--plan", default=os.path.join(ROOT, "data", "plan", "v3"))
     ap.add_argument("--blocks", default=BLOCKS_JSON, help="blocks.json (default systems-lens/blocks.json; a test aid)")
     ap.add_argument("--spec", help="a spec file, instead of the one the plan's manifest spec_version names (a test aid)")
+    ap.add_argument("--previous", help="the plan whose addresses to keep where the building still stands (default: data/plan/v2 for plan-v3, none for older plans)")
     ap.add_argument("--zip", action="append", help="a v2 run's zip (repeat); default every data/runs/v2/medianville_*.zip")
     a = ap.parse_args()
     zips = sorted(a.zip or glob.glob(os.path.join(ROOT, "data", "runs", "v2", "medianville_*.zip")), key=date_of)
@@ -713,8 +769,10 @@ def main():
     orgs = load_orgs(zips)
     if len(hh) != spec["addressing"]["universe"]["household_ids"]:
         print("warning: %d households, the spec says %d" % (len(hh), spec["addressing"]["universe"]["household_ids"]), file=sys.stderr)
-    where, report, stats = assign_households(hh, B, spec, blocks_doc, pinned)
-    site, fixed, fallbacks, nb_misses = assign_orgs(orgs, B, spec)
+    previous = a.previous or (os.path.join(ROOT, "data", "plan", "v2") if manifest["plan_version"] == "plan-v3" else None)
+    homes, sites, was = load_previous(previous, B) if previous else ({}, {}, {})
+    where, report, stats = assign_households(hh, B, spec, blocks_doc, pinned, homes, was)
+    site, fixed, fallbacks, nb_misses = assign_orgs(orgs, B, spec, sites)
     tiles = Tiles(spec, B, county)
     reps = build_reps(hh, orgs, where, site, fixed, B, spec, county, tiles)
     os.makedirs(a.out, exist_ok=True)
@@ -754,6 +812,10 @@ def main():
         f.write("\n]}\n")
     doc = {"address_version": ADDRESS_VERSION, "plan_version": manifest["plan_version"], "spec_version": manifest["spec_version"], "dates": sorted(days),
            "universe": {"households": len(hh), "organizations": len(orgs)}, "by_district": stats, "blocks": report, "place_fallbacks": fallbacks, "neighbourhood_misses": sorted(nb_misses)}
+    if previous:
+        kept = sum(1 for i, u in homes.items() if where.get(i) == u)
+        doc["kept_from"] = {"plan": os.path.basename(os.path.normpath(previous)), "households_kept": kept, "households_moved": len(hh) - kept,
+                            "organizations_kept": sum(1 for o, b in sites.items() if site.get(o) == b), "organizations_moved": sum(1 for o in site if sites.get(o) != site[o])}
     with open(os.path.join(a.out, "assignment.json"), "w", encoding="utf-8", newline="") as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write("\n")

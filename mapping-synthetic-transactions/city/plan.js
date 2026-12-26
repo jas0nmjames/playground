@@ -1,6 +1,6 @@
 // ===== Medianville · the city plan in the viewer (wave 3a) =====
 // One small classic script, loaded with the page, that every view and the map sheet share:
-//   - loaders for the city plan (data/plan/v2 since wave 3v; PLAN is the one setting): the representative-building map at page load (real-day.js needs it to place
+//   - loaders for the city plan (data/plan/v3 since the growth era; PLAN is the one setting): the representative-building map at page load (real-day.js needs it to place
 //     households), and everything else (county.json, addresses, organization sites, building chunks) only on demand;
 //   - lookups: which district and neighbourhood a point is in, each district's and neighbourhood's centre, where a party lives;
 //   - where a record runs on the plan, and where a failure's × lands (decision 3.3 as revised in 3a);
@@ -8,9 +8,9 @@
 //   - the bridge between today's 20 × 20 Miniature (v3's board, rebuilt in wave 4) and the plan.
 // Nothing here draws. It needs no WebGL. Coordinates are plan metres: +x east, −z north.
 (function () {
-  // The plan the viewer reads. Plan-v1 (spec-v1.1) stays published in data/plan/v1/, but the lens blocks' centres and extents
-  // (systems-lens/blocks.json) are plan-v2's now, so viewing plan-v1 needs those from before wave 3v too.
-  const PLAN = 'v2';
+  // The plan the viewer reads. Plan-v2 stays published in data/plan/v2/ for the archived viewers. Plan-v1 (spec-v1.1) stays published in data/plan/v1/, but the lens blocks' centres and extents
+  // (systems-lens/blocks.json) are plan-v2's and v3's, so viewing plan-v1 needs those from before wave 3v too.
+  const PLAN = 'v3';
   const BASE = 'data/plan/' + PLAN + '/';
   const CHUNK = 300;
   const DNAME = { D1: 'Downtown', D2: 'Inner suburbs', D3: 'Outer suburbs', D4: 'Satellite city', D5: 'Rural town', D6: 'Open country' };
@@ -131,18 +131,20 @@
     }
     return (P.addr = { hh, org, bld });
   });
-  // A #place= link made before wave 3v names a plan-v1 building (it carries no plan=). Plan-v2's building-id-map-v1.csv
-  // maps every plan-v1 building that holds a household, an organization or a landmark to its plan-v2 building.
-  P.loadIdMap = once(async () => {
-    const rows = parseCSV(await getText('building-id-map-v1.csv'));
+  // A #place= link names a building of the plan it was made on: plan-v1 when it carries no plan= (before wave 3v), plan-v2 with plan=v2.
+  // The plan's building-id-map-v1.csv maps every plan-v1 building that holds a household, an organization or a landmark to its building
+  // of today; building-id-map-v2.csv lists only the plan-v2 buildings that are gone, because the others keep their ids.
+  const idMap = (v) => once(async () => {
+    const rows = parseCSV(await getText('building-id-map-' + v + '.csv'));
     const m = new Map(); for (let k = 1; k < rows.length; k++) m.set(rows[k][0], rows[k][1]);
     return m;
   });
+  const ID_MAPS = { v1: idMap('v1'), v2: idMap('v2') };
   P.placeFromLink = async (id, plan) => {
     if (!id) return null;
     if ((plan || 'v1') === PLAN) return id;
-    if (PLAN === 'v1') return null;
-    return (await P.loadIdMap()).get(id) || null;
+    const from = plan || 'v1'; if (!ID_MAPS[from]) return null;
+    return (await ID_MAPS[from]()).get(id) || (from === 'v1' ? null : id);
   };
   P.buildingInfo = (id) => (P.addr ? P.addr.bld.get(id) || null : null);
 
@@ -268,7 +270,7 @@
   };
   P.failureTotal = () => { let n = 0; for (const p of PIN.map.values()) n += p.recs.length; return n; };
 
-  // ---------- the bridge to the Miniature (M8: plan-v2's own 24 × 18 board, data/plan/v2/miniature.js) ----------
+  // ---------- the bridge to the Miniature (M8: the plan's own 24 × 18 board, data/plan/v3/miniature.js) ----------
   // The Miniature's tiles carry the plan's district ids (D1 to D6), so a district id is its own key; the V3_ names stay for the callers
   // that haven't been renamed. Every representative building has its own building on the board (see H.repHome and H.repOrg).
   const V3_TO_D = { D1: 'D1', D2: 'D2', D3: 'D3', D4: 'D4', D5: 'D5', D6: 'D6' };

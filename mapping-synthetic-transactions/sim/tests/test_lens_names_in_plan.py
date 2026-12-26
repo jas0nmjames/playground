@@ -1,5 +1,5 @@
-"""The systems lens's text names the land only as plan-v2 has it (M8 track C4): every river, creek, run or branch the lens's blocks name is a
-water body in data/plan/v2/county.json, and no line names the creek plan-v1 had at Larkin's west end (Cutler Run is now a creek in
+"""The systems lens's text names the land only as the plan has it (M8 track C4): every river, creek, run or branch the lens's blocks name is a
+water body in data/plan/v3/county.json, and no line names the creek plan-v1 had at Larkin's west end (Cutler Run is now a creek in
 the south; Brannock Run is Larkin's). History stays in the lens; this only guards the names of places."""
 import json
 import os
@@ -8,7 +8,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 BLOCKS = json.load(open(os.path.join(ROOT, "systems-lens", "blocks.json"), encoding="utf-8"))
-COUNTY = json.load(open(os.path.join(ROOT, "data", "plan", "v2", "county.json"), encoding="utf-8"))
+COUNTY = json.load(open(os.path.join(ROOT, "data", "plan", "v3", "county.json"), encoding="utf-8"))
 
 
 def _strings(o):
@@ -22,7 +22,7 @@ def _strings(o):
             yield from _strings(v)
 
 
-def test_every_water_name_in_the_lens_is_in_plan_v2():
+def test_every_water_name_in_the_lens_is_in_the_plan():
     waters = {w["name"] for w in COUNTY["water"] if w.get("name")}
     found = set()
     for s in _strings(BLOCKS["blocks"]):

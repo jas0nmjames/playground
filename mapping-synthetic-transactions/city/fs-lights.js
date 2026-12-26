@@ -18,6 +18,7 @@ const modP = (n, m) => ((n % m) + m) % m;
 const SPEC = {
   larkin: { kinds: ['street', 'avenue'], step: 60 },
   ashford: { kinds: ['street', 'avenue'], step: 60 },
+  growth: { kinds: ['street', 'avenue', 'collector', 'court'], step: 60, near: 90 }, // its districts have other kits' homes too: lamps only by its own
   route9: { kinds: ['county'], step: 90, near: 160 }, // county roads carry no district: lamps only within 160 m of a farmstead
 };
 export function roadLamps(fine, list, cx, cz, county) {

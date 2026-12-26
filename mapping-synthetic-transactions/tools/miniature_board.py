@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The Miniature's board on A5 (M8, track A): writes data/plan/v2/miniature.js.
+"""The Miniature's board on A5 (M8, track A): writes data/plan/v3/miniature.js.
 
 Everything comes from three sources, with no randomness:
-  - reference/medianville-city-plan-spec.json: the 24 x 18 board and its cells (spec-v2, section 7);
-  - data/plan/v2/rep_buildings.csv: every representative building and its tile;
-  - data/plan/v2/chunks/*.json and county.json: each representative's model building (era kit, kind, height,
+  - reference/medianville-city-plan-spec.json: the 24 x 18 board and its cells (section 7);
+  - data/plan/v3/rep_buildings.csv: every representative building and its tile;
+  - data/plan/v3/chunks/*.json and county.json: each representative's model building (era kit, kind, height,
     neighbourhood, street) and the landmarks' names.
 
 The river, rail, roads and creeks are routed along the gaps between the cells the spec names (Jason's choice 1B,
@@ -21,10 +21,10 @@ import csv, glob, heapq, json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SPEC = os.path.join(ROOT, 'reference', 'medianville-city-plan-spec.json')
-PLAN = os.path.join(ROOT, 'data', 'plan', 'v2')
+PLAN = os.path.join(ROOT, 'data', 'plan', 'v3')
 OUT = os.path.join(PLAN, 'miniature.js')
 
-DNAMES = {}  # district names, filled from plan-v2's county.json in load()
+DNAMES = {}  # district names, filled from the plan's county.json in load()
 
 # The proper-name rule of decision 3.36 (city/fs-fine.js, signText): history is never lettered on the land.
 JOIN = {'and', 'of', 'the', 'at', 'on', 'in', '&', '–', '-'}
@@ -48,7 +48,8 @@ FEATURES = [
          via=[(['farms-nw', 'farms-n'], ['dunmore', 'crossroads', 'millrace']), (['uplands'], ['downtown']),
               (['farms-ne'], ['kettle-creek', 'beyond-interstate', 'ashford'])]),
     dict(id='interstate', name='Interstate', kind='interstate', src='edge:N', dst='edge:S',
-         via=[(['kettle-creek', 'garfield-park'], ['beyond-interstate']), (['stonebridge'], ['lakeshore'])], straight=True),
+         via=[(['kettle-creek', 'garfield-park'], ['beyond-interstate']), (['stonebridge'], ['lakeshore'])], straight=True,
+         cols=(16, 18)),  # east of the inner suburbs, whatever stands there: the representatives on it move
     dict(id='freight-rail', name='Freight main line', kind='rail', src='edge:E', dst='cell:millrace',
          beside='ash-river', inside=['downtown'], via=[(['farms-ne'], ['ashford', 'beyond-interstate', 'kettle-creek'])]),
     dict(id='freight-rail-west', name='Freight main line', kind='rail', src='feat:freight-rail', src_near='millrace',
@@ -184,6 +185,7 @@ def build():
         if cid and C[cid]['role'] != 'farms' and not inside: c += 2.0
         if spec.get('via') and any(corridor(x, y, A, B) for A, B in spec['via']): c *= 0.35
         if inside: c *= 0.5
+        if spec.get('cols') and not spec['cols'][0] <= x <= spec['cols'][1]: c += 200.0
         if spec.get('beside'):
             if spec['beside'] in here: c += 6.0
             elif any(spec['beside'] in feat.get((x + dx, y + dy), []) for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))): c *= 0.3
@@ -446,7 +448,7 @@ def build():
     toll = dict(tile=list(pk[ti]), along='x' if abs(b2[0] - a[0]) >= abs(b2[1] - a[1]) else 'y')
 
     outside = dict(rep='M-OUT', edge='west', row=out_row, label='To other towns', orgs=out_rep['stands'])
-    return dict(plan_version='plan-v2', spec_version='spec-v2', generator='tools/miniature_board.py', nx=nx, ny=ny,
+    return dict(plan_version='plan-v3', spec_version='spec-v3', generator='tools/miniature_board.py', nx=nx, ny=ny,
                 districts=districts, cells=out_cells, tiles=tiles, reps=out_reps, features=features,
                 outside=outside, toll=toll,
                 moved=[dict(rep=m[0], was=list(m[1]), now=list(m[2]), by=m[3]) for m in moved],
@@ -456,8 +458,8 @@ def build():
 
 def render(board):
     body = json.dumps(board, ensure_ascii=False, separators=(',', ':'))
-    return ('// The Miniature\'s board on A5: written by tools/miniature_board.py from spec-v2\'s cells, rep_buildings.csv and\n'
-            '// plan-v2. Do not edit by hand; run the tool.\nwindow.MV_BOARD = ' + body + ';\n')
+    return ('// The Miniature\'s board on A5: written by tools/miniature_board.py from spec-v3\'s cells, rep_buildings.csv and\n'
+            '// plan-v3. Do not edit by hand; run the tool.\nwindow.MV_BOARD = ' + body + ';\n')
 
 
 def main():

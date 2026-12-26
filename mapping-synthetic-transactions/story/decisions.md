@@ -800,6 +800,17 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
 - **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
 
+### 3.83 The 1965–90 growth era is built along the roads
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
+- **A call made by eye:** Jason picked the layout along the roads over one belt to the south, and the colors of today, fifty years on, over the colors of the year they were built: original wood and brick beside homes that have since been painted, re-sided and re-roofed.
+- **People move once, on paper:** 9,390 households change address, inside their own district, and none of their records change. Everyone whose building still stands keeps their address. That is more than the 3,000 homes, because reshaping the inner suburbs moves most of their households too; doing both at once means nobody moves twice.
+- **What stays put:** the six mapped blocks of the Systems lens, Larkin Avenue included. The number of homes in each district is the same as before: the new homes come from outer-suburb phases dated 1991–92 and 2006 on, whose land goes back to fields.
+- **Old links still work:** a link made on either earlier plan opens the building that now holds the same people or organization. Plan-v2 stays published for the archived viewers.
+- **Not built:** the mall and the low offices of the time.
+- **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
+- **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

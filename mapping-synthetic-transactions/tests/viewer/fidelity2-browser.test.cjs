@@ -53,7 +53,7 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
     const ph = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true });
     await ph.page.goto(url + '?intro=0'); await ph.page.waitForTimeout(2500);
     await ph.page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; App.setPlaying(false); v.setQuality('high'); });
-    for (const [x, z] of [[3048, 2048], [-2102, 6784], [300, 400], [-2010, 7315], [2500, 1990], [2632, 5642]]) { // plan-v2: Larkin, Fox Hollow, Downtown, Hollow Commons, Larkin's west end, the toll plaza
+    for (const [x, z] of [[3048, 2048], [-2102, 6784], [300, 400], [-2010, 7315], [2500, 1990], [2632, 5642]]) { // the city plan: Larkin, Fox Hollow, Downtown, Hollow Commons, Larkin's west end, the toll plaza
       await ph.page.evaluate(([x, z]) => FullView.flyTo({ x, z, h: 120, heading: 0, pitch: 40 }, { instant: true }), [x, z]);
       await wait(ph.page, () => FullView._state().detail.length >= 2); await ph.page.waitForTimeout(3000);
     }

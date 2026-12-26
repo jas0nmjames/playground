@@ -1,13 +1,13 @@
 ---
 status: design record
-version: plan-v2 and plan-v1 (data format), address-v1 (assignment)
-date: 2026-12-01
+version: plan-v3, plan-v2 and plan-v1 (data format), address-v1 (assignment)
+date: 2026-12-26
 ---
 # Medianville city plan as data
 
 **Plan `plan-v1` and addresses `address-v1`, from spec `spec-v1.1`, 2026-12-01.** Wave 2 of 6. This record says what is in `data/plan/v1/`, what every field means, how ids and chunks work, how big the files are, and how to make them again. Nothing here is drawn yet: wave 3 builds the Full scale city on it, and wave 4 rebuilds the Miniature on it.
 
-**Plan `plan-v2`, from spec `spec-v2` (A5, the valley city), 2026-12-08 (wave 3v).** `data/plan/v2/` has the same files and format as plan-v1, written by the same tools, and is the plan the viewer reads (`PLAN` in `city/plan.js`, [decision 5.9](../story/decisions.md#59-plan-versions-side-by-side-and-a-building-id-map)). Plan-v1 stays in `data/plan/v1/`, untouched, with its frozen spec [spec-v1.1](medianville-city-plan-spec-v1.1.md); `tools/city_plan.mjs` now builds plan-v2, and plan-v1 regenerates from the commit before wave 3v (`b682375`). What differs in plan-v2:
+**Plan `plan-v2`, from spec `spec-v2` (A5, the valley city), 2026-12-08 (wave 3v).** `data/plan/v2/` has the same files and format as plan-v1, written by the same tools, and was the plan the viewer read until plan-v3 (`PLAN` in `city/plan.js`, [decision 5.9](../story/decisions.md#59-plan-versions-side-by-side-and-a-building-id-map)). Plan-v1 stays in `data/plan/v1/`, untouched, with its frozen spec [spec-v1.1](medianville-city-plan-spec-v1.1.md); plan-v1 regenerates from the commit before wave 3v (`b682375`), plan-v2 from the viewer v8 release (`adee68a`). What differs in plan-v2:
 
 - **`county.json`** gains `floodplains` (Brannock Run's) and `terrain` (spec-v2's terrain formula and the north bluff, as data; nothing is lifted by it yet). `water` lists the Ash River, Cutler Run, the ten new creeks (each with `greenbelt_m`) and Weller Reservoir (a closed ring, `kind: "reservoir"`). New road kinds: `boulevard` (D3's three), `ramp` (the interchanges) and D3 `arterial`s, which are the mile roads inside an outer-suburb community. D2's and D3's `districts[].outline` are lists of polygons (D2's six tracts and the airfield; D3's four communities with the toll plaza and the sites, the holdout farms cut out as D6).
 - **One road network**: every road joins one network as the viewer's router (`city/route.js`) sees it. After the buildings stand, the generator gives each piece the router can't reach (a phase's separate streets, a site's drives, a tract grid cut by a creek, Northside cut off by the river margin, and plan-v1's ten small islands in Ashford and Dunmore) one short connector: a road record of one of its own streets, carried straight on from a dead end or run by the shortest clear line to the network. There are 75, from 21 to 268 m; none touches a building, the interstate, a ramp, the Parkway, a runway or a keep-out, and none crosses the Ash River (Northside joins the grid on its own bank through North Hawthorn Street, and that grid reaches the bridges). 53 are in D3, 9 in D2, 5 in D4, 2 each in D1 and D5, and 4 on county and section roads. They add road records only; no building, number or address changes. Check: `screenshots/wave3v/road-connectors-check.png`.
@@ -15,6 +15,13 @@ date: 2026-12-01
 - **`cell`**: in D2 it is `[i, j]` in the grid of the building's own tract (the neighbourhood says which tract); D3 buildings have no `cell` (phases replaced the 800 m pods).
 - **Ids**: building ids are renumbered. **`building-id-map-v1.csv`** (`v1_building_id,v2_building_id,why`, `why` = `household`, `organization` or `landmark`) maps each of plan-v1's 35,156 buildings that hold a household, an organization or a landmark to the plan-v2 building that holds most of the same parties (or, for a landmark, its nearest building with the same landmark id; `d2-cutler-run-floodplain` is now `d2-brannock-run-floodplain`). It is written by `tools/building_id_map.py` and read by the viewer for `#place=` links without `plan=`.
 - **Tag sidecars**: `data/runs/v2/tags-v2.1/` depends on the lens rules and `block-households.csv`, not on the plan; recomputed for plan-v2 it is byte-identical, so there is no new sidecar version.
+
+**Plan `plan-v3`, from spec `spec-v3` (the 1965–90 growth era), 2026-12-26.** `data/plan/v3/` has the same files and format and is the plan the viewer reads. Plan-v2 stays in `data/plan/v2/`, untouched, because the archived viewers v6 and v7 read it. What differs in plan-v3:
+
+- **How it is built**: `tools/city_plan.mjs` builds plan-v2's city draw for draw, then `growthEra()` takes away what the spec vacates and builds the new pieces. A building outside them keeps its id, look and place. New buildings get new ids after the last one plan-v2 used, so **an id never names two different buildings** in plan-v2 and plan-v3.
+- **`era_kit: "growth"`** on the new homes, apartments and shops (`model`: `splitfoyer`, `ranch`, `contemporary`, `garagefront`, `townhouse_mansard`, `townhouse_gable`, `apartment`, `strip`), and a new `kind`, `townhouse`: one attached home, 6.2 m wide. `city/fs-era-growth.js` draws them.
+- **Addresses**: `tools/assign_addresses.py` first keeps every household and organization whose building stands unchanged (`--previous`, default `data/plan/v2`), then places the rest, in their old neighborhood while it has room. `assignment.json`'s `kept_from` counts both.
+- **Id maps**: `building-id-map-v1.csv` and `building-id-map-v2.csv` (`old_building_id,building_id,why`). The plan-v2 map lists only the 7,875 buildings that are gone; any other plan-v2 id is still right. The viewer reads the first for `#place=` links without `plan=`, the second for `plan=v2`.
 
 The source of truth for geography, districts, landmarks, streets and the addressing rules is [`medianville-city-plan-spec.md`](medianville-city-plan-spec.md) and its JSON. This record covers only the data the build writes.
 
@@ -163,16 +170,19 @@ What `assignment.json` reports. Overflow is accepted where the lab's form can't 
 ## Regenerating
 
 ```
-node tools/city_plan.mjs                 # writes data/plan/v2/ (manifest, county, chunks)
-python3 tools/assign_addresses.py        # writes the address files into data/plan/v2/
-python3 tools/building_id_map.py         # writes data/plan/v2/building-id-map-v1.csv
-python3 tools/miniature_board.py         # writes data/plan/v2/miniature.js (the Miniature's board)
+node tools/city_plan.mjs                 # writes data/plan/v3/ (manifest, county, chunks)
+python3 tools/assign_addresses.py        # writes the address files into data/plan/v3/
+python3 tools/building_id_map.py         # writes data/plan/v3/building-id-map-v1.csv and -v2.csv
+python3 tools/miniature_board.py         # writes data/plan/v3/miniature.js (the Miniature's board)
+python3 tools/lens_footprints.py         # writes data/plan/v3/lens-footprints.json
 python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 ```
 
-The tests read plan-v2; `MEDIANVILLE_PLAN=v1` points them at plan-v1 and spec-v1.1. To regenerate plan-v1, check out `b682375` and run the first two commands there.
+The tests read plan-v3; `MEDIANVILLE_PLAN=v1` or `v2` points them at an older plan and its frozen spec. To regenerate an older plan, check out `b682375` (plan-v1) or `adee68a` (plan-v2) and run the commands there.
 
 ## Sizes
+
+`plan-v3`: 38,000 buildings in 2,912 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Homes in each district are as in plan-v2; D2 has 6 fewer apartment units to spare and 16 fewer buildings. Generation takes about 12 seconds.
 
 `plan-v2`: 38,016 buildings in 2,903 chunk files, plus `county.json` and `manifest.json`: 14.3 MB in all. Generation takes about 11 seconds (most of it joining the road islands, which rebuilds the viewer's road graph once per connector); the address step about 9 seconds.
 

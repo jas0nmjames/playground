@@ -1,6 +1,6 @@
-"""Wave 2, step 1: the city plan as data (tools/city_plan.mjs -> data/plan/v2/; plan-v1 with MEDIANVILLE_PLAN=v1).
+"""Wave 2, step 1: the city plan as data (tools/city_plan.mjs -> data/plan/v3/; an older plan with MEDIANVILLE_PLAN=v1 or v2).
 
-Format: reference/medianville-city-plan-data.md. Rules: reference/medianville-city-plan-spec.md (spec-v2; spec-v1.1 for plan-v1).
+Format: reference/medianville-city-plan-data.md. Rules: reference/medianville-city-plan-spec.md (spec-v3; an older plan has its own frozen spec).
 """
 import collections
 import glob
@@ -46,7 +46,7 @@ def first_fit_neighbourhood(pt, did):
 # ---------- files ----------
 def test_manifest_lists_every_file_with_its_hash():
     m = manifest()
-    assert m["plan_version"] == "plan-" + PLAN and m["spec_version"] == spec()["version"] == {"v1": "spec-v1.1", "v2": "spec-v2"}[PLAN]
+    assert m["plan_version"] == "plan-" + PLAN and m["spec_version"] == spec()["version"] == {"v1": "spec-v1.1", "v2": "spec-v2", "v3": "spec-v3"}[PLAN]
     assert m["chunk_m"] == 300
     listed = {f["path"]: f for f in m["files"]}
     on_disk = {"county.json"} | {"chunks/" + os.path.basename(p) for p in glob.glob(os.path.join(PLAN_DIR, "chunks", "*.json"))}
@@ -86,7 +86,7 @@ def test_buildings_have_ids_keys_and_rounding():
             assert abs(b[k] * 10 - round(b[k] * 10)) < 1e-6, (b["building_id"], k)
         assert abs(b["ry"] * 1000 - round(b["ry"] * 1000)) < 1e-6
         assert b["use"] in RECORD_USES | {"scenery", "outbuilding"}
-        assert b["era_kit"] == ERA_KIT[b["district"]] and b["model"] and isinstance(b["recipe"], int) and 0 <= b["recipe"] < 2 ** 32
+        assert b["era_kit"] in (ERA_KIT[b["district"]], "growth" if PLAN == "v3" and b["district"] in ("D2", "D3") else None) and b["model"] and isinstance(b["recipe"], int) and 0 <= b["recipe"] < 2 ** 32
         if b["use"] in RECORD_USES:
             assert b["street_id"] and b["street"] and isinstance(b["number"], int) and b["number"] > 0 and b["side"] in ("L", "R"), b["building_id"]
         if b["use"] in ("home", "gq"):
@@ -295,7 +295,7 @@ def test_toll_plaza_spans_hollow_parkway_with_lanes_along_it():
 
 
 # Larkin at Ninth, and the part of D2 the spur splits: spec-v1.1's one grid, or spec-v2's Garfield Park tract
-NINTH = {"v1": (922, 1976), "v2": (4099, 2038)}[PLAN]
+NINTH = {"v1": (922, 1976), "v2": (4099, 2038), "v3": (4099, 2038)}[PLAN]
 
 
 def split_tract(pt, b=None):
