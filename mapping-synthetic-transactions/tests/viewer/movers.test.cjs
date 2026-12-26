@@ -16,7 +16,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
   assert.ok(MV.fullCap('light') > 0 && MV.fullCap('light') < MV.fullCap('balanced'), 'a small cap on Light');
   // the router: routes follow streets (never shorter than the straight line), on the real county
   const fs = require('fs'), { Router } = require(path.join(__dirname, '..', '..', 'city', 'route.js'));
-  const county = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v2', 'county.json')));
+  const county = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v3', 'county.json')));
   const R = new Router(county.roads); await R.build(6000, () => Promise.resolve());
   console.log('router', JSON.stringify(R.stats));
   assert.ok(R.stats.nodes > 30000 && R.stats.components < 30, 'the road graph is built and nearly one piece');

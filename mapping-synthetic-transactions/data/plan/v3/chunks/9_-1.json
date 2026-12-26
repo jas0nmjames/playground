@@ -1,0 +1,4 @@
+{"plan_version":"plan-v3","chunk":[9,-1],"buildings":[
+{"building_id":"D2-007512","district":"D2","neighbourhood":"Garfield Park","kind":"house","use":"home","x":2960.6,"z":-1.8,"ry":0.085,"w":8.6,"d":9.2,"h":3.4,"era_kit":"larkin","model":"ranch","recipe":1396834706,"street_id":"D2-garfield-north-ew00","street":"Rail Street","number":413,"side":"R","along":782,"cell":[3,0],"tenure_class":"house","units":[""]},
+{"building_id":"D2-007513","district":"D2","neighbourhood":"Garfield Park","kind":"house","use":"home","x":2978.6,"z":-2.7,"ry":0.085,"w":11.3,"d":10.6,"h":6,"era_kit":"larkin","model":"split","recipe":1077031245,"street_id":"D2-garfield-north-ew00","street":"Rail Street","number":415,"side":"R","along":800,"cell":[3,0],"tenure_class":"house","units":[""]}
+]}

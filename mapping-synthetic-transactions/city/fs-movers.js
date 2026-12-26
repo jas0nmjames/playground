@@ -234,6 +234,14 @@ export function makeMovers(scene, view, env) {
     cache.set(r, t); return t;
   };
   const dseg = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz, t = L2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / L2)) : 0; return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t); };
+  // whether a trip's whole line lies further than `reach` from the camera: most trips under way do (the county is wide, the view is not), and
+  // telling so from the line's bounds is far cheaper than working out where along it the trip is. `o` is a route or a driven line: its
+  // bounds are kept on it. A car runs beside its centre line, so a line's bounds are widened by its largest offset and its wheelbase
+  const boundsOf = (o, xs, zs, pad) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < xs.length; i++) { const x = xs[i], z = zs[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } return (o.bounds = [x0 - pad, x1 + pad, z0 - pad, z1 + pad]); };
+  const outOfReach = (o, cam, reach) => {
+    const b = o.bounds || (o.pts ? boundsOf(o, o.pts.map((p) => p[0]), o.pts.map((p) => p[1]), 1) : boundsOf(o, o.X, o.Z, o.G.reduce((m, g) => Math.max(m, Math.abs(g)), 0) + o.wb + 1));
+    const dx = Math.max(b[0] - cam.x, 0, cam.x - b[1]), dz = Math.max(b[2] - cam.z, 0, cam.z - b[3]); return dx * dx + dz * dz > reach * reach;
+  };
   const lowerBound = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]._t < t) lo = m + 1; else hi = m; } return lo; };
 
   // ---- the walks a record's journey implies (legs.csv, read by real-day.js into H.legs) ----
@@ -297,7 +305,7 @@ export function makeMovers(scene, view, env) {
           g.r = Object.create(r, { _mk: { value: 1 }, _t: { value: g.t0 + g.dur }, _look: { value: g.look }, _leg: { value: g.kind } });
           g.tr = { a: g.R.pts[0], b: g.R.pts[g.R.pts.length - 1] }; // its own ends (a car's driven line stays the car's)
         }
-        if (S.t > g.t0 + g.dur) continue;
+        if (S.t > g.t0 + g.dur || outOfReach(g.R, cam, viewR * 1.25)) continue;
         MVRoute.Router.at(g.R, (S.t - g.t0) * 60 * g.look.speed, pos0);
         const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;
         out.push({ d, r: g.r, id: r.record_id, tr: g.tr, R: g.R, look: g.look, durMin: g.dur, leg: g });
@@ -330,6 +338,7 @@ export function makeMovers(scene, view, env) {
         if (car && tr.L !== undefined && tr.legsN !== legsN()) tr.L = undefined; // the walks (legs.csv) came after the line: build it again
         if (car && tr.L === undefined) { if (S.t < r._t - (R.len / look.speed / 60) * 2 - 1) continue; const dd = dseg(cam.x, cam.z, tr.a, tr.b); if (dd <= viewR * 1.25) needLine.push([dd, tr, r, look]); continue; } // (a line's time is never twice the plain one: only trips that may be under way)
         const dur = car && tr.L ? tr.L.D.T / 60 : R.len / look.speed / 60, tEnd = car && tr.L ? tr.tEnd : r._t; if (S.t < tEnd - dur || S.t > tEnd) continue;
+        if (outOfReach(car && tr.L ? tr.L.D : R, cam, viewR * 1.25)) continue;
         if (car && tr.L) MVRoute.Drive.at(tr.L.D, (S.t - tEnd + dur) * 60, pos0); else MVRoute.Router.at(R, (S.t - r._t + dur) * 60 * look.speed, pos0);
         // a car already on screen keeps its place against the cap a little longer than a newcomer, so the set does not flicker at its edge
         const d = Math.hypot(pos0.x - cam.x, pos0.z - cam.z); if (d > viewR * 1.25) continue;

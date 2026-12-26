@@ -786,7 +786,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
 </div>
-<script src="data/plan/v2/miniature.js"></script>
+<script src="data/plan/v3/miniature.js"></script>
 <script>// ===== Medianville in Motion v3 · shared city plan, parties, placeholder day, record language =====
 // Everything here is deterministic, so the Miniature and the Map draw the same city.
 (function () {
@@ -802,11 +802,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
   const pad = (n, w) => String(n).padStart(w, '0');
 
-  // ---------- the board: plan-v2's Miniature layout, 24 × 18 (data/plan/v2/miniature.js; M8 A2) ----------
+  // ---------- the board: the city plan's Miniature layout, 24 × 18 (data/plan/v3/miniature.js; M8 A2) ----------
   // Everything below comes from window.MV_BOARD (tiles, features, cells, representatives); no position or name is set by hand.
   // A tile's district is its cell's (D1 to D6); tiles in no cell take the nearest cell's.
   const B = (H.BOARD = window.MV_BOARD);
-  if (!B || !B.tiles) throw new Error('data/plan/v2/miniature.js did not load');
+  if (!B || !B.tiles) throw new Error('data/plan/v3/miniature.js did not load');
   H.DISTRICTS = {}; for (const d in B.districts) H.DISTRICTS[d] = B.districts[d].name;
   const NX = (H.NX = B.nx), NY = (H.NY = B.ny);
   H.N = NX;
@@ -1202,7 +1202,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         for (const u of [-0.32, -0.22, -0.12]) { const [a, c] = P2(u, -0.3); put('box', a, Y0, c, 0.06, 0.07, 0.06, '#4c6a52', F.rot); }
         break;
       }
-      // ----- M8: the era kits at Miniature scale (plan-v2's building kinds) -----
+      // ----- M8: the era kits at Miniature scale (the city plan's building kinds) -----
       case 'ranch': { // D2, Larkin: one storey, long and low, a garage at one end
         const wall = pick(PASTEL), roofC = pick(['#4a4f5a', '#5b4a44', '#3d4655', '#6a5a4c']);
         const b = blk(F, -0.1, 0.04, 0.5, 0.26, 0.095, wall, { floors: 1, roof: 'gable', rh: 0.055, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
@@ -1312,7 +1312,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const bk = r.bk;
     if (r.kind === 'home' || r.kind === 'gq') {
       switch (bk) {
-        case 'rowhouse': return 'rowhouse';
+        case 'rowhouse': case 'townhouse': return 'rowhouse';
         case 'threeflat': return 'threeflat';
         case 'apartment': case 'garden_apartment': case 'shelter': return 'apartment';
         case 'midrise': return 'midrise';
@@ -1325,7 +1325,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         case 'jail': return 'jail';
         case 'bunkhouse': return 'bunk';
         case 'group_home': case 'treatment_house': return 'house';
-        default: return { larkin: 'ranch', fox: 'house', dunmore: 'farmhouse', ashford: 'cottage', route9: 'farmstead', pelham: 'house' }[r.kit] || 'house';
+        default: if (r.kit === 'growth') return r.h < 4.5 ? 'ranch' : 'house'; // the 1965–90 tracts
+          return { larkin: 'ranch', fox: 'house', dunmore: 'farmhouse', ashford: 'cottage', route9: 'farmstead', pelham: 'house' }[r.kit] || 'house';
       }
     }
     switch (bk) {
@@ -2030,7 +2031,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     async loadDoc() {
       if (this.doc) return this.doc;
       try { const res = await fetch('systems-lens/blocks.json'); if (res.ok) this.doc = await res.json(); } catch (e) { /* the lens says so when opened */ }
-      try { const res = await fetch('data/plan/v2/lens-footprints.json'); if (res.ok) this.foot = (await res.json()).blocks; } catch (e) { /* no outline on the board, nothing else changes */ }
+      try { const res = await fetch('data/plan/v3/lens-footprints.json'); if (res.ok) this.foot = (await res.json()).blocks; } catch (e) { /* no outline on the board, nothing else changes */ }
       if (this.doc) $('#lens-block').innerHTML = this.doc.blocks.map((b) => `<option value="${b.id}">${esc(b.name)} · ${esc((b.districtName || b.district).split(' and ')[0])}</option>`).join('');
       return this.doc;
     },
@@ -4064,7 +4065,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) });
   };
+  // Full scale's two large files (the county and the far city, about 0.8 MB on the wire), fetched into the browser's cache once the day is in
+  // and the page is idle, so the first switch opens sooner. Only on a computer with a fast connection: never on a phone, a tablet or with Save-Data
+  let fetchedAhead = false;
+  App.fetchAhead = () => {
+    const c = navigator.connection; if (fetchedAhead || fullP || noGL || !matchMedia('(hover: hover) and (pointer: fine)').matches || (c && (c.saveData || (c.effectiveType && c.effectiveType !== '4g')))) return false;
+    fetchedAhead = true; for (const f of ['county.json', 'far.json']) fetch(MVPlan.BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {});
+    return true;
+  };
   App.useDay = () => {
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => App.fetchAhead()), 4000);
     Idx.reset(); Hash.ready = false;
     if (Sheet.stack.length) Sheet.close(true);
     S.selId = null; S.hhDay = null; S.selPin = null; histDrawnAt = -1;
@@ -4080,7 +4090,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   App.followHousehold = followHousehold;
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
-  // day, paused just after its last record; #place=<building id>&plan=v2 opens the place (without plan=, a plan-v1 id, translated); t seeks and cam sets the camera. All
+  // day, paused just after its last record; #place=<building id>&plan=v3 opens the place (plan=v2 or none: that plan's id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
   async function openFromHash() {
     const hp = Hash.parse();
@@ -4119,14 +4129,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (smallScreen()) openDrawer(true);
       }
     }
-    // a link without plan= predates plan-v2: its building id is plan-v1's, translated by the plan's id map
+    // a link without plan= names a plan-v1 building and one with plan=v2 a plan-v2 building; the plan's id maps translate both
     let placeB = null; // (a home opens as its household in the Miniature: remember its building, as search does, so the link keeps place=)
     if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { placeB = b; setPlaying(false); await openPlace(b, scene()); const top = Sheet.stack[Sheet.stack.length - 1]; if (top && top.type === 'party' && typeof Find !== 'undefined') Find.hint = { top, b }; } } catch (e) { console.warn('place link', e); } }
-    // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera from before plan-v2 (no plan=) stood
-    // over plan-v1's land: with a place, look at its plan-v2 building instead (same height and heading)
+    // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera that stood over an older plan's land
+    // looks at the place's building of today instead (same height and heading), if that building has moved
     if (hp.cam4 && hp.view === 'full') {
       let c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] };
-      if (!hp.plan && placeB) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
+      if (placeB && (!hp.plan || placeB !== hp.place)) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
       if (views.full) views.full.setCam(c); else pendingCam = c;
     }
     else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
@@ -4599,7 +4609,7 @@ function buildWater() {
 // (city/mapsheet.js); the other faces are plain paper. Nothing is placed past the board's edge, not even v3's table (Jason, Dec 3):
 // the board stands on its own in the sky's haze, which shows below the horizon.
 const SHEET = { paper: '#FBF9F4', ink: '#0E1B2E', ink2: '#5B6676', wash: '#5D7393', font: 'Figtree, "Hanken Grotesk", system-ui, sans-serif' };
-// M8: the board is 24 × 18 tiles (plan-v2's Miniature layout) with a margin round it: 0.6 north and east, 1.7 west (the out-of-town
+// M8: the board is 24 × 18 tiles (the city plan's Miniature layout) with a margin round it: 0.6 north and east, 1.7 west (the out-of-town
 // arrow and label) and 1.5 south (the index and the key line). The board's centre is not the tiles' centre.
 const NXT = H.NX, NYT = H.NY, MG = { n: 0.6, e: 0.6, w: 1.7, s: 1.5 };
 const BOARD = { w: NXT + MG.w + MG.e, d: NYT + MG.n + MG.s, h: 0.2, r: 0.08, cx: (MG.e - MG.w) / 2, cz: (MG.s - MG.n) / 2 };
@@ -4756,6 +4766,7 @@ function updateLabels(S) {
     LBL.v.copy(s.position).project(camera);
     const sx = (LBL.v.x * 0.5 + 0.5) * Wc, sy = (-LBL.v.y * 0.5 + 0.5) * Hc, hpx = em * u.chk, wpx = em * u.cwk;
     u.x0 = sx - wpx / 2 - 3; u.x1 = sx + wpx / 2 + 3; u.y0 = sy - hpx - 2; u.y1 = sy + 2; u.em = em; u.sx = sx; u.sy = sy; u.depth = depth;
+    if (u.x1 < 0 || u.x0 > Wc || u.y1 < 0 || u.y0 > Hc) { u.on = s.visible = false; if (u.stem) u.stem.visible = u.dot.visible = false; continue; } // off the screen: nothing to draw or to make room for
     order.push(s);
   }
   order.sort((p, q) => p.userData.rank - q.userData.rank || q.userData.y1 - p.userData.y1);

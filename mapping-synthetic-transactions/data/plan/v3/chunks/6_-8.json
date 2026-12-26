@@ -1,0 +1,5 @@
+{"plan_version":"plan-v3","chunk":[6,-8],"buildings":[
+{"building_id":"D3-009161","district":"D3","neighbourhood":"Whippletree","kind":"house","use":"home","x":2054.7,"z":-2102.2,"ry":0.899,"w":12.9,"d":10.2,"h":5.2,"era_kit":"growth","model":"contemporary","recipe":2813342445,"street_id":"ge-wt-1-k1-0","street":"Whippletree Buggy Lane","number":141,"side":"R","along":567.4,"tenure_class":"house","units":[""]},
+{"building_id":"D3-009182","district":"D3","neighbourhood":"Whippletree","kind":"house","use":"home","x":2013.6,"z":-2109.4,"ry":-2.256,"w":12,"d":9.1,"h":6.2,"era_kit":"growth","model":"splitfoyer","recipe":1494845616,"street_id":"ge-wt-1-k1-0","street":"Whippletree Buggy Lane","number":140,"side":"L","along":547.2,"tenure_class":"house","units":[""]},
+{"building_id":"D3-009183","district":"D3","neighbourhood":"Whippletree","kind":"house","use":"home","x":2024.8,"z":-2126.1,"ry":-2.243,"w":12.1,"d":12.6,"h":6.6,"era_kit":"growth","model":"garagefront","recipe":3308160116,"street_id":"ge-wt-1-k1-0","street":"Whippletree Buggy Lane","number":142,"side":"L","along":567.5,"tenure_class":"house","units":[""]}
+]}
