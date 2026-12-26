@@ -12,10 +12,14 @@ for (const it of [...M.FOODS, ...M.CLOSERS]) assert.ok(prices.has(it[1]), `${it[
 
 // ---- the steps
 const gas = { job_category: 'transportation.gas_fill_up', payment_method: 'debit', amount_paid_by_user: 44.03, timestamp_local: '2027-03-03T05:02:00' };
-const g = M.settle(gas, { held_amount: '125.00', charged_at: '2027-03-03T05:08:00', posted_at: '2027-03-04T03:00:00' });
-assert.deepStrictEqual(g.steps.map((s) => `${s.at} ${s.head}`), ['Wed 5:02 a.m. Held: $125.00', 'Wed 5:08 a.m. Pending: $44.03', 'Thu 3:00 a.m. Posted: $44.03']);
+const g = M.settle(gas, { authorized_amount: '125.00', authorized_at: '2027-03-03T04:56:00', posted_at: '2027-03-04T03:00:00' });
+assert.deepStrictEqual(g.steps.map((s) => `${s.at} ${s.head}`), ['Wed 4:56 a.m. Held: $125.00', 'Wed 5:02 a.m. Pending: $44.03', 'Thu 3:00 a.m. Posted: $44.03']);
 assert.deepStrictEqual([g.call.time, g.call.more], ['about 22 hours', '$80.97 more than the gas cost']);
-const meal = M.settle({ ...gas, job_category: 'food.sit_down_restaurant', payment_method: 'credit', amount_paid_by_user: 60 }, { held_amount: '50', tip_amount: '10', posted_at: '2027-03-05T03:00:00' });
+const early = M.settle(gas, { authorized_amount: '125.00', hold_released_at: '2027-03-03T07:02:00', posted_at: '2027-03-04T03:00:00' });
+assert.deepStrictEqual([early.steps.map((s) => s.head), early.call.time], [['Held: $125.00', 'Pending: $44.03', 'Hold released', 'Posted: $44.03'], 'about 2 hours']);
+const late = M.settle(gas, { authorized_amount: '125.00', hold_released_at: '2027-03-05T03:00:00', posted_at: '2027-03-04T03:00:00' });
+assert.deepStrictEqual([late.steps.map((s) => s.head).slice(2), late.call.time], [['Posted: $44.03', 'Hold released'], 'about 2 days']);
+const meal = M.settle({ ...gas, job_category: 'food.sit_down_restaurant', payment_method: 'credit', amount_paid_by_user: 60 }, { authorized_amount: '50', tip_amount: '10', tip_added_at: '2027-03-03T06:10:00', posted_at: '2027-03-05T03:00:00' });
 assert.ok(/The tip added \$10\.00/.test(meal.steps[1].text) && !meal.call, 'a tip added later ties up nothing extra');
 assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle({ ...gas, payment_method: 'cash' }, { posted_at: '2027-03-04T03:00:00' }), null);
 
@@ -51,7 +55,7 @@ assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle(
     // ---- the steps, with a made-up row; a record without a row shows none
     const gasId = await page.evaluate(() => H.records.find((r) => r.job_category === 'transportation.gas_fill_up' && r.outcome === 'completed' && r.payment_method === 'debit').record_id);
     t = await sheet(gasId); assert.ok(!t.includes('How this payment settled') && t.includes('Breakdown'), 'no row, no steps');
-    await page.evaluate((id) => { const r = H.recById.get(id), q = H.records.find((x) => x._vk === 'fail' && x._t > r._t); H.cardTiming.set(id, { record_id: id, held_amount: '125.00', charged_at: r.timestamp_local, posted_at: '2027-03-04T03:00:00', led_to: q.record_id }); App.Sheet.close(true); }, gasId);
+    await page.evaluate((id) => { const r = H.recById.get(id), q = H.records.find((x) => x._vk === 'fail' && x._t > r._t); H.cardTiming.set(id, { record_id: id, authorized_amount: '125.00', posted_at: '2027-03-04T03:00:00', caused_record_id: q.record_id }); App.Sheet.close(true); }, gasId);
     t = await sheet(gasId); for (const w of ['How this payment settled', 'Held: $125.00', 'Posted: $', 'couldn’t be spent', 'What the hold led to']) assert.ok(t.includes(w), `the steps say ${w}`);
     await shot('steps-390');
     assert.deepStrictEqual(log.errors.filter((e) => !/WebGL/.test(e)), []); // this page runs without WebGL on purpose
