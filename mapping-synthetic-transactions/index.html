@@ -3455,6 +3455,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
 
   let viewSeq = 0;
+  let restTimer = 0;
   async function setView(v, opts) {
     if (opts === true) opts = { force: true };
     opts = opts || {};
@@ -3479,6 +3480,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const sk = document.getElementById('lg-stands'); if (sk) sk.hidden = v !== 'mini';
     const sf = document.getElementById('lg-flows'); if (sf) sf.hidden = v !== 'mini';
     fading = true; clearTimeout(fadeTimer); fadeTimer = setTimeout(() => (fading = false), S.rm ? 200 : 340);
+    // a phone hasn't the memory for both cities' buffers: once the fade is over, the one left behind lets go of its own (decision 3.92)
+    clearTimeout(restTimer); if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) restTimer = setTimeout(() => { const o = views[S.view === 'full' ? 'mini' : 'full']; if (o && o.rest) o.rest(); }, 800);
     S.hoverId = null; hideChip(); closeChooser();
     chromeFor(v);
     if (v === 'full' && !views.full) {
@@ -5880,6 +5883,8 @@ window.MiniView = {
   // o.quality: the view settings' quality level; Light draws the board's collar at 1024² instead of 2048²
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
+  // Full scale is on screen: give back the picture's buffers and the shadow map. The next frame drawn makes them again
+  rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); },
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
   followMover(id) { const a = agents.find((q) => !q.dead && id && idOf(q) === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
