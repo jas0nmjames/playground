@@ -97,7 +97,7 @@ These need a decision. None was changed.
 
 | Name | Where | Real match | Why it matters |
 |---|---|---|---|
-| Peachtree Street | Plan v1 and v2 street in Dunmore (D5), from the tree-name list in `tools/city_plan.mjs` | Peachtree Street, Atlanta; Peachtree City is about 10 mi from Fayetteville; "Peachtree" names hundreds of Georgia streets | The most Georgian street name there is, in a city modelled on Fayetteville's region (story/00-the-idea names Peachtree City). It points at the real place more than any other name in the plan. |
+| Peachtree Street (Medlar Street since plan v3) | Plan v1 and v2 street in Dunmore (D5), from the tree-name list in `tools/city_plan.mjs` | Peachtree Street, Atlanta; Peachtree City is about 10 mi from Fayetteville; "Peachtree" names hundreds of Georgia streets | The most Georgian street name there is, in a city modelled on Fayetteville's region (story/00-the-idea names Peachtree City). It points at the real place more than any other name in the plan. |
 | Cesar Estrada High School | organizations.csv and search index (a school name drawn in `sim/medianville_sim/orgs.py`) | César Estrada Chávez, the labour leader; Cesar E. Chavez High Schools in Delano, Stockton and Santa Ana, California | A real person's name, by his middle name. 2.4 invents every person. |
 | PetParcel (online), "pet supplies by subscription" | Outside party (`orgs.py`) | Pet Parcel, a US monthly subscription box of pet toys and treats | Same name, same business. |
 | Nestwell Home (online), "online furniture and decor" | Outside party (`orgs.py`) | Nestwell, Bed Bath & Beyond's own bedding and bath line (2021 on) | Same name, same kind of goods. |
@@ -146,3 +146,17 @@ Jason chose to rename the six organizations from wave 4 in the rebuild of the pu
 Similar, no action: Kibble Cab (a pet food delivery service), Penny Pinch (a Saint Lucia mobile wallet), Sweetgum School (a 1911 school in Lauderdale County, Alabama). Peachtree Street is plan data, not the run, and waits for the next plan version. v1, Halvern and the labs keep the old names: they are records of earlier work.
 
 The help jobs (U5) added no organization: the volunteering records point at organizations already in the run, checked in wave 4. A scan of every `community.*` record's text on the rebuilt baseline day found no proper noun outside the run's own organization and place names.
+
+## Wave 6: the growth era's names (Dec 26, plan v3)
+
+Each name was searched on the web on Dec 26, on its own and with Georgia and Fayetteville.
+
+| Name | What it is | What turned up |
+|---|---|---|
+| Bellwether, Windlass | new outer-suburb neighborhoods | No place of that name near Fayetteville |
+| Cobblers Green | new outer-suburb neighborhood | Similar, no action: Cobblers Way in Austell; Cobblestone Village, Savannah |
+| Whippletree | new outer-suburb neighborhood | Similar, no action: Whipple Tree Lane in Fayetteville, North Carolina |
+| Carousel Court, Gaslight Terrace | garden-apartment complexes | No match |
+| Medlar Street | replaces Peachtree Street in Dunmore | Similar, no action: a short Medlar Street near Augusta, about 150 miles away (Redfin). A tree name like its neighbors |
+
+Considered and dropped: Lanternwood (Lantern Wood Drive in Scottdale). The new streets' names come from the generator's existing word lists (birds and colors for the courts) or from the neighborhood's own section names (Drover, Shearling, Fleece, Cooper, Fletcher, Buggy, Harness, Capstan, Halyard), which were checked against the city's own organizations and match none.

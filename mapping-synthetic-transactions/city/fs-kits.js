@@ -1,4 +1,4 @@
-// ===== Full scale · the six era kits, built from the plan's building records =====
+// ===== Full scale · the era kits, built from the plan's building records =====
 // A port of the ideas in labs/era-kits/index.html, cut to what a 600 m view shows: each building's `era_kit`, `model` and
 // `recipe` seed pick the walls, roof, porch, garage, yard and the little extras, deterministically (mulberry32, no
 // Math.random). Parts go straight into merged arrays (Geo), one pair per 300 m chunk: solid parts, and flat ground
@@ -10,6 +10,8 @@
 // numbers that jump at a block's end from lining up again, and the door also steps with the hundreds block. Neighbours
 // are lots within two of each other and 120 m apart along the street (farmhouses miles apart are not). `sigOf(b)` gives
 // the signature the tests count (tests/viewer/norepeat.test.cjs checks every street side in the county).
+
+import { growthBuilding } from './fs-era-growth.js';
 
 const TAU = Math.PI * 2;
 export const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -203,6 +205,7 @@ const KITS = {
   ashford: { siding: ['#a3875f', '#8f7a60', '#b09a76', '#7d6c58', '#9c8468', '#8a8f86', '#a49a86', '#8a7058'], brick: ['#8a4a3a', '#7a4034', '#935444'], roof: ['#5a504a', '#4a4540', '#665e56', '#3f3d3b', '#6a584a'], trim: '#d9d2c0', door: ['#4a3a2a', '#6b2f2f', '#2f4a3a', '#3b3b3f'] },
   dunmore: { siding: ['#e0d9c8', '#c9c0a8', '#b5a98a', '#a4b0a6', '#d4c0a0', '#bfcbd0', '#d9d3c4', '#c7b79a'], brick: ['#9a5a45', '#a96d52', '#8a5a48'], roof: ['#4a4a4f', '#5a4f48', '#6b6560', '#3f4348', '#59504a'], trim: '#f0ede4', door: ['#7a2e2e', '#2f4a6a', '#2f5a3f', '#3a3a3f'] },
   route9: { siding: ['#e4e0d4', '#d9d4c8', '#c9c2b0', '#b5a58a', '#a4b0a6', '#cfc4aa', '#d4d8d6'], brick: ['#8a5040'], roof: ['#5a5a5f', '#665e56', '#4a4a4f', '#7a3a2f', '#3f4348'], trim: '#f2efe6', door: ['#7a2e2e', '#2f4a6a', '#2f5a3f'] },
+  growth: { siding: ['#7a5a3c', '#d8d2c0', '#9fae9c', '#b9c3cb', '#a08a68', '#e4dfd2', '#6f7f8c', '#c4b090'], brick: ['#8a4a36', '#9c6a4a', '#e2dccf', '#a07850'], roof: ['#4a4540', '#5a4f48', '#4a4a4f', '#665e56', '#3f4348', '#5c4a3c'], trim: '#efece3', door: ['#2f4a6a', '#8a2f2f', '#c08a2a', '#1f5a5a', '#3b3b3f'] },
 };
 const LAWN = ['#6c9a45', '#73a04a', '#679343', '#7a9a4c', '#748f48', '#8a9a58'].map(season);
 // the lab's eight canopy greens, muted for the season (the base tree's palette below is lifted 35% to read in the old flat light)
@@ -312,7 +315,7 @@ function lotRec(out, cu, cv, w, d) { if (out.rec) out.rec.lots.push({ cu, cv, w,
 const FINE_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse'];
 const fineCache = new Map();
 export function fineOf(b) {
-  if (!FINE_HOUSES.includes(b.kind)) return null;
+  if (!FINE_HOUSES.includes(b.kind) || b.era_kit === 'growth') return null; // the growth era's forms draw their own entries
   let F = fineCache.get(b.building_id); if (F) return F;
   const r = mulberry(h32(b.building_id) ^ 0x0f1be5), x = r(), y = r();
   const porchy = ['bungalow', 'foursquare', 'victorian', 'gfw', 'cape', 'two', 'pyramid', 'gablefront', 'millhouse', 'house'].includes(b.model) && b.era_kit !== 'fox';
@@ -387,11 +390,12 @@ function lamp(out, T, cu, cv) {
 // Drawn from the building's own frame, so it needs no new data. The road edge sits GAP metres in front of a kind's front face (measured
 // from the plan: it is constant per kit and kind). Fences use seven kinds, chosen per district kit; none of it touches a building's own
 // random stream, so the no-repeat rule and every house look the same with it on or off.
-export const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, ashford: { millhouse: 4, apartment: 8.7 } };
+export const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, growth: { house: 10, townhouse: 9 }, ashford: { millhouse: 4, apartment: 8.7 } };
 const FENCES = {
   pelham: [['chain', 'chain', 'picket', 'hedge'], 0.35, 'iron'], larkin: [['chain', 'privacy', 'chain', 'picket', 'hedge'], 0.55, null],
   fox: [['privacy', 'privacy', 'picket', 'hedge'], 0.4, null], ashford: [['chain', 'chain', 'picket'], 0.4, null],
   dunmore: [['picket', 'picket', 'hedge', 'rail'], 0.4, null], route9: [['wire', 'rail', 'chain'], 0.5, 'rail'],
+  growth: [['privacy', 'chain', 'hedge', 'rail'], 0.4, null],
 };
 const WOODS = ['#a58a6a', '#8c7458', '#b49a78', '#7d6b57'], HEDGES = ['#3f6a32', '#46713a', '#355c2c'];
 // a fence run of length L centered at (cu, cv), along u (au) or along v
@@ -429,6 +433,7 @@ export function furniture(g, b, R, poles, info) { // info (optional): what was d
 }
 
 export function buildBuilding(out, b, R) {
+  if (b.era_kit === 'growth') { growthBuilding(out, b, R); return; } // the 1965–90 forms (fs-era-growth.js)
   const T = frameOf(b), Q = recipeOf(b), K = Q.K, rank = Q.rank;
   const wallBrick = Q.brick;
   const wallC = Q.wall, roofC = Q.roof;
@@ -635,7 +640,7 @@ export function massing(g, b) {
   const house = h < 9.5 && !['barn', 'silo', 'warehouse', 'bigbox', 'shop', 'strip_bay', 'school', 'water_tower', 'terminal', 'hangar', 'church', 'pad', 'mobile_home'].includes(b.kind);
   const roofC = rgb(shade(Q.roof, 1.35));
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
-  else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
+  else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, Q.brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
 
 // for the era kits' own modules (city/fs-era-<kit>.js): the lab's lobed tree, its parts and greens, and the brick-wall test

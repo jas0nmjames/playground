@@ -49,17 +49,21 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
     assert.ok(dec.ready && dec.decor < dec.chunks, 'driveway cars use the household table where it has the building');
     assert.deepStrictEqual(log.errors, [], 'no page errors');
 
-    // ---- the phone cap: a small touch screen keeps the detail cache under 48 MB, new parts counted ----
+    // ---- the phone cap: a small touch screen holds one copy of the street detail, limited to about 96 MB ----
     const ph = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true });
     await ph.page.goto(url + '?intro=0'); await ph.page.waitForTimeout(2500);
     await ph.page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; App.setPlaying(false); v.setQuality('high'); });
-    for (const [x, z] of [[3048, 2048], [-2102, 6784], [300, 400], [-2010, 7315], [2500, 1990], [2632, 5642]]) { // plan-v2: Larkin, Fox Hollow, Downtown, Hollow Commons, Larkin's west end, the toll plaza
+    for (const [x, z] of [[3048, 2048], [-2102, 6784], [300, 400], [-2010, 7315], [2500, 1990], [2632, 5642]]) { // the city plan: Larkin, Fox Hollow, Downtown, Hollow Commons, Larkin's west end, the toll plaza
       await ph.page.evaluate(([x, z]) => FullView.flyTo({ x, z, h: 120, heading: 0, pitch: 40 }, { instant: true }), [x, z]);
       await wait(ph.page, () => FullView._state().detail.length >= 2); await ph.page.waitForTimeout(3000);
     }
     const cap = await ph.page.evaluate(() => FullView._cache()); console.log('phone cache', JSON.stringify(cap));
-    assert.strictEqual(cap.budget, 48 * 1048576, 'the phone budget is 48 MB');
-    assert.ok(cap.bytes <= cap.budget || cap.evictable === 0, 'the byte cap holds: everything that could go has gone');
+    assert.strictEqual(cap.budget, 96 * 1048576, 'the phone budget is 96 MB');
+    assert.strictEqual(cap.evictable, 0, 'a phone keeps nothing of a chunk that has left');
+    assert.ok(cap.bytes <= cap.budget * 1.25, 'what is shown stays near the budget: ' + cap.bytes); // the chunks within 450 m are always drawn
+    const rested = await ph.page.evaluate(() => { FullView.rest(); return { ...FullView._cache(), left: FullView._state().detail.length }; });
+    assert.ok(rested.bytes <= rested.atlas + 1, 'at rest, only the lettering is left: ' + JSON.stringify(rested));
+    await wait(ph.page, () => FullView._state().detail.length >= 2); // and the next frames bring the street back
     assert.deepStrictEqual(ph.log.errors, [], 'no page errors on a phone');
     console.log('fidelity2-browser ok');
   } finally { await browser.close(); srv.close(); }
