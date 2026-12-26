@@ -10,7 +10,7 @@ R0080027|an invoice says I owe for software I never bought|ask someone in my fam
 R0096211|I was tricked into sending money|hear back from the bank|pay for school and rent again|A 24-year-old student with low vision got back all $1,764 she had lost to a scam.
 R0085633|the bank has looked into a charge I disputed|have the credit stay in my account|stop checking on it|First Medianville Bank made a 61-year-old tutor's $11.82 credit permanent.
 R0165554|my bank asks if a charge is mine|say no right away|keep the card from being used again|A 44-year-old veterinary technician told Nimbus Bank that a $53.09 charge was not his.
-R0079705|a neighbor in our group is short on groceries|walk a bag over|be part of a street that looks out for itself|A 73-year-old who has trouble walking walked a bag of groceries over to a 64-year-old neighbor with low vision.
+R0079705|a neighbor in our group is short on groceries|walk a bag over|be part of a street that looks out for itself|A 73-year-old who has trouble walking carried a bag of groceries over to a 64-year-old neighbor with low vision.
 R0081647|someone in the neighborhood group asks for food|bring over what I can|keep a neighbor's kitchen stocked|A 62-year-old police officer walked a bag of groceries to a neighbor whose home holds six people.
 R0197213|a neighbor posts that they need a ladder|lend them mine|save them from buying one|A 31-year-old woman walked her ladder over to a neighbor who had asked the group for one.
 R0136500|it is my job to hold the pot for our savings circle|put in my own share with everyone else's|keep the circle's trust|A 26-year-old forklift operator who keeps the pot for her savings circle put in her own $100, round 8 of 10.

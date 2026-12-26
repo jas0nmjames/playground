@@ -67,6 +67,9 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#283](https://github.com/jas0nmjames/playground/pull/283), [#284](https://github.com/jas0nmjames/playground/pull/284) | Externalities' sources opened and checked; the 16 nobody could open come off the page |
 | 2026-12-24 | [#285](https://github.com/jas0nmjames/playground/pull/285) | The 19 published days rebuilt once, for the first release, with everything that was waiting ([5.19](../decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)) |
 | 2026-12-26 | [#286](https://github.com/jas0nmjames/playground/pull/286) | Shorted pay and theft from homes join the Externalities page |
+| 2026-12-26 | [#287](https://github.com/jas0nmjames/playground/pull/287) | 19 hand-written records reworded, and March 3 repacked with only that text changed |
+| 2026-12-26 | [#288](https://github.com/jas0nmjames/playground/pull/288) | Full refunds, district comparisons, spotted scams and Find's words for crime read more clearly |
+| 2026-12-26 | [#289](https://github.com/jas0nmjames/playground/pull/289) | Release checks: the lens's own page fits a phone, and the release texts brought up to date |
 
 ## Who did what
 
