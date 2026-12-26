@@ -1,4 +1,4 @@
-// Each day looks like its own (decision 3.84): the sun by date without a browser, then in one, that a day's look reaches both cities: snow and
+// Each day looks like its own (decision 3.87): the sun by date without a browser, then in one, that a day's look reaches both cities: snow and
 // falling flakes on January 19 (none with reduced motion), bare crowns in winter through the gapped material, full ones in July, and a console with no errors.
 const assert = require('assert'), path = require('path'), fs = require('fs');
 const { chromium, serve, open } = require('./helper.cjs');

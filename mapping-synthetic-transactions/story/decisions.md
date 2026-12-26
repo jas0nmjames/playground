@@ -808,7 +808,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
 - **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
 
-### 3.84 Each day has its own sun, season and weather
+### 3.87 Each day has its own sun, season and weather
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** Both cities draw the date and weather of the day they show. Until now all 19 days were drawn as March 3. One file, `city/day-look.js`, reads the run's date and weather from the manifest and gives both cities the sun's path at 39° N (with daylight time), the leaves, lawns, crops and fallen leaves of that week, and the storm's or the heat wave's sky.
 - **What changes:** January 19 has snow on the ground and roofs, falling snow and a gray sky, with sunset at 5:23 PM. July 22 has dry lawns, haze and sunset at 8:39 PM. The October days turn from green to orange as the month goes on. March 3 keeps its sun, but its trees are now bare, to match the winter fields it already had.
