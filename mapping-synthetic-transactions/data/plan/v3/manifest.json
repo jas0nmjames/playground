@@ -2918,6 +2918,7 @@
 {"path":"chunks/9_5.json","bytes":39728,"sha256":"22b568407c47319047beafcf89745ba29e19b1769d45e479d567a69a656e6b88","buildings":109},
 {"path":"chunks/9_6.json","bytes":36325,"sha256":"cb89daf3ddfc472ee401970eed2c86c140b7f5c330cff7876e758a8fc348ac33","buildings":100},
 {"path":"chunks/9_7.json","bytes":10561,"sha256":"243781e9ebae27eb046f049f4b44c597b48282e26542dcdd54da7b515244cd5b","buildings":29},
-{"path":"county.json","bytes":1046217,"sha256":"2deae3dd228fb52dca170827e5dee0d1d2862fa9e5fed6556410d8fc65191fc4"}
+{"path":"county.json","bytes":1046217,"sha256":"2deae3dd228fb52dca170827e5dee0d1d2862fa9e5fed6556410d8fc65191fc4"},
+{"path":"far.json","bytes":2536783,"sha256":"f17afde696fc48d22b54f9611f526cc9de194cde457cac53d203892852c1cc50"}
 ]
 }

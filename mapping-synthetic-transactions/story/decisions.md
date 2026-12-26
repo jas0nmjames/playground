@@ -800,7 +800,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
 - **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
 
-### 3.83 The 1965–90 growth era is built along the roads
+### 3.83 The far city comes from one file
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Full scale draws every distant building from one file, `far.json` (577 KB on the wire), in place of about 2,900 chunk files. Full records are fetched only near the camera and where a flight will land. A chunk's boxes are switched off where its detail stands, not rebuilt. On a computer with a fast connection the file is fetched once the day is in and the page is idle; never on a phone or with Save-Data.
+- **A bug it turned up:** since the first Full scale build, a 300 m chunk holding any building that isn't a house was missing from the distance (2,355 of 2,903 chunks, about three buildings in four), because the drawing code read a name that didn't exist and the error was swallowed. All of them are drawn now.
+- **What stays the same:** the distant buildings' shapes and colours, vertex for vertex, and which people and cars are shown.
+- **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
+- **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
+
+### 3.84 The 1965–90 growth era is built along the roads
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
 - **A call made by eye:** Jason picked the layout along the roads over one belt to the south, and the colors of today, fifty years on, over the colors of the year they were built: original wood and brick beside homes that have since been painted, re-sided and re-roofed.

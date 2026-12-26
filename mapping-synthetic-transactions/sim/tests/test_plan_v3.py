@@ -1,4 +1,4 @@
-"""Plan-v3, the 1965-90 growth era (spec-v3's growth_era; decision 3.83): what it adds, and what it promises to leave alone.
+"""Plan-v3, the 1965-90 growth era (spec-v3's growth_era; decision 3.88): what it adds, and what it promises to leave alone.
 
 The suites for the valley city (test_plan_v2) and for any plan (test_city_plan, test_addresses, test_rep_buildings, test_stable_blocks)
 run against plan-v3 as well.

@@ -176,7 +176,7 @@ Since v7, the city moves like one. Cars drive a line of their own, turning throu
 The current plan and its status table are in [the Medianville project plan](reference/medianville-project-plan.md).
 
 This is what I'd like to do with it next, in no particular order:
-- The 1965–90 growth era's place in the Systems lens. Its neighborhoods, and inner suburbs that fit their ground, are in the city plan since plan-v3 ([decision 3.83](story/decisions.md#383-the-196590-growth-era-is-built-along-the-roads); [logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
+- The 1965–90 growth era's place in the Systems lens. Its neighborhoods, and inner suburbs that fit their ground, are in the city plan since plan-v3 ([decision 3.88](story/decisions.md#388-the-196590-growth-era-is-built-along-the-roads); [logged with A5](reference/medianville-organic-layout-a5.md#logged-for-later), the valley city that replaced the stacked districts in plan-v2, [decision 3.39](story/decisions.md#339-a5-the-valley-city-is-the-layout-direction)).
 - Rides home by car and bus drawn like the walks, and people who linger where they went.
 - The next simulator run's rates from the latest evidence: help by household type, task wages and the equity audit's group targets.
 - A triple bottom line overlay: people, planet, profit.
