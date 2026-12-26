@@ -217,7 +217,8 @@
     const PI = new Map(), DIS = ['none', 'ambulatory', 'multiple', 'self_care', 'independent_living', 'cognitive', 'hearing', 'vision'];
     if (b.persons) eachRow(b.persons, (R, Hd) => {
       const pid = R.str(Hd.person_id), h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(pid, h);
-      if (h && Hd.work_schedule != null && R.str(Hd.work_schedule) === 'night') h.night = true; // their windows keep other hours (city/day-lights.js)
+      const shift = (Hd.usual_shift != null && R.str(Hd.usual_shift)) || (Hd.work_schedule != null && R.str(Hd.work_schedule)); // usual_shift: from simulator v3 on
+      if (h && shift === 'night') h.night = true; // their windows keep other hours (city/day-lights.js)
       if (Hd.age != null) { const di = Hd.disability != null ? DIS.indexOf(R.str(Hd.disability)) : 0; PI.set(pid, (Math.max(0, Math.min(120, Math.round(R.num(Hd.age)))) << 4) | (di < 0 ? 0 : di)); }
       // what a person's link (#person=) calls them, as the explorer does: "34-year-old teacher" (its occupation, else its work status)
       const occ = Hd.occupation != null ? R.str(Hd.occupation) : '', emp = Hd.employment_status != null ? R.str(Hd.employment_status) : '';
