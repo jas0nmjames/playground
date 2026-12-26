@@ -1,21 +1,27 @@
-"""card_timing.csv: when a card payment was authorized, changed and posted (config CARD_TIMING).
+"""card_timing.csv: when a card payment was held, charged and posted (config CARD_TIMING).
 
-A sidecar keyed by record_id, only for card payments where timing matters; records.csv keeps one final amount each.
+A sidecar with one row per record, only for card payments where timing matters; records.csv keeps one final amount each.
 
   - Pay-at-the-pump (debit, prepaid and credit): the station first holds a flat amount, then the sale replaces it. Card
     networks allow a hold of up to $175 and expect it cleared within about two hours, though some banks keep it for a
     day or more (press reports; not opened at a primary source, so the hold amounts, release times and share of slow
     releases below are estimates). On debit and prepaid cards the hold really does take the money out of reach: a later
-    card payment that day can be declined, or overdraw the account, because of it (caused_record_id). Autopays and other
-    bank debits are not affected.
+    card payment that day can be declined, or overdraw the account, because of it (led_to). Autopays and other bank
+    debits are not affected.
   - Restaurant and bar tabs: the card is authorized before the tip, which is added afterwards. A sit-down meal's amount
     already holds a 19% tip (day_b.SIMPLE); a fine dining or bar tab is taken to hold 15-22% (estimate, from the record
     id). The record's amount is the final one.
   - Other debit purchases by accounts that ran low today (under LOW at the end of the day): they post the next business
     day (estimate), when a second debit may already be ahead of them.
 
-Columns: record_id, authorized_amount, authorized_at, tip_amount, tip_added_at, hold_released_at, posted_at,
-caused_record_id. Everything is derived after the day, from the records, the wallets and the holds taken during it.
+Columns: record_id;
+  held_amount   what was first authorized; empty if it was the final charge
+  held_at       when (ISO, local); empty: at the record's own time
+  charged_at    when the final amount was known: the pump stopped, the tip was added, or the sale itself
+  tip_amount    dollars of tip already inside the record's amount
+  posted_at     when the charge posts and any hold ends; on every row (a next-day posting is at 06:00, an estimate)
+  led_to        the record_id of a later decline or overdraft this hold caused
+Everything is derived after the day, from the records, the wallets and the holds taken during it.
 """
 import csv
 import datetime as dt
@@ -23,7 +29,8 @@ import os
 
 from .config import bank_day, side_rng
 
-COLS = ["record_id", "authorized_amount", "authorized_at", "tip_amount", "tip_added_at", "hold_released_at", "posted_at", "caused_record_id"]
+COLS = ["record_id", "held_amount", "held_at", "charged_at", "tip_amount", "posted_at", "led_to"]
+POSTS_AT = 360          # 06:00 (estimate)
 HOLDS = ((75.0, .15), (100.0, .30), (125.0, .30), (175.0, .25))   # what stations hold (estimate)
 SLOW_RELEASE = .15          # banks that keep the hold until the next business day (estimate)
 FAST_MINUTES = (5, 120)     # the others clear it when the sale's final amount arrives
@@ -89,13 +96,18 @@ def build(sim):
         t, kind, method, amt, outcome = r[1], r[3], r[12], r[14], r[26]
         if method not in ("debit", "credit", "prepaid") or outcome not in ("completed", "partial") or amt <= 0:
             continue
-        auth, tip, tip_at, released, caused = amt, "", "", "", ""
+        held_amount, tip, led_to = "", "", ""
+        posted = _stamp(nxt, POSTS_AT)
+        charged = t
         if i in sim.pumps:
             h = sim.pumps[i]
-            auth = h["hold"]
-            released = _stamp(nxt, 360) if h["release"] is None else _stamp(today, min(1439, h["release"]))
+            charged = min(1439, t + r[22])              # the pump stops: the record's minutes after it starts
+            if h["hold"] - amt >= .005:
+                held_amount = "%.2f" % h["hold"]
+            if h["release"] is not None:
+                posted = _stamp(today, min(1439, max(charged, h["release"])))
             if i in sim.hold_caused:
-                caused = rid[sim.hold_caused[i]]
+                led_to = rid[sim.hold_caused[i]]
         elif kind in TIPPED and r[11] == "in_person":
             rng = side_rng(seed, "tip", sim.cal["iso"], r[5], t, kind)
             food = max(0.0, r[13] - r[19])      # before sales tax
@@ -103,14 +115,14 @@ def build(sim):
             x = round(min(amt, food - food / (1 + share)), 2)
             if x <= 0:
                 continue
-            auth, tip = round(amt - x, 2), "%.2f" % x
-            tip_at = _stamp(today, min(1439, t + r[22] + rng.randint(5, 90)))
+            held_amount, tip = "%.2f" % (amt - x), "%.2f" % x
+            charged = min(1439, t + r[22] + rng.randint(5, 90))
         else:
             P = pmap.get(r[5])
             W = P.wallet if P is not None else None
             if not (method == "debit" and r[2] == "purchase" and r[11] == "in_person" and W is not None and W.bank is not None and W.bank < LOW):
                 continue
-        out.append([rid[i], "%.2f" % auth, _stamp(today, t), tip, tip_at, released, nxt.isoformat(), caused])
+        out.append([rid[i], held_amount, "", _stamp(today, charged), tip, posted, led_to])
     out.sort()
     return out
 
