@@ -1,6 +1,6 @@
-# M9 The city in motion
+# M9 Work, trust and community, and a city refined
 
-> Draft: the name is a placeholder. Jason picks it when the work is finished, since the crime, fraud and trust work now ships in the same release ([decision 5.16](../decisions.md#516-one-big-release-instead-of-v8-and-then-v9)).
+> Draft until the release ships. Jason named the milestone on 2026-12-26 ([decision 5.20](../decisions.md#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)); until then it was "The city in motion".
 
 ## When
 
