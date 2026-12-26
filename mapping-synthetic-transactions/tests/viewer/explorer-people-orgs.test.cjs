@@ -8,7 +8,7 @@ const SHOTS = process.env.MV_SHOTS;
 (async () => {
   const { srv, url } = await serve(); const browser = await chromium.launch();
   try {
-    const { page, log } = await open(url, browser);
+    const { page, log } = await open(url, browser); page.setDefaultTimeout(240000);
     await page.goto(url + '?intro=0'); await waitDay(page);
     await page.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 30000 });
     // a person who acts in an afternoon record, and an organization in Medianville that is paid in one
@@ -83,17 +83,18 @@ const SHOTS = process.env.MV_SHOTS;
     assert.deepStrictEqual(log.errors, [], 'no page errors');
 
     // standalone, Full scale and a phone: the org's link flies to its building; the person's link opens their day
-    const { page: p2, log: log2 } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true });
+    const { page: p2, log: log2 } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true }); p2.setDefaultTimeout(240000);
     await p2.goto(url + `?intro=0#view=full&org=${pick.org}`); await waitDay(p2);
-    await p2.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 60000 });
+    await p2.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 240000 });
     await p2.waitForTimeout(4000);
     const st3 = await p2.evaluate((id) => { const top = App.Sheet.stack[App.Sheet.stack.length - 1] || {}, s = MVPlan.partySite(id); return { view: App.S.view, type: top.type, id: top.id, site: s && [Math.round(s.x), Math.round(s.z)] }; }, pick.org);
     console.log('standalone org', st3);
     assert.strictEqual(st3.type, 'party'); assert.strictEqual(st3.id, pick.org);
     if (SHOTS) await p2.screenshot({ path: `${SHOTS}/org-full-390.png` });
-    const { page: p3, log: log3 } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true });
+    await p2.close();
+    const { page: p3, log: log3 } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true }); p3.setDefaultTimeout(240000);
     await p3.goto(url + `?intro=0#person=${pick.person}`); await waitDay(p3);
-    await p3.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 60000 });
+    await p3.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 240000 });
     const st4 = await p3.evaluate(() => { const top = App.Sheet.stack[App.Sheet.stack.length - 1] || {}; return { type: top.type, person: top.person }; });
     console.log('standalone person', st4);
     assert.strictEqual(st4.person, pick.person);

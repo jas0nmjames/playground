@@ -1,13 +1,13 @@
 // Lens blocks on the Miniature (decision 4.11): nothing from the lens is on the board until a record or household is
-// selected; then only its block's tiles (data/plan/v2/lens-footprints.json) are outlined, or its district's cells when it
+// selected; then only its block's tiles (data/plan/v3/lens-footprints.json) are outlined, or its district's cells when it
 // is off the mapped blocks, and the details sheet's "Open in systems lens" row counts the block's circumstances by layer.
 const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
-const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v2', 'lens-footprints.json'), 'utf8')).blocks;
+const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v3', 'lens-footprints.json'), 'utf8')).blocks;
 (async () => {
   // the file: every block has tiles inside its own district, and they hold three quarters of its households
-  const src = fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v2', 'miniature.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v3', 'miniature.js'), 'utf8');
   const board = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
   const distOf = (x, y) => { const c = board.cells.find((c) => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h); return c && c.district; };
   assert.strictEqual(Object.keys(FOOT).length, 6, 'six blocks');

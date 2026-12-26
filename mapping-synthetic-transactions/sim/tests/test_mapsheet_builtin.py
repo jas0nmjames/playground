@@ -1,6 +1,6 @@
-"""The map sheet's small built-in outline (city/mapsheet.js: BOUNDS, COUNTY_LINE_X, PARTS) is a copy of plan-v2's county box,
+"""The map sheet's small built-in outline (city/mapsheet.js: BOUNDS, COUNTY_LINE_X, PARTS) is a copy of the plan's county box,
 county line and district rings, rounded to the metre, so the Miniature's map button draws on a plain page load. It must not drift
-from data/plan/v2/county.json (M8 track C: the sheet had plan-v1's rings and district name spots left in it)."""
+from data/plan/v3/county.json (M8 track C: the sheet had plan-v1's rings and district name spots left in it)."""
 import json
 import os
 import re
@@ -8,7 +8,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = open(os.path.join(ROOT, "city", "mapsheet.js"), encoding="utf-8").read()
-COUNTY = json.load(open(os.path.join(ROOT, "data", "plan", "v2", "county.json"), encoding="utf-8"))
+COUNTY = json.load(open(os.path.join(ROOT, "data", "plan", "v3", "county.json"), encoding="utf-8"))
 
 
 def _parts():
@@ -19,7 +19,7 @@ def _parts():
     return out
 
 
-def test_built_in_box_and_county_line_are_plan_v2s():
+def test_built_in_box_and_county_line_are_the_plans():
     b = re.search(r"const BOUNDS = \{ x0: (-?\d+), x1: (-?\d+), z0: (-?\d+), z1: (-?\d+) \}", SRC)
     got = dict(zip(("x0", "x1", "z0", "z1"), map(int, b.groups())))
     assert got == {k: COUNTY["bounds"][k] for k in got}
@@ -27,7 +27,7 @@ def test_built_in_box_and_county_line_are_plan_v2s():
     assert int(cl.group(1)) == COUNTY["county_line"]["x"]
 
 
-def test_built_in_district_rings_are_plan_v2s():
+def test_built_in_district_rings_are_the_plans():
     parts = _parts()
     want = {d["id"]: d["outline"] for d in COUNTY["districts"] if not d.get("minus")}
     assert sorted(parts) == sorted(want)

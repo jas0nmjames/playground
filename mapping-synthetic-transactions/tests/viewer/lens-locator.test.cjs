@@ -1,12 +1,12 @@
 // The lens half of decision 4.11: the systems lens shows where its block stands on the Miniature, from the board's own
-// tiles (data/plan/v2/miniature.js) and the footprints the board outlines (data/plan/v2/lens-footprints.json). In the
+// tiles (data/plan/v3/miniature.js) and the footprints the board outlines (data/plan/v3/lens-footprints.json). In the
 // block's section (the sheet on phones), never over the stack: a locator, the whole 24 × 18 board with the block's tiles,
 // and those tiles close up with a ring of neighbours and how many households live on them. The district tier shades
 // the district's cells.
 const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const { chromium, serve, open } = require('./helper.cjs');
-const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v2', 'lens-footprints.json'), 'utf8')).blocks;
+const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'plan', 'v3', 'lens-footprints.json'), 'utf8')).blocks;
 
 (async () => {
   const { srv, url } = await serve(); const browser = await chromium.launch();

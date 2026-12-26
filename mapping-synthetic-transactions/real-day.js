@@ -240,7 +240,7 @@
     const R = new Reader(bytes), N = bytes.length, Hd = header(R), c = (k) => (Hd[k] == null ? -1 : Hd[k]);
     if (c('timestamp_local') < 0 || c('record_type') < 0) throw new Error('records.csv is missing its columns');
     const cT = c('timestamp_local'), cTy = c('record_type'), cCat = c('job_category'), cHH = c('household_id'), cFr = c('from_party_id'), cTo = c('to_party_id'), cG = c('amount_gross'), cU = c('amount_paid_by_user'), c3 = c('amount_paid_by_third_party'), cMin = c('time_minutes'), cOut = c('outcome'), cNar = c('narrative'), cId = c('record_id'), cDist = c('district'), cFri = c('friction_tags'), cOk = c('worked_tags');
-    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), dc: new Uint8Array(cap), why: new Uint32Array(cap), way: new Uint32Array(cap), ok: new Uint16Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
+    D = { bytes, H: Hd, off: new Uint32Array(cap), sec: new Float64Array(cap), type: new Uint8Array(cap), out: new Uint8Array(cap), cat: new Uint16Array(cap), amt: new Float32Array(cap), paid: new Float32Array(cap), mins: new Float32Array(cap), hid: new Int32Array(cap), dc: new Uint8Array(cap), bus: new Uint8Array(cap), why: new Uint32Array(cap), way: new Uint32Array(cap), ok: new Uint16Array(cap), hand: new Uint8Array(cap), mk: new Uint8Array(cap), age: new Int16Array(cap).fill(-1), dis: new Uint8Array(cap), baby: new Uint8Array(cap), seed: new Uint32Array(cap), cats: [], hhList, ids: null };
     // answers to an earlier loss carry the loss as their gross; only what came back moved today
     const cLens = c('lens_tags'), MOVED = new Map(), ANSWERED = new Set(['money_services.dispute_answered', 'money_services.scam_claim_answered', 'transportation.car_theft_claim_paid']);
     const cBlk = c('block_id'), cPat = c('block_pattern'), cAct = c('actor_person_id'), cBen = c('beneficiary_person_id');
@@ -279,7 +279,7 @@
       if (cFri >= 0 && R.fe[cFri] > R.fs[cFri]) { for (const t of R.str(cFri).split(';')) { const b = WHY.indexOf(t); if (b >= 0) D.way[i] |= 1 << b; } if (isFail(ty, oc)) D.why[i] = D.way[i]; }
       if (cOk >= 0 && R.fe[cOk] > R.fs[cOk]) for (const t of R.str(cOk).split(';')) { const b = WORKED.findIndex((w) => w.id === t); if (b >= 0) D.ok[i] |= 1 << b; }
       if (cTm >= 0) {
-        const tmv = R.str(cTm), mk = MK[tmv] || 0;
+        const tmv = R.str(cTm), mk = MK[tmv] || 0; if (tmv === 'school_bus') D.bus[i] = 1;
         if (mk || tmv === 'transit') { // a bus rider is no mover, but walks to and from the stop (legs.csv), so they get a look too
           D.mk[i] = mk; const aid = cAct < 0 ? '' : R.str(cAct), bid = cBen < 0 ? '' : R.str(cBen), a = PI.get(aid), bn = PI.get(bid);
           if (a !== undefined) { D.age[i] = a >> 4; D.dis[i] = a & 15; }
@@ -349,9 +349,10 @@
       v3.name = q.name + (list.length > 1 ? ` and ${list.length - 1} more` : '');
     }
     const mx = Math.max(...hourly) || 1;
+    const schoolBus = recs.filter((r) => D.bus[r._i] === 1 && r._t >= 360 && r._t < 600); // rides to school (a few rows a day carry a time at midnight)
     const movers = { walk: recs.filter((r) => D.mk[r._i] === 1), car: recs.filter((r) => D.mk[r._i] >= 2) }; // in time order
     return {
-      movers, records: recs, date: (/^\d{4}-\d{2}-\d{2}/.exec(firstTs) || [''])[0], cum: { money: cm, fails: cf, unpaid: cu }, minuteIdx: minute, soundDensity: SD,
+      movers, schoolBus, person: (id) => { const a = PI.get(id); return a === undefined ? null : { age: a >> 4, dis: a & 15 }; }, records: recs, date: (/^\d{4}-\d{2}-\d{2}/.exec(firstTs) || [''])[0], cum: { money: cm, fails: cf, unpaid: cu }, minuteIdx: minute, soundDensity: SD,
       recById: { get: (id) => { const ii = byId ? byId.get(id) : /^R\d+$/.test(id) ? parseInt(id.slice(1), 10) - 1 : -1; return ii >= 0 && ii < n ? recs[pos[ii]] : undefined; } },
       purchaseRate: (t) => { const h = (t / 60) % 24, a = Math.floor(h), f = h - a; return (4 * (hourly[a] * (1 - f) + hourly[(a + 1) % 24] * f)) / mx; },
     };
@@ -364,6 +365,7 @@
   // zip (the manifest's run.legs, data/runs/v2/legs/<date>.csv.gz, made from the zip whose sha256 is run.legs_for), fetched after the day has loaded, so the city opens
   // as fast as before. Gzipped (.gz) or plain.
   //   H.legs = { short: [...], ret: [...], n } in start order; each { rec, t0 (minutes), kind, home (the walk's door is the home), m (metres) }
+  //   work: trips to and from work by car or on foot, shaped like a record so the cities can move them (_commute marks them); bus: rides the run wrote out
   //   short: the walks at a stop or a parked car, a few minutes long; ret: walks home after a walk out, as long as a walking trip.
   const LEG_KIND = { walk_to_stop: 1, walk_from_stop: 2, walk_from_parking: 3, walk_to_parking: 4, return_home: 5 };
   async function loadLegs(sel, day) {
@@ -374,18 +376,32 @@
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = fflate.gunzipSync(bytes); // a .gz the server did not unwrap itself
     // legs.csv holds ids, times, numbers and words, never a comma or a quote inside a field, so plain splits read it (five times the
     // general reader's speed: about 0.1 s for a day's 190,000 legs in a test)
-    const lines = TD.decode(bytes).split('\n'), head = lines[0].replace(/^\ufeff/, '').trim().split(','), col = (k) => head.indexOf(k), out = { short: [], ret: [], n: 0 };
+    const lines = TD.decode(bytes).split('\n'), head = lines[0].replace(/^\ufeff/, '').trim().split(','), col = (k) => head.indexOf(k), out = { short: [], ret: [], work: [], bus: [], n: 0 };
     const cR = col('record_id'), cL = col('leg'), cS = col('start_local'), cMi = col('miles'), cMo = col('mode'), cE = col('end');
     if ([cR, cL, cS, cMi, cMo, cE].some((c) => c < 0)) throw new Error('legs.csv is missing its columns');
+    // Trips to work (from simulator v3 on: to_work, from_work, and bus_ride for a ride itself, with the employer's org_id). A drive or a
+    // walk to work moves no money, so it has no record and none is made up for it: it carries the leg's own id, the person, their home and the
+    // place they work, and its sheet says it is a trip and not a transaction.
+    const cO = col('org_id'), cP = col('person_id'), cI = col('leg_id'), cMn = col('minutes'), WORK_LEG = { to_work: 1, from_work: 2, bus_ride: 3 }, WORK_MK = { walk: 1, car: 2, carpool: 2 };
+    const workLeg = (f) => {
+      const ts = f[cS], t0 = +ts.slice(11, 13) * 60 + +ts.slice(14, 16) + ((k * 0.618034) % 1), min = +f[cMn] || 0, home = f[cE].trim() === 'home'; k++;
+      if (f[cL] === 'bus_ride') { const rec = day.recById.get(f[cR]); if (rec) out.bus.push({ rec, from: !home, start: t0, minutes: min }); return; } // end: where the ride leaves the rider
+      const mk = WORK_MK[f[cMo]], hh = mk && H.personHH.get(f[cP]), org = mk && H.party.get(f[cO].trim()), who = mk && day.person(f[cP]); if (!hh || !org || org.outside) return;
+      let h = 2166136261; for (let q = 0; q < f[cP].length; q++) h = Math.imul(h ^ f[cP].charCodeAt(q), 16777619);
+      out.work.push({ record_id: 'trip:' + f[cI], _commute: true, _back: f[cL] === 'from_work', _mk: mk, _t: t0 + min, _t0: t0, _hh: hh, _from: hh, _to: org, _vk: 'commute', _who: { age: who ? who.age : -1, dis: who ? who.dis : 0, baby: false, seed: h >>> 0 }, person: f[cP], minutes: min, miles: +f[cMi] || 0, mode: f[cMo] });
+    };
     let k = 0, last = performance.now(), work = last - t1; // work: the time spent reading, without the pauses that let the page draw
     for (let i = 1; i < lines.length; i++) {
-      const f = lines[i].split(','); if (f.length < head.length || f[cMo] !== 'walk') continue; // the walks only: a drive or a bus ride home is not drawn here
+      const f = lines[i].split(','); if (f.length < head.length) continue;
+      if (cO >= 0 && WORK_LEG[f[cL]]) { workLeg(f); continue; }
+      if (f[cMo] !== 'walk') continue; // of a record's own journey, the walks only: a drive or a bus ride home is not drawn here
       const kind = LEG_KIND[f[cL]], rec = kind && day.recById.get(f[cR]); if (!rec) continue;
       const ts = f[cS], t0 = +ts.slice(11, 13) * 60 + +ts.slice(14, 16) + ((k * 0.618034) % 1); // whole minutes, spread across the minute
       (kind === 5 ? out.ret : out.short).push({ rec, t0, kind, home: f[cE].trim() === 'home', m: +f[cMi] * 1609.344 }); k++;
       if ((i & 16383) === 0 && performance.now() - last > 20) { work += performance.now() - last; await tick(); last = performance.now(); }
     }
     for (const l of [out.short, out.ret]) l.sort((a, b) => a.t0 - b.t0);
+    out.work.sort((a, b) => a._t - b._t); out.workById = new Map(out.work.map((w) => [w.record_id, w]));
     out.n = k; out.ms = { fetch: Math.round(t1 - t0), read: Math.round(work + performance.now() - last) }; return out;
   }
 
@@ -455,7 +471,7 @@
       const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45 }), await repping);
       patchWords();
       H.realLoaded = true;
-      Object.assign(H, { movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
+      Object.assign(H, { schoolBus: day.schoolBus, movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
       H.RATE.purchase = day.purchaseRate;
       App.useDay();
       status({ state: 'real', n: day.records.length, date: day.date });
