@@ -35,7 +35,30 @@ const SHOTS = process.env.SHOTS;
       if (date === '2027-09-01') assert.strictEqual(acts[0].act, 'why:insufficient_funds', 'the first of the month: not enough money');
       clean(log); await ctx.close();
     }
+    // all 19 days at once (decision 3.82): every day is there with the file's count, on any subject, and picking one opens its comparison
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const { page, log, ctx } = await load('v2-2027-03-03', w, h);
+      for (const k of await page.$$eval('#days-on option', (o) => o.map((x) => x.value))) {
+        await page.selectOption('#days-on', k);
+        const got = await page.$$eval('#days .day', (a) => Object.fromEntries(a.map((x) => [x.dataset.day, x.querySelector('.n').textContent])));
+        const want = Object.fromEntries(Object.entries(file).map(([d, v]) => [d, (k === 'all' ? v.failed : k in v.worked ? v.worked[k] : v.reasons[k] || 0).toLocaleString('en-US')]));
+        for (const d in want) assert.strictEqual(got[d], want[d], `${k} on ${d}`);
+        assert.strictEqual(Object.keys(got).length, Object.keys(want).length, 'every day once');
+      }
+      await page.selectOption('#days-on', 'insufficient_funds');
+      assert.deepStrictEqual(await page.$$eval('#days .day.up', (a) => a.map((x) => x.dataset.day)), ['2027-09-01'], 'only the first of the month stands out for money');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#days .n, #days .d')].every((e) => e.scrollWidth <= e.parentElement.clientWidth + 1)), 'it fits at ' + w);
+      if (SHOTS) await (await page.$('#days')).screenshot({ path: `${SHOTS}/days-${w}.png` });
+      await page.selectOption('#days-on', 'outage');
+      await Promise.all([page.waitForURL(/run=v2-2027-01-19#compare=outage$/), page.click('#days [data-day="2027-01-19"]')]);
+      await page.waitForSelector('#compare', { timeout: 120000 });
+      const s = await page.evaluate(() => ({ on: document.querySelector('#days-on').value, day: document.querySelector('#days [aria-current]').dataset.day, top: document.querySelector('#compare').getBoundingClientRect().top }));
+      assert.strictEqual(s.on, 'outage', 'the subject comes along'); assert.strictEqual(s.day, '2027-01-19'); assert.ok(s.top >= 0 && s.top < h / 2, 'its comparison is on screen: ' + s.top);
+      clean(log); await ctx.close();
+    }
+    console.log('all 19 days, on every subject');
     const { page, log } = await load('v1-2027-03-03', 1440, 900);
+    assert.strictEqual(await page.$('#days'), null, 'nor any other days');
     assert.strictEqual(await page.$('#compare'), null, 'v1 has nothing to be compared with'); clean(log);
     console.log('v1 has no comparison');
   } finally { await browser.close(); srv.close(); }
