@@ -1867,7 +1867,7 @@ function linkTools(R, maxLen, under = '') {
   const ok = (p, q, fromRoad) => { // the connector p -> q: clear of buildings, limited-access roads, keep-outs; water only as allowed
     const L = hyp(q[0] - p[0], q[1] - p[1]); if (L < 1 || L > maxLen) return false;
     for (const s of segsNear(p[0] - 5, p[1] - 5, q[0] + 5, q[1] + 5)) { const r = roadOf(s); if (LIMITED.has(r.kind) && r.kind !== under && segsCross(p, q, [S.X0[s], S.Z0[s]], [S.X1[s], S.Z1[s]])) return false; }
-    const half = 6.5, x0 = Math.min(p[0], q[0]) - 40, x1 = Math.max(p[0], q[0]) + 40, z0 = Math.min(p[1], q[1]) - 40, z1 = Math.max(p[1], q[1]) + 40;
+    const half = under ? Math.max(6.5, fromRoad.half_width) : 6.5, x0 = Math.min(p[0], q[0]) - 40, x1 = Math.max(p[0], q[0]) + 40, z0 = Math.min(p[1], q[1]) - 40, z1 = Math.max(p[1], q[1]) + 40;
     for (let i = Math.floor(x0 / BHC); i <= Math.floor(x1 / BHC); i++) for (let j = Math.floor(z0 / BHC); j <= Math.floor(z1 / BHC); j++) { const l = BH.get(bhk(i, j)); if (l) for (const b of l) if (b._poly && segPolyDist(p[0], p[1], q[0], q[1], b._poly) < half) return false; }
     let river = 0, creek = 0; const n = Math.max(2, Math.ceil(L / 4));
     for (let k = 0; k <= n; k++) {
