@@ -7,7 +7,7 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { makeSky, makeEnv, light, makeSurface, makeLeafyShadow, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
 import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, massing, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
@@ -79,6 +79,8 @@ function build() {
   const sky = makeSky(scene);
   Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
   V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid'), pool: makePool() };
+  const bare = MVDay.D.bare; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life
+  V.flakes = MVDay.D.snow ? MVDay.makeFlakes(THREE) : null; if (V.flakes) scene.add(V.flakes);
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
@@ -216,7 +218,7 @@ function upgradeData(e) {
 const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
 function addFineMeshes(k, d, meshes) {
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
-  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
+  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const trees = f === 'treeL' || f === 'lobe' || f === 'fine', m = new THREE.Mesh(toGeometry(d[f]), trees ? V.mats.leafy : V.mats.solid); if (trees) m.customDepthMaterial = V.leafyShadow; m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(m); meshes.push(m); }
   if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(m); meshes.push(m); }
   for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
@@ -232,7 +234,7 @@ function showDetail(k, d) {
   // street furniture (decision 3.27): curbs, poles and fences, one more mesh per chunk, shown on High only
   if (d.fur) { const m = new THREE.Mesh(toGeometry(d.fur), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-fur'; m.visible = V.q === 'high'; V.scene.add(m); meshes.push(m); }
   // owner changes at Fox Hollow and grown trees (decision 3.31): one more mesh per chunk, on Balanced and High
-  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(m); meshes.push(m); }
+  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.leafy); m.customDepthMaterial = V.leafyShadow; m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(m); meshes.push(m); }
   d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(m); meshes.push(m); });
   // decision 3.36: the old box cars (Light only), then on Balanced and High mid detail, car kinds, signs; wires on High
   addFineMeshes(k, d, meshes);
@@ -372,6 +374,8 @@ function updateSun() {
   if (key !== V.shadowKey) { V.shadowKey = key; V.renderer.shadowMap.needsUpdate = true; }
 }
 
+const lerpLight = (dk) => 0.95 - 0.83 * dk; // how bright a falling flake is by day and by night
+
 // ---------- frame ----------
 function frame(S, dtA, dt = dtA) {
   if (!V.built || !V.el) return;
@@ -386,7 +390,8 @@ function frame(S, dtA, dt = dtA) {
     FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; V.mats.pool.visible = FID.uLamp.value > 0.004; }
   if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
-  V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
+  V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000) * L.fog;
+  if (V.flakes) { const f = V.flakes, u = f.material.uniforms, b = clamp(V.dist * 0.7, 30, 500); f.visible = !S.rm; u.uT.value = V.clock; u.uBox.value = b; u.uAt.value.copy(V.camera.position).addScaledVector(V.camera.getWorldDirection(tmpV), b * 0.5); u.uPx.value = 3 * V.pr; u.uLight.value = lerpLight(L.dk); }
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
   if (V.loaded) { stream(); detailTick(); let n = 0; for (const sk of V.dirty) { rebuildSuper(sk); V.dirty.delete(sk); if (++n >= 2) break; } }
   updateSun();

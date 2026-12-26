@@ -786,6 +786,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
 </div>
+<script src="city/day-look.js"></script>
 <script src="data/plan/v2/miniature.js"></script>
 <script>// ===== Medianville in Motion v3 · shared city plan, parties, placeholder day, record language =====
 // Everything here is deterministic, so the Miniature and the Map draw the same city.
@@ -884,7 +885,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `${h % 12 === 0 ? 12 : h % 12}:${pad(mm, 2)} ${h < 12 ? 'a.m.' : 'p.m.'}`;
   };
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  H.dark = (m) => { const h = m / 60; return h < 12 ? 1 - sm(5.6, 7.4, h) : sm(17.6, 19.4, h); };
+  H.dark = MVDay.dark; // the run's own sunrise and sunset (city/day-look.js)
   H.warm = (m) => { const h = m / 60; return Math.max(0, 1 - Math.abs(h - 7.6) / 1.6) + Math.max(0, 1 - Math.abs(h - 17.8) / 1.6); };
   H.sunAngle = (m) => ((m / 60 - 6) / 12) * Math.PI;
   const litTbl = [.2, .12, .07, .06, .08, .2, .45, .4, .2, .1, .1, .1, .1, .1, .1, .1, .2, .45, .62, .66, .62, .55, .42, .3];
@@ -4051,7 +4052,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   App.onRuns = (sel) => {
     if (!sel || !window.MedianvilleRuns) return;
     App.runId = sel.run.id;
-    App.dayIso = sel.run.date;
+    App.dayIso = sel.run.date; MVDay.set(sel.run.date, sel.run.weather);
     // 'Wed, Mar 3, 2027 · baseline', shown once the run is in
     const kind = MedianvilleRuns.optionLabel(sel.run).split(' · ').slice(1).join(' · ');
     App.dayLabel = MedianvilleRuns.dateLabel(sel.run.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (kind ? ' · ' + kind : '');
@@ -4401,12 +4402,19 @@ function makeRadialTex() {
 let NOISE, RADIAL, REAL, GROUND, carLight;
 // Nov 26 fidelity pass: one set of uniforms drives leg swing, tree sway and cloud shadows; all three are 0 under reduced motion
 const FID = { uTime: { value: 0 }, uWalk: { value: 1 }, uLife: { value: 1 }, uCloud: { value: 0 } };
+const VN_GLSL = `
+  float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.1 + 7.3) + 0.15 * vn(p * 4.3 + 3.1); }
+`;
 const CLOUD_K = 0.17; // noise cells about 6 tiles wide, so one cloud shadow spans two or three blocks
-function grainy(mat, amount, scale = 1.7, sway = false) {
+// kind: what the season and the snow do to it (city/day-look.js): 'any' (a wall, a roof, the ground), 'leaf', 'evergreen', 'crop' (field rows), 'plain' (snow only)
+function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
   mat.userData.grain = { value: amount };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNoise = { value: NOISE }; sh.uniforms.uGrain = mat.userData.grain; sh.uniforms.uGScale = { value: scale };
-    Object.assign(sh.uniforms, FID);
+    Object.assign(sh.uniforms, FID, DAY.U);
     // trees in the wind (crowns only): a slow gust and a faster sway, phase from the instance's position, strongest at the top; flat pieces (crop rows) stay put
     const swayGLSL = sway ? `#include <begin_vertex>
       float ir = 0.0, crown = 0.0;
@@ -4424,12 +4432,8 @@ function grainy(mat, amount, scale = 1.7, sway = false) {
       #endif
       vWPos = (modelMatrix * wp0).xyz;`);
     const cloudFn = `uniform float uTime; uniform float uCloud;
-      float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y); }
-      float fbm(vec2 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.1 + 7.3) + 0.15 * vn(p * 4.3 + 3.1); }
-      `;
-    sh.fragmentShader = 'uniform sampler2D uNoise; uniform float uGrain; uniform float uGScale; varying vec3 vWPos;\n' + cloudFn + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      ${VN_GLSL}`;
+    sh.fragmentShader = 'uniform sampler2D uNoise; uniform float uGrain; uniform float uGScale; varying vec3 vWPos;\n' + cloudFn + DAY.GLSL + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if (uCloud > 0.001) {
         float cl = 1.0 - uCloud * 0.58 * smoothstep(0.46, 0.66, fbm(vWPos.xz * ${CLOUD_K.toFixed(3)} + vec2(uTime * 0.03, uTime * 0.012)));
         reflectedLight.directDiffuse *= cl; reflectedLight.directSpecular *= cl;
@@ -4437,11 +4441,51 @@ function grainy(mat, amount, scale = 1.7, sway = false) {
       vec2 gq = vWPos.xz + vec2(vWPos.y * 0.7, vWPos.y * 1.3);
       vec3 n1 = texture2D(uNoise, gq * uGScale).rgb; vec3 n2 = texture2D(uNoise, gq * 0.23 + 0.37).rgb;
       float gr = (n1.r - 0.5) * 0.8 + (n1.g - 0.5) * 0.7 + (n2.b - 0.5) * 0.9;
-      diffuseColor.rgb *= max(0.2, 1.0 + gr * uGrain);`);
+      diffuseColor.rgb *= max(0.2, 1.0 + gr * uGrain);`).replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 P = vWPos, N = normalize(cross(dFdx(P), dFdy(P))), c = diffuseColor.rgb; float fw = length(fwidth(P)), cover = 0.96;
+        ${kind === 'leaf' ? `float tr = vn(P.xz * 4.0 + 3.0);
+        #ifdef MV_BARE
+          if (mvGap(P * 20.0, tr, 1.0 - smoothstep(0.2, 0.7, fw * 20.0))) discard;
+        #endif
+        c = mvLeafC(c, tr, 0.5); cover = 0.4;` : kind === 'evergreen' ? 'cover = 0.55;' : kind === 'crop' ? 'c = mvCropC(c, mvRow); cover = 0.8;' : kind === 'any' ? `
+        float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+        if (N.y > 0.6 && P.y < 0.12) { // near the ground: grass by its green, and the roads by their gray, which are driven clear in places
+          c = mix(c, mvGrass(c, P.xz * 14.0, 1.0 - smoothstep(0.2, 0.7, fw * 38.0)), smoothstep(0.02, 0.1, c.g - max(c.r, c.b)));
+          if (P.y < 0.052 && hi - lo < 0.04 && hi < 0.3) cover = mix(0.25, 0.75, smoothstep(0.35, 0.62, fbm(P.xz * 5.0)));
+        }` : ''}
+        if (mvSnow > 0.0) c = mvSnowC(c, P.xz * 14.0, cover, N.y);
+        diffuseColor.rgb = c;
+      }`);
   };
-  mat.customProgramCacheKey = () => 'grain' + scale + (sway ? 's' : '');
+  mat.customProgramCacheKey = () => 'grain' + scale + (sway ? 's' : '') + kind;
   return mat;
 }
+// a day whose crowns are thin: the leaf material and its shadow get gaps (compiled in only then: a shader that can discard is slower on phones)
+function leafShadow() {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, DAY.U);
+    sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp0 = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        wp0 = instanceMatrix * wp0;
+      #endif
+      vWPos = (modelMatrix * wp0).xyz;`);
+    sh.fragmentShader = 'varying vec3 vWPos;\n' + VN_GLSL + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (mvGap(vWPos * 20.0, vn(vWPos.xz * 4.0 + 3.0), 0.85)) discard;');
+  };
+  return m;
+}
+let dayRev = -1;
+function applyDay() { // the run's date and weather arrive with its manifest, after the first frames
+  if (dayRev === DAY.D.rev) return; dayRev = DAY.D.rev;
+  const bare = DAY.D.bare, L = REAL.leaf;
+  if (!!(L.defines && L.defines.MV_BARE) !== bare) { L.defines = L.defines || {}; if (bare) L.defines.MV_BARE = ''; else delete L.defines.MV_BARE; L.needsUpdate = true; }
+  for (const m of kitMeshes) if (m.material === L) m.customDepthMaterial = bare ? (leafShadow.mat || (leafShadow.mat = leafShadow())) : undefined;
+  if (DAY.D.snow && !flakes) { flakes = DAY.makeFlakes(THREE, 1800); scene.add(flakes); }
+  shadowSun.set(1e9, 0, 0); lastWinKey = '';
+}
+let flakes = null;
 function makeMaterials() {
   NOISE = makeNoiseTex(); RADIAL = makeRadialTex();
   const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -4450,10 +4494,12 @@ function makeMaterials() {
     roof: grainy(std({ roughness: 0.92, envMapIntensity: 0.6 }), 0.28, 3.1),
     conc: grainy(std({ roughness: 0.9, envMapIntensity: 0.6 }), 0.24),
     paint: grainy(std({ roughness: 0.62, envMapIntensity: 0.6 }), 0.22),
-    metal: std({ roughness: 0.36, metalness: 0.6, envMapIntensity: 0.9 }),
-    car: std({ roughness: 0.2, metalness: 0.35, envMapIntensity: 1.4 }),
+    metal: grainy(std({ roughness: 0.36, metalness: 0.6, envMapIntensity: 0.9 }), 0, 1.7, false, 'plain'),
+    car: grainy(std({ roughness: 0.2, metalness: 0.35, envMapIntensity: 1.4 }), 0, 1.7, false, 'plain'),
     glass: std({ roughness: 0.06, metalness: 0.9, envMapIntensity: 1.4 }),
-    leaf: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true),
+    leaf: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true, 'leaf'),
+    evergreen: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true, 'evergreen'),
+    crop: grainy(std({ roughness: 0.86, envMapIntensity: 0.6 }), 0.16, 2.3, false, 'crop'),
     bark: std({ roughness: 0.95, envMapIntensity: 0.6 }),
     water: std({ roughness: 0.04, metalness: 0.3, envMapIntensity: 1.6 }),
     wood: grainy(std({ roughness: 0.85, envMapIntensity: 0.6 }), 0.25, 4.0),
@@ -4489,13 +4535,15 @@ function build() {
 
   // the city: one instanced mesh per geometry and material class
   const byKey = {};
-  for (const part of H.plan.parts) (byKey[part.k + '|' + part.m] || (byKey[part.k + '|' + part.m] = [])).push(part);
+  const CROPS = new Set(['#6aa84a', '#d1b154', '#7fb342', '#b9a04a']); // drawKind's field rows
+  const matOf = (p) => (p.m === 'leaf' && p.k === 'cone' ? 'evergreen' : p.k === 'flat' && p.m === 'wall' && CROPS.has(p.c) ? 'crop' : p.m); // what the season treats apart
+  for (const part of H.plan.parts) { const key = part.k + '|' + matOf(part); (byKey[key] || (byKey[key] = [])).push(part); }
   for (const [key, list] of Object.entries(byKey)) {
     const [k, m] = key.split('|');
     const im = new THREE.InstancedMesh(G[k], REAL[m] || REAL.wall, list.length);
     list.forEach((pt, i) => {
       tmpQ.setFromAxisAngle(UP, pt.r); im.setMatrixAt(i, tmpM.compose(tmpP.set(pt.x, pt.y, pt.z), tmpQ, tmpS.set(pt.sx, pt.sy, pt.sz)));
-      const c = col(pt.c); im.setColorAt(i, m === 'paint' || m === 'glass' ? c : jitter(c, jr, m === 'leaf' ? 0.22 : 0.12));
+      const c = col(pt.c); im.setColorAt(i, m === 'paint' || m === 'glass' ? c : jitter(c, jr, m === 'leaf' || m === 'evergreen' ? 0.22 : 0.12));
     });
     im.castShadow = k !== 'flat' || m === 'glass'; im.receiveShadow = true;
     im.userData.tiles = list.map((pt) => pt.tile);
@@ -5572,13 +5620,8 @@ function flagAt(px, py, S) {
   return best;
 }
 
-// ---------- light: a solar path for 3 March near 39° N; north is up on the Map (-z), east is +x ----------
-function solar(t) {
-  const h = t / 60, rise = 6.8, set = 18.2;
-  if (h >= rise && h <= set) { const f = (h - rise) / (set - rise); return { el: 44 * Math.sin(Math.PI * f), az: 97 + 166 * f }; }
-  const dn = h > set ? h - set : rise - h;
-  return { el: -Math.min(40, dn * 12), az: h > set ? 263 + dn * 12 : 97 - dn * 12 };
-}
+// ---------- light: the sun on the run's own date near 39° N (city/day-look.js, decision 3.83); north is up on the Map (-z), east is +x ----------
+const DAY = window.MVDay, solar = DAY.solar;
 // sky colours keyed to the sun's height: [elevation, zenith, horizon, sun colour, sun disc]
 const SKYK = [
   [-30, '#010208', '#04060c', '#000000', 0.0], [-12, '#03050f', '#0a0d18', '#000000', 0.0], [-6, '#0d1636', '#2a2740', '#000000', 0.0],
@@ -5595,11 +5638,12 @@ function light(t) {
   const { el, az } = solar(t), er = el * DEG, ar = az * DEG;
   const dk = sm(3, -8, el), golden = sm(22, 6, el) * (1 - sm(0, -5, el));
   const dir = new THREE.Vector3(Math.sin(ar) * Math.cos(er), Math.sin(er), -Math.cos(ar) * Math.cos(er));
-  const k = skyAt(el), sunI = 3.9 * sm(-1, 7, el), moonI = 0.32 * dk;
+  const k = skyAt(el), through = DAY.weatherSky(k), { cloud, haze, snow } = DAY.D, sunI = 3.9 * sm(-1, 7, el) * through, moonI = 0.32 * dk * (1 - 0.6 * cloud);
   if (sunI >= moonI) { sun.position.copy(dir).multiplyScalar(30); sun.color.copy(k.sunc); sun.intensity = sunI; }
   else { sun.position.set(-11, 24, 13); sun.color.setRGB(0.55, 0.66, 1.0); sun.intensity = moonI; }
   hemi.color.copy(k.zen).lerp(k.hor, 0.35); hemi.groundColor.copy(col('#4a3e32')).multiplyScalar(1 - dk * 0.9);
-  hemi.intensity = 0.4 + 0.18 * (1 - dk) + 0.25 * golden;
+  hemi.intensity = (0.4 + 0.18 * (1 - dk) + 0.25 * golden) * (1 + 0.6 * cloud * (1 - dk));
+  if (snow) hemi.groundColor.lerp(col('#a8adb8'), 0.7 * (1 - dk));
   const gain = lerp(1.0, 0.06, dk);
   SKY.zen.copy(k.zen).multiplyScalar(gain * 0.9); SKY.hor.copy(k.hor).multiplyScalar(gain * 1.05); SKY.gnd.copy(col('#3a3a34')).multiplyScalar(gain * 0.5);
   SKY.haze.copy(SKY.hor).lerp(SKY.zen, 0.3).multiplyScalar(0.78);
@@ -5607,8 +5651,8 @@ function light(t) {
   // auto exposure from an estimate of the light reaching the ground
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   boardLight(t, golden);
-  LIGHT = { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), sunUp: sm(-1, 7, el) };
-  updateEnv(String(Math.round(t / 6)));
+  LIGHT = { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))) * (1 - 0.22 * snow * (1 - dk)), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze) };
+  updateEnv(DAY.D.rev + '|' + Math.round(t / 6));
   // windows, lamps, car lights: emissive after dark
   const key = Math.round(dk * 24) + '|' + Math.floor(t);
   if (key !== lastWinKey) {
@@ -5677,7 +5721,7 @@ function adaptResolution(dt) {
 // dtAnim stops while paused; dtReal keeps running so turns, tilts and north-up still ease into place
 function frame(S, dtAnim, dtReal = dtAnim) {
   clock += dtAnim;
-  light(S.t);
+  applyDay(); light(S.t);
   syncTrips(S);
   for (const a of agents) {
     if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
@@ -5720,6 +5764,7 @@ function render(S, dt) {
   updateCamera(dt);
   updateLabels(S); // after the camera, so the chips and their stems are placed for the frame about to be drawn
   const dk = LIGHT.dk;
+  if (flakes) { const u = flakes.material.uniforms, b = Math.max(6, dist() * 0.9); flakes.visible = !S.rm && DAY.D.snow > 0; u.uT.value = clock; u.uBox.value = b; u.uAt.value.copy(camera.position).addScaledVector(camera.getWorldDirection(tmpP), b * 0.55); u.uPx.value = 2.6 * renderer.getPixelRatio(); u.uLight.value = 0.95 - 0.8 * dk; }
   // 1. depth of the city (layer 0), for contact shadows, haze and the records pass
   camera.layers.set(0); scene.overrideMaterial = depthOnly;
   renderer.setRenderTarget(RT.depth); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
@@ -5735,7 +5780,7 @@ function render(S, dt) {
   // 4. light composite: contact shadows and haze
   const LU = litMat.uniforms, d = dist();
   LU.uInvProj.value.copy(invP); LU.uAOTexel.value.set(1 / RT.ao.width, 1 / RT.ao.height);
-  LU.uHazeStart.value = d + 4; LU.uHazeColor.value.copy(SKY.haze);
+  LU.uHazeStart.value = d + 4 - d * (0.35 * DAY.D.haze + 0.3 * DAY.D.cloud); LU.uHazeColor.value.copy(SKY.haze);
   pass(litMat, RT.lit);
   // 5. focus blur: the v3 band, Off / Subtle / Full, faded out as you zoom in
   const pr = renderer.getPixelRatio(), zoomFade = THREE.MathUtils.smoothstep(d, 10, 24);

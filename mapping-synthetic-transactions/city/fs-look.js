@@ -9,13 +9,9 @@ export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b 
 export const lerp = (a, b, t) => a + (b - a) * t;
 const col = (h) => new THREE.Color(h);
 
-// ---------- light: a solar path for 3 March near 39° N (the Miniature's) ----------
-export function solar(t) {
-  const h = t / 60, rise = 6.8, set = 18.2;
-  if (h >= rise && h <= set) { const f = (h - rise) / (set - rise); return { el: 44 * Math.sin(Math.PI * f), az: 97 + 166 * f }; }
-  const dn = h > set ? h - set : rise - h;
-  return { el: -Math.min(40, dn * 12), az: h > set ? 263 + dn * 12 : 97 - dn * 12 };
-}
+// ---------- light: the sun on the run's own date near 39° N, shared with the Miniature (city/day-look.js, decision 3.83) ----------
+const DAY = window.MVDay;
+export const solar = DAY.solar;
 // The heading that keeps the sun behind or beside the camera (decision 3.47). The camera stands on the +(sin h, cos h) side of the point it looks at,
 // and the sun's compass bearing az puts it on the +(sin az, -cos az) side, so the sun is exactly behind the camera at h = PI - az. `near` is the heading
 // to stay close to (the camera's now, or a street's own): the result is the nearest heading, in turns of `near`, within `slack` radians (default 70
@@ -84,20 +80,21 @@ export function light(t, L) {
   const { el, az } = solar(t), er = el * DEG, ar = az * DEG;
   const dk = sm(3, -8, el), golden = sm(22, 6, el) * (1 - sm(0, -5, el));
   const dir = new THREE.Vector3(Math.sin(ar) * Math.cos(er), Math.sin(er), -Math.cos(ar) * Math.cos(er));
-  const k = skyAt(el), sunI = 3.9 * sm(-1, 7, el), moonI = 0.32 * dk;
+  const k = skyAt(el), through = DAY.weatherSky(k), { cloud, haze, snow } = DAY.D, sunI = 3.9 * sm(-1, 7, el) * through, moonI = 0.32 * dk * (1 - 0.6 * cloud);
   if (sunI >= moonI) { L.sunDir.copy(dir); L.sun.color.copy(k.sunc); L.sun.intensity = sunI; }
   else { L.sunDir.set(-0.4, 0.85, 0.45).normalize(); L.sun.color.setRGB(0.55, 0.66, 1.0); L.sun.intensity = moonI; }
   // Fill light, ported from the era kits lab (decision 3.46): the hemisphere is the lab's (sky tint lifted toward white, a warm dark ground,
   // 0.62 by day at 0.78 gain), and the sky also lights every surface as an image (makeEnv, below). Night keeps Full scale's own.
   L.hemi.color.copy(k.zen).lerp(col('#ffffff'), 0.35); L.hemi.groundColor.copy(col('#5a4a3a')).lerp(col('#141418'), dk);
-  L.hemi.intensity = lerp(lerp(0.62, 0.12, dk) * 0.78, 0.4 + 0.18 * (1 - dk) + 0.25 * golden, dk);
+  L.hemi.intensity = lerp(lerp(0.62, 0.12, dk) * 0.78, 0.4 + 0.18 * (1 - dk) + 0.25 * golden, dk) * (1 + 1.1 * cloud * (1 - dk));
+  if (snow) L.hemi.groundColor.lerp(col('#a8adb8'), 0.7 * (1 - dk)); // light comes back up off the snow
   const gain = lerp(1.0, 0.06, dk);
   SKY.zen.copy(k.zen).multiplyScalar(gain * 0.9); SKY.hor.copy(k.hor).multiplyScalar(gain * 1.05); SKY.gnd.copy(col('#3a3a34')).multiplyScalar(gain * 0.5);
   SKY.sunDir.copy(dir); SKY.sunCol.copy(k.sunc); L.sky.mat.uniforms.uSunI.value = k.si * (el > -3 ? 1 : 0);
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   FID.uNight.value = sm(0.12, 0.6, dk); FID.uLamp.value = sm(0.25, 0.55, dk); FID.uLit.value = 0.78 * sm(0.12, 0.6, dk);
   FID.uSkyHor.value.copy(SKY.hor);
-  return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95, Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el), el };
+  return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95, Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze), el, fog: 1 + 5 * cloud + 1.6 * haze };
 }
 
 // ---------- the surface: one material for the whole city ----------
@@ -112,8 +109,8 @@ float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
 float fbm(vec2 p){ return .53 * vn(p) + .27 * vn(p * 2.03 + 1.7) + .13 * vn(p * 4.01 + 3.1) + .07 * vn(p * 8.07 + 5.3); }`;
 
-function patch(sh, ribbon) {
-  Object.assign(sh.uniforms, FID);
+function patch(sh, ribbon, leafy) {
+  Object.assign(sh.uniforms, FID, DAY.U);
   sh.vertexShader = `attribute vec2 aP;
 ${ribbon ? 'attribute vec3 aLat;' : ''}
 uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh;
@@ -131,6 +128,7 @@ uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 
   sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud; uniform float uFid;
 varying vec3 vWP; varying float vK; varying float vPh;
 ${NOISE}
+${DAY.GLSL}
 float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothstep(.2, .65, w); }
 ` + sh.fragmentShader
     .replace('#include <color_fragment>', `#include <color_fragment>
@@ -138,6 +136,9 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
     {
       vec3 P = vWP; vec3 N = normalize(cross(dFdx(P), dFdy(P))); bool top = abs(N.y) > .6;
       float along = abs(N.x) > abs(N.z) ? P.z : P.x; vec3 c = diffuseColor.rgb;
+      bool mvEver = vColor.b >= vColor.r; float mvR = vn(P.xz * .11 + 3.); /* an evergreen's green leans blue; mvR holds across one crown */
+      ${leafy ? 'if (fk == 8 && !mvEver && mvLeafy < .97 && mvGap(P * 1.5, mvR, aa(1.1))) discard;' : ''}
+      if (fk >= 19 && fk <= 24) c = mvCropC(c, mvField[fk - 19]); else if (fk == 10) c = mvCropC(c, mvCrop);
       c *= 1. + (vPh - .5) * .12;
       if (fk == 1) { if (!top) { float l = fract(P.y / .2); float fa = aa(5.); c *= mix(1., mix(.88, 1., smoothstep(0., .3, l)), fa); c *= mix(.8, 1., smoothstep(0., 1.4, P.y)); } }
       else if (fk == 2) { vec2 bu = vec2(along / .24 + floor(P.y / .075) * .5, P.y / .075); vec2 f = fract(bu); float m = max(step(f.x, .06), step(f.y, .13)); float fa = aa(13.);
@@ -146,12 +147,13 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         c *= mix(1., (.82 + .3 * v) * (.86 + .14 * smoothstep(0., .3, f2)), fa); c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .45); }
       else if (fk == 4) { float b = h12(floor(P.xz * 20.)); float fa = aa(20.); c *= mix(1., .8 + .4 * b, fa);
         float dry = smoothstep(.52, .82, fbm(P.xz * .035)); c = mix(c, c * vec3(1.22, 1.04, .62), dry * .5);
-        c *= .9 + .2 * fbm(P.xz * .6); c *= 1. + (step(.5, fract(P.x / 2.4)) - .5) * .05 * aa(.4); c = mix(c, vec3(dot(c, vec3(.33))), .08); }
+        c *= .9 + .2 * fbm(P.xz * .6); c *= 1. + (step(.5, fract(P.x / 2.4)) - .5) * .05 * aa(.4); c = mix(c, vec3(dot(c, vec3(.33))), .08); c = mvGrass(c, P.xz, aa(2.)); }
       else if (fk == 5) { c *= 1. + (h12(floor(P.xz * 18.)) - .5) * .22 * aa(18.); c *= .84 + .3 * fbm(P.xz * .07);
         c *= 1. - .18 * smoothstep(.55, .78, fbm(P.xz * .5 + 7.)); }
       else if (fk == 6) { vec2 f3 = fract(P.xz / 1.5); float j = min(min(f3.x, 1. - f3.x), min(f3.y, 1. - f3.y)); float jl = (1. - smoothstep(0., .02, j)) * aa(2.);
         if (top) { c *= mix(1., .74, jl); c *= 1. + (h12(floor(P.xz / 1.5)) - .5) * .1; } c *= .88 + .18 * fbm(P.xz * .3 + P.y); }
-      else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ c *= .68 + .55 * vn(P.xz * .8 + P.y * 1.3); c *= mix(.6, 1.05, smoothstep(-.5, .6, ny)); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1); }
+      else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ c *= .68 + .55 * vn(P.xz * .8 + P.y * 1.3); c *= mix(.6, 1.05, smoothstep(-.5, .6, ny)); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1);
+        if (!mvEver) { c = mvLeafC(c, mvR, vPh); } }
       else if (fk == 9) { c *= .85 + .25 * fbm(P.xz * .05); c = mix(c, uSkyHor * .5, .12); }
       else if (fk == 10) { float row = abs(fract(P.x / .76 + vPh * 3.) - .5); float fa = aa(1.3); c *= mix(1., mix(.78, 1.1, smoothstep(.1, .32, row)), fa); c *= .84 + .28 * fbm(P.xz * .03); }
       else if (fk >= 19 && fk <= 24) { /* fields on Balanced and High, as on 3 March (fs-world.js fieldsHi): the low bit of the part number turns the rows */
@@ -182,6 +184,15 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         if (fk == 16 && !top && uFid > .5) { /* curtain wall on Balanced and High: mullions and a spandrel band per floor (the panes of CURTAIN, above) */
           vec2 f = fract(vec2(along / ${CURTAIN.w}, P.y / ${CURTAIN.h})); float mul = max(1. - step(.04, f.x) * step(f.x, .96), 1. - step(.02, f.y) * step(f.y, .98)), spd = 1. - step(${CURTAIN.sill}, f.y);
           c *= mix(1., mul > .5 ? 1.35 : 1., aa(${CURTAIN.fine})) * mix(1., spd > .5 ? .72 : 1., aa(${CURTAIN.coarse})); } }
+      if (mvSnow > 0. && fk != 7 && fk != 13 && fk != 16) {
+        float up = N.y, cover = .96;
+        if (fk == 5) cover = mix(.3, .8, smoothstep(.35, .62, fbm(P.xz * .16))); /* driven roads: gray, with packed snow in patches */
+        else if (fk == 6) cover = .6 + .36 * smoothstep(.3, .55, fbm(P.xz * .3 + 5.));
+        else if (fk == 8) { up = normalize(vNormal * mat3(viewMatrix)).y; cover = mvEver ? .8 : .4; }
+        else if (fk == 9) cover = .35 * smoothstep(.45, .65, fbm(P.xz * .05)); /* the river stays open, with ice at places */
+        else if (fk == 10 || (fk >= 19 && fk <= 23)) cover = .8 + .16 * smoothstep(.02, .12, mvLum(c)); /* stubble and furrows show through */
+        c = mvSnowC(c, P.xz, cover, up);
+      }
       if (uCloud > 0. && top) { // one scrolling cloud shadow over every ground and roof, in daylight only (strength set from the sun)
         float cl = smoothstep(.5, .7, fbm(P.xz * .0011 + vec2(uWindT * .0042, uWindT * .0016))); c *= 1. - uCloud * cl;
       }
@@ -210,14 +221,28 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
 
 // kind of material: 'solid' (depth tested, casts and receives shadow), 'flat' (the ground layers: painted in order, no
 // depth test, so nothing on the ground can ever float above anything painted after it), 'ground' (the base plane, writes
-// depth for the contact shadows), 'ribbon' (flat, widened to stay at least about a pixel wide when far away).
+// depth for the contact shadows), 'ribbon' (flat, widened to stay at least about a pixel wide when far away), 'leafy' (solid, with gaps in
+// crowns that have dropped their leaves; its own program, because a shader that can discard is slower on phones).
 export function makeSurface(kind) {
   const ribbon = kind === 'ribbon';
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.6 }); // 0.6: the lab's sky-light strength
   if (ribbon) { m.defines = { RIBBON: '' }; }
-  m.onBeforeCompile = (sh) => patch(sh, ribbon);
-  m.customProgramCacheKey = () => 'fs-surface' + (ribbon ? '-r' : '');
+  m.onBeforeCompile = (sh) => patch(sh, ribbon, kind === 'leafy');
+  m.customProgramCacheKey = () => 'fs-surface' + (ribbon ? '-r' : kind === 'leafy' ? '-l' : '');
   if (kind === 'flat' || ribbon) { m.depthTest = false; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }
+  return m;
+}
+
+// the shadow of a mesh that holds trees, on days their crowns are thin: the same gaps, so a bare tree throws a net and not a disc
+export function makeLeafyShadow() {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, DAY.U);
+    sh.vertexShader = 'attribute vec2 aP; attribute vec3 color; varying vec3 vWP; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vTree = aP.x > 7.5 && aP.x < 8.5 && color.b < color.r ? 1. : 0.;`);
+    sh.fragmentShader = 'varying vec3 vWP; varying float vTree;\n' + NOISE + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vTree > .5 && mvGap(vWP * 1.5, vn(vWP.xz * .11 + 3.), .85)) discard;');
+  };
+  m.customProgramCacheKey = () => 'fs-leafy-depth';
   return m;
 }
 
