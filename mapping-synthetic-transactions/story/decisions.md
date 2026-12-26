@@ -1034,7 +1034,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A fourth full copy of the zips in the history, about 334 MB ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)), and record ids renumber again, so links to a record from before Dec 24 can open a different one.
 - **Who:** Jason (the rebuild and its contents); Build (the ninth tag and the size of the hand-written sample). **When:** 2026-12-24. **Source:** [run record](05-more-time/medianville-v2-run-record.md#the-dec-24-rebuild-for-the-first-release).
 
-### 5.20 An ordinary absence from school is not a failure
+### 5.21 An ordinary absence from school is not a failure
 - **Milestone:** The second release, not built yet
 - **Decided:** A school day missed because a child is home sick, at a medical appointment or out for a family matter stays in the records but no longer counts as a failure. A day missed for want of a ride after missing the bus, or because the child was needed at home to help, still counts. It changes at the second release's rebuild; the first release keeps the count it was tested with.
 - **Why:** Missed school days are the most common failure on March 3, 967 of about 7,000, and 819 of them have ordinary reasons: 498 home sick, 135 at a medical appointment, 186 out for a family matter. Counting those as "Failed" puts them beside declined cards and missed buses, and hides the 148 where something did go wrong.
