@@ -586,7 +586,7 @@ export function makeMovers(scene, view, env) {
       for (const [r, tr] of cache) {
         if (!tr || !tr.L || !tr.R) continue; const pk = parkOf(r); if (!pk || !pk.to) continue;
         const W = legRoute(tr.R, false, true, pk.to.m); if (!W) continue;
-        MVRoute.Drive.at(tr.L.D, tr.L.D.T, q); out.push({ id: r.record_id, gap: Math.hypot(q.x - W.pts[0][0], q.z - W.pts[0][1]), dt: tr.tEnd - pk.to.t0, m: pk.to.m });
+        MVRoute.Drive.at(tr.L.D, tr.L.D.T, q); out.push({ id: r.record_id, gap: Math.hypot(q.x - W.pts[0][0], q.z - W.pts[0][1]), dt: tr.tEnd - pk.to.t0, m: pk.to.m, whole: pk.to.m > tr.R.len - 45 });
       }
       return out;
     },
