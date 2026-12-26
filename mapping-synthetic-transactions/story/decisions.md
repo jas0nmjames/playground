@@ -781,6 +781,17 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **When it shows:** Only on days that carry the trust records, so nothing changes until the rebuild. The lens's four entries (the right to dispute a charge, social trust, congregations and youth leagues, weak odds of getting lost pay back) don't depend on the days and show once merged.
 - **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
 
+### 3.81 A day's summary sets it next to an ordinary weekday
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The data explorer's Summary opens with "Next to an ordinary weekday": how many records didn't work on the open day and on four ordinary weekdays, up to three reasons that were more common than usual beside what was working, and the district that changed most. Each row opens its records. A view of all 19 days, one subject at a time, comes next and will open into this.
+- **What counts as usual:** The four published weekdays with no holiday, payday, storm, heat or benefit date (March 16, October 5, 14 and 26). The default day isn't one of them: Social Security and tax refunds land on it. An ordinary weekday is compared with the other three.
+- **The bar for being listed:** a quarter or more from the ordinary days' average, a tenth or more past their range, and at least 75 records apart. "Someone helped" is always shown, so there is something on the working side. "Other" never is.
+- **Why counts, not rates:** Nearly the same households live every day, so counts compare directly. A payday adds so many deposits and tax records that its failure rate looks low while more things fail.
+- **What it can't say:** Each day is simulated on its own, so nothing here is before and after, and the page says so. Only the March month carries days forward.
+- **Considered:** All 19 days at once (next), and one household on two days (a second full download, and one family's day is partly chance). Wireframes: project files compare-days/.
+- **Cost:** One small file, `data/runs/v2/compare.json` (17 KB), written by `tools/compare_days.cjs` after each rebuild. A day whose zip has changed since is left out. Test: tests/viewer/compare-day.test.cjs.
+- **Who:** Jason chose "A first, then B" from the wireframes; built by Claude. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

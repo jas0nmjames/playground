@@ -170,6 +170,19 @@ details.facet > summary .n { margin-left:auto; background:var(--blue); color:#ff
 .brow .bt.pl i { background:var(--fail); }
 .brow .v { text-align:right; white-space:nowrap; font-weight:600; }
 .brow .v small { color:var(--ink2); font-weight:500; margin-left:4px; }
+/* a day next to an ordinary weekday (decision 3.81) */
+.cmp-cols { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 32px; }
+.card h4 { margin:0 0 4px; font-size:14px; }
+.crow { display:block; width:100%; border:0; background:none; text-align:left; padding:7px 6px; border-radius:8px; font-size:13.5px; }
+.crow:hover { background:var(--page); }
+.crow > span { display:flex; justify-content:space-between; gap:10px; font-weight:600; }
+.crow i { display:block; height:9px; border-radius:0 4px 4px 0; margin:4px 0 3px; background:var(--fail); min-width:2px; }
+.crow i.ok { background:var(--green); }
+.crow i.us { height:5px; background:var(--ink3); }
+.crow small, .cmp-less { color:var(--ink2); font-size:12.5px; }
+.cmp-less { margin:6px 6px 0; line-height:1.4; }
+.cmp-where { margin:16px 6px 0; font-size:13.5px; line-height:1.45; }
+.cmp-where .linkbtn { padding:0; white-space:normal; }
 table.mini { width:100%; border-collapse:collapse; font-size:13.5px; }
 table.mini th { text-align:right; color:var(--ink2); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding:6px 8px; border-bottom:1px solid var(--line); }
 table.mini th:first-child, table.mini td:first-child { text-align:left; }
@@ -251,7 +264,7 @@ a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink);
   #rail-close { display:grid; }
   #filters-btn { display:inline-flex; }
   .content { padding:12px 14px 60px; }
-  .cards { grid-template-columns:minmax(0,1fr); }
+  .cards, .cmp-cols { grid-template-columns:minmax(0,1fr); }
   .rhead { display:none; }
   .g-rec { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"t k a" "w w w" "p p o"; row-gap:4px; }
   .g-rec .c-t { grid-area:t; } .g-rec .c-k { grid-area:k; } .g-rec .c-a { grid-area:a; } .g-rec .c-w { grid-area:w; } .g-rec .c-p { grid-area:p; } .g-rec .c-o { grid-area:o; text-align:right; }
@@ -1113,6 +1126,56 @@ html.embed .ext { display:none; }
     a.href = url; a.download = 'medianville_' + DAY + '_records_filtered.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  // ---------- a day next to an ordinary weekday (decision 3.81) ----------
+  // data/runs/v2/compare.json (tools/compare_days.cjs) holds every published day's counts, so no second day is downloaded. The open day's own
+  // numbers are counted from its records. Counts, not shares: the same city wakes up each day, and a payday's deposits would water a share down.
+  let DAYS = null; // date -> counts, for the days whose zip is still the one they were counted from
+  const ORDINARY = ['tax_season_weekday', 'weekday_early', 'weekday_mid', 'weekday_late'];
+  async function loadDays() {
+    if (!RUNSEL || RUNSEL.run.version !== 'v2') return;
+    try {
+      const res = await fetch(RUNSEL.base + 'data/runs/v2/compare.json', { cache: 'no-cache' }); if (!res.ok) return;
+      const all = (await res.json()).days, out = {};
+      for (const r of RUNSEL.manifest.runs) if (r.version === 'v2' && all[r.date] && all[r.date].sha256 === r.sha256) out[r.date] = Object.assign({ cls: r.class }, all[r.date]);
+      DAYS = out;
+    } catch (e) { /* the summary does without it */ }
+  }
+  // the city's words for each reason (real-day.js), so the two say the same thing
+  const WHY_L = { wait: 'long wait', distance: 'too far', no_transit: 'no transit', hours_mismatch: 'closed when they got there', missing_document: 'missing document', language: 'language barrier', disability_access: 'not accessible', digital_barrier: 'online barrier', fee: 'fee', insufficient_funds: 'not enough money', pending_hold: 'money on hold', benefits_cliff: 'benefits cliff', eligibility_confusion: 'eligibility confusion', out_of_stock: 'out of stock', outage: 'outage', caregiving_conflict: 'caregiving conflict', schedule_volatility: 'schedule changed', scam_attempt: 'scam attempt', price_spike: 'price spike', paperwork: 'paperwork', repeat_trip: 'repeat trip', other: 'other', theft: 'stolen', short_pay: 'pay came up short' };
+  const whyLab = (t) => { const s = WHY_L[t]; return s ? s[0].toUpperCase() + s.slice(1) : human(t); };
+  // what stands out: a tenth or more past the ordinary days' range, a quarter or more from their average, and 75 or more records from it
+  function against(today, days, part) {
+    const keys = new Set(Object.keys(today)); for (const d of days) for (const k in d[part]) keys.add(k);
+    const rows = [...keys].filter((k) => k !== 'other').map((k) => {
+      const u = days.map((d) => d[part][k] || 0), avg = u.reduce((a, b) => a + b, 0) / u.length;
+      return { k, n: today[k] || 0, lo: Math.min(...u), hi: Math.max(...u), avg };
+    });
+    return { rows, more: rows.filter((r) => r.n >= 1.1 * r.hi && r.n >= 1.25 * r.avg && r.n - r.avg >= 75).sort((a, b) => (b.n - b.avg) - (a.n - a.avg)),
+      less: rows.filter((r) => r.n <= 0.9 * r.lo && r.n <= 0.75 * r.avg && r.avg - r.n >= 75).sort((a, b) => (a.n - a.avg) - (b.n - b.avg)) };
+  }
+  function compareCard(failN) {
+    const R = D.rec; if (!DAYS || !R.okd) return '';
+    const dates = Object.keys(DAYS).filter((d) => ORDINARY.includes(DAYS[d].cls) && d !== DAY).sort(), days = dates.map((d) => DAYS[d]);
+    if (days.length < 3) return '';
+    const count = (sp, only) => { const o = {}; for (let i = 0; i < R.n; i++) if (!only || only[i]) for (const t of sp.of[sp.arr[i]]) o[sp.tags[t]] = (o[sp.tags[t]] || 0) + 1; return o; };
+    const why = against(count(R.fric, R.fail), days, 'reasons'), ok = against(count(R.okd), days, 'worked');
+    const help = ok.rows.filter((r) => r.k === 'someone_helped'), good = [...help, ...ok.more.filter((r) => r.k !== 'someone_helped').slice(0, 2)];
+    const range = (lo, hi) => (lo === hi ? fmt(lo) : `${fmt(lo)} to ${fmt(hi)}`);
+    const row = (r, lab, act, cls) => { const mx = Math.max(r.n, r.avg, 1);
+      return `<button class="crow" data-act="${act}:${r.k}"><span><span>${esc(lab(r.k))}</span><span>${fmt(r.n)}</span></span><i class="${cls}" style="width:${(100 * r.n) / mx}%" aria-hidden="true"></i><i class="us" style="width:${(100 * r.avg) / mx}%" aria-hidden="true"></i><small>Usually ${range(r.lo, r.hi)}</small></button>`; };
+    const less = (rows, lab) => (rows.length ? `<p class="cmp-less">Less than usual: ${rows.slice(0, 2).map((r) => `${esc(lab(r.k))} (${fmt(r.n)}, usually ${range(r.lo, r.hi)})`).join('; ')}.</p>` : '');
+    // the district that moved most, when the districts didn't all move alike
+    const dc = R.cols.district, dn = new Float64Array(dc.d.length); for (let i = 0; i < R.n; i++) dn[dc.c[i]] += R.fail[i];
+    const dist = dc.d.map((d, k) => { const avg = days.reduce((a, x) => a + ((x.districts[d] || [0, 0])[1]), 0) / days.length; return { d, n: dn[k], x: avg ? dn[k] / avg : 0 }; }).filter((x) => /^D\d$/.test(x.d)).sort((a, b) => b.x - a.x);
+    const top = dist[0], low = dist[dist.length - 1], times = (x) => NF1.format(x) + ' times';
+    const where = top && top.x >= 1.25 && top.x >= 1.2 * low.x ? `<p class="cmp-where"><b>Where it changed most.</b> <button class="linkbtn" data-act="whered:${top.d}">${esc(dname(top.d))}: ${fmt(top.n)} didn’t work</button>, ${times(top.x)} the usual. It changed least in ${esc(dname(low.d))}, at ${times(low.x)}.</p>` : '';
+    const f = days.map((d) => d.failed), md = (iso) => MedianvilleRuns.dateLabel(iso, { month: 'short', day: 'numeric' });
+    return `<div class="card wide" id="compare"><h3>Next to an ordinary weekday</h3><p class="cap">${fmt(failN)} records didn’t work on this day. On ${days.length === 3 ? 'three' : 'four'} ordinary weekdays (${dates.map(md).join(', ')}), it was ${range(Math.min(...f), Math.max(...f))}.</p>
+      <div class="cmp-cols"><div><h4>What was breaking</h4>${why.more.length ? why.more.slice(0, 3).map((r) => row(r, whyLab, 'why', '')).join('') : '<p class="cmp-less">No reason was much more common than usual.</p>'}${less(why.less, whyLab)}</div>
+      <div><h4>What was working</h4>${good.map((r) => row(r, workedLab, 'ok', 'ok')).join('')}${less(ok.less.filter((r) => r.k !== 'someone_helped'), workedLab)}</div></div>${where}
+      <p class="cmp-less" style="margin-top:14px">The gray bar is the ordinary days’ average. Each day is simulated on its own, so this shows how days differ, not what happened before or after.</p></div>`;
+  }
+
   // ---------- summary ----------
   function renderSummary() {
     cur = 'summary';
@@ -1159,6 +1222,7 @@ html.embed .ext { display:none; }
         <div class="tile"><span class="lbl">Unpaid work</span><span class="val">${hrs(unpaidMin)}</span></div>
       </div>
       <div class="cards">
+        ${compareCard(failN)}
         <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out). ALICE (Asset Limited, Income Constrained, Employed) is United For ALICE’s name for households that earn above the poverty line but less than the basic cost of living.</p>
           ${bars([0, 1, 2], (t) => tierFail[t] / tierHH[t], (t) => TIER_L[t], (t) => `${pct(tierFail[t], tierHH[t])}<small>${fmt(tierFail[t])}</small>`, (t) => 'hhfail:' + t, true)}</div>
         <div class="card"><h3>Fees by income tier</h3><p class="cap">Fees charged on records of households in each tier, and the fee type that cost them most.</p>
@@ -1184,7 +1248,11 @@ html.embed .ext { display:none; }
       const resetR = () => { for (const z of RV.facets) z.sel.clear(); RV.q = ''; RV.time = [0, 24]; RV.scope = null; RV.page = 0; RV.mode = 'rows'; RV.sort = 'time'; };
       if (a === 'hhfail') { const H = V.households; for (const z of H.facets) z.sel.clear(); H.q = ''; H.facets.find((z) => z.id === 'tier').sel.add(k); H.facets.find((z) => z.id === 'today').sel.add(0); H.page = 0; go('households'); return; }
       resetR();
-      if (a === 'fee') { f('tier').sel.add(k); RV.sort = 'fee'; RV.mode = 'group'; RV.group = 'fee'; RV.gsort = 'fee'; }
+      const pick = (id, raw) => { const z = f(id); z.sel.add(z.raw.indexOf(raw)); };
+      if (a === 'why') { pick('friction', x); f('fail').sel.add(0); }
+      else if (a === 'ok') pick('worked', x);
+      else if (a === 'whered') { pick('district', x); f('fail').sel.add(0); }
+      else if (a === 'fee') { f('tier').sel.add(k); RV.sort = 'fee'; RV.mode = 'group'; RV.group = 'fee'; RV.gsort = 'fee'; }
       else if (a === 'hour') RV.time = [k, k + 1];
       else if (a === 'hourfail') { RV.time = [k, k + 1]; f('fail').sel.add(0); }
       else if (a === 'fric') f('friction').sel.add(k);
@@ -1436,6 +1504,7 @@ html.embed .ext { display:none; }
       $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";
       $('#status').textContent = 'Downloading the day…';
       const tagging = window.MedianvilleRuns && MedianvilleRuns.loadTags ? MedianvilleRuns.loadTags(RUNSEL) : Promise.resolve(null);
+      const daysReady = loadDays();
       const bytes = await download((p) => { setBar(p * 0.55); $('#load-sub').textContent = Math.round(p * 100) + '% downloaded'; });
       $('#load-msg').textContent = 'Reading the tables.';
       const raw = {};
@@ -1451,7 +1520,7 @@ html.embed .ext { display:none; }
       }
       applyTags(raw, await tagging);
       $('#load-sub').textContent = 'Linking records to households, people and places…'; await tick();
-      D = derive(raw); buildViews(); setBar(1);
+      D = derive(raw); buildViews(); await daysReady; setBar(1);
       $('#status').textContent = fmt(D.rec.n) + ' records · ' + dayLong(false);
       $('#loading').hidden = true; $('#view').hidden = false;
       setTimeout(() => ($('#progress i').style.opacity = 0), 400);
