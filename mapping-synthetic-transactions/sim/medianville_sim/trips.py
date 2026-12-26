@@ -21,10 +21,11 @@ Legs (leg column):
 
 With COMMUTE_LEGS (written from a live run only, since shifts are on the Person objects) there is one more column, last:
 org_id, the organization at the non-home end, on every leg that has one. Added legs:
-  to_work, from_work  every resident working at an organization in the city that day, not from home: start, minutes (the
-                      schedule's commute, p.cm), miles, mode (car, carpool, transit, walk, bike, rideshare). record_id is
-                      the transit_ride when the commute is by bus, else empty. An errand on the way home ends from_work early.
-  bus_ride            a transit_ride that is not a commute, with org_id the place the ride was for
+  to_work, from_work  every resident working at an organization in the city that day, not from home, who does not go by
+                      bus: when they set off, minutes (the schedule's commute, p.cm), miles one way, mode (car, carpool,
+                      walk, bike, rideshare). record_id is empty. An errand on the way home ends from_work early.
+  bus_ride            every transit_ride, commutes included, with the ride's record_id and org_id the place the ride was for
+                      (the employer for a commute); end is home for a ride toward home, else place
 Every bus ride with a record also gets its walk_to_stop and walk_from_stop. An errand run during a shift has no return_home
 (the person goes back to work), and neither does one whose time on the way home would overlap a commute.
 
@@ -122,7 +123,7 @@ def commutes(sim):
             continue                   # without NIGHT_STUDENTS a pupil's shift holds the school day, not the job's hours
         H = p.hh
         at_work[p.pid] = list(p.shift)
-        if p.mode not in ("car", "carpool", "transit", "walk", "bike", "rideshare"):
+        if sim.commute_mode(p) not in ("car", "carpool", "transit", "walk", "bike", "rideshare"):
             continue
         miles = mapmiles.one_way(sim, H, org)
         miles = sim.dist(H.district, org.district) if miles is None else miles
@@ -137,7 +138,7 @@ def commutes(sim):
         for kind, m in ends:
             if (kind == "to_work" and m <= 0) or (kind == "from_work" and m >= 1439):
                 continue
-            mode, record = p.mode, ""
+            mode, record = sim.commute_mode(p), ""
             minutes = p.cm
             if kind == "to_work":
                 start = m - minutes + (late.get(p.pid, 0) if m == first else 0)
@@ -257,7 +258,6 @@ def build(run_dir, sim=None):
             if goes_home and mode != "ambulance":
                 leg(rid, pid, "return_home", leave, travel, x["miles"] / 2, mode, "home", x["place"], oid)
     # bus rides with a record: the walk to the stop, the ride itself (to_work, from_work or bus_ride) and the walk from it
-    commute_record = {c["record"] for c in work if c["record"]}
     for rid, (pid, purpose, oid, back) in rides.items():
         if rid not in rode:
             continue
@@ -267,12 +267,13 @@ def build(run_dir, sim=None):
             a_d, b_d = b_d, a_d
         w1, w2 = _walk_miles(rid, "stop-a", a_d), _walk_miles(rid, "stop-b", b_d)
         leg(rid, pid, "walk_to_stop", t - w1 / WALK_MPH * 60, w1 / WALK_MPH * 60, w1, "walk", "place" if back else "home", a_d, oid)
-        if rid not in commute_record:
-            leg(rid, pid, "bus_ride", t, max(1, minutes), miles, "transit", "home" if back else "place", a_d, oid)
+        leg(rid, pid, "bus_ride", t, max(1, minutes), miles, "transit", "home" if back else "place", a_d, oid)
         leg(rid, pid, "walk_from_stop", t + minutes, w2 / WALK_MPH * 60, w2, "walk", "home" if back else "place", b_d, oid)
     for c in work:
+        if c["record"]:        # by bus: the ride above is the leg
+            continue
         to = c["kind"] == "to_work"
-        leg(c["record"], c["pid"], c["kind"], c["start"], max(1, c["minutes"]), c["miles"], c["mode"], "place" if to else "home",
+        leg("", c["pid"], c["kind"], c["start"], max(1, c["minutes"]), c["miles"], c["mode"], "place" if to else "home",
             c["home"] if to else c["work"], c["org"])
     out.sort(key=lambda r: (r[4], r[1], r[3], r[2]))
     rows = []
@@ -293,6 +294,28 @@ def write(run_dir, path=None, sim=None):
     return len(rows)
 
 
+def from_simulator(path):
+    """Is this a legs.csv the simulator wrote with COMMUTE_LEGS? Its commutes cannot be rebuilt from the tables."""
+    if not os.path.exists(path):
+        return False
+    with open(path, newline="", encoding="utf-8") as f:
+        return "org_id" in next(csv.reader(f), [])
+
+
+def had_commutes(run_dir):
+    """Was the run simulated with COMMUTE_LEGS (persons.csv then has usual_shift)?"""
+    path = os.path.join(run_dir, "persons.csv")
+    if not os.path.exists(path):
+        return False
+    with open(path, newline="", encoding="utf-8") as f:
+        return "usual_shift" in next(csv.reader(f), [])
+
+
 if __name__ == "__main__":
     for d in sys.argv[1:]:
-        print("%s: %d legs" % (d, write(d)))
+        if from_simulator(os.path.join(d, "legs.csv")):
+            print("%s: legs.csv was written by the simulator, with commutes; kept as it is" % d)
+        elif had_commutes(d):
+            sys.exit("%s: this run had commutes, which only the simulator can write; run it again to get legs.csv" % d)
+        else:
+            print("%s: %d legs" % (d, write(d)))
