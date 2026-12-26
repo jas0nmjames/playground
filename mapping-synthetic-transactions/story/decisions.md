@@ -1060,6 +1060,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** About twenty names, among them "The people behind the transactions", "Who a transaction touches" and "Work, trust and community in a truer city". "Refined" echoes [M4](04-the-refined-city/), The refined city.
 - **Who:** Jason. **When:** 2026-12-26.
 
+### 5.21 An ordinary absence from school is not a failure
+- **Milestone:** The second release, not built yet
+- **Decided:** A school day missed because a child is home sick, at a medical appointment or out for a family matter stays in the records but no longer counts as a failure. A day missed for want of a ride after missing the bus, or because the child was needed at home to help, still counts. It changes at the second release's rebuild; the first release keeps the count it was tested with.
+- **Why:** Missed school days are the most common failure on March 3, 967 of about 7,000, and 819 of them have ordinary reasons: 498 home sick, 135 at a medical appointment, 186 out for a family matter. Counting those as "Failed" puts them beside declined cards and missed buses, and hides the 148 where something did go wrong.
+- **Considered:** Excusing only the sick days.
+- **Who:** Jason, on a finding from a newcomer’s review of the first release. **When:** 2026-12-26.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
