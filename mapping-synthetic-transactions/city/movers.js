@@ -77,7 +77,7 @@
   function trimRoute(route, cut0, cut1) {
     const p = route.pts, hf = route.half, n = p.length; if (n < 4 || (!(cut0 > 0) && !(cut1 > 0))) return route;
     const cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-    const L = cum[n - 1], s0 = Math.min(L * 0.45, Math.max(cum[1], cut0 || 0)), s1 = Math.max(L * 0.55, Math.min(cum[n - 2], L - (cut1 || 0)));
+    const L = cum[n - 1], s0 = Math.min(L * 0.45, Math.max(cum[1], cut0 || 0)), s1 = Math.max(Math.min(L * 0.55, s0 + 10), Math.min(cum[n - 2], L - (cut1 || 0))); // a short trip may be nearly all walk: at least 10 m is driven
     const at = (s) => { let i = 1; while (i < n - 1 && cum[i] < s) i++; const l = cum[i] - cum[i - 1] || 1, f = (s - cum[i - 1]) / l; return { i, x: [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f] }; };
     const A = at(s0), B = at(s1), pts = [p[0], A.x], half = [hf[0]];
     for (let i = A.i; i < B.i; i++) { pts.push(p[i]); half.push(hf[i - 1]); }

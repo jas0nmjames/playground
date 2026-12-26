@@ -1435,7 +1435,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v2",
+    "plan_version": "plan-v3",
     "area": "d1-pelham-block",
     "centre": [
      276.0,
@@ -3421,7 +3421,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v2",
+    "plan_version": "plan-v3",
     "area": "d2-larkin-block",
     "centre": [
      3048.25,
@@ -4643,7 +4643,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v2",
+    "plan_version": "plan-v3",
     "area": "d3-fox-hollow-pod",
     "centre": [
      -2080.0,
@@ -6037,7 +6037,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v2",
+    "plan_version": "plan-v3",
     "area": "d4-mill-street-block",
     "centre": [
      11274.5,
@@ -7398,7 +7398,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v2",
+    "plan_version": "plan-v3",
     "area": "d5-main-street-block",
     "centre": [
      -17021.7,
@@ -8981,7 +8981,7 @@
     "loop": "D1"
    },
    "plan": {
-    "plan_version": "plan-v2",
+    "plan_version": "plan-v3",
     "area": "d6-crossroads-block",
     "centre": [
      -9000,

@@ -43,7 +43,9 @@ const wait = (page, f, arg, ms = 240000) => page.waitForFunction(f, arg, { timeo
     await page.evaluate(() => { const c = MVPlan.districts.D1.centre; App.seek(540); App.setPlaying(false); FullView.flyTo({ x: c[0], z: c[1], h: 500, heading: 0, pitch: 55 }, { instant: true }); });
     await wait(page, () => !!(window.H && H.legs) && FullView._parkDebug().length > 5, null, 400000);
     const pk = await page.evaluate(() => FullView._parkDebug());
-    const gaps = pk.map((p) => p.gap).sort((a, b) => a - b);
+    // (a walk as long as the whole trip starts at the home's own door, and its car stands at the curb outside: the front yard, up to about 40 m)
+    assert.ok(pk.filter((p) => p.whole).every((p) => p.gap < 45), 'a trip that is all walk has its car outside the home');
+    const gaps = pk.filter((p) => !p.whole).map((p) => p.gap).sort((a, b) => a - b);
     console.log('parked cars with a walk', pk.length, 'gap median', gaps[gaps.length >> 1].toFixed(1), 'max', gaps[gaps.length - 1].toFixed(1), 'time off', Math.max(...pk.map((p) => Math.abs(p.dt))).toFixed(3));
     assert.ok(pk.every((p) => Math.abs(p.dt) < 1e-6), 'each such car parks when its walk starts');
     assert.ok(gaps[gaps.length >> 1] < 7 && gaps[gaps.length - 1] < 15, 'and where it starts: at the kerb beside it'); // the walk starts on the route's centre line, the car at the kerb, up to an avenue's half width (about 14 m) away

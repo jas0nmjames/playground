@@ -1,7 +1,17 @@
 {
- "version": "spec-v2",
- "date": "2026-12-08",
+ "version": "spec-v3",
+ "date": "2026-12-26",
  "changelog": [
+  {
+   "version": "spec-v3",
+   "date": "2026-12-26",
+   "changes": [
+    "The 1965–90 growth era: Bellwether, Cobblers Green, Whippletree and Windlass (D3) along the roads between the inner and outer suburbs, and two garden-apartment complexes by the interstate (D2)",
+    "The inner suburbs are fitted to their ground: Garfield Park to the freight rail, the interstate and the spur; Southgate to Downtown's streets; Millrace to the State Road and the half-mile line; Kettle Creek to the river and the mile lines; block lengths vary from 150 to 280 m",
+    "Outer-suburb phases dated 1991–92 (but Fox Hollow's and Stonebridge Walk) and 2006 on give up their homes to the new tracts and go back to fields",
+    "Every household keeps its district and its records; a home whose building stands unchanged keeps its address"
+   ]
+  },
   {
    "version": "spec-v2",
    "date": "2026-12-08",
@@ -163,9 +173,9 @@
    "lens_block": "larkin",
    "lens_name": "Larkin Avenue",
    "block_street": "Larkin Ave",
-   "era": "1946–1963 postwar grid; red-rated 1938; spur 1961",
+   "era": "1946–1963 postwar grid; red-rated 1938; spur 1961; garden apartments by the interstate 1971–74",
    "era_kit": "larkin (1950s)",
-   "position": "Six postwar tracts round Downtown, each on its own grid angle (A5): Garfield Park (Larkin) east of Downtown between Brannock Run and the interstate, Millrace west across Cutler Run, Kettle Creek on the north bank, Southgate up the south road, and Eastgate and Airport Road beyond the interstate. The spur splits Garfield Park. The airfield is an annex of Airport Road",
+   "position": "Postwar tracts round Downtown, each fitted to its ground: Garfield Park (Larkin) between the freight rail, the interstate and Brannock Run, cut in two by the spur; Millrace west across Cutler Run; Kettle Creek on the north bank; Southgate up the south road; and Eastgate and Airport Road beyond the interstate, each with a 1970s garden-apartment complex. The airfield is an annex of Airport Road",
    "centre": [
     2950,
     1450
@@ -713,108 +723,214 @@
    "outline": [
     [
      [
-      2260,
-      150
+      4223.9,
+      2330.0
      ],
      [
-      3350,
-      80
+      4300.0,
+      2330.0
      ],
      [
-      3620,
-      500
+      4335.0,
+      1700.0
      ],
      [
-      4040,
-      940
+      4240.0,
+      500.0
      ],
      [
-      4140,
-      1700
+      4205.0,
+      -128.0
      ],
      [
-      4130,
-      2250
+      2185.0,
+      45.0
      ],
      [
-      3300,
-      2520
+      2180.3,
+      887.3
      ],
      [
-      2250,
-      2470
+      2404.2,
+      945.2
      ],
      [
-      2010,
-      2180
+      2593.0,
+      1010.1
      ],
      [
-      2010,
-      1450
+      2794.9,
+      1089.3
      ],
      [
-      2180,
-      950
+      2999.7,
+      1183.9
      ],
      [
-      2270,
-      520
+      3255.6,
+      1327.9
+     ],
+     [
+      3510.6,
+      1495.8
+     ],
+     [
+      3736.9,
+      1670.5
+     ],
+     [
+      3862.4,
+      1780.4
+     ],
+     [
+      3964.4,
+      1880.0
+     ],
+     [
+      4100.0,
+      1880.0
+     ],
+     [
+      4100.0,
+      2039.5
+     ],
+     [
+      4142.7,
+      2107.7
+     ],
+     [
+      4174.8,
+      2175.9
      ]
     ],
     [
      [
-      -1830,
-      1160
+      2180.0,
+      950.0
      ],
      [
-      -2520,
-      1330
+      2010.0,
+      1450.0
      ],
      [
-      -3380,
-      1630
+      2010.0,
+      1880.0
      ],
      [
-      -3600,
-      2150
+      3964.4,
+      1880.0
      ],
      [
-      -2860,
-      2400
+      3779.6,
+      1706.7
      ],
      [
-      -2090,
-      2150
+      3558.7,
+      1530.6
      ],
      [
-      -1880,
-      1720
+      3307.6,
+      1360.1
+     ],
+     [
+      3050.0,
+      1210.0
+     ],
+     [
+      2897.7,
+      1134.6
+     ],
+     [
+      2743.8,
+      1068.1
+     ],
+     [
+      2404.2,
+      945.2
+     ],
+     [
+      2180.3,
+      887.3
      ]
     ],
     [
      [
-      1700,
-      -1090
+      -1700,
+      770
      ],
      [
-      2820,
-      -1050
+      -2262,
+      922
      ],
      [
-      3210,
-      -1690
+      -2262,
+      2414
      ],
      [
-      2780,
-      -2210
+      -1665,
+      2414
      ],
      [
-      1790,
-      -2210
+      -1665,
+      1900
+     ]
+    ],
+    [
+     [
+      1625,
+      -490
      ],
      [
-      1490,
-      -1600
+      2300,
+      -560
+     ],
+     [
+      3205,
+      -690
+     ],
+     [
+      3205,
+      -1245
+     ],
+     [
+      1625,
+      -1245
+     ]
+    ],
+    [
+     [
+      20,
+      1735
+     ],
+     [
+      1555,
+      1385
+     ],
+     [
+      1555,
+      2330
+     ],
+     [
+      20,
+      2330
+     ]
+    ],
+    [
+     [
+      1992.8,
+      1880.8
+     ],
+     [
+      4111.8,
+      1944.4
+     ],
+     [
+      4103.7,
+      2216.2
+     ],
+     [
+      1984.6,
+      2152.6
      ]
     ],
     [
@@ -841,28 +957,6 @@
     ],
     [
      [
-      430,
-      2100
-     ],
-     [
-      1290,
-      2020
-     ],
-     [
-      1420,
-      2960
-     ],
-     [
-      1120,
-      3520
-     ],
-     [
-      520,
-      3350
-     ]
-    ],
-    [
-     [
       4790,
       1380
      ],
@@ -878,6 +972,42 @@
       4880,
       2450
      ]
+    ],
+    [
+     [
+      4565,
+      95
+     ],
+     [
+      4805,
+      95
+     ],
+     [
+      4805,
+      700
+     ],
+     [
+      4565,
+      700
+     ]
+    ],
+    [
+     [
+      4565,
+      1640
+     ],
+     [
+      4805,
+      1640
+     ],
+     [
+      4805,
+      2330
+     ],
+     [
+      4565,
+      2330
+     ]
     ]
    ]
   },
@@ -887,9 +1017,9 @@
    "lens_block": "foxhollow",
    "lens_name": "Fox Hollow",
    "block_street": "Fox Hollow Dr",
-   "era": "1991–2008 subdivisions on dairy farms; Hollow Parkway 2006",
-   "era_kit": "fox (1990s–2000s)",
-   "position": "Four contiguous communities of phases on the old dairies (A5): the Fox Branch community (Prairie Crossing and Fox Hollow) and the Stonebridge community (Stonebridge and Highland Meadows) south of the city, threaded by Hollow Parkway; the north uplands community (Sycamore Ridge and Willow Bend) above the bluff across the river; and Lakeshore round Weller Reservoir east of the interstate",
+   "era": "1966–1988 tracts along the roads; 1993–2005 subdivisions on dairy farms; Hollow Parkway 2006",
+   "era_kit": "fox (1990s–2000s) and growth (1965–90)",
+   "position": "Four contiguous communities of phases on the old dairies (A5): the Fox Branch community (Prairie Crossing and Fox Hollow) and the Stonebridge community (Stonebridge and Highland Meadows) south of the city, threaded by Hollow Parkway; the north uplands community (Sycamore Ridge and Willow Bend) above the bluff across the river; and Lakeshore round Weller Reservoir east of the interstate; and, since spec-v3, four 1965–90 tracts closer in along the roads: Bellwether, Cobblers Green, Whippletree and Windlass",
    "centre": [
     0,
     6800
@@ -3909,6 +4039,78 @@
       6280,
       6940
      ]
+    ],
+    [
+     [
+      -3200,
+      1135
+     ],
+     [
+      -4210,
+      1433
+     ],
+     [
+      -4210,
+      2424
+     ],
+     [
+      -3200,
+      2424
+     ]
+    ],
+    [
+     [
+      -20,
+      2425
+     ],
+     [
+      815,
+      2425
+     ],
+     [
+      815,
+      3240
+     ],
+     [
+      -20,
+      3240
+     ]
+    ],
+    [
+     [
+      1590,
+      -1605
+     ],
+     [
+      3238,
+      -1605
+     ],
+     [
+      3238,
+      -2165
+     ],
+     [
+      1590,
+      -2165
+     ]
+    ],
+    [
+     [
+      4840,
+      2490
+     ],
+     [
+      6110,
+      2490
+     ],
+     [
+      6110,
+      3240
+     ],
+     [
+      4840,
+      3240
+     ]
     ]
    ]
   },
@@ -4202,12 +4404,12 @@
    "order": "a cell takes the first that fits: Northside, Riverfront, Courthouse Square, Old Depot, Foundry District, Downtown (cell centre within 560 m of (300, 480)), Midtown, College Hill"
   },
   "D2": {
-   "Garfield Park": "the garfield-park tract (districts.D2.form.pieces)",
-   "Millrace": "the millrace tract (districts.D2.form.pieces)",
-   "Kettle Creek": "the kettle-creek tract (districts.D2.form.pieces)",
-   "Eastgate": "the eastgate tract (districts.D2.form.pieces)",
-   "Southgate": "the southgate tract (districts.D2.form.pieces)",
-   "Airport Road": "the airport-road tract (districts.D2.form.pieces), and the airfield annex",
+   "Garfield Park": "the garfield-park tracts, north and south of the spur, and Larkin Avenue's blocks (growth_era.inner)",
+   "Millrace": "the millrace tract (growth_era.inner)",
+   "Kettle Creek": "the kettle-creek tract (growth_era.inner)",
+   "Eastgate": "the eastgate tract (districts.D2.form.pieces), and the Carousel Court apartments (growth_era.apartment_sites)",
+   "Southgate": "the southgate tract (growth_era.inner)",
+   "Airport Road": "the airport-road tract (districts.D2.form.pieces), and the airfield annex, and the Gaslight Terrace apartments (growth_era.apartment_sites)",
    "order": "a block takes its tract's neighbourhood"
   },
   "D3": {
@@ -4218,7 +4420,11 @@
    "Prairie Crossing": "the phases of districts.D3.form.phases with neighbourhood 'Prairie Crossing'",
    "Fox Hollow": "the phases of districts.D3.form.phases with neighbourhood 'Fox Hollow'",
    "Highland Meadows": "the phases of districts.D3.form.phases with neighbourhood 'Highland Meadows'",
-   "order": "Fox Branch community: west of x −3219 Prairie Crossing, else Fox Hollow; Stonebridge community: north of z 5150 Stonebridge, else Highland Meadows; north uplands: west of x 1609 Sycamore Ridge, else Willow Bend; Lakeshore"
+   "Bellwether": "the Bellwether tract, west of Millrace, on the State Road (growth_era.tracts)",
+   "Cobblers Green": "the Cobblers Green tract, south of Southgate, on the south road (growth_era.tracts)",
+   "Whippletree": "the Whippletree tract, north of Kettle Creek, below the bluff (growth_era.tracts)",
+   "Windlass": "the Windlass tract, east of the interstate, by the airport (growth_era.tracts)",
+   "order": "Fox Branch community: west of x −3219 Prairie Crossing, else Fox Hollow; Stonebridge community: north of z 5150 Stonebridge, else Highland Meadows; north uplands: west of x 1609 Sycamore Ridge, else Willow Bend; Lakeshore; the growth-era tracts are apart from all four communities"
   },
   "D4": {
    "Ashford Mills": "i0–13, j0–11 (the mill village and the river)",
@@ -6049,34 +6255,12 @@
    "district": "D2",
    "year": "closed 1983",
    "at": {
-    "grid": "Garfield Park blocks whose centre is north of z 560: the tract's north end, by the rail",
-    "polygon": [
-     [
-      3620,
-      500
-     ],
-     [
-      3350,
-      80
-     ],
-     [
-      2260,
-      150
-     ],
-     [
-      2270,
-      520
-     ],
-     [
-      2262,
-      560
-     ],
-     [
-      3677,
-      560
-     ]
+    "grid": "Garfield Park's north-west corner, by the rail and Brannock Run",
+    "xz": [
+     2420,
+     300
     ],
-    "street": "Works Street and Rail Street, at the north end of Garfield Park"
+    "street": "Rail Street and Works Street, at the north end of Garfield Park"
    },
    "kind": "warehouses on the old stamping plant",
    "source": "blocks.json larkin H3 (\"at the north end of the district\"), EC1; today layer \"warehouses\"",
@@ -6272,7 +6456,7 @@
    "district": "D2",
    "year": null,
    "at": {
-    "grid": "Garfield Park, an avenue row south of Larkin (blocks i1–2 j26)"
+    "grid": "Garfield Park, on an avenue between the spur and Larkin Avenue"
    },
    "kind": "nursing home, 180 beds (two buildings of 90)",
    "source": "run",
@@ -7987,7 +8171,10 @@
     "-2": "Ridge Line Parkway",
     "3": "Stonebridge Parkway",
     "4": "Prairie Crossing Parkway",
-    "5": "Meadows Parkway"
+    "5": "Meadows Parkway",
+    "-1": "Drovers Mile Road",
+    "1": "Bellwether Parkway",
+    "2": "Cobblers Mile Road"
    },
    "from_sources": [
     "Fox Hollow Dr (blocks.json)",
@@ -9469,6 +9656,70 @@
      "h": 8
     },
     "role": "farms"
+   },
+   {
+    "id": "bellwether",
+    "row": "middle",
+    "col": "centre-west-3",
+    "district": "D3",
+    "tiles": {
+     "x": 6,
+     "y": 11,
+     "w": 3,
+     "h": 2
+    },
+    "role": "town: Bellwether",
+    "neighbourhoods": [
+     "Bellwether"
+    ]
+   },
+   {
+    "id": "cobblers-green",
+    "row": "middle",
+    "col": "centre-south-2",
+    "district": "D3",
+    "tiles": {
+     "x": 14,
+     "y": 11,
+     "w": 2,
+     "h": 2
+    },
+    "role": "town: Cobblers Green",
+    "neighbourhoods": [
+     "Cobblers Green"
+    ]
+   },
+   {
+    "id": "whippletree",
+    "row": "middle",
+    "col": "centre-north-2",
+    "district": "D3",
+    "tiles": {
+     "x": 16,
+     "y": 2,
+     "w": 1,
+     "h": 2
+    },
+    "role": "town: Whippletree",
+    "neighbourhoods": [
+     "Whippletree"
+    ]
+   },
+   {
+    "id": "windlass",
+    "row": "middle",
+    "col": "east-3",
+    "district": "D3",
+    "tiles": {
+     "x": 19,
+     "y": 10,
+     "w": 2,
+     "h": 1
+    },
+    "role": "town: Windlass",
+    "neighbourhoods": [
+     "Windlass"
+    ]
    }
   ],
   "diagram": [
@@ -9960,5 +10211,1253 @@
   ],
   "org": "O1151",
   "lens_conflict": "blocks.json foxhollow P1 says 'There are no booths: cameras read plates and mail a bill'. The plaza is drawn anyway (Jason, Nov 30); the P1 text goes on Jason's lens review list, and blocks.json is not edited."
+ },
+ "growth_era": {
+  "about": "plan-v3 = plan-v2 as it stood, then these changes. Everything not named here keeps its place, its look, its id and its address",
+  "decided": "Jason, Dec 26, 2026: about 3,000 homes; households move once and keep their districts and records; the inner suburbs are reshaped in the same version; layout B, along the roads",
+  "keep_d2": {
+   "pieces": [
+    "eastgate",
+    "airport-road"
+   ],
+   "larkin": {
+    "piece": "garfield-park",
+    "j": [
+     21,
+     23
+    ],
+    "outline": [
+     [
+      1992.8,
+      1880.8
+     ],
+     [
+      4111.8,
+      1944.4
+     ],
+     [
+      4103.7,
+      2216.2
+     ],
+     [
+      1984.6,
+      2152.6
+     ]
+    ]
+   },
+   "why": "Larkin Avenue is a mapped block of the Systems lens: its households, houses and shops stay where they are"
+  },
+  "inner": [
+   {
+    "id": "garfield-north",
+    "neighbourhood": "Garfield Park",
+    "era": "1946–1958; the Works from 1922; between the freight rail and the spur, its rows set by the rail",
+    "outline": [
+     [
+      4223.9,
+      2330.0
+     ],
+     [
+      4300.0,
+      2330.0
+     ],
+     [
+      4335.0,
+      1700.0
+     ],
+     [
+      4240.0,
+      500.0
+     ],
+     [
+      4205.0,
+      -128.0
+     ],
+     [
+      2185.0,
+      45.0
+     ],
+     [
+      2180.3,
+      887.3
+     ],
+     [
+      2404.2,
+      945.2
+     ],
+     [
+      2593.0,
+      1010.1
+     ],
+     [
+      2794.9,
+      1089.3
+     ],
+     [
+      2999.7,
+      1183.9
+     ],
+     [
+      3255.6,
+      1327.9
+     ],
+     [
+      3510.6,
+      1495.8
+     ],
+     [
+      3736.9,
+      1670.5
+     ],
+     [
+      3862.4,
+      1780.4
+     ],
+     [
+      3964.4,
+      1880.0
+     ],
+     [
+      4100.0,
+      1880.0
+     ],
+     [
+      4100.0,
+      2039.5
+     ],
+     [
+      4142.7,
+      2107.7
+     ],
+     [
+      4174.8,
+      2175.9
+     ]
+    ],
+    "homes": 2750,
+    "lot_m": 18,
+    "fill": [
+     1,
+     0
+    ],
+    "form": {
+     "kind": "fitted",
+     "cx": 2180,
+     "cz": 48,
+     "rot": -0.085,
+     "us": [
+      0,
+      210,
+      390,
+      620,
+      900,
+      1085,
+      1335,
+      1485,
+      1715,
+      1995,
+      2195
+     ],
+     "vs": [
+      0,
+      90,
+      180,
+      270,
+      360,
+      450,
+      540,
+      630,
+      720,
+      810,
+      900,
+      990,
+      1080,
+      1170,
+      1260,
+      1350,
+      1440,
+      1530,
+      1620,
+      1710,
+      1800,
+      1890,
+      1980,
+      2070,
+      2160,
+      2250,
+      2340
+     ],
+     "sw": 12,
+     "aw": 18,
+     "art_i": "i % 3 == 0",
+     "art_j": "j % 5 == 1",
+     "keep": "a block is kept when a quarter of it or more is inside the outline and clear of water, rail and highways; its streets are cut at the outline"
+    },
+    "streets": {
+     "north_south_by_i": {
+      "0": "Sylvia Avenue",
+      "1": "Harriet Street",
+      "2": "Loretta Street",
+      "3": "Bernice Avenue",
+      "4": "Darlene Street",
+      "5": "Joanne Street",
+      "6": "Nadine Avenue",
+      "7": "Suzanne Street",
+      "8": "Yvonne Street",
+      "9": "Lucille Avenue",
+      "10": "Corinne Street"
+     },
+     "east_west_by_j": {
+      "0": "Rail Street",
+      "1": "Clover Avenue",
+      "2": "Works Street",
+      "3": "Kettle Street",
+      "4": "Fern Street",
+      "5": "Primrose Street",
+      "6": "Ironworks Avenue",
+      "7": "Violet Street",
+      "8": "Aster Street",
+      "9": "Daisy Street",
+      "10": "Garfield Park Street",
+      "11": "Iris Avenue",
+      "12": "Lilac Street",
+      "13": "Peony Street",
+      "14": "Midway Street",
+      "15": "Tulip Street",
+      "16": "Zinnia Avenue",
+      "17": "Marigold Street",
+      "18": "Overpass Street",
+      "19": "Heather Street",
+      "20": "Bluebell Street",
+      "21": "Gardenia Avenue",
+      "22": "Clearview Street",
+      "23": "Hyacinth Street",
+      "24": "Jasmine Street",
+      "25": "Brannock Street",
+      "26": "Verbena Avenue"
+     }
+    }
+   },
+   {
+    "id": "garfield-south",
+    "neighbourhood": "Garfield Park",
+    "era": "1946–1958; cut off by the spur in 1961; rows run north and south, down to Larkin Avenue",
+    "outline": [
+     [
+      2180.0,
+      950.0
+     ],
+     [
+      2010.0,
+      1450.0
+     ],
+     [
+      2010.0,
+      1880.0
+     ],
+     [
+      3964.4,
+      1880.0
+     ],
+     [
+      3779.6,
+      1706.7
+     ],
+     [
+      3558.7,
+      1530.6
+     ],
+     [
+      3307.6,
+      1360.1
+     ],
+     [
+      3050.0,
+      1210.0
+     ],
+     [
+      2897.7,
+      1134.6
+     ],
+     [
+      2743.8,
+      1068.1
+     ],
+     [
+      2404.2,
+      945.2
+     ],
+     [
+      2180.3,
+      887.3
+     ]
+    ],
+    "homes": 1200,
+    "lot_m": 18,
+    "fill": [
+     1,
+     0
+    ],
+    "form": {
+     "kind": "fitted",
+     "cx": 4110,
+     "cz": 940,
+     "rot": 1.6008,
+     "us": [
+      -60,
+      130,
+      370,
+      530,
+      810,
+      1010
+     ],
+     "vs": [
+      0,
+      90,
+      180,
+      270,
+      360,
+      450,
+      540,
+      630,
+      720,
+      810,
+      900,
+      990,
+      1080,
+      1170,
+      1260,
+      1350,
+      1440,
+      1530,
+      1620,
+      1710,
+      1800,
+      1890,
+      1980,
+      2070,
+      2160
+     ],
+     "sw": 12,
+     "aw": 18,
+     "art_i": "i % 2 == 1",
+     "art_j": "j % 6 == 3",
+     "keep": "a block is kept when a quarter of it or more is inside the outline and clear of water, rail and highways; its streets are cut at the outline"
+    },
+    "streets": {
+     "north_south_by_i": {
+      "0": "Welcome Street",
+      "1": "Victory Avenue",
+      "2": "Liberty Street",
+      "3": "Harvest Home Avenue",
+      "4": "Homefront Street",
+      "5": "Veterans Avenue"
+     },
+     "east_west_by_j": {
+      "0": "Marjorie Street",
+      "1": "Eleanor Street",
+      "2": "Lorraine Street",
+      "3": "Dolores Avenue",
+      "4": "Shirley Street",
+      "5": "Doris Street",
+      "6": "Norma Street",
+      "7": "Joyce Street",
+      "8": "Beverly Street",
+      "9": "Barbara Avenue",
+      "10": "Carolyn Street",
+      "11": "Gloria Street",
+      "12": "Marilyn Street",
+      "13": "Phyllis Street",
+      "14": "Lois Street",
+      "15": "Elaine Avenue",
+      "16": "Arlene Street",
+      "17": "Constance Street",
+      "18": "Jeanette Street",
+      "19": "Geraldine Street",
+      "20": "Maxine Street",
+      "21": "Pauline Avenue",
+      "22": "Vivian Street",
+      "23": "Annette Street",
+      "24": "Roberta Street"
+     }
+    }
+   },
+   {
+    "id": "millrace",
+    "neighbourhood": "Millrace",
+    "era": "1948–1960; west of Cutler Run's floodplain, from the State Road down to the half-mile line",
+    "outline": [
+     [
+      -1700,
+      770
+     ],
+     [
+      -2262,
+      922
+     ],
+     [
+      -2262,
+      2414
+     ],
+     [
+      -1665,
+      2414
+     ],
+     [
+      -1665,
+      1900
+     ]
+    ],
+    "homes": 830,
+    "lot_m": 18,
+    "fill": [
+     -1,
+     0
+    ],
+    "form": {
+     "kind": "fitted",
+     "cx": -2250,
+     "cz": 780,
+     "rot": 0.0,
+     "us": [
+      0,
+      230,
+      415,
+      585
+     ],
+     "vs": [
+      0,
+      90,
+      180,
+      270,
+      360,
+      450,
+      540,
+      630,
+      720,
+      810,
+      900,
+      990,
+      1080,
+      1170,
+      1260,
+      1350,
+      1440,
+      1530,
+      1620,
+      1710
+     ],
+     "sw": 12,
+     "aw": 18,
+     "art_i": "i % 2 == 0",
+     "art_j": "j % 4 == 2",
+     "keep": "a block is kept when a quarter of it or more is inside the outline and clear of water, rail and highways; its streets are cut at the outline"
+    },
+    "streets": {
+     "north_south_by_i": {
+      "0": "Millrace Road",
+      "1": "Lavender Street",
+      "2": "Lily Street",
+      "3": "Lotus Street"
+     },
+     "east_west_by_j": {
+      "0": "Rosebud Street",
+      "1": "Snapdragon Street",
+      "2": "Sunflower Street",
+      "3": "Verbena Street",
+      "4": "Wisteria Street",
+      "5": "Azalea Street",
+      "6": "Begonia Street",
+      "7": "Carnation Street",
+      "8": "Cosmos Street",
+      "9": "Foxglove Street",
+      "10": "Goldenrod Street",
+      "11": "Hibiscus Street",
+      "12": "Honeysuckle Street",
+      "13": "Morning Glory Street",
+      "14": "Myrtle Street",
+      "15": "Phlox Street",
+      "16": "Rosemary Street",
+      "17": "Saffron Street",
+      "18": "Tansy Street",
+      "19": "Larkspur Hill Street"
+     }
+    }
+   },
+   {
+    "id": "kettle-creek",
+    "neighbourhood": "Kettle Creek",
+    "era": "1950–1963; on the north bank, either side of Kettle Creek",
+    "outline": [
+     [
+      1625,
+      -490
+     ],
+     [
+      2300,
+      -560
+     ],
+     [
+      3205,
+      -690
+     ],
+     [
+      3205,
+      -1245
+     ],
+     [
+      1625,
+      -1245
+     ]
+    ],
+    "homes": 640,
+    "lot_m": 18,
+    "fill": [
+     0,
+     -1
+    ],
+    "form": {
+     "kind": "fitted",
+     "cx": 1625,
+     "cz": -1245,
+     "rot": 0.0,
+     "us": [
+      0,
+      170,
+      400,
+      680,
+      830,
+      1080,
+      1265,
+      1495,
+      1585
+     ],
+     "vs": [
+      0,
+      90,
+      180,
+      270,
+      360,
+      450,
+      540,
+      630,
+      720,
+      810
+     ],
+     "sw": 12,
+     "aw": 18,
+     "art_i": "i % 3 == 1",
+     "art_j": "j % 4 == 1",
+     "keep": "a block is kept when a quarter of it or more is inside the outline and clear of water, rail and highways; its streets are cut at the outline"
+    },
+    "streets": {
+     "north_south_by_i": {
+      "0": "Trillium Street",
+      "1": "Yarrow Street",
+      "2": "Chamomile Street",
+      "3": "Clematis Street",
+      "4": "Columbine Street",
+      "5": "Coral Bell Street",
+      "6": "Crocus Street",
+      "7": "Edelweiss Street",
+      "8": "Periwinkle Street"
+     },
+     "east_west_by_j": {
+      "0": "Freesia Street",
+      "1": "Geranium Street",
+      "2": "Gladiola Street",
+      "3": "Hollyhock Street",
+      "4": "Lupine Street",
+      "5": "Mimosa Street",
+      "6": "Nasturtium Street",
+      "7": "Oleander Street",
+      "8": "Kettle Creek Avenue",
+      "9": "Plumeria Street"
+     }
+    }
+   },
+   {
+    "id": "southgate",
+    "neighbourhood": "Southgate",
+    "era": "1950–1962; the south road's first tract, its rows square with Downtown's streets",
+    "outline": [
+     [
+      20,
+      1735
+     ],
+     [
+      1555,
+      1385
+     ],
+     [
+      1555,
+      2330
+     ],
+     [
+      20,
+      2330
+     ]
+    ],
+    "homes": 980,
+    "lot_m": 20,
+    "fill": [
+     0,
+     1
+    ],
+    "form": {
+     "kind": "fitted",
+     "cx": 20,
+     "cz": 1740,
+     "rot": -0.22,
+     "us": [
+      -200,
+      30,
+      210,
+      490,
+      640,
+      870,
+      1070,
+      1320,
+      1505,
+      1735
+     ],
+     "vs": [
+      0,
+      90,
+      180,
+      270,
+      360,
+      450,
+      540,
+      630,
+      720,
+      810,
+      900,
+      990,
+      1080
+     ],
+     "sw": 12,
+     "aw": 18,
+     "art_i": "i % 3 == 1",
+     "art_j": "j % 4 == 1",
+     "keep": "a block is kept when a quarter of it or more is inside the outline and clear of water, rail and highways; its streets are cut at the outline"
+    },
+    "streets": {
+     "north_south_by_i": {
+      "0": "Skyline Street",
+      "1": "Horizon Street",
+      "2": "Starlight Street",
+      "3": "Moonbeam Street",
+      "4": "Sunrise Street",
+      "5": "Sundown Street",
+      "6": "Eventide Street",
+      "7": "Northstar Street",
+      "8": "Moonglow Street",
+      "9": "Evenfall Street"
+     },
+     "east_west_by_j": {
+      "0": "Rainbow Street",
+      "1": "Twilight Street",
+      "2": "Daybreak Street",
+      "3": "Westwind Street",
+      "4": "Northwind Street",
+      "5": "Breeze Street",
+      "6": "Cloud Street",
+      "7": "Meteor Street",
+      "8": "Southgate Avenue",
+      "9": "Aurora Street",
+      "10": "Sunbeam Street",
+      "11": "Starfire Street",
+      "12": "Skyview Street"
+     }
+    }
+   }
+  ],
+  "apartment_sites": [
+   {
+    "id": "eastgate-apartments",
+    "name": "Carousel Court",
+    "neighbourhood": "Eastgate",
+    "year": 1971,
+    "units": 480,
+    "outline": [
+     [
+      4565,
+      95
+     ],
+     [
+      4805,
+      95
+     ],
+     [
+      4805,
+      700
+     ],
+     [
+      4565,
+      700
+     ]
+    ]
+   },
+   {
+    "id": "airport-road-apartments",
+    "name": "Gaslight Terrace",
+    "neighbourhood": "Airport Road",
+    "year": 1974,
+    "units": 520,
+    "outline": [
+     [
+      4565,
+      1640
+     ],
+     [
+      4805,
+      1640
+     ],
+     [
+      4805,
+      2330
+     ],
+     [
+      4565,
+      2330
+     ]
+    ]
+   }
+  ],
+  "vacated_phases": [
+   "d3-n-08",
+   "d3-lake-00",
+   "d3-n-09",
+   "d3-se-22",
+   "d3-n-19",
+   "d3-se-32",
+   "d3-sw-45",
+   "d3-lake-05",
+   "d3-lake-04",
+   "d3-n-20",
+   "d3-se-33",
+   "d3-se-34",
+   "d3-sw-46",
+   "d3-lake-06",
+   "d3-lake-07"
+  ],
+  "tracts": [
+   {
+    "id": "bellwether",
+    "neighbourhood": "Bellwether",
+    "where": "west of Millrace, on the State Road",
+    "outline": [
+     [
+      -3200,
+      1135
+     ],
+     [
+      -4210,
+      1433
+     ],
+     [
+      -4210,
+      2424
+     ],
+     [
+      -3200,
+      2424
+     ]
+    ],
+    "strip": {
+     "at": [
+      -3420,
+      1560.0
+     ],
+     "along": [
+      1,
+      0
+     ],
+     "out": [
+      0,
+      -1
+     ],
+     "road": "z1",
+     "bays": 8,
+     "note": "backs onto the State Road side, faces the mile road"
+    },
+    "phases": [
+     {
+      "id": "ge-bw-1",
+      "name": "Bellwether Drover",
+      "neighbourhood": "Bellwether",
+      "form": "rows",
+      "style": "rows70",
+      "year": 1966,
+      "homes": 300,
+      "outline": [
+       [
+        -3245,
+        1635
+       ],
+       [
+        -3700,
+        1635
+       ],
+       [
+        -3700,
+        2408
+       ],
+       [
+        -3245,
+        2408
+       ]
+      ]
+     },
+     {
+      "id": "ge-bw-2",
+      "name": "Bellwether Shearling",
+      "neighbourhood": "Bellwether",
+      "form": "rows",
+      "style": "rows70",
+      "year": 1972,
+      "homes": 330,
+      "outline": [
+       [
+        -3715,
+        1635
+       ],
+       [
+        -4180,
+        1635
+       ],
+       [
+        -4180,
+        2408
+       ],
+       [
+        -3715,
+        2408
+       ]
+      ]
+     },
+     {
+      "id": "ge-bw-3",
+      "name": "Bellwether Fleece",
+      "neighbourhood": "Bellwether",
+      "form": "courts",
+      "style": "courts70",
+      "year": 1978,
+      "homes": 140,
+      "outline": [
+       [
+        -3260,
+        1175
+       ],
+       [
+        -4195,
+        1455
+       ],
+       [
+        -4195,
+        1582
+       ],
+       [
+        -3590,
+        1582
+       ],
+       [
+        -3590,
+        1500
+       ],
+       [
+        -3260,
+        1500
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cobblers-green",
+    "neighbourhood": "Cobblers Green",
+    "where": "south of Southgate, on the south road",
+    "outline": [
+     [
+      -20,
+      2425
+     ],
+     [
+      815,
+      2425
+     ],
+     [
+      815,
+      3240
+     ],
+     [
+      -20,
+      3240
+     ]
+    ],
+    "strip": {
+     "at": [
+      90,
+      3170.0
+     ],
+     "along": [
+      1,
+      0
+     ],
+     "out": [
+      0,
+      -1
+     ],
+     "road": "z2",
+     "bays": 8
+    },
+    "phases": [
+     {
+      "id": "ge-cg-1",
+      "name": "Cobblers Green Cooper",
+      "neighbourhood": "Cobblers Green",
+      "form": "rows",
+      "style": "rows70",
+      "year": 1968,
+      "homes": 190,
+      "outline": [
+       [
+        26,
+        2440
+       ],
+       [
+        800,
+        2440
+       ],
+       [
+        800,
+        2745
+       ],
+       [
+        26,
+        2745
+       ]
+      ]
+     },
+     {
+      "id": "ge-cg-2",
+      "name": "Cobblers Green Fletcher",
+      "neighbourhood": "Cobblers Green",
+      "form": "rows",
+      "style": "rows70",
+      "year": 1975,
+      "homes": 190,
+      "outline": [
+       [
+        26,
+        2755
+       ],
+       [
+        800,
+        2755
+       ],
+       [
+        800,
+        3050
+       ],
+       [
+        26,
+        3050
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "whippletree",
+    "neighbourhood": "Whippletree",
+    "where": "north of Kettle Creek, below the bluff",
+    "outline": [
+     [
+      1590,
+      -1605
+     ],
+     [
+      3238,
+      -1605
+     ],
+     [
+      3238,
+      -2165
+     ],
+     [
+      1590,
+      -2165
+     ]
+    ],
+    "strip": null,
+    "phases": [
+     {
+      "id": "ge-wt-1",
+      "name": "Whippletree Buggy",
+      "neighbourhood": "Whippletree",
+      "form": "courts",
+      "style": "courts80",
+      "year": 1984,
+      "homes": 90,
+      "outline": [
+       [
+        2055.4,
+        -1665.0
+       ],
+       [
+        2157.2,
+        -2150.0
+       ],
+       [
+        1632.0,
+        -2150.0
+       ],
+       [
+        1632.0,
+        -1665.0
+       ]
+      ]
+     },
+     {
+      "id": "ge-wt-2",
+      "name": "Whippletree Harness",
+      "neighbourhood": "Whippletree",
+      "form": "courts",
+      "style": "courts80",
+      "year": 1987,
+      "homes": 330,
+      "outline": [
+       [
+        3196.0,
+        -1665.0
+       ],
+       [
+        3196.0,
+        -2150.0
+       ],
+       [
+        2337.3,
+        -2150.0
+       ],
+       [
+        2234.6,
+        -1665.0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "windlass",
+    "neighbourhood": "Windlass",
+    "where": "east of the interstate, by the airport",
+    "outline": [
+     [
+      4840,
+      2490
+     ],
+     [
+      6110,
+      2490
+     ],
+     [
+      6110,
+      3240
+     ],
+     [
+      4840,
+      3240
+     ]
+    ],
+    "strip": {
+     "at": [
+      4950,
+      3170.0
+     ],
+     "along": [
+      1,
+      0
+     ],
+     "out": [
+      0,
+      -1
+     ],
+     "road": "z2",
+     "bays": 8
+    },
+    "phases": [
+     {
+      "id": "ge-wl-1",
+      "name": "Windlass Capstan",
+      "neighbourhood": "Windlass",
+      "form": "townhouses",
+      "style": "townhouses80",
+      "year": 1981,
+      "homes": 150,
+      "outline": [
+       [
+        4860,
+        2510
+       ],
+       [
+        5250,
+        2510
+       ],
+       [
+        5250,
+        3100
+       ],
+       [
+        4860,
+        3100
+       ]
+      ]
+     },
+     {
+      "id": "ge-wl-2",
+      "name": "Windlass Halyard",
+      "neighbourhood": "Windlass",
+      "form": "courts",
+      "style": "courts80",
+      "year": 1988,
+      "homes": 320,
+      "outline": [
+       [
+        5270,
+        2510
+       ],
+       [
+        6095,
+        2510
+       ],
+       [
+        6095,
+        3050
+       ],
+       [
+        5270,
+        3050
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "tract_styles": {
+   "rows70": {
+    "lot_m": [
+     21,
+     24
+    ],
+    "setback_m": [
+     9,
+     11
+    ],
+    "street_spacing_m": [
+     84,
+     92
+    ],
+    "bend_m": [
+     40,
+     90
+    ],
+    "fan_deg": [
+     0,
+     0
+    ],
+    "cross_street_every_m": [
+     330,
+     420
+    ],
+    "street_width_m": 10,
+    "about": "1965–79: curving parallel streets of split foyers, ranches and shed-roofed contemporaries"
+   },
+   "courts70": {
+    "lot_m": [
+     21,
+     24
+    ],
+    "setback_m": [
+     9,
+     11
+    ],
+    "street_spacing_m": [
+     84,
+     92
+    ],
+    "bend_m": [
+     20,
+     50
+    ],
+    "fan_deg": [
+     0,
+     0
+    ],
+    "court_len_m": [
+     80,
+     100
+    ],
+    "bulb_r_m": 30,
+    "street_width_m": 10,
+    "about": "late 1970s: a collector with short courts"
+   },
+   "courts80": {
+    "lot_m": [
+     20,
+     22
+    ],
+    "setback_m": [
+     8,
+     9
+    ],
+    "street_spacing_m": [
+     80,
+     86
+    ],
+    "bend_m": [
+     20,
+     60
+    ],
+    "fan_deg": [
+     0,
+     0
+    ],
+    "court_len_m": [
+     70,
+     100
+    ],
+    "bulb_r_m": 28,
+    "street_width_m": 10,
+    "about": "1980s: courts of two-story houses with the garage in front"
+   },
+   "townhouses80": {
+    "lot_m": [
+     6.2,
+     6.2
+    ],
+    "setback_m": [
+     9,
+     9
+    ],
+    "street_spacing_m": [
+     66,
+     66
+    ],
+    "row_units": 6,
+    "gap_m": 8,
+    "street_width_m": 9,
+    "about": "1980s: rows of six attached homes on short parallel streets, parking in front"
+   }
+  },
+  "arterials": {
+   "x": {},
+   "z": {
+    "-1": "Drovers Mile Road",
+    "1": "Bellwether Parkway",
+    "2": "Cobblers Mile Road"
+   }
+  }
  }
 }

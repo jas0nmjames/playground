@@ -405,7 +405,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
   <footer class="bar" id="legend"></footer>
 </div>
 
-<script src="../data/plan/v2/miniature.js"></script>
+<script src="../data/plan/v3/miniature.js"></script>
 <script>
 (async function(){
 "use strict";
@@ -463,7 +463,7 @@ catch(err){ document.getElementById("detail").textContent = "The mapped blocks c
 const BLOCK = DOC.blocks.find(b => b.id === QS.get("block")) || DOC.blocks.find(b => b.id === "larkin") || DOC.blocks[0];
 /* where the block stands on the Miniature: its tiles, from the same file the board outlines (decision 4.11). Without it the lens draws as before. */
 let FOOT = null;
-try { const res = await fetch("../data/plan/v2/lens-footprints.json"); if(res.ok) FOOT = ((await res.json()).blocks || {})[BLOCK.id] || null; } catch(err){ FOOT = null; }
+try { const res = await fetch("../data/plan/v3/lens-footprints.json"); if(res.ok) FOOT = ((await res.json()).blocks || {})[BLOCK.id] || null; } catch(err){ FOOT = null; }
 const CONTEXT = BLOCK.contexts.map(c => Object.assign({}, c));
 /* what helped, or did both, in every block: the 'citywide' list, set beside this block's own circumstances */
 (DOC.citywide || []).forEach(c => CONTEXT.push(Object.assign({}, c, {scope:"city", beside:(c.beside || {})[BLOCK.id] || []})));
