@@ -5412,9 +5412,10 @@ function boardWork(S) {
 // The buses on the board (plan 1.9), from the same timetable as Full scale's: each city route runs between the Transit center's tile and its
 // farthest stop's and back, and a few school runs stand for the rest. Placed from the clock, like the trips.
 const BUSES = new Map(), CITY_BUS = '#f1efe6', BUS_AT = {};
+// How far right of the middle a bus drives: clear of the cars parked at the curb, which on a narrow street leaves less room.
 function busLine(t) {
   const o = t.line.board && (t.kind === 'city' ? t.route : t.run); if (!o) return null; const key = t.pm ? '_miniPm' : '_mini'; if (o[key] !== undefined) return o[key];
-  const b = o.board, drive = (path) => { const P = path.map(W2), n = P.length, off = P.slice(1).map((_, i) => (i === 0 || i === n - 2 ? 0.24 : 0.16)); return MVRoute.Drive(P, off, { w: 0.3, wk: 1.6, wb: 0.24, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 }); };
+  const b = o.board, drive = (path) => { const P = path.map(W2), n = P.length, off = P.slice(1).map((_, i) => (path[i].narrow || path[i + 1].narrow ? 0.09 : i === 0 || i === n - 2 ? 0.2 : 0.16)); return MVRoute.Drive(P, off, { w: 0.3, wk: 1.6, wb: 0.24, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 }); };
   const path = t.kind === 'city' ? H.path(H.transit.tile, H.T(b[0], b[1])) : t.pm ? H.path(H.T(b[2], b[3]), H.T(b[0], b[1])) : H.path(H.T(b[0], b[1]), H.T(b[2], b[3]));
   return (o[key] = path.length < 2 ? null : t.kind === 'city' ? [drive(path), drive(path.slice().reverse())] : [drive(path)]);
 }
