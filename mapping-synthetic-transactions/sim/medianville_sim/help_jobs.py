@@ -505,7 +505,10 @@ def _day(sim, st):
             continue
         use_kin = bool(kin) and (not nb or rng.random() < _ks(sim, "link_kin", .45))
         q = rng.choice(kin if use_kin else nb)
-        s, e = kid.shift[0] if kid.shift else (480, 900)
+        if sim.cfg.get("NIGHT_STUDENTS"):       # kid.shift is then a job, after school
+            s, e = sim.school_hours.get(kid.pid, (480, 900))
+        else:
+            s, e = kid.shift[0] if kid.shift else (480, 900)
         dur = rng.randint(15, 40)
         t = sim.slot(q, dur + 10, ((e - 15, e + 50, 1.0),), e - 15, e + 60)
         if t is None:
