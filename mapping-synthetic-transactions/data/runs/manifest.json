@@ -28,15 +28,15 @@
    "label": "v2 \u00b7 Wednesday, March 3, 2027 \u00b7 the baseline day (320 hand-written records)",
    "path": "data/runs/v2/medianville_2027-03-03.zip",
    "records": 212795,
-   "bytes": 18940760,
-   "sha256": "261de379d8df698131b924791b68dbbaf7d167df2019bdd78daab5df6b5a17e4",
+   "bytes": 18940742,
+   "sha256": "d32acd682a489aad69b8414912c0942fa8040df2963cb96e3d83a2e27f027204",
    "handwritten": 320,
    "tags": "data/runs/v2/tags-v2.1/2027-03-03.csv",
    "tags_sha256": "d87f665ff063770fab9a3e1baf8f1835a2274ff0b78dd765efc2c7ce5b69db97",
-   "tags_for": "261de379d8df698131b924791b68dbbaf7d167df2019bdd78daab5df6b5a17e4",
+   "tags_for": "d32acd682a489aad69b8414912c0942fa8040df2963cb96e3d83a2e27f027204",
    "legs": "data/runs/v2/legs/2027-03-03.csv.gz",
    "legs_sha256": "6ad453d1bb1430bd8547cec3654592649fd37c9df2991d6e6861d13448600a41",
-   "legs_for": "261de379d8df698131b924791b68dbbaf7d167df2019bdd78daab5df6b5a17e4"
+   "legs_for": "d32acd682a489aad69b8414912c0942fa8040df2963cb96e3d83a2e27f027204"
   },
   {
    "id": "v2-2027-07-05",

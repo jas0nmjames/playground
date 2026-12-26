@@ -10,7 +10,7 @@ Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 212,795 | 18.9 MB | `261de379d8df…` (was `76cdd0529049…`) |
+| Wed, Mar 3 | Baseline day | ordinary | — | 212,795 | 18.9 MB | `d32acd682a48…` (was `261de379d8df…` before the Dec 26 wording fixes) |
 | Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,280 | 14.6 MB | `2db133e600af…` (was `05edb9597c66…`) |
 | Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,704 | 16.0 MB | `6ab3806d26e7…` (was `c051cdfeb7d5…`) |
 | Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,834 | 14.9 MB | `26831f2c8346…` (was `cbc0dcf99805…`) |
@@ -162,5 +162,7 @@ To rebuild: run the 19 days as in "Rebuilding them" above at `559c0cb1`, then `p
 **The hand-written sample.** 296 of the 300 records came through with their fields unchanged and keep their text under new ids (`tools/remap_overrides.py`). The other four (R0079772, R0086778, R0122228 and R0131398 in the old numbering) were volunteering or neighbor help that the new rates redrew, and were dropped. 24 were written in `sim/detail_parts/part7.txt`: 12 about trust and 12 about community help. Each was written from its record and its person's row. Claude read them once more against those fields and corrected five, but no separate fresh reader has read them.
 
 **Found on the way.** On days when the senior center is closed, the community help step takes home-delivered meals out and the rows after them move up. In a carried run (the March month) the links between days still pointed at the old rows. Fixed in `carry.py`; one-day runs, which are what is published here, were never affected.
+
+**Wording fixes, Dec 26.** Claude read all 320 hand-written records for how they sound and Jason approved rewording 19 of them. Only March 3 was rebuilt, with the same simulator: 19 records differ, each in its job statement or its narrative and nothing else. The day's zip therefore carries newer hand-written text than the manifest's `simulator_commit`.
 
 To rebuild: as in "The Dec 23 rebuild" above at the manifest's commit, then run `python3 tools/pack_legs.py`, which writes each day's walks to `data/runs/v2/legs/<date>.csv.gz` from its zip and names them in the manifest.

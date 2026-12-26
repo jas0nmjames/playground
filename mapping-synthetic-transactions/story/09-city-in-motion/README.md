@@ -66,6 +66,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-24 | [#276](https://github.com/jas0nmjames/playground/pull/276) | Community help that was missing: savings circles, mutual aid, rides to a doctor, and help from others in a household's day ([5.18](../decisions.md#518-help-from-others-is-part-of-a-households-day)) |
 | 2026-12-24 | [#283](https://github.com/jas0nmjames/playground/pull/283), [#284](https://github.com/jas0nmjames/playground/pull/284) | Externalities' sources opened and checked; the 16 nobody could open come off the page |
 | 2026-12-24 | [#285](https://github.com/jas0nmjames/playground/pull/285) | The 19 published days rebuilt once, for the first release, with everything that was waiting ([5.19](../decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)) |
+| 2026-12-26 | [#287](https://github.com/jas0nmjames/playground/pull/287) | 19 hand-written records reworded, and March 3 repacked with only that text changed |
 
 ## Who did what
 
