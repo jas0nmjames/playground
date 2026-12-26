@@ -4,7 +4,7 @@ import csv
 import math
 import random
 import numpy as np
-from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult
+from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult, side_rng
 from . import text as TX
 
 from . import cardtiming, habits, mapmiles, worked
@@ -184,6 +184,29 @@ class Sim:
                           ctx=dict(hrs=hrs, lost="%.2f" % lost, why="the car would not start"))
         push(q, t, run)
 
+    def bus_ok(self, home, o_d, d_d):
+        """With TRANSIT_RULES, a bus trip needs the home and both ends in well-served districts (TRANSIT_SERVED over .5:
+        Downtown and the inner suburbs), or all three in the satellite city."""
+        if not self.cfg.get("TRANSIT_RULES"):
+            return True
+        return all(TRANSIT_SERVED.get(d, 0) > .5 for d in (home, o_d, d_d)) or home == o_d == d_d == "D4"
+
+    def commute_mode(self, p):
+        """How the person gets to work today: their standing mode, unless that is the bus and no bus serves the trip
+        (TRANSIT_RULES). Then the household car if there is one, else a walk, a carpool or ride hail (day_b.other_way's
+        rules, the same every day). Movement only."""
+        H = p.hh
+        if p.mode != "transit" or self.bus_ok(H.district, H.district, p.wd):
+            return p.mode
+        if H.vehicles and p.age >= 16:
+            return "car"
+        m = mapmiles.one_way(self, H, p.org)
+        m = self.dist(H.district, p.wd) if m is None else m
+        r = side_rng(self.cfg["RANDOM_SEED"], "commute_no_bus", p.pid).random()
+        if m <= .9 or (m <= 2.5 and r < .5):
+            return "walk"
+        return "carpool" if r % .5 < .3 else "rideshare"
+
     def trip(self, P, H, o_d, d_d, chained=False, to=None, frm=None):
         rng = self.rng
         if o_d not in INTRA:
@@ -203,7 +226,7 @@ class Sim:
             ts = min(TRANSIT_SERVED.get(o_d, 0), TRANSIT_SERVED.get(d_d, 0))
             if base <= (MAP_WALK if self.geo is not None else .9):
                 mode = "walk"
-            elif rng.random() < ts * .8:
+            elif rng.random() < ts * .8 and self.bus_ok(H.district, o_d, d_d):
                 mode = "transit"
             elif base <= 2.5 and rng.random() < .5:
                 mode = "bike" if (P.age < 60 and rng.random() < .4) else "walk"

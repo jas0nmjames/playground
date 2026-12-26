@@ -41,7 +41,7 @@ PARAMS = dict(
     MAP_MILES=False,             # trip miles from the map's positions, in place of the district table with noise (mapmiles.py)
     ADDRESSES_DIR=None,          # folder with addresses.csv and org_sites.csv, read when MAP_MILES is on; relative paths start at the project folder
     COMMUTE_LEGS=False,          # to_work, from_work and bus_ride legs, org_id in legs.csv, usual_shift in persons.csv (trips.py)
-    TRANSIT_HOURS=False,         # no bus rides outside the agency's 05:00-23:00 (day_b.py)
+    TRANSIT_RULES=False,         # buses leave 05:00-22:30 and serve Downtown, the inner suburbs and trips within the satellite city (day_b.py)
     CARD_TIMING=False,           # card_timing.csv, and pump holds that can cause a later decline or overdraft (cardtiming.py)
     NIGHT_STUDENTS=False,        # school children keep school hours and never work overnight on a school night (day_a.py)
     # left out of that rebuild
@@ -52,7 +52,7 @@ PARAMS = dict(
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
 NEXT_RUN = dict(SEASONAL_BILLS=True, HABITS=True, MAP_MILES=True, ADDRESSES_DIR="data/plan/v2", COMMUTE_LEGS=True,
-                TRANSIT_HOURS=True, CARD_TIMING=True, NIGHT_STUDENTS=True)
+                TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt

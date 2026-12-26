@@ -14,18 +14,18 @@ PARATRANSIT_COST = 53.50
 BUS_FARE, BUS_FARE_REDUCED = 1.50, 0.75   # half fare for seniors and riders with disabilities (federal rule)
 
 
-FIRST_BUS, LAST_BUS = 300, 1380       # Medianville Area Transit runs 05:00-23:00 (orgs.py)
+FIRST_BUS, LAST_BUS = 300, 1350       # buses leave from 05:00 to 22:30 (TRANSIT_RULES); the agency's day runs to 23:00
 NEAR_SERVICE = 20                     # minutes: a rider this close to the first or last bus takes it
 
 
 def service_time(t):
     """When a ride wanted at minute t can be had, or None."""
-    if FIRST_BUS <= t < LAST_BUS:
+    if FIRST_BUS <= t <= LAST_BUS:
         return t
     if FIRST_BUS - NEAR_SERVICE <= t < FIRST_BUS:
         return FIRST_BUS
-    if LAST_BUS <= t < LAST_BUS + NEAR_SERVICE:
-        return LAST_BUS - 1
+    if LAST_BUS < t < LAST_BUS + NEAR_SERVICE:
+        return LAST_BUS
     return None
 
 
@@ -42,9 +42,9 @@ def other_way(sim, P, miles, commute=False):
 
 def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand", to=None, frm=None, back=False):
     """One unlinked transit trip: the fare the rider pays plus the operating subsidy behind it. `to` and `frm` are the
-    places at its ends (`back`: the ride home from `frm`). With TRANSIT_HOURS, returns False, and nothing is queued, when
+    places at its ends (`back`: the ride home from `frm`). With TRANSIT_RULES, returns False, and nothing is queued, when
     no bus runs then."""
-    hours = sim.cfg.get("TRANSIT_HOURS")
+    hours = sim.cfg.get("TRANSIT_RULES")
     if hours:
         t = service_time(t)
         if t is None:
@@ -77,7 +77,7 @@ def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand", to=None, frm=None, bac
             rel = sim.emit(tt, "failed_attempt", "transportation", "missed_bus", P, H, P, tr, ben=P, method="none", tmin=0, wait=w, outcome="failed",
                            fr=("wait", "schedule_volatility") if late else ("wait",), lens=("land_use",) + (("labor",) if late else ()),
                            ctx=dict(wait=w, purpose=purpose, late="1" if late else ""))
-            tt = min(tt + w, LAST_BUS - 1) if hours else tt + w
+            tt = min(tt + w, LAST_BUS) if hours else tt + w
         paid = fare
         if how == "cash":
             if W.cash >= fare:
@@ -371,8 +371,8 @@ def gen_food(sim, H, q):
 
     shop_scale = 6.0 * RURAL_GROCERY_SCALE.get(H.district, 1.0)
 
-    def regular(o, kinds, needs=()):       # HABITS: a usual store of the household's in place of the one drawn
-        return habits.same_kind(sim, H, o, kindw, shop_scale, kinds, needs) if sim.cfg.get("HABITS") else o
+    def regular(o, own_scale, kinds, needs=()):       # HABITS: a usual store of the household's in place of the one drawn
+        return habits.same_kind(sim, H, o, kindw, shop_scale, own_scale, kinds, needs) if sim.cfg.get("HABITS") else o
 
     def store(scale=6.0):
         o = habits.usual_grocery(sim, H, kindw, shop_scale) if sim.cfg.get("HABITS") else None
@@ -390,7 +390,7 @@ def gen_food(sim, H, q):
         amt = round((40 + 28 * eq) * math.exp(rng.gauss(0, .33)) * inc(H, .78, .95, 1.15) * sim.cfg["GROCERY_PRICE_MULT"], 2)
         r = rng.random()
         if r < .09 * inc(H, .2, .7, 1.4) and H.internet != "no" and (W0.bank is not None or W0.cc_limit):
-            org = regular(sim.pick(("grocery_full", "supercenter"), H.district, 6.0), ("grocery_full", "supercenter"))
+            org = regular(sim.pick(("grocery_full", "supercenter"), H.district, 6.0), 6.0, ("grocery_full", "supercenter"))
             t = sim.slot(P, 14, ((960, 1200, 2), (600, 900, 1)), org.open, org.close)
             if t is not None:
                 sub = rng.random() < .22
@@ -452,7 +452,8 @@ def gen_food(sim, H, q):
     if rng.random() < .09 * wx["trips"]:
         P = shopper()
         kinds = ("grocery_full", "grocery_indep", "dollar", "supercenter", "gas", "grocery_discount")
-        org = regular(sim.pick(kinds, H.district, 3.5 * (2 if H.district == "D6" else 1)), kinds)
+        local = 3.5 * (2 if H.district == "D6" else 1)
+        org = regular(sim.pick(kinds, H.district, local), local, kinds)
         amt = round(rng.uniform(6, 38), 2)
         if H.snap_bal > amt and org is not None and "ebt_snap" in org.acc and rng.random() < .7:
             miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True, to=org)
@@ -471,7 +472,7 @@ def gen_food(sim, H, q):
     # WIC
     if H.wic and H.wic_bal > 10 and rng.random() < (.30 if H.wic_day == cal["dom"] else .11):
         P = shopper()
-        org = regular(sim.pick(("grocery_full", "supercenter", "grocery_indep"), H.district, 5.0), ("grocery_full", "supercenter", "grocery_indep"), ("wic",))
+        org = regular(sim.pick(("grocery_full", "supercenter", "grocery_indep"), H.district, 5.0), 5.0, ("grocery_full", "supercenter", "grocery_indep"), ("wic",))
         if org is not None and "wic" in org.acc:
             amt = round(min(H.wic_bal, rng.uniform(14, 52)), 2)
             miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True, to=org)
@@ -563,9 +564,9 @@ def gen_transport(sim, H, q):
         return
     # commute rides for transit commuters
     for p in H.members:
-        if p.works and p.mode == "transit" and p.shift and not p.wfh and p.wd in TRANSIT_SERVED:
+        if p.works and sim.commute_mode(p) == "transit" and p.shift and not p.wfh and p.wd in TRANSIT_SERVED:
             start, end = p.shift[0][0], p.shift[-1][1]
-            if sim.cfg.get("TRANSIT_HOURS"):
+            if sim.cfg.get("TRANSIT_RULES"):
                 # an overnight worker (two pieces of a shift, one each side of midnight) leaves the morning piece and rides in
                 # for the evening one; no ride for an end of a shift that falls on another day
                 if len(p.shift) > 1 and start == 0:

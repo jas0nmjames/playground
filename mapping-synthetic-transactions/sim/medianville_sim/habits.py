@@ -8,7 +8,8 @@ visits moves much. It is the same on every day. Each visit goes there with the p
 drawn as before; a usual place that is closed today, or does not take what the household must pay with, is skipped.
 
 STICK is set so that a return visit on another day goes to the same place about as often as these targets, all
-estimates with no counting source: grocery 65-75%, gas 45-55%, coffee 60-70%, pharmacy about 90%, doctor, dentist and
+estimates with no counting source: grocery about 60% (main shops and fill-ins together; higher pulls the grocery
+shares of the districts off their weights, D2 most), gas 45-55%, coffee 60-70%, pharmacy about 90%, doctor, dentist and
 church about 95%.
 """
 import bisect
@@ -16,8 +17,8 @@ import math
 
 from .config import DIST, INTRA, side_rng
 
-FILL_AT_MAIN = .8
-STICK = {"grocery": .84, "gas": .70, "coffee": .89, "pharmacy": .95, "church": .975, "laundromat": .95, "doctor": .975, "dentist": .975}
+FILL_AT_MAIN = .25      # estimate: how often a fill-in that would go to another kind of store goes to the usual main one
+STICK = {"grocery": .92, "gas": .70, "coffee": .89, "pharmacy": .95, "church": .975, "laundromat": .95, "doctor": .975, "dentist": .975}
 
 
 def _draw(sim, rng, kinds, origin, scale, who, needs):
@@ -52,7 +53,7 @@ def favourite(sim, cat, key, origin, kinds, scale, who=None, needs=()):
 def goes(sim, cat, key):
     """Does this visit go to the usual place? A stream per household or person, day and visit of the day."""
     n = sim.habit_n[(cat, key)] = sim.habit_n.get((cat, key), 0) + 1
-    return side_rng(sim.cfg["RANDOM_SEED"], "habit_use", cat, key, sim.cal["iso"], n).random() < STICK[cat]
+    return side_rng(sim.cfg["RANDOM_SEED"], "habit_use", cat, key, sim.cal["iso"], n).random() < STICK.get(cat, STICK["grocery"])
 
 
 def usual(sim, cat, key, origin, kinds, scale, who=None):
@@ -85,7 +86,7 @@ def _grocer(sim, H, kindw, scale):
     return sim.usual[memo]
 
 
-def same_kind(sim, H, drawn, kindw, scale, kinds, needs=()):
+def same_kind(sim, H, drawn, kindw, scale, own_scale, kinds, needs=()):
     """For a fill-in, pickup or WIC trip that was going to `drawn`, one of `kinds`: the household's usual main store if it is
     one of those kinds (always when the kinds match, otherwise with FILL_AT_MAIN), else its usual store of drawn's kind,
     else `drawn`."""
@@ -93,7 +94,8 @@ def same_kind(sim, H, drawn, kindw, scale, kinds, needs=()):
         return None
     o = _grocer(sim, H, kindw, scale)
     if o is None or o.kind not in kinds or (o.kind != drawn.kind and not (o.open is not None and side_rng(sim.cfg["RANDOM_SEED"], "habit_fill", H.hid, sim.cal["iso"]).random() < FILL_AT_MAIN)):
-        o = favourite(sim, "grocery_" + drawn.kind, H.hid, H.district, (drawn.kind,), scale)
+        # drawn with this trip's own distance weights (own_scale), so fill-ins stay as local as they were
+        o = favourite(sim, "grocery_%s_%g" % (drawn.kind, own_scale), H.hid, H.district, (drawn.kind,), own_scale)
     if o is None or o.open is None or any(n not in o.acc for n in needs) or not goes(sim, "grocery", H.hid):
         return drawn
     return o

@@ -157,7 +157,7 @@ def skeleton(sim, H):
                     m = mapmiles.one_way(sim, H, p.org)        # MAP_MILES: the commute the legs will show
                     base = base if m is None else m
                     cm = int({"car": base * 2 + 6, "carpool": base * 2 + 14, "transit": base * 4.5 + 15, "walk": base * 18, "bike": base * 6 + 3,
-                              "rideshare": base * 2 + 12}.get(p.mode, base * 2 + 6))
+                              "rideshare": base * 2 + 12}.get(sim.commute_mode(p), base * 2 + 6))
                     cm = min(cm, 85)
                 if not iv:
                     cm = 0
