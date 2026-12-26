@@ -5323,9 +5323,10 @@ function updateLegs() {
 function addCar(kind, color, ribbon, band) {
   const g = new THREE.Group(), bus = kind === 'bus';
   const body = new THREE.Mesh(G.box, mat(color)); body.scale.set(bus ? 0.42 : 0.17, bus ? 0.11 : 0.05, bus ? 0.12 : 0.085); body.position.y = 0.012; body.castShadow = true; g.add(body);
-  if (bus) { const w = new THREE.Mesh(G.flat, mat('#2b2f38')); w.scale.set(0.36, 0.035, 0.122); w.position.y = 0.075; g.add(w); }
+  // a bus's glass, as [x, y, length, height, width]: the side windows, the windshield, and a smaller window at the back
+  if (bus) for (const [x, y, l, h, w] of [[0, 0.075, 0.36, 0.035, 0.122], [0.21, 0.066, 0.006, 0.046, 0.102], [-0.21, 0.075, 0.006, 0.034, 0.08]]) { const p = new THREE.Mesh(G.flat, mat('#2b2f38')); p.scale.set(l, h, w); p.position.set(x, y, 0); g.add(p); }
   if (band) { const b = new THREE.Mesh(G.flat, mat('#1d6a72')); b.scale.set(0.422, 0.022, 0.123); b.position.y = 0.042; g.add(b); }
-  else { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
+  if (!bus) { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const wh = new THREE.Mesh(G.wheel, mat('#222')); wh.position.set(x * (bus ? 0.14 : 0.052), 0.018, z * (bus ? 0.06 : 0.044)); g.add(wh); }
   if (ribbon) { const rb = new THREE.Mesh(G.flat, mat('#ffffff', { emissive: col('#555') })); rb.scale.set(0.028, 0.008, 0.09); rb.position.set(-0.012, 0.098, 0); g.add(rb); }
   // headlights, tail lights and a pool of headlight on the road: shared materials, lit after dark
