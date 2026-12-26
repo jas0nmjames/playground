@@ -36,7 +36,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 
 | Beat | Shot | Length | What happens | Captions |
 |---|---|---|---|---|
-| 0 | `00-open` | 5.5 s | Card | Medianville · Every transaction of a fake, representative American city of 100,000 people. · 3,686,761 records over 19 simulated days, from public research and data, made with Claude Fable 5.2. |
+| 0 | `00-open` | 5.5 s | Card | Medianville · Every transaction of a fake, representative American city of 100,000 people. · 3,701,221 records over 19 simulated days, from public research and data, made with Claude Fable 5.2. |
 | 1 | `01-full-noon` | 6.2 s | Full scale, Downtown at noon from mid-height, pushing in | One simulated American city · About 100,000 people. None of them real. |
 | 2 | `02a-dusk-full`, `02b-dusk-mini` | 9.8 s | The Inner suburbs at 20 minutes a second from 5:25 p.m. into the night; then the Miniature over the same hours | From afternoon into night · The same hours on the Miniature |
 | 3 | `03-full-tap` | 6.4 s | Downtown traffic at 12:15; tap the nearest car or walker and its record opens | Every walker and car is a real trip · Tap one to see its record |
@@ -47,7 +47,7 @@ Every shot but the end card has one layout: a full-width navy band at the top an
 | 8 | `08-lens` | 7.6 s | Open in systems lens from the household; What hurt, then What helped | What shapes days like theirs: what hurt · and what helped |
 | 9 | `09-beyond-money` | 6.0 s | The Activity chips switch off all but public services and unpaid work | Public services and unpaid work count too · More than one record in four |
 | 10 | `10-map` | 5.2 s | The map button opens the printed sheet; zoom and pan | The same city, as a printed map |
-| 11 | `11-explorer` | 7.6 s | The data explorer: tick Didn't work, the CSV button, Group by | 211,974 records, explorable · Filter, group, download as CSV |
+| 11 | `11-explorer` | 7.6 s | The data explorer: tick Didn't work, the CSV button, Group by | 212,795 records, explorable · Filter, group, download as CSV |
 | 12 | `12a-agents`, `12b-copy` | 6.5 s | llms.txt, then Copy for AI on the car repair record | Readable by people and AI agents |
 | 13 | `13-smooth` | 5.4 s | Chrome's CPU is slowed six times on purpose; Full scale steps down from High and says so | On a slower computer, it steps down to stay smooth |
 | 14 | `14a-night-map`, `14b-chosen` | 6.6 s | The first viewer (the night map), then the Miniature | Claude’s first view. · The one I chose. |
@@ -64,13 +64,13 @@ The script checks each of these before it renders.
 | About 100,000 people | `persons.csv` has 99,743 rows; the About page says "about 100,000 people" |
 | None of them real | The About page's chip: "Simulated city · no real people" |
 | A working family of four, Inner suburbs | `households.csv`, H20525: `married_kids`, size 4, `alice` (above the poverty line, below what the area costs), D2, income all wages |
-| Job applications, school lunch | `records.csv`, H20525: R0080836 (9:41 a.m., job applications online), R0095632 and R0115389 (school lunches) |
-| At dusk, a drive to the store | R0168638 (big box store, by car, arriving 6:07 p.m.) |
-| 3:28 p.m. an $855 car repair they can't cover | R0141438 (car repair, $855.10, abandoned, `insufficient_funds`) |
-| 211,974 records | `data/runs/manifest.json` and `records.csv` |
+| Job applications, school lunch | `records.csv`, H20525: R0080828 (9:41 a.m., job applications online), R0095711 and R0115569 (school lunches) |
+| At dusk, a drive to the store | R0169163 (big box store, by car, arriving 6:07 p.m.) |
+| 3:28 p.m. an $855 car repair they can't cover | R0141833 (car repair, $855.10, abandoned, `insufficient_funds`) |
+| 212,795 records | `data/runs/manifest.json` and `records.csv` |
 | About 34 kWh, 13 kg CO₂ and 17 L, where measured | The README's "Total (countable)" row, rounded (34.380 kWh, 13.271 kg CO₂, 17.190 L); sessions marked "not measured" aren't in it. The labeler note is the README's "The people who labeled the data" |
-| 3,686,761 records over 19 simulated days | The sum of `records` over the manifest's 19 v2 days (the March month download, from an earlier simulator, is not counted) |
-| More than one record in four | 62,354 public service and unpaid records of 211,974 (29.4%) |
+| 3,701,221 records over 19 simulated days | The sum of `records` over the manifest's 19 v2 days (the March month download, from an earlier simulator, is not counted) |
+| More than one record in four | 62,705 public service and unpaid records of 212,795 (29.5%) |
 
 ## Drawn for the camera only
 
