@@ -1,16 +1,16 @@
 R0144719|a customer pays by check|deposit it with a teller|have the money in my account|An HVAC technician deposited $4,656.43 at Corbel National Bank in Millrace.
-R0144721|I work for myself and I'm out of supplies|pick some up|get on with my work|An insurance agent spent $85.65 at the Oxbow in Hospital Hill.
+R0144721|I run out of supplies for my work|pick some up|get on with my work|An insurance agent spent $85.65 at the Oxbow in Hospital Hill.
 R0145409|we come home and someone has been in the house|see what they took|work out what to do next|Things worth about $529 are gone. The police haven't been called.
 R0145421|I trade SNAP for market tokens|get the matching ones too|buy more fruit and vegetables|The matching program added $20.00 in tokens.
 R0145507|there is something at the jeweler I would like|get a ride to the shop|pick it out myself|A 93-year-old spent $1,495.97 at Oyelaran Jewelers.
 R0145612|I need supplies for work|get them at the variety store|be ready for my next house|A house cleaner who works for herself spent $54.40 at Buckwise in Millrace.
-R0145879|a job offer asks me for a deposit|call a relative before I pay|find out if it is real|A nursing assistant was about to send $70.00. After the call she sent nothing.
-R0147633|my new card comes|move my automatic payments over|not miss a bill|It took a registered nurse 17 minutes to update them all.
+R0145879|a job offer asks me for a deposit|call a relative before I pay|find out if it is real|A nursing assistant was about to send $70.00. She called a relative first and sent nothing.
+R0147633|my new card comes|move my automatic payments over|keep every bill paid on time|It took a registered nurse 17 minutes to move her automatic payments to the new card.
 R0148096|I have to certify every week|do it on the state's website|get this week's unemployment pay|The site would not load, and he gave up after 19 minutes.
-R0148407|I get a job offer that asks for a deposit first|send the money|start work|There was no job. A line cook, 18, lost $1,156.00 through a payment app.
-R0149542|the rent is due|pay it in cash|keep our apartment|The $1,435.00 for Foundry Lofts was more cash than he had.
+R0148407|I get a job offer|do what they ask to get started|begin earning|The offer asked for a deposit and was a scam. A line cook, 18, lost $1,156.00 through a payment app.
+R0149542|the rent is due|pay it in cash|keep our apartment|The $1,435.00 rent at Foundry Lofts was more cash than he had.
 R0149643|SNAP came in today|shop for groceries|have food in the house for the two of us|She spent $35.54 at Penny Pine Dollar in Crossroads, with $526.46 left.
-R0149666|I run a savings circle|put in my own share like everyone else|see it through all ten rounds|This is the first round of ten. Her share is $100.00.
+R0149666|I run a savings circle|put in my own share like everyone else|see it through all ten rounds|She put $100.00 into the savings circle she runs, in the first of ten rounds.
 R0149953|I was tricked into sending money|get it back|be done with it|Palmo returned all $68.00.
 R0150195|I see something I like at the jeweler|buy it|take it home today|A mail carrier spent $96.30 at Halloran Fine Jewelry.
 R0150703|there is a bag I want|get a ride out to the shop|choose it in person|A 94-year-old dental hygienist spent $3,624.79 at Atelier Corvane.
@@ -21,55 +21,55 @@ R0152838|clients pay me by card|see the day's payments come in|cover what the ho
 R0152928|I still have SNAP on the card|do a bigger shop at the warehouse store|stretch what is left|She drove 34.4 miles there and back, spent $63.05 and has $8.21 left.
 R0152991|my shift ends|take home what people left me|have cash for the next few days|She made $59.00 in tips as a host.
 R0153225|I finish work for a customer|get paid|cover my costs and have some left|An electrician took in $4,693.35 by check.
-R0154093|my Medicaid renewal is due|mail in the form|not lose my coverage|Filling it out took 37 minutes. The stamp was $0.78.
-R0155114|my shift at the pizzeria is over|take home my tips|have some cash on hand|A 21-year-old host made $19.00.
+R0154093|my Medicaid renewal is due|mail in the form|keep my coverage|Filling out the Medicaid renewal took 37 minutes. The postage was $0.78.
+R0155114|my shift at the pizzeria is over|take home my tips|have some cash on hand|A 21-year-old host made $19.00 in tips.
 R0155382|SNAP loaded this morning|go grocery shopping|stock up for myself|A home child care provider spent $73.69 at Tillbrook Foods in Dunmore.
 R0156191|I get to the stop and the bus is leaving|catch the next one|still get there|He stood at the stop for 18 minutes.
 R0156227|I need something quick|get pizza at the counter|eat before I head home|She spent $16.53 at Slice Wagon Pizza and ate in her car.
 R0157515|I have to file our taxes|do it myself online|be done before the deadline|The software cost $119.00, and she didn't have it.
-R0158567|my card company asks about a charge|tell them I didn't make it|not be stuck paying for it|The charge was $175.01.
+R0158567|my card company asks about a charge|tell them I didn't make it|avoid paying for it|He told Summit Ridge that a $175.01 charge wasn't his.
 R0160375|I should see a doctor|find a way to pay for the visit|know what is wrong|She has no insurance and could not spare about $160.
-R0160664|my two-year-old goes to the hospital by ambulance|have her seen|bring her home|They were in the emergency department for four and a half hours. The bill will be about $2,890, and there is no insurance on file.
+R0160664|my two-year-old goes to the hospital by ambulance|have her seen|bring her home|A two-year-old's emergency visit lasted four and a half hours. The bill will be about $2,890, and there is no insurance on file.
 R0161334|my relative could use some company|go over after work|spend some time with him|He stayed for an hour and three-quarters with an 80-year-old relative.
 R0163011|my clients pay me|have the day's money in hand|buy what I need for tomorrow|A hair stylist who works for herself took in $330.41 in checks.
-R0169260|the hospice needs someone to sit with a patient|drive over and stay a while|be there so they aren't alone|A medical receptionist drove 44.7 miles there and back.
+R0169260|the hospice needs someone to sit with a patient|drive over and stay a while|keep them company|A medical receptionist drove 44.7 miles there and back to sit with a hospice patient.
 R0170135|I look at my pay and it doesn't match my hours|see how much is missing|get paid for all the time I worked|A carpet cleaner was paid $98.68 less than her hours came to.
 R0170638|I need some clothes|look through the outlet|find something that fits|She spent $68.91 at Threadline Outlet in Willow Bend.
-R0170797|I would rather not go out for dinner|order it from my phone|eat at home|Noodles for $37.17 came to $46.92 once the fees and tip were added.
+R0170797|I would rather not go out for dinner|order it from my phone|eat at home|Food delivered from Thornbury's Noodle House came to $46.92 once $9.75 in fees and tip was added.
 R0172460|the midweek service comes around|be there and give something|do my part for the church|A 90-year-old put $10.00 in the offering at Calvary Presbyterian.
 R0175549|I am taken to the hospital|be seen|find out what is wrong|She waited two and a half hours of a four-hour visit. The bill will be about $1,633, and she has no insurance.
-R0177680|someone nearby asks for help with food|bring over a bag of groceries|get them through the next few days|He walked it over to a 55-year-old neighbor.
-R0179590|I feel like a sandwich|take the bus over and get one|not have to cook|She spent $12.29 at Hoagie Junction in Eastgate.
+R0177680|someone nearby asks for help with food|bring over a bag of groceries|get them through the next few days|He walked a bag of groceries over to a 55-year-old neighbor.
+R0179590|I'd like a sandwich|take the bus over and get one|skip cooking tonight|She spent $12.29 at Hoagie Junction in Eastgate.
 R0181201|I should see a doctor|go without owing even more|find out what is wrong|She is still paying off the last bill at $100 a month, so she is putting this visit off.
-R0182238|I realize I have been scammed|tell the bank|try to get my $262 back|She spent 24 minutes on the phone. The claim is open.
-R0183618|we need a car we can pay for in cash|buy a used one from its owner|not take on a loan|He got a ride there and bought a sedan for $1,800.00.
+R0182238|I realize I have been scammed|tell the bank|try to get my $262 back|A retail supervisor spent 24 minutes on the phone with her bank about the $262. A claim is open.
+R0183618|we need a car we can pay for in cash|buy a used one from its owner|avoid taking out a loan|He got a ride there and bought a sedan for $1,800.00.
 R0183894|my daughter needs to get to the emergency room|drive her there|be with her|He drove his 24-year-old daughter to the hospital.
-R0187574|I am short of money|borrow some online tonight|have it in my account|She borrowed $255.00, and it will cost $61.20 to pay back.
+R0187574|I am short of money|borrow some online tonight|have it in my account|She borrowed $255.00 and will owe a $61.20 finance charge on top of it.
 R0190641|a family member needs things from the pharmacy|pick them up and pay for them|save him the trip|A dental hygienist spent $48.15 at Linden Pharmacy in Dunmore for a 78-year-old.
-R0190690|someone broke into my place|report it in person|have it on record|He waited 37 minutes and left with a report number.
+R0190690|someone has broken into my place|report it in person|have it on record|He reported a break-in to the police, waited 37 minutes and left with a report number.
 R0191904|fishing season is close|buy my license online|be ready to go|The license was $19.00, and buying it online added $2.00.
-R0191953|I am at the gas station anyway|pick up a lottery ticket|have something to hope for|She spent $2.00 at Lantern Fuel & Go in Dunmore.
-R0196164|my neighbor can't get his phone to work|walk over and look at it|get him back in touch with people|A bookkeeper spent over an hour helping.
+R0191953|I am at the gas station anyway|pick up a lottery ticket|have something to hope for|She spent $2.00 on lottery tickets at Lantern Fuel & Go in Dunmore.
+R0196164|my neighbor can't get his phone to work|walk over and look at it|get him back in touch with people|A bookkeeper spent over an hour helping a neighbor with a phone problem.
 R0196264|we don't feel like cooking|order something in|have dinner tonight|There was not enough in the account for a $27.50 order.
-R0196785|it is my turn in the savings circle|receive the pot|have $1,000 at once|This was round eight of ten.
+R0196785|it is my turn in the savings circle|receive the pot|have $1,000 at once|It was his turn in the savings circle: a $1,000.00 pot, in round eight of ten.
 R0198354|I should see a doctor|go before it gets worse|feel better|He is still paying $150 a month on the last bill, so he didn't go.
-R0199346|I need to see a doctor|afford the visit|stop worrying about it|It would have cost about $160, and there was no room for it.
-R0199959|a neighbor has something that needs fixing|walk over with my tools|save her calling someone|A hospital technician spent about 40 minutes on the repair.
-R0200393|I owe a friend money|send it now|not have it hanging over me|She sent $17.00 by phone.
+R0199346|I need to see a doctor|afford the visit|stop worrying about it|The visit would have cost about $160, more than there was to spare.
+R0199959|a neighbor has something that needs fixing|walk over and fix it|save her the trouble|A hospital technician spent about 40 minutes on a small repair.
+R0200393|I owe a friend money|send it now|be even with them|She sent $17.00 by phone.
 R0200395|the church has a midweek meal|help set up|have it ready when people come|A corporate accountant spent three-quarters of an hour at Cornerstone United Methodist.
-R0200415|I need a filling|find a way to pay for it|stop it getting worse|It would cost about $240. She is putting it off.
-R0202608|my relative is running low on things|pick them up|save him going out|A pharmacist spent $22.12 on groceries and supplies for an 82-year-old.
-R0202834|a friend pays me back|move it to my bank right away|have it to spend|Getting $21.00 the same day cost $0.37.
+R0200415|I need a filling|find a way to pay for it|keep it from getting worse|A filling or crown would cost about $240. She is putting off the dentist.
+R0202608|my relative is running low on things|pick them up|spare him the trip|A pharmacist spent $22.12 on groceries and supplies for an 82-year-old.
+R0202834|money lands in my Pennypass|move it to my bank right away|spend it today|Moving $21.00 to the bank right away cost $0.37.
 R0204468|our share of the bills is due|send it by phone|have it paid tonight|He sent $586.67 through Pennypass.
-R0204631|she needs a hand with dinner and her pills|help her with both|look after her at home|An 83-year-old helped an 84-year-old family member.
-R0208448|I need dental work|find out if I can afford it|take care of the tooth|It would cost about $650, and Medicaid doesn't pay for it.
+R0204631|my family member needs a hand with meals and pills|help her with both|look after her at home|An 83-year-old helped an 84-year-old family member.
+R0208448|I need dental work|find out if I can afford it|take care of the tooth|A filling or crown would cost about $650, more than she could pay.
 R0208522|there is a fitness class for older adults|go tonight|keep moving|He paid $3.00. The parks budget covers the other $5.50.
 R0209199|I have a paycheck and need cash|cash it at the market|pay for things tomorrow|It cost $6.00 to cash a $1,183.80 check at Marlow's Market in Eastgate.
-R0209312|we are low on pet food|order more online|have it delivered|The $15.90 order did not go through because the card number was typed wrong.
-R0213911|the car is nearly empty|put in ten dollars' worth|get home|A 17-year-old who works in fast food bought 2.9 gallons in Highland Meadows.
+R0209312|we need something from Kibblecrate|order it online|have it delivered|The $15.90 order did not go through because the card number was typed wrong.
+R0213911|the car is nearly empty|put in ten dollars' worth|get home|A 17-year-old who works in fast food bought 2.9 gallons of gas in Highland Meadows.
 R0214420|I get a paper check|take it home|deposit it tomorrow|A cashier made $559.10 at Castellan Auto Group and took home $325.10.
-R0214927|there is something I want in a game|buy it|keep playing|The $21.39 purchase did not go through.
+R0214927|there is something I want in an app|buy it|use it tonight|The $21.39 purchase did not go through. There was not enough money for it.
 R0215174|the day's card sales close|have them sent to the bank|be paid for the work|Yoon Remodeling had one card payment of $586.82. The processor kept $15.44.
-R0215389|we took an advance against our card sales|pay it back a little each day|not owe one large payment|TillStream kept $153.01, 15% of Shear Oyelaran Salon's card sales.
+R0215389|we took an advance against our card sales|pay it back a little each day|avoid owing one large payment|TillStream kept $153.01, 15% of Shear Oyelaran Salon's card sales.
 R0216196|the shop closes for the day|have the advance repaid out of our sales|get it cleared|TillStream took $359.37 from Sunny Dip Donuts in Garfield Park, 18% of its card sales.
 R0216485|the day's card sales settle|have part of them go to the advance|pay it down|TillStream took $550.89, 15% of Mbeki Auto Repair's card sales.
