@@ -1,22 +1,85 @@
-R0000160|I can no longer live safely on my own|have the nursing home care for me around the clock|be fed and watched over every hour|A 93-year-old with a cognitive disability spent another day at Maple Glen Nursing & Rehabilitation; Medicaid paid the $274.00.
-R0000453|I am held in the county jail|get through another day until my case moves|go home as soon as the court lets me|A 45-year-old with no income and no health coverage spent another day in the county detention center, at a cost of $124.00 to the sheriff's budget.
-R0000728|I live in a group home because of my disability|have staff help me through the day|live in the community instead of an institution|A 36-year-old with a cognitive disability had a full day of residential support at Compass Counseling, paid by Medicaid's home and community-based services at $251.00.
-R0000912|my Social Security arrives on the third|have the whole check in the bank by morning|keep living in the house I own|Social Security deposited $1,067.13 for an 80-year-old who lives alone in a paid-off house and walks with difficulty; Medicaid pays her Part B premium, so none was held back.
-R0000994|my Social Security is most of what I live on|have the deposit land before the rent is due|pay the rent and the car on time|Social Security deposited $1,111.44 for an 85-year-old renter who lives alone; Medicaid covers her Part B premium.
-R0001468|my retirement check comes on the third|have it in checking before the bills draft|keep up with the rent on what the two of us get|Social Security deposited $1,488.13 for a 66-year-old veteran; he and his wife rent and also get SNAP.
-R0006470|I split a purchase into four payments|have each installment come out on its own|keep the cost spread over the month|A 56-year-old hairdresser's $32.00 pay-later installment to FourFold Pay drafted from his debit card overnight.
-R0007036|my paycheck from the farm posts|have Social Security and Medicare taken out|build up credits for when I retire|$50.18 in Social Security and Medicare tax, 7.65% of gross, came out of a 22-year-old farm equipment operator's pay.
-R0007495|I missed the due date on my card while classes piled up|get the payment in as soon as I can|keep the card open for books and bus fare|A 19-year-old administrative assistant who lives in a college dorm was charged a $30.00 late fee on his Harborline card.
-R0010362|my Social Security arrives on the third|have the Medicare premium taken out before it lands|stop thinking about paying it|Social Security deposited $2,429.70 for a 92-year-old after $209.50 for his Part B premium came out of the $2,639.20 benefit.
-R0014937|the trash service bills every month|have it paid automatically|keep pickup coming to the house|A family of four in the rural town paid $29.92 to GreenBin Waste Services for this month's trash pickup.
-R0016389|my disability benefit is what I live on at college|have it deposited on schedule|pay for what my financial aid does not cover|A 21-year-old student with a cognitive disability received $1,133.57 in SSDI in his dorm; Medicaid pays his Part B premium.
-R0016514|my paycheck from the axle plant posts|have it in the bank by morning|cover the rent and groceries for the four of us|A 40-year-old assembler at Vandermeer Axle & Driveline was paid $1,549.49 by direct deposit.
-R0017547|my Social Security is the only money coming in|have it deposited before the mortgage drafts|keep the house I still owe on|Social Security deposited $1,335.48 for a 72-year-old who lives alone and has a mortgage; Medicaid pays her Part B premium.
-R0018538|my Social Security comes on the third|have it go to my account at the nursing home|pay my share of my care|A 77-year-old nursing home resident received $1,725.44 in Social Security; Medicaid pays his Part B premium.
-R0018728|my paycheck as a delivery driver posts|have the payroll tax taken out|keep my Social Security record growing|$40.45 in Social Security and Medicare tax came out of a 22-year-old delivery driver's paycheck; he lives alone with housing assistance.
-R0018882|my Social Security arrives at the assisted living|have the Part B premium taken out first|pay for my room with the rest|Social Security deposited $2,351.80 for a 92-year-old in assisted living after $209.50 for her Part B premium came out.
-R0021293|the gym dues come out every month|keep my membership running|stay in shape between food vendor shifts|A 50-year-old food vendor paid his $15.00 monthly dues to IronRoot Gym in Highland Meadows.
-R0021611|my Social Security comes on the third|have it load to my card at the nursing home|pay what I owe for my care|A 101-year-old nursing home resident with no bank account received $4,018.92 in Social Security on a prepaid card.
-R0023816|my Social Security comes on the third|have the whole deposit go to our account|keep the two of us going|Social Security deposited $1,126.23 for a 77-year-old in the rural town; Medicaid pays his Part B premium.
-R0026764|the automatic contribution comes out|keep putting money into the brokerage account|save for retirement and college|A 46-year-old construction foreman put $1,500.00 into his Northgate Brokerage account automatically.
-R0032291|my pay goes to a paycard|have the tax withheld from it|avoid owing when I file|$50.92 in income tax came out of a 22-year-old fast food worker's pay: $31.38 federal and $19.54 state.
+R0061081|it is time for school|drop off my seven-year-old|know he got there on time|A registered nurse drove 16.6 miles round trip to Mill Street Elementary in Crossroads.
+R0062142|the visiting nurse is due this morning|be seen at home|keep living on my own|Medicare paid $172.00 for a nurse from Porch Swing Home Care to visit an 81-year-old veteran.
+R0063619|my part of the rent is due|hand it over in cash|keep my place in the house|He paid $520.33 to the relative whose name is on the lease.
+R0064390|we need food in the house|do the shopping with my EBT card|feed the two of us|A mother spent $58.04 in SNAP at Pennywell in Southgate, with $25.30 left until tomorrow's deposit.
+R0065427|rent is due|send my share by phone|keep up my end with my roommates|A grocery deli worker sent $498.50 as his share of a home for four.
+R0065945|I get to school hungry|pick up a breakfast on the way to class|be ready to learn|A nine-year-old took a free grab-and-go breakfast at Prairie Crossing Elementary.
+R0065956|the bell hasn't rung yet|have breakfast at school|start the day fed|Breakfast at Mill Street Elementary was free for this eight-year-old; the federal school meal programs paid $2.85.
+R0067399|my wallet was stolen|report it to the police|have a report number if someone uses my cards|The call took 35 minutes. He has a report number and nothing back yet.
+R0071885|it is a school morning|walk to kindergarten|see what we do today|A five-year-old's day at Dunmore Elementary began with a walk; it is 1.6 miles there and back.
+R0072753|the school bus comes|get to fourth grade|learn something new|A day of fourth grade at Fox Hollow Elementary in Ashford East cost the district about $97.90.
+R0074343|I have a house to clean|pick up supplies on the way|show up ready to work|A house cleaner spent $15.99 at Buckwise Variety in Millrace.
+R0075576|I need more in checking|move some savings over|cover what is coming up|A fast food cook moved $300 from savings to checking on her phone.
+R0078187|I need groceries and I don't have a car|take the bus to the store|have food until my SNAP comes on the 6th|A 75-year-old rode the bus 9.2 miles there and back and spent $9.12 in SNAP.
+R0078490|my card company asks about a charge I don't know|tell them it wasn't mine|not be billed for it|Summit Ridge asked about a $751.29 charge. She answered no.
+R0079012|a refill is ready|pick it up without paying at the counter|stay on my medicine|Medicare's low-income subsidy covered all $25.69 of a prescription at Linden Pharmacy.
+R0079173|I am out of work|send applications from home|get hired|She spent about two hours online and sent three applications.
+R0079512|I owe court costs|pay a bit now and the rest over time|clear it without paying it all today|She put $50.00 toward an $85 balance. Setting up the payment plan cost another $30.00.
+R0080280|I need parts for a repair|get them from the store this morning|finish the job|An auto mechanic with his own customers spent $572.47 at PartsPost.
+R0080722|my phone is almost out of minutes|buy a top-up card|be able to make calls|A 74-year-old drove 14.6 miles there and back for a $10.00 phone card.
+R0080746|my car needs work|get it fixed at the price they quoted|keep driving it|The repair at Mwangi Automotive came to $192.16, in line with the $192 estimate.
+R0081009|my family member has somewhere to be|drive her and run an errand|save her the trip on her own|She spent about an hour with a 74-year-old relative.
+R0081017|the store might call me in|keep the day free|not miss the hours if they come|A 71-year-old cashier waited on a call from Halloran Fine Jewelry. Waiting is unpaid.
+R0081031|rent is due|send my share|keep a roof over us|The $411.50 share of the rent did not go through this month.
+R0081327|my SNAP doesn't stretch to everything|pay the rest in cash|get the week's food in one trip|After using her EBT card, a 69-year-old paid $56.99 in cash for the rest of the groceries.
+R0081411|my relative needs help with her pills and bills|drive over this morning|see that both are in order|He drove 64.6 miles round trip and spent over two hours with her. She is 84.
+R0082036|a gas pump charged me twice|have one of the charges taken off|get my money back|She disputed $391.55 with Summit Ridge. The credit is still pending.
+R0082041|the aide doesn't come|leave work early|make sure my family member isn't without care|A project manager missed an hour of work, worth $41.35, when the aide from Hearthside Home Care didn't come.
+R0082360|the car title needs a new name on it|get it done at the state office|have the paperwork settled|With no bus to the office, she got a ride: 21.3 miles in all, and an 80-minute wait for an $18.00 transfer.
+R0083117|it is time to eat|pick up burgers|get back to my day|A furniture delivery driver spent $45.27 at Burger Depot a little before ten.
+R0083221|my tax return is due soon|pay someone to prepare it|get it right|A 64-year-old retiree paid Ferreira Bookkeeping $671.68 to prepare his return.
+R0083414|I can't manage my own care alone|have an aide come to the house|stay at home with my spouse|A Medicaid home care program paid $55.00 for a two-hour visit.
+R0083561|the car insurance is due|pay it in cash|keep the car insured|A $306.93 insurance payment did not happen; there was not enough cash in hand.
+R0083756|we need groceries before SNAP comes|keep the total low|have food in the house this week|She spent $34.42 at the Crossroads General Store, adding it up as she went. SNAP is due on the 8th.
+R0083950|my prescription is ready|pick it up on the way|not run out|Her health plan covered all $5.77 of a generic at Linden Pharmacy in Old Depot.
+R0084162|I need a few things to eat|use my EBT card|get by until SNAP loads again on the 6th|A 69-year-old who lives alone spent $14.67 in SNAP at Buckwise Variety.
+R0084806|work calls on my day off|say yes|have four more hours on my check|A hand packer went in to Yoon Moving & Storage for four hours, about $112.51 in pay.
+R0085094|I haven't heard anything about my stolen car|call and ask|know whether they found it|The police had nothing new to tell him.
+R0086363|my three-year-old is due for a checkup at the dentist|get there on the bus|keep his teeth healthy|Medicaid paid $82.02 for a cleaning and exam. The two of them went by bus.
+R0086715|the tank is low|fill it up nearby|get on with my errands|The pump at Hospital Hill Fuel Mart could not read the chip on her card, so there was no sale of $26.35.
+R0086744|the pharmacy finally has my prescription ready|pick it up|start taking it|This time it went through. She paid a $5.00 copay on a generic the plan prices at $5.59.
+R0087006|my Medicaid is up for renewal|hand in the papers at the office|keep my coverage|After an 88-minute wait she was told a document was missing. The renewal has to wait for another trip.
+R0087026|I have cash and no bank account|load it onto my card|pay bills with it|A 90-year-old paid $5.95 to load $100.00 at Dunmore Drug, 25.9 miles there and back.
+R0087356|the benefits office calls about my SNAP|answer their questions|keep food benefits for the two of us|The interview took 20 minutes by phone.
+R0087750|I have a doctor's appointment and can't get there|find someone to drive me|be seen today|She spent 24 minutes calling around and missed the appointment.
+R0087889|the pharmacist tells me what I owe|be able to pay it|start the medicine my doctor ordered|A 90-year-old left without her prescription. Her share was $1,135.25.
+R0087935|the nurse can't come|cover the hour myself|make sure he is looked after|A 38-year-old stayed with a 67-year-old family member when no one came from Evergreen Home Health.
+R0088025|the aide doesn't come|stay with him myself|see that he is safe|A 69-year-old covered four hours of care for an 87-year-old.
+R0088242|I have the money to get my guitar back|pay off the pawn ticket|bring it home|She paid Silver Anvil Pawn $122.00 for her guitar.
+R0089079|lunch period starts|get a tray in the cafeteria|make it through the afternoon|Lunch at Ashford High in Dunmore was free for this 17-year-old.
+R0089835|I am low on cleaning supplies|buy a few things nearby|be ready for my next job|A self-employed cleaner and mother of three spent $35.11 in cash at Penny Pine Dollar.
+R0090008|my boss offers me four more hours|turn them down|not go over the income limit for Medicaid|A chef passed up about $96.16 in pay at Cho's Family Restaurant.
+R0090232|something is wrong with my benefits card|reach someone on the phone|get to my SSI|He was on the phone for 46 minutes, and then the call dropped.
+R0090752|I have a custody question and can't pay a lawyer|sit down with legal aid|know what I can do|She drove 60.2 miles round trip and waited 37 minutes for a free meeting.
+R0091212|I am ready to apply for a passport|hand in the forms at the post office|have it when I need it|An 85-year-old paid $216.95 in all, $51.95 of it for the photo and the acceptance fee.
+R0091547|I have a job and still no place of my own|work on applications with a case manager|get out of the shelter|She spent 50 minutes on housing applications at Harbor House. Some documents are still missing.
+R0091963|a customer is 75 days late|find out when they will pay|have the money we already earned|Someone at the business spent 25 minutes trying to collect $4,220 and reached no one.
+R0092422|something at home needs fixing|buy the part|do it ourselves|She spent $21.24 at Tallgrass Farm & Ranch Supply, less than half a mile away and back.
+R0093749|I am short before payday|borrow a small amount|get to my next check|A 98-year-old city office assistant got a ride to Stopgap Cash Advance and borrowed $255.00. She owes $299.62 on her next payday.
+R0093843|there are mice in my place|have the landlord deal with it|have a clean kitchen|She called Garfield Park Duplexes to report them. The call took six minutes.
+R0094272|the power has been shut off|pay what we owe and get it back on|have lights tonight|He paid $176.88 by phone, $45.00 of it a reconnection fee.
+R0094736|my one-year-old needs to be seen|take my child to the health center|find out what is going on|Medicaid paid $156.33 for the visit at Riverbend. They waited 37 minutes.
+R0095828|it is lunch time at school|eat with everyone else|have energy for my last classes|A 15-year-old's lunch at Ashford High was free.
+R0097178|payroll taxes are due again this week|send the deposit online|stay on the IRS schedule|Castellan Auto Group in Midtown deposited $95,512.78 in federal payroll taxes.
+R0097637|I am out and it is nearly lunch|get something from the drive-through|eat and keep going|A cashier spent $8.74 at Burger Depot.
+R0097861|chicken is on sale|get some while the price is low|save a little on dinner|The sale-price chicken thighs were gone at Pennywell in Kettle Creek.
+R0098161|the back bedroom has no heat|tell the building|have it fixed soon|He called Midtown Flats and spent 13 minutes on the phone.
+R0099403|a neighbor needs someone to watch their three-year-old|help out|give them a hand|A 78-year-old musician walked over and spent two and a half hours with the child.
+R0099884|my benefits claim was turned down|ask a lawyer whether that was right|decide what to do next|A student met with Legal Aid for a little over an hour, 48.2 miles from campus and back.
+R0101036|I need an ID|get one from the state|have it when someone asks|A state ID cost $13.50 with the card fee, and a 46-minute wait.
+R0102621|my license isn't a REAL ID|upgrade it at the state office|be able to use it at the airport|He paid $32.00 and was out in 38 minutes.
+R0103143|I have a doctor's appointment and no way there|get a ride from someone I know|not have to put it off|Nobody he called was free, so he missed the appointment.
+R0103421|we are behind on the electric bill|catch up before the cutoff date|keep the lights on for my family|The past-due balance wasn't paid by the date on the notice, and the power was shut off to a household of five.
+R0103594|I have never had a license|apply for my first one|be able to drive myself|At 80, she waited 77 minutes and was told she needs a certified birth certificate.
+R0103596|the children I look after will be hungry|buy snacks and supplies|have enough for the day|A home child care provider spent $63.02 at Tillbrook Foods in Millrace.
+R0104420|I have an errand to run|take the bus|leave the car at home|An 87-year-old paid a $0.75 fare. The transit agency covers the other $8.52 the ride costs.
+R0104492|I have an event to serve|stock up on food and packaging|have everything ready|An 18-year-old event server who lives in a dorm spent $188.76 at Stackhouse Wholesale Club.
+R0104576|the lunch bell rings|get my tray|not go hungry this afternoon|Lunch at Eastgate Middle School in Dunmore Square was free for a 12-year-old.
+R0105819|my prescription is ready|find out I can afford it|take what the doctor ordered|Her share at the counter was $382.59. She left it there.
+R0106286|I have a free hour|read with the students at the school|give them some extra time with a book|A school custodian spent a little over an hour reading with students at Foundry Elementary in Southgate.
+R0106690|I need the car title in my name|get the transfer done today|have it settled|The first try at paying was declined. A credit card went through for $19.50.
+R0108541|we need groceries|use what is left on the EBT card|have food for the three of us|She spent $30.28 at Sunrise Halal Market, which used up the balance. SNAP comes on the 12th.
+R0109468|I am staying at the shelter|go over housing applications with a case manager|have a place of my own|The meeting at Harbor House Shelter took 29 minutes.
+R0110148|my title loan payment is due|make it in person|keep my car|A 73-year-old paid $682.50, of which $157.50 was the finance charge. Two payments are left.
+R0111165|we are still owed money after 75 days|get an answer about the check|be able to pay our own bills|The customer who owes $932 says the check is in the next run.
+R0111706|my cash assistance was issued this morning|take it out at an ATM|pay for things in cash|She withdrew $600.00 on the day it was issued. The machine charged $0.85.

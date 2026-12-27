@@ -1,25 +1,85 @@
-R0000847|my Social Security arrives on the third|have it in the account we pay the mortgage from|keep the house we have lived in for decades|Social Security deposited $1,279.45 for a 70-year-old; Medicaid pays her Part B premium, so the full amount arrived.
-R0002534|my Social Security posts|have the Medicare premiums taken out first|leave the pension for the house|A 97-year-old veteran's benefit came to $1,667.36; $1,440.46 was deposited after Medicare premiums.
-R0006288|I have no bank account and my disability check comes on the third|have it loaded to the government debit card|buy groceries and diapers without paying a check casher|$1,378.69 in SSDI loaded to a 32-year-old's Direct Express card; she has no car and shops within walking distance.
-R0014681|my Social Security posts|have the Medicare premiums taken out first|know that what lands is mine to spend|A 93-year-old's benefit came to $3,447.46; $226.90 in Medicare premiums came out and $3,220.56 was deposited.
-R0032168|my paycheck posts|have payroll taxes taken out|keep earning toward Social Security|$65.95 in Social Security and Medicare tax came out of a 43-year-old retail supervisor's check.
-R0034671|my small landscaping check posts|have the tax taken out|file without owing anything|$8.75 federal and $6.16 state were withheld from a 59-year-old landscaping worker's check.
-R0036568|payday comes and the cash advance is due|have it paid off in one draft|stop the fees from rolling|Stopgap Cash Advance – Eastgate drafted $345.00 from a 32-year-old's account to clear a $300 loan; $45.00 was the finance charge.
-R0051072|my son is sick and the farm work cannot wait|stay with him anyway|look after him until he is well|A 36-year-old farmer gave up 8.9 hours of work, about $376.28, to stay home with her sick 10-year-old.
-R0077175|the bar offers me a raise|take it|earn more without losing my coverage|A 20-year-old bartender turned down an $858.00 raise at The Honest Heron because the extra pay could cost her Medicaid at renewal.
-R0078275|my VA checkup is due|see the VA doctor|keep working on my feet at the store|A 54-year-old veteran saw a doctor at VA Community Clinic – Medianville after a 29-minute wait; VA health care paid the $248.27.
-R0081714|my return has more forms than last year|have a preparer file it|get the refund without errors|A 38-year-old analyst had her return prepared at Varga Bookkeeping; the $553.70 bill and a $49.95 transfer fee will come out of her refund.
-R0086690|I need extra money before payday|donate plasma|pay for gas this week|A 25-year-old donated plasma at BioBridge Plasma Center and got $60.00 on the center's card after a 22-minute wait.
-R0089678|the power company sends a shutoff notice|find the money or a payment plan|keep the lights on for my kids|A 41-year-old freelance designer got a notice from Medianville Power & Light: $364.49 past due, with disconnection in 10 days.
-R0097257|it is lunchtime at school|eat with my friends|have energy for the afternoon|An 8-year-old ate a free lunch at Foundry Elementary School (Southgate).
-R0114026|I need extra money for my family|donate plasma|buy groceries before the end of the month|A 42-year-old donated plasma at BioBridge Plasma Center after a 32-minute wait and got $50.00 on the center's card.
-R0116708|I am out with the kids|grab lunch on the way back from the clinic|get everyone fed|A 30-year-old father took the bus to Taco Rancho – Northside and paid $12.67 for lunch.
-R0122557|my car repair cannot wait until payday|borrow the money today|get to school on time this week|A 55-year-old teacher borrowed $350.00 in cash at Stopgap Cash Advance – Eastgate; $402.50 is due next payday.
-R0127475|I cannot pay off the title loan|pay the fee again|keep my car another month|A 73-year-old drove 70.1 miles to TitleWorks Loans – Dunmore Square to pay $250.00 in fees; the $1,000 is still owed.
-R0134454|my cash assistance is on the card|take it out at the ATM|pay the rent in cash|A 46-year-old withdrew her $600.00 in TANF cash assistance at an ATM; it covers the rent with a little left over.
-R0143872|our benefits renewal comes back|fix the form and send it again|keep our benefits|A 24-year-old pharmacy technician's renewal came back from the state's Medianville office because her husband had not signed it.
-R0157175|a tooth has been hurting for weeks|see a dentist I can pay for|fix it before it gets worse|A 23-year-old without dental coverage put off a filling that would cost about $240.
-R0191157|my assisted living fee is due|mail the check|stay where I get help every day|A 66-year-old mailed $5,733.91 to Wexford Commons Senior Living for the month, plus $0.78 in postage.
-R0192832|I need cash for the week|take $300 from the ATM|pay the corner store and the bus|A 64-year-old's $300.00 withdrawal at Three Forks Credit Union – Midtown was declined: the balance was lower than that.
-R0198270|my monthly work-hours report is due|file it online|keep my Medicaid|A 30-year-old salesperson filed his monthly Medicaid work-hours report online on the second try.
-R0198624|my refund has not arrived|call the IRS|find out what happened|A 59-year-old college staff member waited 71 minutes on the IRS phone line about a refund that has not arrived.
+R0000252|I need nursing care around the clock|have today's care covered|stay where the staff know how to help me get around|Medicaid's nursing facility benefit paid Cedar Hollow Care Center $274.00 for a day of care for a 90-year-old man.
+R0000306|I am at Prairie View Manor for rehab|have the day's skilled care covered|keep working on getting stronger|A rehab day at Prairie View Manor for a 71-year-old was priced at $668.00; the Medicare skilled nursing benefit paid $451.00 of it.
+R0001024|my disability benefit comes on the third|have it land in my checking account|pay rent and get through the month|$1,382.76 in Social Security disability reached a 40-year-old renter who lives alone; her SNAP comes on the 13th.
+R0001057|I get paid|have Social Security and Medicare tax come out before I see the money|count on both when I stop working|$210.23 in payroll tax was withheld from a construction manager's paycheck.
+R0001204|my Social Security arrives on the third|have it deposited in full|keep up with the mortgage|$1,482.73 in Social Security was deposited for a 70-year-old who shares a mortgaged home with her spouse.
+R0002087|my retirement benefit comes on the third|have it go straight to the bank|run the house on my own|An 81-year-old veteran living alone received $1,723.77 in Social Security, all of it deposited.
+R0002454|our SNAP loads on the third|have it on the card this morning|buy food for the three of us|$568.00 in SNAP was loaded at 12:35 a.m. for a household of three with no car and no bank account.
+R0002959|payday comes|have my pay in the account when I wake up|cover the bills for a family of four|A registered nurse's pay from Porch Swing Home Care (Garfield Park) came to $7,998.28 before deductions.
+R0003763|I get a paycheck from the kitchen|have the payroll tax handled|have the work count toward Social Security|A 31-year-old chef paid $46.88 in Social Security and Medicare tax on this check; his household also gets SNAP.
+R0003886|our cash assistance is issued on the third|have it on the EBT card|pay for the things SNAP doesn't cover|$610.00 in TANF was issued to a mother of two.
+R0003997|my Social Security comes on the third|have it deposited where my bills are paid from|keep my place at the nursing home|$2,123.88 in Social Security was deposited for a 90-year-old nursing home resident, who also has a pension.
+R0004025|my Social Security posts on the third|have the Medicare premium taken out before it reaches me|have one less bill to remember|A 95-year-old's $1,456.71 benefit became a $1,247.21 deposit.
+R0004673|the state pays its share for the children we look after|have the money arrive on schedule|keep those places open|The state's child care assistance program paid Rainbow Bridge Daycare $2,752.50.
+R0004828|my state return has been processed|have the refund deposited|put it toward the house|A $368.66 state refund reached a 57-year-old homeowner who lives alone.
+R0004860|my Medicare Part B premium is due|have the state pay it|keep my whole Social Security deposit|The state's Medicare Savings Program paid the $209.50 Part B premium for a 79-year-old whose household also gets SNAP.
+R0005247|a pay-later installment comes due|have it come out on its own|get this purchase paid off|FourFold Pay took a scheduled $11.25 from a 28-year-old father's debit card.
+R0007549|the federal farm program pays out|have the payment deposited|cover the farm's costs this spring|Sweetgrass Egg Farm received $17,907.45 from the USDA Farm Service Agency.
+R0007906|my Part B premium comes due each month|have Medicaid cover it|keep that money for the house and food|The state paid a 68-year-old's $209.50 Medicare premium on the day her Social Security arrived.
+R0007925|the restaurant runs payroll|send in the employer's share of payroll taxes|keep our tax deposits current|The Rusty Heron (Stonebridge) paid $128.92 in employer payroll taxes after running payroll.
+R0008140|my Social Security comes in|have it loaded to a card, since I have no bank account|have it there when my care is billed|$2,063.55 was loaded to a prepaid card for a 92-year-old living in a nursing home.
+R0008231|payday comes|have my pay deposited overnight|have money for the next two weeks at college|A 19-year-old pest control technician who lives in a dorm cleared $408.25 of $580.83 from ClearPane Janitorial.
+R0010255|my Social Security arrives on the third|have the whole amount deposited|help cover the rent for the two of us|$2,128.84 reached an 88-year-old veteran; his household's SNAP had come the day before.
+R0010400|my SNAP is issued on the third|have the card loaded before I go shopping|have groceries for the month|$306.00 in SNAP was loaded for a 75-year-old who lives alone.
+R0010420|my pay comes through|have payroll tax settled automatically|not have to think about it in April|An information security analyst, 23, had $281.61 withheld for Social Security and Medicare.
+R0010811|I get my check from the store|have the payroll taxes taken out|have these hours count later on|$36.18 in payroll tax came out of an 18-year-old retail worker's check.
+R0011821|a balance stays on my card|see what it cost me this month|know how much of my payment is going to interest|Interest at 20.99% on a $1,039 balance added $17.86, posted on the day this 48-year-old's disability benefit was due.
+R0011890|I get a paycheck|have the payroll tax taken care of|start building a work record|A 19-year-old restaurant host paid $24.24 in Social Security and Medicare tax.
+R0012444|payday comes|have my pay deposited|cover the week's costs for the five of us|StaffRight Staffing paid one of its recruiters $1,713.43; $1,455.28 of it reached her account.
+R0016675|payday comes for our one person on this payroll|send it through the bank|have it done on time without paperwork|The Town of Dunmore ran a $7,349.64 payroll covering one person and paid the bank a $44.35 service fee.
+R0017888|I get paid at the salon|have the right amount of income tax held back|not owe a lot at tax time|This hairdresser's check had no federal income tax withheld and $29.54 for the state.
+R0018238|my Social Security comes on the third|have it in the bank by morning|make the mortgage payment|A 73-year-old living alone received $1,296.39 in Social Security, with the full amount deposited.
+R0019028|my storage plan renews|have it charge the card on file|not lose access to my files|Keepcrate charged $24.60 to a 21-year-old student's credit card.
+R0019077|we run payroll|pay our side of the payroll taxes|stay current with the IRS|Haddad Pest Control paid $167.52 as the employer's share of payroll taxes.
+R0019142|the month turns over|have the streaming service renew|have something to watch tonight|StreamHollow charged $19.25 to a 69-year-old veteran's credit card.
+R0020030|my Social Security arrives while I am still teaching|have it deposited alongside my pay|keep helping the five of us at home|A 95-year-old community college instructor had $2,363.81 in Social Security, with $2,136.91 deposited.
+R0020085|families pay part of their tuition with state help|receive the state's part|keep the classroom running|Little Sprouts Learning Center received $1,113.95 in state child care assistance.
+R0020120|I get paid|have income tax held back a little at a time|not face it all at once in April|$100.98 in income tax was withheld from a freight handler's check.
+R0020466|payday comes|have both income taxes taken out of the check|stay even with the IRS and the state|A recruiter's check had $19.95 held back for federal income tax and $15.16 for the state.
+R0021510|the payday loan comes due and I can't cover it|pay the fee and push it back|keep enough in the account to get by|A forklift operator paid $52.50 to roll the loan over at Stopgap Cash Advance. The amount he borrowed is still owed.
+R0022179|the association dues come up|have them paid from my account|stay in good standing with the neighborhood|A teacher's $140.00 in monthly dues went to Community Association Partners.
+R0022255|my Medicare premium is due|have the state cover it|have my full benefit left for rent|The state paid the $209.50 Part B premium for a 70-year-old renter who lives alone.
+R0022430|the gas bill comes due|pay it from whatever I have|keep the heat on|A $282.36 gas bill went unpaid; a 25-year-old who is out of work had no cash or card that could cover it.
+R0022598|payday comes|have my pay in the bank|cover a family of five until the next one|The Oxbow Supercenter in Kettle Creek paid a loss prevention officer $695.72 before deductions; SNAP is due on the 8th.
+R0022728|I get paid|have income tax come out of the check|not be caught short at tax time|An emergency medical technician, 24, had $108.16 withheld for income tax.
+R0022985|the school district pays us|have the deposit there in the morning|plan the next two weeks|A middle school teacher's biweekly check was $2,145.25, with $1,488.02 left after deductions.
+R0023253|the monthly dues are charged|have them paid automatically|not have a late notice from the association|Community Association Partners collected $35.00 in homeowner dues.
+R0024921|I get my paycheck|have Social Security and Medicare taken out|have this job count toward both|$25.53 in payroll tax came out of a 20-year-old cook's check.
+R0025094|payroll goes out at the coffee shop|send the matching payroll tax|have the week's payroll fully settled|The Copper Kettle Coffee in Millrace paid $56.19 as its share of payroll taxes.
+R0025187|our tax refund comes in|have the family credits come with it|catch up on what the household needs|Refundable credits made up $5,999.23 of the refund for a family of five; the 45-year-old who filed is out of work.
+R0025874|we finish payroll|send in the employer taxes the same night|keep our books in order|Rahimi Office Services paid $66.63 in employer payroll taxes.
+R0026494|my disability benefit is paid on the third|have it deposited|add it to the SSI that came on the first|$916.46 in Social Security disability was deposited for a 50-year-old man who also gets SSI.
+R0027561|the Part B premium comes out each month|have the state pay it instead of me|make my benefit last|The state paid $209.50 toward Medicare for a 66-year-old veteran whose Social Security came the same night.
+R0028500|payday comes at the dairy|have my pay deposited|keep up with the mortgage|Dunmore Dairy paid its farm manager $3,433.75 before deductions.
+R0028764|my federal refund is ready|have it deposited|have something to spare beyond my monthly check|A $1,449.93 federal refund reached a 77-year-old who lives alone and has no car.
+R0029921|the internet bill comes due|have it paid by bank draft|stay connected at home|Corvid Broadband drew $30.00 for a month of home internet.
+R0030541|the mortgage is due|have the payment go out on its own|keep our home|A hotel manager's $880.00 mortgage payment went to Juniper Mortgage.
+R0030822|I get paid|have my income tax held back|have most of what I owe already paid by April|$335.25 in income tax was withheld from an office support worker's check.
+R0031051|the start of the month comes around|move money into my investments automatically|have savings to draw on later|$750.00 went into a brokerage account belonging to a 55-year-old who is on disability.
+R0031099|I make my house payment|have part of it set aside for property tax|not face the whole tax bill at once|About $87.01 of a farmworker's house payment went into escrow for county property tax.
+R0031104|our cash assistance comes on the third|have it on the EBT card|cover what food benefits can't|$310.00 in TANF was issued to a household of two that has no car.
+R0033527|part of our tuition comes from the state|have that payment arrive|pay the teachers on time|Tiny Explorers Academy was paid $1,981.47 through the state's child care assistance.
+R0033946|SNAP loads on the third|have the month's food money on the card|keep the two of us fed|$501.00 in SNAP was issued to a parent, 54, who is out of work and gets child support.
+R0034097|my payday loan comes due|pay it off in one go|not pay another fee to extend it|A 68-year-old nanny paid Stopgap Cash Advance $402.50 to clear the loan; $52.50 of that was the finance charge.
+R0034568|I get my check|have federal and state tax taken out|not owe either one later|$40.49 for federal income tax and $20.31 for the state came out of a customer service worker's check.
+R0034651|the association sends its monthly charge|have it paid from my account|keep the house in good standing|A household of four paid $60.00 in homeowner dues by automatic draft.
+R0035917|rent is due|have my share paid from the bank|keep an apartment I can afford|A 76-year-old living alone paid the Medianville Housing Authority $315.00 for her subsidized apartment.
+R0036296|payday comes|have my pay deposited|cover my part of the household's bills|A home health aide cleared $210.70 from a $499.55 check after deductions.
+R0037460|I have a day's work at the greenhouse and no bus runs there|pay a driver for a seat|get there for the start of the day|A farmworker paid $10.00 cash for a 17-mile round trip to Bittersweet Greenhouse & Nursery.
+R0037693|my gym dues come up|have them charged automatically|keep going without having to sign up again|IronRoot Gym in Eastgate charged $15.00 to a 21-year-old's debit card.
+R0039258|I have a job to get to|pick up building materials on the way|have what I need on site|A self-employed construction worker, 64, spent $135.60 at Kettleman Home Center.
+R0039336|I need materials for a tile job|buy them before the day gets going|get the work done|A tile setter who works for herself spent $691.19 at Kettleman Home Center just after 6:30 in the morning.
+R0041686|the day of my surgery comes|be admitted and looked after|recover with nurses close by|An 81-year-old who lives alone went into the hospital for a scheduled surgery. Medicare Part A paid $19,029.80 for the admission.
+R0041798|my grandson needs someone with him this morning|take the bus over and watch him|know he is with family|She spent about four and a half hours with her four-year-old grandson, 1.4 miles there and back by bus.
+R0043357|I am running low at my chair|pick up color and supplies|take care of today's clients|A hair stylist who works for herself spent $113.21 at Linden Pharmacy.
+R0043400|my week of app driving is over|have the pay sent to my account|add it to what I earn as a bookkeeper|Forkly paid a bookkeeper $155.06 for a week of driving and deliveries.
+R0045421|I am behind on this week's car payment|get the car to start|get where I need to go|The dealer's device kept the car from starting because an $85.00 weekly payment was late.
+R0045864|my student loan payment is due|pay it online|stay out of trouble on the loan|A line cook tried to pay $331.15 to EdPath, and the account did not have it.
+R0047735|the battery is dead|get a tow and a repair this morning|have a car that runs|Varga Garage charged $321.05 for the tow and repair, after a 69-minute wait.
+R0051332|my five-year-old is too sick for school|stay home|look after him myself|A small business owner gave up 8.7 hours of work, about $366.51, to stay with her son.
+R0051673|the school bus comes|get to class|finish tenth grade|A school day at Northside High cost the district about $97.90. The bus ride was three-tenths of a mile.
+R0052076|the bus comes for the long ride to Ashford High|be there when school starts|graduate this year|A twelfth grader rode 22.2 miles round trip on the school bus.
+R0052741|I need some cash|donate plasma|have $45 to spend|A 25-year-old spent more than two hours at BioBridge Plasma Center, 47 minutes of it waiting, for $45.00 on a prepaid card.
+R0053001|we need things for the house|buy them in one trip|not have to drive out again|A $93.60 cart stayed at the Oxbow in Hospital Hill, about 25 miles from home and back. Neither her cash nor her cards could cover it.
+R0053267|I get to school early|eat breakfast in the cafeteria|not start class hungry|A 13-year-old had a free breakfast at Eastgate Middle School, paid for by the federal school meal programs.
+R0056462|the bus drops me off|get through a day of sixth grade|keep up with my class|The school district's cost for the day was $103.60. She rode the bus 3.7 miles there and back.
