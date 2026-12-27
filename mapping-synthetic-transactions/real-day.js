@@ -170,7 +170,7 @@
     const ORG = new Map(), orgRows = [];
     if (b.organizations) eachRow(b.organizations, (R, Hd) => {
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
-      orgRows.push({ org_id: g('org_id'), name: g('name'), org_type: g('org_type'), sector: g('sector'), district: g('district'), notes: g('notes') });
+      orgRows.push({ org_id: g('org_id'), name: g('name'), org_type: g('org_type'), sector: g('sector'), district: g('district'), hours: g('hours'), notes: g('notes') });
     });
     // Every home and group-quarters representative has its own building on the board (H.repHome); a household stands at its
     // representative's. Without the map, a hashed home in the household's district stands in.
@@ -197,7 +197,7 @@
         if (e) (v3.reps || (v3.reps = [])).includes(e.rep) || v3.reps.push(e.rep);
       }
       p.dry = /dollar|gas station|independent station|truck stop|convenience/i.test(o.notes || ''); // little or no fresh food (receipt.js)
-      ORG.set(o.org_id, p); H.party.set(o.org_id, p);
+      p.hours = o.hours; ORG.set(o.org_id, p); H.party.set(o.org_id, p);
     }
     await tick();
     // households, each placed at the Miniature home of its representative
@@ -218,6 +218,8 @@
     const PI = new Map(), DIS = ['none', 'ambulatory', 'multiple', 'self_care', 'independent_living', 'cognitive', 'hearing', 'vision'];
     if (b.persons) eachRow(b.persons, (R, Hd) => {
       const pid = R.str(Hd.person_id), h = HHM.get(R.str(Hd.household_id)); if (h) PER.set(pid, h);
+      const shift = (Hd.usual_shift != null && R.str(Hd.usual_shift)) || (Hd.work_schedule != null && R.str(Hd.work_schedule)); // usual_shift: from simulator v3 on
+      if (h && shift === 'night') h.night = true; // their windows keep other hours (city/day-lights.js)
       if (Hd.age != null) { const di = Hd.disability != null ? DIS.indexOf(R.str(Hd.disability)) : 0; PI.set(pid, (Math.max(0, Math.min(120, Math.round(R.num(Hd.age)))) << 4) | (di < 0 ? 0 : di)); }
       // what a person's link (#person=) calls them, as the explorer does: "34-year-old teacher" (its occupation, else its work status)
       const occ = Hd.occupation != null ? R.str(Hd.occupation) : '', emp = Hd.employment_status != null ? R.str(Hd.employment_status) : '';
@@ -479,6 +481,7 @@
       H.realLoaded = true;
       Object.assign(H, { schoolBus: day.schoolBus, movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
       H.RATE.purchase = day.purchaseRate;
+      if (window.MVLights) window.MVLights.read(); // the city's lights now follow the day's outages, hours and night shifts
       App.useDay();
       status({ state: 'real', n: day.records.length, date: day.date });
       loadLegs(sel, day).then((L) => { if (L) H.legs = L; }, (e) => console.warn('legs.csv did not load; Full scale shows the records alone', e));

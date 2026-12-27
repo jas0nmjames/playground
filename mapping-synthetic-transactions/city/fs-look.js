@@ -79,7 +79,7 @@ export function makeEnv(renderer, scene, sky) {
 }
 
 // the shared state the surface shader reads
-export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 },
+export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 }, uMin: { value: 720 }, uHome: { value: 1 },
   uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 }, uFid: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
 
 // t: simulated minute of day. Moves the sun, sky, hemisphere light and fog; returns the numbers the post chain uses.
@@ -101,7 +101,7 @@ export function light(t, L) {
   SKY.sunDir.copy(dir); SKY.sunCol.copy(k.sunc); L.sky.mat.uniforms.uSunI.value = k.si * (el > -3 ? 1 : 0);
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   FID.uNight.value = sm(0.12, 0.6, dk); FID.uLamp.value = sm(0.25, 0.55, dk); FID.uLit.value = 0.78 * sm(0.12, 0.6, dk);
-  FID.uSkyHor.value.copy(SKY.hor);
+  FID.uSkyHor.value.copy(SKY.hor); FID.uMin.value = ((t % 1440) + 1440) % 1440; FID.uHome.value = MVLights.home(t);
   return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95 * (1 + 0.16 * cloud), Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze), el, fog: 1 + 5 * cloud + 1.6 * haze };
 }
 
@@ -122,10 +122,10 @@ function patch(sh, ribbon, leafy) {
   sh.vertexShader = `attribute vec2 aP;
 ${ribbon ? 'attribute vec3 aLat;' : ''}
 uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh;
-` + sh.vertexShader
+${MVLights.GLSL}` + sh.vertexShader
     .replace('#include <color_vertex>', 'vColor = pow(color, vec3(2.2));')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vK = aP.x; vPh = aP.y / 255.0;
+      vK = aP.x; vPh = aP.y / 255.0; vLt = mvLight(aL); // whose light it is, and whether it is on (city/day-lights.js)
       if (uSway > 0. && aP.x > 7.5 && aP.x < 8.5) { // leaves (kind 8) sway with height: two slow waves, phased per tree and by place
         float hg = clamp(transformed.y / 9., 0., 1.), ph = vPh * 6.2832 + transformed.x * .07 + transformed.z * .05;
         transformed.x += (sin(uWindT * 1.3 + ph) * .16 + sin(uWindT * 2.9 + ph * 1.7) * .06) * hg * uSway;
@@ -133,7 +133,7 @@ uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 
       }
       ${ribbon ? 'transformed += aLat * max(1.0, uMinHalf / max(length(aLat), 1e-3));' : ''}
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud; uniform float uFid;
+  sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud; uniform float uFid; varying vec2 vLt;
 varying vec3 vWP; varying float vK; varying float vPh;
 ${NOISE}
 ${DAY.GLSL}
@@ -212,7 +212,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       if (fk == 7 || fk == 16) {
         float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.);
         totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
-        float ph = vPh, th = uFid > .5 ? uLit * .577 * smoothstep(.25, 1., uNight) : uLit, lit = vPh < th ? 1. : 0.;
+        float ph = vPh, th = min(.98, (uFid > .5 ? uLit * .577 * smoothstep(.25, 1., uNight) : uLit) * vLt.y) * step(.5, vLt.x), lit = vPh < th ? 1. : 0.;
         if (fk == 16) { /* a curtain wall is one quad per face: light it pane by pane (each pane its own number), not the whole face from the building's one
           number; far off, where panes are under a pixel, it fades to the share that is lit */
           vec3 Nc = normalize(cross(dFdx(vWP), dFdy(vWP))); float al = abs(Nc.x) > abs(Nc.z) ? vWP.z : vWP.x;
@@ -223,7 +223,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         if (uFid > .5) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(ph * 37.)) * uNight * lit * (fk == 16 ? .8 : 1.0); /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
         else totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(ph * 37.)) * uNight * lit * (fk == 16 ? 1.3 : 1.7);
       }
-      if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5.;
+      if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5. * vLt.x;
       if (fk == 9) totalEmissiveRadiance += uSkyHor * .12 * (1. - uNight);`);
 }
 
@@ -259,8 +259,8 @@ export function makeLeafyShadow() {
 // aP.y is the pool's strength (0..255); the normal carries the corner (±1, ±1) in x and z.
 export function makePool() {
   const m = new THREE.ShaderMaterial({
-    uniforms: { uLamp: FID.uLamp },
-    vertexShader: 'attribute vec2 aP; varying vec2 vC; varying float vS; void main(){ vC = normal.xz; vS = aP.y / 255.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    uniforms: { uLamp: FID.uLamp, uMin: FID.uMin, uHome: FID.uHome },
+    vertexShader: MVLights.GLSL + 'attribute vec2 aP; varying vec2 vC; varying float vS; void main(){ vC = normal.xz; vLt = mvLight(aL); vS = aP.y / 255.0 * vLt.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform float uLamp; varying vec2 vC; varying float vS; void main(){ float r2 = dot(vC, vC); if (r2 >= 1.0) discard; float f = 1.0 - r2; f = f * f * (0.55 + 0.45 * f); gl_FragColor = vec4(vec3(1.0, 0.60, 0.28) * (f * vS * uLamp * 0.17), 1.0); }',
     blending: THREE.AdditiveBlending, transparent: false, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false,
   });
