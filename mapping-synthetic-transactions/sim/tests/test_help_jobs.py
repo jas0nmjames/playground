@@ -49,7 +49,7 @@ def test_the_new_categories_are_on_the_baseday(records):
 def test_persons_columns_are_appended_and_flags_hit_their_targets(persons):
     cols = list(persons[0])
     assert cols[:19][-1] == "benefits_received"
-    assert cols[19:] == ["volunteer_year", "neighbor_helper_year", "relatives_in_other_households", "neighbor_households", "eldercare_cross_household"]
+    assert cols[19:] == ["volunteer_year", "neighbor_helper_year", "relatives_in_other_households", "neighbor_households", "eldercare_cross_household", "usual_shift"]
     adults = [p for p in persons if int(p["age"]) >= 16]
     vol = sum(p["volunteer_year"] == "yes" for p in adults) / len(adults)
     nbr = sum(p["neighbor_helper_year"] != "no" for p in adults) / len(adults)

@@ -13,7 +13,13 @@ def test_the_first_release_rebuild_turned_the_waiting_switches_on():
     for k in ("HELP_BY_HOUSEHOLD", "HELP_KIN_SPLIT", "DEATHS_2024", "DIRECT_EXPRESS_CFPB", "TRUST", "BROAD_JOBS", "HELP_GAPS", "SUMMARY_DISPARITY", "WORKED_TAGS"):
         assert PARAMS[k], k
     assert PARAMS["ELDER_NONKIN"] == 0.24
-    assert not PARAMS["BIRTH_AGES_2024"] and not PARAMS["LATE_BY_LOAN"]     # left out, decisions 5.17 and 5.19
+    assert not PARAMS["LATE_BY_LOAN"]     # left out, decision 5.19
+
+
+def test_the_final_rebuild_turned_simulator_v3_on():
+    for k in ("V3_PEOPLE", "RECORD_FIXES", "BIRTH_AGES_2024", "SEASONAL_BILLS", "HABITS", "MAP_MILES", "COMMUTE_LEGS", "TRANSIT_RULES", "CARD_TIMING", "NIGHT_STUDENTS"):
+        assert PARAMS[k] is True, k
+    assert PARAMS["ACH_OVERDRAFT"] == .10 and PARAMS["ADDRESSES_DIR"] == "data/plan/v3"
 
 
 def test_disparity_section(run10):

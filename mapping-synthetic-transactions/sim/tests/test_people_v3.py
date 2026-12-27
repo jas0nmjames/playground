@@ -38,9 +38,8 @@ def homes(sim):
     return [H for H in sim.households if not H.gq]
 
 
-def test_off_by_default_and_proposed():
-    assert PARAMS["V3_PEOPLE"] is False and PARAMS["RECORD_FIXES"] is False and PARAMS["ACH_OVERDRAFT"] == 0
-    assert NEXT_RUN["V3_PEOPLE"] and NEXT_RUN["RECORD_FIXES"] and NEXT_RUN["ACH_OVERDRAFT"] > 0
+def test_on_since_the_final_rebuild():
+    assert PARAMS["V3_PEOPLE"] and PARAMS["RECORD_FIXES"] and PARAMS["ACH_OVERDRAFT"] > 0 and all(PARAMS[k] for k in GAPS)
 
 
 def test_households_are_a_real_size(city):
@@ -96,7 +95,7 @@ def test_homes_carry_a_value_and_savings(city):
     assert all(int(h["home_value"]) == 0 for h in rows if not h["housing_tenure"].startswith("own"))
 
 
-def test_v2_files_are_untouched(run10):
+def test_v3_files_have_their_columns(run10):
     _, out = run10
-    assert "home_value" not in read_csv(os.path.join(out, "households.csv"))[0]
-    assert not [r for r in read_csv(os.path.join(out, "records.csv")) if r["outcome"] == "excused"]
+    assert "home_value" in read_csv(os.path.join(out, "households.csv"))[0]
+    assert [r for r in read_csv(os.path.join(out, "records.csv")) if r["outcome"] == "excused"]

@@ -24,7 +24,7 @@ FUNDING_LEVELS = {"", "federal", "state", "local", "mixed", "private", "philanth
 FRICTION_TAGS = {"wait", "distance", "no_transit", "hours_mismatch", "missing_document", "language", "disability_access",
                  "digital_barrier", "fee", "insufficient_funds", "pending_hold", "benefits_cliff", "eligibility_confusion",
                  "out_of_stock", "outage", "caregiving_conflict", "schedule_volatility", "scam_attempt", "price_spike",
-                 "paperwork", "repeat_trip", "other", "theft", "short_pay"}      # the last two only with TRUST (trust.py)
+                 "paperwork", "repeat_trip", "other", "theft", "short_pay", "vehicle_lost"}      # theft and short_pay from trust.py; vehicle_lost from the ride rules
 LENS_TAGS = {"consumer_finance", "labor", "aging", "farmworker", "land_use", "disability", "rural", "housing", "health_cost",
              "education", "small_business", "public_finance", "family_care", "digital_access", "community", "trust"}   # "trust" only with TRUST
 # evidence files only (decision E4, plan 2.3 I1b): who a finding speaks to; never on a record

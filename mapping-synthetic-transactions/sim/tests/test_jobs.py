@@ -1,4 +1,5 @@
-"""The broader mix of jobs (medianville_sim/jobs.py): on since decision 5.19; it changes titles and nothing else."""
+"""The broader mix of jobs (medianville_sim/jobs.py): it changes titles and nothing else. Simulator v3 gives
+people their titles itself, so these run with V3_PEOPLE off, the city BROAD_JOBS was made for."""
 import os
 
 import pytest
@@ -33,7 +34,7 @@ def broad10(tmp_path_factory):
     import simulate
     from conftest import BLOCKS
     out = str(tmp_path_factory.mktemp("jobs10"))
-    sim, _ = simulate.run_day(dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, BROAD_JOBS=True), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
+    sim, _ = simulate.run_day(dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, BROAD_JOBS=True, V3_PEOPLE=False), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
     return sim, out
 
 
@@ -42,7 +43,7 @@ def narrow10(tmp_path_factory):
     import simulate
     from conftest import BLOCKS
     out = str(tmp_path_factory.mktemp("narrow10"))
-    sim, _ = simulate.run_day(dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, BROAD_JOBS=False), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
+    sim, _ = simulate.run_day(dict(PARAMS, N_HOUSEHOLDS=TEST_HOUSEHOLDS, BROAD_JOBS=False, V3_PEOPLE=False), out, overrides=None, blocks_path=BLOCKS, log=lambda *a: None)
     return sim, out
 
 
@@ -75,7 +76,7 @@ def test_new_titles_fit_the_person(broad10):
 @pytest.mark.slow
 def test_every_dental_office_has_a_dentist():
     from medianville_sim import main
-    sim = main.build(dict(PARAMS, BROAD_JOBS=True), log=lambda *a: None)
+    sim = main.build(dict(PARAMS, BROAD_JOBS=True, V3_PEOPLE=False), log=lambda *a: None)
     served = {jobs.workplace(p).oid for p in sim.persons if p.title == "dentist"}
     assert served == {o.oid for o in sim.by_kind["dental"] if o.district != "EXT"}
     assert not [p.pid for p in sim.persons if p.title and p.pid in jobs.KEEP]
