@@ -490,7 +490,7 @@ def institutions(sim, q):
             if p.cov == "medicare_medicaid_dual":
                 emit(1, "insurance_claim", "health", "nursing_home_day", p, H, org, p, ben=p, method="insurance", gross=274.0, third=274.0, payer="Medicaid nursing facility benefit",
                      fund="mixed", tmin=1440, lens=("family_care",), ctx=dict(org=org.name))
-            elif rng.random() < .30:
+            elif p.cov.startswith("medicare") and rng.random() < .30:
                 emit(1, "insurance_claim", "health", "skilled_nursing_rehab_day", p, H, org, p, ben=p, method="insurance", gross=668.0, third=668.0 if rng.random() < .5 else 451.0,
                      payer="Medicare Part A skilled nursing benefit", fund="federal", tmin=1440, ctx=dict(org=org.name))
         elif g == "jail":

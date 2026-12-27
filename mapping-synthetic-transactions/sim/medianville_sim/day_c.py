@@ -946,7 +946,7 @@ def gen_care(sim, H, q):
                  lens=("labor", "public_finance"), ctx=dict(org=p.org.name, hrs=hrs, extra="%.2f" % extra, prog=prog))
         # ---- a raise turned down because a benefit would end (v2). No national count exists; estimate about one decision a
         # year in fifteen for a worker whose household gets SNAP, a child care subsidy, a rent subsidy or Medicaid.
-        if p.emp.startswith("employed") and p.org is not None and (H.snap or H.ccdf or H.subsidized or p.cov == "medicaid") and rng.random() < 1 / (15 * 365.0):
+        if p.emp.startswith("employed") and p.org is not None and (H.snap or H.ccdf or H.subsidized or p.cov == "medicaid" and H.pov_ratio < 2.5) and rng.random() < 1 / (15 * 365.0):
             raise_hr = float(rng.choice([.75, 1.0, 1.25, 1.5, 2.0]))
             prog = "the child care subsidy" if H.ccdf else "food benefits" if H.snap else "the rent subsidy" if H.subsidized else "Medicaid"
             loss = {"the child care subsidy": "about $%d a month in child care help" % rng.choice([450, 600, 800]),

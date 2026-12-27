@@ -137,12 +137,14 @@ def generation(by):
 
 
 def over_ssi_limit(H, p):
-    """SSI counts a husband's or wife's pay, and a child's parents' pay (Social Security calls it deeming). True where that pay
+    """SSI counts a person's own pay, a husband's or wife's, and a child's parents' (Social Security calls it deeming). True where that pay
     leaves no benefit: $85 of a month's pay and half the rest aren't counted, and a child's parents and brothers and sisters are
     set an allowance first. Other relatives' pay doesn't count, so an adult child or a parent can get SSI in a well-paid home."""
     couple = [m for m in H.members if m.rel in ("head", "spouse")]
+    if p.wage / 12.0 > 85 + 2 * SSI_FBR:
+        return True
     if p.rel in ("head", "spouse"):
-        pay, limit = sum(m.wage for m in couple if m is not p), 85 + 2 * SSI_FBR_COUPLE
+        pay, limit = sum(m.wage for m in couple), 85 + 2 * (SSI_FBR_COUPLE if len(couple) > 1 else SSI_FBR)
     elif p.rel == "child":
         kids = sum(m.rel == "child" for m in H.members) - 1
         pay = sum(m.wage for m in couple)
@@ -660,13 +662,13 @@ def build_population(sim):
                 p.ss, p.ss_type = rng.uniform(900, 2300), "social_security_survivor"
             # SSI
             if a >= 18 and p.dis != "none" and not working_ft and H.z < .3:
-                if p.ss == 0 and rng.random() < .67:
+                if p.ss == 0 and rng.random() < .78:
                     p.ssi = SSI_FBR * (1 if p.rel in ("head", "spouse", "resident") else .667)
                 elif 0 < p.ss < SSI_FBR and rng.random() < .75:
                     p.ssi = SSI_FBR + 20 - p.ss
-            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .64:
+            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .75:
                 p.ssi = max(40, SSI_FBR + 20 - p.ss)
-            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .60:
+            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .80:
                 p.ssi = SSI_FBR * .85
             if p.ssi and over_ssi_limit(H, p):
                 p.ssi = 0.0
@@ -750,6 +752,8 @@ def build_population(sim):
             dual_ok = (fpl < 1.38 or p.ssi > 0)
             if H.gq == "jail":
                 p.cov = "uninsured"
+            elif H.gq in ("group_home", "residential_treatment"):      # Medicaid pays for the home or the treatment
+                p.cov = "medicare_medicaid_dual" if a >= 65 or p.ss_type == "ssdi" else "medicaid"
             elif a >= 65 or (p.ss_type == "ssdi" and r < .85):
                 if a >= 65 and p.emp == "employed_full_time" and emp_cov is p and not p.ssi:
                     p.cov = "employer"
@@ -980,9 +984,11 @@ def build_population(sim):
             p.nrx = int(nrg.poisson(lam))
             pes = (.0045 if a >= 45 else .0007 if a >= 18 else 0) * (2.2 if p.dis != "none" else .8)
             p.esrd = rng.random() < pes and not H.gq == "jail"
+            if p.esrd and p.cov in ("uninsured", "medicaid"):          # kidney failure brings Medicare at any age
+                p.cov = "medicare" if p.cov == "uninsured" else "medicare_medicaid_dual"
             if p.dis in ("self_care", "independent_living", "multiple", "ambulatory", "cognitive") and a >= 18 and not H.gq:
                 if rng.random() < (.36 if a >= 65 else .10):
-                    p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare", "private_pay", "private_pay"])
+                    p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare" if p.cov.startswith("medicare") else "private_pay", "private_pay", "private_pay"])
             if a >= 18:
                 ps = [.20, .17, .13, .11, .05, .03][p.edu if p.edu is not None else 1] * (.6 if a >= 65 else 1)
                 p.smoker = rng.random() < ps and a >= 21      # nobody under 21 can be sold tobacco
