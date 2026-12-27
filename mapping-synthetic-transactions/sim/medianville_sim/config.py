@@ -60,7 +60,7 @@ PARAMS = dict(
 
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
-NEXT_RUN = dict(SEASONAL_BILLS=True, HABITS=True, MAP_MILES=True, ADDRESSES_DIR="data/plan/v2", COMMUTE_LEGS=True,
+NEXT_RUN = dict(SEASONAL_BILLS=True, HABITS=True, MAP_MILES=True, ADDRESSES_DIR="data/plan/v3", COMMUTE_LEGS=True,
                 TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True, V3_PEOPLE=True, ACH_OVERDRAFT=.10, RECORD_FIXES=True, BIRTH_AGES_2024=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0

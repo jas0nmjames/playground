@@ -875,6 +875,22 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Two files (about 53 KB to download) and about half a millisecond a frame. No rebuild of the published days for the buses. Test: tests/viewer/buses.test.cjs.
 - **Who:** Jason, the routes; built by Claude. **When:** 2026-12-26.
 
+### 3.90 A grocery record opens with an itemized receipt
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** A grocery record shows what was in the cart as one paper receipt, in the place of its breakdown. A trip that SNAP and a card paid for together is two records; both show the whole trip, with an S on what SNAP covered. The items are made when the record opens, so no data file grows, and the same record always gives the same cart.
+- **What's real:** The total and who paid are the record's. The items are an estimate, and the receipt says so. Every price starts from a U.S. average the Bureau of Labor Statistics published for November 2026, and is never bent to fit the total; the weight of the bananas or loose potatoes closes the gap to the cent. "Everything else" covers what those 27 foods can't fill. Household size sets how much of each; nothing else about a household does.
+- **Prices, adjusted:** Jason read a receipt and some prices seemed a little low, and asked for an index that makes them realistic, even if not perfect. The averages cover every package size and count sale prices. So a package smaller than the amount the Bureau prices now costs more per ounce (half a gallon of milk is about $3.20, not $2.09), and every price follows the Department of Agriculture's 2027 forecast, 2.3% a year, to the record's month. Both are estimates; the figures and sources are in [`receipt_price_index.csv`](../sources/derived/receipt_price_index.csv). Brands aren't adjusted for.
+- **Left out:** Delivery orders, whose total includes a tip the record doesn't separate, and warehouse clubs, where the trip may not be groceries.
+- **Considered:** Items grouped by who paid, and a short summary that opens on a tap, which Claude recommended because the full list is long on a phone. Jason compared the three side by side at phone size (project files receipts-and-payments/).
+- **Who:** Jason. **When:** 2026-12-26.
+
+### 3.91 A card payment shows its steps: held, pending, posted
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Where the timing matters, a card record lists dated steps (the hold, the final amount, the day it posts), then one line on how much more than the final charge was tied up and for how long, and a link to a decline or overdraft the hold caused.
+- **When it shows:** Only on days whose zip carries `card_timing.csv`, from the next simulator version, so nothing changes until the rebuild.
+- **Considered:** A small chart of the money tied up, and extra lines in the breakdown.
+- **Who:** Jason, on Claude's recommendation. **When:** 2026-12-26.
+
 ### 3.92 A phone holds one city at a time, and one copy of its streets
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** On a touch device with a small screen: (1) a Full scale chunk's arrays are let go as they reach the GPU, and a chunk that leaves the view is built again if the camera comes back; (2) the budget of [3.21](#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default) is now 96 MB of that single copy (it was 48 MB of two) and also limits what is shown: chunks within 450 m of the camera's target are always drawn, and past that a chunk stays as far-city boxes until there is room; (3) 0.8 s after a switch between the Miniature and Full scale, the city left behind gives back its picture buffers and shadow map, and Full scale its street detail. The frames that rebuild them don't count toward the automatic drops in resolution or quality. (4) A phone forgets a saved Light once, since the crash guard of [3.35](#335-full-scale-starts-on-high-on-a-phone-with-a-crash-guard) may have saved it. A laptop is unchanged.

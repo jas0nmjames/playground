@@ -92,7 +92,7 @@ With every switch off, March 3 was simulated again in full. All its files match 
 
 The plan's section "Waiting for the next rebuild" has the order of work. What v3 adds:
 
-1. **Fresh addresses.** Everyone is new, so draw all addresses again on plan v3, without keeping the old ones. `tools/assign_addresses.py` keeps old addresses by default once the growth era (#300) is merged, so it needs a way to start fresh. In a trial on plan v3 every household found a home and every owner a house. Then set `ADDRESSES_DIR` in `NEXT_RUN` to `data/plan/v3`.
+1. **Fresh addresses.** Everyone is new, so run `tools/assign_addresses.py --fresh-households --zip` on the first simulated day. It draws every household a new home on plan v3 and leaves all 1,820 organizations where they stand now. Tried on the trial March 3: every household found a home in its own district.
 2. **A new hand-written sample.** All 320 hand-written records name people who won't exist.
 3. **A new `systems-lens/block-households.csv`.** Its household ids will belong to other people. Check the lens's people and the welcome card too.
 4. **Data dictionary:** `usual_shift`, `org_id` on legs, `card_timing.csv`, `home_value`, `home_equity`, `retirement_savings` and the outcome "excused" (home sick, a medical appointment or a family matter: neither worked nor failed). `agents/data-dictionary.md` is 7 characters under its size limit today, so trim or split it first.

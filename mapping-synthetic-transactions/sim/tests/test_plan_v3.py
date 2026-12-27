@@ -7,6 +7,8 @@ import collections
 import glob
 import json
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -89,3 +91,16 @@ def test_a_plan_v2_link_finds_every_building_that_is_gone(old):
     assert not set(m) & set(new) and set(m.values()) <= set(new)
     held = {r["building_id"] for f in ("addresses.csv", "org_sites.csv") for r in read_csv(os.path.join(PLAN_V2_DIR, f)) if r["building_id"]}
     assert held <= set(m) | set(new)
+
+
+def test_new_people_get_new_homes_and_the_places_stay_put(tmp_path):
+    """--fresh-households, for a run whose people are new (simulator v3)."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(PLAN_DIR))))
+    a_day = sorted(glob.glob(os.path.join(root, "data", "runs", "v2", "medianville_*.zip")))[0]
+    subprocess.run([sys.executable, os.path.join(root, "tools", "assign_addresses.py"), "--fresh-households", "--zip", a_day, "--out", str(tmp_path)],
+                   check=True, capture_output=True)
+    with open(tmp_path / "assignment.json", encoding="utf-8") as f:
+        assert json.load(f)["kept_from"]["households_kept"] == 0
+    now = {o["org_id"]: o["building_id"] for o in org_sites()}
+    new = {o["org_id"]: o["building_id"] for o in read_csv(str(tmp_path / "org_sites.csv"))}
+    assert new and all(now[o] == b for o, b in new.items())
