@@ -180,6 +180,7 @@ python3 tools/assign_addresses.py        # writes the address files into data/pl
 python3 tools/building_id_map.py         # writes data/plan/v3/building-id-map-v1.csv and -v2.csv
 python3 tools/miniature_board.py         # writes data/plan/v3/miniature.js (the Miniature's board)
 python3 tools/lens_footprints.py         # writes data/plan/v3/lens-footprints.json
+python3 tools/lens_places.py             # writes data/plan/v3/lens-places.json (where the lens's entries touch Full scale)
 node tools/transit_plan.mjs              # writes data/plan/v3/transit.json and school-runs.json (needs the addresses and the March 3 zip)
 python3 -m pytest sim/tests -k "plan or address or rep or stable" --run-slow
 ```

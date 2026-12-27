@@ -145,7 +145,9 @@ const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWi
       assert.strictEqual(await pg.evaluate(() => document.querySelectorAll('#mapctl button').length), 1, 'one map control in Full scale');
       // the lens round trip returns to the same view, spot and sheet
       await pg.evaluate(() => { FullView.setCam({ x: 400, z: 500, h: 800, heading: 0 }); });
-      await pg.click('#lens-btn'); await pg.waitForFunction(() => document.getElementById('lens').classList.contains('open'));
+      await pg.click('#lens-btn'); await pg.waitForFunction(() => document.querySelector('#sheet-body .lb')); // in Full scale the lens opens beside the city (decision 4.15)
+      await pg.evaluate(() => { FullView.setCam({ x: 400, z: 500, h: 800, heading: 0 }); });
+      await pg.click('[data-lens-stack]'); await pg.waitForFunction(() => document.getElementById('lens').classList.contains('open')); // and the full stack from there
       await pg.evaluate(() => { FullView.setCam({ x: 9, z: 9, h: 9, heading: 0 }); });
       await pg.click('#lens-back');
       await pg.waitForFunction(() => { const c = FullView.getCam(); return c.x === 400; }, null, { timeout: 5000 });
