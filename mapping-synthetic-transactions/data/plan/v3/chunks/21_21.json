@@ -1,0 +1,4 @@
+{"plan_version":"plan-v3","chunk":[21,21],"buildings":[
+{"building_id":"D3-007928","district":"D3","neighbourhood":"Lakeshore","kind":"warehouse","use":"place","x":6404.8,"z":6590.5,"ry":-1.571,"w":41.4,"d":34.3,"h":8.3,"era_kit":"fox","model":"warehouse","recipe":792567835,"street_id":"D3-ax4","street":"Far East Road","number":11553,"side":"R","along":18590.5,"family":"industrial"},
+{"building_id":"D3-007956","district":"D3","neighbourhood":"Lakeshore","kind":"warehouse","use":"place","x":6388.6,"z":6404.3,"ry":3.142,"w":51.9,"d":35.4,"h":9.3,"era_kit":"fox","model":"warehouse","recipe":1775300934,"street_id":"D3-az4","street":"Prairie Crossing Parkway","number":18884,"side":"L","along":30388.6,"family":"industrial"}
+]}
