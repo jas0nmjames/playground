@@ -401,9 +401,13 @@ export function makeMovers(scene, view, env) {
     workKey = key; const all = [];
     for (let i = lowerBound(L, S.t - 1); i < L.length && L[i]._t <= S.t + 90; i++) {
       const w = L[i]; if (w._t - Math.max(6, w.minutes * 1.6) > S.t + 1) continue;
-      const tr = tripOf(w); if (tr && !tr.bad && dseg(cam.x, cam.z, tr.a, tr.b) <= viewR * 1.5) all.push(w);
+      const tr = tripOf(w); if (!tr || tr.bad || dseg(cam.x, cam.z, tr.a, tr.b) > viewR * 1.5) continue;
+      // Downtown thousands of trips will pass at some point: only those about here now count. A trip arrives at its time, so where it is
+      // follows from how far it still has to go: its speed for the minutes left, over a street route about 1.3 times the straight line
+      const look = w._look || (w._look = window.MVMovers.look(w._who, w._mk)), len = Math.hypot(tr.b[0] - tr.a[0], tr.b[1] - tr.a[1]) || 1, u = 1 - ((w._t - S.t) * 60 * look.speed) / 1.3 / len;
+      if (u > -0.1 && u < 1.05 && Math.hypot(tr.a[0] + (tr.b[0] - tr.a[0]) * u - cam.x, tr.a[1] + (tr.b[1] - tr.a[1]) * u - cam.z) <= viewR * 1.5) all.push(w);
     }
-    // thousands can be under way at once and a few dozen are drawn: the same few people are followed all the way, picked by their own seed
+    // thousands can be under way at once and a few dozen are drawn: the same few people are followed while they are near, picked by their own seed
     if (all.length > WORK_KEEP) { const mix = window.MVMovers.mix; all.sort((p, q) => mix(p._who.seed, 31) - mix(q._who.seed, 31)); all.length = WORK_KEEP; all.sort((p, q) => p._t - q._t); }
     return (workNear = all);
   }

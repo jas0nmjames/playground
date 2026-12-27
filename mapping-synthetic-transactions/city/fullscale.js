@@ -307,7 +307,8 @@ function detailTick() {
     if (V.cacheBytes > V.cacheBudget) { if (ld > Math.max(wd + 150, PHONE_NEAR)) hideDetail(last); else if (wd > PHONE_NEAR) return; } // full: a nearer chunk takes the farthest one's place
     const e = { k: want, data: buildDetail(want), bytes: 0 }, meshes = e.data ? showDetail(want, e.data) : [];
     V.cache.push(e); if (e.data) lean(e, meshes);
-    V.detail.set(want, { meshes, entry: e, lean: true }); V.farCity.show(want, false); return;
+    V.detail.set(want, { meshes, entry: e, lean: true }); V.farCity.show(want, false);
+    V.fps.quiet = Math.max(V.fps.quiet, 0.5); return; // the frames that fill the streets in are slow ones, and say nothing about the quality the phone can hold
   }
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
