@@ -6,8 +6,9 @@ The work is on the branch `claude/project-thread-inu55c`. It has the switches on
 
 ## Before starting
 
-- **Freeze the simulator, the addresses and the city plan.** Record ids are given in time order, so adding or removing one record renumbers those after it, and the 320 hand-written records no longer fit. Changing people, organization names or homes does the same. Wording and viewer changes are safe.
-- If something in the simulator must change after this, the 320 are drawn and written again.
+- **The simulator stays open for changes** (Jason, Dec 27). Freeze it, the addresses and the city plan only when the real rebuild starts.
+- **The 320 hand-written records are drawn and written again after the last change**, if anything changed the people, organization names, homes or records. Record ids are given in time order, so adding or removing one record renumbers those after it. The current drafts fit only this practice run; use them as a model for tone and length.
+- After such a change, start at step 1. Wording and viewer changes don't affect any of this.
 
 ## Steps and measured times
 
