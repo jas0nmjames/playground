@@ -109,21 +109,32 @@ def assumption_rows(sim, S=None):
         A.append([name, value, why, src])
     a("simulation date", sim.cal["iso"], "weekday early in the month during tax-refund season", "prompt parameter")
     a("random seed", P["RANDOM_SEED"], "population and day are reproducible from the seed", "prompt parameter")
-    a("full-city households", C.FULL_CITY_HOUSEHOLDS, "sized so households plus group quarters give about 100,000 residents at 2.36 people per household", "design choice")
+    v3 = P.get("V3_PEOPLE")
+    a("full-city households", C.FULL_CITY_HOUSEHOLDS, "sized so households plus group quarters give about 100,000 residents at %.2f people per household" % (2.42 if v3 else 2.36), "design choice")
     a("group-quarters residents", "nursing homes 370; assisted living 80; college dorms 1,100; county jail 240; group homes 110; shelter 100; residential treatment 50",
       "about 2% of residents, near the Census group-quarters share; each resident is a one-person unit", "estimate")
     a("district shares", "D1 31%, D2 20%, D3 22%, D4 13%, D5 8%, D6 6%", "31/55/14 urban, suburban, rural split from Pew; division inside bands as given", "anchor (prompt)")
-    a("household type mix", "married with children 17.0%; married without 26.4%; living alone 27.2%; single parent 6.6%; roommates 5.8%; cohabiting with children 2.5%; multigenerational 4.7%; adult child at home 8.6%; other family 1.1%",
+    a("household type mix", "nine kinds of household at ACS PUMS 2024 shares" if v3 else "married with children 17.0%; married without 26.4%; living alone 27.2%; single parent 6.6%; roommates 5.8%; cohabiting with children 2.5%; multigenerational 4.7%; adult child at home 8.6%; other family 1.1%",
       "modeled on national household composition and adjusted by district", "estimate")
     a("residents with jobs", "48% of residents", "about 48,000 jobs among about 100,000 residents", "anchor (prompt)")
     a("industry mix", "21 sectors at the shares in the prompt", "fitted by iterative proportional fitting over education, sex, age and district affinities", "anchor (prompt)")
     a("out-commuters", "5% of wage workers", "prompt asks to keep commuting across the city line small", "design choice")
     a("in-commuters", "4.5% of positions at Medianville employers", "prompt asks to keep commuting across the city line small", "design choice")
-    a("occupation wages", "full-time base wages by occupation x %.2f" % C.WAGE_SCALE,
-      "base wages follow national occupational pay (OEWS May 2025 medians); the x %.2f boost, where wage growth to 2027 would justify about x 1.08, "
-      "pays each worker about 14%% more than a real worker in the same job, to make up for Medianville's smaller households (2.36 people, 1.14 earners). "
-      "It puts median household income near $78,000 (SCF 2025 implies about $86,700). Compare household money, not one job's pay; "
-      "v3 rebuilds households from ACS PUMS and drops the boost (see WAGE_SCALE in config.py)" % C.WAGE_SCALE, "estimate (kept on purpose in v2)")
+    if v3:
+        a("occupation wages", "full-time base wages by occupation x %.2f" % C.WAGE_GROWTH,
+          "base wages follow national occupational pay (OEWS May 2025 medians), carried forward to 2027 by wage growth alone; how far a worker's pay sits from "
+          "the median for their job follows their schooling, age, sex, race and place in ACS 2024 (see v3_tables.json)", "ACS PUMS 2024, OEWS; growth is an estimate")
+        a("people and households", "age, size, kin, race, schooling, work, homes, cars and savings from pooled tables of ACS PUMS 2024, SCF 2025 and FDIC 2023",
+          "every table cell pools at least 30 survey records and no person's or household's answers are copied; groups with little data use everyone's patterns", "reference/medianville-simulator-v3.md")
+        a("mechanisms by race, sex and place", ", ".join(k for k in ("V3_JOB_SORTING", "V3_PAY_GAP", "V3_OWNING_GAP", "V3_BANK_GAP", "V3_WEALTH_GAP") if P.get(k)) or "all off",
+          "gaps in who holds which job, pay for the same job, home ownership and value, bank accounts, and savings and card access are measured nationally and modeled; "
+          "they describe what is, not what must be, and each can be switched off", "ACS PUMS 2024, SCF 2025, FDIC 2023")
+    else:
+        a("occupation wages", "full-time base wages by occupation x %.2f" % C.WAGE_SCALE,
+          "base wages follow national occupational pay (OEWS May 2025 medians); the x %.2f boost, where wage growth to 2027 would justify about x 1.08, "
+          "pays each worker about 14%% more than a real worker in the same job, to make up for Medianville's smaller households (2.36 people, 1.14 earners). "
+          "It puts median household income near $78,000 (SCF 2025 implies about $86,700). Compare household money, not one job's pay; "
+          "v3 rebuilds households from ACS PUMS and drops the boost (see WAGE_SCALE in config.py)" % C.WAGE_SCALE, "estimate (kept on purpose in v2)")
     a("poverty guideline 2027", "$%d plus $%d per additional person" % (C.POVERTY_BASE, C.POVERTY_STEP), "2026 HHS guideline carried forward for inflation", "estimate")
     a("ALICE survival budget", "$36,000 one adult; +$15,500 per added adult; +$21,000 per child under 5; +$12,000 per older child; +$2,500 all-senior; district cost index 0.88 to 1.08; scaled by %.3f" % sim.alice_scale,
       "scale solved so 41.5% of households fall below the threshold", "anchor-driven (United For ALICE: roughly 4 in 10)")
@@ -132,9 +143,9 @@ def assumption_rows(sim, S=None):
     a("opening balances", "checking median 0.10 / 0.20 / 0.80 of monthly net income for poverty / ALICE / above; savings 0.02 / 0.10 / 2.2 months; households carrying card debt hold a quarter of that",
       "sets who can absorb a bill and who overdrafts", "estimate")
     a("autopay readiness", "80% / 90% / 97% of poverty / ALICE / above households keep enough in checking for autopay bills due today", "the rest become the day's overdrafts and returned payments", "estimate")
-    a("unbanked and underbanked", "unbanked 16% / 4.5% / 0.6% and underbanked 28% / 20% / 7% of poverty / ALICE / above households; 1.5x unbanked for limited-English households",
+    a("unbanked and underbanked", ("unbanked by income and race (FDIC 2023), about 4%; " if v3 else "unbanked 16% / 4.5% / 0.6% and ") + "underbanked 28% / 20% / 7% of poverty / ALICE / above households; 1.5x unbanked for limited-English households",
       "pattern of the FDIC household survey", "estimate")
-    a("credit cards", "held by 45% / 72% / 93% of wallets; 62% / 58% / 34% of holders carry a balance", "sets credit use, interest charges and the $400 measure", "estimate")
+    a("credit cards", ("held by income and race as in SCF 2025;" if v3 else "held by 45% / 72% / 93% of wallets;") + " 62% / 58% / 34% of holders carry a balance", "sets credit use, interest charges and the $400 measure", "estimate")
     a("Social Security average retired-worker benefit", "$%.0f a month" % C.SS_AVG_RETIRED, "SSA estimate for January 2027 after the 3.6% cost-of-living adjustment", "SSA announcement, October 2026")
     a("Social Security average disabled-worker benefit", "$%.0f a month" % C.SS_AVG_DISABLED, "SSA estimate after the 2027 adjustment", "SSA announcement, October 2026")
     a("SSI federal benefit rate", "$%.0f individual" % C.SSI_FBR, "2027 rate", "SSA announcement, October 2026")

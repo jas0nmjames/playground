@@ -458,13 +458,13 @@ def run_day(sim):
     return len(sim.rows) - start
 
 
-def _trip(sim, p, H, d_to, near_walk=False):
+def _trip(sim, p, H, d_to, near_walk=False, to=None):
     """(round-trip miles, mode, one-way minutes, friction tags)."""
     rng = sim.rng
     if near_walk:
         miles = round(rng.uniform(.2, .8), 1)
         return miles, "walk", int(miles / 2 * 19) + 2, []
-    miles, mode, mins, tfr = sim.trip(p, H, H.district, d_to)
+    miles, mode, mins, tfr = sim.trip(p, H, H.district, d_to, to=to)
     return miles, mode, mins, tfr
 
 
@@ -505,13 +505,16 @@ def _day(sim, st):
             continue
         use_kin = bool(kin) and (not nb or rng.random() < _ks(sim, "link_kin", .45))
         q = rng.choice(kin if use_kin else nb)
-        s, e = kid.shift[0] if kid.shift else (480, 900)
+        if sim.cfg.get("NIGHT_STUDENTS"):       # kid.shift is then a job, after school
+            s, e = sim.school_hours.get(kid.pid, (480, 900))
+        else:
+            s, e = kid.shift[0] if kid.shift else (480, 900)
         dur = rng.randint(15, 40)
         t = sim.slot(q, dur + 10, ((e - 15, e + 50, 1.0),), e - 15, e + 60)
         if t is None:
             continue
         near = (not use_kin) and q.hh.district == a.hh.district and rng.random() < .55
-        miles, mode, mins, tfr = _trip(sim, q, q.hh, a.hh.district, near)
+        miles, mode, mins, tfr = _trip(sim, q, q.hh, a.hh.district, near, to=a.hh)
         school = row[8]
         kind = "help_other_household" if use_kin else "neighbor_help"
         idx = sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "community", kind, q, q.hh, q, a, ben=kid, tmin=dur, miles=miles, mode=mode, fr=tfr,
@@ -655,7 +658,7 @@ def _covers(sim, st):
     for pid, (kid, kin, H) in sorted(getattr(sim, "covering", {}).items()):
         q = next(p for p in sim.persons if p.pid == pid)
         dur = rng.randint(300, 540)
-        miles, mode, mins, tfr = _trip(sim, q, q.hh, H.district, near_walk=(not kin and q.hh.district == H.district))
+        miles, mode, mins, tfr = _trip(sim, q, q.hh, H.district, near_walk=(not kin and q.hh.district == H.district), to=H)
         t = sim.slot(q, dur + min(mins, 50), ((420, 540, 1.0),))
         if t is None:
             continue
@@ -687,7 +690,7 @@ def _hoh(sim, st, p, H, prof_key, school_day, fail):
     dur = _dur(rng, DUR_MEAN["hoh_child" if child else "hoh_adult"], .5, 20, 360)
     if p.works and rng.random() < fail:
         return _failed(sim, p, H, q, "help_other_household", q, tasks)
-    miles, mode, mins, tfr = _trip(sim, p, H, q.hh.district)
+    miles, mode, mins, tfr = _trip(sim, p, H, q.hh.district, to=q.hh)
     t = sim.slot(p, dur + min(mins, 50), _prefs(HELP_START[prof_key], child and school_day and prof_key == "weekday"))
     if t is None:
         return _failed(sim, p, H, q, "help_other_household", q, tasks)
@@ -714,7 +717,7 @@ def _nbr(sim, st, p, H, prof_key, fail):
     if p.works and rng.random() < fail:
         return _failed(sim, p, H, q, "neighbor_help", q, tasks)
     near = hh.district == H.district and rng.random() < .75
-    miles, mode, mins, tfr = _trip(sim, p, H, hh.district, near)
+    miles, mode, mins, tfr = _trip(sim, p, H, hh.district, near, to=hh)
     t = sim.slot(p, dur + min(mins, 50), _prefs(HELP_START[prof_key]))
     if t is None:
         return _failed(sim, p, H, q, "neighbor_help", q, tasks)
@@ -767,7 +770,7 @@ def _vol(sim, st, p, H, prof_key, fail):
         mean = _band(p.age, VOL_HOURS_AGE) * 60 * VOL_HOURS_SCALE * (1.2 if kd in ("food_pantry", "vita") else 1.0)
         dur = _dur(rng, mean, .4, 45, 300)
         near = org.district == H.district and rng.random() < .15
-        miles, mode, mins, tfr = _trip(sim, p, H, org.district, near)
+        miles, mode, mins, tfr = _trip(sim, p, H, org.district, near, to=org)
         t = sim.slot(p, dur + min(mins, 50), _prefs(VOL_START[prof_key]), max(org.open, 0), org.close)
         if t is not None:
             break
