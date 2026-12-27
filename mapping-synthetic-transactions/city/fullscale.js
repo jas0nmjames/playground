@@ -26,7 +26,7 @@ const DEG = Math.PI / 180, CH = 300, FOV = 30;
 // Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
 // below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
 let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
-// Walking at street level (decision 3.94): metres for a drag the height of the screen, metres for each e-fold of zoom once the camera is at HMIN, the longest step
+// Walking at street level (decision 3.95): metres for a drag the height of the screen, metres for each e-fold of zoom once the camera is at HMIN, the longest step
 // taken between two collision checks (so a flick can't jump through a house), and the pause (ms) after a zoom reaches the ground before zooming in walks on
 const WALK_M = 50, WALK_ZOOM = 18, WALK_STEP = 1, LAND_MS = 250;
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -385,9 +385,10 @@ function placeCamera() {
   V.dist = dist;
   FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
 }
-// street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0
+// street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0.
+// false when it is still against something, as in a gap too narrow to stand in
 function keepEyeOut() {
-  const c = V.cam; if (c.h >= 80) return;
+  const c = V.cam; if (c.h >= 80) return true;
   for (let pass = 0; pass < 3; pass++) {
     const p = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(p), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back;
     const cx = Math.floor(ex / CH), cz = Math.floor(ez / CH); let moved = false;
@@ -405,8 +406,9 @@ function keepEyeOut() {
       }
       if (moved) break;
     }
-    if (!moved) break;
+    if (!moved) return true;
   }
+  return false;
 }
 // whether a point on the ground is inside a building's footprint (plus a margin); null while the buildings have not loaded. The background crowd
 // (decision 3.68) asks this once per 10 m of sidewalk, so no one walks through a building that stands on the sidewalk's line
@@ -440,7 +442,12 @@ function aboutEye(fn) { const e = V.cam.h < HLOW ? eyeXZ() : null; fn(); if (e) 
 function walkAhead(m) {
   const c = V.cam, n = Math.ceil(Math.abs(m) / WALK_STEP), d = n ? m / n : 0, bd = MVPlan.county.bounds;
   V.zoomSpot = null; V.landT = 0;
-  for (let i = 0; i < n; i++) { c.x -= Math.sin(c.heading) * d; c.z -= Math.cos(c.heading) * d; keepEyeOut(); }
+  let free = keepEyeOut();
+  for (let i = 0; i < n; i++) {
+    const x = c.x, z = c.z; c.x -= Math.sin(c.heading) * d; c.z -= Math.cos(c.heading) * d;
+    const ok = keepEyeOut(); if (free && !ok) { c.x = x; c.z = z; break; } // a gap between houses too narrow to stand in: stop short of it, or the walls would push the eye back and forth
+    free = ok;
+  }
   c.x = clamp(c.x, bd.x0 - 2000, bd.x1 + 2000); c.z = clamp(c.z, bd.z0 - 2000, bd.z1 + 2000);
 }
 function flyUpdate(dt) {
@@ -747,7 +754,7 @@ const FullView = {
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  // decision 3.94: at street level a one-finger drag walks. Down pulls the road toward you (forward), up goes back, sideways turns about the eye
+  // decision 3.95: at street level a one-finger drag walks. Down pulls the road toward you (forward), up goes back, sideways turns about the eye
   walk(dx, dy) {
     V.fly = null; if (V.movers) V.movers.stopFollow();
     if (dx) { const fh = 2 * Math.atan(Math.tan(V.fov * DEG / 2) * V.W / V.H); FullView.turn(dx * fh / V.W, true); }

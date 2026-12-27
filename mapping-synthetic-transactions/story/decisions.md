@@ -909,7 +909,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** no new shapes. Four bytes for each corner of the detailed buildings near the camera, filled once when the day's records are in. Test: tests/viewer/day-lights.test.cjs.
 - **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
 
-### 3.94 On the street, one finger walks
+### 3.95 On the street, one finger walks
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** At street level in Full scale (below about 40 m, where Back up shows) a one-finger or mouse drag walks: down pulls the road toward you and carries you forward, up takes you back, sideways turns you where you stand. A flick keeps you going for a moment. A trackpad swipe and the arrow keys do the same. Once at eye level, spreading two fingers, the + button and scrolling in walk on ahead, where they used to do nothing; the rest of the scroll or pinch that brought you down is let go, so you still stop at the spot you aimed for. Looking up or down takes two fingers, or a right-button or Shift drag. This replaces the one-finger look of [3.72](#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor); the rest of 3.72 stands.
 - **Why:** Jason (Dec 26): zoomed in on a street, "you can't actually move around"; you had to go back up to a top view. On a phone-sized touch screen no gesture went forward along the street.

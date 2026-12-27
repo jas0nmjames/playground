@@ -1,5 +1,5 @@
 // Movement rules (decision 3.72, Jason's pick Dec 23): the Miniature zooms toward the cursor and stops at its closest view (no zooming through into
-// Full scale), one finger at street level walks and turns (decision 3.94), and a flick glides on.
+// Full scale), one finger at street level walks and turns (decision 3.95), and a flick glides on.
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
 (async () => {
@@ -25,7 +25,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
   assert.ok(await page.evaluate(() => Math.abs(App.cam.zoom - App.ZMAX) < 1e-9), 'at its closest view');
   await page.evaluate(async () => { await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; v.setQuality('light'); });
   await page.waitForFunction(() => window.FullView && FullView._state && FullView._state().chunks >= 4, null, { timeout: 180000, polling: 500 });
-  // street level: one finger walks and turns (decision 3.94). Events are sent in one go, so a slow software frame can't fall inside a gesture
+  // street level: one finger walks and turns (decision 3.95). Events are sent in one go, so a slow software frame can't fall inside a gesture
   // the eye stands on a road near (598, 1202), looking along it, with 60 m clear each way
   const STREET = await page.evaluate(() => {
     const back = 2 / Math.tan(4 * Math.PI / 180); let best = null;
