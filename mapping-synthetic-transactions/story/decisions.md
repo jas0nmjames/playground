@@ -1018,6 +1018,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** A seventh mapped block with its own households, which would wait for the final rebuild. It can still follow. Lead paint (the postwar houses entry is close to it) and two-paycheck families (the source couldn't be opened) were left out.
 - **Who:** Jason approved the wording; the approach was Claude's recommendation. **When:** 2026-12-26.
 
+### 4.15 In Full scale, the lens opens beside the live city
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Selecting a record or household on a mapped block tints its homes in Full scale, inside one outline (the Miniature's outline, [4.11](#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026), on the streets). Opening the lens there no longer covers the city. A panel takes the details' place, a half-height sheet on a phone, and the city plays on. It lists what the record's pattern rests on, what helped beside that, and what else holds at the same building, in the stack's order; everything else on the block waits under one line. Picking an entry with a place lights the place in the layer's color, tags it and brings the camera to it. The full stack is one tap away, and Back returns to the record and the view. The Miniature, and links to the lens, open the full stack as before.
+- **Why:** The city plan already tied lens entries to buildings, roads and areas, and Full scale is the only view that has them. The panel puts a layer and the corner it touches on screen together.
+- **What stays off the land:** The tag carries only what stands there today, so the 1962 renewal area reads "Civic Center and parking blocks". Three entries (the two about the 1930s lending maps, and the farms that became Fox Hollow) are told in the panel and never drawn. 49 of the 109 block and district entries have a place; the rest say they cover the block or its whole district.
+- **Considered:** The full stack over the city, as in the Miniature (nothing connects a layer to a place); and the stack with a picture of the city's block as its top layer (the lower layers are drawn on an invented grid, so they wouldn't line up).
+- **Cost:** No new 3D detail: a tint, a few flat lines and an 11 KB file (`tools/lens_places.py`). On a phone the streets stay loaded while the lens is open, inside the budget of [3.92](#392-a-phone-holds-one-city-at-a-time-and-one-copy-of-its-streets). Measured in Chromium, not on an iPhone. Test: `tests/viewer/lens-beside.test.cjs`.
+- **Who:** Jason picked it from three sketches. **When:** 2026-12-26.
+
 ## 5. Data access and the repo
 
 ### 5.1 A separate data explorer

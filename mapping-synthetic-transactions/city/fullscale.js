@@ -576,14 +576,47 @@ function pickPlace(px, py, S) {
   return null;
 }
 
-// ---------- highlight: a ring round one building, a tint over a group ----------
+// ---------- highlight: a ring round one building, a tint over a group, and lines on the ground (the Systems lens, decision 4.15) ----------
+// A tint entry is a building id, or { id, x, z } for one with no records of its own. Both are looked up in far.json, already loaded,
+// so tinting a block of 420 homes fetches nothing. lines: [{ pts, closed, color, w }], w the width in metres (0: a line as wide on screen at any height).
+const TINT = 0xff8a1f, TINT_MAX = 600;
+function farBuilding(t) {
+  const id = t.id || t, at = t.id ? t : MVPlan.buildingInfo(id); if (!at || !V.far) return null;
+  const c = V.far.get(ckey(Math.floor(at.x / CH), Math.floor(at.z / CH))); return (c && c.list.find((b) => b.building_id === id)) || null;
+}
+// a flat ribbon along each line, its corners filled, as one mesh
+function ribbon(L, half) {
+  const pts = L.closed ? [...L.pts, L.pts[0]] : L.pts, pos = [], quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], n = Math.hypot(bx - ax, bz - az); if (!n) continue;
+    const ux = ((bx - ax) / n) * half, uz = ((bz - az) / n) * half, ex = L.closed || i > 1 ? 0.4 : 0, fx = L.closed || i < pts.length - 1 ? 0.4 : 0; // a little past each corner
+    quad([ax - ux * ex - uz, 0, az - uz * ex + ux], [bx + ux * fx - uz, 0, bz + uz * fx + ux], [bx + ux * fx + uz, 0, bz + uz * fx - ux], [ax - ux * ex + uz, 0, az - uz * ex - ux]);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return g;
+}
+function clearLines() { for (const m of V.hlLines || []) { V.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } V.hlLines = []; }
+function drawLines() {
+  clearLines(); V.hlLineAt = V.dist;
+  const edges = !V.hl.edge ? [] : (V.hl.tintB || []).map((b) => { // a line round each building's foot
+    const c = Math.cos(b.ry || 0), n = Math.sin(b.ry || 0), hw = b.w / 2 + 1.5, hd = b.d / 2 + 1.5;
+    return { closed: true, foot: true, color: V.hl.color, pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v]) => [b.x + u * c + v * n, b.z - u * n + v * c]) };
+  });
+  for (const L of [...(V.hl.lines || []), ...edges]) {
+    const px = V.dist * 0.0022, half = L.w ? Math.max(L.w / 2, px) : px;
+    for (const [w, color, order] of L.w ? [[half, L.color, 9]] : [[half * 1.9, 0xffffff, 9], [half, L.color, 10]]) { // a white edge keeps a thin line clear of roofs and lawns
+      const m = new THREE.Mesh(ribbon(L, w), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: L.w ? 0.55 : 0.95, depthTest: !!L.foot, depthWrite: false, polygonOffset: !!L.foot, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide, fog: false }));
+      m.position.y = 0.3; m.renderOrder = order; m.frustumCulled = false; V.scene.add(m); V.hlLines.push(m);
+    }
+  }
+}
 const hlCache = new Map();
 async function bld(id) { if (!hlCache.has(id)) hlCache.set(id, MVPlan.building(id).catch(() => null)); return hlCache.get(id); }
 let hlSeq = 0;
 async function setHighlight(o) {
-  const my = ++hlSeq; V.hl = { ring: o.ring || null, tint: o.tint || [] };
-  const ring = V.hl.ring ? await bld(V.hl.ring) : null, tint = (await Promise.all(V.hl.tint.slice(0, 600).map(bld))).filter(Boolean);
+  const my = ++hlSeq; V.hl = { ring: o.ring || null, tint: o.tint || [], color: o.color || TINT, lines: o.lines || [], edge: !!o.edge };
+  const ring = V.hl.ring ? await bld(V.hl.ring) : null; if (V.loadP && V.hl.tint.length) await V.loadP.catch(() => {});
   if (my !== hlSeq) return;
+  const tint = V.hl.tint.slice(0, TINT_MAX).map(farBuilding).filter(Boolean);
   V.hl.ringB = ring; V.hl.tintB = tint; V.hlDirty = true;
 }
 function updateHighlights() {
@@ -592,15 +625,17 @@ function updateHighlights() {
     const g = new THREE.RingGeometry(0.9, 1, 48); g.rotateX(-Math.PI / 2);
     V.ringMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     V.ringMesh.renderOrder = 9; V.ringMesh.visible = false; V.ringMesh.frustumCulled = false; V.scene.add(V.ringMesh);
-    V.tintMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }), 600);
+    V.tintMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }), TINT_MAX);
     V.tintMesh.renderOrder = 11; V.tintMesh.count = 0; V.tintMesh.frustumCulled = false; V.scene.add(V.tintMesh);
   }
   if (V.hlDirty) {
     V.hlDirty = false; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     V.tintMesh.count = (V.hl.tintB || []).length;
-    (V.hl.tintB || []).forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
-    V.tintMesh.instanceMatrix.needsUpdate = true;
+    (V.hl.tintB || []).forEach((b, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.ry || 0); m.compose(p.set(b.x, -0.2, b.z), q, s.set(b.w + 0.8, b.h + 0.6, b.d + 0.8)); V.tintMesh.setMatrixAt(i, m); });
+    V.tintMesh.instanceMatrix.needsUpdate = true; V.tintMesh.material.color.set(V.hl.color || TINT); V.hlLineAt = 0;
   }
+  if (V.hl && !V.hlLineAt) drawLines(); // and again once the camera is far enough in or out for the width to show
+  else if (V.hlLines && V.hlLines.length && (V.dist > V.hlLineAt * 1.25 || V.dist < V.hlLineAt * 0.8)) drawLines();
   const b = V.hl.ringB;
   if (b) {
     const R = Math.max(b.w, b.d) * 0.75 + 3, grow = Math.max(1, V.dist / 700); // wider ring when far, so it stays a visible band
@@ -821,6 +856,9 @@ const FullView = {
   quality: () => V.q,
   setTiltShift(on) { V.tilt = !!on; },
   highlight(o) { return setHighlight(o || {}); },
+  _highlight: () => ({ tint: V.tintMesh ? V.tintMesh.count : 0, color: V.tintMesh ? V.tintMesh.material.color.getHex() : 0, lines: (V.hl && V.hl.lines || []).length, meshes: (V.hlLines || []).length }), // tests
+  flying: () => !!V.fly, // the camera is on its way somewhere
+  canvasBox: () => V.canvas.getBoundingClientRect(),
   onQualityDrop: null,
   // ---- for the tests ----
   set autoQuality(v) { V.autoQuality = !!v; }, get autoQuality() { return V.autoQuality; },

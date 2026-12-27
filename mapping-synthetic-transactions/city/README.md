@@ -76,7 +76,7 @@ load() → Promise                 coarse layer ready (county + massing); the vi
 getCam() → {x, z, h, heading}    setCam(cam)                   flyTo({x, z, h?, heading?}, {instant?}) → Promise (reduced motion: cut with a short crossfade)
 target() → [x, z]                footprint() → [[x, z] × 4]    (the camera's ground footprint, for the minimap)
 setQuality('light'|'balanced'|'high')   quality()             setTiltShift(bool)
-highlight({ring: building id|null, tint: [building ids]})
+highlight({ring: building id|null, tint: [building ids or {id, x, z}], color, edge, lines: [{pts, closed, color, w}]})
 onQualityDrop: set by the shell; FullView calls it with the new level after < 24 fps for 5 s (and has already stepped down)
 ```
 
@@ -128,7 +128,8 @@ Additions to the view interface (nothing renamed):
 - `autoQuality` (boolean, default true): when false the view never steps its own quality down (tests, or a shell that owns it).
 - Test hooks, prefixed `_`: `_layers()`, `_plaza()`, `_state()`, `_fps(dt)`, `_chunk(key)` (the full record, if fetched), `_far(key)`, `_massing()`.
 - Chunk files (full records) are fetched only within the detail's reach plus 450 m of the camera's target, and where a flight will land. Anything that asks about buildings further off (taps, the crowd, keeping the eye out of walls) reads the far city.
-- `highlight({ring, tint})` returns a Promise (it resolves building records through `MVPlan.building`).
+- `flying()` is true while the camera flies; `canvasBox()` is the canvas's rectangle on the page.
+- `highlight({ring, tint, color, edge, lines})` returns a Promise. The ring's building comes from `MVPlan.building`; tinted buildings come from the far city, so a whole block costs no fetch. `color` is the tint's (orange by default), `edge` draws a line round each tinted building, and `lines` are drawn flat on the ground: `w` is a width in metres, or left out for a line as wide on screen at any height. The Systems lens uses them (decision 4.15).
 
 Vertical order of the ground (fs-world.js `LAYERS`): ground plane (writes depth), fields, woodlot floors, park, river banks, water, rail, building details (lawn, beds, paving, patio, parking, paint: 5.0 to 5.5), sidewalks, roads, the toll plaza apron, markings. Every flat layer has its own height and render order and is painted in that order with no depth test, so nothing can float above a road at any zoom. Only solid parts (buildings, trees, cars, viaduct decks) depth-test.
 
