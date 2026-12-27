@@ -21,7 +21,7 @@ On a 4-core cloud machine, four days at a time, with Python 3.11 and numpy 2.4.6
 | 4. `node tools/transit_plan.mjs --day ZIP` (the zip needs `records.csv`), then `python3 tools/miniature_board.py` | |
 | 5. Simulate all 19 days | 8 min |
 | 6. `tools/pack_runs.py`, `tools/retag_blocks.py`, `tools/pack_legs.py --runs` | 2 min |
-| 7. `tools/build_agent_pages.py`, `node tools/compare_days.cjs`, `tools/externalities.py`, `tools/lens_footprints.py` if the plan moved | 1 min |
+| 7. `tools/build_agent_pages.py`, `node tools/compare_days.cjs`, `tools/externalities.py`; `tools/lens_places.py` once [#312](https://github.com/jas0nmjames/playground/pull/312) is merged | 1 min |
 | 8. `tools/equity_audit.py`, `tools/equity_compare.py` | 1 min |
 | 9. `sim/tests`, in four groups at once | 5 min |
 | 10. Browser tests, one at a time (not run in this practice) | about 95 min, as measured on December 26 |
@@ -73,4 +73,4 @@ Approved by Jason on December 26: ParcelPoint Delivery Hub is now Milepost Parce
 
 ## The 320 hand-written records
 
-Drawn from this run's March 3 and written from each record's facts alone. Two fresh readers checked every one against its facts, and about 170 were corrected or made clearer. They live in `sim/detail_parts/`; edit them there and run `tools/merge_detailed.py`.
+Drawn from this run's March 3 and written from each record's facts alone. Two fresh readers checked every one against its facts, and 157 were corrected or made clearer. They live in `sim/detail_parts/`; edit them there and run `tools/merge_detailed.py`.
