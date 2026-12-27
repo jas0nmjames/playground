@@ -12,6 +12,8 @@ spec_version ("spec-v1.1": reference/medianville-city-plan-spec-v1.1.json, "spec
 Since plan-v3 an address stays put: a household or an organization whose building in the previous plan (--previous, default the
 plan before this one) stands unchanged in this one, with the same id on the same spot, keeps it, unit and all. Only the others are
 dealt a new home by the order below, in their own neighbourhood while it has room, so a new plan version moves the households it has to and no more.
+--fresh-households deals every household a home again and still keeps the organizations where they are: for a run whose people are new
+(simulator v3), where a household id no longer means the same family.
 
 Standard library only, no randomness, no simulator. Every order and tie-break is key(id) = sha256("medianville-address-v1|" + id)
 as hex, and everything is sorted explicitly, so the output depends on neither the order of --zip nor on dict or set order.
@@ -753,6 +755,7 @@ def main():
     ap.add_argument("--spec", help="a spec file, instead of the one the plan's manifest spec_version names (a test aid)")
     ap.add_argument("--previous", help="the plan whose addresses to keep where the building still stands (default: data/plan/v2 for plan-v3, none for older plans)")
     ap.add_argument("--zip", action="append", help="a v2 run's zip (repeat); default every data/runs/v2/medianville_*.zip")
+    ap.add_argument("--fresh-households", action="store_true", help="keep no household's address; organizations still keep theirs (for a run with new people)")
     a = ap.parse_args()
     zips = sorted(a.zip or glob.glob(os.path.join(ROOT, "data", "runs", "v2", "medianville_*.zip")), key=date_of)
     with open(a.blocks, encoding="utf-8") as f:
@@ -771,6 +774,8 @@ def main():
         print("warning: %d households, the spec says %d" % (len(hh), spec["addressing"]["universe"]["household_ids"]), file=sys.stderr)
     previous = a.previous or (os.path.join(ROOT, "data", "plan", "v2") if manifest["plan_version"] == "plan-v3" else None)
     homes, sites, was = load_previous(previous, B) if previous else ({}, {}, {})
+    if a.fresh_households:
+        homes, was = {}, {}
     where, report, stats = assign_households(hh, B, spec, blocks_doc, pinned, homes, was)
     site, fixed, fallbacks, nb_misses = assign_orgs(orgs, B, spec, sites)
     tiles = Tiles(spec, B, county)
