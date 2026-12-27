@@ -12,6 +12,7 @@
 // the signature the tests count (tests/viewer/norepeat.test.cjs checks every street side in the county).
 
 import { growthBuilding } from './fs-era-growth.js';
+import { bareTree, isBare, evergreen } from './trees.js';
 
 const TAU = Math.PI * 2;
 export const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -345,7 +346,8 @@ export function car(out, T, cu, cv, ru, R, tag = 'lot') {
 export function tree(out, T, cu, cv, s, R, kind, f = 1) {
   if (out.rec && kind !== 'shrub') (out.rec.trees || (out.rec.trees = [])).push([cu, cv, s]); // where the yard's trees stand (the era modules keep their own parts clear of the trunks); no draw from R
   const g = out.treeL || out.solid, ph = Math.floor(R() * 255), lc = rgb(pick(R, LEAF));
-  if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, lc, ph); if (out.lobe) lobe(out.lobe, T, cu, cv, 0.35 * s, 0.6 * s, 0.5 * s, tint(LAB_LEAF[(ph * 3) % LAB_LEAF.length], ((ph * 37) % 100) / 100, 0, 0.8), ph); return; }
+  if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, evergreen(lc), ph); if (out.lobe) lobe(out.lobe, T, cu, cv, 0.35 * s, 0.6 * s, 0.5 * s, evergreen(tint(LAB_LEAF[(ph * 3) % LAB_LEAF.length], ((ph * 37) % 100) / 100, 0, 0.8)), ph); return; }
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, 0.79 * s + 0.26, ph, true); if (out.lobe) bareTree(out.lobe, x, z, 0.95 * s * f, ph); return; } }
   const th = 2.2 * s + 1.2;
   cyl(g, T, cu, cv, 0, 0.12 * s + 0.05, th, rgb('#5a4636'), 14, ph, 5);
   ball(g, T, cu, cv, th - 0.6, 2.4 * s + 0.7, 2.0 * s + 0.6, lc, ph);
@@ -373,6 +375,7 @@ function lobe(g, T, cu, cv, cy, r, ry, c, ph) {
 // the lab's greens vary lobe to lobe (its leaf jitter is 0.18): value, and a little toward olive or toward blue
 function tint(c, u, warm, k = 1) { const v = (0.9 + u * 0.22) * k; return [c[0] * v * (1 + warm * 0.14), c[1] * v, c[2] * v * (1 - warm * 0.12)].map((x) => Math.max(0, Math.min(255, Math.round(x)))); }
 function lobedTree(g, T, cu, cv, s, f, lc, ph) {
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, 0.95 * s * f, ph); return; } }
   const q = mulberry((ph * 2654435761 + Math.round(cu * 131 + cv * 17) + 12345) >>> 0 || 1), S = s * f, n = 2 + Math.floor(q() * 3), warm = q() - 0.5;
   cyl(g, T, cu, cv, 0, 0.2 * S + 0.05, 3.7 * S, rgb('#5b4332'), 14, ph, 6);
   for (let k = 0; k < n; k++) {
@@ -401,14 +404,14 @@ const WOODS = ['#a58a6a', '#8c7458', '#b49a78', '#7d6b57'], HEDGES = ['#3f6a32',
 // a fence run of length L centered at (cu, cv), along u (au) or along v
 function fenceRun(g, T, kind, cu, cv, L, au, R) {
   if (L < 1) return; const ph = Math.floor(R() * 255);
-  const part = (u, v, len, t, y0, h, c, k) => { const [w, d] = au ? [len, t] : [t, len]; box(g, T, u, v, y0, w, d, h, rgb(c), k, ph); };
+  const part = (u, v, len, t, y0, h, c, k) => { const [w, d] = au ? [len, t] : [t, len]; box(g, T, u, v, y0, w, d, h, Array.isArray(c) ? c : rgb(c), k, ph); };
   const posts = (step, h, t, c, k) => { for (let i = 0, n = Math.max(1, Math.round(L / step)); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, t, t, 0, h, c, k); } };
   if (kind === 'privacy') { part(cu, cv, L, 0.06, 0, 1.8, WOODS[ph & 3], 14); posts(2.4, 1.9, 0.1, '#6e5b47', 14); }
   else if (kind === 'picket') { part(cu, cv, L, 0.05, 0.12, 0.07, '#ece9e2', 0); part(cu, cv, L, 0.05, 0.62, 0.07, '#ece9e2', 0); posts(0.9, 1.0, 0.07, '#ece9e2', 0); }
   else if (kind === 'chain') { posts(3, 1.25, 0.06, '#9aa0a5', 12); part(cu, cv, L, 0.04, 1.2, 0.04, '#9aa0a5', 12); part(cu, cv, L, 0.012, 0.05, 1.15, '#a7adb2', 12); }
   else if (kind === 'rail') { posts(2.5, 1.15, 0.12, '#7b6a55', 14); part(cu, cv, L, 0.06, 0.95, 0.1, '#8a7860', 14); part(cu, cv, L, 0.06, 0.5, 0.1, '#8a7860', 14); }
   else if (kind === 'wire') { posts(4, 1.2, 0.1, '#6f6151', 14); for (const y of [0.45, 0.8, 1.1]) part(cu, cv, L, 0.02, y, 0.02, '#777777', 12); }
-  else if (kind === 'hedge') { part(cu, cv, L, 1.0, 0, 0.9 + (ph & 7) * 0.09, HEDGES[ph % 3], 8); }
+  else if (kind === 'hedge') { part(cu, cv, L, 1.0, 0, 0.9 + (ph & 7) * 0.09, evergreen(rgb(HEDGES[ph % 3])), 8); }
   else if (kind === 'iron') { for (let i = 0, n = Math.round(L / 0.5); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, 0.03, 0.03, 0, 1.1, '#1f2224', 12); } part(cu, cv, L, 0.04, 1.0, 0.04, '#1f2224', 12); }
 }
 const FURN_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'];

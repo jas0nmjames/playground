@@ -1,5 +1,5 @@
 // Each day looks like its own (decision 3.87): the sun by date without a browser, then in one, that a day's look reaches both cities: snow and
-// falling flakes on January 19 (none with reduced motion), bare crowns in winter through the gapped material, full ones in July, and a console with no errors.
+// falling flakes on January 19 (none with reduced motion), modeled bare trees in winter (decision 3.94), full crowns in July and November, and a console with no errors.
 const assert = require('assert'), path = require('path'), fs = require('fs');
 const { chromium, serve, open } = require('./helper.cjs');
 const only = process.argv[2]; // 'node': the first part alone
@@ -26,12 +26,12 @@ const only = process.argv[2]; // 'node': the first part alone
       const o = await open(url, browser, { width: 700, height: 450, throttle: false, ...opts }); await o.page.route('**/*.zip', (rt) => rt.fulfill({ status: 404, body: '' }));
       await o.page.goto(url + '?intro=0' + (run ? '&run=' + run : '')); await o.page.waitForFunction(() => window.App && App.dayIso && App.views && App.views.mini, null, { timeout: 60000 }); await o.page.waitForTimeout(1500); return o;
     };
-    const full = (p, q) => p.evaluate(async (q) => { App.setPlaying(false); App.seek(720); await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; App.setView('full'); await v.load(); v.autoQuality = false; v.setQuality(q); await new Promise((r) => setTimeout(r, 2500)); return v._day(); }, q);
+    const full = (p, q) => p.evaluate(async (q) => { App.setPlaying(false); App.seek(720); await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; await App.setView('full'); await v.load(); v.autoQuality = false; v.setQuality(q); const [x, z] = MVPlan.districts.D3.centre; v.setCam({ x, z, h: 150, heading: 0.3 }); for (let i = 0; i < 120 && v._state().detail.length < 3; i++) await new Promise((r) => setTimeout(r, 500)); await new Promise((r) => setTimeout(r, 1000)); return v._day(); }, q);
     const errs = (o) => o.log.errors.filter((e) => !/404|real-day/.test(e));
     const st = await load('v2-2027-01-19'), a = await full(st.page, 'balanced'); console.log('storm', JSON.stringify(a));
-    assert.ok(a.iso === '2027-01-19' && a.snow === 1 && a.flakes === true && a.leafy === true, 'the storm day snows in Full scale'); assert.deepStrictEqual(errs(st), []); await st.ctx.close();
+    assert.ok(a.iso === '2027-01-19' && a.snow === 1 && a.flakes === true, 'the storm day snows in Full scale'); assert.ok(a.trees.bare > 1000 && a.trees.crown === 0 && a.leafy === false, 'its trees are modeled bare ones, none a thinned crown'); assert.deepStrictEqual(errs(st), []); await st.ctx.close();
     const rm = await load('v2-2027-01-19', { reducedMotion: 'reduce' }), b = await full(rm.page, 'light'); assert.ok(b.snow === 1 && b.flakes === false, 'reduced motion: snow lies, none falls'); await rm.ctx.close();
     const ht = await load('v2-2027-07-22'), c = await full(ht.page, 'balanced'); console.log('heat', JSON.stringify(c));
-    assert.ok(c.snow === 0 && c.flakes === null && c.leafy === false, 'in July the crowns are full, on the ordinary material'); assert.deepStrictEqual(errs(ht), []);
+    assert.ok(c.snow === 0 && c.flakes === null && c.leafy === false && c.trees.bare === 0 && c.trees.crown > 1000, 'in July the crowns are full, on the ordinary material'); assert.deepStrictEqual(errs(ht), []);
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
