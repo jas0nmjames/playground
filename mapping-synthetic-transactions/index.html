@@ -4250,6 +4250,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     initScene(); initControls();
     if (dbg) $('#debug').hidden = false;
     $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
+    // a link to a moment, a record or a place opens paused (openFromHash), another day from the picker among them: hold still from the first
+    // frame, rather than play the sample day until the real one is in
+    { const hp = Hash.parse(); heldOpen = !hp.lens && (hp.t != null || !!(hp.record || hp.household || hp.person || hp.org || hp.place)); if (heldOpen) { S.playing = false; if (hp.t != null) S.t = clamp(hp.t, 0, 1439); } }
     setPlaying(S.playing);
     seek(S.t);
     initDistricts(); initViewSettings(); initFlows(); chromeFor('mini'); ensureMapSheet();
@@ -4319,10 +4322,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
   // day, paused just after its last record; #place=<building id>&plan=v3 opens the place (plan=v2 or none: that plan's id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
+  let heldOpen = false;
   async function openFromHash() {
     const hp = Hash.parse();
     if (hp.lens) { Hash.ready = true; return; }
-    if (hp.t != null) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
+    const pressed = heldOpen && S.playing; heldOpen = false; // Play was pressed while the day loaded: a link to a moment lets it run on
+    if (hp.t != null && !pressed) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
     if (hp.record) {
       const r = H.recById.get(hp.record);
       if (r && r.record_id === hp.record) { setPlaying(false); if (hp.t == null || r._t > S.t) seek(r._t + 0.01); selectRecord(hp.record, scene()); }
