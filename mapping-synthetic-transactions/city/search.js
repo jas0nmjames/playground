@@ -93,8 +93,27 @@
   // the same for the transactions' own words: a law office or legal aid is a lawyer's, a physician is a doctor. Not "attorney": most of
   // those are a power of attorney stamped at a bank.
   const ALSO = { law: 'lawyer', legal: 'lawyer', physician: 'doctor' };
+  // Names that only mean something as a phrase: the words apart are another thing ("paying a friend back" is not back pay), so a day
+  // without the phrase has no match.
+  const PHRASE_ONLY = new Set(['back pay']);
+  // Of the texts that have every word of a query, the ones that say it best (textOf(i): the text, a line per field): the words side by side
+  // and in order; failing that, all in one field; only when neither exists, the words anywhere. want: the words each typed term means.
+  function closest(hits, want, textOf, phraseOnly) {
+    const cache = new Map(), of = (w) => cache.get(w) || cache.set(w, norm(w).split(' ').filter((x) => x && !STOP.has(x)).map((x) => { const t = stem(x); return ALSO[t] ? [t, ALSO[t]] : [t]; })).get(w);
+    const phrase = [], same = [], is = (at, k) => !!at && at.some((t) => want[k].has(t));
+    for (const i of hits) {
+      let best = 0;
+      for (const field of textOf(i).split('\n')) {
+        const ws = field.split(/[\s,.;:()·–—/-]+/).flatMap(of);
+        if (ws.some((_, a) => want.every((_, k) => is(ws[a + k], k)))) { best = 2; break; }
+        if (want.every((_, k) => ws.some((at) => is(at, k)))) best = 1;
+      }
+      if (best === 2) phrase.push(i); else if (best) same.push(i);
+    }
+    return phrase.length ? phrase : phraseOnly ? [] : same.length ? same : hits;
+  }
   // An inverted index over numbered texts, added in order: add(text) for 0, 1, 2 …, then done(), then find(typed) → the numbers of the
-  // texts that have every typed word, ascending. Flat typed arrays: a day's 212,000 transactions take about 20 MB, not one array per word.
+  // texts that have every typed word, ascending; given textOf as well, two words or more keep only the closest of those (closest). Flat typed arrays: a day's 212,000 transactions take about 20 MB, not one array per word.
   function textIndex() {
     const raw = new Map(), vocab = new Map(), seen = [], count = [];
     let flat = new Uint32Array(1 << 16), ends = new Uint32Array(1 << 14), m = 0, n = 0, start = null, post = null;
@@ -119,7 +138,7 @@
         flat = ends = null; raw.clear(); seen.length = 0;
         return this;
       },
-      find(typed) {
+      find(typed, textOf) {
         const ts = terms(typed); if (!post || !ts.length || (ts.length === 1 && ts[0].length < 2)) return [];
         const hits = new Uint8Array(n); let need = 0;
         for (const t of ts) {
@@ -128,7 +147,9 @@
           need++;
         }
         const out = []; for (let i = 0; i < n; i++) if (hits[i] === need) out.push(i);
-        return out;
+        if (!textOf || ts.length < 2) return out;
+        const names = [...vocab.keys()], want = ts.map((t) => new Set(meant(vocab, t).map((k) => names[k])));
+        return closest(out, want, textOf, PHRASE_ONLY.has(ts.join(' ')));
       },
     };
   }

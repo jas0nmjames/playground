@@ -7,7 +7,8 @@ from .engine import Sim
 from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
-from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, trust
+from .mapmiles import Geo
+from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, people_v3, trust
 
 
 def build(cfg, log=print):
@@ -17,18 +18,35 @@ def build(cfg, log=print):
     sim.by_kind, sim.by_kd = index_orgs(sim.orgs)
     sim.by_name = {o.name: o for o in sim.orgs}
     sim.X = {k: v[0] for k, v in sim.by_kind.items() if k.startswith("x_")}
+    v3 = cfg.get("V3_PEOPLE")
+    if v3:                         # simulator v3 staffs every workplace, so the added storefronts come first; 99,743 residents keeps the set the plan has places for
+        from .orgs import add_cbp_outlets
+        log("  added %d storefronts to reach County Business Patterns rates" % add_cbp_outlets(sim, 99743 * sim.scale))
     build_population(sim)
-    if cfg.get("BROAD_JOBS"):
+    if v3:
+        jobs._practices(sim)       # simulator v3 draws exact jobs itself (people_v3.py); owners still get their offices
+    elif cfg.get("BROAD_JOBS"):
         got = jobs.assign(sim)     # more exact job titles; its own streams, and nothing the day reads changes
         log("  broader jobs: %d of %d places filled" % (sum(g for _, _, g in got), sum(n for _, n, _ in got)))
     for o in sim.orgs:
         if o.district != "EXT" and not o.kind.startswith("school_e") and o.kind not in ("school_mid", "school_high"):
             o.size = max(1, int(round(o.emp * 1.045 + .3))) if o.emp else max(1, min(o.size, 2))
     log("  population: %d households, %d persons, %d orgs (%.1fs)" % (len(sim.households), len(sim.persons), len(sim.orgs), time.time() - t0))
+    if v3:
+        if cfg.get("MAP_MILES") and cfg.get("ADDRESSES_DIR"):
+            sim.geo = Geo(sim, cfg["ADDRESSES_DIR"])
+            log("  map positions for %d households and organizations" % len(sim.geo.pos))
+        people_v3.ways_to_work(sim)
+        people_v3.associations(sim, sim.households, sim.geo.hood if sim.geo is not None else {})
+        people_v3.money(sim, sim.households)
     build_finance(sim)
     log("  finance: %d wallets, %d recurring obligations (%.1fs)" % (len(sim.wallets), sim.n_bills, time.time() - t0))
-    from .orgs import add_cbp_outlets
-    log("  added %d storefronts to reach County Business Patterns rates" % add_cbp_outlets(sim))
+    if not v3:
+        from .orgs import add_cbp_outlets
+        log("  added %d storefronts to reach County Business Patterns rates" % add_cbp_outlets(sim))
+    if not v3 and cfg.get("MAP_MILES") and cfg.get("ADDRESSES_DIR"):
+        sim.geo = Geo(sim, cfg["ADDRESSES_DIR"])
+        log("  map positions for %d households and organizations" % len(sim.geo.pos))
     help_jobs.build_ties(sim)      # help ties and yearly flags: their own streams, so nothing above changes (decision D8)
     # everything above is date-independent given the seed; the day itself gets its own stream
     sim.rng = random.Random("%s|%s|%s" % (cfg["RANDOM_SEED"], sim.cal["iso"], cfg["WEATHER"]))

@@ -8,7 +8,7 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { makeSky, makeEnv, light, makeSurface, makeLeafyShadow, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
 import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
@@ -73,6 +73,8 @@ function build() {
   const sky = makeSky(scene);
   Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
   V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid'), pool: makePool() };
+  const bare = MVDay.D.bare; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life
+  V.flakes = MVDay.D.snow ? MVDay.makeFlakes(THREE) : null; if (V.flakes) scene.add(V.flakes);
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
@@ -201,7 +203,7 @@ function upgradeData(e) {
 const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
 function addFineMeshes(k, d, meshes) {
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
-  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const m = new THREE.Mesh(toGeometry(d[f]), V.mats.solid); m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(still(m)); meshes.push(m); }
+  for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const trees = f === 'treeL' || f === 'lobe' || f === 'fine', m = new THREE.Mesh(toGeometry(d[f]), trees ? V.mats.leafy : V.mats.solid); if (trees) m.customDepthMaterial = V.leafyShadow; m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(still(m)); meshes.push(m); }
   if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(still(m)); meshes.push(m); }
   for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
@@ -217,22 +219,39 @@ function showDetail(k, d) {
   // street furniture (decision 3.27): curbs, poles and fences, one more mesh per chunk, shown on High only
   if (d.fur) { const m = new THREE.Mesh(toGeometry(d.fur), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-fur'; m.visible = V.q === 'high'; V.scene.add(still(m)); meshes.push(m); }
   // owner changes at Fox Hollow and grown trees (decision 3.31): one more mesh per chunk, on Balanced and High
-  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.solid); m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(still(m)); meshes.push(m); }
+  if (d.own) { const m = new THREE.Mesh(toGeometry(d.own), V.mats.leafy); m.customDepthMaterial = V.leafyShadow; m.renderOrder = 10; m.castShadow = true; m.receiveShadow = true; m.userData.layer = 'detail-own'; m.visible = V.q !== 'light'; V.scene.add(still(m)); meshes.push(m); }
   d.flat.forEach((p, i) => { if (!p) return; const m = new THREE.Mesh(toGeometry(p), V.mats.flat); m.renderOrder = DETAIL_ORDER + i * 0.1 + tie; m.receiveShadow = true; m.userData.layer = 'detail-flat'; m.userData.y = FLAT_Y[i]; V.scene.add(still(m)); meshes.push(m); });
   // decision 3.36: the old box cars (Light only), then on Balanced and High mid detail, car kinds, signs; wires on High
   addFineMeshes(k, d, meshes);
   return meshes;
 }
-function hideDetail(k) { const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true); }
-// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB, or 48 MB on a touch device with a small screen.
+function hideDetail(k) {
+  const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true);
+  if (e.lean) { V.cache.splice(V.cache.indexOf(e.entry), 1); V.cacheBytes -= e.entry.bytes; } // nothing of it is left to keep
+}
+// The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB (a phone has its own rule, below).
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
 // textures and that term is 0. The least recently used chunks go first, never the one just added or one on screen.
+// A phone (decision 3.92) keeps no copy on the CPU: a chunk's arrays are let go as they reach the GPU, and a chunk that leaves is built again
+// if the camera comes back. Its budget, 96 MB, then also limits what is shown: past PHONE_NEAR metres a chunk stays as far-city boxes until there is room.
+const PHONE_NEAR = 450;
 const phoneScreen = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; /* no matchMedia */ } };
-export const cacheBudget = () => (phoneScreen() ? 48 : 120) * 1048576;
+export const cacheBudget = () => (phoneScreen() ? 96 : 120) * 1048576;
 const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) n += v.byteLength; return n; };
 const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.pool) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
 const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
+const letGo = function () { this.array = null; };
+// a phone's chunk: count what its new meshes hold, and drop each array once the GPU has it
+function lean(entry, meshes) {
+  for (const m of meshes) if (m.userData.bytes == null) {
+    const g = m.geometry, at = [...Object.values(g.attributes), g.index]; m.userData.bytes = at.reduce((n, a) => n + a.array.byteLength, 0);
+    for (const a of at) a.onUpload(letGo);
+  }
+  const d = entry.data; entry.data = { tier: d.tier, carsDecor: d.carsDecor, stale: d.stale, flat: [] };
+  entry.bytes = meshes.reduce((n, m) => n + m.userData.bytes, 0);
+  V.cacheBudget = V.cacheBudget || cacheBudget(); V.cacheBytes = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
+}
 function trimCache(keep) {
   keep.bytes = keep.bytes != null ? keep.bytes : detailBytes(keep.data);
   const budget = V.cacheBudget || (V.cacheBudget = cacheBudget());
@@ -252,22 +271,29 @@ function depthLayers() {
 }
 function detailTick() {
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
-  const Rin = q.kit, Rout = Rin * 1.4;
+  const phone = phoneScreen(), Rin = q.kit, Rout = Rin * (phone ? 1.15 : 1.4);
   if (!near) { for (const k of [...V.detail.keys()]) hideDetail(k); return; }
   if (!V.vehSeen && vehReady()) { V.vehSeen = true; for (const e of V.cache) if (e.data && e.data.carsDecor) e.data.stale = true; } // the household data is in: driveway cars follow it
   const tier = TIER[V.q];
   for (const [k, e] of V.detail) { // one shown chunk a frame is brought up to the quality (or refreshed)
     const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale)) continue;
     upgradeData(e.entry); for (const m of e.meshes.filter((m) => m.userData.tier)) { V.scene.remove(m); m.geometry.dispose(); } e.meshes = e.meshes.filter((m) => !m.userData.tier);
-    addFineMeshes(k, e.entry.data, e.meshes); trimCache(e.entry); break;
+    addFineMeshes(k, e.entry.data, e.meshes); if (phone) lean(e.entry, e.meshes); else trimCache(e.entry); break;
   }
-  let want = null, wd = 1e18;
+  let want = null, wd = 1e18, last = null, ld = 0; // the nearest chunk to add, and the farthest one shown
   for (const [k, c] of V.chunks) {
     const d = Math.hypot((c.cx + 0.5) * CH - cam.x, (c.cz + 0.5) * CH - cam.z);
-    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); continue; }
+    if (V.detail.has(k)) { if (d > Rout + 212) hideDetail(k); else if (d > ld) { ld = d; last = k; } continue; }
     if (d < Rin + 100 && d < wd && c.list.length) { wd = d; want = k; }
   }
   if (!want) return;
+  if (phone) {
+    if (V.cacheBytes > V.cacheBudget) { if (ld > Math.max(wd + 150, PHONE_NEAR)) hideDetail(last); else if (wd > PHONE_NEAR) return; } // full: a nearer chunk takes the farthest one's place
+    const e = { k: want, data: buildDetail(want), bytes: 0 }, meshes = e.data ? showDetail(want, e.data) : [];
+    V.cache.push(e); if (e.data) lean(e, meshes);
+    V.detail.set(want, { meshes, entry: e, lean: true }); V.farCity.show(want, false);
+    V.fps.quiet = Math.max(V.fps.quiet, 0.5); return; // the frames that fill the streets in are slow ones, and say nothing about the quality the phone can hold
+  }
   let d = V.cache.find((e) => e.k === want);
   if (d) V.cache.splice(V.cache.indexOf(d), 1); else d = { k: want, data: buildDetail(want) };
   if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
@@ -366,6 +392,8 @@ function updateSun() {
   if (key !== V.shadowKey) { V.shadowKey = key; V.renderer.shadowMap.needsUpdate = true; }
 }
 
+const lerpLight = (dk) => 0.95 - 0.83 * dk; // how bright a falling flake is by day and by night
+
 // ---------- frame ----------
 function frame(S, dtA, dt = dtA) {
   if (!V.built || !V.el) return;
@@ -380,7 +408,8 @@ function frame(S, dtA, dt = dtA) {
     FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; V.mats.pool.visible = FID.uLamp.value > 0.004; }
   if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }
   const fogH = Math.max(V.cam.h, 600), hc = SKY.hor.clone().lerp(SKY.zen, 0.25).multiplyScalar(0.85);
-  V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000);
+  V.scene.fog.color.copy(hc); V.scene.fog.density = 1.6 / (fogH * 10 + 6000) * L.fog;
+  if (V.flakes) { const f = V.flakes, u = f.material.uniforms, b = clamp(V.dist * 0.7, 30, 500); f.visible = !S.rm; u.uT.value = V.clock; u.uBox.value = b; u.uAt.value.copy(V.camera.position).addScaledVector(V.camera.getWorldDirection(tmpV), b * 0.5); u.uPx.value = 3 * V.pr; u.uLight.value = lerpLight(L.dk); }
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
   if (V.loaded) { stream(); detailTick(); V.farCity.build(V.cam.x, V.cam.z, FAR_MS); }
   updateSun();
@@ -561,6 +590,13 @@ const FullView = {
     return V.loadP;
   },
   frame,
+  // the other city is on screen: give back the picture's buffers and the street detail. The next frame drawn makes them again (decision 3.92)
+  rest() {
+    if (!V.built) return;
+    for (const k of [...V.detail.keys()]) hideDetail(k);
+    if (V.post) for (const t of Object.values(V.post.RT)) t.dispose();
+    if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } V.shadowKey = '';
+  },
   onRecord() {},
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
@@ -575,6 +611,8 @@ const FullView = {
   _moverDebug: () => (V.movers ? V.movers.debug() : null),
   _crowd: () => (V.movers ? V.movers.crowdList() : []),
   _inBuilding: (x, z, m) => inBuilding(x, z, m),
+  _moverSync: (S) => V.movers && V.movers.sync(S), // one frame's movers and nothing drawn, to time
+  _buses: () => (V.movers ? { ...V.movers.buses.stats(), list: V.movers.buses.list().map((m) => ({ id: m.id, x: m.x, z: m.z, v: m.v, at: m.at })) } : null),
   _movers: () => (V.movers ? V.movers.list() : []),
   _moverSpacing: (on) => V.movers && V.movers._spacing(on),
   _parkDebug: () => (V.movers ? V.movers.parkDebug() : []),
@@ -725,6 +763,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
+  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.87)
   _pool: () => ({ lamp: FID.uLamp.value, visible: V.mats.pool.visible, order: POOL_ORDER, blending: V.mats.pool.blending }), // tests (decision 3.66)
   _cache() { return { bytes: V.cacheBytes || 0, budget: V.cacheBudget || cacheBudget(), shown: V.detail.size, evictable: V.cache.filter((e) => !V.detail.has(e.k)).length, atlas: atlasBytes() }; },
   _firstCar() { // a point on a parked car that no roof covers (a car in a garage is under its house), for the picking test
