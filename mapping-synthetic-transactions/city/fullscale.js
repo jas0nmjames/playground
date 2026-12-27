@@ -14,6 +14,7 @@ import { Geo, buildBuilding, furniture, mulberry, FLAT_Y, PLAN } from './fs-kits
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
 import { lampPools, POOL_ORDER } from './fs-lights.js';
+import { nearCars } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
 import { decodeFar, makeFar } from './fs-far.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
@@ -80,7 +81,7 @@ function build() {
   V.post = new Post(renderer);
   const ro = new ResizeObserver(resize); V._ro = ro;
   V.records = makeRecords(scene, V.api);
-  V.atlas = { shop: new Atlas('shop'), street: new Atlas('street'), num: new Atlas('num') };
+  V.atlas = { shop: new Atlas('shop', phoneScreen() ? 0.5 : 1), street: new Atlas('street'), num: new Atlas('num') };
   V.movers = makeMovers(scene, V.api, { clock: () => V.clock, dt: () => V.dtLast || 1 / 60, quality: () => V.q, cam: V.cam, deck: (x, z) => (V.deck ? V.deck(x, z) : 0), inBuilding, eye: () => V.camera.position, dist: () => V.dist || 1000, get fov() { return V.fov; }, W: () => V.W, H: () => V.H });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 }
@@ -165,6 +166,11 @@ function vehOf(b) {
   let n = 0; for (const id of e.households) { const p = H.party.get(id); if (!p || !p.info || p.info.vehicles == null) return null; n += p.info.vehicles; }
   return Math.min(n, 6);
 }
+// the names of the organizations at a building, from the same two tables, for its sign (fs-fine.js planSigns); null until they are loaded
+function orgNamesOf(b) {
+  if (!vehReady()) return null;
+  const e = MVPlan.addr.bld.get(b.building_id); return e ? e.orgs.map((id) => (H.party.get(id) || {}).name).filter(Boolean) : null;
+}
 PLAN.gap = (b) => (MVPlan.county ? frontGap(MVPlan.county, b) : null); // driveways end at the street
 // one pass over the chunk's buildings. `base`: also the era-kit geometry (first build); the finer parts come from the same records
 // and the same seeded streams, so building them later (on a quality change, or when the household data arrives) gives the same chunk.
@@ -180,16 +186,16 @@ function runDetail(k, tier, base) {
     marks.solid.push([out.solid.n, b.building_id]); marks.own.push([out.own.n, b.building_id]); // whose windows are whose (city/day-lights.js)
   });
   if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county); // fidelity 3: each era kit's street-side detail
-  const r = { tier, carsDecor: decor, stale: false, marks, litRev: 0 };
+  const r = { tier, carsDecor: decor, noNames: !vehReady(), stale: false, marks, litRev: 0 };
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack() });
   // the lab's lobed trees are drawn on Balanced and High only, so Light no longer builds them (M8 review: Light chunks were 24% bigger);
   // a chunk first built on Light gets them on its upgrade, from the same tree phases
   if (out.lobe) r.lobe = out.lobe.empty ? null : out.lobe.pack();
   if (tier >= 1) {
-    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
-    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text));
+    const plan = planSigns(c.cx, c.cz, c.list, MVPlan.county, orgNamesOf); eraSigns(plan, c.list, c.cx, c.cz, MVPlan.county); signPosts(fine, plan);
+    r.sign = signGeometry(plan, (it) => V.atlas[it.type === 'blade' ? 'street' : it.type === 'num' ? 'num' : 'shop'].cell(it.text, it.look));
     const pools = lampPools([fine, out.solid], POOL_CAP[phoneScreen() ? 1 : 0], phoneScreen()); // decision 3.66: one soft warm pool under each lit lamp
-    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack(); r.pool = pools.empty ? null : pools.pack(); marks.pool = pools.src;
+    r.fine = fine.empty ? null : fine.pack(); r.cars = cars.empty ? null : cars.pack(); r.parked = cars.parked || null; r.pool = pools.empty ? null : pools.pack(); marks.pool = pools.src;
   }
   if (tier >= 2) { const w = wiresOf(poles).geo; r.wire = w.empty ? null : w.pack(); }
   return r;
@@ -208,8 +214,8 @@ const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
   const r = runDetail(e.k, TIER[V.q], false); if (!r) return;
-  for (const f of ['fine', 'cars', 'wire', 'sign', 'pool', 'lobe']) if (r[f] !== undefined) e.data[f] = r[f];
-  e.data.marks = r.marks; e.data.litRev = 0; e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.stale = false; e.bytes = null;
+  for (const f of ['fine', 'cars', 'wire', 'sign', 'pool', 'lobe', 'parked']) if (r[f] !== undefined) e.data[f] = r[f];
+  e.data.marks = r.marks; e.data.litRev = 0; e.data.tier = r.tier; e.data.carsDecor = r.carsDecor; e.data.noNames = r.noNames; e.data.stale = false; e.bytes = null;
 }
 // decision 3.46: yard trees are two meshes, the faceted base trees on Light and the lab's lobed trees on Balanced and High
 const FINE_LAYERS = [['carL', 'detail-carL', [0, 0], false], ['treeL', 'detail-treeL', [0, 0], false], ['lobe', 'detail-lobe', [1, 2], true], ['fine', 'detail-fine', [1, 2], true], ['cars', 'detail-cars', [1, 2], true], ['wire', 'detail-wire', [2, 2], false]];
@@ -239,7 +245,7 @@ function showDetail(k, d) {
 }
 function hideDetail(k) {
   const e = V.detail.get(k); if (!e) return; for (const m of e.meshes) { V.scene.remove(m); m.geometry.dispose(); } V.detail.delete(k); V.farCity.show(k, true);
-  if (e.lean) { V.cache.splice(V.cache.indexOf(e.entry), 1); V.cacheBytes -= e.entry.bytes; } // nothing of it is left to keep
+  if (e.lean) { V.cache.splice(V.cache.indexOf(e.entry), 1); dropLettering(); V.cacheBytes = V.cache.reduce((n, o) => n + o.bytes, 0) + atlasBytes(); } // nothing of it is left to keep
 }
 // The detail cache is capped by bytes, not by count (decision 3.21): about 120 MB (a phone has its own rule, below).
 // A chunk costs its packed arrays on the CPU plus about the same again on the GPU once shown; the surface is procedural, so it has no
@@ -253,6 +259,13 @@ const packBytes = (p) => { let n = 0; if (p) for (const v of Object.values(p)) i
 const detailBytes = (data, texBytes = 0) => (data ? 2 * (packBytes(data.solid) + packBytes(data.fur) + packBytes(data.own) + packBytes(data.carL) + packBytes(data.treeL) + packBytes(data.lobe) + packBytes(data.fine) + packBytes(data.cars) + packBytes(data.pool) + packBytes(data.wire) + (data.sign || []).reduce((n, f) => n + packBytes(f), 0) + data.flat.reduce((n, f) => n + packBytes(f), 0)) + texBytes : 0);
 // the lettering atlases are textures shared by every chunk: counted once, against the same budget
 const atlasBytes = () => (V.atlas ? V.atlas.shop.bytes + V.atlas.street.bytes + V.atlas.num.bytes : 0);
+// lettering pages no cached chunk uses any more (chunks were let go, or their signs redrawn) are freed
+function dropLettering() {
+  if (!V.atlas) return;
+  const used = { shop: new Set(), street: new Set(), num: new Set() };
+  for (const e of V.cache) for (const g of (e.data && e.data.sign) || []) used[g.atlas].add(g.page);
+  for (const [n, set] of Object.entries(used)) V.atlas[n].release(set);
+}
 const letGo = function () { this.array = null; };
 // a phone's chunk: count what its new meshes hold, and drop each array once the GPU has it
 function lean(entry, meshes) {
@@ -260,7 +273,8 @@ function lean(entry, meshes) {
     const g = m.geometry, at = [...Object.values(g.attributes), g.index]; m.userData.bytes = at.reduce((n, a) => n + a.array.byteLength, 0);
     for (const a of at) a.onUpload(letGo);
   }
-  const d = entry.data; entry.data = { tier: d.tier, carsDecor: d.carsDecor, stale: d.stale, litRev: d.litRev, flat: [] };
+  // kept: the list of parked cars, for their near form (carTick), and which lettering pages the signs are on (dropLettering)
+  const d = entry.data; entry.data = { tier: d.tier, carsDecor: d.carsDecor, noNames: d.noNames, stale: d.stale, litRev: d.litRev, parked: d.parked, sign: (d.sign || []).map((g) => ({ atlas: g.atlas, page: g.page })), flat: [] };
   entry.bytes = meshes.reduce((n, m) => n + m.userData.bytes, 0);
   V.cacheBudget = V.cacheBudget || cacheBudget(); V.cacheBytes = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
 }
@@ -270,6 +284,7 @@ function trimCache(keep) {
   for (const e of V.cache) if (e.bytes == null) e.bytes = detailBytes(e.data);
   let total = V.cache.reduce((n, e) => n + e.bytes, 0) + atlasBytes();
   for (let i = 0; i < V.cache.length && total > budget; ) { const e = V.cache[i]; if (e === keep || V.detail.has(e.k)) { i++; continue; } V.cache.splice(i, 1); total -= e.bytes; }
+  dropLettering();
   V.cacheBytes = total;
 }
 // The contact shadows (High) draw the city's depth once more. Small parts (trim, wires, parked cars, street furniture) of a chunk this far from the eye are a pixel or less there, so they are left out of that extra pass; the picture itself still draws them
@@ -282,10 +297,11 @@ function depthLayers() {
   }
 }
 function detailTick() {
+  carTick();
   const q = QUAL[V.q], cam = V.cam, near = cam.h < 3000;
   const phone = phoneScreen(), Rin = q.kit, Rout = Rin * (phone ? 1.15 : 1.4);
   if (!near) { for (const k of [...V.detail.keys()]) hideDetail(k); return; }
-  if (!V.vehSeen && vehReady()) { V.vehSeen = true; for (const e of V.cache) if (e.data && e.data.carsDecor) e.data.stale = true; } // the household data is in: driveway cars follow it
+  if (!V.vehSeen && vehReady()) { V.vehSeen = true; for (const e of V.cache) if (e.data && (e.data.carsDecor || e.data.noNames)) e.data.stale = true; } // the day's data is in: driveway cars and signs follow it
   // the day's data has come in: a phone kept no arrays to fill, so a chunk shown before it is built again, one a frame (city/day-lights.js)
   const unlit = (e) => e.lean && e.entry.data && e.entry.data.litRev !== MVLights.rev && vehReady();
   for (const [k, e] of V.detail) if (unlit(e)) { hideDetail(k); break; }
@@ -293,7 +309,7 @@ function detailTick() {
   for (const [k, e] of V.detail) { // one shown chunk a frame is brought up to the quality (or refreshed)
     const d = e.entry && e.entry.data; if (!d || (d.tier >= tier && !d.stale) || unlit(e)) continue;
     upgradeData(e.entry); for (const m of e.meshes.filter((m) => m.userData.tier)) { V.scene.remove(m); m.geometry.dispose(); } e.meshes = e.meshes.filter((m) => !m.userData.tier);
-    relight(e.entry); addFineMeshes(k, e.entry.data, e.meshes); if (phone) lean(e.entry, e.meshes); else trimCache(e.entry); break;
+    relight(e.entry); addFineMeshes(k, e.entry.data, e.meshes); if (phone) { lean(e.entry, e.meshes); dropLettering(); } else trimCache(e.entry); break;
   }
   for (const e of V.detail.values()) if (!e.lean && e.entry && relight(e.entry)) { // one shown chunk a frame, when the day's data has come in
     for (const [f, layer] of LIT) { const p = e.entry.data[f], m = p && p.lit && e.meshes.find((x) => x.userData.layer === layer); if (m) m.geometry.setAttribute('aL', new THREE.BufferAttribute(p.lit, 4)); }
@@ -318,6 +334,39 @@ function detailTick() {
   if (d.data && (d.data.tier < tier || d.data.stale)) upgradeData(d);
   relight(d); V.cache.push(d); trimCache(d);
   V.detail.set(want, { meshes: d.data ? showDetail(want, d.data) : [], entry: d }); V.farCity.show(want, false);
+}
+// parked cars near the camera are drawn in full (wheels, windows, lights), the rest in their far form: a chunk swaps its one cars mesh for the
+// other as the camera comes within CAR_NEAR of its edge, low enough to see the difference, and lets it go again a little further out. At most one is built a frame.
+const CAR_NEAR = 110, CAR_LOW = 90;
+function carTick() {
+  let built = false; const p = V.camera.position, half = CH / 2;
+  for (const [k, e] of V.detail) {
+    const d = e.entry && e.entry.data; let near = e.near && e.meshes.includes(e.near) ? e.near : null; // a refreshed chunk has dropped its meshes
+    const [cx, cz] = k.split('_').map(Number), away = Math.hypot(Math.max(0, Math.abs(p.x - (cx + 0.5) * CH) - half), Math.max(0, Math.abs(p.z - (cz + 0.5) * CH) - half)), room = near ? 1.4 : 1;
+    const want = !!(d && d.parked && V.q !== 'light' && away < CAR_NEAR * room && p.y < CAR_LOW * room);
+    if (want && !near && !built) {
+      const g = nearCars(d.parked); built = true;
+      if (g) { near = new THREE.Mesh(toGeometry(g), V.mats.solid); near.renderOrder = 10; near.castShadow = near.receiveShadow = true; near.userData.layer = 'detail-cars-near'; near.userData.tier = [1, 2]; V.scene.add(near); e.meshes.push(near); }
+    } else if (!want && near) { V.scene.remove(near); near.geometry.dispose(); e.meshes = e.meshes.filter((m) => m !== near); near = null; }
+    if (e.lean && near !== (e.near || null)) lean(e.entry, e.meshes); // counted, and let go once drawn, like the rest of a phone's chunk
+    e.near = near; for (const m of e.meshes) if (m.userData.layer === 'detail-cars') m.visible = V.q !== 'light' && !near;
+  }
+}
+
+// where a failure's flag stands on the street: a step out from its building's front and beside the door, or at its bus stop; how far that is from
+// the eye, how many screen pixels a metre is there, and whether a building stands between. Worked out again once the eye has moved half a metre
+function flagOnStreet(p) {
+  const e = V.camera.position, key = Math.round(e.x * 2) + ',' + Math.round(e.y * 2) + ',' + Math.round(e.z * 2) + ',' + V.chunks.size;
+  let q = p._st;
+  if (!q || q.key !== key) {
+    let x = p.x, z = p.z;
+    if (!p.stop) { const c = V.chunks.get(ckey(Math.floor(x / CH), Math.floor(z / CH))), b = c && c.list.find((o) => o.building_id === p.key); if (b) { const cs = Math.cos(b.ry), sn = Math.sin(b.ry), v = -b.d / 2 - 1; x = b.x + 1.6 * cs + v * sn; z = b.z - 1.6 * sn + v * cs; } }
+    const d = Math.hypot(x - e.x, z - e.z); let clear = d < 420;
+    if (clear) { const to = new THREE.Vector3(x - e.x, 3 - e.y, z - e.z), L = to.length(); clear = !rayBuilding(new THREE.Ray(e.clone(), to.normalize()), L - 0.3); }
+    q = p._st = { key, x, z, d, clear, pxPerM: 0 };
+  }
+  const deep = Math.max(0.5, (q.x - e.x) * -V.camera.matrixWorld.elements[8] + (q.z - e.z) * -V.camera.matrixWorld.elements[10]); // depth along the view
+  q.pxPerM = (V.camera.projectionMatrix.elements[5] * V.H) / 2 / deep; return q;
 }
 
 // ---------- camera ----------
@@ -617,6 +666,9 @@ const FullView = {
     if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } V.shadowKey = '';
   },
   onRecord() {},
+  street: () => 1 - sstep(12, HLOW, V.cam.h), // how far down on the street the camera is, for the failure flags
+  streetPin: flagOnStreet,
+  _flags: () => V.records.shownFlags(), // tests
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
   // movers (decision 3.37): the nearest figure within a screen radius, hover, follow for a few seconds, and counts

@@ -824,6 +824,24 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
 - **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
 
+### 3.85 The street at eye level: signs name who is there, and cars look like cars
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On Balanced and High, a building is lettered with its landmark's name, or else with the name of the organization at its address, the same name its records carry. This widens 3.36, where only landmarks were lettered: 137 of the 1,820 organizations stood in a named landmark, and the other storefronts were blank. All 1,736 buildings that hold an organization now have a sign. The branch is left off ("Copper Kettle Coffee", not "Copper Kettle Coffee – Eastgate"), and a chain has one look everywhere.
+- **Where signs go:** on a shop's board, over an office's door, above a workshop's high windows, and on two posts beside the walk for churches, schools and clinics with a front yard. Shops are in color; offices, churches, schools and workshops are plainer.
+- **Cars:** a parked car has two forms of the same size. The near one, about 120 triangles, has a shaped body, windows, wheels and lights, and is drawn within 110 m of the camera when it is below 90 m. The far one is about 20 triangles, less than most parked cars cost before. Moving cars take the near shape. A parked car's windows no longer light up at night.
+- **Fixed on the way:** at eye height, grass could disappear in some views and leave the sky's color, because the ground was one 140 km square. It is now drawn in 5 km squares.
+- **Cost:** No new file and no new data. Lettering uses about 25 MB more texture memory Downtown on a desktop, and a quarter of that per name on a phone; pages of names nobody nearby uses are freed. Light draws none of it, except the moving cars' shape. Test: tests/viewer/street-signs-cars.test.cjs.
+- **Who:** Jason, "bring them into the ongoing work", on Claude's list of fidelity ideas; built by Claude. **When:** 2026-12-26.
+
+### 3.86 On the street, failure flags are real flags
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** At eye level a failure's flag stands at its building's door or its bus stop, 3.4 m tall, so it gets smaller with distance, buildings hide the ones behind them, and none is drawn past 400 m. From above nothing changes: every flag that is up shows, at one size. Between 40 m and 12 m up, each flag moves from one form to the other.
+- **Why:** Every flag in the county used to line up along the horizon and hide the street. On a Downtown street at 2:08 pm, 122 flags are up and 2 stand in sight.
+- **Still counted:** The Failures number counts every failure, drawn or not, and all the flags are there again from above and on the map sheet.
+- **Considered:** Far flags drawn small but through buildings; flags close together joined into one with their total.
+- **Cost:** A sight line is worked out for flags within 420 m, again only when the eye has moved half a meter. Test: tests/viewer/street-flags.test.cjs.
+- **Who:** Jason, option A from pictures of all three side by side; built by Claude. **When:** 2026-12-26.
+
 ### 3.87 Each day has its own sun, season and weather
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** Both cities draw the date and weather of the day they show. Until now all 19 days were drawn as March 3. One file, `city/day-look.js`, reads the run's date and weather from the manifest and gives both cities the sun's path at 39° N (with daylight time), the leaves, lawns, crops and fallen leaves of that week, and the storm's or the heat wave's sky.
