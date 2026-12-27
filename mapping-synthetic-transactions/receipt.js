@@ -6,12 +6,18 @@
 // data file grows. The total and who paid are the record's; the items are an estimate, and the page must say so.
 //
 // Prices: BLS Average Price Data, U.S. city average, November 2026 (sources/derived/bls_average_prices_2026-11.csv), per pound, dozen, gallon or half gallon. Only foods BLS
-// priced that month are here. A package's price is its weight times the price per pound. No price is ever bent to fit: the
+// priced that month are here. BLS averages every package size and counts sale prices, so a small package came out low (Jason, Dec 26).
+// Two adjustments (sources/derived/receipt_price_index.csv): a package smaller than the amount BLS prices costs more per ounce, and
+// every price moves with USDA's forecast from November 2026 to the record's month. No price is ever bent to fit the total: the
 // weight of the bananas or the loose potatoes closes the gap. In a big cart, what these foods can't fill is one line, "Everything
 // else", because BLS has no price for it.
 // The same record always gives the same cart. Household size sets how many of each; nothing else about a household is used.
 (function () {
-  const PRICES = 'U.S. average prices, Bureau of Labor Statistics, November 2026';
+  const INDEX = { size: -.6, year: .023 };
+  // months since November 2026, for a record's date ('2027-03-03...'); no date is November 2026
+  const months = (iso) => { const m = /^(\d{4})-(\d\d)/.exec(iso || ''); return m ? Math.max(0, (m[1] - 2026) * 12 + +m[2] - 11) : 0; };
+  // dollars, to the cent: for one package, or for a pound of a food sold by weight
+  const price = (it, on) => Math.round(it[1] * (it[2] ? it[2] * (it[2] < 1 ? Math.pow(it[2], INDEX.size) : 1) : 1) * Math.pow(1 + INDEX.year, months(on) / 12) * 100) / 100;
   // [name, price per unit, units in a package (0: sold by weight), most a household of four takes, pounds when weighed, WIC, fresh, chance]
   const FOODS = [
     ['Milk, 1 gallon', 4.187, 1, 3, 0, 1, 0, .8], ['Eggs, 1 dozen', 2.301, 1, 2, 0, 1, 0, .75], ['White bread, 20 oz', 1.875, 1.25, 2, 0, 0, 0, .7],
@@ -35,12 +41,12 @@
     const people = Math.max(1, Math.min(8, o.size || 2)), f = Math.max(.6, Math.min(1.6, people / 4)), used = new Set(o.skip || []), lines = [];
     let left = total;
     const take = (it, n, lb) => {
-      const c = cents(it[1] * (it[2] ? it[2] : lb)) * n; if (c > left || c <= 0) return false;
-      lines.push({ name: it[0], qty: n, lb: it[2] ? 0 : lb, unit: it[1], cents: c }); used.add(it[0]); left -= c; return true;
+      const p = price(it, o.on), c = cents(it[2] ? p : p * lb) * n; if (c > left || c <= 0) return false;
+      lines.push({ name: it[0], qty: n, lb: it[2] ? 0 : lb, unit: p, cents: c }); used.add(it[0]); left -= c; return true;
     };
     const pool = FOODS.filter((it) => it[7] && !used.has(it[0]) && (!o.wic || it[5]) && (o.fresh !== false || !it[6])).map((it) => [it, Math.pow(r(), 1 / it[7])]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
     for (const n of o.first || []) { const it = FOODS.find((x) => x[0] === n); if (it && !used.has(n)) take(it, 1); }
-    const [cl, unit] = CLOSERS.find((c) => !used.has(c[0])) || CLOSERS[0], most = cents(unit * (total < 1500 ? 2.5 : 1.5 + people * .6)), least = Math.min(total, cents(unit * .4));
+    const closer = CLOSERS.find((c) => !used.has(c[0])) || CLOSERS[0], cl = closer[0], unit = price(closer, o.on), most = cents(unit * (total < 1500 ? 2.5 : 1.5 + people * .6)), least = Math.min(total, cents(unit * .4));
     let extras = o.extras == null ? Infinity : o.extras;
     for (const round of [1, 2]) for (const it of pool) { // the first time round takes one of each; later rounds a bigger cart
       if (left <= most || extras <= 0) break;
@@ -58,7 +64,7 @@
     return lines;
   }
   // opts: size (people in the household), wic (only foods WIC covers), fresh (false: a store without fresh meat and produce),
-  // skip (names already on the other half of the same trip). Returns the lines, or null for
+  // skip (names already on the other half of the same trip), on (the record's date, for the price index). Returns the lines, or null for
   // a total under a dollar.
   function cart(seed, dollars, opts = {}) {
     const total = cents(dollars); if (!(total >= 100)) return null;
@@ -87,7 +93,7 @@
     const parts = [], seen = new Set(skip);
     for (const q of snap === rest ? [r] : [snap, rest]) if (q) {
       const wic = /wic_purchase$/.test(q.job_category), few = /^Milk, bread and one or two extras/.test(q.narrative || '');
-      const lines = cart(q.record_id, q.amount_gross, { size, wic, fresh: !dry, skip: [...seen], first: few ? [q.amount_gross < 12 ? 'Milk, half gallon' : 'Milk, 1 gallon', 'White bread, 20 oz'] : [], extras: few ? 1 : null });
+      const lines = cart(q.record_id, q.amount_gross, { on: q.timestamp_local, size, wic, fresh: !dry, skip: [...seen], first: few ? [q.amount_gross < 12 ? 'Milk, half gallon' : 'Milk, 1 gallon', 'White bread, 20 oz'] : [], extras: few ? 1 : null });
       if (!lines) return null;
       for (const l of lines) if (!l.other) seen.add(l.name);
       parts.push({ rec: q, by: wic ? 'WIC' : q === snap ? 'SNAP' : '', lines, cents: cents(q.amount_gross) });
@@ -118,6 +124,6 @@
     const hours = (ms(t.posted_at) - ms(at)) / 36e5;
     return { steps, call: more > 0 && hours > 0 ? { time: span(hours), more: `${usd(more)} more than ${gas ? 'the gas cost' : 'the final charge'}`, end: r.payment_method === 'credit' ? 'counted against the card’s limit.' : 'couldn’t be spent.' } : null, ledTo: t.led_to || '' };
   }
-  const API = { cart, trip, has, settle, PRICES, FOODS, CLOSERS };
+  const API = { cart, trip, has, settle, price, INDEX, FOODS, CLOSERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else window.MVReceipt = API;
 })();

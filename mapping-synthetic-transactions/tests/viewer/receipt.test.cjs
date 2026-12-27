@@ -10,6 +10,14 @@ const SHOTS = process.env.MV_SHOTS, M = require('../../receipt.js');
 const prices = new Set(fs.readFileSync(path.join(ROOT, 'sources/derived/bls_average_prices_2026-11.csv'), 'utf8').match(/,\d+\.\d{3},U\.S\. city/g).map((x) => +x.split(',')[1]));
 for (const it of [...M.FOODS, ...M.CLOSERS]) assert.ok(prices.has(it[1]), `${it[0]} has a sourced price`);
 
+// ---- the index: the sourced factors, small packages dearer per ounce, prices moved to the record's month
+const index = Object.fromEntries(fs.readFileSync(path.join(ROOT, 'sources/derived/receipt_price_index.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(',').slice(0, 2)));
+assert.deepStrictEqual([M.INDEX.size, M.INDEX.year], [+index.size_power, +index.yearly_change]);
+const food = (n) => M.FOODS.find((it) => it[0] === n), at = (n, on) => M.price(food(n), on);
+assert.strictEqual(at('Milk, 1 gallon'), 4.19); assert.strictEqual(at('Milk, 1 gallon', '2027-11-03'), 4.28);
+assert.ok(at('Milk, half gallon') > at('Milk, 1 gallon') / 2 && at('Milk, half gallon') < at('Milk, 1 gallon'));
+assert.ok(M.FOODS.every((it) => M.price(it) >= Math.round(it[1] * (it[2] || 1) * 100) / 100 - .001), 'the index never lowers a price');
+
 // ---- the steps
 const gas = { job_category: 'transportation.gas_fill_up', payment_method: 'debit', amount_paid_by_user: 44.03, timestamp_local: '2027-03-03T05:02:00' };
 const g = M.settle(gas, { held_amount: '125.00', charged_at: '2027-03-03T05:08:00', posted_at: '2027-03-04T03:00:00' });
@@ -46,7 +54,7 @@ assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle(
     const sheet = async (id) => { await page.evaluate((i) => { App.setPlaying(false); App.seek(H.recById.get(i)._t + 0.01); App.select(i, null); }, id); await page.waitForFunction((i) => { const t = App.Sheet.stack[App.Sheet.stack.length - 1]; return t && t.id === i; }, id); await page.waitForTimeout(500); return page.textContent('#sheet-body'); };
     const shot = async (n) => { if (SHOTS) { await page.evaluate(() => { const h = document.querySelector('.paper,.steps'); h.previousElementSibling.scrollIntoView(); }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
     let t = await sheet(all.snap);
-    for (const w of ['Receipt for the whole trip', 'Total', 'SNAP paid', 'Paid by debit card', 'The items are an estimate', 'November 2026']) assert.ok(t.includes(w), `the SNAP trip says ${w}`);
+    for (const w of ['Receipt for the whole trip', 'Total', 'SNAP paid', 'Paid by debit card', 'The items are an estimate', 'November 2026', 'adjusted for small packages']) assert.ok(t.includes(w), `the SNAP trip says ${w}`);
     assert.ok(!t.includes('Breakdown'), 'the receipt takes the breakdown’s place'); await shot('receipt-390');
     t = await sheet(all.wic); assert.ok(t.includes('WIC paid')); await shot('wic-390');
     const over = await page.evaluate(() => document.querySelector('#sheet-body').scrollWidth - document.querySelector('#sheet-body').clientWidth); assert.ok(over <= 0, 'nothing runs off the side');

@@ -2697,7 +2697,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const line = (l, p) => `<div><dt>${esc(l.name)}${mark(p)}${l.lb ? `<small>${l.lb.toFixed(2)} lb at ${H.fmtMoney(l.unit)}</small>` : l.qty > 1 ? `<small>${l.qty} at ${usd(l.cents / l.qty)}</small>` : l.other ? '<small>Not itemized</small>' : ''}</dt><dd>${usd(l.cents)}</dd></div>`;
     const by = (p) => (p.by ? `${p.by} paid${p.by === 'SNAP' ? ' <span class="s" aria-hidden="true">S</span>' : ''}` : p.rec.payment_method === 'cash' ? 'Paid in cash' : `Paid by ${esc((H.methodLabel(p.rec) || 'the household').replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))}`);
     return `<h3>${t.parts.length > 1 ? 'Receipt for the whole trip' : 'Receipt'}</h3><dl class="paper">${t.parts.map((p) => p.lines.map((l) => line(l, p)).join('')).join('')}<div class="tot"><dt>Total</dt><dd>${usd(t.cents)}</dd></div>${t.parts.map((p) => `<div><dt>${by(p)}</dt><dd>${usd(p.cents)}</dd></div>`).join('')}</dl>
-      <p class="dim small">The total is from the record. The items are an estimate that adds up to it, at U.S. average prices (Bureau of Labor Statistics, November 2026).</p>`;
+      <p class="dim small">The total is from the record. The items are an estimate that adds up to it, at U.S. average prices (Bureau of Labor Statistics, November 2026), adjusted for small packages and for the date.</p>`;
   }
   // how a card payment settled, step by step (receipt.js); nothing on a day without card_timing.csv
   function settleHTML(r) {
