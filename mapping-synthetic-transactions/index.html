@@ -986,14 +986,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const i = PLAN.dwell.length; PLAN.dwell.push({ tile: F.t, x: b.x, z: b.z, top: b.top, fi: b.fi, rep: CUR ? CUR.rep : null }); if (b.fi >= 0) PLAN.foot[b.fi].dw = i;
     if (CUR) CUR.i = i; return i;
   }
+  const leafy = (n0, x, z, s) => { const tr = { x, y: Y0, z, s, w: s * SCL, tile: cur }; for (let i = n0; i < PLAN.parts.length; i++) PLAN.parts[i].tr = tr; }; // the parts of one tree that drops its leaves: on a bare day a modeled tree stands in for them (winterTrees)
   function tree(x, z, s = 1, kind) {
     const conifer = kind === 'conifer' || (kind == null && R() < 0.28);
-    put('cyl', x, Y0, z, 0.011 * s, 0.07 * s, 0.011 * s, '#6b4a32', 0, 'bark');
+    const n0 = PLAN.parts.length; put('cyl', x, Y0, z, 0.011 * s, 0.07 * s, 0.011 * s, '#6b4a32', 0, 'bark');
     if (conifer) put('cone', x, Y0 + 0.04 * s, z, 0.055 * s, 0.2 * s, 0.055 * s, pick(['#2f5d34', '#3a6b3c', '#2c5530']), 0, 'leaf');
     else {
       const g = pick(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a', '#7aad4a']);
       put('ball', x, Y0 + 0.13 * s, z, 0.08 * s, 0.085 * s, 0.08 * s, g, 0, 'leaf');
       if (R() < 0.6) put('ball', x + 0.035 * s, Y0 + 0.1 * s, z + 0.025 * s, 0.055 * s, 0.055 * s, 0.055 * s, g, 0, 'leaf');
+      leafy(n0, x, z, s);
     }
   }
   const CARC = ['#e63946', '#457b9d', '#f1faee', '#1d3557', '#e9c46a', '#2a9d8f', '#9aa5b1', '#2b2d42', '#c9ada7'];
@@ -1632,7 +1634,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (RD() < 0.12) { const [x, z] = at((RD() - 0.5) * 0.6); put('cyl', x, Y0 + 0.022, z, 0.008, 0.022, 0.008, RD() < 0.7 ? '#c0392b' : '#4a5a6a', 0, 'paint'); }
         if (main && side.d === 'D1' && side.kind === 'lot') for (const u of [-0.3, 0.3]) {
           const [x, z] = at(u); put('flat', x, Y0 + 0.022, z, 0.06, 0.003, 0.06, '#6b5440', 0, 'conc');
-          put('cyl', x, Y0, z, 0.008, 0.05, 0.008, '#6b4a32', 0, 'bark'); put('ball', x, Y0 + 0.095, z, 0.055, 0.06, 0.055, pick2(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a']), 0, 'leaf');
+          const n0 = PLAN.parts.length; put('cyl', x, Y0, z, 0.008, 0.05, 0.008, '#6b4a32', 0, 'bark'); put('ball', x, Y0 + 0.095, z, 0.055, 0.06, 0.055, pick2(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a']), 0, 'leaf'); leafy(n0, x, z, 0.72);
         }
         if (!main && (t.x + t.y) % 3 === 0 && sg === 1) { const [x, z] = at(0); lamp(x, z); }
       }
@@ -4503,6 +4505,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 // on it and nothing past it (Dec 2–3, 2026: the land past the board was removed, and the board stands on its own). Focus blur is still the v3 band.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { grown, lost, GONE, HABITS } from './city/trees.js';
 
 const col = (h) => new THREE.Color(h);
 const Y0 = H.Y0, W2 = H.W2;
@@ -4594,7 +4597,7 @@ function makeRadialTex() {
 // ---------- materials: one per class, grain in world space so nothing is a flat colour ----------
 let NOISE, RADIAL, REAL, GROUND, carLight;
 // Nov 26 fidelity pass: one set of uniforms drives leg swing, tree sway and cloud shadows; all three are 0 under reduced motion
-const FID = { uTime: { value: 0 }, uWalk: { value: 1 }, uLife: { value: 1 }, uCloud: { value: 0 } };
+const FID = { uTime: { value: 0 }, uPxM: { value: 0 }, uWalk: { value: 1 }, uLife: { value: 1 }, uCloud: { value: 0 } };
 const VN_GLSL = `
   float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -4603,13 +4606,18 @@ const VN_GLSL = `
 `;
 const CLOUD_K = 0.17; // noise cells about 6 tiles wide, so one cloud shadow spans two or three blocks
 // kind: what the season and the snow do to it (city/day-look.js): 'any' (a wall, a roof, the ground), 'leaf', 'evergreen', 'crop' (field rows), 'plain' (snow only)
+// sway: true for a crown, 'branch' for a bare tree, which bends from its foot and is drawn no thinner than its distance can show
 function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
   mat.userData.grain = { value: amount };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNoise = { value: NOISE }; sh.uniforms.uGrain = mat.userData.grain; sh.uniforms.uGScale = { value: scale };
     Object.assign(sh.uniforms, FID, DAY.U);
     // trees in the wind (crowns only): a slow gust and a faster sway, phase from the instance's position, strongest at the top; flat pieces (crop rows) stay put
-    const swayGLSL = sway ? `#include <begin_vertex>
+    const swayGLSL = sway === 'branch' ? `#include <begin_vertex>
+      float ir = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), sc = length(instanceMatrix[1].xyz), bend = transformed.y * transformed.y / 50.0;
+      float vd = -(modelViewMatrix * instanceMatrix * vec4(transformed, 1.0)).z; transformed += objectNormal * min(0.13, 0.02 + uPxM * vd * 0.5 / sc);
+      float gust = 0.55 + 0.45 * sin(uTime * 0.45 + ir * 6.0);
+      transformed.x += sin(uTime * 1.9 + ir * 20.0) * 0.12 * uLife * gust * bend; transformed.z += cos(uTime * 1.4 + ir * 13.0) * 0.09 * uLife * gust * bend;` : sway ? `#include <begin_vertex>
       float ir = 0.0, crown = 0.0;
       #ifdef USE_INSTANCING
         ir = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
@@ -4618,7 +4626,7 @@ function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
       float gust = 0.55 + 0.45 * sin(uTime * 0.45 + ir * 6.0);
       transformed.x += sin(uTime * 1.9 + ir * 20.0) * 0.07 * uLife * gust * (transformed.y + 1.0) * crown;
       transformed.z += cos(uTime * 1.4 + ir * 13.0) * 0.05 * uLife * gust * (transformed.y + 1.0) * crown;` : '#include <begin_vertex>';
-    sh.vertexShader = (sway ? 'uniform float uTime; uniform float uLife;\n' : '') + 'varying vec3 vWPos; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', swayGLSL).replace('#include <project_vertex>', `#include <project_vertex>
+    sh.vertexShader = (sway ? 'uniform float uTime; uniform float uLife; uniform float uPxM;\n' : '') + 'varying vec3 vWPos; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', swayGLSL).replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wp0 = vec4(transformed, 1.0); vTree = 0.5;
       #ifdef USE_INSTANCING
         wp0 = instanceMatrix * wp0;${kind === 'leaf' ? ' vTree = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453); /* one number a crown */' : ''}
@@ -4651,7 +4659,7 @@ function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
         diffuseColor.rgb = c;
       }`);
   };
-  mat.customProgramCacheKey = () => 'grain' + scale + (sway ? 's' : '') + kind;
+  mat.customProgramCacheKey = () => 'grain' + scale + (sway ? 's' : '') + (sway === 'branch' ? 'b' : '') + kind;
   return mat;
 }
 // a day whose crowns are thin: the leaf material and its shadow get gaps (compiled in only then: a shader that can discard is slower on phones)
@@ -4670,11 +4678,34 @@ function leafShadow() {
   return m;
 }
 let dayRev = -1;
+// A tree that has dropped its leaves is a modeled one (city/trees.js, decision 3.94), standing where its crown and trunk stood. Which trees those are
+// follows the number the leaf shader gives each crown, and a tree counts once nearly all its leaf is gone.
+const winter = { meshes: [], on: 0 }, NONE = new THREE.Matrix4().makeScale(0, 0, 0);
+function winterTrees() {
+  for (const m of winter.meshes) { scene.remove(m); m.dispose(); } winter.meshes = []; winter.on = 0;
+  const F = Math.fround, leaf = DAY.D.leaf, bare = new Map(), sets = new Map();
+  for (const im of kitMeshes) {
+    const trs = im.userData.trees; if (!trs) continue; const whole = im.userData.whole || (im.userData.whole = im.instanceMatrix.array.slice());
+    trs.forEach((tr, i) => {
+      if (!tr) return;
+      if (!bare.has(tr)) { const n = Math.sin(F(F(tr.x) * F(12.9898)) + F(F(tr.z) * F(78.233))) * 43758.5453, r = n - Math.floor(n), b = leaf < 0.97 && lost(r, leaf) > GONE; bare.set(tr, b); if (b) { const k = HABITS[Math.floor(r * 977) % 3] + '|' + (Math.floor(r * 7919) % 3); (sets.get(k) || sets.set(k, []).get(k)).push([tr, r]); } }
+      if (bare.get(tr)) im.setMatrixAt(i, NONE); else im.instanceMatrix.array.set(whole.subarray(i * 16, i * 16 + 16), i * 16);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  }
+  for (const [k, list] of sets) {
+    const [form, v] = k.split('|'), g = grown(form, +v, true), geo = winter[k] || (winter[k] = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(g.pos.flat(), 3)).setAttribute('normal', new THREE.Float32BufferAttribute(g.nrm.flat(), 3)).setIndex(g.idx));
+    const im = new THREE.InstancedMesh(geo, REAL.branch, list.length);
+    list.forEach(([tr, r], i) => { const q = 0.0285; im.setMatrixAt(i, tmpM.compose(tmpP.set(tr.x, tr.y, tr.z), tmpQ.setFromAxisAngle(UP, r * 40), tmpS.set(tr.w * q, tr.s * q, tr.w * q))); im.setColorAt(i, tmpC.setRGB(0.2 + 0.05 * ((r * 31) % 1), 0.15 + 0.035 * ((r * 31) % 1), 0.11 + 0.02 * ((r * 31) % 1))); });
+    im.castShadow = im.receiveShadow = true; im.raycast = () => {}; scene.add(im); winter.meshes.push(im); winter.on += list.length;
+  }
+}
 function applyDay() { // the run's date and weather arrive with its manifest, after the first frames
   if (dayRev === DAY.D.rev) return; dayRev = DAY.D.rev;
-  const bare = DAY.D.bare, L = REAL.leaf;
+  const bare = DAY.D.bare && DAY.D.leaf > 0.05, L = REAL.leaf; // in winter no crown is left to thin
   if (!!(L.defines && L.defines.MV_BARE) !== bare) { L.defines = L.defines || {}; if (bare) L.defines.MV_BARE = ''; else delete L.defines.MV_BARE; L.needsUpdate = true; }
   for (const m of kitMeshes) if (m.material === L) m.customDepthMaterial = bare ? (leafShadow.mat || (leafShadow.mat = leafShadow())) : undefined;
+  winterTrees();
   if (DAY.D.snow && !flakes) { flakes = DAY.makeFlakes(THREE, 1800); scene.add(flakes); }
   shadowSun.set(1e9, 0, 0); lastWinKey = '';
 }
@@ -4694,6 +4725,7 @@ function makeMaterials() {
     evergreen: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true, 'evergreen'),
     crop: grainy(std({ roughness: 0.86, envMapIntensity: 0.6 }), 0.16, 2.3, false, 'crop'),
     bark: std({ roughness: 0.95, envMapIntensity: 0.6 }),
+    branch: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.2, 5.0, 'branch', 'plain'),
     water: std({ roughness: 0.04, metalness: 0.3, envMapIntensity: 1.6 }),
     wood: grainy(std({ roughness: 0.85, envMapIntensity: 0.6 }), 0.25, 4.0),
   };
@@ -4739,7 +4771,7 @@ function build() {
       const c = col(pt.c); im.setColorAt(i, m === 'paint' || m === 'glass' ? c : jitter(c, jr, m === 'leaf' || m === 'evergreen' ? 0.22 : 0.12));
     });
     im.castShadow = k !== 'flat' || m === 'glass'; im.receiveShadow = true;
-    im.userData.tiles = list.map((pt) => pt.tile);
+    im.userData.tiles = list.map((pt) => pt.tile); if (list.some((pt) => pt.tr)) im.userData.trees = list.map((pt) => pt.tr);
     scene.add(im); kitMeshes.push(im);
   }
   // windows: glass that reflects the sky, and an emissive layer for lit rooms after dark
@@ -5967,7 +5999,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     if (follow.a.dead || S.rm || performance.now() > follow.until) follow = null;
     else { const k = 1 - Math.exp(-dtReal * 4); App.cam.x += (follow.a.obj.position.x - App.cam.x) * k; App.cam.z += (follow.a.obj.position.z - App.cam.z) * k; }
   }
-  FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp;
+  FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp; FID.uPxM.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
   updateLegs();
   if (dtAnim > 0) { transit(dtAnim, S.t); castersMoved = true; }
   // a paycheck lands: the employer's windows flash
@@ -6112,6 +6144,7 @@ window.MiniView = {
   // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
   labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
   labelBytes: () => { let b = 0; for (const l of labelList) { const i = l.material.map.image; b += i.width * i.height * 4 * (4 / 3); } return { n: labelList.length, bytes: b }; }, // the chips' textures, mipmaps included, for the tests and the notes
+  winterTrees: () => ({ bare: winter.on, meshes: winter.meshes.length }), // the modeled bare trees standing now, for the tests
   info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio(), collar: collar ? collar.cv.width : 0 },
   size: () => [W, Hh],
 };

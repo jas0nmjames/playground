@@ -909,6 +909,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** no new shapes. Four bytes for each corner of the detailed buildings near the camera, filled once when the day's records are in. Test: tests/viewer/day-lights.test.cjs.
 - **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
 
+### 3.94 A winter tree is modeled, not cut out of its summer crown
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a day with no leaves, both cities draw a modeled tree: a trunk that forks into limbs and branches, with no round crown. There are three shapes (spreading like an oak, a vase like an elm, upright like a tulip tree), mixed along a street, each turned and scaled its own way. They stand exactly where the summer trees do, sway less, and hold snow on their limbs. Hedges and foundation shrubs stay green in winter, as yews and boxwoods do. One file, `city/trees.js`.
+- **Why:** A call made by eye. [3.87](#387-each-day-has-its-own-sun-season-and-weather) cut gaps in the summer crown, so a bare tree still read as a ball. Jason: "weird circular balls as opposed to a proper tree with no leaves."
+- **What stays:** Spring, summer and fall. A tree is modeled bare only once nearly all its leaf is gone, so the published days from July to November are drawn as before.
+- **Considered:** Flat branch cutouts (light to run, but flat up close and from above) and thinning the old pattern (still a ball). For the shape, one kind for every tree.
+- **Cost:** On a bare day, about 3.5% more shape data over a spread of chunks, and 38.3 MB against 37.2 MB on a phone-sized screen in the Inner suburbs. No crown is cut by the shader any more in winter, and the frame there took no longer (Chromium, software drawing). Not measured on an iPhone. Tests: tests/viewer/winter-trees.test.cjs, day-look.test.cjs.
+- **Who:** Jason; built by Claude. **When:** 2026-12-26.
+
 ### 3.95 On the street, one finger walks
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
 - **Decided:** At street level in Full scale (below about 40 m, where Back up shows) a one-finger or mouse drag walks: down pulls the road toward you and carries you forward, up takes you back, sideways turns you where you stand. A flick keeps you going for a moment. A trackpad swipe and the arrow keys do the same. Once at eye level, spreading two fingers, the + button and scrolling in walk on ahead, where they used to do nothing; the rest of the scroll or pinch that brought you down is let go, so you still stop at the spot you aimed for. Looking up or down takes two fingers, or a right-button or Shift drag. This replaces the one-finger look of [3.72](#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor); the rest of 3.72 stands.
