@@ -120,13 +120,29 @@ def income_mix(H):
     return ";".join("%s:%.2f" % (k, v / tot) for k, v in sorted(parts.items(), key=lambda x: -x[1]) if v / tot >= .005)
 
 
+def usual_shift(p, cfg):
+    """When the person's job usually runs, from the standing schedule, so it is the same on every day: day, evening, night,
+    varies or none. With NIGHT_STUDENTS a school child's night job counts as evening, since they never work overnight on a
+    school night."""
+    if p.emp not in ("employed_full_time", "employed_part_time", "self_employed") or p.sched is None:
+        return "none"
+    if p.sched in ("night",) or (p.sched in ("shift3", "shift12") and p.slot == 3):
+        return "evening" if cfg.get("NIGHT_STUDENTS") and (p.age < 18 or p.student in ("public_k12", "private_k12")) else "night"
+    if p.sched in ("eve", "late") or (p.sched == "shift3" and p.slot == 2):
+        return "evening"
+    if p.sched in ("var", "gig"):
+        return "varies"
+    return "day"
+
+
 def write_tables(sim, out, tagger=None):
     os.makedirs(out, exist_ok=True)
     w8 = "%.3f" % (1.0 / sim.scale)
+    v3 = sim.cfg.get("V3_PEOPLE")
     with open(os.path.join(out, "households.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["household_id", "district", "weight", "household_type", "size", "annual_income", "income_source_mix", "alice_status", "banked_status",
-                    "housing_tenure", "monthly_housing_cost", "vehicles", "internet_at_home", "primary_language", "notes"] + (["block_id"] if tagger else []))
+                    "housing_tenure", "monthly_housing_cost", "vehicles", "internet_at_home", "primary_language", "notes"] + (["home_value", "home_equity", "retirement_savings"] if v3 else []) + (["block_id"] if tagger else []))
         for H in sim.households:
             notes = list(H.notes)
             if H.snap:
@@ -134,17 +150,18 @@ def write_tables(sim, out, tagger=None):
             if H.fragile:
                 pass
             w.writerow([H.hid, H.district, w8, H.htype, len(H.members), int(round(H.income)), income_mix(H), H.alice, H.banked, H.tenure, int(H.housing_cost),
-                        H.vehicles, H.internet, H.lang, ";".join(notes)] + ([tagger.household_block(H.hid)] if tagger else []))
+                        H.vehicles, H.internet, H.lang, ";".join(notes)] + ([H.assets["home_value"], H.assets["home_equity"], H.assets["retirement"]] if v3 else []) + ([tagger.household_block(H.hid)] if tagger else []))
     with open(os.path.join(out, "persons.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["person_id", "household_id", "age", "birth_cohort", "sex", "race_ethnicity", "relationship_to_head", "education", "disability", "health_coverage",
                     "employment_status", "occupation", "employer_org_id", "industry_sector", "union_member", "work_schedule", "pay_cadence", "caregiver_for",
-                    "benefits_received"] + HELP_COLS)
+                    "benefits_received"] + HELP_COLS + (["usual_shift"] if sim.cfg.get("COMMUTE_LEGS") else []))
         helpcols, _ = help_jobs.person_columns(sim)
         for p in sim.persons:
             w.writerow([p.pid, p.hh.hid, p.age, "%s_%d" % (generation(p.by), p.by), p.sex, p.race, p.rel, EDU[p.edu] if p.edu is not None else "not_applicable",
                         p.dis, p.cov, p.emp, jobs.title(p), jobs.workplace(p).oid if jobs.workplace(p) is not None else "", C.SECNAME.get(p.sector, ""), "yes" if p.union else "no", p.wsched,
-                        p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"] + (helpcols[p.pid] if helpcols else ["no", "no", "none", "none", "none"]))
+                        p.cadence, ";".join(c.pid for c in p.care_for) or "none", ";".join(p.benefits) or "none"] + (helpcols[p.pid] if helpcols else ["no", "no", "none", "none", "none"])
+                       + ([usual_shift(p, sim.cfg)] if sim.cfg.get("COMMUTE_LEGS") else []))
     with open(os.path.join(out, "organizations.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["org_id", "name", "org_type", "sector", "district", "size_employees", "accepts", "hours", "notes"])
@@ -463,9 +480,13 @@ def write_summary(sim, S, path, n_detailed=0):
     A("| Adults who would cover a $400 emergency with cash or equivalent | 63%% | %.1f%% | threshold solved at %s in liquid funds, or $400 free on a card paid in full |" % (100 * S["can400"], fmt_money(sim.liq_mult)))
     below = S["alice"].get("poverty", 0) + S["alice"].get("alice", 0)
     A("| Households below the ALICE survival budget | roughly 4 in 10 | %.1f%% | %.1f%% in poverty plus %.1f%% ALICE |" % (100 * below, 100 * S["alice"].get("poverty", 0), 100 * S["alice"].get("alice", 0)))
-    A("| Median household income | not anchored | %s | 2027 dollars; estimate. SCF 2025 implies about $86,700. Reached by paying every worker x %.2f "
-      "their occupation's national pay (about 14%% above real pay) to make up for small households; compare households, not one job's pay |"
-      % (fmt_money(S["median_income"]), C.WAGE_SCALE))
+    if sim.cfg.get("V3_PEOPLE"):
+        A("| Median household income | not anchored | %s | 2027 dollars. SCF 2025 implies about $86,700. Pay is each occupation's national pay x %.2f, wage growth alone |"
+          % (fmt_money(S["median_income"]), C.WAGE_GROWTH))
+    else:
+        A("| Median household income | not anchored | %s | 2027 dollars; estimate. SCF 2025 implies about $86,700. Reached by paying every worker x %.2f "
+          "their occupation's national pay (about 14%% above real pay) to make up for small households; compare households, not one job's pay |"
+          % (fmt_money(S["median_income"]), C.WAGE_SCALE))
     lf = S["life"]
     A("| Births | 2.9 a day | %d | 10.7 per 1,000 residents a year |" % lf.get("births", 0))
     A("| Deaths | 2.5 a day | %d | 9.2 per 1,000 a year |" % lf.get("deaths", 0))
