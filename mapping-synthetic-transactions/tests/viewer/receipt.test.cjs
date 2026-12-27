@@ -36,13 +36,14 @@ assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle(
     await page.goto(url + '?intro=0'); await waitDay(page); await page.waitForFunction(() => App.Hash && App.Hash.ready, null, { timeout: 30000 });
     // ---- every receipt of the day
     const all = await page.evaluate(() => {
-      const out = { n: 0, bad: [], pairs: 0, other: 0, snap: null, wic: null, ms: 0, big: 0 }, t0 = performance.now();
+      const out = { n: 0, bad: [], pairs: 0, other: 0, snap: null, wic: null, ms: 0, big: 0, dry: 0, fresh: [] }, freshFoods = new Set(MVReceipt.FOODS.filter((it) => it[6]).map((it) => it[0])), t0 = performance.now();
       const at = (q) => { const o = []; for (let i = q._i + 1; i < H.records.length && H.records[i]._t < q._t + 20; i++) if (H.records[i].household_id === q.household_id) o.push(H.records[i]); return o; };
       const trip = (r) => MVReceipt.trip(r, { get: (id) => H.recById.get(id), after: at, size: r._hh.info.size, dry: r._to.dry });
       for (const r of H.records) {
         if (!MVReceipt.has(r)) continue; out.n++;
         const t = trip(r); if (!t) { out.bad.push(r.record_id + ' none'); continue; }
         for (const p of t.parts) { if (p.lines.reduce((a, l) => a + l.cents, 0) !== Math.round(p.rec.amount_gross * 100)) out.bad.push(r.record_id + ' sum'); for (const l of p.lines) { if (l.other) out.other++; out.big = Math.max(out.big, l.lb); if (l.cents <= 0) out.bad.push(r.record_id + ' line'); } }
+        for (const p of t.parts) if (p.rec === r && r._to.dry) { out.dry++; if (p.lines.some((l) => freshFoods.has(l.name))) out.fresh.push(r.record_id); }
         const names = t.parts.flatMap((p) => p.lines.filter((l) => !l.other).map((l) => l.name)); if (new Set(names).size !== names.length) out.bad.push(r.record_id + ' twice');
         if (t.parts.length > 1) { out.pairs++; const o = trip(t.parts.find((p) => p.rec !== r).rec); if (JSON.stringify(o.parts.map((p) => p.lines)) !== JSON.stringify(t.parts.map((p) => p.lines))) out.bad.push(r.record_id + ' halves'); if (!out.snap && t.parts[1].rec === r && r.payment_method === 'debit') out.snap = r.record_id; }
         if (!out.wic && r.payment_method === 'wic') out.wic = r.record_id;
@@ -51,6 +52,7 @@ assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle(
     });
     console.log(all);
     assert.deepStrictEqual(all.bad.slice(0, 10), []); assert.ok(all.n > 1000 && all.pairs > 100 && all.big <= 7);
+    assert.ok(all.dry > 100, 'dollar stores and gas stations are known'); assert.deepStrictEqual(all.fresh.slice(0, 10), [], 'and sell no fresh meat or produce');
     const sheet = async (id) => { await page.evaluate((i) => { App.setPlaying(false); App.seek(H.recById.get(i)._t + 0.01); App.select(i, null); }, id); await page.waitForFunction((i) => { const t = App.Sheet.stack[App.Sheet.stack.length - 1]; return t && t.id === i; }, id); await page.waitForTimeout(500); return page.textContent('#sheet-body'); };
     const shot = async (n) => { if (SHOTS) { await page.evaluate(() => { const h = document.querySelector('.paper,.steps'); h.previousElementSibling.scrollIntoView(); }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
     let t = await sheet(all.snap);

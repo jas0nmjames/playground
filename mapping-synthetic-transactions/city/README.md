@@ -12,6 +12,7 @@ decision 3.16 (one map control per view) overrides it for the map controls.
 |---|---|---|---|
 | `plan.js` | classic script, no WebGL | with the page | plan loaders, lookups, record ends on the plan, failure flags by building, the bridge to today's Miniature |
 | `day-look.js` | classic script, no WebGL | with the page, before the city | how a day looks: the sun by date, season, snow, cloud and haze, and the shader code both cities include |
+| `day-lights.js` | classic script, no WebGL | with the page, after `day-look.js` | whose window is whose and whether it is lit: the day's power outages, opening hours and night shifts, and the shader code Full scale uses for it |
 | `transit.js` | classic script, no WebGL, runs in Node | with the page | the buses (plan 1.9): `MVTransit.day()` (today's trips), `place(trip, minute, Drive)` (where a bus is), `ridersOf(trip)` (the ride records that fit it), `stopNear(x, z)` |
 | `fs-buses.js` | ES module | with `fullscale.js`, through `fs-movers.js` | Full scale's city and school buses and the bus stops, as instanced meshes |
 | `fullscale.js` (+ helpers it imports) | ES module (three.js) | on the first switch to Full scale, never on first load | the Full scale 3D city |
