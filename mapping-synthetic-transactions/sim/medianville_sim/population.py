@@ -45,6 +45,11 @@ class Person:
         self.k401 = self.prem = 0.0
         self.lunch, self.shift, self.cm, self.night = None, [], 0, False
 
+    @property
+    def has_job(self):
+        """Holds a job or works for themselves, whether or not today is a workday (works is today's)."""
+        return self.emp.startswith("employed") or self.emp == "self_employed"
+
 
 class Household:
     __slots__ = ("hid", "district", "htype", "members", "income", "alice", "banked", "tenure", "housing_cost", "vehicles",

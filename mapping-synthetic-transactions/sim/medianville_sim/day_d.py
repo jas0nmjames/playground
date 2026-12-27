@@ -101,9 +101,10 @@ def business_day(sim):
                 ws = rng.choice(food_ws)
                 r = rng.random()
                 terms = "cod" if (o.size < 12 and r < .45) else ("ach" if r < .65 else "net")
+                item = rng.choice(["eggs", "fryer oil", "chicken wings", "to-go containers", "romaine"]) if rng.random() < .08 else ""
                 b2b(rng.randint(300, 660), "foodservice_delivery", o, ws, amt, user=amt if terms != "net" else 0.0, method={"cod": "check", "ach": "ach", "net": "none"}[terms],
-                    outcome="partial" if terms == "net" else "completed", fr=(("out_of_stock",) if rng.random() < .08 else ()), tmin=rng.randint(10, 30),
-                    ctx=dict(org=ws.name, buyer=o.name, terms=terms, short=rng.choice(["eggs", "fryer oil", "chicken wings", "to-go containers", "romaine"])))
+                    outcome="partial" if terms == "net" else "completed", fr=(("out_of_stock",) if item else ()), tmin=rng.randint(10, 30),
+                    ctx=dict(org=ws.name, buyer=o.name, terms=terms, missing=item))
             elif k in ("grocery_full", "grocery_discount", "supercenter", "warehouse_club", "dollar", "grocery_indep", "home_center", "department"):
                 base = o.rev if o.rev > 0 else o.size * 900.0
                 amt = round(base * rng.uniform(.62, .80) * (1.0 if k != "grocery_indep" else .9), 2)

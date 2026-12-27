@@ -175,7 +175,7 @@ class Sim:
                          wait=rng.randint(25, 80), related=i, quiet_fail=0.0, fr=("price_spike",))
             else:
                 amt = round(rng.uniform(14, 38) * (1.6 if H.district in ("D5", "D6", "D3") else 1.0), 2)
-                self.pay(t + rng.randint(8, 20), P, H, W, None, "transportation", "ride_hail_trip", amt, channel="app", ctx=dict(why=why), tmin=rng.randint(15, 35),
+                self.pay(t + rng.randint(8, 20), P, H, W, None, "transportation", "ride_hail_trip", amt, channel="app", ctx=dict(why=why, org=self.X["x_ride1"].name), tmin=rng.randint(15, 35),
                          wait=rng.randint(6, 22), related=i, quiet_fail=0.0, to=self.X["x_ride1"])
             if commuting and P.emp != "self_employed" and P.wsched != "fixed" and rng.random() < .45:
                 hrs = rng.choice([1, 1.5, 2, 4, 8])

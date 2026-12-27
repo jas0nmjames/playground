@@ -369,7 +369,7 @@ def gen_public(sim, H, q):
                     if t0 is not None:
                         i0 = emit(t0, "failed_attempt", "public_services", kind, actor, H, actor, org, ben=p, tmin=10, miles=round(sim.dist(d, org.district) * 2, 1),
                                   mode="car" if H.vehicles else "ride_from_family_or_friend", outcome="rescheduled", fr=("hours_mismatch", "repeat_trip"),
-                                  ctx=dict(org=org.name, reason="the branch does not open until %d:%02d" % (org.open // 60, org.open % 60)))
+                                  ctx=dict(org=org.name, purpose=purpose, reason="the branch does not open until %d:%02d" % (org.open // 60, org.open % 60)))
                         if rng.random() < .55:
                             go(sim, q, actor, H, org, dur, AFT, lambda t, miles, mode, tfr, w, i0=i0, run=run: (run(t, miles, mode, tfr, w), sim.rows[-1].__setitem__(29, i0)),
                                wait=(0, 6))
@@ -464,7 +464,7 @@ def gen_public(sim, H, q):
         go(sim, q, P, H, org, 50, OFFICE,
            lambda t, miles, mode, tfr, w: emit(t, "public_service_encounter", "civic_legal", "legal_aid_consultation", P, H, org, P, ben=P, gross=315.0, third=315.0,
                                                payer="Legal Services Corporation grant and state bar foundation", fund="mixed", imputed=315.0, tmin=50 + w, wait=w, miles=miles,
-                                               mode=mode, fr=tfr, ctx=dict(org=org.name, matter=rng.choice(["an eviction notice", "a denied benefits claim", "a debt collection lawsuit", "a custody question", "a wage theft complaint"]))),
+                                               mode=mode, fr=tfr, ctx=dict(org=org.name, matter=rng.choice(["an eviction notice", "a denied benefits claim", "a debt collection lawsuit", "a custody question", "a wage theft complaint" if P.has_job else "a denied benefits claim"]))),
            wait=(5, 40))
     if cal["heating"] and (H.liheap or (H.alice == "poverty" and not H.util_incl)) and rng.random() < (.012 if H.liheap else .0012):
         org = sim.one("community_action")
@@ -709,7 +709,7 @@ def gen_money(sim, H, q):
                 t = sim.slot_soft(P, 4, ANY)
                 push(q, t, lambda t=t, P=P, W=W, amt=amt, fee=fee: (W.give("bank", amt - fee), emit(t, "transfer", "money_services", "earned_wage_advance", P, H, X["x_ewa"], P, channel="app",
                                                                                                         method="ach", gross=amt, user=fee, fee_type="instant_transfer_fee", fee=fee,
-                                                                                                        tmin=4, lens=("labor",), ctx=dict(amt="%.0f" % amt, fee="%.2f" % fee))))
+                                                                                                        tmin=4, lens=("labor",), ctx=dict(org=X["x_ewa"].name, amt="%.0f" % amt, fee="%.2f" % fee))))
         if low and H.vehicles and rng.random() < .000092 and sim.by_kind.get("title_loan"):   # Texas 2025: 8.1 new title loans per 1,000 a year (v1 .00013)
             org = sim.pick(("title_loan",), d, 12.0)
             amt = float(rng.choice([400, 600, 800, 1000, 1500]))
@@ -1108,7 +1108,7 @@ def gen_care(sim, H, q):
         if rng.random() < .00035:
             t = sim.slot_soft(p, 6, EVE)
             emit(t, "non_monetary_job", "civic_legal", "voter_registration_update", p, H, p, sim.one("county"), channel="online" if H.internet != "no" else "mail", tmin=rng.randint(4, 12),
-                 ctx=dict(why=rng.choice(["a move across town", "a name change", "turning eighteen", "a new party preference"])))
+                 ctx=dict(why=rng.choice(["a move across town", "a name change", "turning eighteen" if p.age == 18 else "a move across town", "a new party preference"])))
     # ---- household benefit paperwork
     ad = [p for p in H.adults if not p.inpatient]
     if not ad:

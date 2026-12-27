@@ -430,7 +430,7 @@ def gen_food(sim, H, q):
                             sim.skimmed.discard(H.hid)
                             H.snap_bal = 0.0
                         elif rng.random() < .028:
-                            item = rng.choice(["eggs", "the store-brand formula", "children's fever reducer", "the sale-price chicken thighs", "whole milk gallons", "the WIC-size cereal", "masa harina", "lactose-free milk"])
+                            item = rng.choice(["eggs", "the store-brand formula" if any(m.age < 2 for m in H.members) else "rice", "children's fever reducer" if H.kids else "cold medicine", "the sale-price chicken thighs", "whole milk gallons", "the WIC-size cereal", "masa harina", "lactose-free milk"])
                             rel = sim.emit(t, "failed_attempt", "food", "grocery_item_out_of_stock", P, H, P, org, method="none", tmin=4, outcome="failed",
                                            fr=("out_of_stock",), ctx=dict(org=org.name, item=item))
                         snap_part = 0.0
@@ -590,7 +590,7 @@ def gen_transport(sim, H, q):
         if p.works and p.wd == "D1" and p.mode == "car" and not p.wfh and p.shift and rng.random() < .10:
             amt = round(rng.choice([7, 8, 9, 11, 13]) if rng.random() < .6 else rng.uniform(1.5, 4.5), 2)
             t = max(0, p.shift[0][0] - 6)
-            push(q, t, lambda t=t, p=p, amt=amt: sim.pay(t, p, H, p.wallet, sim.one("parking"), "transportation", "parking_fee", amt, ctx=dict(), tmin=3,
+            push(q, t, lambda t=t, p=p, amt=amt: sim.pay(t, p, H, p.wallet, sim.one("parking"), "transportation", "parking_fee", amt, ctx=dict(where=sim.one("parking").name), tmin=3,
                                                           channel="app" if rng.random() < .4 else "in_person"))
     if not H.vehicles:
         return

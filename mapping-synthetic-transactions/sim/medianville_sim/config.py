@@ -35,33 +35,32 @@ PARAMS = dict(
     HELP_GAPS=True,              # the community help that was missing: named drivers, savings circles, mutual aid (help_gaps.py, plan 2.7)
     SUMMARY_DISPARITY=True,      # the disparity table in summary.md (equity audit I2c); output only
     WORKED_TAGS=True,            # the worked_tags column in records.csv: what worked, beside friction_tags (worked.py); output only
-    # built for the next rebuild (daily life), all off here and on in NEXT_RUN
-    SEASONAL_BILLS=False,        # gas and electric bills follow the month's use (seasonal.py)
-    HABITS=False,                # a usual grocery store, gas station, coffee shop, pharmacy, church, laundromat, doctor, dentist (habits.py)
-    MAP_MILES=False,             # trip miles from the map's positions, in place of the district table with noise (mapmiles.py)
-    ADDRESSES_DIR=None,          # folder with addresses.csv and org_sites.csv, read when MAP_MILES is on; relative paths start at the project folder
-    COMMUTE_LEGS=False,          # to_work, from_work and bus_ride legs, org_id in legs.csv, usual_shift in persons.csv (trips.py)
-    TRANSIT_RULES=False,         # buses leave 05:00-22:30 and serve Downtown, the inner suburbs and trips within the satellite city (day_b.py)
-    CARD_TIMING=False,           # card_timing.csv, and pump holds that can cause a later decline or overdraft (cardtiming.py)
-    NIGHT_STUDENTS=False,        # school children keep school hours and never work overnight on a school night (day_a.py)
+    # on since the final rebuild (plan 2.8-2.10, simulator v3; reference/medianville-simulator-v3.md)
+    SEASONAL_BILLS=True,         # gas and electric bills follow the month's use (seasonal.py)
+    HABITS=True,                 # a usual grocery store, gas station, coffee shop, pharmacy, church, laundromat, doctor, dentist (habits.py)
+    MAP_MILES=True,              # trip miles from the map's positions, in place of the district table with noise (mapmiles.py)
+    ADDRESSES_DIR="data/plan/v3",  # folder with addresses.csv and org_sites.csv, read when MAP_MILES is on; relative paths start at the project folder
+    COMMUTE_LEGS=True,           # to_work, from_work and bus_ride legs, org_id in legs.csv, usual_shift in persons.csv (trips.py)
+    TRANSIT_RULES=True,          # buses leave 05:00-22:30 and serve Downtown, the inner suburbs and trips within the satellite city (day_b.py)
+    CARD_TIMING=True,            # card_timing.csv, and pump holds that can cause a later decline or overdraft (cardtiming.py)
+    NIGHT_STUDENTS=True,         # school children keep school hours and never work overnight on a school night (day_a.py)
     # simulator v3 (people_v3.py): the people drawn again, and the ways race, sex and place reach their money, one switch each
-    RECORD_FIXES=False,          # ordinary school absences end "excused", not "failed" (decision 5.21); no access note on thefts and scams
-    V3_PEOPLE=False,             # households at their real size, schooling, work, jobs and pay from the ACS; needed by the V3 switches below
+    RECORD_FIXES=True,           # ordinary school absences end "excused", not "failed" (decision 5.21); no access note on thefts and scams
+    V3_PEOPLE=True,              # households at their real size, schooling, work, jobs and pay from the ACS; needed by the V3 switches below
     V3_JOB_SORTING=True,         # who works in which occupation, by race and sex
     V3_PAY_GAP=True,             # pay in the same occupation, schooling, age and hours, by race and sex
     V3_OWNING_GAP=True,          # owning a home at the same income, age and family, by race
     V3_BANK_GAP=True,            # having a bank account at the same income, by race
-    ACH_OVERDRAFT=0.0,           # chance a bank pays an autopay or online bill into overdraft for someone who never opted in (gap F-o; Reg E's opt-in covers cards only)
+    ACH_OVERDRAFT=.10,           # chance a bank pays an autopay or online bill into overdraft for someone who never opted in (gap F-o; Reg E's opt-in covers cards only)
     V3_WEALTH_GAP=True,          # money within reach, credit cards and being turned down at the same income, by race
-    # left out of that rebuild
-    BIRTH_AGES_2024=False,       # NCHS 2024 births by mother's age (gap F-3): redraws the day, so it waits for simulator v3
+    BIRTH_AGES_2024=True,        # NCHS 2024 births by mother's age (gap F-3): redraws the day, so it came with simulator v3
+    # left out of the rebuilds
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
 )
 
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
-NEXT_RUN = dict(SEASONAL_BILLS=True, HABITS=True, MAP_MILES=True, ADDRESSES_DIR="data/plan/v3", COMMUTE_LEGS=True,
-                TRANSIT_RULES=True, CARD_TIMING=True, NIGHT_STUDENTS=True, V3_PEOPLE=True, ACH_OVERDRAFT=.10, RECORD_FIXES=True, BIRTH_AGES_2024=True)
+NEXT_RUN = dict()
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt

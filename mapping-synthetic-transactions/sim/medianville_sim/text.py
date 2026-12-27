@@ -12,7 +12,7 @@ OWN_FAIL = {"missed_bus", "car_wont_start", "grocery_item_out_of_stock", "sent_h
             "repair_estimate_too_high", "check_not_cashed_yet", "appointment_rescheduled_no_free_time", "shutoff_notice_received", "eviction_notice_received",
             "card_charge_dispute", "online_order_return_dropoff", "payday_loan_rollover", "housing_case_management_meeting",
             "theft_from_home", "break_in", "car_stolen", "dispute_answered", "scam_claim_answered", "pay_came_up_short",
-            "appointment_missed_no_ride"}
+            "appointment_missed_no_ride", "turned_down_extra_hours", "raise_declined_benefits_cliff"}
 FR_TEXT = {"insufficient_funds": "there was not enough money to cover it", "hours_mismatch": "the hours did not line up with a workday", "missing_document": "a required document was missing",
            "outage": "the system was down", "vehicle_lost": "the car was taken by the lender", "out_of_stock": "it was out of stock", "wait": "the wait was too long", "no_transit": "there was no way to get there",
            "paperwork": "the paperwork was not accepted", "digital_barrier": "it could only be done online", "caregiving_conflict": "nobody else could watch the family",
@@ -94,6 +94,43 @@ def fit(kind, c, who, hh):
     return None, None
 
 
+# The final rebuild's reading: work talk from people without a job, kids in homes that have none, "we" from someone living alone,
+# a meal in a car nobody drove. A line that doesn't fit is left out when the kind has another, and reworded when it has not.
+WORK_TALK = re.compile(r"\b(for work|after work|between work|on the clock|work clothes|my work|my job and|for work and school)\b")
+KID_TALK = re.compile(r"\bthe kids\b")
+WE_TALK = re.compile(r"\b(we|us|our)\b|the people I came with")
+CAR_TALK = re.compile(r"\b(Drive-through|in the car|to the car|the trunk)\b")
+REWORD = ((WORK_TALK, (("keep the car I need for work", "keep the car"), ("take calls about work", "take calls"))),
+          (KID_TALK, (("hear how the kids are", "hear how everyone is"),)),
+          (WE_TALK, (("When we have room", "When I have room"), ("keep our animals fed", "keep my animals fed"), ("our pet", "my pet"), ("When we need clothes", "When I need clothes"))),
+          (CAR_TALK, (("want them brought to the car", "want them packed for me"), ("When payday is days away and the tank is empty", "When payday is days away and money is short"))))
+
+
+def suited(lines, who, hh, mode, statement):
+    """The lines that fit who is speaking, where they live and how they came; if none does, the first of them reworded where it can be."""
+    wrong = []
+    if who is not None and statement and not who.has_job:
+        wrong.append(REWORD[0])
+    if hh is not None and statement and not any(p.age < 19 for p in hh.members):
+        wrong.append(REWORD[1])
+    if hh is not None and statement and len(hh.members) == 1:
+        wrong.append(REWORD[2])
+    if hh is not None and (not hh.vehicles if statement else mode not in ("", "car", "carpool", "ride_from_family_or_friend")):
+        wrong.append(REWORD[3])
+    if not wrong:
+        return lines
+    ok = [x for x in lines if not any(rx.search(x) for rx, _ in wrong)]
+    if ok:
+        return ok
+    out = []
+    for x in lines:
+        for _, pairs in wrong:
+            for a, b in pairs:
+                x = x.replace(a, b)
+        out.append(x)
+    return out
+
+
 class _D(dict):
     def __missing__(self, k):
         return ""
@@ -140,6 +177,10 @@ WARM = {"gas_bill": (["When the gas bill arrives, I want it paid, so I can keep 
                           ["Electric bill to {org}.", "Power bill paid to {org}."])}
 
 
+ONE_OF = {"applications": "application", "items": "item", "employers": "employer", "weeks": "week", "orders": "order", "payments": "payment"}
+ONE = re.compile(r"(?<![\d.,$])1 (%s)\b" % "|".join(ONE_OF))
+
+
 def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mode=""):
     spec = T.get(kind)
     c = _D(ctx)
@@ -176,6 +217,7 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
     jss, nss = alt_js or jss, alt_ns or nss
     if c.get("warm"):      # April-September with SEASONAL_BILLS: no furnace in July
         jss, nss = WARM[kind]
+    jss, nss = suited(jss, who, hh, mode, True), suited(nss, who, hh, mode, False)
     js = _f(jss[0] if len(jss) == 1 else rng.choice(jss), c)
     act = _f(act, c)
     bad = outcome in ("declined", "abandoned", "failed", "rescheduled")
@@ -184,7 +226,7 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
         narr = _cap(rng.choice(["Tried to %s, but %s.", "Could not %s: %s.", "Set out to %s; %s."]) % (act, why))
         if outcome == "rescheduled":
             narr += rng.choice([" Will try again another day.", " Put off to another day.", ""])
-        return want_to(js), narr
+        return want_to(js), narr.replace("Co..", "Co.")
     if (bad or outcome == "excused") and kind in FAIL_NARR:
         return want_to(js), _cap(_f(rng.choice(FAIL_NARR[kind]), c))
     if kind == "transit_ride" and ctx.get("free"):
@@ -206,6 +248,8 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
         tails.append(" The first try was declined; %s went through." % METHODS[r] if r in METHODS else " Second attempt, %s." % r)
     if ctx.get("short"):
         tails.append(" Came up $%s short of the full amount." % ctx["short"])
+    if ctx.get("missing"):
+        tails.append(" It came without the %s." % ctx["missing"])
     lt = ctx.get("later")
     if lt and lt not in ("0", "0.00", "0.0"):
         tails.append(" About $%s more will be billed later%s." % (lt, " (%s)" % ctx["later_why"] if ctx.get("later_why") else ""))
@@ -224,4 +268,5 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
             if t in TAIL and rng.random() < .6:
                 tails.append(NO_TRANSIT.get(mode, TAIL[t]) if t == "no_transit" else TAIL[t])
                 break
-    return want_to(js), narr + "".join(tails[:2])
+    narr = ONE.sub(lambda m: "1 " + ONE_OF[m.group(1)], narr + "".join(tails[:2]))
+    return want_to(js), narr.replace("..", ".")       # a name that ends in "Co." brings its own stop

@@ -458,6 +458,8 @@ def civic(sim, q):
         H = P.hh
         form, fee = rng.choice([("a naturalization application (N-400)", 710.0), ("a work permit renewal (I-765)", 470.0), ("a green card replacement (I-90)", 415.0),
                                 ("a family petition (I-130)", 625.0), ("a work permit renewal (I-765)", 470.0)])
+        if "I-765" in form and P.age >= 66 and not P.has_job:      # someone retired has no use for a work permit
+            form, fee = "a green card replacement (I-90)", 415.0
         if rng.random() < .65 and H.internet != "no":
             online(sim, q, P, H, X["x_uscis"], "civic_legal", "immigration_filing_fee", fee, taxable=False, ctx=dict(form=form), dur=(40, 110), fr=("paperwork",) + (("language",) if H.lep else ()))
         else:
