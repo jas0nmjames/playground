@@ -56,7 +56,7 @@ R0029921|the internet bill comes due|have it paid straight from my bank|stay con
 R0030541|the mortgage is due|have the payment go out on its own|keep our home|A hotel manager's $880.00 mortgage payment went to Juniper Mortgage.
 R0030822|I get paid|have my income tax held back|have most of what I owe already paid by April|$335.25 in income tax was withheld from an office support worker's check.
 R0031051|the start of the month comes around|move money into my investments automatically|have savings to draw on later|$750.00 went into a brokerage account for a 55-year-old who gets disability benefits.
-R0031099|I make my house payment|have part of it set aside for property tax|avoid facing the whole tax bill at once|About $87.01 of a farmworker's house payment was set aside for county property tax.
+R0031099|I make my house payment|have part of it set aside for property tax|avoid facing the whole tax bill at once|$87.01 of a farmworker's house payment was set aside for county property tax.
 R0031104|our cash assistance comes on the third|have it on the EBT card|cover what food benefits can't|$310.00 in cash assistance was issued to a household of two that has no car.
 R0033527|part of our tuition comes from the state|have that payment arrive|pay the teachers on time|Tiny Explorers Academy was paid $1,981.47 through the state's child care assistance.
 R0033946|SNAP loads on the third|have the month's food money on the card|keep the two of us fed|$501.00 in SNAP was issued to a parent, 54, who is out of work and gets child support.

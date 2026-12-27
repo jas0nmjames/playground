@@ -33,7 +33,7 @@ R0125122|the health insurance premium is due|pay it in cash|keep my coverage|She
 R0125816|I have an appointment with my doctor|drive over and be seen|stay ahead of any problems|The visit was a 37.6-mile round trip. He paid $30.00 and his health plan paid $57.98.
 R0126127|my green card needs replacing|talk with a lawyer online|fill out the form right|A 77-year-old paid Adeyemi Law Office $100.00 for the consultation.
 R0126621|I have had my eye on a bag|buy it|enjoy carrying it|She put a $3,320.98 designer bag from Atelier Corvane on a credit card.
-R0127175|we are two days into the month's SNAP|shop for groceries|eat well and still have some left|She spent $38.78 at Pennywell in Kettle Creek and has $114.68 left on the card.
+R0127175|I am two days into the month's SNAP|shop for groceries|eat well and still have some left|She spent $38.78 at Pennywell in Kettle Creek and has $114.68 left on the card.
 R0127236|SNAP won't pay for everything in my cart|pay cash for the rest|get it all in one trip|The part SNAP couldn't cover was $2.53.
 R0128144|I am ready to drive|get my first license|get around without asking for a ride|A 19-year-old waited 59 minutes and paid $43.50 for a first driver's license.
 R0128148|a customer pays us after 58 days|deposit the check|cover the costs of the job|Yoon Plumbing & Heating received the $3,131.68 by mail.
@@ -47,7 +47,7 @@ R0130999|the shop needs stock|buy it from the supplier|have it when customers as
 R0131730|the farmers market is open|trade some SNAP for tokens|bring home fresh food for the six of us|He traded $20.00 in SNAP for market tokens. The bus trip was 21.7 miles there and back.
 R0133434|my prescription is ready|pick it up|keep taking it|Part D paid $377.26 of a $503.01 brand-name drug. She paid $125.75.
 R0134678|we are low on diesel and propane|buy it on the farm's credit line|keep things running until cattle sell|Double T Cattle Company put $25,319.17 on its line of credit at Prairie Ag Supply.
-R0135252|a payment hasn't come|reach Social Security by phone|find out where it is|He held for 70 minutes. Then a recording told him to call back later.
+R0135252|I have a question about my benefits|reach Social Security by phone|get an answer|He held for 70 minutes. Then a recording told him to call back later.
 R0135317|I come home and someone has been inside|see what is gone|work out what we have lost|About $1,612 worth of a family's things were taken.
 R0135379|the market needs people at the table|take a shift|be some use to my neighbors|A 95-year-old walked to the Winter Farmers Market and worked a shift at the market table.
 R0135655|someone in the neighborhood group asks for help|bring soup and bread|make tonight easier for her|A security guard walked soup and bread over to a 44-year-old neighbor.
@@ -61,7 +61,7 @@ R0136822|people tip while I am working|take my share home in cash|have some spen
 R0136995|I have questioned a charge on my card|hear that it is settled|stop checking my statement for it|Summit Ridge took a $181.53 charge off her card for good.
 R0138735|I need a state ID|get one at the driver services office|have it with me|A construction laborer waited 56 minutes and paid $12.00 for a state ID.
 R0138741|another parent can't make pickup|take the bus and collect their child|save them a trip across town|She picked up a nine-year-old from Foundry Elementary, 3.8 miles there and back by bus.
-R0139171|we need a few things for the house|walk to the store with my EBT card|make it to the 8th|He spent $74.26 in SNAP and has $91.33 left. More comes on the 8th.
+R0139171|we are low on food|walk to the store with my EBT card|make it to the 8th|He spent $74.26 in SNAP and has $91.33 left. More comes on the 8th.
 R0139638|the crew needs fuel and trimmer line|stop on the way to a job|be ready to work|A landscaping supervisor who also works for herself spent $103.39 on fuel and trimmer line.
 R0139858|we have five dollars left in SNAP|spend it on groceries|get to the 6th|She used the last $5.14 of her SNAP at the Crossroads General Store.
 R0140282|I have a doctor's appointment|take the bus over|get there without a car|A 22-year-old student paid $1.50 for the ride.

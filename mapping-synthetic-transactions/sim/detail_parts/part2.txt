@@ -54,8 +54,8 @@ R0090752|I have a custody question and can't pay a lawyer|sit down with legal ai
 R0091212|I am ready to apply for a passport|hand in the forms at the post office|have it when I need it|An 85-year-old paid $216.95 to apply for a passport, $51.95 of it for the photo and the acceptance fee.
 R0091547|I have a job and still no place of my own|work on applications with a case manager|get out of the shelter|A cleaning supervisor worked on housing applications for 50 minutes at Harbor House. Some documents are still missing.
 R0091963|a customer is 75 days late|find out when they will pay|have the money we already earned|Someone at the business spent 25 minutes trying to collect $4,220 and reached no one.
-R0092422|something at home needs fixing|buy the part|fix it at home|She spent $21.24 on parts for a home repair at Tallgrass Farm & Ranch Supply.
-R0093749|I am short before payday|borrow a small amount|get to my next check|A 98-year-old city office assistant got a ride to Stopgap Cash Advance and borrowed $255.00. She owes $299.62 on her next payday.
+R0092422|something at home needs fixing|buy the part|repair it myself|She spent $21.24 on parts for a home repair at Tallgrass Farm & Ranch Supply.
+R0093749|I am short before payday|borrow a small amount|get to my next check|A 98-year-old who still works got a ride to Stopgap Cash Advance and borrowed $255.00. She owes $299.62 on her next payday.
 R0093843|there are mice in my place|have the landlord deal with it|have a clean kitchen|She called Garfield Park Duplexes to report mice. The call took six minutes.
 R0094272|the power has been shut off|pay what we owe and get it back on|have lights tonight|He paid $176.88 by phone to have the electricity turned back on, $45.00 of it a reconnection fee.
 R0094736|my one-year-old needs to be seen|take my child to the health center|find out what is going on|Medicaid paid $156.33 for a one-year-old's visit to Riverbend. The wait was 37 minutes.
@@ -74,7 +74,7 @@ R0103594|I have never had a license|apply for my first one|drive myself|An 80-ye
 R0103596|the children I look after will be hungry|buy snacks and supplies|have enough for the day|A home child care provider spent $63.02 at Tillbrook Foods in Millrace.
 R0104420|I have an errand to run|take the bus|leave the car at home|An 87-year-old paid a $0.75 fare. The transit agency covers the other $8.52 the ride costs.
 R0104492|I have an event to serve|stock up on food and packaging|have everything ready|An 18-year-old event server who lives in a dorm spent $188.76 at Stackhouse Wholesale Club.
-R0104576|the lunch bell rings|get my tray|make it through the afternoon|Lunch at Eastgate Middle School in Dunmore Square was free for a 12-year-old.
+R0104576|the lunch bell rings|get my tray|eat before my next class|Lunch at Eastgate Middle School in Dunmore Square was free for a 12-year-old.
 R0105819|my prescription is ready|pay my share at the counter|take what the doctor ordered|Her share was $382.59. She left without the prescription.
 R0106286|I have a free hour|read with the students at the school|give them some extra time with a book|A school custodian spent a little over an hour reading with students at Foundry Elementary in Southgate.
 R0106690|I have a title to transfer|get it done today|have it settled|The first payment for the title transfer was declined. A credit card went through for $19.50.
@@ -82,4 +82,4 @@ R0108541|we need groceries|use what is left on the EBT card|have food for the th
 R0109468|I am staying at the shelter|go over housing applications with a case manager|have a place of my own|He spent 29 minutes with a case manager at Harbor House Shelter on housing applications.
 R0110148|my title loan payment is due|make it in person|keep my car|A 73-year-old paid $682.50, of which $157.50 was the finance charge. Two payments are left.
 R0111165|we are still owed money after 75 days|get an answer about the check|pay our own bills|A customer who owes $932 says the check goes out with the next batch.
-R0111706|my cash assistance was issued this morning|take it out at an ATM|pay for things in cash|She withdrew $600.00 in cash assistance. The machine charged $0.85.
+R0111706|my cash assistance has been issued|take it out at an ATM|pay for things in cash|She withdrew $600.00 in cash assistance. The machine charged $0.85.

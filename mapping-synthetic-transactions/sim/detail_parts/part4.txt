@@ -1,5 +1,5 @@
 R0144719|a customer pays by check|deposit it with a teller|have the money in my account|An HVAC technician deposited $4,656.43 at Corbel National Bank in Millrace.
-R0144721|I run out of supplies for my work|pick some up|get on with my work|An insurance agent spent $85.65 at the Oxbow in Hospital Hill.
+R0144721|I run out of supplies|pick some up this afternoon|get on with my work|An insurance agent spent $85.65 at the Oxbow in Hospital Hill.
 R0145409|we come home and someone has been in the house|see what they took|work out what to do next|Things worth about $529 are gone. The police haven't been called.
 R0145421|I trade SNAP for market tokens|get the matching ones too|buy more fruit and vegetables|The matching program added $20.00 in tokens.
 R0145507|there is something at the jeweler I would like|get a ride to the shop|pick it out myself|A 93-year-old spent $1,495.97 at Oyelaran Jewelers.
@@ -9,11 +9,11 @@ R0147633|my new card comes|move my automatic payments over|keep every bill paid 
 R0148096|I have to certify every week|do it on the state's website|get this week's unemployment pay|The site would not load, and he gave up after 19 minutes.
 R0148407|I get a job offer|do what they ask to get started|begin earning|The offer asked for a deposit and was a scam. A line cook, 18, lost $1,156.00 through a payment app.
 R0149542|the rent is due|pay it in cash|keep our apartment|The $1,435.00 rent at Foundry Lofts was more cash than he had.
-R0149643|SNAP came in today|shop for groceries|have food in the house for the two of us|She spent $35.54 at Penny Pine Dollar in Crossroads, with $526.46 left.
+R0149643|our SNAP has come in|shop for groceries|have food in the house for the two of us|She spent $35.54 at Penny Pine Dollar in Crossroads, with $526.46 left.
 R0149666|I run a savings circle|put in my own share like everyone else|see it through all ten rounds|She put $100.00 into the savings circle she runs, in the first of ten rounds.
 R0149953|I was tricked into sending money|get it back|be done with it|Palmo returned all $68.00.
 R0150195|I see something I like at the jeweler|buy it|take it home today|A mail carrier spent $96.30 at Halloran Fine Jewelry.
-R0150703|there is a bag I want|get a ride out to the shop|choose it in person|A 94-year-old dental hygienist spent $3,624.79 at Atelier Corvane.
+R0150703|there is a bag I want|get a ride out to the shop|choose it in person|A 94-year-old got a ride to Atelier Corvane and spent $3,624.79 on a handbag.
 R0151164|my grandson gets out of school|be there for the afternoon|keep him company|He spent more than three hours with his 14-year-old grandson.
 R0151381|I need some cash|go to the machine nearby|have it in my purse|A 90-year-old who lives alone took out $60.00.
 R0151728|my relative shouldn't be alone for long|drive over and sit with her|see that she is all right|A music teacher spent most of an hour with her 76-year-old relative.
@@ -23,7 +23,7 @@ R0152991|my shift ends|take home what people left me|have cash for the next few 
 R0153225|I finish work for a customer|get paid|cover my costs and have some left|An electrician took in $4,693.35 by check.
 R0154093|my Medicaid renewal is due|mail in the form|keep my coverage|Filling out the Medicaid renewal took 37 minutes. The postage was $0.78.
 R0155114|my shift at the pizzeria is over|take home my tips|have some cash on hand|A 21-year-old host made $19.00 in tips.
-R0155382|SNAP loaded this morning|go grocery shopping|stock up for myself|A home child care provider spent $73.69 at Tillbrook Foods in Dunmore.
+R0155382|SNAP has loaded this morning|go grocery shopping|stock up for myself|A home child care provider spent $73.69 at Tillbrook Foods in Dunmore.
 R0156191|I get to the stop and the bus is leaving|catch the next one|still get there|He stood at the stop for 18 minutes.
 R0156227|I need something quick|get pizza at the counter|eat before I head home|She spent $16.53 at Slice Wagon Pizza and ate in her car.
 R0157515|I have to file our taxes|do it myself online|be done before the deadline|The software cost $119.00, and she didn't have it.
