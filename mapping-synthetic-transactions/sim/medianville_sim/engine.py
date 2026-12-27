@@ -487,7 +487,11 @@ class Sim:
                 if rng.random() < .6:
                     meths.insert(k, m)
             c2 = dict(ctx)
-            c2["reason"] = {"outage": "the card readers were down", "other": rng.choice(["the chip would not read", "the bank flagged the charge for review", "the card on file had expired", "the terminal timed out"]),
+            at_counter = channel == "in_person"          # no chip and no terminal in an online payment
+            glitch = (["the chip would not read", "the bank flagged the charge for review", "the card had expired", "the terminal timed out"] if at_counter else
+                      ["the card number was entered wrong" if channel in ("online", "app", "phone") else "the card on file had been replaced", "the bank flagged the charge for review",
+                       "the card on file had expired", "the payment page timed out" if channel in ("online", "app") else "the payment system timed out"])
+            c2["reason"] = {"outage": "the card readers were down" if at_counter else "the payment system was down", "other": rng.choice(glitch),
                             "insufficient_funds": ("the card was over its limit" if m == "credit" else "there was not enough in the account")}[why]
             c2["method"] = m
             last_fail = self.emit(t, "failed_attempt", cat, kind, P, H, P, to, ben, channel=channel, method=m, gross=total, tax=tax,

@@ -168,6 +168,8 @@ def want_to(js):
 # how the helper got there, for "Drove over" (the U7 review found it on transit trips and on rides from someone else)
 WENT = {"car": "Drove over", "walk": "Walked over", "bike": "Biked over", "transit": "Took the bus over", "ride_from_family_or_friend": "Got a ride over"}
 # the no-transit tail by how the trip was made (it said "took a ride" on bike and walk trips); one draw either way
+AGAIN = {"phone": "The second try, by phone, went through", "after the portal came back": "The second try, after the portal came back, went through"}
+BY_FOOT = {"job_search_in_person", "prepaid_phone_top_up"}      # done in person because there is no internet, so not "on a phone"
 NO_TRANSIT = {"walk": " No bus goes there, so it was on foot.", "bike": " No bus goes there, so it was by bike."}
 
 
@@ -245,11 +247,11 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
         tails.append(" The preparer's fee will come out of the refund.")
     r = ctx.get("retry")
     if r:
-        tails.append(" The first try was declined; %s went through." % METHODS[r] if r in METHODS else " Second attempt, %s." % r)
+        tails.append(" The first try was declined; %s went through." % METHODS[r] if r in METHODS else " %s." % AGAIN.get(r, "It took a second try"))
     if ctx.get("short"):
         tails.append(" Came up $%s short of the full amount." % ctx["short"])
-    if ctx.get("missing"):
-        tails.append(" It came without the %s." % ctx["missing"])
+    if ctx.get("lacking"):
+        tails.append(" It came without the %s." % ctx["lacking"])
     lt = ctx.get("later")
     if lt and lt not in ("0", "0.00", "0.0"):
         tails.append(" About $%s more will be billed later%s." % (lt, " (%s)" % ctx["later_why"] if ctx.get("later_why") else ""))
@@ -266,6 +268,8 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
     if len(tails) < 2 and kind not in OWN_FAIL:
         for t in F:
             if t in TAIL and rng.random() < .6:
+                if t == "digital_barrier" and kind in BY_FOOT:
+                    break
                 tails.append(NO_TRANSIT.get(mode, TAIL[t]) if t == "no_transit" else TAIL[t])
                 break
     narr = ONE.sub(lambda m: "1 " + ONE_OF[m.group(1)], narr + "".join(tails[:2]))
