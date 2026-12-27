@@ -64,6 +64,12 @@ function v3legs() {
       assert.ok(f.stops > 120 && f.live - f.trips <= f.cap && f.live <= f.cap * 1.31);
       await page.evaluate(() => { const w = FullView._movers().find((m) => /^trip:/.test(m.id)); App.openTrip(w.id); });
       const t = await page.evaluate(() => document.getElementById('sheet-body').innerText); assert.match(t, /Trip, not a transaction/); assert.match(t, /has no record of its own/);
+      // from the height a switch opens at, a bus carries a marker; close to it, none
+      const near = await page.evaluate(() => FullView._buses().list[0]);
+      for (const [h, marked] of [[900, true], [90, false]]) {
+        await page.evaluate(([b, h]) => FullView.flyTo({ x: b.x, z: b.z, h }, { instant: true }), [near, h]);
+        await page.waitForFunction((m) => { const b = FullView._buses(); return b.city > 0 && (b.marks > 0) === m; }, marked, { timeout: 60000 });
+      }
       await page.evaluate(() => { App.S.rm = true; }); await page.waitForFunction(() => { const b = FullView._buses(); return b.city + b.school === 0; }, null, { timeout: 60000 });
       assert.deepStrictEqual(log.errors, []);
     })()]);

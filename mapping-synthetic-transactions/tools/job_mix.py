@@ -3,7 +3,7 @@
 
     python3 tools/job_mix.py RUN [RUN2 ...]      # run folders with persons.csv; prints Markdown
 
-sources/derived/job_crosswalk.csv says which OEWS occupation each Medianville job counts as (one each, the closest). The
+sources/derived/job_crosswalk.csv (and job_crosswalk_v3.csv, for simulator v3's titles) says which OEWS occupation each Medianville job counts as (one each, the closest). The
 self-employed and farm workers are left out on both sides where OEWS leaves them out. "Expected" is the occupation's share
 of US jobs times the run's workers.
 """
@@ -23,7 +23,7 @@ def rows(path):
 
 def compare(run):
     us = {r["occupation"]: int(r["employment"]) for r in rows(os.path.join(DERIVED, "oews_jobs_2025.csv"))}
-    to = {r["job"]: r["oews_occupation"] for r in rows(os.path.join(DERIVED, "job_crosswalk.csv"))}
+    to = {r["job"]: r["oews_occupation"] for f in ("job_crosswalk.csv", "job_crosswalk_v3.csv") for r in rows(os.path.join(DERIVED, f))}
     people = [p for p in rows(os.path.join(run, "persons.csv")) if p["occupation"]]
     missing = sorted({p["occupation"] for p in people} - set(to) - {"active-duty service member", "solo practitioner"})
     if missing:

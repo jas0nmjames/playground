@@ -134,6 +134,12 @@ WENT = {"car": "Drove over", "walk": "Walked over", "bike": "Biked over", "trans
 NO_TRANSIT = {"walk": " No bus goes there, so it was on foot.", "bike": " No bus goes there, so it was by bike."}
 
 
+WARM = {"gas_bill": (["When the gas bill arrives, I want it paid, so I can keep the hot water and the stove on."],
+                     ["Gas bill to {org}.", "Paid the gas bill to {org}."]),
+        "electric_bill": (["When the power bill comes due, I want it paid, so I can keep the lights and the cooling on."],
+                          ["Electric bill to {org}.", "Power bill paid to {org}."])}
+
+
 def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mode=""):
     spec = T.get(kind)
     c = _D(ctx)
@@ -168,6 +174,8 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
         act = "check on a friend"
     alt_js, alt_ns = fit(kind, c, who, hh)
     jss, nss = alt_js or jss, alt_ns or nss
+    if c.get("warm"):      # April-September with SEASONAL_BILLS: no furnace in July
+        jss, nss = WARM[kind]
     js = _f(jss[0] if len(jss) == 1 else rng.choice(jss), c)
     act = _f(act, c)
     bad = outcome in ("declined", "abandoned", "failed", "rescheduled")
@@ -177,7 +185,7 @@ def make(rng, kind, ctx, outcome, F, wait, fee, fee_type, who=None, hh=None, mod
         if outcome == "rescheduled":
             narr += rng.choice([" Will try again another day.", " Put off to another day.", ""])
         return want_to(js), narr
-    if bad and kind in FAIL_NARR:
+    if (bad or outcome == "excused") and kind in FAIL_NARR:
         return want_to(js), _cap(_f(rng.choice(FAIL_NARR[kind]), c))
     if kind == "transit_ride" and ctx.get("free"):
         nss = ["Rode the bus for {purpose} on a monthly pass.", "Bus ride for {purpose}; tapped the pass."]

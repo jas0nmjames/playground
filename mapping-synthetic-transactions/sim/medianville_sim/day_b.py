@@ -1,8 +1,9 @@
 """Household day, part B: food, shopping, getting around, health care."""
 import math
-from .config import SALES_TAX, TRANSIT_SERVED, PART_B_DEDUCTIBLE, PART_D_OOP_CAP
+from .config import SALES_TAX, TRANSIT_SERVED, PART_B_DEDUCTIBLE, PART_D_OOP_CAP, side_rng
 from .engine import ANY, DAY, EVE, GAS, OFFICE, SHOP, LUNCH, MORN, MEAL, AFT, NIGHT
 from .day_a import push
+from . import cardtiming, habits, mapmiles
 
 # Bus and paratransit, set from NTD 2025 (sources/raw/ntd, Master sheet of the September 2026 monthly ridership file):
 # agencies in urbanized areas of 50,000-400,000 people, trip-weighted. Bus: $8.74 operating cost and $0.79 in fares per
@@ -13,8 +14,42 @@ PARATRANSIT_COST = 53.50
 BUS_FARE, BUS_FARE_REDUCED = 1.50, 0.75   # half fare for seniors and riders with disabilities (federal rule)
 
 
-def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand"):
-    """One unlinked transit trip: the fare the rider pays plus the operating subsidy behind it."""
+FIRST_BUS, LAST_BUS = 300, 1350       # buses leave from 05:00 to 22:30 (TRANSIT_RULES); the agency's day runs to 23:00
+NEAR_SERVICE = 20                     # minutes: a rider this close to the first or last bus takes it
+
+
+def service_time(t):
+    """When a ride wanted at minute t can be had, or None."""
+    if FIRST_BUS <= t <= LAST_BUS:
+        return t
+    if FIRST_BUS - NEAR_SERVICE <= t < FIRST_BUS:
+        return FIRST_BUS
+    if LAST_BUS < t < LAST_BUS + NEAR_SERVICE:
+        return LAST_BUS
+    return None
+
+
+def other_way(sim, P, miles, commute=False):
+    """How a rider gets there with no bus running: engine.trip's rules for someone without a car. A commuter shares a ride
+    or takes ride hail (estimate: 6 in 10 carpool); it is a way of moving only, with no record of its own."""
+    rng = side_rng(sim.cfg["RANDOM_SEED"], "no_bus", sim.cal["iso"], P.pid, int(miles * 10), int(commute))
+    if miles <= .9 or (miles <= 2.5 and rng.random() < .5):
+        return "walk"
+    if commute:
+        return "carpool" if rng.random() < .6 else "rideshare"
+    return "ride_from_family_or_friend"
+
+
+def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand", to=None, frm=None, back=False):
+    """One unlinked transit trip: the fare the rider pays plus the operating subsidy behind it. `to` and `frm` are the
+    places at its ends (`back`: the ride home from `frm`). With TRANSIT_RULES, returns False, and nothing is queued, when
+    no bus runs then."""
+    hours = sim.cfg.get("TRANSIT_RULES")
+    if hours:
+        t = service_time(t)
+        if t is None:
+            return False
+    place = frm if back else to
     rng, X = sim.rng, sim.X
     tr = sim.one("transit")
     W = P.wallet
@@ -29,6 +64,10 @@ def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand"):
             how = "prepaid" if W.bank is not None else "cash"
     missed = rng.random() < .025 * sim.wx["missed_bus"] * (3.5 if sim.cfg["BUS_BREAKDOWN"][0] <= t <= sim.cfg["BUS_BREAKDOWN"][1] and o_d in ("D1", "D2") else 1)
     ride = int(8 + 3.2 * (sim.dist(o_d, d_d)))
+    one_way = sim.dist(o_d, d_d)
+    m = mapmiles.one_way(sim, frm if frm is not None else H, to if to is not None else H)      # MAP_MILES
+    if m is not None and (to is not None or frm is not None):
+        one_way, ride = m, int(8 + 3.2 * m)
 
     def run(t=t):
         rel, tt = None, t
@@ -38,7 +77,7 @@ def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand"):
             rel = sim.emit(tt, "failed_attempt", "transportation", "missed_bus", P, H, P, tr, ben=P, method="none", tmin=0, wait=w, outcome="failed",
                            fr=("wait", "schedule_volatility") if late else ("wait",), lens=("land_use",) + (("labor",) if late else ()),
                            ctx=dict(wait=w, purpose=purpose, late="1" if late else ""))
-            tt += w
+            tt = min(tt + w, LAST_BUS) if hours else tt + w
         paid = fare
         if how == "cash":
             if W.cash >= fare:
@@ -51,11 +90,13 @@ def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand"):
             W.take("cash", fare)
         elif fare:
             paid = 0.0
-        sim.emit(tt, "public_service_encounter", "transportation", "transit_ride", P, H, tr, P, ben=P, method=(how if paid else "none"),
+        i = sim.emit(tt, "public_service_encounter", "transportation", "transit_ride", P, H, tr, P, ben=P, method=(how if paid else "none"),
                  gross=TRANSIT_COST, user=paid, third=TRANSIT_COST - paid, payer="Medianville Area Transit operating subsidy (local sales tax, state aid, federal formula funds)",
-                 fund="mixed", imputed=TRANSIT_COST, tmin=ride, wait=rng.randint(2, 14), miles=round(sim.dist(o_d, d_d), 1), mode="transit",
+                 fund="mixed", imputed=TRANSIT_COST, tmin=ride, wait=rng.randint(2, 14), miles=round(one_way, 1), mode="transit",
                  lens=("land_use",), related=rel, ctx=dict(purpose=purpose, fare="%.2f" % paid, reduced="1" if reduced and paid else "", free="1" if not fare else ""))
+        sim.rides[i] = (P.pid, purpose, getattr(place, "oid", ""), back)      # for legs.csv (trips.py)
     push(q, t, run)
+    return True
 
 
 def errand(sim, q, P, H, org, cat, kind, amt, dur, prefs, taxable=True, wait=(0, 6), ctx=None, W=None, fr=(), lens=(), allow_partial=False,
@@ -66,7 +107,8 @@ def errand(sim, q, P, H, org, cat, kind, amt, dur, prefs, taxable=True, wait=(0,
         return None
     o_d = anchor or H.district
     ch = (rng.random() < .5) if chained is None else chained
-    miles, mode, mins, tfr = sim.trip(P, H, o_d, org.district, ch)
+    base = P.org if anchor else None          # a trip that starts at work is measured from there
+    miles, mode, mins, tfr = sim.trip(P, H, o_d, org.district, ch, to=org, frm=base)
     op, cl = org.open, org.close
     if after:
         op = max(op, after)
@@ -78,8 +120,8 @@ def errand(sim, q, P, H, org, cat, kind, amt, dur, prefs, taxable=True, wait=(0,
         return None
     t += buf // 2
     w = rng.randint(*wait)
-    if mode == "transit":
-        bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), o_d, org.district, "errand")
+    if mode == "transit" and not bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), o_d, org.district, "errand", to=org, frm=base):
+        mode = other_way(sim, P, miles / 2)
     WW = W or P.wallet
 
     def run(t=t):
@@ -226,7 +268,7 @@ def gen_shopping(sim, H, q):
             if rng.random() >= mult(P, H) / 2.5:
                 continue
             anchor = work_d if (work_d and rng.random() < pwork) else None
-            org = sim.pick(kinds, anchor or H.district, scale * (1.8 if H.district == "D6" else 1.0))
+            org = sim.pick(kinds, anchor or H.district, scale * (1.8 if H.district == "D6" else 1.0), habit=("coffee", P.pid) if kind == "coffee" else None)
             if org is None:
                 continue
             amt = round(amtf(rng, P, H), 2)
@@ -327,7 +369,15 @@ def gen_food(sim, H, q):
     def shopper():
         return rng.choices(ad, [1.5 if not p.works else 1.0 for p in ad])[0]
 
+    shop_scale = 6.0 * RURAL_GROCERY_SCALE.get(H.district, 1.0)
+
+    def regular(o, own_scale, kinds, needs=()):       # HABITS: a usual store of the household's in place of the one drawn
+        return habits.same_kind(sim, H, o, kindw, shop_scale, own_scale, kinds, needs) if sim.cfg.get("HABITS") else o
+
     def store(scale=6.0):
+        o = habits.usual_grocery(sim, H, kindw, shop_scale) if sim.cfg.get("HABITS") else None
+        if o is not None:
+            return o
         k = rng.choices([x[0] for x in kindw], [x[1] for x in kindw])[0]
         if H.district in RURAL_GROCERY_SCALE and not sim.by_kd.get((k, H.district)) and rng.random() < RURAL_LOCAL_SUB:
             k = next((kk for kk in ("grocery_full", "grocery_indep", "grocery_discount", "dollar") if sim.by_kd.get((kk, H.district))), k)
@@ -340,14 +390,14 @@ def gen_food(sim, H, q):
         amt = round((40 + 28 * eq) * math.exp(rng.gauss(0, .33)) * inc(H, .78, .95, 1.15) * sim.cfg["GROCERY_PRICE_MULT"], 2)
         r = rng.random()
         if r < .09 * inc(H, .2, .7, 1.4) and H.internet != "no" and (W0.bank is not None or W0.cc_limit):
-            org = sim.pick(("grocery_full", "supercenter"), H.district, 6.0)
+            org = regular(sim.pick(("grocery_full", "supercenter"), H.district, 6.0), 6.0, ("grocery_full", "supercenter"))
             t = sim.slot(P, 14, ((960, 1200, 2), (600, 900, 1)), org.open, org.close)
             if t is not None:
                 sub = rng.random() < .22
 
                 def run(t=t, P=P, org=org, amt=amt, sub=sub):
                     i, oc, m = sim.pay(t, P, H, W0, org, "food", "grocery_pickup_order", amt, channel="app", ctx=dict(n=n, sub="1" if sub else ""),
-                                       tmin=14, wait=rng.randint(2, 12), miles=round(sim.dist(H.district, org.district) * 1.2, 1), mode="car",
+                                       tmin=14, wait=rng.randint(2, 12), miles=round(2 * mapmiles.one_way(sim, H, org) if mapmiles.one_way(sim, H, org) is not None else sim.dist(H.district, org.district) * 1.2, 1), mode="car",
                                        fr=(("out_of_stock",) if sub else ()))
                 push(q, t, run)
         elif r < .09 * inc(H, .2, .7, 1.4) + .04 and H.district in ("D1", "D2", "D3") and H.internet != "no":
@@ -357,15 +407,17 @@ def gen_food(sim, H, q):
         else:
             org = store()
             if org is not None:
-                miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, rng.random() < .35)
+                miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, rng.random() < .35, to=org)
                 dur = rng.randint(28, 58)
                 buf = min(mins, 45)
                 t = sim.slot(P, dur + buf, SHOP, org.open, org.close)
                 if t is not None:
                     t += buf // 2
                     if mode == "transit":
-                        bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), H.district, org.district, "groceries")
-                        bus_ride(sim, q, P, H, min(1430, t + dur + 6), org.district, H.district, "groceries")
+                        if not bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), H.district, org.district, "groceries", to=org):
+                            mode = other_way(sim, P, miles / 2)
+                        if not bus_ride(sim, q, P, H, min(1430, t + dur + 6), org.district, H.district, "groceries", frm=org, back=True):
+                            sim.no_bus[(P.pid, org.oid)] = other_way(sim, P, miles / 2)
 
                     def run(t=t, P=P, org=org, amt=amt, miles=miles, mode=mode, tfr=tfr, dur=dur):
                         w = rng.randint(1, 14)
@@ -399,10 +451,12 @@ def gen_food(sim, H, q):
                     push(q, t, run)
     if rng.random() < .09 * wx["trips"]:
         P = shopper()
-        org = sim.pick(("grocery_full", "grocery_indep", "dollar", "supercenter", "gas", "grocery_discount"), H.district, 3.5 * (2 if H.district == "D6" else 1))
+        kinds = ("grocery_full", "grocery_indep", "dollar", "supercenter", "gas", "grocery_discount")
+        local = 3.5 * (2 if H.district == "D6" else 1)
+        org = regular(sim.pick(kinds, H.district, local), local, kinds)
         amt = round(rng.uniform(6, 38), 2)
         if H.snap_bal > amt and org is not None and "ebt_snap" in org.acc and rng.random() < .7:
-            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True)
+            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True, to=org)
             t = sim.slot(P, 14 + min(mins, 30), SHOP, org.open, org.close)
             if t is not None:
                 def run(t=t, P=P, org=org, amt=amt, miles=miles, mode=mode, tfr=tfr):
@@ -418,10 +472,10 @@ def gen_food(sim, H, q):
     # WIC
     if H.wic and H.wic_bal > 10 and rng.random() < (.30 if H.wic_day == cal["dom"] else .11):
         P = shopper()
-        org = sim.pick(("grocery_full", "supercenter", "grocery_indep"), H.district, 5.0)
+        org = regular(sim.pick(("grocery_full", "supercenter", "grocery_indep"), H.district, 5.0), 5.0, ("grocery_full", "supercenter", "grocery_indep"), ("wic",))
         if org is not None and "wic" in org.acc:
             amt = round(min(H.wic_bal, rng.uniform(14, 52)), 2)
-            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True)
+            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, True, to=org)
             t = sim.slot(P, 25 + min(mins, 30), SHOP, org.open, org.close)
             if t is not None:
                 def run(t=t, P=P, org=org, amt=amt, miles=miles, mode=mode, tfr=tfr):
@@ -446,7 +500,7 @@ def gen_food(sim, H, q):
         amt = round(rng.uniform(11, 46), 2)
         if H.snap_bal > 10 and rng.random() < .8:
             use = min(20.0, H.snap_bal)
-            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district)
+            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, to=org)
             t = sim.slot(P, 35 + min(mins, 30), ((840, 1080, 1),), org.open, org.close)
             if t is not None:
                 def run(t=t, P=P, use=use, miles=miles, mode=mode, tfr=tfr):
@@ -465,7 +519,7 @@ def gen_food(sim, H, q):
         P = shopper()
         org = sim.pick(("food_pantry",), H.district, 9.0)
         if org is not None:
-            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district)
+            miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, to=org)
             w = rng.randint(20, 75)
             t = sim.slot(P, w + 15 + min(mins, 40), DAY, org.open, org.close)
             if t is not None:
@@ -479,7 +533,7 @@ def gen_food(sim, H, q):
     # laundromat for homes without a washer
     if not H.washer and rng.random() < .13:
         P = shopper()
-        org = sim.pick(("laundromat",), H.district, 3.0)
+        org = sim.pick(("laundromat",), H.district, 3.0, habit=("laundromat", H.hid))
         errand(sim, q, P, H, org, "housing", "laundromat", round(rng.uniform(6, 19), 2), rng.randint(95, 140), ((420, 1260, 1),), taxable=False,
                wait=(0, 15), ctx=dict(n=n), W=W0)
     # senior meals
@@ -510,15 +564,28 @@ def gen_transport(sim, H, q):
         return
     # commute rides for transit commuters
     for p in H.members:
-        if p.works and p.mode == "transit" and p.shift and not p.wfh and p.wd in TRANSIT_SERVED:
-            bus_ride(sim, q, p, H, max(0, p.shift[0][0] - p.cm), H.district, p.wd, "commute")
-            bus_ride(sim, q, p, H, min(1436, p.shift[-1][1] + 4), p.wd, H.district, "commute")
+        if p.works and sim.commute_mode(p) == "transit" and p.shift and not p.wfh and p.wd in TRANSIT_SERVED:
+            start, end = p.shift[0][0], p.shift[-1][1]
+            if sim.cfg.get("TRANSIT_RULES"):
+                # an overnight worker (two pieces of a shift, one each side of midnight) leaves the morning piece and rides in
+                # for the evening one; no ride for an end of a shift that falls on another day
+                if len(p.shift) > 1 and start == 0:
+                    start, end = p.shift[-1][0], p.shift[0][1]
+                miles = mapmiles.one_way(sim, H, p.org)
+                miles = sim.dist(H.district, p.wd) if miles is None else miles
+                if start > 0 and not bus_ride(sim, q, p, H, max(0, start - p.cm), H.district, p.wd, "commute", to=p.org):
+                    sim.no_bus[(p.pid, "to_work")] = other_way(sim, p, miles, True)
+                if end < 1439 and not bus_ride(sim, q, p, H, min(1436, end + 4), p.wd, H.district, "commute", frm=p.org, back=True):
+                    sim.no_bus[(p.pid, "from_work")] = other_way(sim, p, miles, True)
+            else:
+                bus_ride(sim, q, p, H, max(0, start - p.cm), H.district, p.wd, "commute", to=p.org)
+                bus_ride(sim, q, p, H, min(1436, end + 4), p.wd, H.district, "commute", frm=p.org, back=True)
             if p.pid not in sim.passholders and cal["early_month"] and rng.random() < .05:
                 amt = 28.0 if (p.age >= 65 or p.dis != "none") else 56.0
                 online(sim, q, p, H, sim.one("transit"), "transportation", "transit_pass_purchase", amt, taxable=False, ctx=dict(), channel="app")
         elif p.student == "college" and H.vehicles == 0 and H.district in ("D1", "D2") and rng.random() < .5 and p.free:
-            bus_ride(sim, q, p, H, rng.randint(450, 600), H.district, "D2", "class")
-            bus_ride(sim, q, p, H, rng.randint(840, 1080), "D2", H.district, "class")
+            bus_ride(sim, q, p, H, rng.randint(450, 600), H.district, "D2", "class", to=p.school)
+            bus_ride(sim, q, p, H, rng.randint(840, 1080), "D2", H.district, "class", frm=p.school, back=True)
         # parking downtown
         if p.works and p.wd == "D1" and p.mode == "car" and not p.wfh and p.shift and rng.random() < .10:
             amt = round(rng.choice([7, 8, 9, 11, 13]) if rng.random() < .6 else rng.uniform(1.5, 4.5), 2)
@@ -544,7 +611,7 @@ def gen_transport(sim, H, q):
             gal = rng.uniform(7, 15.5)
             tight = W.liquid() < 70 or (W.bank is None)
             amt = round(gal * price, 2) if not tight else float(rng.choice([10, 15, 20, 20, 25]))
-            org = sim.pick(("gas",), P.wd if (P.works and P.wd in TRANSIT_SERVED and rng.random() < .4) else H.district, 3.5)
+            org = sim.pick(("gas",), P.wd if (P.works and P.wd in TRANSIT_SERVED and rng.random() < .4) else H.district, 3.5, habit=("gas", H.hid))
             if org is None:
                 continue
             t = sim.slot(P, 8, GAS, org.open, org.close)
@@ -570,8 +637,10 @@ def gen_transport(sim, H, q):
                     sim.emit(t + 3, "purchase", "transportation", "gas_fill_up", P, H, P, org, method="debit", gross=amt, user=amt, tmin=8, wait=rng.randint(1, 6),
                              mode="car", related=i, ctx=dict(ctx, inside="1", retry="debit"))
                     return
-                sim.pay(t, P, H, W, org, "transportation", "gas_fill_up", amt, ctx=ctx, tmin=6, miles=round(rng.uniform(.3, 2.5), 1), mode="car",
-                        allow_partial=True, quiet_fail=.2)
+                i, oc, m = sim.pay(t, P, H, W, org, "transportation", "gas_fill_up", amt, ctx=ctx, tmin=6, miles=round(rng.uniform(.3, 2.5), 1), mode="car",
+                                   allow_partial=True, quiet_fail=.2)
+                if sim.cfg.get("CARD_TIMING") and oc in ("completed", "partial") and m in ("debit", "prepaid", "credit"):
+                    cardtiming.pump(sim, P, W, i, m, t, sim.rows[i][14])       # card payments are taken to be at the pump
             push(q, t, run)
         # repairs and upkeep
         r = rng.random()
@@ -682,12 +751,20 @@ def visit(sim, q, P, H, kinds, svc, kind, base, dur, wait, prefs=OFFICE, tele=Fa
         if svc in ("primary", "specialist") and cov == "va":
             org = sim.one("va_clinic")
             kind = "va_clinic_visit"
-        elif svc == "primary" and rng.random() < {"uninsured": .5, "medicaid": .32, "medicare_medicaid_dual": .2}.get(cov, .04):
-            org = sim.pick(("fqhc",), H.district, 12.0)
-            kind = "community_health_center_visit"
         else:
-            org = sim.pick(kinds, H.district, scale * (1.6 if H.district in ("D5", "D6") else 1.0),
-                           who="child" if P.age < 18 else ("adult_f" if P.sex == "F" else "adult_m"))
+            fqhc = False
+            if svc == "primary":
+                u = rng.random()
+                if sim.cfg.get("HABITS"):       # a person's primary care is at a health center or a practice, not one day each
+                    u = side_rng(sim.cfg["RANDOM_SEED"], "habit", "clinic", P.pid).random()
+                fqhc = u < {"uninsured": .5, "medicaid": .32, "medicare_medicaid_dual": .2}.get(cov, .04)
+            usual_doctor = ("doctor", P.pid) if svc in ("primary", "telehealth") else None
+            if fqhc:
+                org = sim.pick(("fqhc",), H.district, 12.0, habit=usual_doctor)
+                kind = "community_health_center_visit"
+            else:
+                org = sim.pick(kinds, H.district, scale * (1.6 if H.district in ("D5", "D6") else 1.0),
+                               who="child" if P.age < 18 else ("adult_f" if P.sex == "F" else "adult_m"), habit=usual_doctor)
     if org is None or org.open is None:
         return
     if svc in ("primary", "specialist"):
@@ -722,7 +799,7 @@ def visit(sim, q, P, H, kinds, svc, kind, base, dur, wait, prefs=OFFICE, tele=Fa
                                         rtype="insurance_claim" if payer else "purchase", third=third, payer=payer, fund=fund, defer=later, zero="insurance",
                                         ben=P, fr=(("digital_barrier",) if H.internet != "yes" else ()), lens=lens, quiet_fail=0.0))
         return
-    miles, mode, mins, tfr = sim.trip(sched, H, H.district, org.district)
+    miles, mode, mins, tfr = sim.trip(sched, H, H.district, org.district, to=org)
     buf = min(mins, 50)
     w = rng.randint(*wait)
     t = sim.slot(sched, dur + w + buf, prefs, org.open, org.close)
@@ -738,8 +815,8 @@ def visit(sim, q, P, H, kinds, svc, kind, base, dur, wait, prefs=OFFICE, tele=Fa
         F.append("language")
     if P.dis in ("ambulatory", "multiple") and rng.random() < .12:
         F.append("disability_access")
-    if mode == "transit":
-        bus_ride(sim, q, sched, H, max(0, t - buf // 2 - 4), H.district, org.district, "medical appointment")
+    if mode == "transit" and not bus_ride(sim, q, sched, H, max(0, t - buf // 2 - 4), H.district, org.district, "medical appointment", to=org):
+        mode = other_way(sim, sched, miles / 2)
 
     def run(t=t):
         i, oc, m = sim.pay(t, actor, H, payee_w, org, "health", kind, allowed, ctx=c, tmin=dur + w, wait=w, miles=miles, mode=mode, fr=F,
@@ -761,7 +838,7 @@ def rx_pickup(sim, q, P, H, nfill=None, after=None):
         if actor is None:
             return
     mail = rng.random() < (.20 if P.age >= 65 else .10) and after is None
-    org = X["x_rxmail"] if mail else sim.pick(("pharmacy",), H.district, 5.0 * (2.2 if H.district == "D6" else 1))
+    org = X["x_rxmail"] if mail else sim.pick(("pharmacy",), H.district, 5.0 * (2.2 if H.district == "D6" else 1), habit=("pharmacy", P.pid))
     if org is None or org.open is None:
         return
     fills = []
@@ -829,7 +906,7 @@ def rx_pickup(sim, q, P, H, nfill=None, after=None):
                                    ben=P, to=org, quiet_fail=0.0)
         push(q, t, runm)
         return
-    miles, mode, mins, tfr = sim.trip(actor, H, H.district, org.district, rng.random() < .5)
+    miles, mode, mins, tfr = sim.trip(actor, H, H.district, org.district, rng.random() < .5, to=org)
     lunchgap = "closes 13:00" in org.notes
     t = sim.slot(actor, 12 + min(mins, 40), SHOP if after is None else ((after, 1260, 1),), org.open, org.close)
     if t is None:
@@ -911,7 +988,7 @@ def gen_health(sim, H, q):
             if a >= 2 and rng.random() < dv:
                 r = rng.random()
                 svc, base = ("cleaning and exam", 168) if r < .66 else ("filling", 258) if r < .84 else ("crown or root canal", 1340) if r < .92 else ("extraction", 262)
-                org = sim.pick(("dental", "fqhc") if cov in ("medicaid", "uninsured") else ("dental",), H.district, 9.0)
+                org = sim.pick(("dental", "fqhc") if cov in ("medicaid", "uninsured") else ("dental",), H.district, 9.0, habit=("dentist", P.pid))
                 dental(sim, q, P, H, org, svc, base)
             if a >= 4 and rng.random() < .0011:
                 visit(sim, q, P, H, ("vision",), "vision", "vision_exam_and_glasses", rng.choice([95, 180, 320, 420]), rng.randint(30, 55), (0, 25))
@@ -973,7 +1050,7 @@ def dental(sim, q, P, H, org, svc, base):
     else:
         now, third, payer, fund = allowed, 0.0, "", ""
     c = dict(org=org.name, svc=svc, who=("my child" if P.age < 16 else "me"))
-    miles, mode, mins, tfr = sim.trip(actor, H, H.district, org.district)
+    miles, mode, mins, tfr = sim.trip(actor, H, H.district, org.district, to=org)
     dur = 45 if not major else 75
     t = sim.slot(actor, dur + min(mins, 45), OFFICE, org.open, org.close)
     if t is None:

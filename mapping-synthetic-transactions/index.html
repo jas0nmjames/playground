@@ -2246,7 +2246,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       try { idx = await this.load(); } catch (e) { /* the note says so; the day's own words still work */ }
       if (turn !== this.turn) return;
       const one = MVSearch.idQuery(t), who = !one && H.realLoaded && H.works ? MVSearch.peopleQuery(H.works, t) : null;
-      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [], tags: one ? [] : this.tagsFor(t) };
+      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t, (i) => H.searchText(this.reading.recs[i])) : [], tags: one ? [] : this.tagsFor(t) };
       // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
       const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
       this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
@@ -2676,7 +2676,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function recordHTML(r) {
     const tr = trustHTML(r);
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
-    const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
+    const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : r.outcome === 'excused' ? 'Excused' : 'Completed'}</span>`;
     const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(stopName(r))} stop</span>` : partyLine(r._to);
     const money = (v) => H.fmtMoney(v);
     const bd = vk === 'unpaid' ? kv([['Time spent', `${r.time_minutes} min`], ['Getting there', r.travel_mode ? `${r.travel_mode[0].toUpperCase() + r.travel_mode.slice(1)}${r.travel_miles ? `, ${r.travel_miles} mi` : ''}` : '']])
@@ -3598,7 +3598,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // lasts for that visit, and a saved quality is always a choice. v1 could not tell a choice from a step-down (and a tilt change saved the level
   // in force at the time), so v2 carries over the tilt and drops v1's quality: everyone starts on High once.
   const VS = {
-    KEY: 'medianville-view-settings-v2', KEY1: 'medianville-view-settings-v1',
+    KEY: 'medianville-view-settings-v2', KEY1: 'medianville-view-settings-v1', FORGIVEN: 'medianville-phone-memory-fixed',
     migrate() {
       try {
         if (localStorage.getItem(this.KEY) !== null) return;
@@ -3606,6 +3606,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         const full = {}; if (old.full && typeof old.full.tilt === 'boolean') full.tilt = old.full.tilt;
         localStorage.setItem(this.KEY, JSON.stringify({ full })); // v1 stays as it was, for a rollback
       } catch (e) { /* nothing to carry over */ }
+    },
+    // once per phone: forget a saved Light. Before decision 3.92 a phone could run out of memory, and the guard below then saved Light. If a phone
+    // still can't hold High, the guard saves Light again
+    forgive() {
+      try {
+        if (!(matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) || localStorage.getItem(this.FORGIVEN)) return; localStorage.setItem(this.FORGIVEN, '1');
+        const all = this.read(); if (all.full && all.full.quality === 'light') { delete all.full.quality; localStorage.setItem(this.KEY, JSON.stringify(all)); }
+      } catch (e) { /* nothing saved */ }
     },
     read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
     get PHONE() { return window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; },
@@ -3640,7 +3648,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
   };
 
-  VS.migrate();
+  VS.migrate(); VS.forgive();
 
   // ---------- keyboard and controls ----------
   const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -5791,11 +5799,15 @@ let shadowAge = 0, castersMoved = true;
 // resolution steps down when frames run long (a big window, a slower GPU, Firefox) and, after a while, tries the step above again
 // once more; a step that has been too slow twice is not tried again
 const PR_STEPS = [1.5, 1.25, 1, 0.85];
-let prStep = 0, prFrames = 0, prAvg = 1 / 60, prSince = 0;
+let prStep = 0, prFrames = 0, prAvg = 1 / 60, prSince = 0, rested = false, prFrom = 0;
 const prSlow = PR_STEPS.map(() => 0);
 const prList = () => [...new Set(PR_STEPS.map((s) => Math.min(s, window.devicePixelRatio || 1)))];
 function setPrStep(s) { prStep = s; prFrames = 0; prAvg = 1 / 60; prSince = performance.now(); resize(); }
 function adaptResolution(dt) {
+  // back from a rest (decision 3.92): start again at the sharpest step, and let the first two seconds go by, when the buffers are made anew
+  // and both cities draw for the fade. Those slow frames used to count, and a few quick switches left the Miniature blurry for good
+  if (rested) { rested = false; prSlow.fill(0); prFrom = performance.now() + 2000; setPrStep(0); }
+  if (performance.now() < prFrom) return;
   if (!(dt > 0) || dt >= 0.099 || document.hidden) return; // a stall while loading or in a hidden tab says nothing about drawing
   prAvg += (dt - prAvg) * 0.05; prFrames++;
   const steps = prList().length;
@@ -5931,7 +5943,7 @@ window.MiniView = {
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
   // Full scale is on screen: give back the picture's buffers and the shadow map. The next frame drawn makes them again
-  rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); },
+  rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); rested = true; },
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
   followMover(id) { const a = agents.find((q) => !q.dead && id && idOf(q) === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
