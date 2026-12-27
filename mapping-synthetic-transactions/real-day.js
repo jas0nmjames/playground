@@ -170,7 +170,7 @@
     const ORG = new Map(), orgRows = [];
     if (b.organizations) eachRow(b.organizations, (R, Hd) => {
       const g = (k) => (Hd[k] != null ? R.str(Hd[k]) : '');
-      orgRows.push({ org_id: g('org_id'), name: g('name'), org_type: g('org_type'), sector: g('sector'), district: g('district') });
+      orgRows.push({ org_id: g('org_id'), name: g('name'), org_type: g('org_type'), sector: g('sector'), district: g('district'), notes: g('notes') });
     });
     // Every home and group-quarters representative has its own building on the board (H.repHome); a household stands at its
     // representative's. Without the map, a hashed home in the household's district stands in.
