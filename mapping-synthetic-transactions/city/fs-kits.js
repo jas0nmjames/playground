@@ -635,7 +635,7 @@ export function massing(g, b) {
   const house = h < 9.5 && !['barn', 'silo', 'warehouse', 'bigbox', 'shop', 'strip_bay', 'school', 'water_tower', 'terminal', 'hangar', 'church', 'pad', 'mobile_home'].includes(b.kind);
   const roofC = rgb(shade(Q.roof, 1.35));
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
-  else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
+  else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, Q.brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
 
 // for the era kits' own modules (city/fs-era-<kit>.js): the lab's lobed tree, its parts and greens, and the brick-wall test

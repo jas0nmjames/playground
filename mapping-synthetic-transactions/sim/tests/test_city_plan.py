@@ -49,7 +49,7 @@ def test_manifest_lists_every_file_with_its_hash():
     assert m["plan_version"] == "plan-" + PLAN and m["spec_version"] == spec()["version"] == {"v1": "spec-v1.1", "v2": "spec-v2"}[PLAN]
     assert m["chunk_m"] == 300
     listed = {f["path"]: f for f in m["files"]}
-    on_disk = {"county.json"} | {"chunks/" + os.path.basename(p) for p in glob.glob(os.path.join(PLAN_DIR, "chunks", "*.json"))}
+    on_disk = {"county.json"} | ({"far.json"} if PLAN != "v1" else set()) | {"chunks/" + os.path.basename(p) for p in glob.glob(os.path.join(PLAN_DIR, "chunks", "*.json"))}
     assert set(listed) == on_disk
     assert [f["path"] for f in m["files"]] == sorted(listed)
     for path, f in listed.items():
@@ -416,12 +416,17 @@ def test_rural_numbers_are_thousandths_of_a_mile():
 def test_generator_uses_only_its_seeded_generator():
     with open(GENERATOR, encoding="utf-8") as f:
         src = f.read()
+    with open(os.path.join(os.path.dirname(GENERATOR), "far_city.mjs"), encoding="utf-8") as f:  # the far-city file's writer, the one file it imports
+        far = f.read()
+    for bad in ("Math.random", "Date.now", "new Date", "performance.now", "process.hrtime"):
+        assert bad not in far, bad
     for bad in ("Math.random", "Date.now", "new Date", "performance.now", "crypto.", "process.hrtime"):
         assert bad not in src, bad
     assert re.search(r"mulberry", src)
     # Math.hypot's last bit differs between engines and versions; ties once sorted on it (review). sqrt is correctly rounded.
     assert not re.search(r"Math\.hypot\s*[(;,)]|=\s*Math\.hypot", src)
-    assert not re.search(r"^\s*import .* from ['\"](?!node:)", src, re.M), "standard library only"
+    for text in (src, far):
+        assert not re.search(r"^\s*import .* from ['\"](?!node:|\./far_city\.mjs['\"])", text, re.M), "standard library only"
 
 
 @pytest.mark.slow

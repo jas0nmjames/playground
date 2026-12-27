@@ -800,6 +800,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
 - **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
 
+### 3.83 The far city comes from one file
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Full scale draws every distant building from one file, `far.json` (577 KB on the wire), in place of about 2,900 chunk files. Full records are fetched only near the camera and where a flight will land. A chunk's boxes are switched off where its detail stands, not rebuilt. On a computer with a fast connection the file is fetched once the day is in and the page is idle; never on a phone or with Save-Data.
+- **A bug it turned up:** since the first Full scale build, a 300 m chunk holding any building that isn't a house was missing from the distance (2,355 of 2,903 chunks, about three buildings in four), because the drawing code read a name that didn't exist and the error was swallowed. All of them are drawn now.
+- **What stays the same:** the distant buildings' shapes and colours, vertex for vertex, and which people and cars are shown.
+- **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
+- **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
