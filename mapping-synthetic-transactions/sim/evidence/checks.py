@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evidence checks: measure simulated days against sim/evidence_targets.csv (plan, sections 2 and 4).
 
-    python3 evidence/checks.py run OUT_DIR [--households N] [--keep] [--label TEXT]   simulate the typed-day set and report
+    python3 evidence/checks.py run OUT_DIR [--households N] [--keep] [--label TEXT] [--jobs N]   simulate the typed-day set and report
     python3 evidence/checks.py measure RUN_DIR                         measure one existing output folder
 
 `run` simulates every day in evidence/typed_days.py with the simulator in sim/, measures each day,
@@ -415,7 +415,7 @@ def per_day_value(metric, d):
     return year_value(metric, [dict(d, weight=1.0)])
 
 
-def write_report(out, days, baseline=None, label="v2 in progress (`sim/`)"):
+def write_report(out, days, baseline=None, label="v2 in progress (`sim/`)", flags=()):
     targets = read_csv(TARGETS)
     L = ["# Evidence checks: the typed-day set", "",
          "Simulator: %s. %d simulated days stand for 2027; each day's weight is the number of "
@@ -460,6 +460,7 @@ def write_report(out, days, baseline=None, label="v2 in progress (`sim/`)"):
           "only in the days that fall in those months.",
           "- Storm (%.2f) and heat (%.2f) weekdays a year are 2015-2025 averages for Medianville's counties (`sources/derived/weather_days.csv`); "
           "afternoon thunderstorms are not modeled." % (typed_days.STORM_DAYS, typed_days.HEAT_DAYS),
+          "- Wages follow national pay by occupation, carried to 2027 by wage growth alone (simulator v3)." if any(f in ("NEXT_RUN", "V3_PEOPLE") for f in flags) else
           "- Wages are boosted on purpose: every worker is paid 1.23 times the national pay for their occupation (about 14% above "
           "real 2027 pay) to make up for Medianville's smaller households. Household money is closer to right this way; pay for a single "
           "job is not. Kept for v2, dropped in v3 (see WAGE_SCALE in `sim/medianville_sim/config.py`)."]
@@ -502,52 +503,57 @@ def help_section(days, baseline=None):
     return L
 
 
-def run(out, households=None, keep=False, label="v2 in progress (`sim/`)", flags=()):
+def one_day(job):
+    """Simulate and measure one typed day (a worker's share of `run`)."""
+    row, out, households, keep, flags = job
     import simulate
-    from medianville_sim.config import PARAMS
-    os.makedirs(out, exist_ok=True)
-    days = []
-    baseline = None
-    ref = {"date": "2027-03-03", "class": "Mar 3 baseline (not weighted)", "weather": "ordinary", "weight": 0.0}
-    for row in typed_days.day_set() + [ref]:
-        cfg = dict(PARAMS)
-        cfg["SIM_DATE"] = dt.date.fromisoformat(row["date"])
-        cfg["WEATHER"] = row["weather"]
-        if households:
-            cfg["N_HOUSEHOLDS"] = households
-        for k in flags:          # trial switches, e.g. FAMILY_MONEY, SICK_CHILD_COVER; KEY=VALUE sets a value (ELDER_NONKIN=0.11, DEATHS_2024=false)
-            if k == "NEXT_RUN":
-                from medianville_sim.config import NEXT_RUN
-                cfg.update(NEXT_RUN)
-            elif "=" in k:
-                k, v = k.split("=", 1)
-                cfg[k] = json.loads(v)
-            else:
-                cfg[k] = True
-        cfg.setdefault("TRIP_LEGS", False)
-        d_out = os.path.join(out, row["date"] + ("" if row["weather"] == "ordinary" else "_" + row["weather"]))
-        sim, S = simulate.run_day(cfg, d_out, overrides=None, log=lambda *a: None)
-        m = measure_dir(d_out, S)
-        with open(os.path.join(d_out, "metrics.json"), "w") as f:
-            json.dump(dict(row, metrics=m), f, indent=1)
-        if not keep:
-            for name in os.listdir(d_out):
-                if name.endswith(".csv"):
-                    os.remove(os.path.join(d_out, name))
-        d = dict(date=row["date"], cls=row["class"], weather=row["weather"], weight=row["weight"], m=m)
-        if row is ref:
-            baseline = d
+    from medianville_sim.config import NEXT_RUN, PARAMS
+    cfg = dict(PARAMS)
+    cfg["SIM_DATE"] = dt.date.fromisoformat(row["date"])
+    cfg["WEATHER"] = row["weather"]
+    if households:
+        cfg["N_HOUSEHOLDS"] = households
+    for k in flags:          # trial switches, e.g. FAMILY_MONEY, SICK_CHILD_COVER; KEY=VALUE sets a value (ELDER_NONKIN=0.11, DEATHS_2024=false)
+        if k == "NEXT_RUN":
+            cfg.update(NEXT_RUN)
+        elif "=" in k:
+            k, v = k.split("=", 1)
+            cfg[k] = json.loads(v)
         else:
-            days.append(d)
-        print("%s %-26s %-8s %6d records  overdraft %4d  payday %3d  disconnections %3d" % (
-            row["date"], row["class"], row["weather"], m["records"], m["overdraft_fees"], m["payday_loans_new"], m["utility_disconnections"]), flush=True)
+            cfg[k] = True
+    cfg.setdefault("TRIP_LEGS", False)
+    d_out = os.path.join(out, row["date"] + ("" if row["weather"] == "ordinary" else "_" + row["weather"]))
+    sim, S = simulate.run_day(cfg, d_out, overrides=None, log=lambda *a: None)
+    m = measure_dir(d_out, S)
+    with open(os.path.join(d_out, "metrics.json"), "w") as f:
+        json.dump(dict(row, metrics=m), f, indent=1)
+    if not keep:
+        for name in os.listdir(d_out):
+            if name.endswith(".csv"):
+                os.remove(os.path.join(d_out, name))
+    print("%s %-26s %-8s %6d records  overdraft %4d  payday %3d  disconnections %3d" % (
+        row["date"], row["class"], row["weather"], m["records"], m["overdraft_fees"], m["payday_loans_new"], m["utility_disconnections"]), flush=True)
+    return dict(date=row["date"], cls=row["class"], weather=row["weather"], weight=row["weight"], m=m)
+
+
+def run(out, households=None, keep=False, label="v2 in progress (`sim/`)", flags=(), jobs=1):
+    os.makedirs(out, exist_ok=True)
+    ref = {"date": "2027-03-03", "class": "Mar 3 baseline (not weighted)", "weather": "ordinary", "weight": 0.0}
+    work = [(row, out, households, keep, flags) for row in typed_days.day_set() + [ref]]
+    if jobs > 1:                 # days don't depend on each other
+        import multiprocessing
+        with multiprocessing.Pool(jobs, maxtasksperchild=1) as pool:
+            got = pool.map(one_day, work, chunksize=1)
+    else:
+        got = [one_day(w) for w in work]
+    days, baseline = got[:-1], got[-1]
     with open(os.path.join(out, "typed_day_metrics.csv"), "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["date", "class", "weather", "weight", "metric", "value"])
         for d in days:
             for k2, v in d["m"].items():
                 w.writerow([d["date"], d["cls"], d["weather"], "%.4f" % d["weight"], k2, v])
-    write_report(out, days, baseline, label)
+    write_report(out, days, baseline, label, flags)
     print("wrote", os.path.join(out, "evidence_checks.md"))
 
 
@@ -558,7 +564,7 @@ def main(argv):
         hh = int(argv[argv.index("--households") + 1]) if "--households" in argv else None
         label = argv[argv.index("--label") + 1] if "--label" in argv else "v2 in progress (`sim/`)"
         flags = [argv[i + 1] for i, x in enumerate(argv) if x == "--flag"]
-        run(argv[1], hh, "--keep" in argv, label, flags)
+        run(argv[1], hh, "--keep" in argv, label, flags, int(argv[argv.index("--jobs") + 1]) if "--jobs" in argv else 1)
     else:
         print(__doc__)
 

@@ -203,6 +203,22 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A record's `travel_miles` still come from the simulator's district table, so they can differ from the map's distances until trips are routed on the plan. Tests run the step under an import guard and against a spy on the zips, rather than trusting a read of the code.
 - **Who:** Jason (the Nov 30 build plan, wave 2), Build (how). **When:** 2026-12-01. **Source:** [city plan spec](../reference/medianville-city-plan-spec.md) section 8; [the plan as data](../reference/medianville-city-plan-data.md).
 
+### 2.14 The people, their jobs and their money are drawn again from national surveys
+- **Milestone:** The second release, built behind switches; no published day changes until the final rebuild
+- **Decided:** Simulator v3 draws households at their real size, gives every worker a job tied to a Census occupation, pays national wages with no boost, and gives homes a value. The tables come from the ACS 2024, SCF 2025 and FDIC 2023. The number of households, their districts and the 1,820 organizations stay the same, so the city plan still fits.
+- **Why:** Medianville's households were too small (2.36 people) and paid too much (x 1.23) to make up for it, so one person's pay was wrong even where a household's money was right. Too many of some jobs and none of others came from one job list per industry.
+- **Considered:** Copying whole households from the ACS file. It is more exact, and was rejected: Medianville never holds a real household's survey answers ([2.7](#27-keep-real-and-synthetic-apart)).
+- **Cost:** Nearly everyone is a new person. All 320 hand-written records have to be written again at the rebuild, and all addresses drawn again.
+- **Who:** Jason ("Yes get started please"), Build (how). **When:** 2026-12-26. **Source:** [simulator v3](../reference/medianville-simulator-v3.md).
+
+### 2.15 Gaps by race and sex are modeled one mechanism at a time
+- **Milestone:** The second release, built behind switches; no published day changes until the final rebuild
+- **Decided:** Five measured gaps, each with its own switch: who holds which job, pay for the same job, owning a home, having a bank account, and money within reach, with cards and credit. Each is what a survey finds between people alike in income, age and schooling. Where a survey can't tell a gap from zero, as with mortgage and car-loan rates, there is none. Theft still never varies by race.
+- **Why:** Jason, December 16: "I'm just trying to approximate reality." Without them the city said race makes no difference, which is not what surveys find. Separate switches let a run show what each one does.
+- **Considered:** Setting each group's outcomes straight to its national totals. That would match the figures and explain nothing.
+- **Cost:** The tables say how large a gap is, not why it is there. The Systems lens carries the history.
+- **Who:** Jason (E1), Build (how). **When:** 2026-12-26. **Source:** [simulator v3](../reference/medianville-simulator-v3.md#the-five-gaps).
+
 ---
 
 ## 3. The viewer: how the day is shown

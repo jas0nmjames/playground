@@ -410,7 +410,7 @@ def civic(sim, q):
         miles = round(sim.dist(H.district, county_ct.district) * 2, 1)
         w = rng.randint(60, 170)
         i = emit(495, "non_monetary_job", "civic_legal", "jury_duty", P, H, P, county_ct, gross=lost, tmin=end - 495 - w, wait=w, miles=miles,
-                 mode="car" if H.vehicles else "transit", fr=(("schedule_volatility",) if lost else ()) + (("distance",) if miles >= 40 else ()), lens=("labor",) if lost else (),
+                 mode="car" if H.vehicles else "transit" if sim.bus_ok(H.district, H.district, county_ct.district) else "ride_from_family_or_friend", fr=(("schedule_volatility",) if lost else ()) + (("distance",) if miles >= 40 else ()), lens=("labor",) if lost else (),
                  ctx=dict(org=county_ct.name, seated="1" if seated else "", lost="%.2f" % lost))
         emit(end, "income", "income", "juror_pay", P, H, county_ct, P, method="check", gross=30.0, lens=("public_finance",), related=i, ctx=dict(amt="30"))
     prob = sim.one("probation")

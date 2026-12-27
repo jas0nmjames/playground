@@ -17,6 +17,7 @@ import math
 
 from .config import TRANSIT_SERVED, side_rng
 from . import text as TX
+from . import cardtiming
 from . import help_jobs as HJ
 
 # ---- rides to health care (2.1)
@@ -282,7 +283,7 @@ class _Day:
             else:
                 to, tasks, dur = p, "bringing in the mail and looking after the house during a hospital stay", rng.randint(15, 40)
             for q, word, _ in self.helpers(to, lambda q: q.dis == "none"):
-                miles, mode, mins, tfr = HJ._trip(self.sim, q, q.hh, p.hh.district, near_walk=word is None and q.hh.district == p.hh.district)
+                miles, mode, mins, tfr = HJ._trip(self.sim, q, q.hh, p.hh.district, near_walk=word is None and q.hh.district == p.hh.district, to=p.hh)
                 lo = min(max(r[1] + 60, 480), 1230)   # an admission late in the evening is answered that night
                 t = self.sim.slot(q, dur + min(mins, 50), ((lo, 1439, 1.0),), lo, 1440)
                 if t is not None:
@@ -380,7 +381,7 @@ class _Day:
                     opts.append(("Gave a ride to the store", 20, 45, 3.0))
                 did, lo, hi, _w = rng.choices(opts, [o[3] for o in opts])[0]
                 dur = rng.randint(lo, hi)
-                miles, mode, mins, tfr = (sim.trip(a, a.hh, a.hh.district, a.hh.district) if "ride" in did else HJ._trip(sim, a, a.hh, b.hh.district, near_walk=True))
+                miles, mode, mins, tfr = (sim.trip(a, a.hh, a.hh.district, a.hh.district) if "ride" in did else HJ._trip(sim, a, a.hh, b.hh.district, near_walk=True, to=b.hh))
                 t = sim.slot(a, dur + min(mins, 50), ((540, 1230, 1.0),), 480, 1290)
                 if t is None:
                     continue
@@ -421,6 +422,8 @@ def drop_meals(sim):
             r[29] = new.get(r[29])
     if sim.carry is not None:
         sim.carry.moved(new)
+    cardtiming.moved(sim, new)
+    sim.rides = {new[i]: v for i, v in sim.rides.items()}
     for k in ("help_start", "trust_start", "gaps_start"):
         if hasattr(sim, k):
             setattr(sim, k, getattr(sim, k) - gone)
