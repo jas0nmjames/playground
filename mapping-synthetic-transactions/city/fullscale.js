@@ -22,10 +22,13 @@ import { fieldsHi } from './fs-fields.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
-const DEG = Math.PI / 180, CH = 300, FOV = 30, LOOK_SIGN = 1;
+const DEG = Math.PI / 180, CH = 300, FOV = 30;
 // Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
 // below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
 let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
+// Walking at street level (decision 3.94): metres for a drag the height of the screen, metres for each e-fold of zoom once the camera is at HMIN, the longest step
+// taken between two collision checks (so a flick can't jump through a house), and the pause (ms) after a zoom reaches the ground before zooming in walks on
+const WALK_M = 50, WALK_ZOOM = 18, WALK_STEP = 1, LAND_MS = 250;
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const pitchMin = (h) => PLOOK + (PMIN - PLOOK) * sstep(HMIN, HLOW, h); // how far up the camera may look: a little above the horizon at street level, the old floor at 40 m
 const streetPitch = (h) => PSTREET + (PHOME - PSTREET) * sstep(HMIN, HLOW, h); // the pitch a descent settles toward: the default at 40 m, near the horizon at 2 m
@@ -433,6 +436,13 @@ const backOf = () => V.cam.h / Math.tan(Math.max(V.pitch, 4) * DEG);
 function eyeXZ() { const c = V.cam, b = backOf(); return [c.x + Math.sin(c.heading) * b, c.z + Math.cos(c.heading) * b]; }
 function pinEye(e) { const c = V.cam, b = backOf(); c.x = e[0] - Math.sin(c.heading) * b; c.z = e[1] - Math.cos(c.heading) * b; }
 function aboutEye(fn) { const e = V.cam.h < HLOW ? eyeXZ() : null; fn(); if (e) pinEye(e); }
+// move the eye m metres the way it faces (back if negative), stopping at buildings and sliding along their walls
+function walkAhead(m) {
+  const c = V.cam, n = Math.ceil(Math.abs(m) / WALK_STEP), d = n ? m / n : 0, bd = MVPlan.county.bounds;
+  V.zoomSpot = null; V.landT = 0;
+  for (let i = 0; i < n; i++) { c.x -= Math.sin(c.heading) * d; c.z -= Math.cos(c.heading) * d; keepEyeOut(); }
+  c.x = clamp(c.x, bd.x0 - 2000, bd.x1 + 2000); c.z = clamp(c.z, bd.z0 - 2000, bd.z1 + 2000);
+}
 function flyUpdate(dt) {
   const f = V.fly; if (!f) { aboutEye(() => { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); }); return; }
   f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
@@ -698,7 +708,13 @@ const FullView = {
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
     V.fly = null; placeCamera(); const before = groundHit(px, py), h0 = V.cam.h, h1 = clamp(h0 / f, HMIN, HMAX);
-    if (h1 === h0) return;
+    if (h1 === h0) { // already at eye level: zooming in walks on ahead. The rest of the scroll or pinch that landed here is let go, so you stop where you aimed
+      if (h1 !== HMIN || !(f > 1)) return;
+      const now = performance.now(), landing = V.landT && now - V.landT < LAND_MS;
+      if (landing) V.landT = now; else walkAhead(Math.log(f) * WALK_ZOOM);
+      return;
+    }
+    if (h1 === HMIN) V.landT = performance.now();
     const low = Math.min(h0, h1) < HLOW;
     let e1 = null;
     if (low) {
@@ -731,11 +747,11 @@ const FullView = {
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  // decision 3.72: at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
-  look(dx, dy) {
+  // decision 3.94: at street level a one-finger drag walks. Down pulls the road toward you (forward), up goes back, sideways turns about the eye
+  walk(dx, dy) {
     V.fly = null; if (V.movers) V.movers.stopFollow();
-    const fv = V.fov * DEG, fh = 2 * Math.atan(Math.tan(fv / 2) * V.W / V.H);
-    FullView.turn(LOOK_SIGN * dx * fh / V.W, true); FullView.tilt(-dy * V.fov / V.H, true);
+    if (dx) { const fh = 2 * Math.atan(Math.tan(V.fov * DEG / 2) * V.W / V.H); FullView.turn(dx * fh / V.W, true); }
+    if (dy) walkAhead(dy * WALK_M / V.H);
   },
   turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
   tilt(deg, direct) {

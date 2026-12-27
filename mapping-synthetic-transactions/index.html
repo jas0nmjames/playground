@@ -700,7 +700,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     </div>
     </div>
     <div class="debug" id="debug" hidden></div>
-    <p id="scene-help" class="sr-only">Arrow keys pan. Plus and minus zoom. Q and E turn the view, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and full scale. In full scale the number keys 1 to 6 fly to a district. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
+    <p id="scene-help" class="sr-only">Arrow keys pan; at street level in Full scale, up and down walk and left and right turn. Plus and minus zoom. Q and E turn the view, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and full scale. In full scale the number keys 1 to 6 fly to a district. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
   </section>
   <aside id="rail" class="rail" aria-labelledby="rail-h">
     <div class="rail-head"><h2 id="rail-h" tabindex="-1">Activity</h2><button class="btn ghost" id="drawer-close" aria-label="Close activity">Close</button></div>
@@ -3295,17 +3295,26 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
   // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.72): both cities zoom toward the
-  // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
+  // fingers or cursor, a one-finger drag at street level walks and turns (decision 3.94), and a flick keeps the map gliding. Zooming
   // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
   // a flick keeps the map gliding, slowing over about a third of a second
   let glide = null;
+  // at street level (Full scale below about 40 m) a drag, a trackpad swipe and the arrow keys walk: up and down move along the way you face, sideways turns
+  const street = () => { const v = views.full; return S.view === 'full' && v && v.walk && v.isStreet() ? v : null; };
+  const move = (dx, dy) => { const v = street(); if (v) v.walk(dx, dy); else active().panPx(dx, dy); };
+  // a thumb pulled down the screen drifts sideways: the smaller direction of a walking drag counts only once it is a real part of the movement
+  function walkDrag(d, dx, dy) {
+    d.ax = (d.ax || 0) * 0.8 + Math.abs(dx); d.ay = (d.ay || 0) * 0.8 + Math.abs(dy);
+    const wx = d.ax < d.ay * 0.35 ? 0 : dx, wy = d.ay < d.ax * 0.35 ? 0 : dy;
+    street().walk(wx, wy); return wy;
+  }
   function stopGlide() { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } }
   function startGlide(vx, vy) {
     stopGlide(); const sp = Math.hypot(vx, vy); if (sp < 0.25) return; // px per ms
     const k = Math.min(1, 3 / sp); glide = { vx: vx * k, vy: vy * k, t: performance.now(), raf: 0 };
     const step = (now) => {
       if (!glide) return; const dt = Math.min(50, now - glide.t); glide.t = now;
-      active().panPx(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
+      move(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
       if (Math.hypot(glide.vx, glide.vy) < 0.02) { glide = null; return; }
       glide.raf = requestAnimationFrame(step);
     };
@@ -3353,10 +3362,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (drag.moved) {
           const m = mini();
           if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); }
-          else if (S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
           else {
-            active().panPx(dx, dy);
-            { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
+            let gx = dx, gy = dy; if (street()) { gy = walkDrag(drag, dx, dy); gx = 0; } else active().panPx(dx, dy); // a flick on the street glides ahead, never round
+            const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (gx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (gy / dt) * a; drag.mt = now;
           }
           drag.x = e.clientX; drag.y = e.clientY; hideChip();
         }
@@ -3372,7 +3380,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
-      if (d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
+      if (d && d.moved && !d.two && !d.turn && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
       if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
@@ -3398,7 +3406,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       e.preventDefault(); stopGlide(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
-      if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
+      if (k === 'swipe') { camTw = null; move(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan (or walk), as a drag does
       if (k === 'pinch') { active().zoomAt(Math.exp(-e.deltaY * 0.01), px, py); return; } // a trackpad pinch zooms smoothly with the fingers
       active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
     }, { passive: false });
@@ -3463,7 +3471,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function sceneKey(e) {
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
-    if (k === 'ArrowLeft') v.panPx(step, 0); else if (k === 'ArrowRight') v.panPx(-step, 0); else if (k === 'ArrowUp') v.panPx(0, step); else if (k === 'ArrowDown') v.panPx(0, -step);
+    if (k === 'ArrowLeft') move(step, 0); else if (k === 'ArrowRight') move(-step, 0); else if (k === 'ArrowUp') move(0, step); else if (k === 'ArrowDown') move(0, -step);
     else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
     else if (k === '[' || k === ']') {
