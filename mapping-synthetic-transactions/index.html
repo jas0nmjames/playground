@@ -786,8 +786,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <button id="play" aria-label="Pause"><svg class="pi" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="10.5" y="3" width="3.5" height="12" rx="1" fill="currentColor"/></svg><svg class="pl" hidden width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3l10 6-10 6z" fill="currentColor"/></svg></button>
   <fieldset class="seg" id="speedseg">
     <legend>Playback speed</legend>
-    <input type="radio" name="speed" id="slive" value="live" checked><label for="slive">Live</label>
-    <input type="radio" name="speed" id="s1" value="1"><label for="s1">1<span class="u"> min/s</span></label>
+    <input type="radio" name="speed" id="slive" value="live"><label for="slive">Live</label>
+    <input type="radio" name="speed" id="s1" value="1" checked><label for="s1">1<span class="u"> min/s</span></label>
     <input type="radio" name="speed" id="s5" value="5"><label for="s5">5<span class="u"> min/s</span></label>
     <input type="radio" name="speed" id="s20" value="20"><label for="s20">20 min/s</label>
   </fieldset>
@@ -3679,7 +3679,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   addEventListener('pagehide', App.leave);
   addEventListener('pageshow', (e) => { if (e.persisted && App.left) location.reload(); });
   // the day picker, just before it opens the other day: cover the page, which is about to lose its picture
+  const SPEED_KEY = 'medianville-speed-kept';
   App.leaveFor = (label) => {
+    try { sessionStorage.setItem(SPEED_KEY, String(S.speed)); } catch (e) { /* the new day opens at the usual speed */ }
     if (!TOUCH) return;
     const c = document.createElement('div'); c.className = 'leaving'; c.setAttribute('role', 'status'); c.textContent = `Opening ${label}…`; document.body.appendChild(c);
     App.leave();
@@ -4377,14 +4379,25 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     requestAnimationFrame(loop);
   }
 
+  // the play button, speed and clock, right from the page's first paint: the scripts the cities need can take seconds more, and the bar must not
+  // change its mind when they arrive. A link to a moment, a record or a place opens paused (openFromHash), another day from the picker among
+  // them, and the picker hands on the speed that was chosen
+  let heldOpen = false;
+  function showPlayback() {
+    setPlaying(S.playing); $('#clock').textContent = H.fmt(S.t);
+    $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
+  }
+  {
+    const hp = Hash.parse(); heldOpen = !hp.lens && (hp.t != null || !!(hp.record || hp.household || hp.person || hp.org || hp.place));
+    if (heldOpen) { S.playing = false; if (hp.t != null) S.t = clamp(hp.t, 0, 1439); }
+    try { const v = +sessionStorage.getItem(SPEED_KEY); sessionStorage.removeItem(SPEED_KEY); if ([LIVE, 1, 5, 20].includes(v)) S.speed = v; } catch (e) { /* the usual speed */ }
+    showPlayback();
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     initScene(); initControls();
     if (dbg) $('#debug').hidden = false;
-    $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
-    // a link to a moment, a record or a place opens paused (openFromHash), another day from the picker among them: hold still from the first
-    // frame, rather than play the sample day until the real one is in
-    { const hp = Hash.parse(); heldOpen = !hp.lens && (hp.t != null || !!(hp.record || hp.household || hp.person || hp.org || hp.place)); if (heldOpen) { S.playing = false; if (hp.t != null) S.t = clamp(hp.t, 0, 1439); } }
-    setPlaying(S.playing);
+    showPlayback(); // again: a browser that puts back old form choices does it as the page finishes loading
     seek(S.t);
     initDistricts(); initViewSettings(); initFlows(); chromeFor('mini'); ensureMapSheet();
     const hp = Hash.parse();
@@ -4453,7 +4466,6 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
   // day, paused just after its last record; #place=<building id>&plan=v3 opens the place (plan=v2 or none: that plan's id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
-  let heldOpen = false;
   async function openFromHash() {
     const hp = Hash.parse();
     if (hp.lens) { Hash.ready = true; return; }
