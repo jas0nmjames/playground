@@ -2,7 +2,8 @@
 import math
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, MORN, AFT
 from .day_a import push, subtract
-from .day_b import errand, online, bus_ride, inc
+from . import mapmiles
+from .day_b import errand, online, bus_ride, inc, other_way
 from .config import SALES_TAX, side_rng
 from . import help_jobs
 from .carry import can_notice, notice_sent, payday_opened, payday_start_ok, repossessed, title_taken
@@ -45,7 +46,8 @@ def go(sim, q, P, H, org, dur, prefs, fn, wait=(0, 0), chained=None, after=None,
     if org is None or org.open is None or not P.free:
         return None
     o_d = anchor or H.district
-    miles, mode, mins, tfr = sim.trip(P, H, o_d, org.district if org.district != "EXT" else o_d, bool(chained))
+    base = P.org if anchor else None
+    miles, mode, mins, tfr = sim.trip(P, H, o_d, org.district if org.district != "EXT" else o_d, bool(chained), to=org, frm=base)
     buf = min(mins, 45)
     w = rng.randint(*wait)
     op = max(org.open, after) if after else org.open
@@ -54,8 +56,8 @@ def go(sim, q, P, H, org, dur, prefs, fn, wait=(0, 0), chained=None, after=None,
     if t is None:
         return None
     t += buf // 2
-    if mode == "transit":
-        bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), o_d, org.district, purpose)
+    if mode == "transit" and not bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), o_d, org.district, purpose, to=org, frm=base):
+        mode = other_way(sim, P, miles / 2)
     push(q, t, lambda: fn(t, miles, mode, tfr, w))
     return t
 
@@ -198,12 +200,14 @@ def gen_school(sim, H, q):
             if p.absent or p.inpatient:
                 why, tag = rng.choices([("home sick", "other"), ("at a medical appointment", "other"), ("without a ride after missing the bus", "no_transit"),
                                         ("needed at home to help with family", "caregiving_conflict"), ("out for a family matter", "other")], [.55, .12, .08, .08, .17])[0]
+                excused = tag == "other" and sim.cfg.get("RECORD_FIXES")      # sick, a medical appointment or a family matter: nothing failed (decision 5.21)
                 emit(470, "public_service_encounter", "children_education", "public_school_day", p, H, sd, p, ben=p, gross=cost, third=0.0, payer=payer, fund="mixed",
-                     imputed=cost, outcome="failed", fr=(tag,), ctx=dict(school=p.school.name, grade=g, reason=why))
+                     imputed=cost, outcome="excused" if excused else "failed", fr=() if excused else (tag,), ctx=dict(school=p.school.name, grade=g, reason=why))
                 continue
-            if not p.shift:
+            hours = sim.school_hours.get(p.pid) if sim.cfg.get("NIGHT_STUDENTS") else (p.shift[0] if p.shift else None)
+            if not hours:
                 continue
-            s, e = p.shift[0]
+            s, e = hours
             pb = {"D1": .36, "D2": .50, "D3": .62, "D4": .50, "D5": .66, "D6": .84}.get(d, .5)
             r = rng.random()
             mode = "school_bus" if r < pb else ("car" if r < pb + (1 - pb) * .70 else "walk")
@@ -212,6 +216,10 @@ def gen_school(sim, H, q):
             miles = round(sim.dist(d, p.school.district) * rng.uniform(.5, 1.2), 1)
             if mode == "walk":
                 miles = round(rng.uniform(.2, 1.1), 1)
+            m = mapmiles.one_way(sim, H, p.school)         # MAP_MILES: nobody is taken to walk more than 2 miles to school
+            if m is not None:
+                mode = "school_bus" if (mode == "walk" and m > 2.0) else mode
+                miles = round(m, 1)
             fr = ("distance",) if (mode == "school_bus" and miles > 14) else ()
             emit(s, "public_service_encounter", "children_education", "public_school_day", p, H, sd, p, ben=p, gross=cost, third=cost, payer=payer, fund="mixed",
                  imputed=cost, tmin=e - s, miles=miles, mode=mode, fr=fr, ctx=dict(school=p.school.name, grade=g, sped="1" if p.dis != "none" else "", bus="1" if mode == "school_bus" else ""))
@@ -251,7 +259,7 @@ def gen_school(sim, H, q):
                      payer="State pre-kindergarten program (lottery and general funds)", fund="state", imputed=47.5, tmin=390, ctx=dict(org=sdo.name))
     # drop-off and pick-up lines
     for sch, ks in car_kids.values():
-        s, e = ks[0].shift[0]
+        s, e = sim.school_hours[ks[0].pid] if sim.cfg.get("NIGHT_STUDENTS") else ks[0].shift[0]
         miles = round(sim.dist(d, sch.district) * rng.uniform(.5, 1.2) * 2, 1)
         for (lo, hi, kind) in ((s - 42, s + 6, "school_dropoff"), (e - 12, e + 48, "school_pickup")):
             done = False
@@ -639,7 +647,7 @@ def gen_money(sim, H, q):
         if low and earner and W.bank is not None:
             r = rng.random()
             # v2: new small-dollar loans x 2.8 (v1 .00085), toward the T02 target set from California and Texas 2025
-            if r < PAYDAY_NEW:
+            if r < PAYDAY_NEW * H.credit:
                 amt = float(rng.choice([200, 255, 300, 300, 350, 400, 500]))
                 fee = round(amt * rng.choice([.15, .15, .175]), 2)
                 if rng.random() < .58 and sim.by_kind.get("payday"):
@@ -669,9 +677,9 @@ def gen_money(sim, H, q):
                     push(q, t, lambda t=t, P=P, W=W, amt=amt, fee=fee: (W.give("bank", amt), emit(t, "transfer", "money_services", "online_installment_loan_disbursed", P, H, X["x_cc2"], P,
                                                                                                        channel="online", method="ach", gross=amt, fee_type="finance_charge_due_at_payback",
                                                                                                        fee=round(fee * 1.6, 2), tmin=14, ctx=dict(amt="%.0f" % amt, fee="%.2f" % (fee * 1.6)))))
-            elif r < PAYDAY_NEW + PAYDAY_DUE and sim.carry is not None:
+            elif r < PAYDAY_NEW * H.credit + PAYDAY_DUE and sim.carry is not None:
                 pass        # carried runs: loans come due from the loan book (carry.py), not from a draw
-            elif r < PAYDAY_NEW + PAYDAY_DUE:
+            elif r < PAYDAY_NEW * H.credit + PAYDAY_DUE:
                 due = float(rng.choice([230, 293.25, 345, 402.5, 460, 575]))
                 feeonly = round(due - due / 1.15, 2)
                 org = sim.pick(("payday",), d, 8.0)
@@ -695,7 +703,7 @@ def gen_money(sim, H, q):
                                  fee_type="returned_payment_fee", fee=nsf, outcome="failed", fr=("insufficient_funds",),
                                  ctx=dict(org=org.name, amt="%.2f" % due, reason="the lender's debit bounced"))
                     push(q, t, run)
-            elif r < PAYDAY_NEW + PAYDAY_DUE + .004 and any(p.wsched != "fixed" or p.wage < 45000 for p in own):
+            elif r < PAYDAY_NEW * H.credit + PAYDAY_DUE + .004 and any(p.wsched != "fixed" or p.wage < 45000 for p in own):
                 amt = float(rng.choice([40, 50, 60, 75, 100, 150]))
                 fee = rng.choice([2.99, 3.49, 4.99, 5.99])
                 t = sim.slot_soft(P, 4, ANY)
@@ -880,7 +888,7 @@ def gen_care(sim, H, q):
                      fr=(("caregiving_conflict",) if (squeezed or p.works) and rng.random() < .5 else ()), ctx=dict(tasks=tasks, rel=c.rel, age=c.age))
             else:
                 cd = c.hh.district
-                miles, mode, mins, tfr = sim.trip(p, H, d, cd)
+                miles, mode, mins, tfr = sim.trip(p, H, d, cd, to=c.hh)
                 t = sim.slot(p, dur + min(mins, 50), ((1000, 1260, 1.5), (540, 1000, 1.0)))
                 if t is None:
                     emit(rng.randint(720, 1200), "failed_attempt", "care_and_household", "caregiving_visit", p, H, p, c, ben=c, channel="phone", tmin=rng.randint(5, 15),
@@ -1162,8 +1170,8 @@ def job_interview(sim, p, H, q):
         sim.emit(rng.randint(540, 900), "failed_attempt", "work", "job_interview", p, H, p, "", channel="phone", tmin=6, outcome="rescheduled",
                  fr=("schedule_volatility", "hours_mismatch"), lens=("labor",), ctx=dict(reason="the only slot offered overlapped a shift"))
         return
-    if mode == "transit":
-        bus_ride(sim, q, p, H, max(0, t - 5), H.district, dd, "job interview")
+    if mode == "transit" and not bus_ride(sim, q, p, H, max(0, t - 5), H.district, dd, "job interview"):
+        mode = other_way(sim, p, miles / 2)
     sim.emit(t + min(mins, 50) // 2, "non_monetary_job", "work", "job_interview", p, H, p, "", tmin=rng.randint(35, 70), wait=rng.randint(0, 20), miles=miles, mode=mode,
              fr=tfr, lens=("labor",), ctx=dict(video=""))
 
@@ -1226,10 +1234,10 @@ def gen_misc(sim, H, q):
     P = rng.choice(ad)
     # ---- midweek service offering
     if cal["dow"] in (2, 6) and rng.random() < (.018 if cal["dow"] == 2 else .17) * (1.4 if d in ("D5", "D6", "D4") else 1.0) * (1.5 if H.head.age >= 60 else 1.0):
-        org = sim.pick(("church",), d, 4.0)
+        org = sim.pick(("church",), d, 4.0, habit=("church", H.hid))
         amt = float(rng.choice([5, 10, 10, 20, 20, 25, 40, 50, 100]))
         if org is not None:
-            miles, mode, mins, tfr = sim.trip(P, H, d, org.district)
+            miles, mode, mins, tfr = sim.trip(P, H, d, org.district, to=org)
             win = ((1080, 1230, 1.0),) if cal["dow"] == 2 else ((540, 750, 1.0),)
             t = sim.slot(P, 80 + min(mins, 30), win, win[0][0], win[0][1] + 60)
             if t is not None:

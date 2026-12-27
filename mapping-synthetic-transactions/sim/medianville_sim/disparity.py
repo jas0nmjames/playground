@@ -4,7 +4,7 @@ Every run reports its outcomes by race of the household's head, by sex of the he
 per household and per attempt, so an average can't hide a group (decision E3: a group under 200 households is marked
 as a small sample). It reads the tables the run has just written, the same way tools/equity_audit.py reads a published
 zip, so the two agree. Race is drawn from each district's shares and never read again in v2 (decision E1): any gap by
-race here comes from where each group lives and what it earns, not from a race term. Mechanisms wait for v3.
+race there comes from where each group lives and what it earns, not from a race term. Simulator v3 (V3_PEOPLE) models the mechanisms.
 """
 import csv
 import os
@@ -61,13 +61,16 @@ def measure(rows):
                 fees=sum(h["fees"] for h in rows) / n)
 
 
-def section(out):
+def section(out, v3=False):
     """Markdown lines for summary.md."""
     hh = households(out)
     if not hh:
         return []
     fmt = lambda v, k: "{:,.0f}".format(v) if k == "n" else "%.1f" % v if k == "pct" else "%.2f" % v
     L = ["## Outcomes by group (equity audit)", "",
+         "Households outside group quarters. Race and sex are the head's. National gaps in jobs, pay, home ownership, banking and savings are modeled "
+         "(reference/medianville-simulator-v3.md), so gaps here come from those as well as from district and income. "
+         "A group under %d households is marked small. Real-world group figures to compare are in evidence/group_targets.csv." % SMALL if v3 else
          "Households outside group quarters. Race and sex are the head's. Race is drawn from each district's shares and has no effect of its own in v2, "
          "so gaps by race come from district and income (decision E1; mechanisms wait for v3). A group under %d households is marked small. "
          "Real-world group figures to compare are in evidence/group_targets.csv." % SMALL, ""]
@@ -86,9 +89,9 @@ def section(out):
     return L
 
 
-def append(out):
+def append(out, v3=False):
     """Add the section to the run's summary.md."""
-    L = section(out)
+    L = section(out, v3)
     if L:
         with open(os.path.join(out, "summary.md"), "a", encoding="utf-8") as f:
             f.write("\n\n" + "\n".join(L) + "\n")

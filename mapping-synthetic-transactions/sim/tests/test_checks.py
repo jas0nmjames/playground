@@ -19,7 +19,7 @@ RECORD_TYPES = {"purchase", "bill_payment", "income", "benefit_issuance", "benef
 CHANNELS = {"in_person", "online", "app", "phone", "mail", "automatic"}
 PAYMENT_METHODS = {"cash", "debit", "credit", "prepaid", "ebt_snap", "ebt_cash", "wic", "check", "ach", "p2p_app", "bnpl",
                    "money_order", "paycard", "payroll_deduction", "insurance", "none"}
-OUTCOMES = {"completed", "partial", "declined", "abandoned", "rescheduled", "failed"}
+OUTCOMES = {"completed", "partial", "declined", "abandoned", "rescheduled", "failed", "excused"}
 FUNDING_LEVELS = {"", "federal", "state", "local", "mixed", "private", "philanthropic"}
 FRICTION_TAGS = {"wait", "distance", "no_transit", "hours_mismatch", "missing_document", "language", "disability_access",
                  "digital_barrier", "fee", "insufficient_funds", "pending_hold", "benefits_cliff", "eligibility_confusion",
