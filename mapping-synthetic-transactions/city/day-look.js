@@ -103,7 +103,7 @@ vec3 mvLeafC(vec3 c, float r, float q){
   vec3 a = k < .34 ? mix(vec3(1.5, .98, .16), vec3(1.65, .72, .1), k / .34) : k < .72 ? mix(vec3(1.65, .72, .1), vec3(1.75, .4, .1), (k - .34) / .38) : mix(vec3(1.1, .62, .3), vec3(1.35, .3, .14), (k - .72) / .28);
   c = mix(c, a * (min(l, .12) * 1.35 + .015), t * .92);
   return mix(c, vec3(.98, .82, .68) * (l * .7 + .075), mvBare(r) * .95); }
-// what is left of a bare crown: a mesh of branches. True where there is a gap; near is 1 close by and 0 where a gap would be under a pixel.
+// a crown losing its leaves in fall, drawn with gaps (a tree with none left is modeled: city/trees.js). True where there is a gap; near is 1 close by and 0 where a gap would be under a pixel.
 bool mvGap(vec3 p, float r, float near){
   float a = abs(vn(vec2(p.x + p.z * .6, p.y * .55)) - .5), b = abs(vn(vec2(p.z - p.x * .6, p.y * .55) * 1.7 + 9.) - .5);
   return min(a, b * 1.15) > mix(.6, .05, mvBare(r) * near); }

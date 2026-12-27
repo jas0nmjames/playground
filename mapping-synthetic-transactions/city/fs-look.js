@@ -79,7 +79,7 @@ export function makeEnv(renderer, scene, sky) {
 }
 
 // the shared state the surface shader reads
-export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 }, uMin: { value: 720 }, uHome: { value: 1 },
+export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uPxM: { value: 0 }, /* metres a pixel covers, per metre of distance */ uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 }, uMin: { value: 720 }, uHome: { value: 1 },
   uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 }, uFid: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
 
 // t: simulated minute of day. Moves the sun, sky, hemisphere light and fog; returns the numbers the post chain uses.
@@ -107,7 +107,7 @@ export function light(t, L) {
 
 // ---------- the surface: one material for the whole city ----------
 // aP.x is a surface kind, aP.y a per-part random (0 to 255). Colours are stored as sRGB bytes.
-export const KIND = { plain: 0, siding: 1, brick: 2, roof: 3, grass: 4, asphalt: 5, conc: 6, glass: 7, leaf: 8, water: 9, crop: 10, dirt: 11, metal: 12, lamp: 13, wood: 14, paint: 15, curtain: 16, stone: 17, flatroof: 18, cornStubble: 19, beanStubble: 20, wheat: 21, grainStubble: 22, plowed: 23, meadow: 24 };
+export const KIND = { plain: 0, siding: 1, brick: 2, roof: 3, grass: 4, asphalt: 5, conc: 6, glass: 7, leaf: 8, water: 9, crop: 10, dirt: 11, metal: 12, lamp: 13, wood: 14, paint: 15, curtain: 16, stone: 17, flatroof: 18, cornStubble: 19, beanStubble: 20, wheat: 21, grainStubble: 22, plowed: 23, meadow: 24, bark: 25 };
 
 // a curtain wall's panes (kind 16): width and floor height in metres, the spandrel's share of the floor, at its foot, and the share of panes lit against a punched window's (an office empties in the evening)
 // coarse and fine: the anti-alias frequencies (per metre) for a pane or a floor's band, and for a mullion
@@ -121,7 +121,7 @@ function patch(sh, ribbon, leafy) {
   Object.assign(sh.uniforms, FID, DAY.U);
   sh.vertexShader = `attribute vec2 aP;
 ${ribbon ? 'attribute vec3 aLat;' : ''}
-uniform float uMinHalf; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh;
+uniform float uMinHalf; uniform float uPxM; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh;
 ${MVLights.GLSL}` + sh.vertexShader
     .replace('#include <color_vertex>', 'vColor = pow(color, vec3(2.2));')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -130,6 +130,12 @@ ${MVLights.GLSL}` + sh.vertexShader
         float hg = clamp(transformed.y / 9., 0., 1.), ph = vPh * 6.2832 + transformed.x * .07 + transformed.z * .05;
         transformed.x += (sin(uWindT * 1.3 + ph) * .16 + sin(uWindT * 2.9 + ph * 1.7) * .06) * hg * uSway;
         transformed.z += (cos(uWindT * 1.1 + ph) * .12 + sin(uWindT * 2.3 + ph * 1.3) * .05) * hg * uSway;
+      }
+      if (aP.x > 24.5) { // a bare tree (kind 25, trees.js): it bends less than a crown does, and its thin ends quiver. Far off, a branch is drawn no thinner than about half a pixel, so it neither breaks up nor flickers
+        float hg = clamp(transformed.y / 9., 0., 1.), ph = vPh * 6.2832 + transformed.x * .07 + transformed.z * .05; hg *= hg;
+        float vd = -(modelViewMatrix * vec4(transformed, 1.0)).z; transformed += normal * min(.09, uPxM * max(vd, 0.) * .45);
+        transformed.x += (sin(uWindT * 1.3 + ph) * .07 + sin(uWindT * 3.7 + ph * 1.7) * .025) * hg * uSway;
+        transformed.z += (cos(uWindT * 1.1 + ph) * .05 + sin(uWindT * 3.1 + ph * 1.3) * .02) * hg * uSway;
       }
       ${ribbon ? 'transformed += aLat * max(1.0, uMinHalf / max(length(aLat), 1e-3));' : ''}
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
@@ -186,6 +192,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       else if (fk == 11) { c *= .8 + .4 * fbm(P.xz * .6); c *= 1. + (h12(floor(P.xz * 14.)) - .5) * .2 * aa(14.); }
       else if (fk == 12) { c *= .84 + .24 * vn(vec2(along * 2., P.y * .3)); }
       else if (fk == 14) { float pl = floor(along / .16); c *= .84 + .26 * h12(vec2(pl, 3.)); }
+      else if (fk == 25) { float ny = normalize(vNormal * mat3(viewMatrix)).y; c *= .8 + .3 * vn(vec2(P.x + P.z, P.y * .35) * 9.) * aa(4.); c *= mix(.78, 1.08, smoothstep(-.6, .7, ny)); } /* bark: shaded round, a little ridged up close */
       else if (fk == 17) { c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .5); }
       else if (fk == 18) { vec2 f = fract(P.xz / vec2(1., 3.)); float seam = max(1. - smoothstep(0., .03, f.x), 1. - smoothstep(0., .01, f.y)) * aa(3.); c *= 1. + seam * .1; c *= .8 + .3 * fbm(P.xz * .25); }
       else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5));
@@ -197,6 +204,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
         if (fk == 5) cover = mix(.3, .8, smoothstep(.35, .62, fbm(P.xz * .16))); /* driven roads: gray, with packed snow in patches */
         else if (fk == 6) cover = .6 + .36 * smoothstep(.3, .55, fbm(P.xz * .3 + 5.));
         else if (fk == 8) { up = normalize(vNormal * mat3(viewMatrix)).y; cover = mvEver ? .8 : .4; }
+        else if (fk == 25) { up = normalize(vNormal * mat3(viewMatrix)).y + .3; cover = .9; } /* along the tops of the limbs */
         else if (fk == 9) cover = .35 * smoothstep(.45, .65, fbm(P.xz * .05)); /* the river stays open, with ice at places */
         else if (fk == 10 || (fk >= 19 && fk <= 23)) cover = .8 + .16 * smoothstep(.02, .12, mvLum(c)); /* stubble and furrows show through */
         c = mvSnowC(c, P.xz, cover, up);
@@ -241,7 +249,7 @@ export function makeSurface(kind) {
   return m;
 }
 
-// the shadow of a mesh that holds trees, on days their crowns are thin: the same gaps, so a bare tree throws a net and not a disc
+// the shadow of a mesh that holds trees, on days their crowns are thin: the same gaps, so a thinning crown throws a net and not a disc
 export function makeLeafyShadow() {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.onBeforeCompile = (sh) => {
