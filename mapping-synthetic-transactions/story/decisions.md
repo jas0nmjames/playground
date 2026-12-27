@@ -1009,6 +1009,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** An icon rail beside the stack (letters, icons, or icons with names); opening one layer at a time up close; larger type alone.
 - **Who:** Jason. **When:** 2026-12-23.
 
+### 4.14 The 1965–90 suburbs get entries for the whole district, and a mixed story
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The growth era ([3.88](#388-the-196590-growth-era-is-built-along-the-roads)) comes into the lens as ten entries that hold across a whole suburb: four across the inner suburbs (on Larkin Avenue) and six across the outer suburbs (on Fox Hollow). They tell a mixed story: more people could choose the suburbs, on unequal terms, in homes that are now aging. Four helped, four did both and two hurt. An entry that helped or did both gives its other side, except New arrivals after 1965, whose source has none.
+- **Why:** The sources tie decline to the suburbs of the 1950s and 60s, not these. Entries for a whole district need no rebuild, because no record is tagged with them.
+- **Two lines rest on no source:** that jobs moving out left the city bus's reach (Offices move out), and that fewer homes come up for sale (Staying put). Both were marked as Claude's inference in the draft Jason read.
+- **The lens changed a little:** a district circumstance that did both now shows its other side and wears the "±" the citywide ones have; What helped lists the district's entries under their own heading; and when there are more cards than the column beside the drawing holds, the citywide ones give up their cards.
+- **Considered:** A seventh mapped block with its own households, which would wait for the final rebuild. It can still follow. Lead paint (the postwar houses entry is close to it) and two-paycheck families (the source couldn't be opened) were left out.
+- **Who:** Jason approved the wording; the approach was Claude's recommendation. **When:** 2026-12-26.
+
 ## 5. Data access and the repo
 
 ### 5.1 A separate data explorer

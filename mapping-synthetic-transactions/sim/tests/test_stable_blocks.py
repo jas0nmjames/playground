@@ -130,6 +130,11 @@ def test_blocks_json_gains_plan_coordinates_only():
                 for p in b["patterns"]:
                     if p["id"] == "R6":
                         p["match"] = []
+    # decision 4.14 (Dec 26) added the 1965-90 suburbs: four circumstances across the inner suburbs, six across the outer ones
+    SUBURBS = {"larkin": {f"DG{i}" for i in range(1, 5)}, "foxhollow": {f"DG{i}" for i in range(1, 7)}}
+    for d in (stripped, before):
+        for b in d["blocks"]:
+            b["contexts"] = [c for c in b["contexts"] if c["id"] not in SUBURBS.get(b["id"], ())]
     # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
     DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text", "t"}  # "t" is also a draw type, which is a small loss of strictness that the spelling sweep (3.27) accepted for one thread line
     def blank(o):

@@ -851,9 +851,9 @@ CONTEXT.forEach(c => {
   s("path", {d:`M${x} ${y - 8} v12 M${x - 6} ${y - 2} h12`, stroke:"#08663F", "stroke-width":2.6, "stroke-linecap":"round"}, g);
   reg(c.id, g, c.plate);
 });
-/* a citywide circumstance that hurt and helped has nothing drawn either: it wears a plain "±" */
+/* a citywide or district-wide circumstance that hurt and helped has nothing drawn either: it wears a plain "±" */
 CONTEXT.forEach(c => {
-  if(c.scope !== "city" || c.side !== "mixed" || Object.keys(c.draw || {}).length) return;
+  if(!c.scope || c.side !== "mixed" || Object.keys(c.draw || {}).length) return;
   const g = s("g", {class:"mixmark"}, plateEls[c.plate].content), [x, y] = lp(c.rep[0] + .5, c.rep[1] + .5);
   s("circle", {cx:x, cy:y - 2, r:11, fill:"#FFFFFF", stroke:"#0E1B2E", "stroke-width":1.8, class:"focusring"}, g);
   s("path", {d:`M${x} ${y - 9} v9 M${x - 4.5} ${y - 4.5} h9 M${x - 4.5} ${y + 4} h9`, stroke:"#0E1B2E", "stroke-width":2.2, "stroke-linecap":"round"}, g);
@@ -1002,9 +1002,12 @@ function drawOverlay(){
 function drawCallouts(set){
   calloutLayer.innerHTML = ""; document.getElementById("caption").classList.remove("off");
   if(!set || state.solo != null) return;
-  const items = [...set].filter(id => BY[id].kindOf === "context").map(id => ({id, a:anchor(id)})).sort((p, q) => p.a[1] - q.a[1]);
+  let items = [...set].filter(id => BY[id].kindOf === "context").map(id => ({id, a:anchor(id)})).sort((p, q) => p.a[1] - q.a[1]);
   // when the type grows the whole card grows with it; a long column gives some of that back before it runs off the drawing
-  const GAP = 8, BOTY = LAP.on ? BOTTOM : 900, n = items.length, cap = document.getElementById("caption");
+  const GAP = 8, BOTY = LAP.on ? BOTTOM : 900;
+  // more cards than the column holds: what is true citywide keeps its mark and its row in the details, and gives up its card
+  if(items.length * (66 + GAP) - GAP > BOTY - (LAP.on && LAP.floor ? LAP.floor : 14)) items = items.filter(o => !isCity(o.id));
+  const n = items.length, cap = document.getElementById("caption");
   const q = Math.min(CW / CW0, Math.max(1, ((BOTY - 14 + GAP) / (n || 1) - GAP) / 66)), TH2 = 66 * q, S = v => Math.max(v * q, LAP.MIN);
   // the block's caption stands above the column while there is room for both
   const clear = n * (TH2 + GAP) - GAP <= BOTY - LAP.top;
@@ -1206,8 +1209,9 @@ function renderHelped(){
   h("span", {text:"What helped"}, eb);
   h("h3", {class:"title", text:`What helped on ${BLOCK.name}`}, sh);
   h("p", {class:"why", style:"margin-top:8px", text:"Programs and places that softened these circumstances. Each one says what it did, with national figures, and who it left out."}, sh);
-  const own = HELPED.filter(x => !isCity(x)), city = HELPED.filter(isCity);
+  const own = HELPED.filter(x => !placeless(x)), across = HELPED.filter(isDist), city = HELPED.filter(isCity);
   h("h3", {text:`On ${BLOCK.name}`}, sh); rowList(sh, own);
+  if(across.length){ h("h3", {text:`Across ${DNAME}`}, sh); rowList(sh, across); }
   h("h3", {text:"Across Medianville"}, sh); rowList(sh, city);
   h("p", {class:"note", text:"A green + marks what helped. “Hurt and helped” marks what did both. Switch to What hurt or Both to see the rest."}, sh);
 }
@@ -1287,19 +1291,19 @@ function renderDetail(){
     h("p", {class:"note", text: it.matched ? `Written for the lens. Records like it in the run are tagged “${it.pattern}”; open the lens from the city to see them.` : "Written for the lens. The simulator does not produce records like this."}, sh);
     h("h3", {text:"Shaped by"}, sh);
     rowList(sh, parents(id));
-  } else if((it.side === "helped" || it.scope === "city") && it.left){
-    const city = it.scope === "city", both = it.side === "mixed";
+  } else if((it.side === "helped" || it.scope === "city" || it.scope === "district" && it.side === "mixed") && (it.left || it.scope === "district" && it.beside.length)){
+    const city = it.scope === "city", both = it.side === "mixed", dist = it.scope === "district";
     h("span", {text:`${both ? "Hurt and helped" : "What helped"} · ${PLATES[it.plate].name} layer`}, eb);
     h("h3", {class:"title", text:it.title}, sh);
     const st = h("div", {class:"status"}, sh);
-    h("span", {class:"pill " + (both ? "mixed" : city ? "city" : "helped"), text: both ? "Both, across Medianville" : city ? "Helped across Medianville" : "Helped"}, st);
+    h("span", {class:"pill " + (both ? "mixed" : city ? "city" : "helped"), text: dist ? (both ? "Hurt and helped" : "Helped") : both ? "Both, across Medianville" : city ? "Helped across Medianville" : "Helped"}, st);
+    if(dist) h("span", {class:"pill dist", text:`Across ${DNAME}`}, st);
     it.types.forEach(ty => { const p = h("span", {class:"pill type", text:TYPES[ty].name}, st); p.style.background = col(ty); p.style.color = textOn(col(ty)); });
     h("p", {class:"why", text:it.body}, sh);
-    h("h3", {text: both ? "The other side" : "Who was left out"}, sh);
-    h("p", {class:"left", text:it.left}, sh);
+    if(it.left){ h("h3", {text: both ? "The other side" : dist ? "What it left out" : "Who was left out"}, sh); h("p", {class:"left", text:it.left}, sh); }
     if(it.contested){ h("h3", {text:"Contested"}, sh); h("p", {class:"contest", text:it.contested}, sh); }
     kv(sh, [["When", it.year], ["Layer", PLATES[it.plate].name], ["Evidence", (it.evidence_ids || []).join(", ")]]);
-    h("p", {class:"note", text:`National figures from the project’s research, not Medianville’s${city ? ". True in every block" : ""}. The evidence ids are rows in evidence/evidence.csv.`}, sh);
+    h("p", {class:"note", text:`National figures from the project’s research, not Medianville’s${city ? ". True in every block" : dist ? `. They hold across ${DNAME}, not just on ${BLOCK.name}` : ""}. The evidence ids are rows in evidence/evidence.csv.`}, sh);
     if(!both){ h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside); }
   } else {
     const dist = it.scope === "district";

@@ -2644,6 +2644,122 @@
      "source_note": "Census American Housing Survey (median year built)"
     },
     {
+     "id": "DG1",
+     "scope": "district",
+     "types": [
+      "env",
+      "econ"
+     ],
+     "year": "1972",
+     "layer": "env",
+     "side": "helped",
+     "title": "The apartment boom",
+     "lines": [
+      "Garden apartments go up",
+      "by the interstate, 1972"
+     ],
+     "body": "Builders started 2.36 million homes in 1972, 906,000 of them in buildings of five or more. In the inner suburbs, garden apartments went up by the interstate, homes a renter could choose without a down payment.",
+     "left": "It didn’t last. In 1982 builders started 1.06 million homes of every kind.",
+     "evidence_ids": [
+      "E238"
+     ],
+     "beside": [
+      "DE1"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      2.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG2",
+     "scope": "district",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1974–83",
+     "layer": "pol",
+     "side": "helped",
+     "title": "Rent help tied to the building",
+     "lines": [
+      "Federal rent contracts for",
+      "800,000 new apartments"
+     ],
+     "body": "More than 800,000 apartments were developed with federal contracts that cover part of the rent for tenants with low incomes.",
+     "left": "The contracts run out. From 2001 to 2005 owners renewed 92% of those that came up, and 1,155 contracts covering 51,131 homes ended.",
+     "evidence_ids": [
+      "E239",
+      "E240"
+     ],
+     "beside": [
+      "EC1",
+      "DW2"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      2.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG3",
+     "scope": "district",
+     "types": [
+      "soc",
+      "cult"
+     ],
+     "year": "1965 on",
+     "layer": "soc",
+     "side": "helped",
+     "title": "New arrivals after 1965",
+     "lines": [
+      "A 1965 law ends quotas",
+      "that had favored Europe"
+     ],
+     "body": "The 1965 immigration law ended national-origin quotas that had favored Europe. The foreign-born population grew from 9.6 million then to 45 million in 2015. Larkin’s “immigrant gateway” is one place that shows it.",
+     "evidence_ids": [
+      "E241"
+     ],
+     "beside": [
+      "S1"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      3.6
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG4",
+     "scope": "district",
+     "types": [
+      "env"
+     ],
+     "year": "1965–mid-1970s",
+     "layer": "env",
+     "side": "hurt",
+     "title": "Aluminum wiring",
+     "lines": [
+      "Aluminum wiring in homes",
+      "from 1965 to the mid-1970s"
+     ],
+     "body": "Homes wired in these years may have aluminum wiring. In a national survey, homes built before 1972 with it were 55 times more likely to have an outlet connection reach fire-hazard conditions.",
+     "evidence_ids": [
+      "E242"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      3.6
+     ],
+     "draw": {}
+    },
+    {
      "id": "HL1",
      "types": [
       "pol",
@@ -4161,6 +4277,171 @@
       0.3
      ],
      "source_note": "American Farmland Trust, Farms Under Threat (2020)"
+    },
+    {
+     "id": "DG1",
+     "scope": "district",
+     "types": [
+      "pol",
+      "soc"
+     ],
+     "year": "1968–1990",
+     "layer": "pol",
+     "side": "mixed",
+     "title": "Fair housing, slowly",
+     "lines": [
+      "Fair housing law, 1968,",
+      "little enforced at first"
+     ],
+     "body": "The 1968 law banned discrimination in housing. The share of Black residents of metro areas who lived in suburbs rose from 18% in 1970 to 30% in 1990.",
+     "left": "The law was little enforced in the years after it passed. For white residents the share went from 49% to 59%, so a wide gap stayed.",
+     "evidence_ids": [
+      "E243"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      3.6
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG2",
+     "scope": "district",
+     "types": [
+      "pol",
+      "econ"
+     ],
+     "year": "1974",
+     "layer": "pol",
+     "side": "helped",
+     "title": "Credit in her own name",
+     "lines": [
+      "Lenders can’t refuse a",
+      "woman for her sex, 1974"
+     ],
+     "body": "Banks had often refused a woman a loan or a credit card without a male co-signer. The Equal Credit Opportunity Act banned lenders from discriminating by sex or marital status.",
+     "left": "Race, religion, national origin, age and public assistance weren’t covered until Congress added them in 1976.",
+     "evidence_ids": [
+      "E244"
+     ],
+     "beside": [
+      "DG1"
+     ],
+     "under": [],
+     "rep": [
+      8.6,
+      0.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG3",
+     "scope": "district",
+     "types": [
+      "pol",
+      "soc"
+     ],
+     "year": "1974",
+     "layer": "pol",
+     "side": "mixed",
+     "title": "The school district line",
+     "lines": [
+      "Court: suburbs needn’t",
+      "merge schools with the city"
+     ],
+     "body": "The Supreme Court ruled that Detroit’s suburban school districts couldn’t be forced to merge with the city’s to integrate schools. After that, a district line could be part of what a family weighed in choosing a home.",
+     "left": "Desegregation orders shifted where some families lived, but they weren’t a main force behind suburban growth.",
+     "evidence_ids": [
+      "E245"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      2.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG4",
+     "scope": "district",
+     "types": [
+      "econ"
+     ],
+     "year": "1981",
+     "layer": "econ",
+     "side": "hurt",
+     "title": "Borrowing at 18%",
+     "lines": [
+      "Mortgage rates peak",
+      "at 18.63%, October 1981"
+     ],
+     "body": "The average 30-year mortgage rate went from 7.5% in 1971 to 16.6% in 1981, and peaked at 18.63% that October. Housing starts fell to 1.06 million in 1982, from 2.36 million ten years before.",
+     "evidence_ids": [
+      "E246",
+      "E238"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      2.3
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG5",
+     "scope": "district",
+     "types": [
+      "econ",
+      "env"
+     ],
+     "year": "1979–1999",
+     "layer": "econ",
+     "side": "mixed",
+     "title": "Offices move out",
+     "lines": [
+      "Suburbs’ share of offices",
+      "rises from 26% to 42%"
+     ],
+     "body": "In 13 large metros, the suburbs’ share of office space rose from 26% to 42%. More jobs came within reach of a suburban home.",
+     "left": "Downtown’s share fell, and with it the jobs a city bus could reach.",
+     "evidence_ids": [
+      "E247"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      3.6
+     ],
+     "draw": {}
+    },
+    {
+     "id": "DG6",
+     "scope": "district",
+     "types": [
+      "soc",
+      "env"
+     ],
+     "year": "today",
+     "layer": "soc",
+     "side": "mixed",
+     "title": "Staying put",
+     "lines": [
+      "Four in ten owners of",
+      "1970s homes are 65 or over"
+     ],
+     "body": "41% of the owners of 1970s homes are 65 or over, more than for any other decade. Many have stayed for decades: 35% of owners in homes from 1970 to 1989 moved in before 2000.",
+     "left": "The homes are aging along with their owners, and fewer of them come up for sale.",
+     "evidence_ids": [
+      "E248",
+      "E249"
+     ],
+     "under": [],
+     "rep": [
+      11.1,
+      2.3
+     ],
+     "draw": {}
     },
     {
      "id": "HL1",
