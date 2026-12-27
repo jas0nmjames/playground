@@ -352,6 +352,35 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
+/* the lens beside the live city, in Full scale (decision 4.15): a details sheet, and on a phone a half-height one, so the street stays in view */
+.lb { list-style:none; margin:0; padding:0; }
+.lb-e { border-radius:10px; margin:0 -8px; }
+.lb-e > button { display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; width:100%; min-height:44px; padding:9px 8px; border:0; border-radius:10px; background:none; font:inherit; text-align:left; color:var(--ink); cursor:pointer; }
+.lb-e > button:hover { background:var(--page); }
+.lb-e b { display:block; font-size:15px; font-weight:600; line-height:1.3; }
+.lb-e small { display:block; font-size:12.5px; line-height:1.4; color:var(--ink2); }
+.lb-e em { font-style:normal; font-weight:600; color:var(--ink); }
+.lb-e.on { background:var(--page); box-shadow:inset 0 0 0 2px var(--lc); }
+.lb-e.on > button:hover { background:none; }
+.lb-sq { display:grid; place-items:center; width:26px; height:26px; border-radius:6px; font-size:14px; font-weight:700; }
+.lb-pin svg { vertical-align:-2px; margin-right:3px; }
+.lb-body { padding:0 10px 10px 48px; font-size:14px; line-height:1.5; }
+.lb-body p { margin:0 0 6px; }
+#sheet .lb-side { display:flex; margin:12px 0 0; } .lb-side label { flex:1; padding:5px 6px; font-size:13.5px; white-space:nowrap; }
+.lb-subj { display:flex; justify-content:space-between; gap:12px; margin:10px 0 0; padding:9px 12px; border-radius:10px; background:var(--page); font-size:14px; }
+.lb-subj b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lb-more { margin:10px 0 0; } .lb-more summary { min-height:44px; display:flex; align-items:center; font-size:14px; font-weight:600; color:var(--blue); cursor:pointer; }
+.lb-full { width:100%; justify-content:center; margin:14px 0 4px; }
+.lens-tag { position:absolute; left:0; top:0; z-index:4; display:flex; align-items:center; gap:7px; max-width:min(300px, calc(100% - 24px)); padding:5px 11px 5px 5px; border-radius:10px; background:var(--surface); box-shadow:var(--shadow); font-size:14px; font-weight:600; line-height:1.25; pointer-events:none; } .lens-tag[hidden] { display:none; }
+.lens-tag .lb-sq { width:24px; height:24px; flex:none; }
+@media (max-width:760px) {
+  body.lensside aside.rail { top:auto; left:0; width:auto; height:min(58dvh, 560px); border-radius:16px 16px 0 0; box-shadow:0 -6px 30px rgba(14,27,46,.28); transform:translateY(100%); }
+  body.lensside aside.rail.open { transform:none; }
+  body.lensside #sheet-body { padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+  body.lensside .sheet-top { padding-top:6px; } body.lensside #sheet-title { font-size:20px; } body.lensside #sheet-body .eyebrow { margin-top:0; }
+  /* only the view switch and the lens button stay over the strip of city; pinch and drag still move it */
+  body.lensside:has(aside.rail.open) :is(#scene-right, #dchipwrap, #findwrap, #data-btn, #hop-back, #riseset) { display:none; }
+}
 /* a district beside the others (decision 3.77) */
 .cmp-lead { margin:4px 0 6px; }
 .cmp { list-style:none; margin:0 0 8px; padding:0; }
@@ -606,6 +635,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <div class="layer" id="L-full"></div>
     <canvas id="overlay" aria-hidden="true"></canvas>
     <div id="hoverchip" hidden aria-hidden="true"></div>
+    <div class="lens-tag" id="lens-tag" hidden aria-hidden="true"></div>
     <div class="chooser" id="chooser" hidden role="dialog" aria-labelledby="ch-h"></div>
     <!-- Full scale only: the six districts as tabs along the top edge (1280 px and wider), one chip with a list below that -->
     <div class="dtabs" id="dtabs" role="tablist" aria-label="Districts" hidden></div>
@@ -2184,7 +2214,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       return { counts, recs, household: hhId ? { id: hhId, recs: mine.slice(-12).reverse().map((r) => this.payload(r)) } : null };
     },
     // district: open on the block's district tier, for a record or household from elsewhere in its district
-    async open(block, pattern, fromId, opener, hhId, district) {
+    // stack: the full stack over the city, even in Full scale, where the lens otherwise opens beside the city (decision 4.15)
+    async open(block, pattern, fromId, opener, hhId, district, stack) {
+      if (!stack && !this.on && S.view === 'full' && views.full && views.full.highlight && !S.mapOpen) return Beside.open(block, pattern, fromId, opener, hhId, district);
       await this.loadDoc();
       if (!this.doc) { say('The Systems lens could not load its mapped blocks.'); return; }
       const b = this.block(block) || this.districtBlock(block) || this.block(this.last) || this.block('larkin') || this.doc.blocks[0];
@@ -2228,7 +2260,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const o = this.opener; this.opener = null;
       if (o && document.contains(o) && !o.closest('#lens')) o.focus(); else $('#scene').focus();
       say('Back to the city.');
-      this.restore(opts);
+      this.restore(opts); applyHighlight();
     },
     // Back to the city: the same view, spot, sheet and map sheet as when the lens opened; if the person moved to another
     // block inside the lens, the city lands on that block's street instead
@@ -2250,6 +2282,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     toggle(opener) {
       if (this.on) return this.close();
       const top = Sheet.stack[Sheet.stack.length - 1];
+      if (top && top.type === 'lens' && S.view === 'full' && !S.mapOpen) return Sheet.back();
       if (top && top.type === 'record') {
         const r = H.recById.get(top.id), k = this.match(r);
         if (k) return this.open(k.block, k.pattern, r.record_id, opener);
@@ -2262,6 +2295,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (p && p.block) return this.open(p.block, null, null, opener, top.id);
         if (db) return this.open(db.id, null, null, opener, top.id, true);
       }
+      // in Full scale with nothing selected: the block mapped in the district on screen
+      if (S.view === 'full' && views.full && MVPlan.districts) { const t = views.full.target(), b = this.districtBlock(MVPlan.districtAt(t[0], t[1])); if (b) return this.open(b.id, null, null, opener); }
       this.open(this.last, null, null, opener);
     },
     // #lens=<block>[/<pattern>[/<record>]] opens the lens, and #lens=<block>/district[/<record>] its district tier;
@@ -2272,12 +2307,93 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const [block, p0, rid] = L.split('/'), dm = p0 === 'district', pat = dm ? null : p0 || null;
       if (rid) {
         if (!realReady) return; // the record exists once the real day has loaded
-        const r = H.recById.get(rid); if (!r) return this.open(block, pat, null, null, null, dm);
+        const r = H.recById.get(rid); if (!r) return this.open(block, pat, null, null, null, dm, true);
         if (r._t > S.t) seek(r._t + .01);
         selectRecord(rid, scene());
-        return this.open(block, pat, rid, null, null, dm);
+        return this.open(block, pat, rid, null, null, dm, true);
       }
-      if (!realReady) this.open(block, pat, null, null, null, dm);
+      if (!realReady) this.open(block, pat, null, null, null, dm, true);
+    },
+  };
+
+  // ---------- the lens beside the live city, in Full scale (decision 4.15; lens-beside.js picks and writes the entries) ----------
+  // A details sheet of its own: the block's homes are tinted inside an outline until an entry is picked; then the camera goes to the
+  // entry's place, which takes the layer's color and a tag. The city plays on. History is told in the sheet, never on the land.
+  const Beside = {
+    places: null, P: null, spot: null, was: null, homes: new Map(),
+    load() { return this.P || (this.P = fetch(MVPlan.BASE + 'lens-places.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((j) => { this.places = j; }).catch(() => { this.P = null; })); },
+    async open(block, pattern, fromId, opener, hhId, district) {
+      await Promise.all([Lens.loadDoc(), this.load(), MVPlan.loadAddresses().catch(() => {})]);
+      if (!Lens.doc) { say('The Systems lens could not load its mapped blocks.'); return; }
+      const b = Lens.block(block) || Lens.block(Lens.last) || Lens.block('larkin'), p = !district && pattern ? Lens.pattern(b.id, pattern) : null, top = Sheet.stack[Sheet.stack.length - 1];
+      if (Data.on) Data.close();
+      const v = { type: 'lens', id: b.id, pattern: p ? p.id : null, rec: typeof fromId === 'string' && H.recById.get(fromId) ? fromId : null, hh: hhId || null, district: !!district, side: 'both', ctx: null, more: false, key: [pattern, fromId, hhId, district].map((x) => (typeof x === 'object' ? '' : x || '')).join('/') };
+      v.ctx = MVLensBeside.firstPick(this.places, b, MVLensBeside.pick(Lens.doc, this.places, b, v).main, v.pattern);
+      if (!top || top.type !== 'lens') this.was = { cam: views.full.getCam(), to: null };
+      Lens.last = b.id; views.full.stopFollow && views.full.stopFollow();
+      if (top && top.type === 'lens') Sheet.replace(v); else Sheet.open(v, opener);
+      if (smallScreen()) openDrawer(true);
+      this.look(v);
+      say(`Systems lens on ${b.name}, beside the city${v.ctx ? `, showing ${MVLensBeside.whereText(this.places, b, this.entry(v)).t}` : ''}. Escape goes back.`);
+    },
+    entry(v) { const b = Lens.block(v.id); return v.ctx && b ? MVLensBeside.all(Lens.doc, b).find((c) => c.id === v.ctx) : null; },
+    html(v) {
+      const b = Lens.block(v.id), r = v.rec && H.recById.get(v.rec), p = v.hh && H.party.get(v.hh), pat = v.pattern && Lens.pattern(v.id, v.pattern);
+      const subject = r ? `<div class="lb-subj"><span>${esc(H.catLabel(r))}</span><b>${esc(amountOf(r).txt)}</b></div>` : p ? `<div class="lb-subj"><span>${esc(p.name)}</span></div>` : '';
+      return MVLensBeside.html(Lens.doc, this.places, b, v, { subject, about: r && !v.district ? 'Layers around this transaction' : pat ? `Layers around ${pat.title.toLowerCase()}` : v.district ? `Layers across ${b.districtName.replace(/^The /, 'the ')}` : 'Layers on this block' });
+    },
+    pick(id) {
+      const v = Sheet.stack[Sheet.stack.length - 1]; if (!v || v.type !== 'lens') return;
+      const m = $('#sheet-body .lb-more'); if (m) v.more = m.open; // its toggle event may not have come yet
+      v.ctx = v.ctx === id ? null : id; Sheet.render(true);
+      const n = $(`#sheet-body [data-lctx="${CSS.escape(id)}"]`); if (n) n.focus({ preventScroll: true });
+      if (v.ctx) { this.look(v); say(MVLensBeside.whereText(this.places, Lens.block(v.id), this.entry(v)).t + '.'); }
+    },
+    // the homes a block's households live in, by building
+    homesOf(id) {
+      if (!this.homes.has(id) && MVPlan.addr && H.realLoaded) { const s = new Set(); for (const p of H.party.values()) if (p.block === id) { const at = MVPlan.partySite(p.id); if (at && at.b) s.add(at.b); } this.homes.set(id, [...s]); }
+      return this.homes.get(id) || [];
+    },
+    // what Full scale lights up for a details sheet: the picked entry's place, or the block's homes inside their outline
+    lit(v) {
+      const c = v.type === 'lens' ? this.entry(v) : null, w = c && this.places && MVLensBeside.whereOf(this.places, Lens.block(v.id), c);
+      if (w && w.keys) {
+        const color = MVLensBeside.layerOf(c).c, ps = w.keys.map((k) => this.places.places[k]);
+        return { color, edge: true, tint: ps.flatMap((p) => (p.b || []).map(([id, x, z]) => ({ id, x, z }))), lines: ps.flatMap((p) => (p.line ? [{ pts: p.line, w: p.w, color }] : (p.poly || []).map((pts) => ({ pts, closed: true, color })))) };
+      }
+      const area = v.type === 'lens' ? (v.district ? null : { block: v.id }) : lensAreaOf(v); if (!area || area.district) return null;
+      if (!this.places) { this.load().then(() => { if (this.places) applyHighlight(); }); return null; }
+      return { tint: this.homesOf(area.block), lines: this.places.blocks[area.block].outline.map((pts) => ({ pts, closed: true, color: '#C2570C' })) };
+    },
+    // the camera goes to the picked entry's place, or to the block, clear of the panel
+    look(v) {
+      if (S.view !== 'full' || !this.places || !views.full) return;
+      const b = Lens.block(v.id), c = this.entry(v), w = c && MVLensBeside.whereOf(this.places, b, c), near = b.plan.centre; let s;
+      if (w && w.keys) s = MVLensBeside.spotOf(this.places.places[w.keys[0]], near);
+      else if (c && this.spot) return; // nowhere of its own: the view stays
+      else { const o = this.places.blocks[b.id].outline; s = MVLensBeside.spotOf({ poly: [o.reduce((m, q) => (q.length > m.length ? q : m), o[0])] }, near); }
+      this.spot = s;
+      const [W, Hh] = views.full.size(), el = $('#rail'), phone = innerWidth <= 760, h = Math.max(120, Math.min(1500, s.span * (W < Hh ? 1.1 : 0.62))), pitch = 38, heading = views.full.sunHeading ? views.full.sunHeading(S.t) : 0;
+      const box = phone && views.full.canvasBox ? views.full.canvasBox() : null, below = box ? Math.max(0, Math.min(0.75, (box.bottom - (innerHeight - el.offsetHeight) - 72) / Hh)) : 0, right = !phone && smallScreen() ? Math.min(0.6, el.offsetWidth / W) : 0;
+      const at = MVLensBeside.aim(s, { h, pitch, heading, fov: 30, aspect: W / Hh, below, right });
+      if (this.was) this.was.to = { x: at.x, z: at.z, h };
+      views.full.flyTo({ x: at.x, z: at.z, h, heading, pitch });
+    },
+    // the panel closed: back to the view it opened on, unless the person has moved the camera since
+    leave() {
+      const w = this.was; this.was = null; this.spot = null; if (!w || !w.to || S.view !== 'full' || !views.full) return;
+      const c = views.full.getCam(), fly = views.full.flying && views.full.flying(); if (fly || (Math.hypot(c.x - w.to.x, c.z - w.to.z) < 5 && Math.abs(c.h - w.to.h) < 5)) views.full.flyTo(w.cam);
+    },
+    tagFor: null,
+    // the picked place's name over it, each frame
+    tag() {
+      const el = $('#lens-tag'), v = Sheet.stack[Sheet.stack.length - 1], c = v && v.type === 'lens' && S.view === 'full' && !Lens.on && !Data.on && !S.mapOpen && this.places ? this.entry(v) : null, w = c && MVLensBeside.whereOf(this.places, Lens.block(v.id), c);
+      if (!w || !w.keys) { if (!el.hidden) el.hidden = true; this.tagFor = null; return; }
+      const p = this.places.places[w.keys[0]], id = v.id + '/' + c.id;
+      if (this.tagFor !== id) { const l = MVLensBeside.layerOf(c); el.innerHTML = `<span class="lb-sq" style="background:${l.c};color:${l.ink}">${l.l}</span><span>${esc(p.name)}</span>`; this.tagFor = id; this.at = MVLensBeside.spotOf(p, Lens.block(v.id).plan.centre); el.hidden = false; this.tw = el.offsetWidth; this.th = el.offsetHeight; }
+      const [x, y, d] = views.full.project(this.at.x, p.b ? 14 : 2, this.at.z), [W, Hh] = views.full.size(), off = d > 1 || x < 0 || x > W || y < 0 || y > Hh;
+      if (el.hidden !== off) el.hidden = off;
+      if (!off) el.style.transform = `translate(${Math.round(Math.max(12, Math.min(W - this.tw - 12, x - this.tw / 2)))}px, ${Math.round(Math.max(8, y - this.th - 14))}px)`;
     },
   };
 
@@ -2553,11 +2669,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
     drop(top) {
+      if (top && top.type === 'lens') Beside.leave();
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
       if (top && top.type === 'hhday') unpinHousehold();
       if (top && top.type === 'pin') S.selPin = null;
     },
     back() {
+      if (smallScreen() && this.stack.length === 1 && this.stack[0].type === 'lens') return this.closeAll(); // opened from the city: back to it
       this.drop(this.stack.pop());
       if (!this.stack.length) return this.close();
       this.render();
@@ -2569,7 +2687,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (phone) { openDrawer(false); $('#drawer-btn').focus(); }
     },
     close(noFocus) {
-      for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
+      for (const v of this.stack) { if (v.type === 'lens') Beside.leave(); if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
       this.stack = []; S.place = null; S.selBus = null;
       const el = $('#sheet'); el.classList.remove('open'); el.hidden = true; $('#feedwrap').inert = false; $('#feedwrap').removeAttribute('aria-hidden');
       if (S.selId) clearSelection(true);
@@ -2622,6 +2740,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'district': case 'nb': return areaHTML(v);
       case 'stop': return stopHTML(v);
       case 'bus': return busHTML(v);
+      case 'lens': return Beside.html(v);
       case 'commute': return commuteHTML(v);
       case 'scenery': return sceneryHTML(v);
       default: return hhDayHTML(v.id, v.person, v.show);
@@ -2640,6 +2759,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // the selected record's or household's lens block, as board tiles to outline (decision 4.11); places and the rest get none
   function lensAreaOf(v) {
     if (!v) return null;
+    if (v.type === 'lens') return Lens.area(v.district ? null : v.id, (Lens.block(v.id) || {}).district);
     if (v.type === 'record') { const r = H.recById.get(v.id); return r ? Lens.area(r._blk, r.district) : null; }
     if (v.type === 'hhday' || v.type === 'party') { const p = H.party.get(v.id); return p ? Lens.area(p.block, p.dist) : null; }
     return null;
@@ -2654,7 +2774,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const v = Sheet.stack[Sheet.stack.length - 1] || null;
     if (views.mini && views.mini.ring) views.mini.ring(S.view === 'mini' ? miniAnchorOf(v) : null);
     if (views.mini && views.mini.outline) views.mini.outline(S.view === 'mini' ? lensAreaOf(v) : null);
-    if (views.full && views.full.highlight) views.full.highlight({ ring: S.view === 'full' ? fullBuildingOf(v) : null, tint: S.view === 'full' && v && v.type === 'group' ? v.tint : [] });
+    const full = S.view === 'full', lit = full && v ? (v.type === 'group' ? { tint: v.tint } : Beside.lit(v)) : null;
+    if (views.full && views.full.highlight) views.full.highlight({ ring: full ? fullBuildingOf(v) : null, ...(lit || {}) });
+    document.body.classList.toggle('lensside', !!v && v.type === 'lens');
+    if (!Lens.on) $('#lens-btn').setAttribute('aria-pressed', String(full && !!v && v.type === 'lens'));
   }
   const pushSheet = (v, opener) => { Sheet.stack.length ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
 
@@ -2670,7 +2793,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
     build() {
-      const top = Sheet.stack[Sheet.stack.length - 1], p = [];
+      const top = [...Sheet.stack].reverse().find((v) => v.type !== 'lens'), p = []; // the lens beside the city is on top of the record it was opened from
       p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
       else if (top && top.type === 'hhday') p.push(top.person ? 'person=' + encodeURIComponent(top.person) : 'household=' + encodeURIComponent(top.id));
@@ -3892,6 +4015,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       await setView(b.dataset.view);
       b.focus({ preventScroll: true }); // focus stays on the switch
     }));
+    $('#sheet-body').addEventListener('change', (e) => {
+      if (e.target.name !== 'lbside') return;
+      const v = Sheet.stack[Sheet.stack.length - 1]; if (!v || v.type !== 'lens') return;
+      v.side = e.target.value; Sheet.render(true); const n = $('#lb-' + v.side); n && n.focus({ preventScroll: true });
+    });
+    $('#sheet-body').addEventListener('toggle', (e) => { const v = Sheet.stack[Sheet.stack.length - 1]; if (v && v.type === 'lens' && e.target.classList.contains('lb-more')) v.more = e.target.open; }, true);
     // a household's day: everything, its own records, or help from others. The choice lasts while its sheet is in the trail
     $('#sheet-body').addEventListener('change', (e) => {
       if (e.target.name !== 'dayshow') return;
@@ -3961,6 +4090,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const pl = e.target.closest('[data-place]'); if (pl && pl.dataset.place) { openPlace(pl.dataset.place, pl); return; }
       const gp = e.target.closest('[data-gpage]'); if (gp) { const t0 = Sheet.stack[Sheet.stack.length - 1]; if (t0 && t0.type === 'group') { t0.page = Math.max(0, (t0.page || 0) + +gp.dataset.gpage); Sheet.render(true); const nx = $(`#sheet-body [data-gpage="${gp.dataset.gpage}"]:not([disabled])`) || $('#sheet-title'); nx && nx.focus({ preventScroll: true }); } return; }
       const ai = e.target.closest('[data-copyai]'); if (ai) { copyForAI(ai.dataset.copyai, ai); return; }
+      const lc = e.target.closest('[data-lctx]'); if (lc) { Beside.pick(lc.dataset.lctx); return; }
+      const ls = e.target.closest('[data-lens-stack]'); if (ls) { const v = Sheet.stack[Sheet.stack.length - 1]; if (v && v.type === 'lens') Lens.open(v.id, v.pattern, v.rec, ls, v.hh, v.district, true); return; }
       const ln = e.target.closest('[data-lens]'); if (ln) { const [bk, pt] = ln.dataset.lens.split('/'), dm = pt === 'district'; Lens.open(bk, dm ? null : pt || null, ln.dataset.from || null, ln, ln.dataset.hh || null, dm); return; }
       const lo = e.target.closest('[data-lens-open]'); if (lo) { e.preventDefault(); Lens.open(null, null, lo); return; }
     });
@@ -4229,7 +4360,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (progress(F) > F.stop + (F.kind === 'fail' ? 0.6 : 0.55) && App.linger(F) <= 0) dropFlight(F);
     }
     if (S.flights.some((F) => F.dead)) S.flights = S.flights.filter((F) => !F.dead);
-    updatePins();
+    updatePins(); Beside.tag();
     S.dark = H.dark(S.t);
     if (window.MedianvilleSound) MedianvilleSound.frame(dt);
     hoverTest(); stepCam(); syncMapOpen();
@@ -4375,7 +4506,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     Hash.ready = true;
   }
   Hash.wantMap = Hash.parse().view === 'map';
-  App.Sheet = Sheet; App.Hash = Hash; App.Lens = Lens; App.openFromHash = openFromHash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
+  App.Sheet = Sheet; App.Hash = Hash; App.Lens = Lens; App.Beside = Beside; App.openFromHash = openFromHash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
   App.headPoint = headPoint; App.progress = progress; App.seek = seek; App.select = selectRecord; App.setView = setView; App.setPlaying = setPlaying; App.hitFlights = hitFlights; App.openHouseholdDay = openHouseholdDay;
 })();
 </script>
@@ -4547,6 +4678,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
 <script src="trust.js"></script>
+<script src="lens-beside.js"></script>
 <script src="receipt.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
