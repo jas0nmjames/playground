@@ -11,6 +11,8 @@ decision 3.16 (one map control per view) overrides it for the map controls.
 | File | Kind | Loaded | Owns |
 |---|---|---|---|
 | `plan.js` | classic script, no WebGL | with the page | plan loaders, lookups, record ends on the plan, failure flags by building, the bridge to today's Miniature |
+| `transit.js` | classic script, no WebGL, runs in Node | with the page | the buses (plan 1.9): `MVTransit.day()` (today's trips), `place(trip, minute, Drive)` (where a bus is), `ridersOf(trip)` (the ride records that fit it), `stopNear(x, z)` |
+| `fs-buses.js` | ES module | with `fullscale.js`, through `fs-movers.js` | Full scale's city and school buses and the bus stops, as instanced meshes |
 | `fullscale.js` (+ helpers it imports) | ES module (three.js) | on the first switch to Full scale, never on first load | the Full scale 3D city |
 | `mapsheet.js` | classic script, 2D only (SVG + Canvas 2D) | with the page (small); its data on first open | the full map sheet, the Full scale minimap, the Miniature's map button, the no-WebGL page |
 
