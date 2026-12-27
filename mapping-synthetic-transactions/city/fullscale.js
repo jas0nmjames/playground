@@ -19,6 +19,7 @@ import { Atlas } from './fs-atlas.js';
 import { decodeFar, makeFar } from './fs-far.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { fieldsHi } from './fs-fields.js';
+import { SEASON } from './trees.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
@@ -75,7 +76,7 @@ function build() {
   const sky = makeSky(scene);
   Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
   V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid'), pool: makePool() };
-  const bare = MVDay.D.bare; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life
+  SEASON.leaf = MVDay.D.leaf; const bare = MVDay.D.bare && MVDay.D.leaf > 0.05; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life; in winter no crown is left to thin, so the plain material does
   V.flakes = MVDay.D.snow ? MVDay.makeFlakes(THREE) : null; if (V.flakes) scene.add(V.flakes);
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
@@ -210,6 +211,8 @@ function relight(e) {
   if (d.pool && d.marks.pool) { const src = [d.fine, d.solid], out = new Uint8Array(d.pool.n * 4); d.marks.pool.forEach(([g, i], p) => { const a = src[g] && src[g].lit; for (let v = p * 16; v < p * 16 + 16; v++) out[v] = a ? a[i * 4 + (v & 3)] : (v & 3) === 3 ? 1 : 0; }); d.pool.lit = out; }
   return true;
 }
+// tests (decision 3.94): the vertices of modeled bare trees (kind 25) and of crowns in the yard tree meshes near the camera
+const treeCount = () => { let bare = 0, crown = 0; for (const e of V.detail.values()) { const d = e.entry && e.entry.data; for (const f of ['treeL', 'lobe']) if (d && d[f]) for (let i = 0; i < d[f].n; i++) { const k = d[f].pk[i * 2]; if (k === 25) bare++; else if (k === 8 && d[f].pos[i * 3 + 1] > 2.5) crown++; } } return { bare, crown }; };
 const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
@@ -380,7 +383,7 @@ function placeCamera() {
   V.fov = fovAt(c.h);
   cam.aspect = V.W / V.H; cam.fov = V.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   V.dist = dist;
-  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
+  FID.uPxM.value = (2 * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr); FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
 }
 // street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0
 function keepEyeOut() {
@@ -834,7 +837,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
-  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.87)
+  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid, trees: treeCount() }), // tests (decision 3.87)
   _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.93)
   _litChunks: () => { let n = 0; for (const e of V.detail.values()) if (e.meshes.some((m) => m.userData.layer === 'detail' && m.geometry.attributes.aL)) n++; return { lit: n, shown: V.detail.size }; }, // tests
   _unlit: () => { for (const e of V.detail.values()) for (const m of e.meshes) m.geometry.deleteAttribute('aL'); }, // tests: the hour alone decides

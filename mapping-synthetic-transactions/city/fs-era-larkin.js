@@ -14,6 +14,7 @@
 // building's footprint (and its garage, wing and trunks) and off the roads. A house whose next-door lot lies in another chunk draws no
 // detached garage (what stands there is not known), so nothing here can land in a neighbour's drive.
 import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, gableRoof, shedRoof, cyl, recipeOf, fineOf, tint, LAB_LEAF, GROWN, HEDGES, WOODS, furniture, Geo, windowAt } from './fs-kits.js';
+import { bareTree, isBare, evergreen } from './trees.js';
 import { frontGap, nearRoad } from './fs-fine.js';
 
 // the lab's D2 palettes (D2P)
@@ -58,6 +59,7 @@ function blob(g, T, cu, cv, cy, r, ry, c, ph, slim) {
 }
 // a tree: a trunk and `n` lobes (the lab's tree(), cheaper lobes where the chunk's bytes matter)
 function tree2(g, T, cu, cv, s, f, lc, ph, n) {
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, s * f * (n === 1 ? 1.05 : 0.95), ph, true); return; } }
   const q = mulberry((ph * 2654435761 + Math.round(cu * 131 + cv * 17) + 54321) >>> 0 || 1), S = s * f, warm = q() - 0.5;
   if (n === 1) { const hw = 0.2 * S + 0.05, tc = rgb('#5b4332'); qv(g, T, cu - hw, cu + hw, cv, 0, 3.7 * S, tc, 14, ph); qu(g, T, cu, cv - hw, cv + hw, 0, 3.7 * S, tc, 14, ph); } // one lobe: a crossed pair of quads for the trunk
   else box(g, T, cu, cv, 0, 0.4 * S + 0.1, 0.4 * S + 0.1, 3.7 * S, rgb('#5b4332'), 14, ph, { noTop: true });
@@ -262,7 +264,7 @@ function yards(g, list, cx, cz, county, hs) {
       if (kind === 'chain') { const pc = rgb('#9aa0a5'); face(0.05, 1.24, rgb('#a7adb2'), 12); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.25, pc, 12); }
       else if (kind === 'privacy') { const wc = rgb(WOODS[ph & 3]); face(0, 1.85, wc, 14); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.9, rgb('#6e5b47'), 14); }
       else if (kind === 'picket') { const pc = rgb('#ece9e2'); face(0.15, 0.22, pc, 0); face(0.6, 0.67, pc, 0); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.0, pc, 0); }
-      else { const hc = rgb(HEDGES[ph % 3]), hh = 0.95 + (ph & 7) * 0.05, [u, v] = W(mid); if (au) box(g, T, u, v, 0, L, 0.9, hh, hc, 8, ph); else box(g, T, u, v, 0, 0.9, L, hh, hc, 8, ph); } // a hedge
+      else { const hc = evergreen(rgb(HEDGES[ph % 3])), hh = 0.95 + (ph & 7) * 0.05, [u, v] = W(mid); if (au) box(g, T, u, v, 0, L, 0.9, hh, hc, 8, ph); else box(g, T, u, v, 0, 0.9, L, hh, hc, 8, ph); } // a hedge
     };
     const fl = {};
     const clearLine = (u, v) => free(T, u, v, 0.35, 0.6) && !trunk(...WU(T, u, v, 0).filter((_, i) => i !== 1), 0.6);
