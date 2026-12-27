@@ -69,6 +69,28 @@ export function makeBuses(scene, env, { mk, std, part, merge, box, M4, put }) {
     live.sort((a, b) => a.d - b.d); let c = 0, s = 0; live = live.filter((m) => (m.kind === 'city' ? c++ < CITY_MAX : s++ < SCHOOL_MAX));
     for (const m of live) byId.set(m.id, m); ST.ms = ST.ms * 0.95 + (performance.now() - t0) * 0.05; return live;
   }
+  // from high up (Full scale opens at 900 m after a switch) a bus is a speck among the roofs or behind a tower, so while its own length is under
+  // MARK_UNDER px on screen it carries a round marker above the city, like a record's: teal for a city bus, yellow for a school bus. Buses that stand
+  // together share one
+  const MARK_UNDER = 26, MARK_PX = 20, marks = [];
+  const face = (bg, fg) => {
+    const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(48, 48, 46, 0, 7); g.fill(); g.fillStyle = bg; g.beginPath(); g.arc(48, 48, 39, 0, 7); g.fill();
+    g.fillStyle = fg; rr(29, 24, 38, 42, 7); rr(33, 62, 9, 11, 3); rr(54, 62, 9, 11, 3); g.fillStyle = bg; rr(34, 31, 28, 16, 3); g.beginPath(); g.arc(37, 56, 3.4, 0, 7); g.arc(59, 56, 3.4, 0, 7); g.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.SpriteMaterial({ map: t, sizeAttenuation: false, depthTest: false, depthWrite: false, fog: false });
+  };
+  let faces = null;
+  function mark(mpp) {
+    const k = (2 * Math.tan((env.fov * Math.PI) / 360) * MARK_PX) / (env.H() || 1), at = []; let n = 0;
+    for (const m of live) {
+      if (m.len / mpp >= MARK_UNDER) break; // (all the buses are about as long)
+      if (at.some((a) => a.kind === m.kind && Math.hypot(a.x - m.x, a.z - m.z) < MARK_PX * 1.2 * mpp)) continue; at.push(m);
+      faces = faces || { city: face(CITY.band, '#ffffff'), school: face('#f2ab1d', '#1d2126') };
+      let s = marks[n]; if (!s) { s = marks[n] = new THREE.Sprite(faces.city); s.center.set(0.5, 0.1); s.layers.set(1); s.renderOrder = 30; s.raycast = () => {}; s.userData.layer = 'bus-marks'; scene.add(s); }
+      s.material = faces[m.kind]; s.position.set(m.x, m.y + m.h, m.z); s.scale.set(k, k, 1); s.visible = true; n++;
+    }
+    ST.marks = n; for (; n < marks.length; n++) marks[n].visible = false;
+  }
   function draw(mpp) {
     const n = { city: 0, school: 0 }, now = performance.now(); glass.emissiveIntensity = 0.75 * FID.uNight.value;
     for (const m of live) {
@@ -80,6 +102,7 @@ export function makeBuses(scene, env, { mk, std, part, merge, box, M4, put }) {
     for (const id of born.keys()) if (!byId.has(id)) born.delete(id);
     for (const k in I) { I[k].count = n[k.replace(/Glass|Lamp/, '')]; I[k].visible = I[k].count > 0; I[k].instanceMatrix.needsUpdate = true; }
     ST.drawn = n.city + n.school;
+    mark(mpp);
   }
   return { place, draw, get: (id) => byId.get(id), list: () => live, stats: () => ({ ...ST, shown, city: live.filter((m) => m.kind === 'city').length, school: live.filter((m) => m.kind === 'school').length, stops: stops ? stops.count : 0 }), meshes: I, stopMesh: () => stops };
 }
