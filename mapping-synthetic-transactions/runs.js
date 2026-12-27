@@ -39,7 +39,8 @@
   }
 
   // fills a <select> with the runs, newest version first, and reloads on change
-  function picker(select, sel) {
+  // leaving(label): called just before the page goes, so it can give its memory back first
+  function picker(select, sel, leaving) {
     if (!select || !sel || select.dataset.ready) return;
     select.dataset.ready = '1';
     const groups = {};
@@ -63,6 +64,7 @@
     select.addEventListener('change', () => {
       const u = new URL(location.href);
       if (select.value === sel.manifest.default) u.searchParams.delete('run'); else u.searchParams.set('run', select.value);
+      if (leaving) { const r = sel.manifest.runs.find((q) => q.id === select.value); leaving(r ? dateLabel(r.date, { weekday: 'short', month: 'short', day: 'numeric' }) : 'the day'); }
       location.assign(u.toString());
     });
   }

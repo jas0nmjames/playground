@@ -471,6 +471,7 @@ a.go { text-decoration:none; }
 .vspop .vstog[aria-checked="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
 .vspop .seg input:checked + label { background:var(--ink); color:#fff; }
 .loading.full { background:#2B2622; }
+.leaving { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:#2B2622; color:#F4EDE2; font-size:16px; }
 body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a cut with a short crossfade */
 /* details sheets for places, districts and neighbourhoods */
 .hist { display:block; width:100%; height:56px; margin:6px 0 2px; }
@@ -3520,6 +3521,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     L.innerHTML = '<div class="loading full">Loading Full scale…</div>';
     fullP = (async () => {
       VS.arm();
+      // a touch device reads the day first and builds Full scale after it: the two at once peak far higher than either alone (decision 3.96)
+      if (TOUCH && !dayDone) { L.firstChild.textContent = waitLine(0); await dayIn; L.firstChild.textContent = 'Loading Full scale…'; }
       await Promise.all([import('./city/fullscale.js'), MVPlan.load()]);
       const F = window.FullView; if (!F) throw new Error('city/fullscale.js did not define FullView');
       try { F.mount(L); } catch (e) { noGL = true; throw e; }
@@ -3531,10 +3534,33 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const l = L.querySelector('.loading'); l && l.remove();
       if (pendingCam) { F.setCam(pendingCam); pendingCam = null; }
       App.camFull = F.getCam();
+      VS.disarm(10000);
       return F;
-    })().catch((e) => { fullP = null; throw e; });
+    })().catch((e) => { fullP = null; VS.disarm(); throw e; });
     return fullP;
   }
+
+  // ---------- memory on a touch device (decision 3.96) ----------
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  let dayDone = false, dayResolve; const dayIn = new Promise((r) => (dayResolve = r)); // settles once the day is in, or has failed to load
+  const waitLine = (p) => `Loading the day ${Math.round(p * 100)}%, then Full scale…`;
+  // Leaving the page (another day, or any link): give back both cities' graphics memory and the day's records at once. A browser can keep the
+  // page it left in memory for the Back button, or be slow to clear it, and a phone can't hold two days. Coming Back then loads the page afresh.
+  // Computers keep the quick Back.
+  App.leave = () => {
+    if (!TOUCH || App.left) return;
+    App.left = true; clearTimeout(restTimer);
+    for (const v of [window.FullView, window.MiniView]) { try { v && v.leave && v.leave(); } catch (e) { /* the page is going anyway */ } }
+    App.timers = []; S.flights = []; if (H.dropDay) H.dropDay();
+  };
+  addEventListener('pagehide', App.leave);
+  addEventListener('pageshow', (e) => { if (e.persisted && App.left) location.reload(); });
+  // the day picker, just before it opens the other day: cover the page, which is about to lose its picture
+  App.leaveFor = (label) => {
+    if (!TOUCH) return;
+    const c = document.createElement('div'); c.className = 'leaving'; c.setAttribute('role', 'status'); c.textContent = `Opening ${label}…`; document.body.appendChild(c);
+    App.leave();
+  };
 
   // the part of the other city to aim at when the view changes
   function aimFor(from, to) {
@@ -3589,6 +3615,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     if (opts === true) opts = { force: true };
     opts = opts || {};
     if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
+    if (v === 'mini' && miniWaits) { // put off while a link opened Full scale (below): build it now
+      const b = $('#v-mini'); b.setAttribute('aria-busy', 'true'); say('Loading the Miniature.');
+      await new Promise((r) => setTimeout(r, 40)); if (miniWaits) { miniWaits = false; if (window.MiniView) App.onMiniReady(); } b.removeAttribute('aria-busy');
+    }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
     if (!opts.street) Hop.back = null; // a switch by hand (or a link) ends the way back
@@ -3698,9 +3728,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
   let shellReady = false, mapInit = false;
   function ensureMapSheet() { if (mapInit || !window.MapSheet) return; mapInit = true; try { MapSheet.init({ scene: scene(), page: false }); } catch (e) { console.warn('map sheet', e); } }
+  // a link into Full scale on a touch device doesn't build the Miniature behind it: that city costs graphics memory even when it isn't
+  // drawn (decision 3.96). It is built the first time someone switches to it
+  let openFull = null, miniWaits = false;
+  const opensFull = () => { if (openFull === null) { const hp = Hash.parse(); openFull = hp.view === 'full' && !hp.lens && !VS.skipFull(); miniWaits = openFull && TOUCH; } return openFull; };
   App.onMiniReady = () => {
-    ensureMapSheet();
-    if (noGL) return;
+    ensureMapSheet(); opensFull();
+    if (views.mini || miniWaits) return;
+    if (noGL) { if (!miniFailed) miniFail(); return; }
     // the module can load where WebGL can't start: mount throws, and the map sheet stands in as if the module never came
     try { window.MiniView.mount($('#L-mini'), { quality: (VS.shown || VS.cur()).quality }); } catch (e) { noGL = true; miniFail(); return; }
     views.mini = window.MiniView; views.mini.setBlur(S.blur);
@@ -3714,9 +3749,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   setTimeout(() => {
     if (views.mini || miniFailed) return;
     if (!hasGL) { miniFail(); return; }
+    if (miniWaits) return;
     const l = $('#L-mini .loading'); if (l) l.textContent = 'Still loading the 3D city…';
     // the module (or three.js) never came: after a long wait, the map sheet stands in
-    setTimeout(() => { if (!views.mini && !miniFailed) miniFail(); }, 33000);
+    setTimeout(() => { if (!views.mini && !miniFailed && !miniWaits) miniFail(); }, 33000);
   }, 12000);
 
   // ---------- view settings (Full scale): quality and tilt-shift, remembered per view ----------
@@ -3751,13 +3787,22 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const saved = this.read().full || {};
       return { quality: saved.quality || (this.PHONE && this.crashed ? 'light' : 'high'), tilt: saved.tilt === true, crowd: saved.crowd !== false };
     },
+    // a link into Full scale that ended in a killed page, with a quality the visitor chose: open the Miniature this once, so the browser's own
+    // reload can't loop. Full scale is still a tap away, at the same spot
+    skipFull() {
+      if (!this.PHONE || !this.crashed || !(this.read().full || {}).quality) return false;
+      this.crashed = false; try { localStorage.removeItem(this.GUARD); } catch (e) { /* ignore */ }
+      toast('Full scale closed unexpectedly last time, so the city opened in the Miniature. Tap Full scale to try again, or choose Light in its view settings.'); return true;
+    },
     // set when Full scale starts to load, cleared after it has drawn for a while or on a normal exit (pagehide); a killed page never gets to
     arm() {
       if (!this.PHONE) return;
       try { localStorage.setItem(this.GUARD, '1'); } catch (e) { return; }
       const clear = () => { try { localStorage.removeItem(this.GUARD); } catch (e) { /* ignore */ } };
-      setTimeout(clear, 10000); addEventListener('pagehide', clear);
+      this.clear = clear; addEventListener('pagehide', clear);
     },
+    // Full scale is in (or gave up): the flag goes once it has drawn for a while. Counted from here, since a slow load can outlast ten seconds
+    disarm(ms) { if (this.clear) setTimeout(this.clear, ms || 0); },
     set(patch, noSave) {
       const c = Object.assign({}, this.shown || this.cur(), patch);
       // saved: what was just set, over what was saved before, never the level in force (an automatic drop could be riding in `shown`)
@@ -4158,6 +4203,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let flightAcc = 0;
   let last = performance.now();
   function loop(now) {
+    if (App.left) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (S.playing) {
       const dm = dt * S.speed;
@@ -4214,12 +4260,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     shellReady = true;
     if (Hash.wantMap && views.mini) { Hash.wantMap = false; openMapSheet('mini', null); }
     // view=full loads Full scale and opens there; view=map never does
-    if (hp.view === 'full' && !hp.lens) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] } : null });
+    if (opensFull()) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] } : null });
     requestAnimationFrame(loop);
   });
   // real-day.js calls these: status while the run loads, then useDay once H.records holds it
   // the day control: "Sample day" over the loading state while the run downloads, then the day over its record count
   App.status = (st) => {
+    if (st.state !== 'loading') { dayDone = true; dayResolve(); }
+    else if (fullP && !dayDone) { const w = $('#L-full .loading'); if (w) w.textContent = waitLine(st.p); }
     const c = $('#datachip'), d = $('#dp-day'); if (!c) return;
     c.classList.toggle('warn', st.state === 'failed');
     if (st.state === 'real') d.textContent = App.dayLabel || App.runDate(st.date, false) || 'March 3, 2027';
@@ -4235,7 +4283,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     // 'Wed, Mar 3, 2027 · baseline', shown once the run is in
     const kind = MedianvilleRuns.optionLabel(sel.run).split(' · ').slice(1).join(' · ');
     App.dayLabel = MedianvilleRuns.dateLabel(sel.run.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (kind ? ' · ' + kind : '');
-    MedianvilleRuns.picker($('#runpick'), sel);
+    MedianvilleRuns.picker($('#runpick'), sel, App.leaveFor);
     { const a = document.createElement('a'); a.href = 'explorer/?embed=1'; MedianvilleRuns.carry(a, sel); Data.href = a.href; const f = $('#data-frame'); if (f.getAttribute('src') && f.getAttribute('src') !== Data.href) f.src = Data.href; }
     if (!sel.found) say('That day is not in the list; showing ' + sel.run.label + '.');
   };
@@ -6106,6 +6154,8 @@ window.MiniView = {
   frame, onRecord, pickPlace, pickPin: flagAt,
   // Full scale is on screen: give back the picture's buffers and the shadow map. The next frame drawn makes them again
   rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); rested = true; },
+  // the page is being left on a touch device: hand all the graphics memory back now (decision 3.96)
+  leave() { if (!built) return; this.rest(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; scene.clear(); },
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
   followMover(id) { const a = agents.find((q) => !q.dead && id && idOf(q) === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },

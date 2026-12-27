@@ -685,6 +685,11 @@ const FullView = {
     if (V.post) for (const t of Object.values(V.post.RT)) t.dispose();
     if (V.sun.shadow.map) { V.sun.shadow.map.dispose(); V.sun.shadow.map = null; } V.shadowKey = '';
   },
+  // the page is being left on a touch device: hand all the graphics memory back now (decision 3.96)
+  leave() {
+    if (!V.built) return;
+    this.rest(); V._ro.disconnect(); V.renderer.dispose(); V.renderer.forceContextLoss(); V.canvas.width = V.canvas.height = 1; V.scene.clear();
+  },
   onRecord() {},
   street: () => 1 - sstep(12, HLOW, V.cam.h), // how far down on the street the camera is, for the failure flags
   streetPin: flagOnStreet,

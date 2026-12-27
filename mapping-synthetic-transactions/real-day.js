@@ -154,6 +154,10 @@
     _who: { get() { const i = this._i; return { age: D.age[i], dis: D.dis[i], baby: D.baby[i] === 1, seed: D.seed[i] }; } },
   });
 
+  // the page is being left: let go of the day, so a browser that keeps the old page around doesn't keep its records too. Everything goes,
+  // not just the records: any one of the functions the day put on H keeps all of the day's tables in reach
+  H.dropDay = () => { D = null; TAGS = null; for (const k of Object.keys(H)) delete H[k]; };
+
   // ---------- build ----------
   async function build(b, prog, REP) {
     const plan = H.plan, tiles = H.tiles;
