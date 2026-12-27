@@ -136,22 +136,26 @@ def generation(by):
     return "greatest"
 
 
+def ssi_counts(m):
+    """The part of a person's monthly income that SSI counts: all but $20 of benefits, pensions and the like, and half the pay
+    above $65."""
+    return max(0.0, m.ss + m.pension + m.va + m.ui + m.inv - 20) + max(0.0, (m.wage / 12.0 - 65) / 2)
+
+
 def over_ssi_limit(H, p):
-    """SSI counts a person's own pay, a husband's or wife's, and a child's parents' (Social Security calls it deeming). True where that pay
-    leaves no benefit: $85 of a month's pay and half the rest aren't counted, and a child's parents and brothers and sisters are
-    set an allowance first. Other relatives' pay doesn't count, so an adult child or a parent can get SSI in a well-paid home."""
+    """True where the income SSI counts leaves no benefit: the person's own, a husband's or wife's, and a child's parents' (Social
+    Security calls it deeming), after an allowance for the parents and for each brother and sister. Other relatives' income
+    doesn't count, so an adult child or a parent can get SSI in a well-paid home."""
     couple = [m for m in H.members if m.rel in ("head", "spouse")]
-    if p.wage / 12.0 > 85 + 2 * SSI_FBR:
+    pair = len(couple) > 1
+    if ssi_counts(p) >= SSI_FBR:
         return True
-    if p.rel in ("head", "spouse"):
-        pay, limit = sum(m.wage for m in couple), 85 + 2 * (SSI_FBR_COUPLE if len(couple) > 1 else SSI_FBR)
-    elif p.rel == "child":
+    if p.rel in ("head", "spouse") and pair:
+        return sum(ssi_counts(m) for m in couple) >= SSI_FBR_COUPLE
+    if p.rel == "child":
         kids = sum(m.rel == "child" for m in H.members) - 1
-        pay = sum(m.wage for m in couple)
-        limit = 85 + 2 * (SSI_FBR + (SSI_FBR_COUPLE if len(couple) > 1 else SSI_FBR)) + kids * (SSI_FBR_COUPLE - SSI_FBR)
-    else:
-        return False
-    return pay / 12.0 > limit
+        return sum(ssi_counts(m) for m in couple) - (SSI_FBR_COUPLE if pair else SSI_FBR) - kids * (SSI_FBR_COUPLE - SSI_FBR) >= SSI_FBR
+    return False
 
 
 def build_population(sim):
@@ -670,8 +674,6 @@ def build_population(sim):
                 p.ssi = max(40, SSI_FBR + 20 - p.ss)
             elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .80:
                 p.ssi = SSI_FBR * .85
-            if p.ssi and over_ssi_limit(H, p):
-                p.ssi = 0.0
             if H.gq == "nursing_home" and p.ssi:
                 p.ssi = 30.0
             # pensions, retirement draws, investment income
@@ -688,6 +690,9 @@ def build_population(sim):
                 p.va = rng.choices([185, 560, 1150, 1780, 2450, 3940], [.22, .2, .18, .15, .13, .12])[0] * rng.uniform(.95, 1.05)
             if p.ssi:          # SSI takes a pension off dollar for dollar and ends above $2,000 in savings
                 p.pension = p.inv = 0.0
+        for p in H.members:
+            if p.ssi and over_ssi_limit(H, p):
+                p.ssi = 0.0
     ret = [p.ss for p in PP if p.ss_type == "social_security_retirement"]
     if ret:
         k = SS_AVG_RETIRED / (sum(ret) / len(ret))
