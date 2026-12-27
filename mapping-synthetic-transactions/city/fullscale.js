@@ -19,13 +19,17 @@ import { Atlas } from './fs-atlas.js';
 import { decodeFar, makeFar } from './fs-far.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
 import { fieldsHi } from './fs-fields.js';
+import { SEASON } from './trees.js';
 import { makeRecords } from './fs-records.js';
 import { makeMovers } from './fs-movers.js';
 
-const DEG = Math.PI / 180, CH = 300, FOV = 30, LOOK_SIGN = 1;
+const DEG = Math.PI / 180, CH = 300, FOV = 30;
 // Street level (decision 3.67): the camera may come down to HMIN, an eye height of about 2 m. Above HLOW it is the old orbit camera (pitch 8 to 85, 30 degree lens);
 // below it the pitch limit falls to PLOOK (a little above the horizon is allowed), the pitch is blended toward PSTREET as the camera descends, and the lens widens.
 let HMAX = 40000; const HMIN = 2, HLOW = 40, PMIN = 8, PMAX = 85, PHOME = 42, PLOOK = -10, PSTREET = 2, FOVMAX = 58, EYE_MARGIN = 0.9;
+// Walking at street level (decision 3.95): metres for a drag the height of the screen, metres for each e-fold of zoom once the camera is at HMIN, the longest step
+// taken between two collision checks (so a flick can't jump through a house), and the pause (ms) after a zoom reaches the ground before zooming in walks on
+const WALK_M = 50, WALK_ZOOM = 18, WALK_STEP = 1, LAND_MS = 250;
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const pitchMin = (h) => PLOOK + (PMIN - PLOOK) * sstep(HMIN, HLOW, h); // how far up the camera may look: a little above the horizon at street level, the old floor at 40 m
 const streetPitch = (h) => PSTREET + (PHOME - PSTREET) * sstep(HMIN, HLOW, h); // the pitch a descent settles toward: the default at 40 m, near the horizon at 2 m
@@ -75,7 +79,7 @@ function build() {
   const sky = makeSky(scene);
   Object.assign(V, { canvas, renderer, scene, camera, hemi, sun, sky, sunDir: new THREE.Vector3(0, 1, 0), env: makeEnv(renderer, scene, sky) });
   V.mats = { solid: makeSurface('solid'), flat: makeSurface('flat'), ribbon: makeSurface('ribbon'), ground: makeSurface('solid'), pool: makePool() };
-  const bare = MVDay.D.bare; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life
+  SEASON.leaf = MVDay.D.leaf; const bare = MVDay.D.bare && MVDay.D.leaf > 0.05; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life; in winter no crown is left to thin, so the plain material does
   V.flakes = MVDay.D.snow ? MVDay.makeFlakes(THREE) : null; if (V.flakes) scene.add(V.flakes);
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
   V.post = new Post(renderer);
@@ -210,6 +214,8 @@ function relight(e) {
   if (d.pool && d.marks.pool) { const src = [d.fine, d.solid], out = new Uint8Array(d.pool.n * 4); d.marks.pool.forEach(([g, i], p) => { const a = src[g] && src[g].lit; for (let v = p * 16; v < p * 16 + 16; v++) out[v] = a ? a[i * 4 + (v & 3)] : (v & 3) === 3 ? 1 : 0; }); d.pool.lit = out; }
   return true;
 }
+// tests (decision 3.94): the vertices of modeled bare trees (kind 25) and of crowns in the yard tree meshes near the camera
+const treeCount = () => { let bare = 0, crown = 0; for (const e of V.detail.values()) { const d = e.entry && e.entry.data; for (const f of ['treeL', 'lobe']) if (d && d[f]) for (let i = 0; i < d[f].n; i++) { const k = d[f].pk[i * 2]; if (k === 25) bare++; else if (k === 8 && d[f].pos[i * 3 + 1] > 2.5) crown++; } } return { bare, crown }; };
 const buildDetail = (k) => runDetail(k, TIER[V.q], true);
 // bring a cached chunk up to the current quality (or refresh its driveway cars once the household data is in)
 function upgradeData(e) {
@@ -380,11 +386,12 @@ function placeCamera() {
   V.fov = fovAt(c.h);
   cam.aspect = V.W / V.H; cam.fov = V.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   V.dist = dist;
-  FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
+  FID.uPxM.value = (2 * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr); FID.uMinHalf.value = 0.7 * (2 * dist * Math.tan(V.fov * DEG / 2)) / (V.H * V.pr);
 }
-// street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0
+// street-level collision: the eye stays out of every building it is lower than (plus a margin) and slides along the wall; the ground is y = 0.
+// false when it is still against something, as in a gap too narrow to stand in
 function keepEyeOut() {
-  const c = V.cam; if (c.h >= 80) return;
+  const c = V.cam; if (c.h >= 80) return true;
   for (let pass = 0; pass < 3; pass++) {
     const p = Math.max(V.pitch, 4) * DEG, back = c.h / Math.tan(p), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back;
     const cx = Math.floor(ex / CH), cz = Math.floor(ez / CH); let moved = false;
@@ -402,8 +409,9 @@ function keepEyeOut() {
       }
       if (moved) break;
     }
-    if (!moved) break;
+    if (!moved) return true;
   }
+  return false;
 }
 // whether a point on the ground is inside a building's footprint (plus a margin); null while the buildings have not loaded. The background crowd
 // (decision 3.68) asks this once per 10 m of sidewalk, so no one walks through a building that stands on the sidewalk's line
@@ -433,6 +441,18 @@ const backOf = () => V.cam.h / Math.tan(Math.max(V.pitch, 4) * DEG);
 function eyeXZ() { const c = V.cam, b = backOf(); return [c.x + Math.sin(c.heading) * b, c.z + Math.cos(c.heading) * b]; }
 function pinEye(e) { const c = V.cam, b = backOf(); c.x = e[0] - Math.sin(c.heading) * b; c.z = e[1] - Math.cos(c.heading) * b; }
 function aboutEye(fn) { const e = V.cam.h < HLOW ? eyeXZ() : null; fn(); if (e) pinEye(e); }
+// move the eye m metres the way it faces (back if negative), stopping at buildings and sliding along their walls
+function walkAhead(m) {
+  const c = V.cam, n = Math.ceil(Math.abs(m) / WALK_STEP), d = n ? m / n : 0, bd = MVPlan.county.bounds;
+  V.zoomSpot = null; V.landT = 0;
+  let free = keepEyeOut();
+  for (let i = 0; i < n; i++) {
+    const x = c.x, z = c.z; c.x -= Math.sin(c.heading) * d; c.z -= Math.cos(c.heading) * d;
+    const ok = keepEyeOut(); if (free && !ok) { c.x = x; c.z = z; break; } // a gap between houses too narrow to stand in: stop short of it, or the walls would push the eye back and forth
+    free = ok;
+  }
+  c.x = clamp(c.x, bd.x0 - 2000, bd.x1 + 2000); c.z = clamp(c.z, bd.z0 - 2000, bd.z1 + 2000);
+}
 function flyUpdate(dt) {
   const f = V.fly; if (!f) { aboutEye(() => { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); }); return; }
   f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
@@ -698,7 +718,13 @@ const FullView = {
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
     V.fly = null; placeCamera(); const before = groundHit(px, py), h0 = V.cam.h, h1 = clamp(h0 / f, HMIN, HMAX);
-    if (h1 === h0) return;
+    if (h1 === h0) { // already at eye level: zooming in walks on ahead. The rest of the scroll or pinch that landed here is let go, so you stop where you aimed
+      if (h1 !== HMIN || !(f > 1)) return;
+      const now = performance.now(), landing = V.landT && now - V.landT < LAND_MS;
+      if (landing) V.landT = now; else walkAhead(Math.log(f) * WALK_ZOOM);
+      return;
+    }
+    if (h1 === HMIN) V.landT = performance.now();
     const low = Math.min(h0, h1) < HLOW;
     let e1 = null;
     if (low) {
@@ -731,11 +757,11 @@ const FullView = {
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
   },
-  // decision 3.72: at street level a one-finger drag looks around about the eye, the scene following the finger as in Street View
-  look(dx, dy) {
+  // decision 3.95: at street level a one-finger drag walks. Down pulls the road toward you (forward), up goes back, sideways turns about the eye
+  walk(dx, dy) {
     V.fly = null; if (V.movers) V.movers.stopFollow();
-    const fv = V.fov * DEG, fh = 2 * Math.atan(Math.tan(fv / 2) * V.W / V.H);
-    FullView.turn(LOOK_SIGN * dx * fh / V.W, true); FullView.tilt(-dy * V.fov / V.H, true);
+    if (dx) { const fh = 2 * Math.atan(Math.tan(V.fov * DEG / 2) * V.W / V.H); FullView.turn(dx * fh / V.W, true); }
+    if (dy) walkAhead(dy * WALK_M / V.H);
   },
   turn(rad, direct) { V.headingT += rad; if (direct) aboutEye(() => { V.cam.heading = V.headingT; }); },
   tilt(deg, direct) {
@@ -834,7 +860,7 @@ const FullView = {
   _parts() { // the detail meshes by layer: how many exist and how many are visible (tests)
     const o = {}; for (const m of V.scene.children) { const l = m.userData && m.userData.layer; if (!l || !/^detail/.test(l)) continue; const e = o[l] || (o[l] = { n: 0, visible: 0 }); e.n++; if (m.visible) e.visible++; } return o;
   },
-  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid }), // tests (decision 3.87)
+  _day: () => ({ iso: MVDay.D.iso, snow: MVDay.D.snow, flakes: V.flakes ? V.flakes.visible : null, leafy: V.mats.leafy !== V.mats.solid, trees: treeCount() }), // tests (decision 3.87)
   _lit: (id) => { let n = 0; const rules = new Set(); for (const e of V.detail.values()) for (const f of ['solid', 'fine', 'own']) { const d = e.entry && e.entry.data, p = d && d[f]; let i = 0; if (p) for (const [end, b] of d.marks[f]) { for (; i < end; i++) if (b === id && p.pk[i * 2] === 7) { n++; if (p.lit) rules.add([...p.lit.subarray(i * 4, i * 4 + 4)].join()); } } } return { windows: n, rules: [...rules] }; }, // tests (decision 3.93)
   _litChunks: () => { let n = 0; for (const e of V.detail.values()) if (e.meshes.some((m) => m.userData.layer === 'detail' && m.geometry.attributes.aL)) n++; return { lit: n, shown: V.detail.size }; }, // tests
   _unlit: () => { for (const e of V.detail.values()) for (const m of e.meshes) m.geometry.deleteAttribute('aL'); }, // tests: the hour alone decides

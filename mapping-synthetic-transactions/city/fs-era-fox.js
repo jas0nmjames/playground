@@ -12,6 +12,7 @@
 //   4  a mulch strip along the foundation with 3 to 7 shrubs, a young street tree on some lots
 //   5  mailbox at the drive mouth; chunk(): street lights on the collector streets, glowing at night
 import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, gableRoof, hipRoof, shedRoof, ownerOf, fineOf, recipeOf, LEAF } from './fs-kits.js';
+import { bareTree, isBare, evergreen } from './trees.js';
 import { frontGap, nearRoad } from './fs-fine.js';
 
 const SIDING = ['#d9cfbd', '#c8bfae', '#b8b09c', '#a9b09a', '#9aa6ad', '#e9e6de', '#cdbb9c', '#8f9a8c', '#c4c1b8', '#b3a48e', '#d4cdbd', '#a7a294'];
@@ -136,7 +137,7 @@ function yard(fine, b, Y, blocked, county) {
     if (tot > 0) for (let k = 0; k < n; k++) {
       let x = (k + 0.5 + (R() - 0.5) * 0.5) / n * tot, u = 0; for (const [a, c] of segs) { if (x <= c - a) { u = a + x; break; } x -= c - a; u = c; }
       const r = 0.34 + R() * 0.26, v = -d / 2 - 0.75 - (R() - 0.5) * 0.3, lc = leafOf(R), sh = Math.floor(R() * 255);
-      if (free(u, v, r)) dome(fine, T, u, v, 0.05, r, r * (0.9 + R() * 0.4), lc, sh);
+      if (free(u, v, r)) dome(fine, T, u, v, 0.05, r, r * (0.9 + R() * 0.4), evergreen(lc), sh);
     }
   }
   if (gap < 30) { // the mailbox at the drive mouth, a young tree in the strip beside the road
@@ -147,7 +148,9 @@ function yard(fine, b, Y, blocked, county) {
     if (mv != null) { box(fine, T, mu, mv, 0, 0.1, 0.1, 1.0, rgb('#6e5b47'), 14, 0, { noTop: true }); box(fine, T, mu, mv, 1.0, 0.3, 0.55, 0.26, mc, 12, 0); }
     if (R() < 0.3) {
       const tu = -garage * (w / 2 + 4), tv = at(tu, 2.2, 1.5), lc = leafOf(R, 1.05), tph = Math.floor(R() * 255);
-      if (tv != null) { box(fine, T, tu, tv, 0, 0.12, 0.12, 2.4, rgb('#5b4332'), 14, tph, { noTop: true }); dome(fine, T, tu, tv, 1.7, 1.1, 1.5, lc, tph); dome(fine, T, tu + 0.5, tv + 0.3, 2.4, 0.7, 0.9, lc, tph + 3); }
+      const at0 = tv != null && WU(T, tu, tv, 0);
+      if (at0 && isBare(at0[0], at0[2])) bareTree(fine, at0[0], at0[2], 0.46, tph, true, 'upright');
+      else if (tv != null) { box(fine, T, tu, tv, 0, 0.12, 0.12, 2.4, rgb('#5b4332'), 14, tph, { noTop: true }); dome(fine, T, tu, tv, 1.7, 1.1, 1.5, lc, tph); dome(fine, T, tu + 0.5, tv + 0.3, 2.4, 0.7, 0.9, lc, tph + 3); }
     }
   }
 }

@@ -139,7 +139,9 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
       ev('pointerup', 52, b1, false); ev('pointerup', 51, a1, true); await new Promise((res) => setTimeout(res, 600));
     }, [a0, a1, b0, b1]);
     const eyeMove = async (fn) => { const e0 = await ph.page.evaluate(() => FullView.eye()); await fn(); const e1 = await ph.page.evaluate(() => FullView.eye()); return Math.hypot(e1[0] - e0[0], e1[2] - e0[2]); };
-    await ph.page.evaluate(() => FullView.setCam({ x: 598, z: 1202, h: 3, heading: 0, pitch: 3 })); await ph.page.waitForTimeout(800);
+    // stand clear of the walls: the old spot was wedged between two buildings, and their push, not the turn, moved the eye on some runs
+    assert.ok(await ph.page.evaluate(() => { const back = 3 / Math.tan(4 * Math.PI / 180); for (let k = 0; k < 60; k++) for (const x of [598 + k, 598 - k]) if (FullView._inBuilding(x, 1202 + back, 3) === false) { FullView.setCam({ x, z: 1202, h: 3, heading: 0, pitch: 3 }); return true; } return false; }), 'a clear spot was found');
+    await ph.page.waitForTimeout(800);
     const twist = await eyeMove(() => gesture([-60, 0], [-42, -42], [60, 0], [42, 42])); // fingers turn 45 degrees, same spread
     assert.ok(twist < 1, 'a two-finger turn at street level keeps the eye in place: moved ' + twist.toFixed(2) + ' m');
     const p0 = await ph.page.evaluate(() => FullView.angle().pitch);

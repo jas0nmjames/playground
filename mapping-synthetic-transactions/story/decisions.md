@@ -909,6 +909,24 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** no new shapes. Four bytes for each corner of the detailed buildings near the camera, filled once when the day's records are in. Test: tests/viewer/day-lights.test.cjs.
 - **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
 
+### 3.94 A winter tree is modeled, not cut out of its summer crown
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a day with no leaves, both cities draw a modeled tree: a trunk that forks into limbs and branches, with no round crown. There are three shapes (spreading like an oak, a vase like an elm, upright like a tulip tree), mixed along a street, each turned and scaled its own way. They stand exactly where the summer trees do, sway less, and hold snow on their limbs. Hedges and foundation shrubs stay green in winter, as yews and boxwoods do. One file, `city/trees.js`.
+- **Why:** A call made by eye. [3.87](#387-each-day-has-its-own-sun-season-and-weather) cut gaps in the summer crown, so a bare tree still read as a ball. Jason: "weird circular balls as opposed to a proper tree with no leaves."
+- **What stays:** Spring, summer and fall. A tree is modeled bare only once nearly all its leaf is gone, so the published days from July to November are drawn as before.
+- **Considered:** Flat branch cutouts (light to run, but flat up close and from above) and thinning the old pattern (still a ball). For the shape, one kind for every tree.
+- **Cost:** On a bare day, about 3.5% more shape data over a spread of chunks, and 38.3 MB against 37.2 MB on a phone-sized screen in the Inner suburbs. No crown is cut by the shader any more in winter, and the frame there took no longer (Chromium, software drawing). Not measured on an iPhone. Tests: tests/viewer/winter-trees.test.cjs, day-look.test.cjs.
+- **Who:** Jason; built by Claude. **When:** 2026-12-26.
+
+### 3.95 On the street, one finger walks
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** At street level in Full scale (below about 40 m, where Back up shows) a one-finger or mouse drag walks: down pulls the road toward you and carries you forward, up takes you back, sideways turns you where you stand. A flick keeps you going for a moment. A trackpad swipe and the arrow keys do the same. Once at eye level, spreading two fingers, the + button and scrolling in walk on ahead, where they used to do nothing; the rest of the scroll or pinch that brought you down is let go, so you still stop at the spot you aimed for. Looking up or down takes two fingers, or a right-button or Shift drag. This replaces the one-finger look of [3.72](#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor); the rest of 3.72 stands.
+- **Why:** Jason (Dec 26): zoomed in on a street, "you can't actually move around"; you had to go back up to a top view. On a phone-sized touch screen no gesture went forward along the street.
+- **How:** A drag the height of the screen is 50 m at every street height. The smaller direction of a drag is ignored until it is about a third of the larger, so a thumb pulled down the screen walks straight. Each step is at most a metre between checks for buildings, so a flick can't pass through a house (`walk` and `walkAhead` in `city/fullscale.js`, `walkDrag` in `index.html`; test `tests/viewer/move-rules.test.cjs`).
+- **Considered:** (B) tapping the road to glide there, with dragging left as a look around: a near miss opens a car's or a house's record, and nothing shows that you can tap. (C) walk buttons at street level: one more control on a small screen, over the street. Wireframes: project files street-walk/.
+- **Cost:** Code only; nothing is saved, requested or drawn that was not before.
+- **Who:** Jason picked A from the wireframes; built by Claude. **When:** 2026-12-26.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -1008,6 +1026,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **A call made by eye:** The drawer went through four mock-ups. Jason saw that blank color squares on a side rail looked unrefined, that icons with names on the rail repeated the names already beside the stack, and that icons on the stack itself felt clunky but worked in the open drawer. Each call took something off the page, and the last one left the stack with its slim color bars and names, and nothing else. A build that shrank the stack to fit beside the open drawer was tried and dropped: Jason preferred the overlap, because the lens itself looks larger.
 - **Considered:** An icon rail beside the stack (letters, icons, or icons with names); opening one layer at a time up close; larger type alone.
 - **Who:** Jason. **When:** 2026-12-23.
+
+### 4.14 The 1965–90 suburbs get entries for the whole district, and a mixed story
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The growth era ([3.88](#388-the-196590-growth-era-is-built-along-the-roads)) comes into the lens as ten entries that hold across a whole suburb: four across the inner suburbs (on Larkin Avenue) and six across the outer suburbs (on Fox Hollow). They tell a mixed story: more people could choose the suburbs, on unequal terms, in homes that are now aging. Four helped, four did both and two hurt. An entry that helped or did both gives its other side, except New arrivals after 1965, whose source has none.
+- **Why:** The sources tie decline to the suburbs of the 1950s and 60s, not these. Entries for a whole district need no rebuild, because no record is tagged with them.
+- **Two lines rest on no source:** that jobs moving out left the city bus's reach (Offices move out), and that fewer homes come up for sale (Staying put). Both were marked as Claude's inference in the draft Jason read.
+- **The lens changed a little:** a district circumstance that did both now shows its other side and wears the "±" the citywide ones have; What helped lists the district's entries under their own heading; and when there are more cards than the column beside the drawing holds, the citywide ones give up their cards.
+- **Considered:** A seventh mapped block with its own households, which would wait for the final rebuild. It can still follow. Lead paint (the postwar houses entry is close to it) and two-paycheck families (the source couldn't be opened) were left out.
+- **Who:** Jason approved the wording; the approach was Claude's recommendation. **When:** 2026-12-26.
 
 ## 5. Data access and the repo
 

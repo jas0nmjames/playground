@@ -13,6 +13,7 @@
 //   6  mailboxes on posts at the curb; chunk(): street lamps at street corners, glowing at night
 // Every part is tested against the other buildings' footprints, the carriageways and this chunk's edge, so none lands in a neighbour's lot.
 import { box, WU, NU, frameOf, rgb, mix, mulberry, h32, gableRoof, hipRoof, shedRoof, LAB_LEAF } from './fs-kits.js';
+import { bareTree, isBare } from './trees.js';
 import { frontGap, nearRoad, addCar, carLook, FARMC } from './fs-fine.js';
 
 const MODELS = new Set(['ihouse', 'victorian', 'foursquare', 'gfw', 'bungalow']);
@@ -32,6 +33,7 @@ const post = (g, T, u, v, y0, h, s, c, k, ph) => { const hs = s / 2; g.quad(WU(T
 const deck = (g, T, cu, cv, w, d, y0, y1, c, k, ph) => { g.quad(WU(T, cu - w / 2, cv - d / 2, y1), WU(T, cu + w / 2, cv - d / 2, y1), WU(T, cu + w / 2, cv + d / 2, y1), WU(T, cu - w / 2, cv + d / 2, y1), [0, 1, 0], c, k, ph); g.quad(WU(T, cu - w / 2, cv - d / 2, y0), WU(T, cu + w / 2, cv - d / 2, y0), WU(T, cu + w / 2, cv - d / 2, y1), WU(T, cu - w / 2, cv - d / 2, y1), NU(T, 0, -1), c, k, ph); };
 // a cheap shade tree (the Downtown street tree's way): a square trunk and two 8-vertex lobes
 function cheapTree(g, T, cu, cv, s, lc, ph) {
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, 0.67 * s + 0.12, ph, true); return; } }
   post(g, T, cu, cv, 0, 2.6 * s + 0.4, 0.2 * s + 0.1, rgb('#5b4332'), 14, ph);
   const lobe = (ox, oz, cy, r, ry, c) => {
     const b0 = g.n, top = WU(T, cu + ox, cv + oz, cy + ry), bot = WU(T, cu + ox, cv + oz, cy - ry * 0.7);
@@ -222,7 +224,7 @@ function draw(fine, cars, b, Y, ctx) {
   // lilacs by the porch's ends (two lobes of leaf, one of bloom on top)
   if (D.lil) for (const s of [-1, 1]) {
     const u = porchU + s * (porchW / 2 + 0.9), v = -d / 2 - 0.9;
-    if (Math.abs(u) < w / 2 + 3 && at(u, v, 1.6, 1.6, 0.5) && !(gx && Math.abs(u - gx.du) < 2.2)) { blob(fine, T, u, v, 0.9, 0.75, 0.85, rgb(fade(pk(R, ['#4f7f36', '#476f33', '#577a35']))), D.p1); N('lilac'); }
+    if (Math.abs(u) < w / 2 + 3 && at(u, v, 1.6, 1.6, 0.5) && !(gx && Math.abs(u - gx.du) < 2.2)) { const lc = rgb(fade(pk(R, ['#4f7f36', '#476f33', '#577a35']))), [x, , z] = WU(T, u, v, 0); if (isBare(x, z)) bareTree(fine, x, z, 1.35, D.p1, true, 'bush'); else blob(fine, T, u, v, 0.9, 0.75, 0.85, lc, D.p1); N('lilac'); }
   }
   // vegetable garden
   if (D.veg) {

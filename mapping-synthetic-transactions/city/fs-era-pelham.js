@@ -14,6 +14,7 @@
 //   7  backs       fire escapes, back extensions, roof hatches and skylights
 //   9  back yards  a small paved or dirt yard behind each rowhouse and three-flat, with a low fence, now and then a shed or cans
 import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf, brickWalls, cyl, LAB_LEAF } from './fs-kits.js';
+import { bareTree, isBare } from './trees.js';
 import { addCar, carLook, frontGap, roadIndex, signText } from './fs-fine.js';
 
 // the lab's D1 palettes (D1P)
@@ -257,6 +258,7 @@ export default {
 // ---------- light street furniture: fewer parts than the kit's yard trees and lot cars, so Downtown stays cheap on phones ----------
 // a tree for a sidewalk: a square trunk and two low lobes (an eight-vertex bipyramid each, shared vertices), no icosphere
 function lightTree(g, T, cu, cv, s, lc, ph) {
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, 0.67 * s + 0.12, ph, true); return; } }
   box(g, T, cu, cv, 0, 0.2 * s + 0.1, 0.2 * s + 0.1, 2.6 * s + 0.4, rgb('#5b4332'), 14, ph, { noTop: true });
   const lobe = (ox, oz, cy, r, ry, c) => {
     const b0 = g.n, top = WU(T, cu + ox, cv + oz, cy + ry), bot = WU(T, cu + ox, cv + oz, cy - ry * 0.7);

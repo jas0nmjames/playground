@@ -145,7 +145,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 **Full scale’s light and detail.** The sky follows the camera and lights the city with the sun: sky and hemisphere light, exposure and a grade on every quality level, the same look as the era kits lab, and cameras that keep the sun behind or beside you ([3.46](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#346-full-scale-takes-the-era-kits-labs-light), [3.47](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#347-cameras-keep-the-sun-behind-or-beside-them)). On Balanced and High, yard trees are the lab’s lobed trees ([3.48](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#348-full-scales-yard-trees-are-the-labs-lobed-trees-on-balanced-and-high)), buildings carry the name of the landmark or organization that is there, the same name as in the records ([3.85](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#385-the-street-at-eye-level-signs-name-who-is-there-and-cars-look-like-cars)), streets have name blades, failure flags stand at the door or bus stop when you are on the street ([3.86](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#386-on-the-street-failure-flags-are-real-flags)), cars come in seven kinds, parking lots are about half full, windows have sills and muntins, porches have their own forms, and wires run between the poles ([3.36](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)). About half of Fox Hollow’s houses show owner changes (porches, sheds, fences, solar panels, new door colors) ([3.31](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#331-full-scale-the-sky-follows-the-camera-districts-frame-inside-the-detail-range-the-miniature-fades-out), [3.32](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#332-fox-hollow-owner-changes-and-grown-trees-on-balanced-and-high)). Era kit detail on Balanced and High: Downtown’s fronts, storefronts, street trees and warmer night windows; Open country’s farmsteads, barns and fence lines; Fox Hollow’s fronts and garage doors; Ashford Mills’ porches, owner colors and roof wear; Dunmore’s porches, garages and gardens; Larkin Avenue’s dormers, fences and back yards; street light pools at dusk ([3.60 to 3.66](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#360-downtown-frames-the-courthouse-era-kit-detail-per-district-starting-with-downtown)).
 
-**Moving around Full scale.** Drag (or swipe two fingers on a trackpad) to pan, scroll a mouse wheel or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Both cities zoom toward your fingers or cursor. Zoom past 40 m for street level: the zoom glides toward the spot you aim at, and there one finger or a mouse drag looks around, as in a street view, instead of moving the map. Back up (or B) lifts you out ([3.72](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)). The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today’s records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
+**Moving around Full scale.** Drag (or swipe two fingers on a trackpad) to pan, scroll a mouse wheel or pinch to zoom, and turn and tilt with the right mouse button, with Shift held or with two fingers, as in the Miniature. Both cities zoom toward your fingers or cursor. Zoom past 40 m for street level: the zoom glides toward the spot you aim at, and there you walk. Drag down (one finger or the mouse) to go forward, up to go back and sideways to turn; a flick keeps you going, and buildings block the way. At eye level, zooming in walks on too. Two fingers, or a right-button or Shift drag, still look up and down. Back up (or B) lifts you out ([3.95](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#395-on-the-street-one-finger-walks), [3.72](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)). The district tabs along the top (a chip on smaller screens, or keys 1 to 6) fly to and frame Downtown, the Inner suburbs, the Outer suburbs, the Satellite city, the Rural town or Open country. Tap a building for its details: today’s records there by kind, failures and why, a histogram by hour, where its visitors came from, and a line of history from the systems lens. View settings (bottom right) set the quality (Light, Balanced or High) and tilt-shift. Full scale opens on High. If the frame rate stays low it steps down a level and says so, for that visit only; only a choice you make in View settings is remembered, and a phone that crashed on its last visit opens on Light and says so ([3.59](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#359-full-scale-opens-on-high-automatic-drops-arent-remembered)).
 
 **The map.** Each city has one map control in the same corner: in Full scale, a live minimap with your view as an orange box (a plain folded-map icon button on phones); in the Miniature, the same icon button. Both open the same full map sheet, drawn from the city plan as a printed sheet, with every record in flight at its real addresses, failure markers, the key, street names as you zoom in, the county line and "Distances not to scale". The day keeps playing while it’s open. Tap a place for Fly here; Esc or Back returns you to where you were. By keyboard, Tab past the map’s buttons to a list of the failures showing now, nearest first, then the districts, neighborhoods and landmarks. A missed bus has a marker of its own, a bus sign, here and in Full scale: at a stop placed on the main street nearest the home, because the records don’t name a stop. Without WebGL, the map sheet is the page.
 
@@ -715,8 +715,8 @@ Rendered from https://medianville.jasonjames.works/systems-lens/blocks.json (ver
 | District | Name | Mapped block | Circumstances | Patterns | Loops |
 |---|---|---|---|---|---|
 | D1 | Downtown and core neighborhoods | Pelham Street (`pelham`) | 16 (5 district-wide) | 9 | R1, B1, D1 |
-| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 21 (6 district-wide) | 11 | R1, R2, R3, B1, D1 |
-| D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 14 (5 district-wide) | 9 | R1, B1, D1 |
+| D2 | Inner suburbs | Larkin Avenue (`larkin`) | 25 (10 district-wide) | 11 | R1, R2, R3, B1, D1 |
+| D3 | Outer suburbs | Fox Hollow (`foxhollow`) | 20 (11 district-wide) | 9 | R1, B1, D1 |
 | D4 | Satellite city | Mill Street, Ashford Mills (`ashford`) | 15 (6 district-wide) | 8 | R1, R2, D1 |
 | D5 | Rural town | Main Street, Dunmore (`dunmore`) | 17 (6 district-wide) | 8 | R1, B1, D1 |
 | D6 | Open country | Route 9 Crossroads (`crossroads`) | 16 (6 district-wide) | 8 | R1, B1, D1 |
@@ -884,16 +884,24 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 - **DW4** · 2026 · Local routes thinned. Local routes through the inner suburbs run short of drivers, and riders describe delays that have become routine for months at a time.
   - Types: political. Evidence: E067.
+- **DG2** · 1974–83 · helped: Rent help tied to the building. More than 800,000 apartments were developed with federal contracts that cover part of the rent for tenants with low incomes.
+  - Types: political, economic. Evidence: E239, E240. Who was left out: The contracts run out. From 2001 to 2005 owners renewed 92% of those that came up, and 1,155 contracts covering 51,131 homes ended. Set beside: EC1, Hourly work, short-notice schedules; DW2, Behind on the utility bill.
 
 **Built & natural** (changes over generations)
 
 - **DE1** · 1945–1970 · Postwar houses getting old. Most inner-suburb housing went up in the postwar building boom. The median American home is now more than 40 years old, and houses this age need new roofs, furnaces and wiring, costs that land on owners with the least saved.
   - Types: environmental, economic. Rests on: DH1, Neighborhoods graded for lending. Source: Census American Housing Survey (median year built).
+- **DG1** · 1972 · helped: The apartment boom. Builders started 2.36 million homes in 1972, 906,000 of them in buildings of five or more. In the inner suburbs, garden apartments went up by the interstate, homes a renter could choose without a down payment.
+  - Types: environmental, economic. Evidence: E238. Who was left out: It didn’t last. In 1982 builders started 1.06 million homes of every kind. Set beside: DE1, Postwar houses getting old.
+- **DG4** · 1965–mid-1970s · Aluminum wiring. Homes wired in these years may have aluminum wiring. In a national survey, homes built before 1972 with it were 55 times more likely to have an outlet connection reach fire-hazard conditions.
+  - Types: environmental. Evidence: E242.
 
 **Social & cultural** (changes over generations)
 
 - **DW3** · 2017 · Check cashers chosen on purpose. Many people here cash checks at a storefront even when they have a bank account. A researcher who worked behind a check-cashing counter found customers chose it for clear fees, fast money and service, to avoid surprise bank fees and holds.
   - Types: social, economic. Evidence: E014, E015.
+- **DG3** · 1965 on · helped: New arrivals after 1965. The 1965 immigration law ended national-origin quotas that had favored Europe. The foreign-born population grew from 9.6 million then to 45 million in 2015. Larkin’s “immigrant gateway” is one place that shows it.
+  - Types: social, cultural. Evidence: E241. Set beside: S1, An immigrant gateway.
 
 **Historical** (bedrock, lasts a century)
 
@@ -1018,11 +1026,21 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **DW1** · 2025 · Child care priced like rent. Across the outer suburbs, two-earner families buy child care to cover long commutes. Nationally it averaged $13,184 a year in 2025, about 10% of a two-parent household's income and a third of a single parent's.
   - Types: economic, social. Rests on: DE1, Zoned for driving. Evidence: E081.
+- **DG4** · 1981 · Borrowing at 18%. The average 30-year mortgage rate went from 7.5% in 1971 to 16.6% in 1981, and peaked at 18.63% that October. Housing starts fell to 1.06 million in 1982, from 2.36 million ten years before.
+  - Types: economic. Evidence: E246, E238.
+- **DG5** · 1979–1999 · hurt and helped: Offices move out. In 13 large metros, the suburbs’ share of office space rose from 26% to 42%. More jobs came within reach of a suburban home.
+  - Types: economic, environmental. Evidence: E247. The other side: Downtown’s share fell, and with it the jobs a city bus could reach.
 
 **Political** (changes over decades)
 
 - **DW3** · 2025 · Errands that still need a counter. Government errands still mean a drive and a wait. In one state about 68% of driver's license transactions happen in person, and customers at a suburban office reported waits from half an hour to more than two hours, far above the agency's statewide average.
   - Types: political. Rests on: DE1, Zoned for driving. Evidence: E084, E085, E086.
+- **DG1** · 1968–1990 · hurt and helped: Fair housing, slowly. The 1968 law banned discrimination in housing. The share of Black residents of metro areas who lived in suburbs rose from 18% in 1970 to 30% in 1990.
+  - Types: political, social. Evidence: E243. The other side: The law was little enforced in the years after it passed. For white residents the share went from 49% to 59%, so a wide gap stayed.
+- **DG2** · 1974 · helped: Credit in her own name. Banks had often refused a woman a loan or a credit card without a male co-signer. The Equal Credit Opportunity Act banned lenders from discriminating by sex or marital status.
+  - Types: political, economic. Evidence: E244. Who was left out: Race, religion, national origin, age and public assistance weren’t covered until Congress added them in 1976. Set beside: DG1, Fair housing, slowly.
+- **DG3** · 1974 · hurt and helped: The school district line. The Supreme Court ruled that Detroit’s suburban school districts couldn’t be forced to merge with the city’s to integrate schools. After that, a district line could be part of what a family weighed in choosing a home.
+  - Types: political, social. Evidence: E245. The other side: Desegregation orders shifted where some families lived, but they weren’t a main force behind suburban growth.
 
 **Built & natural** (changes over generations)
 
@@ -1033,6 +1051,8 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **DW2** · 2025 · Caring for parents from a distance. Many families here care for an aging parent while both adults work. Family caregivers now spend about $11,508 a year out of pocket, about 31% of their income, and half have made a major financial sacrifice.
   - Types: social, economic. Evidence: E048, E049.
+- **DG6** · today · hurt and helped: Staying put. 41% of the owners of 1970s homes are 65 or over, more than for any other decade. Many have stayed for decades: 35% of owners in homes from 1970 to 1989 moved in before 2000.
+  - Types: social, environmental. Evidence: E248, E249. The other side: The homes are aging along with their owners, and fewer of them come up for sale.
 
 **Historical** (bedrock, lasts a century)
 
