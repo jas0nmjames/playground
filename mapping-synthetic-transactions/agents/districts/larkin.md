@@ -21,16 +21,24 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 - **DW4** · 2026 · Local routes thinned. Local routes through the inner suburbs run short of drivers, and riders describe delays that have become routine for months at a time.
   - Types: political. Evidence: E067.
+- **DG2** · 1974–83 · helped: Rent help tied to the building. More than 800,000 apartments were developed with federal contracts that cover part of the rent for tenants with low incomes.
+  - Types: political, economic. Evidence: E239, E240. Who was left out: The contracts run out. From 2001 to 2005 owners renewed 92% of those that came up, and 1,155 contracts covering 51,131 homes ended. Set beside: EC1, Hourly work, short-notice schedules; DW2, Behind on the utility bill.
 
 **Built & natural** (changes over generations)
 
 - **DE1** · 1945–1970 · Postwar houses getting old. Most inner-suburb housing went up in the postwar building boom. The median American home is now more than 40 years old, and houses this age need new roofs, furnaces and wiring, costs that land on owners with the least saved.
   - Types: environmental, economic. Rests on: DH1, Neighborhoods graded for lending. Source: Census American Housing Survey (median year built).
+- **DG1** · 1972 · helped: The apartment boom. Builders started 2.36 million homes in 1972, 906,000 of them in buildings of five or more. In the inner suburbs, garden apartments went up by the interstate, homes a renter could choose without a down payment.
+  - Types: environmental, economic. Evidence: E238. Who was left out: It didn’t last. In 1982 builders started 1.06 million homes of every kind. Set beside: DE1, Postwar houses getting old.
+- **DG4** · 1965–mid-1970s · Aluminum wiring. Homes wired in these years may have aluminum wiring. In a national survey, homes built before 1972 with it were 55 times more likely to have an outlet connection reach fire-hazard conditions.
+  - Types: environmental. Evidence: E242.
 
 **Social & cultural** (changes over generations)
 
 - **DW3** · 2017 · Check cashers chosen on purpose. Many people here cash checks at a storefront even when they have a bank account. A researcher who worked behind a check-cashing counter found customers chose it for clear fees, fast money and service, to avoid surprise bank fees and holds.
   - Types: social, economic. Evidence: E014, E015.
+- **DG3** · 1965 on · helped: New arrivals after 1965. The 1965 immigration law ended national-origin quotas that had favored Europe. The foreign-born population grew from 9.6 million then to 45 million in 2015. Larkin’s “immigrant gateway” is one place that shows it.
+  - Types: social, cultural. Evidence: E241. Set beside: S1, An immigrant gateway.
 
 **Historical** (bedrock, lasts a century)
 
