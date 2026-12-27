@@ -36,6 +36,8 @@ T["tobacco"] = k("buy cigarettes at {org}", "When I am down to my last pack, I w
                  ["Pack bought at the counter at {org}.", "Cigarettes at {org}."])
 T["lottery_ticket"] = k("buy lottery tickets at {org}", "When the jackpot is up or I have a few dollars in my pocket, I want to play my numbers, so I can have a small chance at something big.",
                         ["Scratch-offs and a draw ticket at {org}.", "Lottery tickets at {org} on the way out."])
+T["lottery_prize"] = k("cash a winning ticket at {org}", "When one of my tickets wins, I want the store to pay me right there, so I can put it in my pocket or toward the next thing.",
+                       ["A winning ticket paid ${amt} in cash at {org}.", "Cashed a ${amt} winner at the counter at {org}."])
 T["dollar_store"] = k("shop at {org}", ["When money is tight and the big store is far, I want the basics in small sizes, so I can buy only what today's budget allows.",
                                        "When the house is out of soap, snacks and paper goods, I want one cheap stop, so I can cover them all."],
                       ["Household basics at {org}.", "Small-size groceries and cleaning supplies at {org}.", "A basket of basics at {org}."])

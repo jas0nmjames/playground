@@ -691,6 +691,8 @@ def build_population(sim):
             if p.ssi:          # SSI takes a pension off dollar for dollar and ends above $2,000 in savings
                 p.pension = p.inv = 0.0
         for p in H.members:
+            if p.ssi and p.wage and sim.cfg.get("SSI_PAY_OFFSET"):
+                p.ssi = round(max(0.0, p.ssi - max(0.0, (p.wage / 12.0 - 65) / 2)), 2)
             if p.ssi and over_ssi_limit(H, p):
                 p.ssi = 0.0
     ret = [p.ss for p in PP if p.ss_type == "social_security_retirement"]

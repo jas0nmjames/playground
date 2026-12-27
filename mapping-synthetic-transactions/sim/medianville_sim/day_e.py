@@ -201,6 +201,8 @@ def life_events(sim, q):
         W = kin.wallet
         ins = rng.random() < .30
         t2 = min(1150, max(560, t + rng.randint(90, 400)))
+        if sim.cfg.get("ONE_PLACE") and org.close:
+            t2 = min(t2, org.close - 75)
 
         def run(t=t2, kin=kin, p=p, org=org, total=total, W=W, ins=ins, cremation=cremation):
             ctx = dict(org=org.name, kind="cremation" if cremation else "burial with a service", amt="%.0f" % total, rel=p.rel)

@@ -2,7 +2,7 @@
 import math
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, MORN, AFT
 from .day_a import push, subtract
-from . import mapmiles
+from . import mapmiles, oneplace
 from .day_b import errand, online, bus_ride, inc, other_way
 from .config import SALES_TAX, side_rng
 from . import help_jobs
@@ -48,7 +48,7 @@ def go(sim, q, P, H, org, dur, prefs, fn, wait=(0, 0), chained=None, after=None,
     o_d = anchor or H.district
     base = P.org if anchor else None
     miles, mode, mins, tfr = sim.trip(P, H, o_d, org.district if org.district != "EXT" else o_d, bool(chained), to=org, frm=base)
-    buf = min(mins, 45)
+    buf = oneplace.room(sim, mode, mins, 45)
     w = rng.randint(*wait)
     op = max(org.open, after) if after else org.open
     cl = min(org.close, before) if before else org.close
@@ -58,7 +58,7 @@ def go(sim, q, P, H, org, dur, prefs, fn, wait=(0, 0), chained=None, after=None,
     t += buf // 2
     if mode == "transit" and not bus_ride(sim, q, P, H, max(0, t - buf // 2 - 4), o_d, org.district, purpose, to=org, frm=base):
         mode = other_way(sim, P, miles / 2)
-    push(q, t, lambda: fn(t, miles, mode, tfr, w))
+    oneplace.push_free(sim, q, t, P, lambda t: fn(t, miles, mode, tfr, w), close=cl)
     return t
 
 
@@ -905,8 +905,9 @@ def gen_care(sim, H, q):
                     if not fac and p.wallet is not None and rng.random() < (.5 if shop else .12):
                         amt = round(min(250, max(4, rng.lognormvariate(math.log(30 if shop else 14), .6))), 2)
                         org = sim.pick(("pharmacy", "grocery_full", "supercenter", "dollar") if shop else ("dollar", "pharmacy"), cd, 6.0)
-                        if org is not None and org.open is not None:
-                            tt = min(1430, t + min(mins, 50) // 2 + dur)
+                        tt = min(1430, t + min(mins, 50) // 2 + dur)
+                        closed = org is not None and org.open is not None and sim.cfg.get("ONE_PLACE") and not org.open <= tt <= org.close - 5
+                        if org is not None and org.open is not None and not closed:
                             push(q, tt, lambda tt=tt, p=p, c=c, org=org, amt=amt, iv=iv: sim.pay(
                                 tt, p, H, p.wallet, org, "care_and_household", "caregiving_purchase_for_family_member", amt, taxable=True, tmin=15,
                                 ctx=dict(rel=c.rel, age=c.age, org=org.name), ben=c, lens=("family_care",), related=iv, quiet_fail=.5))

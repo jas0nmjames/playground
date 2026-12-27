@@ -7,7 +7,7 @@ import numpy as np
 from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult, side_rng
 from . import text as TX
 
-from . import cardtiming, habits, mapmiles, worked
+from . import cardtiming, habits, mapmiles, oneplace, worked
 from .blocks import COLS as BLOCK_COLS
 
 COLS = ["record_id", "timestamp_local", "record_type", "job_category", "job_statement", "actor_person_id", "household_id",
@@ -78,6 +78,7 @@ class Sim:
         # daily-life switches: usual places (habits.py), map positions (mapmiles.py, set by main.build), pump holds
         # (cardtiming.py) and what the legs need to know about bus rides (trips.py)
         self.placeless = False                          # trust.py sets it while it writes
+        self.engaged = {}                               # what each person is in the middle of (oneplace.py)
         self.usual, self.habit_n, self.geo = {}, {}, None
         self.holds, self.pumps, self.hold_caused = {}, {}, {}
         self.rides, self.no_bus, self.school_hours = {}, {}, {}
@@ -292,6 +293,11 @@ class Sim:
         t = int(max(0, min(1439, t)))
         if wait > tmin:          # time_minutes counts the wait (v2 phase 5: about 5,200 records a day had a wait longer than their time)
             tmin = tmin + wait
+        if P is not None and self.cfg.get("ONE_PLACE"):
+            if mode == "car" and P.hh.vehicles == 0:          # a caregiver from another household, whose own home has no car
+                mode = "ride_from_family_or_friend"
+            if channel == "in_person" and rtype != "b2b":
+                oneplace.note(self, P, kind, t, int(tmin))
         F = list(dict.fromkeys(fr))
         if fee > 0 and "fee" not in F:
             F.append("fee")

@@ -72,6 +72,26 @@ Two settings were tuned after a first pass, which gave 203 overdraft fees a day 
 
 With every switch off, March 3 was simulated again in full. All its files match the simulator's output from before this work, byte for byte.
 
+## Lottery tickets (added December 27, switch off)
+
+Residents spend about $0.09 a day each on lottery tickets in the simulator. Nationally it is about $0.84: $104.7 billion in tickets in fiscal 2024 ([Census Bureau](https://www.census.gov/library/stories/2026/04/state-lottery-ticket-sales-soar.html)) over 340.1 million residents. `LOTTERY_2024` (`lottery.py`) raises both the number of purchases and their size to meet that total. The split between the two is an estimate.
+
+It also adds small cash prizes, paid at the counter. All prizes were $70.2 billion, 67% of sales. No source was found for how much of that stores pay, so the simulator's 50% is an estimate, and prizes of $600 or more are left out. The scorecard's LT-01 is marked **fitted**: it is what the rate was set to, not an independent check.
+
+## One place at a time (added December 27, switch off)
+
+On the practice March 3, 692 people had two unrelated in-person records at the same time for ten minutes or more. Most were bus rides longer than the time left for them. With `ONE_PLACE` (`oneplace.py`) it is 136:
+
+- A trip by bus gets room for the whole ride.
+- An errand that comes due while its person is still busy waits until they are free, unless the place would be closed or they would be at work.
+- What is left is mostly by design: a parent home with one sick child who still drives another to school, and people who live in a group home or treatment center, whose stay is one all-day record.
+
+The switch also makes a caregiver skip a store that has closed, keeps funeral planning inside the funeral home's hours, and gives a caregiver whose own home has no car a ride instead. The 9 purchases still outside opening hours that day are staff buying something at their own workplace.
+
+## SSI and pay (added December 27, switch off)
+
+`SSI_PAY_OFFSET` lowers SSI by half of pay above $65 a month, the federal rule. Before, the payment stayed whole until income reached the limit, so 14 people living alone on more than $30,000 kept it. With the switch there are none.
+
 ## Rules the tables keep
 
 - **No one is copied.** The scripts keep shares, medians and fitted coefficients, each from 30 or more survey records. No household's or person's answers are in Medianville.

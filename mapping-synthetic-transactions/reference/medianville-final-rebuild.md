@@ -55,10 +55,16 @@ The addresses, buses, block households and 320 records are already on the branch
 
 ## Known and left alone
 
-- About 780 bus rides overlap another errand by the same person, and about 26 purchases fall minutes outside opening hours.
-- 14 people on SSI live alone in households above $30,000 a year.
 - Four of 293 school buses spin quickly in a small turning circle (three of 281 in the published city). `tests/viewer/buses.test.cjs` looks at one in 40, and now meets one of them, so its "no snap turn" check fails until the turning circles are fixed.
 - Some templated parking records say "by app" when the payment was cash.
+
+## Built after the practice, off by default
+
+Three switches in `config.NEXT_RUN`: `LOTTERY_2024`, `ONE_PLACE` and `SSI_PAY_OFFSET` ([what they do](medianville-simulator-v3.md#lottery-tickets-added-december-27-switch-off)). `simulate.py --next-run` turns them on. With them off, March 3 is byte for byte the practice run.
+
+All 19 days ran with them on. Lottery spending averages $0.83 a resident a day over the year, against $0.84 nationally. People in two places at once are 65 to 157 on ordinary and hot days, and 88 on the storm day once power outages are left out (people can go out while the power is off). Two scorecard targets are out of range, both provisional and resting on few records: household thefts (TR-04, 13.8 a day, target 10 to 13.5) and rural thefts against suburban (TR-06, 0.23, target 0.35 to 0.65).
+
+Turning them on changes the records, so start again at step 1, and Externalities' count of tobacco, lottery tickets and online bets will rise.
 
 ## Still to do at the real rebuild
 

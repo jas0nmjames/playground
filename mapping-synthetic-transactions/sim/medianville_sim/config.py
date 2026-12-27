@@ -54,13 +54,16 @@ PARAMS = dict(
     ACH_OVERDRAFT=.10,           # chance a bank pays an autopay or online bill into overdraft for someone who never opted in (gap F-o; Reg E's opt-in covers cards only)
     V3_WEALTH_GAP=True,          # money within reach, credit cards and being turned down at the same income, by race
     BIRTH_AGES_2024=True,        # NCHS 2024 births by mother's age (gap F-3): redraws the day, so it came with simulator v3
+    LOTTERY_2024=False,          # lottery tickets at the national level, with small prizes paid in stores (lottery.py); proposed Dec 27, off
+    ONE_PLACE=False,             # nobody in two places at once, no caregiver's shopping after closing, no own car where there is none (oneplace.py); proposed Dec 27, off
+    SSI_PAY_OFFSET=False,        # SSI falls by half of pay above $65 a month, instead of ending only at the limit; proposed Dec 27, off
     # left out of the rebuilds
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
 )
 
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
-NEXT_RUN = dict()
+NEXT_RUN = dict(LOTTERY_2024=True, ONE_PLACE=True, SSI_PAY_OFFSET=True)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt
