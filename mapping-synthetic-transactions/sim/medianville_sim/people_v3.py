@@ -110,6 +110,8 @@ def skeletons(sim, HH, person, counts, type_d, race_d, agew):
                         can *= 1.0 - under("parent", x - 98)
                     if p["cl"] and not p["ak"]:
                         can *= under("adult_child", x - 18)
+                    if p["g"]:
+                        can *= under("grandchild", x)
                     row.append(w / sp * y / sa * max(can, 1e-4))
                 m.append(row)
             for _round in range(60):
@@ -138,6 +140,8 @@ def skeletons(sim, HH, person, counts, type_d, race_d, agew):
             pat = rng.choices(pats, fit[k])[0]
             if pat["ak"] or pat["cl"]:
                 a = a if a >= 34 else rng.randint(34, 44)      # the few the pairing cannot place
+            if pat["g"]:
+                a = a if a >= 38 else rng.randint(38, 50)
             H = sim.new_household(d, t)
             H.race = RACES[g]
             HH.append(H)
@@ -165,8 +169,7 @@ def skeletons(sim, HH, person, counts, type_d, race_d, agew):
             for x in sorted(ages, reverse=True):
                 person(H, x, rng.choice("MF"), "child")
             for _i in range(pat["g"]):
-                x = round(a - gap("grandchild"))
-                person(H, x if 0 <= x <= 25 else rng.randint(0, 17), rng.choice("MF"), "grandchild")
+                person(H, aged(a, "grandchild", 0, min(25, a - 30)), rng.choice("MF"), "grandchild")
             for _i in range(pat["pa"]):
                 person(H, aged(a, "parent", a + 16, max(a + 16, 98)), "F" if rng.random() < .72 else "M", "parent")
             for _i in range(pat["sib"]):

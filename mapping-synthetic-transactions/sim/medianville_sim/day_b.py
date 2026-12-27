@@ -397,8 +397,8 @@ def gen_food(sim, H, q):
 
                 def run(t=t, P=P, org=org, amt=amt, sub=sub):
                     i, oc, m = sim.pay(t, P, H, W0, org, "food", "grocery_pickup_order", amt, channel="app", ctx=dict(n=n, sub="1" if sub else ""),
-                                       tmin=14, wait=rng.randint(2, 12), miles=round(2 * mapmiles.one_way(sim, H, org) if mapmiles.one_way(sim, H, org) is not None else sim.dist(H.district, org.district) * 1.2, 1), mode="car",
-                                       fr=(("out_of_stock",) if sub else ()))
+                                       tmin=14, wait=rng.randint(2, 12), miles=round(2 * mapmiles.one_way(sim, H, org) if mapmiles.one_way(sim, H, org) is not None else sim.dist(H.district, org.district) * 1.2, 1),
+                                       mode="car" if H.vehicles else "ride_from_family_or_friend", fr=(("out_of_stock",) if sub else ()))
                 push(q, t, run)
         elif r < .09 * inc(H, .2, .7, 1.4) + .04 and H.district in ("D1", "D2", "D3") and H.internet != "no":
             fee = ("delivery_and_service_fees", round(rng.choice([5.99, 7.99, 9.99]) + amt * .05, 2))
@@ -436,7 +436,7 @@ def gen_food(sim, H, q):
                         snap_part = 0.0
                         if H.snap_bal > 5 and "ebt_snap" in org.acc:
                             snap_part = round(min(H.snap_bal, amt * rng.uniform(.82, .97)), 2)
-                            H.snap_bal -= snap_part
+                            H.snap_bal = round(H.snap_bal - snap_part, 2)
                             rel = sim.emit(t, "benefit_redemption", "food", "grocery_snap_purchase", P, H, P, org, method="ebt_snap", gross=snap_part,
                                            third=snap_part, payer="SNAP EBT balance (issued earlier)", fund="federal", tmin=dur, wait=w, miles=miles, mode=mode,
                                            fr=tfr, related=rel, ctx=dict(n=n, org=org.name, bal="%.2f" % H.snap_bal))
@@ -460,7 +460,11 @@ def gen_food(sim, H, q):
             t = sim.slot(P, 14 + min(mins, 30), SHOP, org.open, org.close)
             if t is not None:
                 def run(t=t, P=P, org=org, amt=amt, miles=miles, mode=mode, tfr=tfr):
-                    H.snap_bal -= amt
+                    if H.snap_bal < amt:          # an earlier trip today used the card's balance up, so this one is paid like anyone's
+                        sim.pay(t, P, H, W0, org, "food", "grocery_fill_in", amt, ctx=dict(n=n, org=org.name), tmin=14, wait=rng.randint(0, 8),
+                                miles=miles, mode=mode, fr=tfr, allow_partial=True)
+                        return
+                    H.snap_bal = round(H.snap_bal - amt, 2)
                     org.rev += amt
                     sim.emit(t, "benefit_redemption", "food", "grocery_snap_purchase", P, H, P, org, method="ebt_snap", gross=amt, third=amt,
                              payer="SNAP EBT balance (issued earlier)", fund="federal", tmin=14, wait=rng.randint(0, 8), miles=miles, mode=mode, fr=tfr,
@@ -504,7 +508,10 @@ def gen_food(sim, H, q):
             t = sim.slot(P, 35 + min(mins, 30), ((840, 1080, 1),), org.open, org.close)
             if t is not None:
                 def run(t=t, P=P, use=use, miles=miles, mode=mode, tfr=tfr):
-                    H.snap_bal -= use
+                    use = min(use, H.snap_bal)
+                    if use < 1:
+                        return
+                    H.snap_bal = round(H.snap_bal - use, 2)
                     i = sim.emit(t, "benefit_redemption", "food", "farmers_market_snap_tokens", P, H, P, org, method="ebt_snap", gross=use, third=use,
                                  payer="SNAP EBT balance (issued earlier)", fund="federal", tmin=35, wait=rng.randint(2, 9), miles=miles, mode=mode, fr=tfr,
                                  ctx=dict(amt="%.0f" % use))

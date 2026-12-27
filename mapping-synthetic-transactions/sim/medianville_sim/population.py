@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from .config import (DISTRICTS, DSHARE, DIST, SECTORS, SEC_AFF, SEC_DIST, SEC_YOUNG, SEC_OLD, UNION, CADENCE,
-                     PAY_WEEKDAY, OCC, GENERATIONS, SS_AVG_RETIRED, SS_AVG_DISABLED, SSI_FBR, SNAP_MAX,
+                     PAY_WEEKDAY, OCC, GENERATIONS, SS_AVG_RETIRED, SS_AVG_DISABLED, SSI_FBR, SSI_FBR_COUPLE, SNAP_MAX,
                      POVERTY_BASE, POVERTY_STEP, TRANSIT_SERVED)
 from . import config as C
 
@@ -134,6 +134,22 @@ def generation(by):
         if by >= y:
             return g
     return "greatest"
+
+
+def over_ssi_limit(H, p):
+    """SSI counts a husband's or wife's pay, and a child's parents' pay (Social Security calls it deeming). True where that pay
+    leaves no benefit: $85 of a month's pay and half the rest aren't counted, and a child's parents and brothers and sisters are
+    set an allowance first. Other relatives' pay doesn't count, so an adult child or a parent can get SSI in a well-paid home."""
+    couple = [m for m in H.members if m.rel in ("head", "spouse")]
+    if p.rel in ("head", "spouse"):
+        pay, limit = sum(m.wage for m in couple if m is not p), 85 + 2 * SSI_FBR_COUPLE
+    elif p.rel == "child":
+        kids = sum(m.rel == "child" for m in H.members) - 1
+        pay = sum(m.wage for m in couple)
+        limit = 85 + 2 * (SSI_FBR + (SSI_FBR_COUPLE if len(couple) > 1 else SSI_FBR)) + kids * (SSI_FBR_COUPLE - SSI_FBR)
+    else:
+        return False
+    return pay / 12.0 > limit
 
 
 def build_population(sim):
@@ -644,14 +660,16 @@ def build_population(sim):
                 p.ss, p.ss_type = rng.uniform(900, 2300), "social_security_survivor"
             # SSI
             if a >= 18 and p.dis != "none" and not working_ft and H.z < .3:
-                if p.ss == 0 and rng.random() < .58:
+                if p.ss == 0 and rng.random() < .67:
                     p.ssi = SSI_FBR * (1 if p.rel in ("head", "spouse", "resident") else .667)
                 elif 0 < p.ss < SSI_FBR and rng.random() < .75:
                     p.ssi = SSI_FBR + 20 - p.ss
-            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .55:
+            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .64:
                 p.ssi = max(40, SSI_FBR + 20 - p.ss)
-            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .45:
+            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .60:
                 p.ssi = SSI_FBR * .85
+            if p.ssi and over_ssi_limit(H, p):
+                p.ssi = 0.0
             if H.gq == "nursing_home" and p.ssi:
                 p.ssi = 30.0
             # pensions, retirement draws, investment income
@@ -666,6 +684,8 @@ def build_population(sim):
                 p.ui = rng.uniform(210, 560) * 4.33
             if p.vet and rng.random() < .31:
                 p.va = rng.choices([185, 560, 1150, 1780, 2450, 3940], [.22, .2, .18, .15, .13, .12])[0] * rng.uniform(.95, 1.05)
+            if p.ssi:          # SSI takes a pension off dollar for dollar and ends above $2,000 in savings
+                p.pension = p.inv = 0.0
     ret = [p.ss for p in PP if p.ss_type == "social_security_retirement"]
     if ret:
         k = SS_AVG_RETIRED / (sum(ret) / len(ret))
@@ -731,9 +751,9 @@ def build_population(sim):
             if H.gq == "jail":
                 p.cov = "uninsured"
             elif a >= 65 or (p.ss_type == "ssdi" and r < .85):
-                if a >= 65 and p.emp == "employed_full_time" and emp_cov is p:
+                if a >= 65 and p.emp == "employed_full_time" and emp_cov is p and not p.ssi:
                     p.cov = "employer"
-                elif dual_ok and rng.random() < .80 or H.gq == "nursing_home" and rng.random() < .62:
+                elif dual_ok and (rng.random() < .80 or p.ssi > 0) or H.gq == "nursing_home" and rng.random() < .62:
                     p.cov = "medicare_medicaid_dual"
                 elif rng.random() < .54:
                     p.cov = "medicare_advantage"
@@ -965,7 +985,7 @@ def build_population(sim):
                     p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare", "private_pay", "private_pay"])
             if a >= 18:
                 ps = [.20, .17, .13, .11, .05, .03][p.edu if p.edu is not None else 1] * (.6 if a >= 65 else 1)
-                p.smoker = rng.random() < ps
+                p.smoker = rng.random() < ps and a >= 21      # nobody under 21 can be sold tobacco
             cp = .15 + (.25 if a >= 55 else 0) + (.15 if a >= 70 else 0) + (.20 if H.alice == "poverty" else .10 if H.alice == "alice" else 0)
             cp += (.17 if H.district in ("D5", "D6") else 0) + (.15 if H.banked == "underbanked" else 0) - (.10 if a < 35 else 0) - (.10 if H.income > 150000 else 0)
             p.cashpref = .95 if H.banked == "unbanked" else min(.92, max(.02, cp + rng.gauss(0, .08)))
