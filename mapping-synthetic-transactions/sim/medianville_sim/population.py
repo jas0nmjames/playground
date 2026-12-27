@@ -1214,6 +1214,7 @@ def reshape_owner_costs(sim, HH):
 # (sources/derived/h2a_on_the_job.csv, sources/tools/h2a_season.py), certified positions counted from employment start
 # to end. National rates, as Medianville's people are national; Georgia peaks earlier (peaches) and higher.
 H2A_PER_1000 = {1: .267, 2: .335, 3: .488, 4: .612, 5: .672, 6: .677, 7: .649, 8: .657, 9: .712, 10: .714, 11: .564, 12: .334}
+H2A_BEDS = 71     # beds in the farms' worker housing on the map (24, 24 and 23); v3's larger city asked for 73 in September and October
 H2A_WAGE_2027 = 16.23 * 1.03 ** 2   # FY2025 median certified wage offer, carried to 2027 at 3% a year; not boosted by
                                      # WAGE_SCALE, which makes up for resident household size (see config.py)
 
@@ -1233,7 +1234,7 @@ def add_h2a_workers(sim, HH, PP):
     for k in range(int(round(max(H2A_PER_1000.values()) * len(PP) / 1000.0))):
         roster.append((hosts[k % len(hosts)], int(min(55, max(21, srng.gauss(32, 7)))), "M" if srng.random() < .95 else "F",
                        srng.random() < .4, srng.randint(0, 1), math.exp(srng.gauss(0, .05))))
-    for org, age, sex, unbanked, edu, wf in roster[:n]:
+    for org, age, sex, unbanked, edu, wf in roster[:min(n, H2A_BEDS)]:
         H = Household("H%05d" % (len(HH) + 1), org.district, "group_quarters:h2a_worker_housing")
         H.gq, H.facility = "h2a_worker_housing", "%s worker housing" % org.name
         H.tenure, H.housing_cost, H.vehicles, H.internet = "group_quarters", 0.0, 0, "mobile_only"
