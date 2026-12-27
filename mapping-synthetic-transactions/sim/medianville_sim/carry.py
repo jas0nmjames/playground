@@ -362,7 +362,7 @@ def retry_attempt(c, sim, t, e, H, W, P, b):
             if have >= need:
                 W.take("ach", need)
                 paid, oc = need, "completed"
-            elif W.od and need - max(have, 0) < 900 and c.od_ok(W, need) and c.crng.random() < .6:
+            elif (W.od or W.od_ach) and need - max(have, 0) < 900 and c.od_ok(W, need) and c.crng.random() < (.6 if W.od else sim.cfg["ACH_OVERDRAFT"]):
                 W.take("ach", need + W.od_fee)
                 sim.bump("overdraft")
                 paid, oc = need + W.od_fee, "overdraft"
@@ -390,7 +390,7 @@ def retry_attempt(c, sim, t, e, H, W, P, b):
         W.take(method, paid)
         if channel == "in_person":
             dest = org if (org.open is not None and org.district != "EXT") else (sim.pick(("check_casher", "grocery_full", "supercenter"), H.district, 6.0) or org)
-            miles, mode, mins, tfr = sim.trip(P, H, H.district, dest.district if dest.district != "EXT" else H.district)
+            miles, mode, mins, tfr = sim.trip(P, H, H.district, dest.district if dest.district != "EXT" else H.district, to=dest)
             trip = dict(tmin=12 + mins, wait=c.crng.randint(0, 15), miles=miles, mode=mode)
             ctx["at"] = dest.name
     kw = trip or dict(tmin=0 if channel == "automatic" else 6)
@@ -612,7 +612,7 @@ def try_reconnect(c, sim, T, H, P, t):
     kw = dict(channel="phone", tmin=c.crng.randint(12, 30), wait=c.crng.randint(5, 25))
     if cash_only:
         dest = sim.pick(("check_casher", "grocery_full", "supercenter"), H.district, 6.0) or org
-        miles, mode, mins, tfr = sim.trip(P, H, H.district, dest.district if dest.district != "EXT" else H.district)
+        miles, mode, mins, tfr = sim.trip(P, H, H.district, dest.district if dest.district != "EXT" else H.district, to=dest)
         kw = dict(channel="in_person", tmin=15 + mins, wait=c.crng.randint(3, 20), miles=miles, mode=mode, fr=tuple(tfr))
     i, oc, m = sim.pay(t, P, H, W, None, "utilities", "reconnection_payment", need, ctx=dict(org=org.name, what=what), rtype="bill_payment",
                        fee=("reconnection_fee", fee), to=org, quiet_fail=0.0, lens=("housing",), **kw)

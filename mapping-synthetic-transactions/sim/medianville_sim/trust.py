@@ -90,10 +90,12 @@ def run_day(sim):
     sim.rng = side_rng(seed, "trust", "day", iso, sim.cfg["WEATHER"])
     sim.trng = side_rng(seed, "trust", "text", iso)
     start = sim.trust_start = len(sim.rows)
+    sim.placeless = True
     try:
         _Day(sim).run()
     finally:
         sim.rng, sim.trng = saved
+        sim.placeless = False
     return len(sim.rows) - start
 
 
@@ -544,7 +546,7 @@ class _Day:
             if who != "relative" and self.open:
                 org = sim.pick(("supercenter", "pharmacy") if who == "cashier" else (self.branch_kind(),), p.hh.district, 2.5) or ""
                 if org:
-                    miles, mode, mins, _ = sim.trip(p, p.hh, p.hh.district, org.district)
+                    miles, mode, mins, _ = sim.trip(p, p.hh, p.hh.district, org.district, to=org)
                     t = sim.slot(p, 25, OFFICE, max(540, org.open), min(1020, org.close))
                     ch = "in_person"
             if t is None:
