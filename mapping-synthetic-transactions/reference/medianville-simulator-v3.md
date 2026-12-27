@@ -90,6 +90,8 @@ With every switch off, March 3 was simulated again in full. All its files match 
 
 ## At the final rebuild
 
+**Practiced December 27:** [the final rebuild](medianville-final-rebuild.md) has the corrected steps, times and what is left. Items 1 to 4 below are done on the practice branch.
+
 The plan's section "Waiting for the next rebuild" has the order of work. What v3 adds:
 
 1. **Fresh addresses.** Everyone is new, so run `tools/assign_addresses.py --fresh-households --zip` on the first simulated day. It draws every household a new home on plan v3 and leaves all 1,820 organizations where they stand now. Tried on the trial March 3: every household found a home in its own district.
