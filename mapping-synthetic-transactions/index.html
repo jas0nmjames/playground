@@ -1006,6 +1006,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const BRICK = ['#c9573b', '#b84e33', '#d46848', '#a9503b', '#c66a4a'];
   const PASTEL = ['#F6D9A8', '#cfe3ef', '#f2c9c2', '#d6e8c4', '#fbe7b0', '#e9e4d8', '#d8d2ee'];
 
+  // the growth era's colours: the original wood and brick, and homes painted or re-sided since (KITS.growth in city/fs-kits.js)
+  const GSIDE = ['#7a5a3c', '#d8d2c0', '#9fae9c', '#b9c3cb', '#a08a68', '#e4dfd2', '#6f7f8c', '#c4b090'], GBRICK = ['#8a4a36', '#9c6a4a', '#a07850'], GDOOR = ['#2f4a6a', '#8a2f2f', '#c08a2a', '#1f5a5a'];
+  const GROWTH = (wood) => [pick(wood ? ['#7a5a3c', '#a08a68', '#6f7f8c', '#8a6a48'] : GSIDE), pick(['#7d6c5c', '#8d7a66', '#70707a', '#948878'])];
+  function growthLot(F, u, v, w) { // the garage door in the wall at v, its drive, and two trees with fifty years on them
+    let [x, z] = F.P(u, v + 0.003); put('flat', x, Y0, z, w, 0.055, 0.008, '#efece3', F.rot);
+    [x, z] = F.P(u, (v + 0.5) / 2); put('flat', x, Y0, z, w, 0.004, 0.5 - v, '#9a978f', F.rot);
+    if (R() < 0.6) parkedCar(x, z, F.rot + Math.PI / 2);
+    [x, z] = F.P(-0.3, 0.36); tree(x, z, 1.15, 'shade'); if (R() < 0.8) { [x, z] = F.P(R() < 0.5 ? -0.28 : 0.28, -0.34); tree(x, z, 1.35, 'shade'); }
+  }
+
   function drawKind(t, kind, F, o) {
     const P2 = F.P;
     let x, z;
@@ -1239,6 +1249,74 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         [x, z] = P2(-0.3, -0.3); tree(x, z, 0.9);
         break;
       }
+      // the 1965–90 growth era, fifty years on (the Full scale forms are city/fs-era-growth.js; decision 3.88)
+      case 'splitfoyer': { // brick below, siding above, the door half way up
+        const [wall, roofC] = GROWTH(), w = 0.52, d = 0.28;
+        blk(F, 0, 0.02, w - 0.03, d - 0.03, 0.065, pick(GBRICK), { floors: 1, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        const b = blk(F, 0, 0.02, w, d, 0.075, wall, { y0: Y0 + 0.065, floors: 1, roof: 'gable', rh: 0.05, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true, noFoot: true });
+        b.fi = PLAN.foot.length - 1; PLAN.foot[b.fi].wx = b.wx; PLAN.foot[b.fi].wz = b.wz; dwelling(F, b);
+        [x, z] = P2(-0.02, 0.02 + d / 2 + 0.004); put('box', x, Y0 + 0.03, z, 0.05, 0.08, 0.012, pick(GDOOR), F.rot);
+        growthLot(F, 0.17, 0.02 + d / 2 - 0.012, 0.13);
+        break;
+      }
+      case 'growthranch': { // one long storey, brick at the front, the garage under the same roof
+        const [wall, roofC] = GROWTH(), w = 0.68, d = 0.27;
+        const b = blk(F, 0, 0.02, w, d, 0.09, wall, { floors: 1, roof: 'gable', rh: 0.05, roofC, pitch: 0.11, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(-0.16, 0.02 + d / 2 + 0.003); put('flat', x, Y0, z, 0.2, 0.05, 0.008, pick(GBRICK), F.rot);
+        growthLot(F, 0.23, 0.02 + d / 2, 0.14);
+        break;
+      }
+      case 'contemporary': { // two wings of stained wood under single-slope roofs that face each other
+        const [wall, roofC] = GROWTH(true);
+        const b = blk(F, -0.13, 0.02, 0.3, 0.32, 0.12, wall, { floors: 2, pitch: 0.1, glass: '#3f4a57', ww: 0.05, noAnchor: true });
+        dwelling(F, b); PLAN.roofs.pop();
+        put('shed', b.x, b.top, b.z, 0.32, 0.11, 0.35, roofC, F.rot, 'roof');
+        const g = blk(F, 0.15, 0.05, 0.26, 0.26, 0.085, wall, { noAnchor: true, dw: CUR.i }); PLAN.roofs.pop();
+        put('shed', g.x, g.top, g.z, 0.28, 0.07, 0.29, roofC, F.rot + Math.PI, 'roof');
+        growthLot(F, 0.17, 0.18, 0.14);
+        break;
+      }
+      case 'garagefront': { // the 1980s two-storey: the garage comes forward to the street
+        const [wall, roofC] = GROWTH();
+        const b = blk(F, -0.06, -0.04, 0.42, 0.27, 0.155, wall, { floors: 2, roof: 'gable', rh: 0.09, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        blk(F, 0.15, 0.13, 0.22, 0.24, 0.08, wall, { roof: 'gable', ridgeV: true, rh: 0.06, roofC, noAnchor: true, dw: CUR.i });
+        growthLot(F, 0.15, 0.25, 0.16);
+        break;
+      }
+      case 'townrow': { // attached townhouses: brick or siding below, a mansard above, each with its own drive
+        for (let i = 0; i < 4; i++) {
+          const u = -0.33 + i * 0.22, brick = R() < 0.5, wall = brick ? pick(GBRICK) : pick(GSIDE);
+          const b = blk(F, u, 0, 0.212, 0.32, 0.1, wall, { floors: 1, pitch: 0.08, glass: '#4a5260', noAnchor: true });
+          dwelling(F, b); PLAN.roofs.pop();
+          put('mansard', b.x, b.top, b.z, 0.216, 0.085, 0.34, pick(['#947a60', '#86705c', '#75757c']), F.rot, 'roof');
+          [x, z] = P2(u - 0.05, 0.162); put('flat', x, Y0, z, 0.035, 0.06, 0.006, pick(GDOOR), F.rot);
+          [x, z] = P2(u + 0.04, 0.32); put('flat', x, Y0, z, 0.09, 0.004, 0.3, '#8a8a8c', F.rot);
+          if (R() < 0.5) parkedCar(x, z, F.rot + Math.PI / 2);
+        }
+        for (const u of [-0.3, 0.3]) { [x, z] = P2(u, -0.36); tree(x, z, 1); }
+        break;
+      }
+      case 'gardenflats': { // a garden apartment: two storeys and a mansard, stairs at the middle, parking in front
+        const wall = pick(['#e2dccf', '#a07850', '#9c6a4a', '#d8d2c0']);
+        const b = blk(F, 0, -0.14, 0.84, 0.32, 0.17, wall, { floors: 2, pitch: 0.09, glass: '#465668', noAnchor: true });
+        dwelling(F, b); PLAN.roofs.pop();
+        put('mansard', b.x, b.top, b.z, 0.87, 0.085, 0.36, pick(['#947a60', '#86705c']), F.rot, 'roof');
+        for (const u of [-0.2, 0.2]) { [x, z] = P2(u, 0.026); put('box', x, Y0, z, 0.07, 0.21, 0.02, '#efece3', F.rot); [x, z] = P2(u, 0.038); put('flat', x, Y0 + 0.01, z, 0.04, 0.17, 0.004, '#3a3f48', F.rot); }
+        [x, z] = P2(0, 0.3); put('flat', x, Y0, z, 0.86, 0.004, 0.22, '#6b6b70', F.rot);
+        for (let u = -0.36; u <= 0.37; u += 0.12) if (R() < 0.55) { const [a, c] = P2(u, 0.29); parkedCar(a, c, F.rot + Math.PI / 2); }
+        for (const u of [-0.4, 0, 0.4]) { [x, z] = P2(u, 0.1); tree(x, z, 0.75); }
+        break;
+      }
+      case 'stripshops': { // a shop strip: one long low roof, a shingled canopy and a row of blank sign boards
+        const b = blk(F, 0, -0.24, 0.92, 0.34, 0.12, '#c4b090', { parapet: '#947a60' });
+        [x, z] = P2(0, -0.035); put('box', x, Y0 + 0.085, z, 0.92, 0.05, 0.09, '#947a60', F.rot);
+        for (let i = 0; i < 5; i++) { const u = -0.368 + i * 0.184; [x, z] = P2(u, 0.012); put('flat', x, Y0 + 0.097, z, 0.11, 0.028, 0.006, ['#e8c25a', '#efece3', '#4f7a5a', '#e08a3a', '#2f4a6a'][i], F.rot); [x, z] = P2(u, -0.067); put('flat', x, Y0 + 0.008, z, 0.14, 0.07, 0.006, '#3a4450', F.rot); }
+        [x, z] = P2(0, 0.27); put('flat', x, Y0, z, 0.92, 0.004, 0.4, '#6b6b70', F.rot);
+        for (const v of [0.18, 0.37]) for (let u = -0.4; u <= 0.41; u += 0.1) if (R() < 0.5) { const [a, c] = P2(u, v); parkedCar(a, c, F.rot + Math.PI / 2); }
+        break;
+      }
       case 'threeflat': { // D1, Pelham: three storeys, flat roof, porches stacked on the front
         const b = blk(F, 0, 0.05, 0.62, 0.5, 0.3, pick(BRICK), { floors: 3, parapet: '#8f3b28', pitch: 0.08, glass: '#4a5260', noAnchor: true });
         dwelling(F, b);
@@ -1327,6 +1405,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const HU = (m) => m * 0.03; // a model building's height in metres to Miniature units
   function caseOf(r) {
     const bk = r.bk;
+    if (r.kit === 'growth') { // the 1965–90 forms; each form of house has its own height in the plan
+      const g = { townhouse: 'townrow', garden_apartment: 'gardenflats', strip_bay: 'stripshops' }[bk] || (bk === 'house' ? { 3.4: 'growthranch', 5.2: 'contemporary', 6.2: 'splitfoyer', 6.6: 'garagefront' }[r.h] : null);
+      if (g) return g;
+    }
     if (r.kind === 'home' || r.kind === 'gq') {
       switch (bk) {
         case 'rowhouse': case 'townhouse': return 'rowhouse';
@@ -1342,8 +1424,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         case 'jail': return 'jail';
         case 'bunkhouse': return 'bunk';
         case 'group_home': case 'treatment_house': return 'house';
-        default: if (r.kit === 'growth') return r.h < 4.5 ? 'ranch' : 'house'; // the 1965–90 tracts
-          return { larkin: 'ranch', fox: 'house', dunmore: 'farmhouse', ashford: 'cottage', route9: 'farmstead', pelham: 'house' }[r.kit] || 'house';
+        default: return { larkin: 'ranch', fox: 'house', dunmore: 'farmhouse', ashford: 'cottage', route9: 'farmstead', pelham: 'house' }[r.kit] || 'house';
       }
     }
     switch (bk) {
@@ -1363,7 +1444,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     }
   }
   // the old six-kind names the placeholder day and the sector table know the buildings by
-  const PKIND = { cornershop: 'cornershop', bigbox: 'bigbox', tower2: 'tower', office: 'office', shed: 'shed', church: 'church', school: 'school', bank: 'bank', clinic: 'clinic', farmstand: 'farmstand', barn: 'farmstand', hospital: 'clinic', cityhall: 'cityhall', bushub: 'bushub', garage: 'shed', silo: 'silo' };
+  const PKIND = { cornershop: 'cornershop', bigbox: 'bigbox', stripshops: 'bigbox', tower2: 'tower', office: 'office', shed: 'shed', church: 'church', school: 'school', bank: 'bank', clinic: 'clinic', farmstand: 'farmstand', barn: 'farmstand', hospital: 'clinic', cityhall: 'cityhall', bushub: 'bushub', garage: 'shed', silo: 'silo' };
   function slotsFor(n) {
     if (n === 1) return [{ u: 0, v: 0, s: 1 }];
     const cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), s = 1 / Math.max(cols, rows), out = [];
@@ -4437,6 +4518,11 @@ function makeGeoms() {
   const tri = new THREE.Shape([new THREE.Vector2(-0.5, 0), new THREE.Vector2(0.5, 0), new THREE.Vector2(0, 1)]);
   G.gable = new THREE.ExtrudeGeometry(tri, { depth: 1, bevelEnabled: false }); G.gable.translate(0, 0, -0.5); G.gable.rotateY(Math.PI / 2);
   G.hip = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); G.hip.rotateY(Math.PI / 4); G.hip.translate(0, 0.5, 0);
+  { // the growth era's roofs: a mansard (sides that lean in to a flat top) and a single slope, high at the back
+    let g = new THREE.CylinderGeometry(0.6, Math.SQRT1_2, 1, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); g.computeVertexNormals(); G.mansard = g;
+    const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0.5, 0.12); s.lineTo(-0.5, 1); s.closePath();
+    g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); G.shed = g;
+  }
   G.cyl = new THREE.CylinderGeometry(1, 1, 1, 28); G.cyl.translate(0, 0.5, 0);
   G.cone = new THREE.ConeGeometry(1, 1, 20); G.cone.translate(0, 0.5, 0);
   G.dome = new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
