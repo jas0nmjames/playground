@@ -197,6 +197,14 @@ Records, households, people, organizations and a summary, with filters, search, 
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
+---
+
+<!-- https://medianville.jasonjames.works/agents/about/part-2.md -->
+
+Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain Markdown; part 1 is https://medianville.jasonjames.works/agents/about.md.
+
+Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
+
 ## Systems lens
 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
@@ -206,14 +214,6 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 **Beside the city, in Full scale.** Select a transaction or a household on a mapped block and the block’s homes are tinted inside an outline. Open in systems lens then opens a panel beside the street, a half-height sheet on a phone, and the city plays on. It lists the layers around that transaction. Pick one that touches a building, a road or an area, and the camera goes there and lights it in the layer’s color. History is told in the panel and never written on the streets, and Open the full stack brings up the whole drawing ([4.15](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#415-in-full-scale-the-lens-opens-beside-the-live-city)).
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
-
----
-
-<!-- https://medianville.jasonjames.works/agents/about/part-2.md -->
-
-Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain Markdown; part 1 is https://medianville.jasonjames.works/agents/about.md.
-
-Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
 ## Externalities
 
