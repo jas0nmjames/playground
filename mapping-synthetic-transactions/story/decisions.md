@@ -204,7 +204,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason (the Nov 30 build plan, wave 2), Build (how). **When:** 2026-12-01. **Source:** [city plan spec](../reference/medianville-city-plan-spec.md) section 8; [the plan as data](../reference/medianville-city-plan-data.md).
 
 ### 2.14 The people, their jobs and their money are drawn again from national surveys
-- **Milestone:** The second release, built behind switches; no published day changes until the final rebuild
+- **Milestone:** The second release, in the published days since the final rebuild ([5.23](#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026))
 - **Decided:** Simulator v3 draws households at their real size, gives every worker a job tied to a Census occupation, pays national wages with no boost, and gives homes a value. The tables come from the ACS 2024, SCF 2025 and FDIC 2023. The number of households, their districts and the 1,820 organizations stay the same, so the city plan still fits.
 - **Why:** Medianville's households were too small (2.36 people) and paid too much (x 1.23) to make up for it, so one person's pay was wrong even where a household's money was right. Too many of some jobs and none of others came from one job list per industry.
 - **Considered:** Copying whole households from the ACS file. It is more exact, and was rejected: Medianville never holds a real household's survey answers ([2.7](#27-keep-real-and-synthetic-apart)).
@@ -212,7 +212,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason ("Yes get started please"), Build (how). **When:** 2026-12-26. **Source:** [simulator v3](../reference/medianville-simulator-v3.md).
 
 ### 2.15 Gaps by race and sex are modeled one mechanism at a time
-- **Milestone:** The second release, built behind switches; no published day changes until the final rebuild
+- **Milestone:** The second release, in the published days since the final rebuild ([5.23](#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026))
 - **Decided:** Five measured gaps, each with its own switch: who holds which job, pay for the same job, owning a home, having a bank account, and money within reach, with cards and credit. Each is what a survey finds between people alike in income, age and schooling. Where a survey can't tell a gap from zero, as with mortgage and car-loan rates, there is none. Theft still never varies by race.
 - **Why:** Jason, December 16: "I'm just trying to approximate reality." Without them the city said race makes no difference, which is not what surveys find. Separate switches let a run show what each one does.
 - **Considered:** Setting each group's outcomes straight to its national totals. That would match the figures and explain nothing.
@@ -1222,19 +1222,26 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Who:** Jason. **When:** 2026-12-26.
 
 ### 5.21 An ordinary absence from school is not a failure
-- **Milestone:** The second release, not built yet
+- **Milestone:** The second release
 - **Decided:** A school day missed because a child is home sick, at a medical appointment or out for a family matter stays in the records but no longer counts as a failure. A day missed for want of a ride after missing the bus, or because the child was needed at home to help, still counts. It changes at the second release's rebuild; the first release keeps the count it was tested with.
 - **Why:** Missed school days are the most common failure on March 3, 967 of about 7,000, and 819 of them have ordinary reasons: 498 home sick, 135 at a medical appointment, 186 out for a family matter. Counting those as "Failed" puts them beside declined cards and missed buses, and hides the 148 where something did go wrong.
 - **Considered:** Excusing only the sick days.
 - **Who:** Jason, on a finding from a newcomer’s review of the first release. **When:** 2026-12-26.
 
 ### 5.22 The second release is the last, and takes in the fidelity ideas
-- **Milestone:** The second release, not built yet
+- **Milestone:** The second release
 - **Decided:** The next release is Medianville's last, so its rebuild of the published days is the final one. Six ideas join it: each day drawn in its own season and weather (plan 1.7); bills that follow the season, regular places and trip miles from the map (2.8); a street that holds up at eye level (1.8); buses and the trip to work (1.9, 2.9); lights that follow the records (1.10); and itemized receipts with how a card payment settles (1.11, 2.9).
 - **Why:** An analysis of what would raise fidelity further found that the biggest gaps are where the picture and the records disagree. All 19 days are drawn as March 3, the winter storm and the heat wave included; the median gas bill is about $132 in January, March and July; and a household's next main grocery trip lands at the same store 12% of the time.
 - **Considered:** Adding only the top three, or those plus trips to work and card timing, which Claude recommended; Jason took the whole list. Photo-real textures and room interiors, left out because they cost the most speed and work against the model look.
 - **Cost:** A bigger last release. Anything that needs new records and misses this rebuild is dropped.
 - **Who:** Jason, on Claude's analysis. **When:** 2026-12-26. **Source:** [Raising Medianville's fidelity further](https://claude.ai/artifact/Gw59XKj6CXBaYvFXhJfNLm).
+
+### 5.23 The published days are rebuilt for the last time (Dec 28, 2026)
+- **Milestone:** The second release
+- **Decided:** All 19 published days are rebuilt with simulator v3 ([2.14](#214-the-people-their-jobs-and-their-money-are-drawn-again-from-national-surveys), [2.15](#215-gaps-by-race-and-sex-are-modeled-one-mechanism-at-a-time)) and everything else that was waiting: ordinary school absences that aren't failures ([5.21](#521-an-ordinary-absence-from-school-is-not-a-failure)), lottery spending at the national level, nobody in two unrelated places at once, SSI that falls as pay rises, and seven new business names. Everyone in the city is new, so homes, school buses and the systems lens's block households were picked again, and all 320 hand-written records were drawn and written again.
+- **Why:** This is the final rebuild ([5.22](#522-the-second-release-is-the-last-and-takes-in-the-fidelity-ideas)), done once, after the last change to the simulator.
+- **Cost:** A fifth full copy of the zips in the history ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)). Links to a person, household or record from before December 28 open a different one.
+- **Who:** Jason (when to rebuild, and the seven names); Build (the order of the steps and the hand-written records). **When:** 2026-12-28. **Source:** [the final rebuild](../reference/medianville-final-rebuild.md).
 
 ## 6. Explaining the project (2026-11-20)
 

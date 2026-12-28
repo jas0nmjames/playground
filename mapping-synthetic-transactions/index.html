@@ -815,10 +815,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <div class="intro-hh" id="intro-hh">
       <p>Or start with one household:</p>
       <div class="intro-story">
-        <p class="who">A 32-year-old packaging operator with two children, 5 and 3</p>
+        <p class="who">A 29-year-old customer service representative with a 3-year-old</p>
         <ol>
-          <li><i data-key="bill"></i><time datetime="02:15">2:15 a.m.</time><span>Child care tuition drafts, $717.05</span></li>
-          <li><i data-key="fail"></i><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+          <li><i data-key="bill"></i><time datetime="06:32">6:32 a.m.</time><span>A week of child care is paid, $226.00</span></li>
+          <li><i data-key="fail"></i><time datetime="19:45">7:45 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
         </ol>
         <button type="button" class="btn" id="intro-follow">Follow their day</button>
         <div class="intro-why">
@@ -4600,7 +4600,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 
   // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
-  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149501', 986, 58.81, 'declined']] };
+  const STORY = { run: 'v2-2027-03-03', hh: 'H08529', district: 'D1', recs: [['R0038842', 392, 226, 'completed'], ['R0197562', 1185, 48.16, 'declined']] };
   const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });

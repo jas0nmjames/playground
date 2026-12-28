@@ -59,7 +59,7 @@ New tags (evidence files only, decision E4): `race_ethnicity` on 11 findings (E0
 
 ## 5. Group targets and the disparity table (steps I2a and I2b)
 
-Added Dec 16. Read the numbers as what the run says about itself: **the run draws each household's race from its district and never reads it again**, so every gap by race below comes from where each group lives and from income, not from a race term. That is the decision E1 baseline (race is a label in v2; mechanisms in v3). Nothing in `sim/`, the published runs or the records changed. The numbers come from `tools/equity_audit.py`, which only reads the published v2 zips, and are in [`evidence/equity-audit/`](../evidence/equity-audit/) (full tables in `disparity_tables.md`, the groups by cut in the two CSVs). The weighted year averages the 18 typed days by the number of 2027 days each stands for (365 in all). A household's race and sex are those of its head. Group quarters (dorms, nursing homes, jails, shelters) have no head and are reported on their own lines.
+Added Dec 16. Read the numbers as what the run says about itself: **the run these sections describe drew each household's race from its district and never read it again** (that changed on December 28; see [5.6](#56-the-final-rebuild-dec-28)), so every gap by race below comes from where each group lives and from income, not from a race term. That is the decision E1 baseline (race is a label in v2; mechanisms in v3). Nothing in `sim/`, the published runs or the records changed. The numbers come from `tools/equity_audit.py`, which only reads the published v2 zips, and are in [`evidence/equity-audit/`](../evidence/equity-audit/) (full tables in `disparity_tables.md`, the groups by cut in the two CSVs). The weighted year averages the 18 typed days by the number of 2027 days each stands for (365 in all). A household's race and sex are those of its head. Group quarters (dorms, nursing homes, jails, shelters) have no head and are reported on their own lines.
 
 ### 5.1 Group targets (I2a)
 
@@ -159,3 +159,31 @@ American Indian or Alaska Native households (243) are left out: they had no thef
 - **The three suburban districts share one rate.** Their differences (0.16 to 0.25) are chance.
 - **Savings circles follow immigrant households,** which is the one measured difference in the study they come from, applied as an estimate.
 - **What the run cannot show:** any effect of discrimination on fraud, credit, pay or policing. The surveys behind the trust records do find some. That waits for v3 with the other mechanisms, and About says so.
+
+### 5.6 The final rebuild (Dec 28)
+
+The 19 days were rebuilt with [simulator v3](medianville-simulator-v3.md) ([decision 5.23](../story/decisions.md#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026)). **Race now has an effect.** Five gaps that national surveys find between people alike in income, age and schooling are in the run: which jobs people hold, pay for the same job, owning a home, having a bank account, and savings and credit ([decision 2.15](../story/decisions.md#215-gaps-by-race-and-sex-are-modeled-one-mechanism-at-a-time)). Everyone in the city is new, so these are different households, not the same ones treated differently.
+
+Weighted year, by the head of the household; the days before in parentheses:
+
+| | White | Black | Hispanic | Asian | American Indian or Alaska Native |
+|---|---|---|---|---|---|
+| Households | 23,232 | 5,487 | 7,807 | 2,731 | 262 |
+| No bank account | 1.9% (4.0%) | 9.0% (4.1%) | 7.7% (4.5%) | 2.0% (4.7%) | 10.3% (2.5%) |
+| No bank account, FDIC 2023 | 1.9% | 10.6% | 9.5% | | 12.2% |
+| Cannot cover $400 | 27.3% (34.9%) | 51.9% (36.7%) | 48.0% (36.0%) | 24.4% (37.5%) | 45.0% (35.4%) |
+| Cannot cover $400, Federal Reserve 2025 | 27% | 60% | 54% | 23% | |
+| Own their home | 75.6% (67.8%) | 43.8% (58.3%) | 51.6% (61.9%) | 61.5% (60.9%) | 69.1% (74.1%) |
+| Median income | $94,476 | $64,968 | $81,323 | $136,373 | $65,172 |
+| Failed or abandoned per attempt | 1.08% (1.58%) | 2.01% (1.73%) | 1.89% (1.65%) | 1.13% (1.72%) | 2.07% (1.37%) |
+
+- **The city now shows gaps close to the surveys'.** The gap in covering $400 is still smaller than the survey's for Black and Hispanic households.
+- **More things go wrong for Black and Hispanic households than for white ones, about 1.8 times as often per attempt.** No rule makes a purchase fail by race. It follows from less money within reach, fewer bank accounts and lower pay.
+- **Failures fell for the city as a whole** (1.62% to 1.41% of attempts), mostly because school days missed for ordinary reasons no longer count ([decision 5.21](../story/decisions.md#521-an-ordinary-absence-from-school-is-not-a-failure)). That is most of the drop for married parents (1.6% to 1.0%).
+- **Language:** households that speak another language at home fail at 1.65% of attempts, against 1.32% for English speakers. The two were level before. Language now follows a household's race and ethnicity more closely, so this is mostly the same gap seen from another side.
+- **Help between households, theft and fraud still have no race term.** Neither does any effect of discrimination on credit, fraud or policing. Mortgage and car-loan rates are equal on purpose: the survey can't tell those gaps from zero.
+- **Native households number 262.** Read their figures as rough.
+
+What's working: the run no longer says that race makes no difference. What's breaking: the tables say how large each gap is, not why. The reasons are in the systems lens, in words.
+
+Files: the tables in [`evidence/equity-audit/`](../evidence/equity-audit/), all five states in [`before_after.md`](../evidence/equity-audit/before_after.md), and the days they replace in `evidence/equity-audit/history/2026-12-28-before-final-rebuild/`.

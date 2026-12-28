@@ -1,8 +1,8 @@
 # Simulator v3
 
-Built December 26, 2026, for the second and last release. **Everything here is behind switches that are off.** The published days don't change until the one final rebuild. With the switches off, the simulator writes the same files, byte for byte, as before.
+Built December 26, 2026, for the second and last release. **On since the final rebuild of December 28, 2026** ([how it was built](medianville-final-rebuild.md)): all 19 published days use everything here. Each part still has its own switch; with all of them off, the simulator writes the earlier city.
 
-Turn it all on with `python3 sim/simulate.py --next-run`. The switches are in `sim/medianville_sim/config.py`; `NEXT_RUN` lists what the final rebuild uses.
+The switches are in `config.PARAMS` (`sim/medianville_sim/config.py`), and `NEXT_RUN`, which lists what waits for a next run, is empty.
 
 ## What changes
 
@@ -40,7 +40,7 @@ Decision E1 (Jason, December 16) was to model the mechanisms, because the aim is
 | `V3_BANK_GAP` | Having a bank account at the same income, by race | FDIC 2023 |
 | `V3_WEALTH_GAP` | Money within reach, credit cards, home value, retirement savings and being turned down for credit at the same income, by race | SCF 2025 |
 
-Turn one off to see what it does, for example `python3 sim/simulate.py --next-run --set V3_BANK_GAP=false`. These are the switches a "what if" would use.
+Turn one off to see what it does, for example `python3 sim/simulate.py --set V3_BANK_GAP=false`. These are the switches a "what if" would use.
 
 **Left equal on purpose.** Mortgage and car-loan rates are the same for everyone. Once income and age are counted, the SCF's differences are too small to tell from zero (Black mortgage holders: 0.27 points higher, give or take 0.34; car loans: 0.47, give or take 1.06). Theft still varies only by urban, suburban and rural.
 
@@ -70,15 +70,15 @@ Eighteen typed days and March 3 were simulated with everything on ([scorecard](.
 
 Two settings were tuned after a first pass, which gave 203 overdraft fees a day (target 120 to 180) and 75% of eldercare crossing households (target 79 to 81%). Now they are 160 and 79%.
 
-With every switch off, March 3 was simulated again in full. All its files match the simulator's output from before this work, byte for byte.
+With every switch off, March 3 was simulated again in full on December 26. All its files match the simulator's output from before this work, byte for byte.
 
-## Lottery tickets (added December 27, switch off)
+## Lottery tickets (added December 27)
 
 Residents spend about $0.09 a day each on lottery tickets in the simulator. Nationally it is about $0.84: $104.7 billion in tickets in fiscal 2024 ([Census Bureau](https://www.census.gov/library/stories/2026/04/state-lottery-ticket-sales-soar.html)) over 340.1 million residents. `LOTTERY_2024` (`lottery.py`) raises both the number of purchases and their size to meet that total. The split between the two is an estimate.
 
 It also adds small cash prizes, paid at the counter. All prizes were $70.2 billion, 67% of sales. No source was found for how much of that stores pay, so the simulator's 50% is an estimate, and prizes of $600 or more are left out. The scorecard's LT-01 is marked **fitted**: it is what the rate was set to, not an independent check.
 
-## One place at a time (added December 27, switch off)
+## One place at a time (added December 27)
 
 On the practice March 3, 692 people had two unrelated in-person records at the same time for ten minutes or more. Most were bus rides longer than the time left for them. With `ONE_PLACE` (`oneplace.py`) it is 136:
 
@@ -88,7 +88,7 @@ On the practice March 3, 692 people had two unrelated in-person records at the s
 
 The switch also makes a caregiver skip a store that has closed, keeps funeral planning inside the funeral home's hours, and gives a caregiver whose own home has no car a ride instead. The 9 purchases still outside opening hours that day are staff buying something at their own workplace.
 
-## SSI and pay (added December 27, switch off)
+## SSI and pay (added December 27)
 
 `SSI_PAY_OFFSET` lowers SSI by half of pay above $65 a month, the federal rule. Before, the payment stayed whole until income reached the limit, so 14 people living alone on more than $30,000 kept it. With the switch there are none.
 
@@ -110,7 +110,7 @@ The switch also makes a caregiver skip a store that has closed, keeps funeral pl
 
 ## At the final rebuild
 
-**Practiced December 27:** [the final rebuild](medianville-final-rebuild.md) has the corrected steps, times and what is left. Items 1 to 4 below are done on the practice branch.
+**Done December 28:** [the final rebuild](medianville-final-rebuild.md) has the steps, times and results. All five items below are done.
 
 The plan's section "Waiting for the next rebuild" has the order of work. What v3 adds:
 

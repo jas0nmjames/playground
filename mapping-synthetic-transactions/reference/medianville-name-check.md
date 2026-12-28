@@ -160,3 +160,21 @@ Each name was searched on the web on Dec 26, on its own and with Georgia and Fay
 | Medlar Street | replaces Peachtree Street in Dunmore | Similar, no action: a short Medlar Street near Augusta, about 150 miles away (Redfin). A tree name like its neighbors |
 
 Considered and dropped: Lanternwood (Lantern Wood Drive in Scottdale). The new streets' names come from the generator's existing word lists (birds and colors for the courts) or from the neighborhood's own section names (Drover, Shearling, Fleece, Cooper, Fletcher, Buggy, Harness, Capstan, Halyard), which were checked against the city's own organizations and match none.
+
+## Wave 7: seven business names in the final rebuild (Dec 28)
+
+Found on Dec 26 by searching the simulator's organization names once more; Jason approved the new names that evening ("I like these"). No exact match in Georgia turned up for any of them.
+
+| Was | Close to | Now |
+|---|---|---|
+| ParcelPoint Delivery Hub | a parcel pickup network | Milepost Parcel Hub |
+| Wellspring Pharmacy (11 branches) | a pharmacy in Marietta | Linden Pharmacy |
+| Taco Rancho (9 branches) | a closed restaurant in Forest Park | Taco Zaguan |
+| Comfort Keel Home Care (3 branches) | a national home care franchise | Porch Swing Home Care |
+| Dog-Eared Books (4 branches) | bookstores of that name in three cities | Spine & Kettle Books |
+| VaultBox | a digital vault app | Keepcrate |
+| Curry Up Truck | a restaurant chain with Atlanta branches | Curry Wagon |
+
+Similar, no action: a Linden Pharmacy in England, and restaurants called El Zaguan elsewhere. The names changed in `sim/medianville_sim/orgs.py` (the lists keep their length, so no draw changes), the 19 published days, the hand-written records and plan v3's search index. Plans v1 and v2, the labs, Halvern and the archived viewers keep the old names.
+
+Not searched one by one: family-name businesses, generated restaurant, bar and church names, and much of the smaller salon, laundry, child care and studio lists.

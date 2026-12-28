@@ -1,34 +1,36 @@
 # Medianville run record: v2, the published days
 
-**Rebuilt 2026-12-24 for the first release** (decision [5.19](../decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)) with the trust records, the missing community help, a broader mix of jobs, the "What worked" tags and plan 2.5's evidence; see "The Dec 24 rebuild" at the end. The table below is that build. **Rebuilt 2026-12-23** (plan 2.4, decision [5.14](../decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)) on the next simulator run: help text that fits its record, money from family after a bill shortfall, sick children covered by a relative or neighbor, and a hand-written sample redone; see "The Dec 23 rebuild" at the end. Earlier that day the **baseline day was repacked** with U7's fixes to 47 hand-written records; see "The U7 fresh review" at the end. **Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
+**Rebuilt 2026-12-28, for the last time** (decision [5.23](../decisions.md#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026)) with simulator v3; see "The final rebuild" at the end. The table below is that build. Everything here about earlier builds describes days that are no longer published.
+
+**Rebuilt 2026-12-24 for the first release** (decision [5.19](../decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)) with the trust records, the missing community help, a broader mix of jobs, the "What worked" tags and plan 2.5's evidence; see "The Dec 24 rebuild" at the end. **Rebuilt 2026-12-23** (plan 2.4, decision [5.14](../decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)) on the next simulator run: help text that fits its record, money from family after a bill shortfall, sick children covered by a relative or neighbor, and a hand-written sample redone; see "The Dec 23 rebuild" at the end. Earlier that day the **baseline day was repacked** with U7's fixes to 47 hand-written records; see "The U7 fresh review" at the end. **Rebuilt 2026-12-16** (plan U6, decision [5.11](../decisions.md#511-the-published-days-are-rebuilt-once-more-with-help-between-households-dec-16-2026)) on the simulator with help between households (U5), in a Claude Code cloud session on branch `claude/project-thread-6grm80`; see "The U6 rebuild" below. The first packing, described next, is kept for the record.
 
 Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase5`, as the [data update plan](../03-grounding-in-evidence/medianville-data-update-plan.md)'s phase 5. Nineteen one-day runs of the same city: the baseline day, Wednesday, March 3, 2027, with 300 hand-written records, and the 18 typed days that stand for 2027 (`sim/evidence/typed_days.py`). Seed 20270303, full city (41,400 households plus group quarters, 99,743 residents), records tagged with the systems lens's mapped blocks. Each day is its own run: nothing carries from one to the next (the carried month is the [month run record](medianville-2027-03-month-run-record.md)).
 
 ## Where they are
 
-`data/runs/v2/medianville_<date>.zip`, listed with v1 in `data/runs/manifest.json`, which the viewers read (`runs.js`). The latest viewer and the explorer open the baseline day; `?run=v2-<date>` or the day menu opens another. 334 MB together, 14.6 to 21.4 MB each (321 MB before the Dec 24 rebuild and before the Dec 23 one; 283 MB before U6).
+`data/runs/v2/medianville_<date>.zip`, listed with v1 in `data/runs/manifest.json`, which the viewers read (`runs.js`). The latest viewer and the explorer open the baseline day; `?run=v2-<date>` or the day menu opens another. 353 MB together, 15.6 to 22.6 MB each (334 MB before the final rebuild, 321 MB before the Dec 24 rebuild and before the Dec 23 one; 283 MB before U6).
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 212,795 | 18.9 MB | `d32acd682a48…` (was `261de379d8df…` before the Dec 26 wording fixes) |
-| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 131,280 | 14.6 MB | `2db133e600af…` (was `05edb9597c66…`) |
-| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 167,704 | 16.0 MB | `6ab3806d26e7…` (was `c051cdfeb7d5…`) |
-| Sat, Oct 9 | Saturday | ordinary | 52.00 | 139,834 | 14.9 MB | `26831f2c8346…` (was `cbc0dcf99805…`) |
-| Sun, Oct 10 | Sunday | ordinary | 52.00 | 149,982 | 15.4 MB | `e8ad4c548bc5…` (was `2f430b412649…`) |
-| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 187,959 | 17.2 MB | `5b65a8a94af0…` (was `4864cc16ed3d…`) |
-| Wed, Sep 1 | SSI day | ordinary | 11.00 | 251,434 | 20.7 MB | `b52f8cd3aea3…` (was `24ddefad4441…`) |
-| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 209,894 | 18.6 MB | `8a5e75199762…` (was `1e54cc235e0c…`) |
-| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 210,941 | 18.3 MB | `fe3a36169e56…` (was `7cfa650a9ad2…`) |
-| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 216,623 | 18.6 MB | `f4042764f321…` (was `5c9a89059075…`) |
-| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 209,093 | 18.2 MB | `95186fd77773…` (was `a57477830c75…`) |
-| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 259,043 | 20.4 MB | `d5269c4dff78…` (was `96f238a76b9a…`) |
-| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 283,310 | 21.4 MB | `e3f8c1f28934…` (was `bc9d7f47ac89…`) |
-| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 192,772 | 17.3 MB | `28d7edfb6c89…` (was `d5462531f158…`) |
-| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 194,421 | 17.5 MB | `48f22fb7d30d…` (was `29adfa2beba7…`) |
-| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 198,436 | 17.6 MB | `10a9e52eaba3…` (was `ef2326511787…`) |
-| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 182,677 | 16.8 MB | `190cfd5f3828…` (was `ff15128ff7e6…`) |
-| Tue, Jan 19 | Storm | storm | 1.36 | 147,752 | 15.0 MB | `f51776099f74…` (was `7a3e8a7364cf…`) |
-| Thu, Jul 22 | Heat | heat | 8.27 | 155,271 | 15.9 MB | `e220060db66f…` (was `67c37aeba53f…`) |
+| Wed, Mar 3 | Baseline day | ordinary | — | 219,013 | 20.0 MB | `0949415aa68a…` (was `d32acd682a48…`) |
+| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 137,481 | 15.6 MB | `fbcaf242d308…` (was `2db133e600af…`) |
+| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 173,124 | 17.0 MB | `5625518b1b7d…` (was `6ab3806d26e7…`) |
+| Sat, Oct 9 | Saturday | ordinary | 52.00 | 146,166 | 16.0 MB | `45b4840b6ed0…` (was `26831f2c8346…`) |
+| Sun, Oct 10 | Sunday | ordinary | 52.00 | 156,252 | 16.4 MB | `9cad9bcd2a2a…` (was `e8ad4c548bc5…`) |
+| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 195,101 | 18.3 MB | `b58224e0eccc…` (was `5b65a8a94af0…`) |
+| Wed, Sep 1 | SSI day | ordinary | 11.00 | 258,978 | 21.7 MB | `9f7c856b8b42…` (was `b52f8cd3aea3…`) |
+| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 216,259 | 19.6 MB | `623c5e8c0f0b…` (was `8a5e75199762…`) |
+| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 217,112 | 19.3 MB | `3992f3c784a7…` (was `fe3a36169e56…`) |
+| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 222,902 | 19.6 MB | `82f0431d00bb…` (was `f4042764f321…`) |
+| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 215,972 | 19.3 MB | `a3e90a3af5b2…` (was `95186fd77773…`) |
+| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 267,446 | 21.5 MB | `d1994f481e0b…` (was `d5269c4dff78…`) |
+| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 293,141 | 22.6 MB | `61c028c10201…` (was `e3f8c1f28934…`) |
+| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 198,747 | 18.3 MB | `9bf400cb4b6e…` (was `28d7edfb6c89…`) |
+| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 200,773 | 18.6 MB | `d2a3421845df…` (was `48f22fb7d30d…`) |
+| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 206,536 | 18.8 MB | `6632d6918290…` (was `10a9e52eaba3…`) |
+| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 188,857 | 17.8 MB | `7b889c0e76e4…` (was `190cfd5f3828…`) |
+| Tue, Jan 19 | Storm | storm | 1.36 | 152,769 | 16.0 MB | `0f57e68901ce…` (was `f51776099f74…`) |
+| Thu, Jul 22 | Heat | heat | 8.27 | 162,328 | 16.9 MB | `3970fea3d6d6…` (was `e220060db66f…`) |
 
 The weights add up to 365. The full SHA-256 of each zip is in the manifest.
 
@@ -166,3 +168,19 @@ To rebuild: run the 19 days as in "Rebuilding them" above at `559c0cb1`, then `p
 **Wording fixes, Dec 26.** Claude read all 320 hand-written records for how they sound and Jason approved rewording 19 of them. Only March 3 was rebuilt, with the same simulator: 19 records differ, each in its job statement or its narrative and nothing else. The day's zip therefore carries newer hand-written text than the manifest's `simulator_commit`.
 
 To rebuild: as in "The Dec 23 rebuild" above at the manifest's commit, then run `python3 tools/pack_legs.py`, which writes each day's walks to `data/runs/v2/legs/<date>.csv.gz` from its zip and names them in the manifest.
+
+## The final rebuild (Dec 28)
+
+| | |
+|---|---|
+| Simulator | `a59055ec`, with every switch in `config.PARAMS` that was waiting: [simulator v3](../../reference/medianville-simulator-v3.md), `RECORD_FIXES`, `LOTTERY_2024`, `ONE_PLACE` and `SSI_PAY_OFFSET` |
+| Built with | Python 3.11 and numpy 2.4.6 for the days, Python 3.13.18 and zlib 1.3 for the zips, Linux, in a Claude Code cloud session on branch `claude/project-thread-inu55c`; about 70 s a day, four at a time |
+| Checks | [Scorecard](../../sim/evidence/results/v3_final_typed_days_2027/evidence_checks.md): every measured target is in range but one, rural thefts against suburban (0.26, target 0.35 to 0.65), which rests on very few records. All 43,521 households have a home in their own district on every day. The baseline day holds exactly 320 hand-written records, and only `records.csv` and `summary.md` differ from the same day without them. All 19 stable-block sidecars are header-only |
+
+**What changed in the days.** March 3 goes from 212,795 records to 219,013. Everyone in the city is new: households are closer to their real size (102,282 residents, group quarters included), jobs and pay follow the Census Bureau's survey, and five gaps by race and sex that surveys find are in the run. School days missed for ordinary reasons are "excused" instead of failed (786 on March 3). Attempts that failed or were abandoned over the year go from 1.62% to 1.41% ([equity audit](../../reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
+
+**The hand-written sample.** All 320 were drawn again and written from each record's facts. Two fresh readers checked every one against its facts; 15 were corrected. Their notes also led to two fixes in the simulator's own wording, made before the days were built: an eviction notice for people who own their home is now a foreclosure notice, and WIC formula is turned away at the register only for families with a baby.
+
+**Found on the way.** Visits planned for later in the day (legal aid, free tax help, energy assistance, the WIC clinic, market tokens) could be recorded at the wrong organization, and a divorce could retain an immigration firm. Both are fixed; `sim/tests/test_late_org.py` checks the first.
+
+To rebuild: the steps are in [the final rebuild](../../reference/medianville-final-rebuild.md), from step 5.

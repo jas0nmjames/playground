@@ -19,9 +19,9 @@ group quarters (dorms, nursing homes, jails) have no head and are reported on th
 A group under 200 households is marked small (decision E3); the cut for a group that small is shown, not hidden.
 
 Rates are per household or per attempt, as named in each column. "Attempt" means one record in records.csv (the run's
-unit of an errand, payment or visit); "failed" means the record's outcome is failed or abandoned. The run draws race from
-the district's shares and never reads it again (reference/medianville-equity-audit-and-data-gaps-plan.md, 2.1), so
-gaps by race here come from where each group lives and from income, not from a race term.
+unit of an errand, payment or visit); "failed" means the record's outcome is failed or abandoned. Since the
+rebuild of December 28, 2026, race also shapes jobs, pay, owning a home, bank access and savings, by the gaps national
+surveys find (reference/medianville-simulator-v3.md); before it, gaps came only from where each group lives and its income.
 """
 import csv
 import io
