@@ -17,6 +17,14 @@ P2P_PURPOSES = [
 ]
 
 
+def law_office(sim, immigration):
+    """A law office for this matter: a divorce doesn't go to an immigration practice, nor an immigration form to another. One draw, as before;
+    a firm of the wrong kind sends the client to the next one on the list that fits."""
+    offices = sim.by_kind["law"]
+    k = offices.index(sim.rng.choice(offices))
+    return next((o for o in offices[k:] + offices[:k] if ("Immigration" in o.name) == immigration), offices[k])
+
+
 def city_events(sim, q):
     p2p(sim, q)
     life_events(sim, q)
@@ -251,7 +259,7 @@ def life_events(sim, q):
         errand(sim, q, P, H, org, "civic_legal", "divorce_filing_fee", float(rng.choice([232, 268, 295, 310])), rng.randint(20, 40), OFFICE, taxable=False, wait=(5, 45), ctx=dict(),
                quiet_fail=0.0, W=P.wallet)
         if rng.random() < .6 and P.wallet is not None and sim.by_kind.get("law"):
-            online(sim, q, P, H, rng.choice(sim.by_kind["law"]), "civic_legal", "attorney_retainer", float(rng.choice([1500, 2500, 3500, 5000])), taxable=False, ctx=dict(), W=P.wallet)
+            online(sim, q, P, H, law_office(sim, False), "civic_legal", "attorney_retainer", float(rng.choice([1500, 2500, 3500, 5000])), taxable=False, ctx=dict(), W=P.wallet)
     # ---- moves
     renters = [H for H in reg if H.tenure == "renter" and H.landlord is not None]
     home_c = sim.by_kind["home_center"]
@@ -469,7 +477,7 @@ def civic(sim, q):
             errand(sim, q, P, H, mo, "civic_legal", "immigration_filing_fee", fee, rng.randint(15, 30), SHOP, taxable=False, wait=(0, 15), ctx=dict(form=form, mo="1"),
                    fee=("money_order_and_certified_mail", round(rng.choice([2.1, 2.55]) + 9.65, 2)), fr=("paperwork",) + (("language",) if H.lep else ()), quiet_fail=0.0)
         if rng.random() < .4 and sim.by_kind.get("law"):
-            online(sim, q, P, H, rng.choice(sim.by_kind["law"]), "civic_legal", "immigration_attorney_consultation", float(rng.choice([100, 150, 250, 400])), taxable=False, ctx=dict(form=form))
+            online(sim, q, P, H, law_office(sim, True), "civic_legal", "immigration_attorney_consultation", float(rng.choice([100, 150, 250, 400])), taxable=False, ctx=dict(form=form))
 
 
 # ------------------------------------------------------------------------------------------ institutions

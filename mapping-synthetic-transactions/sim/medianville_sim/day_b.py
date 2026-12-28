@@ -493,7 +493,7 @@ def gen_food(sim, H, q):
                         rel = sim.emit(t, "failed_attempt", "food", "wic_item_rejected_at_register", P, H, P, org, method="wic", gross=amt, tmin=7,
                                        wait=rng.randint(3, 10), outcome="failed", fr=("eligibility_confusion",) if r < .06 else ("out_of_stock",),
                                        lens=("family_care", "public_finance"),
-                                       ctx=dict(org=org.name, item=rng.choice(["the 12.4-oz formula can", "a 16-oz bread loaf", "the organic milk", "a cereal box one ounce too big", "the only yogurt size on the shelf"])))
+                                       ctx=dict(org=org.name, item=rng.choice(["the 12.4-oz formula can" if any(m.age < 2 for m in H.members) else "a peanut butter jar two ounces too big", "a 16-oz bread loaf", "the organic milk", "a cereal box one ounce too big", "the only yogurt size on the shelf"])))
                     H.wic_bal -= amt
                     org.rev += amt
                     sim.emit(t + (5 if rel is not None else 0), "benefit_redemption", "food", "grocery_wic_purchase", P, H, P, org, method="wic", gross=amt,
@@ -511,7 +511,7 @@ def gen_food(sim, H, q):
             miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, to=org)
             t = sim.slot(P, 35 + min(mins, 30), ((840, 1080, 1),), org.open, org.close)
             if t is not None:
-                def run(t=t, P=P, use=use, miles=miles, mode=mode, tfr=tfr):
+                def run(t=t, P=P, org=org, use=use, miles=miles, mode=mode, tfr=tfr):
                     use = min(use, H.snap_bal)
                     if use < 1:
                         return

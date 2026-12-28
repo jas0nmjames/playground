@@ -431,7 +431,7 @@ def gen_public(sim, H, q):
         org = sim.one("health_dept")
         kid = next((k for k in H.members if k.age < 5), None)
 
-        def run(t, miles, mode, tfr, w):
+        def run(t, miles, mode, tfr, w, org=org):
             miss = rng.random() < .10
             emit(t, "public_service_encounter", "health", "wic_clinic_appointment", P, H, org, P, ben=kid or P, gross=48.0, third=48.0,
                  payer="WIC nutrition services and administration grant (USDA)", fund="federal", imputed=48.0, tmin=45 + w, wait=w, miles=miles, mode=mode,
@@ -451,7 +451,7 @@ def gen_public(sim, H, q):
     if cal["tax_season"] and H.income < 69000 and not H.gq and sim.by_kind.get("vita") and rng.random() < .0036 and (sim.carry is None or sim.carry.file_once(H)):
         org = sim.pick(("vita",), d, 12.0)
         if org is not None:
-            def run(t, miles, mode, tfr, w):
+            def run(t, miles, mode, tfr, w, org=org):
                 miss = rng.random() < .13
                 emit(t, "public_service_encounter", "money_services", "free_tax_preparation", P, H, org, P, ben=P, gross=245.0, third=245.0,
                      payer="Volunteer Income Tax Assistance (IRS grant, United Fund, volunteer time)", fund="philanthropic", imputed=245.0, tmin=75 + w, wait=w, miles=miles,
@@ -462,15 +462,15 @@ def gen_public(sim, H, q):
     if H.alice != "above" and rng.random() < .0004:
         org = sim.one("legal_aid")
         go(sim, q, P, H, org, 50, OFFICE,
-           lambda t, miles, mode, tfr, w: emit(t, "public_service_encounter", "civic_legal", "legal_aid_consultation", P, H, org, P, ben=P, gross=315.0, third=315.0,
+           lambda t, miles, mode, tfr, w, org=org: emit(t, "public_service_encounter", "civic_legal", "legal_aid_consultation", P, H, org, P, ben=P, gross=315.0, third=315.0,
                                                payer="Legal Services Corporation grant and state bar foundation", fund="mixed", imputed=315.0, tmin=50 + w, wait=w, miles=miles,
-                                               mode=mode, fr=tfr, ctx=dict(org=org.name, matter=rng.choice(["an eviction notice", "a denied benefits claim", "a debt collection lawsuit", "a custody question", "a wage theft complaint" if P.has_job else "a denied benefits claim"]))),
+                                               mode=mode, fr=tfr, ctx=dict(org=org.name, matter=rng.choice(["an eviction notice" if H.tenure == "renter" else "a foreclosure notice", "a denied benefits claim", "a debt collection lawsuit", "a custody question", "a wage theft complaint" if P.has_job else "a denied benefits claim"]))),
            wait=(5, 40))
     if cal["heating"] and (H.liheap or (H.alice == "poverty" and not H.util_incl)) and rng.random() < (.012 if H.liheap else .0012):
         org = sim.one("community_action")
         util = next((b for b in H.bills if b[0] in ("electric_bill", "gas_bill")), None)
         if util is not None:
-            def run(t, miles, mode, tfr, w):
+            def run(t, miles, mode, tfr, w, org=org):
                 r = rng.random()
                 if r < .62:
                     amt = float(rng.choice([250, 300, 350, 400, 500, 600]))

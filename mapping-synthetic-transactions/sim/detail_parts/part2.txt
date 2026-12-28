@@ -1,85 +1,80 @@
-R0061081|it is time for school|drop off our seven-year-old|get him there on time|A registered nurse drove 16.6 miles round trip to drop off a seven-year-old at Mill Street Elementary in Crossroads.
-R0062142|the visiting nurse is due this morning|be seen at home|keep living on my own|Medicare paid $172.00 for a nurse from Porch Swing Home Care to visit an 81-year-old veteran.
-R0063619|my part of the rent is due|hand it over in cash|keep my place in the house|A 69-year-old paid $520.33 in cash to the person whose name is on the lease.
-R0064390|we need food in the house|do the shopping with my EBT card|feed the two of us|A mother spent $58.04 in SNAP at Pennywell in Southgate, with $25.30 left until tomorrow's deposit.
-R0065427|rent is due|send my share by phone|keep up my end with my roommates|A grocery deli worker sent $498.50 as his share of the rent. Four people live there.
-R0065945|I get to school hungry|pick up a breakfast on the way to class|be ready to learn|A nine-year-old took a free grab-and-go breakfast at Prairie Crossing Elementary.
-R0065956|the bell hasn't rung yet|have breakfast at school|start the day fed|Breakfast at Mill Street Elementary was free for this eight-year-old; the federal school meal programs paid $2.85.
-R0067399|my wallet was stolen|report it to the police|have it on record|Reporting a stolen wallet took 35 minutes on the phone. He has a report number and nothing back yet.
-R0071885|it is a school morning|walk to kindergarten|see what we do today|A five-year-old's day at Dunmore Elementary began with a walk; it is 1.6 miles there and back.
-R0072753|the school bus comes|get to my fourth-grade class|learn something new|A day of fourth grade at Fox Hollow Elementary in Ashford East cost the district about $97.90.
-R0074343|I have a house to clean|pick up supplies on the way|show up ready to work|A house cleaner spent $15.99 at Buckwise Variety in Millrace.
-R0075576|I need more in checking|move some savings over|cover what is coming up|A fast food cook moved $300 from savings to checking on her phone.
-R0078187|I need groceries and I don't have a car|take the bus to the store|have food until my SNAP comes on the 6th|A 75-year-old rode the bus 9.2 miles there and back and spent $9.12 in SNAP.
-R0078490|my card company asks about a charge I don't know|tell them it wasn't mine|avoid being billed for it|Summit Ridge sent an alert about a $751.29 charge, and she told them it wasn't hers.
-R0079012|a refill is ready|pick it up without paying at the counter|stay on my medicine|Medicare's low-income subsidy covered all $25.69 of a prescription at Linden Pharmacy.
-R0079173|I am out of work|send applications from home|get hired|A 20-year-old spent about two hours online and sent three applications.
-R0079512|I owe court costs|pay a bit now and the rest over time|clear it without paying it all today|A 19-year-old put $50.00 toward an $85 court balance. Setting up the payment plan cost another $30.00.
-R0080280|I need parts for a repair|get them from the store this morning|finish the job|An auto mechanic who also works for himself spent $572.47 on parts at PartsPost.
-R0080722|my phone is almost out of minutes|buy a top-up card|make calls when I need to|A 74-year-old drove 14.6 miles there and back for a $10.00 phone card.
-R0080746|my car needs work|get it fixed at the price they quoted|keep driving it|The repair at Mwangi Automotive came to $192.16, in line with the $192 estimate.
-R0081009|my family member has somewhere to be|drive her and run an errand|make the trip easier for her|She spent about an hour with a 74-year-old relative.
-R0081017|the store might call me in|keep the day free|take the hours if they come|A 71-year-old cashier waited on a call from Halloran Fine Jewelry. Waiting is unpaid.
-R0081031|rent is due|send my share|keep a roof over us|A 20-year-old's $411.50 share of the rent did not go out this month because money was short.
-R0081327|my SNAP doesn't stretch to everything|pay the rest in cash|get the week's food in one trip|After using her EBT card, a 69-year-old paid $56.99 in cash for the rest of the groceries.
-R0081411|my relative needs help with her pills and bills|drive over this morning|see that both are in order|He drove 64.6 miles round trip to help his 84-year-old relative.
-R0082036|a gas pump charged me twice|have one of the charges taken off|get my money back|She disputed a $391.55 double charge at a gas pump. The credit is still pending.
-R0082041|the aide doesn't come|leave work early|make sure my family member isn't without care|A project manager missed an hour of work, worth $41.35, when the aide from Hearthside Home Care didn't come.
-R0082360|the car title needs a new name on it|get it done at the state office|have the paperwork settled|With no bus to the office, she got a ride: 21.3 miles in all, and an 80-minute wait to transfer a title for $18.00.
-R0083117|it is time to eat|pick up burgers|get back to my day|A furniture delivery driver spent $45.27 at Burger Depot a little before ten.
-R0083221|my tax return is due soon|pay someone to prepare it|get it right|A 64-year-old retiree paid Ferreira Bookkeeping $671.68 to prepare his return.
-R0083414|I can't manage my own care alone|have an aide come to the house|stay at home with my spouse|Medicaid's home care program paid $55.00 for an aide's two-hour visit to a 60-year-old.
-R0083561|the car insurance is due|pay it in cash|keep the car insured|A 64-year-old retiree could not pay a $306.93 car insurance bill. He did not have enough cash.
-R0083756|we need groceries before SNAP comes|keep the total low|have food in the house this week|A mother spent $34.42 at the Crossroads General Store, adding it up as she went. SNAP is due on the 8th.
-R0083950|my prescription is ready|pick it up on the way|keep from running out|Her health plan covered the whole $5.77 cost of a prescription at Linden Pharmacy in Old Depot.
-R0084162|I need a few things to eat|use my EBT card|get by until SNAP loads again on the 6th|A 69-year-old who lives alone spent $14.67 in SNAP at Buckwise Variety.
-R0084806|work calls on my day off|say yes|have four more hours on my check|A hand packer went in to Yoon Moving & Storage for four hours, about $112.51 in pay.
-R0085094|I haven't heard anything about my stolen car|call and ask|find out if they have it|He called the police about his stolen car. They had nothing new to tell him.
-R0086363|my three-year-old is due for a checkup at the dentist|get there on the bus|keep his teeth healthy|A father and his three-year-old took the bus to the dentist. Medicaid paid $82.02 for a cleaning and exam.
-R0086715|the tank is low|fill it up nearby|get on with my errands|The pump at Hospital Hill Fuel Mart could not read the chip on her card, so she left without gas.
-R0086744|the pharmacy finally has my prescription ready|pick it up|start taking it|An earlier try to pick up this prescription failed. This time she paid a $5.00 copay.
-R0087006|my Medicaid is up for renewal|hand in the papers at the office|keep my coverage|She waited 88 minutes to renew Medicaid and was told a document was missing.
-R0087026|I have cash and no bank account|load it onto my card|pay bills with it|A 90-year-old paid $5.95 to put $100.00 on a prepaid card at Dunmore Drug, 25.9 miles there and back.
-R0087356|the benefits office calls about my SNAP|answer their questions|keep food benefits for the two of us|A veteran finished her SNAP interview by phone in 20 minutes.
-R0087750|I have a doctor's appointment and can't get there|find someone to drive me|be seen today|A 66-year-old spent 24 minutes calling around for a ride and missed the appointment.
-R0087889|the pharmacist tells me what I owe|be able to pay it|start the medicine my doctor ordered|A 90-year-old left without her prescription. Her share was $1,135.25.
-R0087935|the aide can't come|cover the hour myself|look after him until someone else can|A 38-year-old stayed with a 67-year-old family member when no one came from Evergreen Home Health.
-R0088025|the aide doesn't come|stay with him myself|see that he is safe|A 69-year-old covered four hours of care for an 87-year-old.
-R0088242|I have the money to get my guitar back|pay off the pawn ticket|bring it home|A 25-year-old paid Silver Anvil Pawn $122.00 to get a guitar back.
-R0089079|lunch period starts|get a tray in the cafeteria|make it through the afternoon|Lunch at Ashford High in Dunmore was free for this 17-year-old.
-R0089835|I am low on cleaning supplies|buy a few things nearby|be ready for my next job|A self-employed cleaner and mother of three spent $35.11 in cash at Penny Pine Dollar.
-R0090008|my boss offers me four more hours|turn them down|stay under the income limit for Medicaid|A chef passed up about $96.16 in pay at Cho's Family Restaurant.
-R0090232|something is wrong with my benefits card|reach someone on the phone|get to my SSI|He was on the phone about his benefits for 46 minutes, and then the call dropped.
-R0090752|I have a custody question and can't pay a lawyer|sit down with legal aid|find out what I can do|She traveled 60.2 miles round trip and waited 37 minutes for a free legal aid meeting about custody.
-R0091212|I am ready to apply for a passport|hand in the forms at the post office|have it when I need it|An 85-year-old paid $216.95 to apply for a passport, $51.95 of it for the photo and the acceptance fee.
-R0091547|I have a job and still no place of my own|work on applications with a case manager|get out of the shelter|A cleaning supervisor worked on housing applications for 50 minutes at Harbor House. Some documents are still missing.
-R0091963|a customer is 75 days late|find out when they will pay|have the money we already earned|Someone at the business spent 25 minutes trying to collect $4,220 and reached no one.
-R0092422|something at home needs fixing|buy the part|repair it myself|She spent $21.24 on parts for a home repair at Tallgrass Farm & Ranch Supply.
-R0093749|I am short before payday|borrow a small amount|get to my next check|A 98-year-old who still works got a ride to Stopgap Cash Advance and borrowed $255.00. She owes $299.62 on her next payday.
-R0093843|there are mice in my place|have the landlord deal with it|have a clean kitchen|She called Garfield Park Duplexes to report mice. The call took six minutes.
-R0094272|the power has been shut off|pay what we owe and get it back on|have lights tonight|He paid $176.88 by phone to have the electricity turned back on, $45.00 of it a reconnection fee.
-R0094736|my one-year-old needs to be seen|take my child to the health center|find out what is going on|Medicaid paid $156.33 for a one-year-old's visit to Riverbend. The wait was 37 minutes.
-R0095828|it is lunch time at school|eat with everyone else|have energy for my last classes|A 15-year-old's lunch at Ashford High was free.
-R0097178|payroll taxes are due again this week|send the deposit online|stay on the IRS schedule|Castellan Auto Group in Midtown deposited $95,512.78 in federal payroll taxes.
-R0097637|I am out and it is nearly lunch|get something from the drive-through|eat and keep going|A cashier spent $8.74 at Burger Depot.
-R0097861|chicken is on sale|get some while the price is low|save a little on dinner|The sale-price chicken thighs were gone at Pennywell in Kettle Creek.
-R0098161|the back bedroom has no heat|tell the building|have it fixed soon|He called Midtown Flats to report no heat in a back bedroom.
-R0099403|a neighbor needs someone to watch their three-year-old|help out|give them a hand|A 78-year-old musician walked over to mind a neighbor's three-year-old.
-R0099884|my benefits claim was turned down|ask a lawyer whether that was right|decide what to do next|A student went 48.2 miles from campus and back to see Legal Aid about a denied benefits claim.
-R0101036|I need an ID|get one from the state|have it when someone asks|A state ID cost $13.50, card fee included, after a 46-minute wait.
-R0102621|my license isn't a REAL ID|upgrade it at the state office|use it at the airport|He paid $32.00 for a REAL ID and was out in 38 minutes.
-R0103143|I have a doctor's appointment and no way there|get a ride from someone I know|keep it on the day it was booked|Nobody he called was free, so he missed the appointment.
-R0103421|we are behind on the electric bill|catch up before the cutoff date|keep the lights on for my family|The past-due balance wasn't paid by the date on the notice, and the power was shut off to a household of five.
-R0103594|I have never had a license|apply for my first one|drive myself|An 80-year-old waited 77 minutes to apply for a first license and was told to bring a certified birth certificate.
-R0103596|the children I look after will be hungry|buy snacks and supplies|have enough for the day|A home child care provider spent $63.02 at Tillbrook Foods in Millrace.
-R0104420|I have an errand to run|take the bus|leave the car at home|An 87-year-old paid a $0.75 fare. The transit agency covers the other $8.52 the ride costs.
-R0104492|I have an event to serve|stock up on food and packaging|have everything ready|An 18-year-old event server who lives in a dorm spent $188.76 at Stackhouse Wholesale Club.
-R0104576|the lunch bell rings|get my tray|eat before my next class|Lunch at Eastgate Middle School in Dunmore Square was free for a 12-year-old.
-R0105819|my prescription is ready|pay my share at the counter|take what the doctor ordered|Her share was $382.59. She left without the prescription.
-R0106286|I have a free hour|read with the students at the school|give them some extra time with a book|A school custodian spent a little over an hour reading with students at Foundry Elementary in Southgate.
-R0106690|I have a title to transfer|get it done today|have it settled|The first payment for the title transfer was declined. A credit card went through for $19.50.
-R0108541|we need groceries|use what is left on the EBT card|have food for the three of us|She spent $30.28 at Sunrise Halal Market, which used up the balance. SNAP comes on the 12th.
-R0109468|I am staying at the shelter|go over housing applications with a case manager|have a place of my own|He spent 29 minutes with a case manager at Harbor House Shelter on housing applications.
-R0110148|my title loan payment is due|make it in person|keep my car|A 73-year-old paid $682.50, of which $157.50 was the finance charge. Two payments are left.
-R0111165|we are still owed money after 75 days|get an answer about the check|pay our own bills|A customer who owes $932 says the check goes out with the next batch.
-R0111706|my cash assistance has been issued|take it out at an ATM|pay for things in cash|She withdrew $600.00 in cash assistance. The machine charged $0.85.
+R0045263|my stock runs low|pick up more at the elevator|have something to sell|An independent seller spent $882.24 on inventory at Dunmore Farmers Cooperative Elevator.
+R0045494|I have a carpentry job of my own coming up|get the materials before work|get started without another trip|A 23-year-old carpenter bought $161.13 of building materials at Kettleman Home Center – Prairie Crossing.
+R0045839|I need to get to work and we have no car|catch the bus|be on time for my shift|A customer service representative paid a $1.50 fare for the ride in. The other $7.77 of its cost was public money.
+R0046075|I am out running errands|grab something quick|get to the next stop|A quick meal at Hoagie Junction – Prairie Crossing came to $15.05, with a 9-minute wait.
+R0054104|planting is weeks away|get the flats and soil on our credit line|have the greenhouse ready|Rivera Produce Farm put $123,058.86 of greenhouse flats and soil from Prairie Ag Supply on its operating line of credit.
+R0056711|it is a school day|get to class on the school bus|keep up with eighth grade|An eighth grader spent the day at Eastgate Middle School. The day cost the district about $212.38.
+R0057440|it is a school day|ride the bus in and be in class|get through eighth grade|An eighth grader spent the day at Lakeshore Middle School. The day cost Ashford Mills City Schools about $97.90.
+R0057596|it is a school day|be in class with everyone else|learn what seventh grade has to teach me|A seventh grader spent the day at Eastgate Middle School (Dunmore Square), a tenth of a mile's round trip from home.
+R0057724|it is a school day|get dropped off and be in class|see what sixth grade brings today|A sixth grader spent the day at Eastgate Middle School (Dunmore Square), at a cost to the district of about $108.40.
+R0057871|we live a long way from school|catch the school bus|be in class on time|A sixth grader in open country rode the school bus to Eastgate Middle School (Dunmore Square), 12.5 miles there and back.
+R0058007|it is a school day|take the bus and be in class|keep up in seventh grade|A seventh grader spent the day at Eastgate Middle School (Dunmore Square). The day cost the district about $108.40.
+R0058450|I sell things on my own while living in the dorm|restock before the day starts|fill my next orders|A 20-year-old in a college dorm spent $1,751.60 on inventory at Nguyen Paper & Janitorial Supply.
+R0059270|something comes up in my family|be excused from school today|be with my family|A 15-year-old was out of Sweetgum High School for a family matter. The absence was excused.
+R0061628|I am recovering at home|have the nurse come to me|get care without the trip|A Porch Swing Home Care nurse spent an hour with a 69-year-old woman. Medicare paid the $172.00.
+R0063685|I stop at the gas station|try my luck on a few tickets|have something to look forward to|A 66-year-old company owner put $50.00 of scratch-offs and a draw ticket on a credit card at Lantern Fuel & Go – Lakeshore.
+R0064643|I get to school|have breakfast before class|start the day full|A 7-year-old picked up a free breakfast at Fox Hollow Elementary School (Airport Road). Federal meal funds paid $2.85.
+R0069608|it is a school day|ride the bus and be in class|learn with the rest of fourth grade|A fourth grader spent the day at Kettle Creek Elementary School. The day cost the district about $103.60.
+R0072297|it is a school day and we have no car|walk to school|be there for third grade|A third grader walked to Lakeshore Elementary School (Hospital Hill), 1.8 miles there and back.
+R0073869|the car battery is dead|get a tow and a repair this morning|have the car back for work|Eze Transmission & Brake dealt with a dead battery for $312.59 after a 49-minute wait.
+R0074236|the high school needs people at the concession stand|take a shift|lend a hand where I live|A 76-year-old man gave nearly two and a half hours to running a concession stand at Ashford High School (Dunmore).
+R0075183|I am working to get stronger|make it to physical therapy|keep moving at 86|A session at Hospital Hill Physical Therapy cost $82.73. Medicare and a Medigap plan paid all of it.
+R0076353|someone in my family is in jail|put a little money on their account|have them call home|An 81-year-old veteran sent $25.00 through ConnectInside and paid a $3.95 fee on top.
+R0077078|we find an apartment to apply for|pay the application fee|have a chance at the place|A $60.00 application fee to Hospital Hill Rentals LLC was declined. There was not enough in the account.
+R0077893|I need help with the day|have an aide come to the house|stay at home with my family|An aide from Hearthside Home Care – Lakeshore spent three hours with a 59-year-old man. Medicaid paid the $82.50.
+R0079163|my probation fee is due|pay it in person|stay in good standing|A man living on disability benefits paid a $35.00 supervision fee at the State Probation & Parole Office.
+R0079761|I am out of work and have no internet at home|send applications from my phone|get an interview|A 25-year-old spent 74 minutes on a phone sending two job applications.
+R0080752|I get a foreclosure notice|talk it over with a legal aid lawyer|find out what I can do|A 66-year-old veteran drove 64 miles there and back and waited 27 minutes to see Legal Aid of the Three Rivers. The visit was free.
+R0080766|my supervision fee is due|pay it while I am there|stay on the right side of probation|A 21-year-old student went to pay a $40.00 supervision fee but did not have enough in cash or on a card.
+R0080891|the kitchen faucet leaks|let the landlord know|get it fixed|An 81-year-old renter left a message with Hospital Hill Rentals LLC about a leaking faucet.
+R0080904|my son's WIC checkup comes around|get him weighed and seen|keep his WIC foods coming|A mother took her 2-year-old to the county health department for a weigh-in and nutrition visit, 51 minutes in all.
+R0080951|I need another car|finance most of it|drive home today|An 82-year-old hair stylist put $802 down on a used car at Castellan Auto Group – Mill Street and financed the rest at 11.5% over 60 months. The papers cost $799.00.
+R0081072|my prescription is ready|pick it up at the pharmacy|stay on my medicine|A generic at Linden Pharmacy – Foundry District had a $5.00 copay. Without the plan, it would have been $15.18.
+R0081826|I do my spending from a prepaid card|load cash at the register|pay for things that need a card|A server with no bank account loaded $50 at Linden Pharmacy – Old Depot and paid $3.95 to do it.
+R0081864|my manager offers me ten more hours|earn more without losing my food benefits|keep food on the table|A server turned down about $135.24 of extra work at Thornbury's Noodle House to stay under the SNAP limit.
+R0081958|one of my tickets wins|get paid at the counter|put the money to use today|Crossroads Quick Stop paid out $50 in cash on a winning ticket.
+R0082605|my SNAP does not cover all the groceries|pay the rest in cash|have food for the week|An 80-year-old man paid $39.78 at Mercado La Palma for what SNAP did not cover.
+R0083480|I need care and getting out is hard|have the nurse visit me|stay in my own home|A nurse from Hearthside Home Care (Mill Street) spent an hour with a 71-year-old veteran. Medicare paid the $172.00.
+R0083574|I need books for my classes|order them online|keep up with the reading|A 19-year-old line cook went to buy $138.33 of textbooks but did not have the money in hand or on a card.
+R0084138|my daughter's WIC visit comes around|get her seen by the clinic|keep her food benefits going|A family's WIC visit for a 4-year-old took 88 minutes at the county health department. Half of that was waiting.
+R0084350|older people need meals brought to them|drive a delivery route|help them eat well at home|A 64-year-old man gave two and a half hours and 47 miles of driving to bring meals to older residents.
+R0084599|I need a few groceries|use my SNAP card|make the balance last|A 64-year-old woman spent $15.53 in SNAP at Buckwise Variety – Downtown, 27 miles there and back. She has $9.68 left.
+R0085163|the reading list comes out|order my textbooks|be ready for class|A 21-year-old student ordered $190.12 of textbooks from Shopvale.
+R0085527|the shelves need filling|buy stock from the wholesaler|keep my shop open for business|A small business owner bought $1,874.43 of inventory at Kowalczyk Import Foods Wholesale.
+R0085544|I report a scam to my bank|get my $85 back|put it behind me|First Medianville Bank – Courthouse Square closed the claim on a debit card payment. None of the $85 came back.
+R0086204|the growers association needs help with an event|give some of my morning|be useful while I look for work|An unemployed man walked over and spent 84 minutes working an event for Tolliver County Growers Association.
+R0086344|I am offered ten more hours at the car wash|take them and still keep our rent subsidy|afford the place we live|A 20-year-old turned down about $67.31 of work at SudsRunner Car Wash – Eastgate, because the pay could have cost the household its rent subsidy.
+R0086756|we are out of milk and bread|make a quick stop at the store|get us through to the next big shop|A production worker spent $10.69 on milk, bread and an extra or two at Tillbrook Foods – Northside.
+R0086855|the tank is getting low|put in twenty dollars|get around for a few more days|A janitor paid $20.00 cash for gas at Old Depot Gas & Grocery.
+R0087315|a relative needs help with pills and bills|drive over and sit down with him|know he is managing|A 70-year-old woman drove 65 miles there and back to help a 66-year-old relative sort pills and pay bills.
+R0088024|I have yards to do|get fuel and trimmer line|finish the day's work|A landscaper paid $85.94 in cash for fuel and trimmer line at Bison Travel Stop – Stonebridge.
+R0088505|my family needs someone to watch my grandson|be the one who comes over|give his parents some time|A stock clerk spent about two hours looking after his 14-year-old grandson.
+R0089345|I have my counseling session|talk from home|keep working through things|A 76-year-old woman had a 55-minute session by app with Stillwater Behavioral Health (Midtown). Her part was $30.00.
+R0089791|my prescription is ready|pick it up at the drugstore|keep up my treatment|Medicaid covered the $7.41 for a tree trimmer's generic at Dunmore Drug. He paid nothing.
+R0090124|I am scammed through a payment app|get my $873 back|make up for what I lost|Palmo wrote to a 97-year-old woman that her claim was closed. None of the $873 came back.
+R0090219|my car will not start|get to my shift anyway|keep my hours|A home health aide lost four hours at Evergreen Home Health, about $25.05, when the car would not start.
+R0090611|I am scammed through a payment app|have the money returned|breathe easier|Palmo returned all $1,967 to a woman who had been scammed.
+R0091174|I have an hour to myself|get my nails done|feel looked after|A manicure at Lotus Nails & Spa (Ashford East) came to $84.93 with tip, after a 20-minute wait.
+R0092554|my car will not start|ask a neighbor for a jump|get going again|A neighbor got a 72-year-old woman's car started with jumper cables.
+R0092628|my Medicaid renewal comes due|hand it in at the office|keep my coverage|A furniture delivery driver waited 51 minutes to turn in his Medicaid renewal.
+R0093003|my paycheck does not match my hours|work out what is missing|know what to ask for|A truck driver's check from Milepost Parcel Hub was $1,162.05 before taxes. The hours came to $1,278.24, so it was $116.19 short.
+R0093926|a piece of jewelry is worth the trip|get a ride to the shop|choose it in person|An 80-year-old man, with no bus to the shop, got a ride to Oyelaran Jewelers and spent $935.58.
+R0094328|my truck needs diesel|fill up before the next load|keep the truck earning|A truck owner-operator bought $328.05 of diesel at Lantern Fuel & Go – Midtown, plus an $11.48 fuel card fee.
+R0094528|we run out of a few things|stop at the market|make it to the next big shop|A dance teacher spent $26.15 topping up on groceries at Marlow's Market – Stonebridge.
+R0094815|we have a trip in mind|get my passport application in|have it in time to go|A 69-year-old woman applied for a passport at the Northside post office: $165.00, plus $51.95 to process it and take the photo.
+R0095199|I need a coat and some kitchen things|look for them secondhand|get more for my money|A student spent $19.01 at Second Go Thrift – Northside, 34 miles there and back.
+R0095539|I have a carpentry job lined up|buy the materials|start on time|A 22-year-old carpenter spent $419.50 on building materials at Kettleman Home Center – Garfield Park.
+R0096358|the electrician sends a bill|have it paid|keep the building in good repair|Ashford Arms Apartments paid Nakamura Electric $191.82 by check for maintenance.
+R0096834|I am at the register with our WIC foods|have every item go through|get home with all of it|The jar of peanut butter was two ounces too big to ring up as WIC-approved at Dunmore Hometown Grocery.
+R0097067|we need a few things for the house|stop at the store|have them for tonight|A quick stop at Tillbrook Foods – Mill Street came to $25.23.
+R0097570|I have a trip planned|turn in my passport application|have it approved in time|A production worker's passport photo was turned down for a shadow at the Eastgate post office. She will have to come back.
+R0097694|my prescription is ready|pick it up in town|stay well on my own|Medicare's drug plan paid $18.79 for an 87-year-old veteran's generic at Linden Pharmacy – Dunmore. He paid nothing.
+R0098094|I have loads to haul|fill the truck|get back on the road|A truck owner-operator bought $528.31 of diesel at Lantern Fuel & Go – Hospital Hill, plus an $18.49 fuel card fee.
+R0099027|my prescription is ready|pick it up nearby|take it on schedule|An 82-year-old man picked up a prescription at Main Street Apothecary. Medicare's drug plan paid the $43.49.
+R0099772|my pet's license runs out|renew it online|have it done in a few minutes|A line cook renewed a pet license with the city: $25.00, plus $1.50 for paying online.
+R0100558|it is lunchtime at school|eat in the cafeteria|get through the afternoon|An 8-year-old had a free lunch at Mill Street Elementary School (Fox Hollow). Federal meal funds paid $4.95.
+R0100835|I fall behind on the power bill|have the help I applied for go to the power company|keep the lights on|The city's Community Action Agency pledged $250 to Medianville Power & Light for a 72-year-old woman who lives alone.
+R0103980|I am sued over a debt|sit down with a legal aid lawyer|know what my choices are|A single mother who works as a cook got free advice about a debt lawsuit at Legal Aid of the Three Rivers after a 28-minute wait.
+R0104041|my supervision fee is due and I have no car|take the bus and pay it|stay in good standing|A mother rode the bus 21 miles there and back to pay a $55.00 supervision fee.
+R0104203|the club bill comes|pay it online|keep our membership|A 73-year-old retiree paid Stonebridge Country Club $838.57 for the month's dues and dining minimum.
+R0105439|I am at the register with our WIC foods|have the milk go through with the rest|get everything in one trip|The organic milk would not ring up as WIC-approved at Mill Street Market.

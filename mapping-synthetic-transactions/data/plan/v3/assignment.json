@@ -87,10 +87,10 @@
  "blocks": {
   "pelham": {
    "pinned": 520,
-   "in_group_quarters": 10,
-   "in_block": 435,
-   "overflow": 75,
-   "overflow_max_m": 126.2
+   "in_group_quarters": 12,
+   "in_block": 465,
+   "overflow": 43,
+   "overflow_max_m": 94.3
   },
   "larkin": {
    "pinned": 420,
@@ -108,24 +108,24 @@
   },
   "ashford": {
    "pinned": 480,
-   "in_group_quarters": 466,
-   "in_block": 9,
-   "overflow": 5,
+   "in_group_quarters": 465,
+   "in_block": 11,
+   "overflow": 4,
    "overflow_max_m": 29.4
   },
   "dunmore": {
    "pinned": 380,
    "in_group_quarters": 0,
-   "in_block": 155,
-   "overflow": 225,
-   "overflow_max_m": 171.8
+   "in_block": 160,
+   "overflow": 220,
+   "overflow_max_m": 166.5
   },
   "crossroads": {
    "pinned": 360,
    "in_group_quarters": 0,
-   "in_block": 345,
-   "overflow": 15,
-   "overflow_max_m": 601.0
+   "in_block": 338,
+   "overflow": 22,
+   "overflow_max_m": 875.1
   }
  },
  "place_fallbacks": 0,
