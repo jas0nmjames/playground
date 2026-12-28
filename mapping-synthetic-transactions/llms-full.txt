@@ -23,7 +23,7 @@ llms.txt, the About page, the data dictionary, the runs, the districts and the b
 - [About](https://medianville.jasonjames.works/agents/about.md): the goal, the method, what's real and what isn't, credits
 - [Data dictionary](https://medianville.jasonjames.works/agents/data-dictionary.md): every column of every table, its values, and where its meaning is written down
 - [Runs](https://medianville.jasonjames.works/agents/runs.md): v1, the 19 days of 2027 in v2 (the baseline day and the 18 typed days that stand for the year) and the March month
-- [The baseline day, March 3, 2027](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md): the day the site opens on, with its summary tables
+- [The baseline day, March 3, 2027](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md): the day the project's figures are counted on, with its summary tables
 - [Districts and circumstances](https://medianville.jasonjames.works/agents/districts.md): the six districts, their mapped blocks, circumstances and loops (composites)
 
 ## Bulk data: download from GitHub and run your own analysis
@@ -65,7 +65,7 @@ Medianville is a model of an ordinary day in an ordinary American city, made so 
 
 ## What this is
 
-Medianville is a simulated American city of about 100,000 people, built to match the country as a whole. The site opens on one day there, Wednesday, March 3, 2027: about 200,000 transactions. Paychecks, bus fares, autopays, declined cards, hours of unpaid caregiving. A menu in the header opens 18 other days that together stand for the year (Saturdays and Sundays, paydays, holidays, a storm, a heat wave), and the first version of the day.
+Medianville is a simulated American city of about 100,000 people, built to match the country as a whole. The site opens on one day there, Wednesday, September 1, 2027: about 259,000 transactions. Paychecks, bus fares, autopays, declined cards, hours of unpaid caregiving. A menu in the header opens 18 other days that together stand for the year (Saturdays and Sundays, paydays, holidays, a storm, a heat wave), and the first version of the day.
 
 Each one is a *job to be done*: something a person was trying to get done. A record can be a purchase or a bill, but it can also be a form, a wait, a wasted trip or an hour spent caring for a parent. Each says what the job was, who paid, who else paid, what it cost in time and effort, and whether it worked.
 
@@ -197,6 +197,14 @@ Records, households, people, organizations and a summary, with filters, search, 
 
 [Try it →](https://medianville.jasonjames.works/explorer/)
 
+---
+
+<!-- https://medianville.jasonjames.works/agents/about/part-2.md -->
+
+Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain Markdown; part 1 is https://medianville.jasonjames.works/agents/about.md.
+
+Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
+
 ## Systems lens
 
 The lens builds on "societal context", which Donald Martin Jr. advocates for: people, places and problems are shaped by shifting social, cultural, historical, political, economic and environmental conditions. It maps one block per district, in six layers: today, economic, political, built and natural, social and cultural, historical. The circumstances are composites of documented US patterns, and the loops are hypotheses, not findings.
@@ -206,14 +214,6 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 **Beside the city, in Full scale.** Select a transaction or a household on a mapped block and the block’s homes are tinted inside an outline. Open in systems lens then opens a panel beside the street, a half-height sheet on a phone, and the city plays on. It lists the layers around that transaction. Pick one that touches a building, a road or an area, and the camera goes there and lights it in the layer’s color. History is told in the panel and never written on the streets, and Open the full stack brings up the whole drawing ([4.15](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#415-in-full-scale-the-lens-opens-beside-the-live-city)).
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
-
----
-
-<!-- https://medianville.jasonjames.works/agents/about/part-2.md -->
-
-Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain Markdown; part 1 is https://medianville.jasonjames.works/agents/about.md.
-
-Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
 ## Externalities
 
@@ -235,7 +235,7 @@ Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianvil
 
 **Sketch before rendering.** Questions about layout and interaction are worked out first as quick wireframes in the conversation with Claude, a few options side by side. Only the direction Jason chooses is built as a full 3D lab or in the viewer. Wireframes cost a small fraction of the model time a rendered lab does; full renders are kept for how things look.
 
-The city on this site opens on v2’s Wednesday. The day menu holds the 18 other days and the first version of the Wednesday, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.
+The city on this site opens on September 1, a Wednesday in late summer. The figures here are counted on v2’s March Wednesday, the baseline day. The day menu holds it, the 17 other days and the first version of the baseline day, for comparison. A whole month, March 2027, carried day to day so unpaid bills, shutoffs and loan rollovers chain across days, is a separate download the site doesn’t load.
 
 The longer account is in [how the first day was built](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-build-approach.md), the [first run record](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/01-one-day/medianville-2027-03-03-run-record.md), the [data update plan](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/03-grounding-in-evidence/medianville-data-update-plan.md) and the [v2 run record](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-run-record.md).
 
@@ -721,7 +721,7 @@ Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianvil
 
 Every published run of Medianville: v1, the first baseline day, and v2, the baseline day and the 18 typed days that stand for 2027 (their weights add up to the 365 days of the year). Each is one simulated day of the whole city; nothing carries from one day to the next except in the March month (https://medianville.jasonjames.works/agents/month.md), a separate download.
 
-The site opens `v2-2027-03-03` by default; `?run=<id>` opens another, as in https://medianville.jasonjames.works/?run=v2-2027-07-22. Downloads are from GitHub, not this site; the manifest (https://medianville.jasonjames.works/data/runs/manifest.json) has each file's size and SHA-256.
+The site opens `v2-2027-09-01` by default; `?run=<id>` opens another, as in https://medianville.jasonjames.works/?run=v2-2027-07-22. The baseline day, which the project's figures are counted on, is `v2-2027-03-03`. Downloads are from GitHub, not this site; the manifest (https://medianville.jasonjames.works/data/runs/manifest.json) has each file's size and SHA-256.
 
 | Run | Date | Kind of day | Weather | Weight (days of 2027) | Records | Hand-written records | Size | Summary | Download |
 |---|---|---|---|---|---|---|---|---|---|

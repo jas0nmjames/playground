@@ -810,15 +810,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <button type="button" class="btn primary loading" id="intro-go" data-intro-close><span id="intro-go-l">Loading the day…</span><span class="bar" aria-hidden="true"></span></button>
       <a class="btn" id="intro-data" data-intro-close href="explorer/">Explore the data</a>
     </div>
-    <!-- one household's real records from the baseline day (decision 3.75). The intro script checks them against the loaded day and
+    <!-- one household's real records from the day the site opens on (decisions 3.75 and 3.98). The intro script checks them against the loaded day and
          hides the story on any other day, or if a rebuilt run no longer holds them -->
     <div class="intro-hh" id="intro-hh">
       <p>Or start with one household:</p>
       <div class="intro-story">
-        <p class="who">A 29-year-old customer service representative with a 3-year-old</p>
+        <p class="who">A nurse, a hotel housekeeper and their two children, 7 and 5</p>
         <ol>
-          <li><i data-key="bill"></i><time datetime="06:32">6:32 a.m.</time><span>A week of child care is paid, $226.00</span></li>
-          <li><i data-key="fail"></i><time datetime="19:45">7:45 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+          <li><i data-key="bill"></i><time datetime="04:38">4:38 a.m.</time><span>The mortgage is paid, $977.00</span></li>
+          <li><i data-key="fail"></i><time datetime="18:21">6:21 p.m.</time><span><span class="bad">Card declined</span> for a $181.45 grocery order</span></li>
         </ol>
         <button type="button" class="btn" id="intro-follow">Follow their day</button>
         <div class="intro-why">
@@ -2935,7 +2935,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const CLOCK_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const TABLE_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   // the explorer's own addresses: #record-<id> and #household-<id>
-  // the data explorer, on the day that is open here (its ?run=, when that is not the default day)
+  // the data explorer, on the day that is open here (its ?run=, when that is not the day the site opens on)
   const explorerAt = () => { const run = new URL(Data.href, location.href).searchParams.get('run'); return 'explorer/' + (run ? '?run=' + encodeURIComponent(run) : ''); };
   const explorerGo = (kind, id, sub) => `<a class="go" href="${explorerAt()}#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -4598,9 +4598,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }, true);
   window.addEventListener('keyup', (e) => { if (!root.hidden) e.stopImmediatePropagation(); }, true);
 
-  // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
+  // "start with one household": the card's story is two of this household's real records on the day the site opens on, checked against the
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
-  const STORY = { run: 'v2-2027-03-03', hh: 'H08529', district: 'D1', recs: [['R0038842', 392, 226, 'completed'], ['R0197562', 1185, 48.16, 'declined']] };
+  const STORY = { run: 'v2-2027-09-01', hh: 'H34597', district: 'D4', recs: [['R0047615', 278, 977, 'completed'], ['R0211321', 1101, 181.45, 'declined']] };
   const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });

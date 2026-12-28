@@ -10,7 +10,7 @@ const { chromium, ROOT, serve, open, waitDay } = require('./helper.cjs');
   const by = [...man.runs].sort((a, b) => a.records - b.records);
   const sample = [...new Set([man.default, by[0].id, by[by.length - 1].id, man.runs.find((r) => r.class === 'storm').id])];
   const want = !process.env.MV_DAYS || process.env.MV_DAYS === 'all' ? all : process.env.MV_DAYS === 'sample' ? sample : process.env.MV_DAYS.split(',');
-  const { srv, url } = await serve(); const browser = await chromium.launch();
+  const { srv, url } = await serve({ opening: true }); const browser = await chromium.launch();
   const rows = [];
   try {
     for (const id of want) {

@@ -15,7 +15,7 @@
 - [About](https://medianville.jasonjames.works/agents/about.md): the goal, the method, what's real and what isn't, credits
 - [Data dictionary](https://medianville.jasonjames.works/agents/data-dictionary.md): every column of every table, its values, and where its meaning is written down
 - [Runs](https://medianville.jasonjames.works/agents/runs.md): v1, the 19 days of 2027 in v2 (the baseline day and the 18 typed days that stand for the year) and the March month
-- [The baseline day, March 3, 2027](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md): the day the site opens on, with its summary tables
+- [The baseline day, March 3, 2027](https://medianville.jasonjames.works/agents/runs/v2-2027-03-03.md): the day the project's figures are counted on, with its summary tables
 - [Districts and circumstances](https://medianville.jasonjames.works/agents/districts.md): the six districts, their mapped blocks, circumstances and loops (composites)
 
 ## Bulk data: download from GitHub and run your own analysis

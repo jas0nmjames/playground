@@ -665,6 +665,7 @@ function updateHighlights() {
 }
 
 // ---------- framing (M8 C2) ----------
+const OPENING = { x: 620, z: 1330, h: 60, pitch: 11, heading: 0.35 }; // where Full scale opens: it looks a little west of north, so the sun is never ahead
 const FOCUS = { D1: 'd1-courthouse' }; // a district's own landmark in the plan: where its tab looks
 // the plan's buildings round a focus landmark (its chunk and two either way), so its framed view can look past the towers (decision 3.60)
 function focusBuildings(lm) {
@@ -836,10 +837,11 @@ const FullView = {
     }
     return { x: pt.x, z: pt.z, h: FullView.detailH() };
   },
-  // the first frame on entering Full scale with nothing to carry over: Downtown's frame if the aim is Downtown, else the aim, low and oblique
+  // the first frame on entering Full scale with nothing to carry over: if the aim is Downtown, over the leafy yards and rowhouses south of it
+  // with its towers on the skyline (decision 3.98), else the aim, low and oblique. Downtown's own tab still frames the courthouse.
   firstFrame(x, z) {
     if (!MVPlan.districts) return null;
-    if (MVPlan.districtAt(x, z) === 'D1') { const f = FullView.districtFrame('D1'); if (f) return f; }
+    if (MVPlan.districtAt(x, z) === 'D1') return { ...OPENING };
     return framedView(x, z, null);
   },
   // the heading that keeps the sun behind or beside the camera at sim minute t, nearest to `near` (default: where the camera faces now); see fs-look.js sunHeading

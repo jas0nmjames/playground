@@ -395,7 +395,7 @@ html.embed .ext { display:none; }
   const EMBED = /[?&]embed=1/.test(location.search);
   function cityHref(hash) {
     const u = new URL(inRepo ? '../' : PAGES, location.href);
-    if (RUNSEL && RUNSEL.run.id !== RUNSEL.manifest.default) u.searchParams.set('run', RUNSEL.run.id);
+    if (RUNSEL && RUNSEL.run.id !== MedianvilleRuns.opens(RUNSEL.manifest)) u.searchParams.set('run', RUNSEL.run.id);
     u.hash = hash; return u.toString();
   }
   const CITY_ICON = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 15.5V8l4-2.5V15.5M6.5 15.5V3.5l5 2.5v9.5M11.5 15.5V9l4 1.5v5M1.5 15.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
@@ -408,7 +408,7 @@ html.embed .ext { display:none; }
   // the systems lens's mapped blocks, for each record's "What shaped this" link (names, and each district's block)
   let LENS = null, RUNSEL = null;
   fetch((inRepo ? '../' : PAGES) + 'systems-lens/blocks.json').then((r) => (r.ok ? r.json() : null)).then((d) => { LENS = d; }).catch(() => { /* links fall back to ids */ });
-  // which day: data/runs/manifest.json through runs.js (the default run, or ?run=<id>); without it, v1's zip
+  // which day: data/runs/manifest.json through runs.js (the run it opens on, or ?run=<id>); without it, v1's zip
   let RUNS = ['../data/medianville_2027-03-03.zip', 'data/medianville_2027-03-03.zip'], RUN_BYTES = 16182979, DAY = '2027-03-03';
   const FFLATE = ['../fflate.js', 'fflate.js'], RUNSJS = ['../runs.js', 'runs.js'], TRUSTJS = ['../trust.js', 'trust.js'];
   const dayLong = (weekday = true) => (window.MedianvilleRuns ? MedianvilleRuns.dateLabel(DAY, { year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) }) : (weekday ? 'Wednesday, ' : '') + 'March 3, 2027');
@@ -1233,7 +1233,7 @@ html.embed .ext { display:none; }
     const u = usual.map((d) => s.of(DAYS[d])), hi = Math.max(...u), avg = u.reduce((a, b) => a + b, 0) / u.length, up = (d) => isUp({ n: s.of(DAYS[d]), hi, avg });
     const ups = dates.filter(up).sort((a, b) => s.of(DAYS[b]) - s.of(DAYS[a]));
     const say = ups.length ? `${md(ups[0], { weekday: 'long', month: 'long' })} stands out${ups.length > 1 ? ' most' : ''}, with ${fmt(s.of(DAYS[ups[0]]))}.` : 'No day stands out.';
-    const link = (d) => { const run = RUNSEL.manifest.runs.find((r) => r.version === 'v2' && r.date === d), q = new URL(location.href); if (run.id === RUNSEL.manifest.default) q.searchParams.delete('run'); else q.searchParams.set('run', run.id); q.hash = 'compare=' + daysOn; return q.toString(); };
+    const link = (d) => { const run = RUNSEL.manifest.runs.find((r) => r.version === 'v2' && r.date === d), q = new URL(location.href); if (run.id === MedianvilleRuns.opens(RUNSEL.manifest)) q.searchParams.delete('run'); else q.searchParams.set('run', run.id); q.hash = 'compare=' + daysOn; return q.toString(); };
     const rest = dates.filter((d) => !DAY_GROUPS.some((g) => g[1].includes(DAYS[d].cls)));
     return `<p class="cap" id="days-say" aria-live="polite">${say} Ordinary weekdays have ${fmt(Math.min(...u))} to ${fmt(hi)}.</p><div class="days ${s.ok ? 'ok' : ''}">${DAY_GROUPS.map(([n, c]) => [n, dates.filter((d) => c.includes(DAYS[d].cls))]).concat([['Other days', rest]]).filter((g) => g[1].length).map(([n, ds]) =>
       `<section class="dg" style="flex:${ds.length} 1 0"><h4>${n}</h4><div>${ds.map((d) => { const v = s.of(DAYS[d]);
@@ -1410,7 +1410,7 @@ html.embed .ext { display:none; }
   // it; one from a block household opens the block; any other opens its district's block on the district tier.
   function lensHref(path) {
     const u = new URL(inRepo ? '../' : PAGES, location.href);
-    if (RUNSEL && RUNSEL.run.id !== RUNSEL.manifest.default) u.searchParams.set('run', RUNSEL.run.id);
+    if (RUNSEL && RUNSEL.run.id !== MedianvilleRuns.opens(RUNSEL.manifest)) u.searchParams.set('run', RUNSEL.run.id);
     u.hash = 'lens=' + path;
     return u.toString();
   }

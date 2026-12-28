@@ -7,7 +7,7 @@ const only = process.argv[2]; // 'node': the first part alone
   global.window = {}; global.location = { search: '' }; require(path.join(__dirname, '..', '..', 'city', 'day-look.js'));
   const MV = global.window.MVDay, near = (a, h, m, tol, what) => assert.ok(Math.abs(a - (h + m / 60)) < tol / 60, what + ': ' + a.toFixed(2));
   // the default day keeps the sun it had: 6:48 to 18:12, 44 degrees at noon, due south
-  assert.strictEqual(MV.D.iso, '2027-03-03'); near(MV.D.rise, 6, 48, 3, 'March 3 sunrise'); near(MV.D.set, 18, 12, 3, 'March 3 sunset');
+  assert.strictEqual(MV.D.iso, JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/runs/manifest.json'), 'utf8')).opens.slice(3), 'the first frame draws the day the site opens on'); MV.set('2027-03-03'); near(MV.D.rise, 6, 48, 3, 'March 3 sunrise'); near(MV.D.set, 18, 12, 3, 'March 3 sunset');
   { const s = MV.solar(750); assert.ok(Math.abs(s.el - 44) < 0.5 && Math.abs(s.az - 180) < 2, 'March 3 noon'); }
   // day length at 39° N (Jan 19 about 9 h 50 min, Jul 22 about 14 h 28 min), and daylight time from March 14 to November 6
   MV.set('2027-01-19', 'storm'); assert.ok(Math.abs(MV.D.set - MV.D.rise - 9.83) < 0.08); assert.ok(MV.D.snow === 1 && MV.D.cloud === 1 && MV.D.bare);

@@ -662,9 +662,9 @@ def runs_md(m, files):
     out.append("Every published run of Medianville: v1, the first baseline day, and v2, the baseline day and the 18 typed days "
                "that stand for 2027 (their weights add up to the 365 days of the year). Each is one simulated day of the whole city; "
                "nothing carries from one day to the next except in the March month (%sagents/month.md), a separate download.\n" % SITE)
-    out.append("The site opens `%s` by default; `?run=<id>` opens another, as in %s?run=v2-2027-07-22. "
+    out.append("The site opens `%s` by default; `?run=<id>` opens another, as in %s?run=v2-2027-07-22. The baseline day, which the project's figures are counted on, is `%s`. "
                "Downloads are from GitHub, not this site; the manifest (%sdata/runs/manifest.json) has each file's size and SHA-256.\n"
-               % (m["default"], SITE, SITE))
+               % (m["opens"], SITE, m["default"], SITE))
     out.append("| Run | Date | Kind of day | Weather | Weight (days of 2027) | Records | Hand-written records | Size | Summary | Download |")
     out.append("|---|---|---|---|---|---|---|---|---|---|")
     for r in m["runs"]:
@@ -681,7 +681,7 @@ def runs_md(m, files):
 
 
 def run_page(m, r, readme, summary):
-    view = SITE if r["id"] == m["default"] else SITE + "?run=" + r["id"]
+    view = SITE if r["id"] == m["opens"] else SITE + "?run=" + r["id"]
     out = ["# Run %s\n" % r["id"]]
     out.append("%s.\n" % r["label"])
     out.append("| | |\n|---|---|")
@@ -691,7 +691,7 @@ def run_page(m, r, readme, summary):
     out.append("| Records | %s |" % fmt(r["records"]))
     out.append("| Hand-written records | %s |" % fmt(r["handwritten"]))
     out.append("| In the viewer | %s |" % view)
-    out.append("| In the data explorer | %sexplorer/%s |" % (SITE, "" if r["id"] == m["default"] else "?run=" + r["id"]))
+    out.append("| In the data explorer | %sexplorer/%s |" % (SITE, "" if r["id"] == m["opens"] else "?run=" + r["id"]))
     out.append("")
     out.append("Below are the zip's own README.md and summary.md, as they are. Columns are explained in %sagents/data-dictionary.md.\n" % SITE)
     out.append("---\n\n<!-- README.md from the zip -->\n")

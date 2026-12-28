@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.join(SIM, "evidence"))
 import typed_days  # noqa: E402
 
 BASELINE = "2027-03-03"
+OPENS = "2027-09-01"       # the day a link with no ?run= opens: summer trees, an ordinary weekday (decision 3.98)
 TABLES = ("records.csv", "households.csv", "persons.csv", "organizations.csv", "household_ledger.csv",
           "public_services_context.csv", "assumptions.csv", "summary.md")
 V1 = [  # published before v2; never rebuilt here
@@ -240,9 +241,9 @@ def main():
         e["bytes"], e["sha256"] = os.path.getsize(p), sha_file(p)
         v1.append(e)
     man = {"about": "Every published Medianville run. Paths are relative to mapping-synthetic-transactions/. The viewers "
-                    "open `default` unless the page is given ?run=<id>. The month (March 2027, 31 carried days) is a GitHub "
+                    "open `opens` unless the page is given ?run=<id>; `default` is the baseline day, which the project's figures are counted on. The month (March 2027, 31 carried days) is a GitHub "
                     "Release download, not listed here: see reference/medianville-2027-03-month-run-record.md.",
-           "default": "v2-%s" % BASELINE, "simulator_commit": a.commit}
+           "default": "v2-%s" % BASELINE, "opens": "v2-%s" % OPENS, "simulator_commit": a.commit}
     if "block_households" in prev:
         man["block_households"] = prev["block_households"]
     man["runs"] = v1 + entries

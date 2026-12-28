@@ -4,7 +4,7 @@
 
 Every published run of Medianville: v1, the first baseline day, and v2, the baseline day and the 18 typed days that stand for 2027 (their weights add up to the 365 days of the year). Each is one simulated day of the whole city; nothing carries from one day to the next except in the March month (https://medianville.jasonjames.works/agents/month.md), a separate download.
 
-The site opens `v2-2027-03-03` by default; `?run=<id>` opens another, as in https://medianville.jasonjames.works/?run=v2-2027-07-22. Downloads are from GitHub, not this site; the manifest (https://medianville.jasonjames.works/data/runs/manifest.json) has each file's size and SHA-256.
+The site opens `v2-2027-09-01` by default; `?run=<id>` opens another, as in https://medianville.jasonjames.works/?run=v2-2027-07-22. The baseline day, which the project's figures are counted on, is `v2-2027-03-03`. Downloads are from GitHub, not this site; the manifest (https://medianville.jasonjames.works/data/runs/manifest.json) has each file's size and SHA-256.
 
 | Run | Date | Kind of day | Weather | Weight (days of 2027) | Records | Hand-written records | Size | Summary | Download |
 |---|---|---|---|---|---|---|---|---|---|
