@@ -53,6 +53,12 @@ li::marker { color:var(--ink2); }
 .note { font-size:14.5px; color:var(--ink2); }
 .feat-img { margin:14px 0; }
 .feat-img img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--line); }
+table.checks { border-collapse:collapse; width:100%; margin:6px 0 16px; }
+.checks th, .checks td { text-align:left; vertical-align:top; border-top:1px solid var(--line); padding:10px 12px 10px 0; font-size:15.5px; line-height:1.45; }
+.checks th { font-weight:600; }
+.checks thead th { font-size:13px; color:var(--ink2); border-top:0; padding-bottom:4px; }
+.checks td { width:46%; padding-right:0; }
+.checks span { display:block; color:var(--ink2); font-size:14.5px; font-weight:400; margin-top:3px; }
 p.group { margin:14px 0 4px; }
 dl.who { margin:0 0 14px; }
 dl.who dt { font-weight:700; margin-top:14px; }
@@ -783,6 +789,7 @@ footer a { color:var(--ink2); }
       <li><a href="#what">What this is</a></li>
       <li><a href="#origin">Where it came from</a></li>
       <li><a href="#real">What’s real and what isn’t, and the limits</a></li>
+      <li><a href="#checked">How it was checked</a></li>
       <li><a href="#blind">What Medianville can’t see yet</a></li>
       <li><a href="#city">The city</a>, <a href="#explorer">the data explorer</a> and <a href="#lens">the systems lens</a></li>
       <li><a href="#externalities">Externalities</a></li>
@@ -839,6 +846,19 @@ footer a { color:var(--ink2); }
     <li>Overdraft fees fall on fewer accounts than in life.</li>
     <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
   </ul>
+
+  <h2 id="checked">How it was checked</h2>
+  <p>Four checks ask whether the finished city holds up. Only the last one met its mark. The marks were set before the results, and nothing was adjusted to improve the national figures.</p>
+  <table class="checks">
+    <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Is each life possible?<span>Nine marks on all 19 days, such as no parent too young for their child</span></th><td><strong>6 of 9 marks met.</strong><span>Missed: some staff buy lunch at work outside opening hours, too many people were in two places at once on one day, and more people than expected get SSI in better-off homes.</span></td></tr>
+      <tr><th scope="row">Does it match figures it was never fitted to?<span>Eight national figures the simulator never read</span></th><td><strong>5 of 8 are close.</strong><span>Missed: people shop online and eat out too little, and spend too much on groceries.</span></td></tr>
+      <tr><th scope="row">Does the writing hold up to a fresh reader?<span>320 hand-written records and 120 generated ones</span></th><td><strong>425 of 440 are plausible.</strong><span>Missed: 35 texts contradicted their own record. After corrections, 6 of 120 new ones did.</span></td></tr>
+      <tr><th scope="row">Can an AI agent answer from the data?<span>20 questions, four with no answer in the data</span></th><td><strong>19 of 20 are right.</strong><span>Missed: the number of households. It said so each time the data had no answer. Two mistakes in the answer key were found and fixed along the way.</span></td></tr>
+    </tbody>
+  </table>
+  <p>Claude wrote the records and Claude also read them, so people reading them would be a stronger test. <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/evals/README.md">All results, misses included</a></p>
 
   <h2 id="blind">What Medianville can’t see yet</h2>
   <p>Some of what shapes a day isn’t in the model. Naming it keeps the picture honest.</p>

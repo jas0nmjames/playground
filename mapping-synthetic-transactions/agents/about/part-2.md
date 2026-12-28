@@ -4,6 +4,12 @@ Part 2 of the About page (https://medianville.jasonjames.works/about/) as plain 
 
 Part 2 of 2, split to keep each page under about 8,000 tokens: https://medianville.jasonjames.works/agents/about.md, https://medianville.jasonjames.works/agents/about/part-2.md
 
+## Externalities
+
+**Externalities**, in the header, is about how a day’s transactions affect people and places that had no say in them: polluted air, lost sleep, less time for each other. It lists 34 harms in five groups (pollution, using up what can’t be replaced, relationships and community, health, and fair markets and power): who carries each, what could build it back up, a source where one has been checked, and links to the day’s records where there are any ([6.12](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#612-externalities-have-a-page-of-their-own)).
+
+[Try it →](https://medianville.jasonjames.works/externalities/)
+
 ## How it was made
 
 **Simulate, don’t write.** No one, human or model, can write 200,000 consistent records by hand: money wouldn’t reconcile, and people would be in two places at once. So code does it.
