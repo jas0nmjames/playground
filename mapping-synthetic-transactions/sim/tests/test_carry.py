@@ -16,7 +16,7 @@ from medianville_sim.carry import LINK_COLS, Carry
 # waiting switch is on (decision 5.19). The practice of the final rebuild (Dec 27) re-pins all three: simulator v3 is on. The final rebuild (Dec 28)
 # re-pins them once more: lottery spending, one place at a time, SSI against pay, and visits kept at the organization planned.
 ONE_DAY_SHA256 = {
-    "records.csv": "8bd024f487eb86e3b42f9f878874b9a2fd8f9479b1cc77095a735eba926d6249",
+    "records.csv": "64bddc2b109c8bbfbe779f9cc7fccd228be45f3ad57c5333c3a5dd0ffc24f936",
     "household_ledger.csv": "582cdaf242c2f7df0a6880804caffe5c42a0d19d17d711fec360922a0966a0e9",
     "summary.md": "6664547c41c2074339669977b6b7c353cd40d9f9e5914312d9346e84dc9bffe6",
 }

@@ -1,6 +1,6 @@
 # Evidence checks: the typed-day set
 
-Simulator: the final rebuild (simulator v3), a59055ec. 18 simulated days stand for 2027; each day's weight is the number of 2027 days in its class (`sim/evidence/typed_days.py`). Annual figures are weighted averages per day, or pooled shares. Targets are from `sim/evidence_targets.csv`; ranges and tolerances there are drafts until the evidence report's ids and grades are filled in.
+Simulator: the final rebuild (simulator v3), a59055ec (596fdc66 changes only text). 18 simulated days stand for 2027; each day's weight is the number of 2027 days in its class (`sim/evidence/typed_days.py`). Annual figures are weighted averages per day, or pooled shares. Targets are from `sim/evidence_targets.csv`; ranges and tolerances there are drafts until the evidence report's ids and grades are filled in.
 
 ## Targets against the weighted year
 

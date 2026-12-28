@@ -20,7 +20,7 @@
 
 ## Bulk data: download from GitHub and run your own analysis
 
-- One day's files: https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_<date>.zip (12–19 MB each; uncompressed CSVs inside, records.csv about 78 MB for March 3). The dates are in the runs page and the manifest.
+- One day's files: https://raw.githubusercontent.com/jas0nmjames/playground/main/mapping-synthetic-transactions/data/runs/v2/medianville_<date>.zip (16–23 MB each; uncompressed CSVs inside, records.csv about 85 MB for March 3). The dates are in the runs page and the manifest.
 - [Run manifest](https://medianville.jasonjames.works/data/runs/manifest.json), with sizes and SHA-256
 - [The March month](https://github.com/jas0nmjames/playground/releases/download/medianville-v2-month-2027-03/medianville_2027-03_month.zip), about 460 MB: 31 days carried day to day ([what's in it](https://medianville.jasonjames.works/agents/month.md))
 - [systems-lens/blocks.json](https://medianville.jasonjames.works/systems-lens/blocks.json): the mapped blocks, circumstances and loops as data

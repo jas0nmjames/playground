@@ -12,25 +12,25 @@ Packed 2026-11-21 in Claude Code on Jason's Mac, on branch `medianville-v2-phase
 
 | Date | Kind of day | Weather | Weight (days of 2027) | Records | Zip | SHA-256 |
 |---|---|---|---|---|---|---|
-| Wed, Mar 3 | Baseline day | ordinary | — | 219,013 | 20.0 MB | `0949415aa68a…` (was `d32acd682a48…`) |
-| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 137,481 | 15.6 MB | `fbcaf242d308…` (was `2db133e600af…`) |
-| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 173,124 | 17.0 MB | `5625518b1b7d…` (was `6ab3806d26e7…`) |
-| Sat, Oct 9 | Saturday | ordinary | 52.00 | 146,166 | 16.0 MB | `45b4840b6ed0…` (was `26831f2c8346…`) |
-| Sun, Oct 10 | Sunday | ordinary | 52.00 | 156,252 | 16.4 MB | `9cad9bcd2a2a…` (was `e8ad4c548bc5…`) |
-| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 195,101 | 18.3 MB | `b58224e0eccc…` (was `5b65a8a94af0…`) |
-| Wed, Sep 1 | SSI day | ordinary | 11.00 | 258,978 | 21.7 MB | `9f7c856b8b42…` (was `b52f8cd3aea3…`) |
-| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 216,259 | 19.6 MB | `623c5e8c0f0b…` (was `8a5e75199762…`) |
-| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 217,112 | 19.3 MB | `3992f3c784a7…` (was `fe3a36169e56…`) |
-| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 222,902 | 19.6 MB | `82f0431d00bb…` (was `f4042764f321…`) |
-| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 215,972 | 19.3 MB | `a3e90a3af5b2…` (was `95186fd77773…`) |
-| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 267,446 | 21.5 MB | `d1994f481e0b…` (was `d5269c4dff78…`) |
-| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 293,141 | 22.6 MB | `61c028c10201…` (was `e3f8c1f28934…`) |
-| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 198,747 | 18.3 MB | `9bf400cb4b6e…` (was `28d7edfb6c89…`) |
-| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 200,773 | 18.6 MB | `d2a3421845df…` (was `48f22fb7d30d…`) |
-| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 206,536 | 18.8 MB | `6632d6918290…` (was `10a9e52eaba3…`) |
-| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 188,857 | 17.8 MB | `7b889c0e76e4…` (was `190cfd5f3828…`) |
-| Tue, Jan 19 | Storm | storm | 1.36 | 152,769 | 16.0 MB | `0f57e68901ce…` (was `f51776099f74…`) |
-| Thu, Jul 22 | Heat | heat | 8.27 | 162,328 | 16.9 MB | `3970fea3d6d6…` (was `e220060db66f…`) |
+| Wed, Mar 3 | Baseline day | ordinary | — | 219,013 | 19.8 MB | `11782cd9dac0…` (was `d32acd682a48…`) |
+| Mon, Jul 5 | Major holiday | ordinary | 7.00 | 137,481 | 15.6 MB | `88dee011baa1…` (was `2db133e600af…`) |
+| Mon, Oct 11 | Minor holiday | ordinary | 5.00 | 173,124 | 16.9 MB | `d8c3a1e4bb6c…` (was `6ab3806d26e7…`) |
+| Sat, Oct 9 | Saturday | ordinary | 52.00 | 146,166 | 15.9 MB | `e0f83d0432fb…` (was `26831f2c8346…`) |
+| Sun, Oct 10 | Sunday | ordinary | 52.00 | 156,252 | 16.3 MB | `376163c0818e…` (was `e8ad4c548bc5…`) |
+| Tue, Mar 2 | EITC refund wave | ordinary | 6.00 | 195,101 | 18.2 MB | `5938f9981d0f…` (was `5b65a8a94af0…`) |
+| Wed, Sep 1 | SSI day | ordinary | 11.00 | 258,978 | 21.6 MB | `430c7cff1ae7…` (was `b52f8cd3aea3…`) |
+| Wed, Nov 3 | Social Security on the 3rd | ordinary | 9.00 | 216,259 | 19.5 MB | `7c01c485114d…` (was `8a5e75199762…`) |
+| Wed, Oct 13 | Social Security Wednesday | ordinary | 12.00 | 217,112 | 19.2 MB | `c396d4b9e21d…` (was `fe3a36169e56…`) |
+| Wed, Oct 20 | Social Security Wednesday | ordinary | 12.00 | 222,902 | 19.5 MB | `9ba71ce17096…` (was `f4042764f321…`) |
+| Wed, Oct 27 | Social Security Wednesday | ordinary | 12.00 | 215,972 | 19.2 MB | `cda57766ac73…` (was `95186fd77773…`) |
+| Fri, Oct 8 | Friday payday | ordinary | 20.00 | 267,446 | 21.4 MB | `4544ba332e89…` (was `d5269c4dff78…`) |
+| Fri, Oct 15 | Friday payday | ordinary | 20.00 | 293,141 | 22.5 MB | `394fa7471736…` (was `e3f8c1f28934…`) |
+| Tue, Mar 16 | Tax-season weekday | ordinary | 34.00 | 198,747 | 18.2 MB | `dc959b8be0ed…` (was `28d7edfb6c89…`) |
+| Tue, Oct 5 | Early-month weekday | ordinary | 31.79 | 200,773 | 18.5 MB | `1ef3ae085c5c…` (was `48f22fb7d30d…`) |
+| Thu, Oct 14 | Mid-month weekday | ordinary | 32.79 | 206,536 | 18.7 MB | `7eab1ca91838…` (was `10a9e52eaba3…`) |
+| Tue, Oct 26 | Late-month weekday | ordinary | 38.79 | 188,857 | 17.7 MB | `8e2cf010e316…` (was `190cfd5f3828…`) |
+| Tue, Jan 19 | Storm | storm | 1.36 | 152,769 | 15.9 MB | `cb1dd1267714…` (was `f51776099f74…`) |
+| Thu, Jul 22 | Heat | heat | 8.27 | 162,328 | 16.8 MB | `1ca4c061cc53…` (was `e220060db66f…`) |
 
 The weights add up to 365. The full SHA-256 of each zip is in the manifest.
 
@@ -173,13 +173,15 @@ To rebuild: as in "The Dec 23 rebuild" above at the manifest's commit, then run 
 
 | | |
 |---|---|
-| Simulator | `a59055ec`, with every switch in `config.PARAMS` that was waiting: [simulator v3](../../reference/medianville-simulator-v3.md), `RECORD_FIXES`, `LOTTERY_2024`, `ONE_PLACE` and `SSI_PAY_OFFSET` |
+| Simulator | `596fdc66`, with every switch in `config.PARAMS` that was waiting: [simulator v3](../../reference/medianville-simulator-v3.md), `RECORD_FIXES`, `LOTTERY_2024`, `ONE_PLACE` and `SSI_PAY_OFFSET` |
 | Built with | Python 3.11 and numpy 2.4.6 for the days, Python 3.13.18 and zlib 1.3 for the zips, Linux, in a Claude Code cloud session on branch `claude/project-thread-inu55c`; about 70 s a day, four at a time |
 | Checks | [Scorecard](../../sim/evidence/results/v3_final_typed_days_2027/evidence_checks.md): every measured target is in range but one, rural thefts against suburban (0.26, target 0.35 to 0.65), which rests on very few records. All 43,521 households have a home in their own district on every day. The baseline day holds exactly 320 hand-written records, and only `records.csv` and `summary.md` differ from the same day without them. All 19 stable-block sidecars are header-only |
 
 **What changed in the days.** March 3 goes from 212,795 records to 219,013. Everyone in the city is new: households are closer to their real size (102,282 residents, group quarters included), jobs and pay follow the Census Bureau's survey, and five gaps by race and sex that surveys find are in the run. School days missed for ordinary reasons are "excused" instead of failed (786 on March 3). Attempts that failed or were abandoned over the year go from 1.62% to 1.41% ([equity audit](../../reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
 
 **The hand-written sample.** All 320 were drawn again and written from each record's facts. Two fresh readers checked every one against its facts; 15 were corrected. Their notes also led to two fixes in the simulator's own wording, made before the days were built: an eviction notice for people who own their home is now a foreclosure notice, and WIC formula is turned away at the register only for families with a baby.
+
+**A second pass on the words.** After the days were first built, the evals' fresh reader found generated descriptions that contradicted their record. About 135 stock phrases and 15 hand-written texts were corrected and the 19 days simulated again: every other column of `records.csv`, and every other file, came out identical ([details](../../reference/medianville-final-rebuild.md)).
 
 **Found on the way.** Visits planned for later in the day (legal aid, free tax help, energy assistance, the WIC clinic, market tokens) could be recorded at the wrong organization, and a divorce could retain an immigration firm. Both are fixed; `sim/tests/test_late_org.py` checks the first.
 

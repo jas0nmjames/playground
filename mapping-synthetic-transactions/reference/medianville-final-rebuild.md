@@ -47,12 +47,14 @@ The addresses, buses, block households and 320 records are in the repo. If nothi
 - **The data dictionary** was 7 characters under its limit. It now has the new columns and `card_timing.csv`, and splits into a second page.
 - **Tests** that described the old city: the household counts by day, the pinned one-day run and those naming a switch as off.
 - **Visits recorded at the wrong organization,** found while drawing the final 320. Legal aid, free tax help, energy assistance, the WIC clinic and market tokens are planned early and written later in the day, and took whichever organization came last. A divorce could also retain an immigration firm.
+- **Stock phrases that contradicted their record.** The [evals](medianville-project-plan.md) had a fresh reader compare 120 generated descriptions with their records, and 26 didn't match: "paid in quarters" on a card payment, "forty dollars" on a $100 withdrawal, "evening of job applications" at 1:30 PM. About 135 phrases in `text_lib.py` now say only what is true for everyone they can be used for, talk of money running out is kept to homes under $60,000 a year, and a caregiver's words for the person they help follow the household list. Fifteen of the hand-written texts were corrected the same way. Only the two text columns changed on the 19 days. The 26 of 120 stays the evals' first result.
 - **Two wordings the fresh readers caught:** an eviction notice for people who own their home, and WIC formula turned away for families with no baby.
 
 ## Known and left alone
 
 - One of 293 school buses spins quickly in a small turning circle on its way to school (three of 281 in the days before). `tests/viewer/buses.test.cjs` looks at one trip in 40 and passes.
-- Some templated parking records say "by app" when the payment was cash.
+- Some part-time workers lose very little when a shift is cut: on March 3, 18 of 207 lost hours work out to less than $7.25 an hour. The simulator divides a year's pay by 2,080 hours, whatever the person's hours are.
+- A few organizations don't suit the job, such as a concrete company fixing an electrical panel.
 - Rent, coverage, tax credits and SSI that don't fit a household are listed in the [README](../README.md) under "What the simulator still gets wrong".
 
 ## Wording that changed with the days

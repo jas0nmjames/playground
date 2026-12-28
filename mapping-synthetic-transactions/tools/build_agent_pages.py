@@ -327,7 +327,7 @@ DICT = {
         ("record_id", "One row per transaction, encounter or job attempt. `R` and 7 digits; the table is in time order. Ids start again at R0000001 in every run (and every day of the month), so name a record by its run and id.", "prompt, day README, month record"),
         ("timestamp_local", "When the record started (the explorer's \"Started\"), as `YYYY-MM-DDTHH:MM:SS` on the simulated date. The engine keeps every record inside the day's 1,440 minutes.", "explorer, engine.py"),
         ("record_type", "One of 12 kinds (values below). The prompt lists them without defining each.", "prompt"),
-        ("job_category", "`category.kind`, for example `food.grocery_snap_purchase`. 383 distinct on the v2 baseline day (367 in v1). Categories below.", "v1 README, summary"),
+        ("job_category", "`category.kind`, for example `food.grocery_snap_purchase`. 399 distinct on the v2 baseline day (367 in v1). Categories below.", "v1 README, summary"),
         ("job_statement", "\"When [situation], I want to [motivation], so I can [outcome].\" Written from the actor's point of view, in plain words. Templated, except the hand-written records.", "prompt, v1 README"),
         ("actor_person_id", "A person id (`P…`). The prompt writes `job_statement` from the actor's point of view; no fuller definition is written down.", "v1 README, prompt"),
         ("household_id", "A household id (`H…`), as in households.csv: the actor's household unless the record names another. Empty when no household takes part, mostly business-to-business records and business taxes.", "v1 README, engine.py"),
@@ -336,7 +336,7 @@ DICT = {
         ("beneficiary_person_id", "The person the job was done for, when the record names one: a child's school meal, a parent's prescription, the actor themselves. The record-reading tool labels it \"For\" when it differs from the actor. Empty on most records (about two in three on the baseline day).", "sample_records.py, engine.py"),
         ("district", "District code, D1 to D6 (table below).", "prompt"),
         ("channel", "in_person, online, app, phone, mail or automatic.", "prompt"),
-        ("payment_method", "cash, debit, credit, prepaid, ebt_snap, ebt_cash, wic, check, ach, p2p_app, bnpl, money_order, paycard, payroll_deduction, insurance or none.", "prompt"),
+        ("payment_method", "cash, debit, credit, prepaid, ebt_snap, ebt_cash, wic, check, ach, p2p_app, bnpl, money_order, paycard, payroll_deduction, insurance or none. For SNAP spending, also filter record_type to `benefit_redemption`: the monthly SNAP deposits are `ebt_snap` too, as `benefit_issuance`.", "prompt"),
         ("amount_gross", "The face amount, in dollars: the price including sales tax and before fees; for a transfer the amount moved; for a prescription the cash price; for a public service the full cost of providing it.", "v1 README"),
         ("amount_paid_by_user", "What left the person's pocket, fees included (often 0).", "v1 README, prompt"),
         ("amount_paid_by_third_party", "What an insurer, program or agency paid.", "v1 README"),
@@ -439,7 +439,7 @@ DICT = {
         ("reconciles", "yes when `open_net + inflows − outflows` equals `close_net` to within 6 cents. \"The money reconciles.\"", "output.py, day README"),
         ("snap_open", "The SNAP balance at the start of the day.", "output.py"),
         ("snap_close", "The SNAP balance at the end of the day.", "output.py"),
-        ("could_cover_400_emergency", "yes or no. The SHED anchor: 63% of adults would cover a $400 emergency with cash or its equivalent; the run solves a liquid-funds threshold ($4,263 on the baseline day) or $400 free on a card paid in full.", "output.py, summary"),
+        ("could_cover_400_emergency", "yes or no. The SHED anchor: 63% of adults would cover a $400 emergency with cash or its equivalent; the run solves a liquid-funds threshold ($3,370 on the baseline day) or $400 free on a card paid in full.", "output.py, summary"),
     ],
     "card_timing.csv": [
         ("record_id", "The card payment, as in records.csv. Only payments where timing matters have a row: gas pumps, tips added later, and debit purchases by accounts that ran low.", "cardtiming.py"),
@@ -548,7 +548,7 @@ def data_dictionary(m):
                "| Circumstance | letters and a number, per block | `EC1`, `DH1` | blocks.json `contexts[].id`; the D… ids are the district tier |\n"
                "| Evidence | `E` + 3 digits | `E009` | evidence/evidence.csv on GitHub (third-party material) |\n")
     out.append("## Districts\n")
-    out.append("Shares are the prompt's targets; the baseline day's are in its summary (30.5 / 19.7 / 21.6 / 14.3 / 7.9 / 6.0%). "
+    out.append("Shares are the prompt's targets; the baseline day's are in its summary (30.4 / 20.2 / 21.8 / 14.1 / 7.7 / 5.8%). "
                "Each district has one mapped block in the systems lens.\n")
     out.append("| Code | District | Share of residents | Character | Mapped block |\n|---|---|---|---|---|")
     bmap = {b["district"]: b for b in blocks["blocks"]}
