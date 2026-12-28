@@ -91,7 +91,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-28 | [#314](https://github.com/jas0nmjames/playground/pull/314) | The 19 published days rebuilt on simulator v3 ([5.23](../decisions.md#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026)) |
 | 2026-12-28 | [#317](https://github.com/jas0nmjames/playground/pull/317) | Four checks of the city, with the misses published ([2.16](../decisions.md#216-four-checks-of-the-finished-city-with-the-misses-published)) |
 | 2026-12-28 | [#318](https://github.com/jas0nmjames/playground/pull/318) | The site opens on September 1, over leafy streets ([3.98](../decisions.md#398-the-site-opens-on-september-1-over-leafy-streets)) |
-| 2026-12-28 | this release | v8 frozen in the archive, the release named and its share image replaced |
+| 2026-12-28 | [#319](https://github.com/jas0nmjames/playground/pull/319) | v8 frozen in the archive, the release named and its share image replaced |
 
 ## Who did what
 
