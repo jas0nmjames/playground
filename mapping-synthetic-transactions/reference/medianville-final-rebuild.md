@@ -25,6 +25,8 @@ The addresses, buses, block households and 320 records are in the repo. If nothi
 
 **The block households are picked once.** The pick reads the day's records, and records depend on addresses, so picking again after step 3 gives different households. Don't repeat step 2.
 
+**Run step 3 once more after step 6,** with `--fresh-households` and no `--zip`. The addresses come out the same, and `assignment.json` then names all 19 days (`sim/tests/test_addresses.py --run-slow` checks it).
+
 **September 1 matters in step 3.** Seasonal farm workers' housing isn't occupied on March 3, so those households get no address from that day alone.
 
 ## What the build confirmed

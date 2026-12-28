@@ -47,7 +47,7 @@ def doubled(d):
 
 @pytest.fixture(scope="module")
 def days(tmp_path_factory):
-    return day(tmp_path_factory.mktemp("off")), day(tmp_path_factory.mktemp("on"), ONE_PLACE=True)
+    return day(tmp_path_factory.mktemp("off"), ONE_PLACE=False), day(tmp_path_factory.mktemp("on"), ONE_PLACE=True)
 
 
 def test_far_fewer_people_are_in_two_places(days):
