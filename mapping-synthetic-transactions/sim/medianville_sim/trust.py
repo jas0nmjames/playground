@@ -268,7 +268,7 @@ class _Day:
             return ("she", "her") if q.sex == "F" else ("he", "him")
         nearby = lambda r, q: r[25] == "walk" and r[22] <= 40 and 540 <= r[1] <= 1200
         for r, q in take(self.poisson(PACKAGES_A_DAY), nearby):
-            r[4] = "When a package lands next door and nobody is home, I want to take it in, so I can hand it over tonight."
+            r[4] = "When a package lands next door and nobody is home, I want to take it in, so I can hand it over when they are back."
             r[30] = "Took in a delivery for a neighbor and brought it over later."
             _lens(r)
         carded = lambda r, q: 15 <= r[22] <= 90 and 540 <= r[1] <= 1140 and q.wallet is not None and (q.wallet.cc_limit > 0 or q.wallet.bank is not None)

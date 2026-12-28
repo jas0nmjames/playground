@@ -17,7 +17,7 @@ R0064643|I get to school|have breakfast before class|start the day full|A 7-year
 R0069608|it is a school day|ride the bus and be in class|learn with the rest of fourth grade|A fourth grader spent the day at Kettle Creek Elementary School. The day cost the district about $103.60.
 R0072297|it is a school day and we have no car|walk to school|be there for third grade|A third grader walked to Lakeshore Elementary School (Hospital Hill), 1.8 miles there and back.
 R0073869|the car battery is dead|get a tow and a repair this morning|have the car back for work|Eze Transmission & Brake dealt with a dead battery for $312.59 after a 49-minute wait.
-R0074236|the high school needs people at the concession stand|take a shift|lend a hand where I live|A 76-year-old man gave nearly two and a half hours to running a concession stand at Ashford High School (Dunmore).
+R0074236|the high school needs people at the concession stand|take a shift|lend a hand where I live|A 76-year-old man gave nearly two and a half hours to setting up a concession stand at Ashford High School (Dunmore).
 R0075183|I am working to get stronger|make it to physical therapy|keep moving at 86|A session at Hospital Hill Physical Therapy cost $82.73. Medicare and a Medigap plan paid all of it.
 R0076353|someone in my family is in jail|put a little money on their account|have them call home|An 81-year-old veteran sent $25.00 through ConnectInside and paid a $3.95 fee on top.
 R0077078|we find an apartment to apply for|pay the application fee|have a chance at the place|A $60.00 application fee to Hospital Hill Rentals LLC was declined. There was not enough in the account.
@@ -43,7 +43,7 @@ R0085163|the reading list comes out|order my textbooks|be ready for class|A 21-y
 R0085527|the shelves need filling|buy stock from the wholesaler|keep my shop open for business|A small business owner bought $1,874.43 of inventory at Kowalczyk Import Foods Wholesale.
 R0085544|I report a scam to my bank|get my $85 back|put it behind me|First Medianville Bank – Courthouse Square closed the claim on a debit card payment. None of the $85 came back.
 R0086204|the growers association needs help with an event|give some of my morning|be useful while I look for work|An unemployed man walked over and spent 84 minutes working an event for Tolliver County Growers Association.
-R0086344|I am offered ten more hours at the car wash|take them and still keep our rent subsidy|afford the place we live|A 20-year-old turned down about $67.31 of work at SudsRunner Car Wash – Eastgate, because the pay could have cost the household its rent subsidy.
+R0086344|I am offered more hours at the car wash|take them and still keep our rent subsidy|afford the place we live|A 20-year-old turned down about $67.31 of work at SudsRunner Car Wash – Eastgate, because the pay could have cost the household its rent subsidy.
 R0086756|we are out of milk and bread|make a quick stop at the store|get us through to the next big shop|A production worker spent $10.69 on milk, bread and an extra or two at Tillbrook Foods – Northside.
 R0086855|the tank is getting low|put in twenty dollars|get around for a few more days|A janitor paid $20.00 cash for gas at Old Depot Gas & Grocery.
 R0087315|a relative needs help with pills and bills|drive over and sit down with him|know he is managing|A 70-year-old woman drove 65 miles there and back to help a 66-year-old relative sort pills and pay bills.
@@ -52,7 +52,7 @@ R0088505|my family needs someone to watch my grandson|be the one who comes over|
 R0089345|I have my counseling session|talk from home|keep working through things|A 76-year-old woman had a 55-minute session by app with Stillwater Behavioral Health (Midtown). Her part was $30.00.
 R0089791|my prescription is ready|pick it up at the drugstore|keep up my treatment|Medicaid covered the $7.41 for a tree trimmer's generic at Dunmore Drug. He paid nothing.
 R0090124|I am scammed through a payment app|get my $873 back|make up for what I lost|Palmo wrote to a 97-year-old woman that her claim was closed. None of the $873 came back.
-R0090219|my car will not start|get to my shift anyway|keep my hours|A home health aide lost four hours at Evergreen Home Health, about $25.05, when the car would not start.
+R0090219|my car will not start|get to my shift anyway|keep my hours|A home health aide lost about $25.05 in pay at Evergreen Home Health when the car would not start.
 R0090611|I am scammed through a payment app|have the money returned|breathe easier|Palmo returned all $1,967 to a woman who had been scammed.
 R0091174|I have an hour to myself|get my nails done|feel looked after|A manicure at Lotus Nails & Spa (Ashford East) came to $84.93 with tip, after a 20-minute wait.
 R0092554|my car will not start|ask a neighbor for a jump|get going again|A neighbor got a 72-year-old woman's car started with jumper cables.
@@ -65,7 +65,7 @@ R0094815|we have a trip in mind|get my passport application in|have it in time t
 R0095199|I need a coat and some kitchen things|look for them secondhand|get more for my money|A student spent $19.01 at Second Go Thrift – Northside, 34 miles there and back.
 R0095539|I have a carpentry job lined up|buy the materials|start on time|A 22-year-old carpenter spent $419.50 on building materials at Kettleman Home Center – Garfield Park.
 R0096358|the electrician sends a bill|have it paid|keep the building in good repair|Ashford Arms Apartments paid Nakamura Electric $191.82 by check for maintenance.
-R0096834|I am at the register with our WIC foods|have every item go through|get home with all of it|The jar of peanut butter was two ounces too big to ring up as WIC-approved at Dunmore Hometown Grocery.
+R0096834|I am at the register with our WIC foods|have every item go through|get home with all of it|The WIC-approved peanut butter was out at Dunmore Hometown Grocery, and a jar two ounces bigger would not ring up.
 R0097067|we need a few things for the house|stop at the store|have them for tonight|A quick stop at Tillbrook Foods – Mill Street came to $25.23.
 R0097570|I have a trip planned|turn in my passport application|have it approved in time|A production worker's passport photo was turned down for a shadow at the Eastgate post office. She will have to come back.
 R0097694|my prescription is ready|pick it up in town|stay well on my own|Medicare's drug plan paid $18.79 for an 87-year-old veteran's generic at Linden Pharmacy – Dunmore. He paid nothing.
@@ -77,4 +77,4 @@ R0100835|I fall behind on the power bill|have the help I applied for go to the p
 R0103980|I am sued over a debt|sit down with a legal aid lawyer|know what my choices are|A single mother who works as a cook got free advice about a debt lawsuit at Legal Aid of the Three Rivers after a 28-minute wait.
 R0104041|my supervision fee is due and I have no car|take the bus and pay it|stay in good standing|A mother rode the bus 21 miles there and back to pay a $55.00 supervision fee.
 R0104203|the club bill comes|pay it online|keep our membership|A 73-year-old retiree paid Stonebridge Country Club $838.57 for the month's dues and dining minimum.
-R0105439|I am at the register with our WIC foods|have the milk go through with the rest|get everything in one trip|The organic milk would not ring up as WIC-approved at Mill Street Market.
+R0105439|I am at the register with our WIC foods|have the milk go through with the rest|get everything in one trip|The WIC-approved milk was out at Mill Street Market, and the organic milk would not ring up in its place.

@@ -4,10 +4,10 @@ R0151946|our clinic has room for more patients|run an ad in the local paper|fill
 R0152280|someone in my family is in jail|add money to their account|hear from them|A registered nurse sent $40.00 through ConnectInside and paid a $5.95 fee on top.
 R0152900|I have jewelry to buy|go to a jeweler across town|see it before I pay|A bricklayer spent $198.46 at Halloran Fine Jewelry, 45 miles there and back.
 R0153711|the contractor finishes a repair|have the bill paid|keep the homes in good shape|Kettle Creek Mobile Home Community paid Petrov Homes $280.05 by check for maintenance.
-R0154650|I am at the register with our WIC foods|have the milk go through|bring it home to my kids|The register at Tillbrook Foods – Dunmore rejected the organic milk, and it went back on the shelf.
+R0154650|I am at the register with our WIC foods|have the milk go through|bring it home to my kids|The WIC-approved milk was out at Tillbrook Foods – Dunmore. The register rejected the organic milk, and it went back on the shelf.
 R0155279|I get a paper check and have no bank account|cash it at the store|have my pay today|A middle school teacher cashed a $1,276.91 paycheck at Oxbow Supercenter – Fox Hollow for a $4.00 fee.
 R0156229|I need cash|take out $100|have some money for the week|The ATM turned down a $100 withdrawal from a 19-year-old college student. Her balance was too low.
-R0156294|one of my tickets wins|get paid at the counter|add it to what I have|Lantern Fuel & Go – Eastgate paid $15 in cash on a winning ticket to a mother who gets child support and SNAP.
+R0156294|one of my tickets wins|get paid at the counter|add it to what I have|Lantern Fuel & Go – Eastgate paid $15 in cash on a winning ticket.
 R0156768|clients pay their bills by card|have the money come in|keep my practice going|A 70-year-old attorney took in $2,873.08 for the day and paid $83.62 in card fees.
 R0156933|clients pay me for sessions|have the money go to my bank|support myself on my own work|A 62-year-old counselor received $3,631.50 in client payments by bank transfer, with no fee.
 R0157101|I need some cash|take it out at my bank|have it on hand|A 60-year-old retiree withdrew $100 at First Medianville Bank – Courthouse Square.
@@ -46,7 +46,7 @@ R0187091|I stop at the gas station|pick up some lottery tickets|dream a little|A
 R0187926|I am out of work|send out applications tonight|get back to earning|A 42-year-old man spent 75 minutes sending three job applications online.
 R0188322|the phone bill comes|pay it by check|keep the line on|An executive's household mailed Vireo Wireless a check for $57.06, plus 78 cents for the stamp.
 R0188752|the car payment comes due|pay it online|keep the loan on track|A 68-year-old property tax assessor paid $555.41 on a car loan from First Medianville Bank.
-R0190092|I get hungry and live close by|get it at the burger place|have a hot meal|A 66-year-old woman on SSI spent $15.46 at Burger Depot – Dunmore, just down the road.
+R0190092|I get hungry and live close by|get it at the burger place|have a hot meal|A 66-year-old woman spent $15.46 at Burger Depot – Dunmore, just down the road.
 R0190592|the association dues come up|mail a check|stay current on the house|A software developer mailed $110.00 in homeowner association dues, plus 78 cents for the stamp.
 R0191276|my paycheck looks low|add up my hours|see what I am owed|A medical receptionist's check was $1,635.57 before taxes. Her hours came to $1,844.47, so it was $208.90 short.
 R0191749|I have a little to spare this month|move it to savings|be ready for a surprise|A 63-year-old retiree moved $250 into savings at Three Forks Credit Union – Midtown.

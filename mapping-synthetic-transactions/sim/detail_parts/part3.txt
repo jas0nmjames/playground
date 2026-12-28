@@ -11,7 +11,7 @@ R0113221|I need cash and this is the nearest machine|take out $20|have it on me|
 R0113660|I keep my money on a prepaid card|load my cash onto it|pay for things without carrying cash|A 24-year-old student living in a treatment center loaded $100 at Lantern Fuel & Go – Midtown for a $3.95 fee.
 R0115166|one of my tickets wins|get paid right there|enjoy a small win|Lantern Fuel & Go – Eastgate paid a public school teacher $25 in cash on a winning ticket.
 R0116841|my first card is declined at the jeweler's|try another one|still bring it home|A credit card went through for a $164.25 purchase at Oyelaran Jewelers after the first try was declined.
-R0117261|the growing season is coming|get crop protection on our credit line|have it here when we need it|Kettle Creek Mushroom Farm put $34,345.24 of crop protection from Prairie Ag Supply on its operating line of credit.
+R0117261|the farm needs crop protection|get it on our credit line|have it here when we need it|Kettle Creek Mushroom Farm put $34,345.24 of crop protection from Prairie Ag Supply on its operating line of credit.
 R0118550|the high school needs help at the concession stand|work a shift|do something for the town|A 70-year-old man spent over two hours at the Ashford High School (Dunmore) concession stand.
 R0118876|I need a few things|order them online|skip the trip|A nurse case manager placed a $21.54 order on Shopvale.
 R0118991|my doctor sends me to a specialist|be seen today|get some answers|A 53-year-old woman waited 38 minutes at Mill Street Internal Medicine Associates – Ashford Mills. Medicaid paid the $445.14.
@@ -57,7 +57,7 @@ R0140674|the firm needs new clients|run an ad on local television|grow the firm|
 R0140930|school lets out|be there to pick up my son|get him home|A retail supervisor waited 13 minutes in the pickup line at Stonebridge Elementary School (Hospital Hill).
 R0141330|school lets out|pick up my daughter|have her home safe|A mother spent 24 minutes picking up her 11-year-old at Prairie Crossing Middle School (Southgate).
 R0143386|I need a little cash|take out $20|get through today|The ATM turned down a $20 withdrawal from an unemployed woman. Her balance was too low.
-R0143963|I go to pick up a prescription|pay what I expected|start the medicine|The price at Linden Pharmacy – Ashford East was $345.48, more than he expected. He left without the prescription.
+R0143963|I go to pick up a prescription|pay what I expected|start the medicine|His share at Linden Pharmacy – Ashford East was $345.48 of a $421.32 cash price, more than he expected. He left without the prescription.
 R0144196|we need a few groceries|use the SNAP that is left|get us to the next deposit|A mother in a family of five spent the last $15.04 of their SNAP at Oxbow Supercenter – Stonebridge.
 R0144486|I shop at the farmers market|swap some SNAP for tokens|buy from the farm stands|A pharmacy technician turned $20 of SNAP into tokens at the Medianville Winter Farmers Market.
 R0144754|I have work of my own to do|buy supplies with cash|have them ready for tomorrow|A security guard with a family of five and side work paid $83.39 for supplies at Oxbow Supercenter – Kettle Creek.
@@ -74,5 +74,5 @@ R0148344|our cattle are ready|sell them at the Wednesday auction|bring money in 
 R0148770|a charity I care about asks for help|give online|do my part|A 46-year-old woman gave $100.00 to a national charity.
 R0148859|I need a few things and take the bus to the store|pay with my prepaid card|bring them home|A $10.71 purchase at Lantern Fuel & Go – Riverfront was declined. There was not enough on the card.
 R0149956|one of my tickets wins|cash it before I leave|walk out with the money|Addis Market & Spice paid a plumber $20 in cash on a winning ticket.
-R0150799|my Medicaid renewal comes due|finish the packet online|stay covered|A 66-year-old man spent 45 minutes completing a Medicaid renewal online.
+R0150799|my Medicaid renewal comes due|finish the packet online|have it done before the deadline|A 66-year-old man spent 45 minutes completing a Medicaid renewal online.
 R0151113|a bike in our house needs work|have the tube and brake pads replaced|have a way to get around without a car|A school cook in a family without a car got a ride to Riverfront Bike Works and paid $82.41.

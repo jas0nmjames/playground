@@ -155,7 +155,7 @@ class Sim:
         rng = self.rng
         commuting = P.works and P.shift and not P.wfh and P.shift[0][0] > 0
         t = max(280, P.shift[0][0] - P.cm - 6) if commuting else rng.randint(450, 720)
-        why = rng.choice(["a dead battery", "a dead battery", "a starter that only clicked", "a flat tire found in the driveway", "an empty tank and no cash for gas until payday"])
+        why = rng.choice(["a dead battery", "a dead battery", "a starter that only clicked", "a flat tire found in the driveway", "an empty tank and no money for gas"])
         W = P.wallet
 
         def run(t=t):

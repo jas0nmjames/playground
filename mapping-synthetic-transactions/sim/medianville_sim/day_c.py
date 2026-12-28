@@ -516,7 +516,7 @@ def hold(sim, P, H, org, kind, wr, cat="care_and_household", matter="", drop=.24
         talk = 0
     sim.emit(t, "non_monetary_job" if oc == "completed" else "failed_attempt", cat, kind, P, H, P, org, ben=ben, channel="phone", tmin=w + talk, wait=w, outcome=oc,
              lens=lens, fr=(("language",) if (H.lep and rng.random() < .3) else ()), ctx=dict(org=org.name if hasattr(org, "name") else "", matter=matter,
-                                                                                               reason={"abandoned": rng.choice(["the call dropped after the hold", "the hold outlasted the lunch break", "the line said to call back later and hung up"]),
+                                                                                               reason={"abandoned": rng.choice(["the call dropped after the hold", "the hold went on too long", "the line said to call back later and hung up"]),
                                                                                                        "rescheduled": rng.choice(["the agent needed a document uploaded first", "the right department was closed for the day", "a callback was promised within two days"]),
                                                                                                        "completed": ""}[oc]))
     return oc
