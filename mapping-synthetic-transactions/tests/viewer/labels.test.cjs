@@ -8,7 +8,7 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
   try {
     const cams = {
       default: async () => {},
-      downtown: (p) => p.evaluate(() => { const D = H.BOARD.districts, k = Object.keys(D).find((d) => /downtown/i.test(D[d].name)), [x, z] = H.W2({ x: D[k].label[0], y: D[k].label[1] }); App.cam.x = x; App.cam.z = z; App.cam.zoom = 3; }),
+      downtown: (p) => p.evaluate(() => { const D = H.BOARD.districts, k = Object.keys(D).find((d) => /downtown/i.test(D[d].name)), [x, z] = H.W2({ x: D[k].label[0], y: D[k].label[1] }); App.cam.x = x - 1; App.cam.z = z + 1; App.cam.zoom = 3; }), // a little to the south-west, where the Civic Center's name is in view
       whole: (p) => p.evaluate(() => { App.cam.x = 0; App.cam.z = 0; App.cam.zoom = App.ZMIN; }),
       lowtilt: (p) => p.evaluate(() => { App.cam.zoom = 1.2; MiniView.tilt(13 - MiniView.angle().pitch, true); }),
       turned180: (p) => p.evaluate(() => { MiniView.resetAngle(); MiniView.turn(Math.PI, true); App.cam.zoom = 1.2; }),

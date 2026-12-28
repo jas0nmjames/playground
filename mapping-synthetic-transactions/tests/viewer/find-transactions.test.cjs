@@ -27,6 +27,7 @@ assert.deepStrictEqual(two.find('food bank'), [0, 1, 2, 4]); assert.deepStrictEq
 assert.deepStrictEqual(near('bank food'), [1, 2], 'no phrase: one field with both'); assert.deepStrictEqual(near('bus fast'), [0], 'neither: the words anywhere');
 assert.deepStrictEqual(near('food ban'), [1], 'half a word still finds it'); assert.deepStrictEqual(near('bank'), [0, 1, 2, 4], 'one word is as before');
 assert.deepStrictEqual(near('back pay'), [], 'back pay is a name: a friend paid back is not it');
+const trip = ['Drove 39 miles there and back to pay the loan', 'Got back pay from the shop']; const three = S.textIndex(); for (const t of trip) three.add(t); three.done(); assert.deepStrictEqual(three.find('back pay', (i) => trip[i]), [1], 'nor is a trip back to pay');
 assert.deepStrictEqual(S.idQuery('p012345'), { kind: 'person', name: 'P012345', ref: 'P012345' });
 
 // ---- the page ----
