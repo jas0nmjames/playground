@@ -465,7 +465,6 @@ a.go { text-decoration:none; }
   #clock { font-size:18px; min-width:0; }
   #play { width:40px; height:40px; }
   #speedseg label { padding:4px 9px; font-size:13px; min-width:36px; }
-  #speedseg .u { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } /* "1", "5", "20 min/s" on screen; full names for screen readers */
   .tlwrap { flex-basis:100%; min-width:0; }
 }
 /* the switch: two real buttons, one pressed */
@@ -786,10 +785,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <button id="play" aria-label="Pause"><svg class="pi" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="10.5" y="3" width="3.5" height="12" rx="1" fill="currentColor"/></svg><svg class="pl" hidden width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3l10 6-10 6z" fill="currentColor"/></svg></button>
   <fieldset class="seg" id="speedseg">
     <legend>Playback speed</legend>
-    <input type="radio" name="speed" id="slive" value="live"><label for="slive">Live</label>
-    <input type="radio" name="speed" id="s1" value="1" checked><label for="s1">1<span class="u"> min/s</span></label>
-    <input type="radio" name="speed" id="s5" value="5"><label for="s5">5<span class="u"> min/s</span></label>
-    <input type="radio" name="speed" id="s20" value="20"><label for="s20">20 min/s</label>
+    <input type="radio" name="speed" id="x1" value="1" checked><label for="x1" title="Real time: one minute a minute">1×</label>
+    <input type="radio" name="speed" id="x10" value="10"><label for="x10" title="The day in about two and a half hours">10×</label>
+    <input type="radio" name="speed" id="x100" value="100"><label for="x100" title="The day in about 14 minutes">100×</label>
+    <input type="radio" name="speed" id="x1000" value="1000"><label for="x1000" title="The day in about a minute and a half">1000×</label>
   </fieldset>
   <div class="tlwrap">
     <div class="timeline"><canvas id="hist" aria-hidden="true"></canvas><input id="tl" type="range" min="0" max="1439" step="1" value="480" aria-label="Time of day" aria-describedby="tl-help"></div>
@@ -1927,24 +1926,22 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const esc = (s) => String(s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const debugOn = /[?&#]debug\b/.test(location.search + location.hash);
-  // Live: the simulated day runs at the visitor's own time of day, one minute a minute
-  const LIVE = 1 / 60;
-  const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
-  // where a visit with no time in its link opens (Jason, Dec 23): 7:30 AM, in daylight with the school walks and buses under way, playing
-  // at 1 min/s; Live (the visitor's own clock at real speed) is one tap away in the speed menu. OPEN_DARK_ONLY = true would keep Live
-  // for daytime visitors and open at 7:30 AM only when their clock is in the dark (H.dark > 0.5, about 6:30 PM to 6:30 AM).
-  // On a day whose sun is up later than that (autumn, the January storm), it opens about 35 minutes after sunrise, so it is still daylight.
-  const OPEN_AT = Math.max(7.5 * 60, Math.round((MVDay.D.rise + 0.6) * 12) * 5), OPEN_DARK_ONLY = false;
-  const openLive = OPEN_DARK_ONLY && H.dark(nowMinutes()) <= 0.5;
+  // Speeds are times real time: 1× is one simulated minute a minute. Not "Live" (Jason, Dec 27): the city is made up, so nothing here is live.
+  // S.speed is in simulated minutes a second
+  const TIMES = [1, 10, 100, 1000], REAL_TIME = 1 / 60;
+  // where a visit with no time in its link opens (Jason, Dec 23 and 27): 7:30 AM, in daylight with the school walks and buses under way,
+  // playing in real time. On a day whose sun is up later than that (autumn, the January storm), it opens about 35 minutes after sunrise,
+  // so it is still daylight.
+  const OPEN_AT = Math.max(7.5 * 60, Math.round((MVDay.D.rise + 0.6) * 12) * 5);
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
-  // simulated minutes, so Live shows where the last few minutes of the city's activity went; the marks can be clicked,
-  // and hovering one draws its path again. At 5 or 20 min/s a mark is gone in a blink. A failure raises a red flag at
+  // simulated minutes, so at 1× the city shows where the last few minutes of the city's activity went; the marks can be clicked,
+  // and hovering one draws its path again. At 100× or more a mark is gone in a blink. A failure raises a red flag at
   // its place, which comes down FAIL_HOLD simulated minutes after the latest failure there, and never sooner than
   // FAIL_HOLD_SEC real seconds, so flags stay long enough to see and tap at fast speeds.
   const MARK_MIN = 3, FAIL_HOLD = 8, FAIL_HOLD_SEC = 4, FLAG_DOWN_SEC = 0.7;
 
   const S = {
-    t: openLive ? nowMinutes() : OPEN_AT, playing: !rmQuery.matches, speed: openLive ? LIVE : 1, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
+    t: OPEN_AT, playing: !rmQuery.matches, speed: REAL_TIME, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
     filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
@@ -2107,7 +2104,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       return performance.now() - this.touchedAt < 6000 || (smallScreen() && $('#rail').classList.contains('open'));
     },
     // iOS Safari treats a tap as a hover, and sends no click, when new buttons appear on the page just after the finger
-    // lands (WebKit's content-change check). At 5 and 20 min/s the feed added rows every frame, even in the closed drawer
+    // lands (WebKit's content-change check). At fast speeds the feed added rows every frame, even in the closed drawer
     // off screen, so taps on Pause, the speeds and most other controls were lost while it played. The feed stays still
     // while a finger is down and for a moment after, and doesn't touch the page at all while the drawer hides it.
     hidden() { return smallScreen() && !$('#rail').classList.contains('open'); },
@@ -3681,7 +3678,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // the day picker, just before it opens the other day: cover the page, which is about to lose its picture
   const SPEED_KEY = 'medianville-speed-kept';
   App.leaveFor = (label) => {
-    try { sessionStorage.setItem(SPEED_KEY, String(S.speed)); } catch (e) { /* the new day opens at the usual speed */ }
+    try { sessionStorage.setItem(SPEED_KEY, String(Math.round(S.speed / REAL_TIME))); } catch (e) { /* the new day opens at the usual speed */ }
     if (!TOUCH) return;
     const c = document.createElement('div'); c.className = 'leaving'; c.setAttribute('role', 'status'); c.textContent = `Opening ${label}…`; document.body.appendChild(c);
     App.leave();
@@ -4031,8 +4028,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     $$('input[name="blur"]').forEach((i) => i.addEventListener('change', () => { S.blur = i.value; views.mini && views.mini.setBlur(i.value); }));
     $$('input[name="speed"]').forEach((i) => i.addEventListener('change', () => {
-      if (i.value === 'live') { S.speed = LIVE; seek(nowMinutes()); say(`Live: playing at real speed from ${H.fmt(S.t)}.`); }
-      else S.speed = +i.value;
+      S.speed = +i.value * REAL_TIME;
     }));
     $('#play').addEventListener('click', () => setPlaying(!S.playing));
     $('#zin').addEventListener('click', () => active().zoomAt(1.25)); $('#zout').addEventListener('click', () => active().zoomAt(1 / 1.25));
@@ -4385,12 +4381,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let heldOpen = false;
   function showPlayback() {
     setPlaying(S.playing); $('#clock').textContent = H.fmt(S.t);
-    $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
+    $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs(+i.value * REAL_TIME - S.speed) < 1e-6));
   }
   {
     const hp = Hash.parse(); heldOpen = !hp.lens && (hp.t != null || !!(hp.record || hp.household || hp.person || hp.org || hp.place));
     if (heldOpen) { S.playing = false; if (hp.t != null) S.t = clamp(hp.t, 0, 1439); }
-    try { const v = +sessionStorage.getItem(SPEED_KEY); sessionStorage.removeItem(SPEED_KEY); if ([LIVE, 1, 5, 20].includes(v)) S.speed = v; } catch (e) { /* the usual speed */ }
+    try { const v = +sessionStorage.getItem(SPEED_KEY); sessionStorage.removeItem(SPEED_KEY); if (TIMES.includes(v)) S.speed = v * REAL_TIME; } catch (e) { /* the usual speed */ }
     showPlayback();
   }
 

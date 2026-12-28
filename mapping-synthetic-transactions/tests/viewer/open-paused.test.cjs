@@ -25,9 +25,9 @@ const { chromium, serve, open } = require('./helper.cjs');
     await p.route('**/*.zip', () => {}); // the day stays on its way: a slow frame here would starve it, and leaving mid-load must be quiet too
     const settled = async () => { await p.waitForFunction(() => window.App && App.views.mini && document.getElementById('runpick').dataset.ready, null, { timeout: 60000 }); await p.waitForTimeout(1500); };
     await p.goto(url + '?intro=0&run=v2-2027-07-05#view=mini&t=700'); await settled(); assert.strictEqual((await p.evaluate(() => __bar)).length, 1, 'one state from first to last: ' + JSON.stringify(await p.evaluate(() => __bar)));
-    for (const [id, value] of [['slive', 'live'], ['s20', '20']]) {
+    for (const [id, value] of [['x10', '10'], ['x1000', '1000']]) {
       await p.evaluate((i) => document.getElementById(i).click(), id);
-      const day = id === 'slive' ? 'v2-2027-09-01' : 'v2-2027-07-05';
+      const day = id === 'x10' ? 'v2-2027-09-01' : 'v2-2027-07-05';
       await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.evaluate((d) => { const s = document.getElementById('runpick'); s.value = d; s.dispatchEvent(new Event('change', { bubbles: true })); }, day)]);
       await settled(); const bar = await p.evaluate(() => __bar);
       assert.ok(bar.length === 1 && bar[0].startsWith(value + ' Play '), 'the new day keeps the speed, paused, from the first paint: ' + JSON.stringify(bar));
