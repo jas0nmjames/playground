@@ -72,6 +72,26 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-26 | [#289](https://github.com/jas0nmjames/playground/pull/289) | Release checks: the lens's own page fits a phone, and the release texts brought up to date |
 | 2026-12-26 | [#291](https://github.com/jas0nmjames/playground/pull/291) | The milestone gets its name |
 | 2026-12-26 | [#293](https://github.com/jas0nmjames/playground/pull/293), [#294](https://github.com/jas0nmjames/playground/pull/294) | Viewer v8 reaches `main`, and its commit and date are filled in |
+| 2026-12-26 | [#290](https://github.com/jas0nmjames/playground/pull/290) | An ordinary absence from school isn't a failure ([5.21](../decisions.md#521-an-ordinary-absence-from-school-is-not-a-failure)) |
+| 2026-12-26 | [#292](https://github.com/jas0nmjames/playground/pull/292), [#295](https://github.com/jas0nmjames/playground/pull/295) | The data explorer compares a day with an ordinary weekday, then all 19 days at once ([3.81](../decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday)), ([3.82](../decisions.md#382-all-19-days-at-once-one-subject-at-a-time)) |
+| 2026-12-26 | [#296](https://github.com/jas0nmjames/playground/pull/296), [#297](https://github.com/jas0nmjames/playground/pull/297) | M6 and M7 closed; the second release takes in six fidelity ideas ([5.22](../decisions.md#522-the-second-release-is-the-last-and-takes-in-the-fidelity-ideas)) |
+| 2026-12-26 | [#304](https://github.com/jas0nmjames/playground/pull/304) | Every distant building in Full scale, from one file ([3.83](../decisions.md#383-the-far-city-comes-from-one-file)) |
+| 2026-12-26 | [#300](https://github.com/jas0nmjames/playground/pull/300), [#307](https://github.com/jas0nmjames/playground/pull/307) | The 1965-90 growth era, in Full scale and the Miniature ([3.88](../decisions.md#388-the-196590-growth-era-is-built-along-the-roads)) |
+| 2026-12-26 | [#298](https://github.com/jas0nmjames/playground/pull/298), [#305](https://github.com/jas0nmjames/playground/pull/305) | Simulator v3, switched off until the rebuild ([2.14](../decisions.md#214-the-people-their-jobs-and-their-money-are-drawn-again-from-national-surveys)), ([2.15](../decisions.md#215-gaps-by-race-and-sex-are-modeled-one-mechanism-at-a-time)) |
+| 2026-12-26 | [#302](https://github.com/jas0nmjames/playground/pull/302) | City buses, school buses and trips to work ([3.89](../decisions.md#389-every-bus-meets-downtown-and-its-riders-are-matched-not-recorded)) |
+| 2026-12-26 | [#303](https://github.com/jas0nmjames/playground/pull/303), [#306](https://github.com/jas0nmjames/playground/pull/306) | Each day's own sun, season and weather, and lights that follow the records ([3.87](../decisions.md#387-each-day-has-its-own-sun-season-and-weather)), ([3.93](../decisions.md#393-the-citys-lights-follow-the-records)) |
+| 2026-12-26 | [#301](https://github.com/jas0nmjames/playground/pull/301) | The street at eye level: signs, cars and flags ([3.85](../decisions.md#385-the-street-at-eye-level-signs-name-who-is-there-and-cars-look-like-cars)), ([3.86](../decisions.md#386-on-the-street-failure-flags-are-real-flags)) |
+| 2026-12-26 | [#299](https://github.com/jas0nmjames/playground/pull/299), [#308](https://github.com/jas0nmjames/playground/pull/308) | Itemized receipts and the steps of a card payment ([3.90](../decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)), ([3.91](../decisions.md#391-a-card-payment-shows-its-steps-held-pending-posted)) |
+| 2026-12-26 | [#309](https://github.com/jas0nmjames/playground/pull/309) | Ten lens entries for the 1965-90 suburbs ([4.14](../decisions.md#414-the-196590-suburbs-get-entries-for-the-whole-district-and-a-mixed-story)) |
+| 2026-12-26 | [#310](https://github.com/jas0nmjames/playground/pull/310) | Modeled winter trees ([3.94](../decisions.md#394-a-winter-tree-is-modeled-not-cut-out-of-its-summer-crown)) |
+| 2026-12-26 | [#311](https://github.com/jas0nmjames/playground/pull/311) | One finger walks along the street ([3.95](../decisions.md#395-on-the-street-one-finger-walks)) |
+| 2026-12-27 | [#312](https://github.com/jas0nmjames/playground/pull/312) | The Systems lens beside the live city ([4.15](../decisions.md#415-in-full-scale-the-lens-opens-beside-the-live-city)) |
+| 2026-12-27 | [#315](https://github.com/jas0nmjames/playground/pull/315) | Westside Avenue's search spot fixed |
+| 2026-12-28 | [#313](https://github.com/jas0nmjames/playground/pull/313) | The iPhone crash on changing days fixed, and speeds in times real time ([3.96](../decisions.md#396-a-phone-opens-one-day-and-one-city-at-a-time)), ([3.97](../decisions.md#397-the-day-opens-in-real-time-and-speeds-are-times-real-time)) |
+| 2026-12-28 | [#314](https://github.com/jas0nmjames/playground/pull/314) | The 19 published days rebuilt on simulator v3 ([5.23](../decisions.md#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026)) |
+| 2026-12-28 | [#317](https://github.com/jas0nmjames/playground/pull/317) | Four checks of the city, with the misses published ([2.16](../decisions.md#216-four-checks-of-the-finished-city-with-the-misses-published)) |
+| 2026-12-28 | [#318](https://github.com/jas0nmjames/playground/pull/318) | The site opens on September 1, over leafy streets ([3.98](../decisions.md#398-the-site-opens-on-september-1-over-leafy-streets)) |
+| 2026-12-28 | this release | v8 frozen in the archive, the release named and its share image replaced |
 
 ## Who did what
 
@@ -79,4 +99,4 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 
 ## What it set up next
 
-The milestone stays open for its second release: the 1965-90 growth era, simulator v3 (where race and other circumstances affect what happens to people), comparing across days, the evals, lens blocks in Full scale, faster loading of distant buildings, and era detail on Light after a speed check on an iPhone ([the plan](../../reference/medianville-project-plan.md)). The README's GIFs still show v7's days; Jason skipped retaking them for v8 (Dec 26), since the city keeps changing.
+The milestone's second release, viewer v9, is "Street by street, season by season: people and their odds in finer detail" ([5.24](../decisions.md#524-v9-is-named-street-by-street-season-by-season-people-and-their-odds-in-finer-detail-and-v8-is-frozen)). Era detail on the Light quality setting was planned for it and left out. No further release is planned, and the city can still grow. The README's GIFs show earlier days of the city; Jason skipped retaking them for v8 (Dec 26).

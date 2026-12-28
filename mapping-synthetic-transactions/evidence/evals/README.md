@@ -1,4 +1,4 @@
-# Evals of the final city
+# Four checks of the city
 
 Four checks of the city as published, run December 28, 2026, on the 19 rebuilt days. The scorecard (`sim/evidence/checks.py`) compares the city with figures the simulator was adjusted to meet. These ask what that can't: whether each life is possible, whether the city matches figures it was never fitted to, whether the writing holds up, and whether an agent can answer from the data. The pass marks were proposed by Claude and set before the results; they are not published standards. The eight figures and the 20 questions were agreed by Jason on December 27.
 
