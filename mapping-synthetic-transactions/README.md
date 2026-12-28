@@ -95,7 +95,7 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 **Lights that follow the records.** After dark, homes without power are dark for as long as their outage record says, businesses go dark when they close, and homes with a night worker keep other hours ([3.93](story/decisions.md#393-the-citys-lights-follow-the-records)). Which window is lit, and how many by the hour, are drawing choices.
 
-**Playback speed.** The day opens at 7:30 a.m. (a little later when the sun rises late), playing at 1 minute a second. Live jumps to your own clock and plays at real speed; 5 and 20 minutes a second go faster.
+**Playback speed.** The day opens at 7:30 a.m. (a little later when the sun rises late), playing at 1×, which is real time. 10×, 100× and 1000× go faster from the moment you're at; 1000× plays the whole day in about a minute and a half.
 
 ![Playback in Live at 7:41 a.m., when the city is taking children to school; the pointer switches to 5 and then 20 minutes a second, and drags the timeline into the evening.](readme-media/04-speed.gif)
 
@@ -138,6 +138,8 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 ![From household H22924's day, What shaped this household's day opens the systems lens over the paused city, on Fox Hollow across the outer suburbs. Pointing at each of the six layers in the list, from Today down to Historical, lifts it in the drawing.](readme-media/07-lens.gif)
 
 **What helped, and where the selected record sits.** A switch in the lens shows what hurt a place, what helped it, or both: each block lists housing vouchers, help between households and other things that absorbed a friction beside the ones that caused it ([4.10](story/decisions.md#410-what-helped-behind-a-switch-in-the-lens-dec-16-2026)). On a phone the lens is a full-height stack with a bottom sheet ([4.12](story/decisions.md#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). On a laptop its layers and loops sit in a drawer behind a Layers button, which leaves the drawing more room ([4.13](story/decisions.md#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026)). In the Miniature, the selected record's or household's block is outlined on the board, or its district's cells when the record is off the blocks, and the Open in systems lens button shows the counts per layer ([4.11](story/decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026)).
+
+**Beside the city, in Full scale.** Select a transaction or a household on a mapped block and the block's homes are tinted inside an outline. Open in systems lens then opens a panel beside the street, a half-height sheet on a phone, and the city plays on. It lists the layers around that transaction. Pick one that touches a building, a road or an area, and the camera goes there and lights it in the layer's color. History is told in the panel and never written on the streets, and Open the full stack brings up the whole drawing ([4.15](story/decisions.md#415-in-full-scale-the-lens-opens-beside-the-live-city)).
 
 [Try it →](https://medianville.jasonjames.works/#lens=larkin/district)
 

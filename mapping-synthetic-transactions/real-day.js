@@ -154,6 +154,11 @@
     _who: { get() { const i = this._i; return { age: D.age[i], dis: D.dis[i], baby: D.baby[i] === 1, seed: D.seed[i] }; } },
   });
 
+  // the page is being left: let go of the day, so a browser that keeps the old page around doesn't keep its records too. Everything goes,
+  // not just the records: any one of the functions the day put on H keeps all of the day's tables in reach
+  let gone = false; // a day still on its way when the page is left just stops
+  H.dropDay = () => { gone = true; D = null; TAGS = null; for (const k of Object.keys(H)) delete H[k]; };
+
   // ---------- build ----------
   async function build(b, prog, REP) {
     const plan = H.plan, tiles = H.tiles;
@@ -486,6 +491,7 @@
       status({ state: 'real', n: day.records.length, date: day.date });
       loadLegs(sel, day).then((L) => { if (L) H.legs = L; }, (e) => console.warn('legs.csv did not load; Full scale shows the records alone', e));
     } catch (e) {
+      if (gone) return;
       console.error(e);
       status({ state: 'failed', msg: String(e.message || e) });
     }

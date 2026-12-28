@@ -1,5 +1,5 @@
 // Taps at fast playback on iPhone (Dec 16): iOS Safari sends no click when new buttons appear on the page just after a
-// finger lands, and at 5 and 20 min/s the Activity feed added rows every frame, even in the closed drawer off screen, so
+// finger lands, and at fast speeds the Activity feed added rows every frame, even in the closed drawer off screen, so
 // Pause, the speeds and most controls stopped answering. The feed now leaves the page alone while the drawer hides it,
 // and holds still while a finger is down and for 400 ms after it lifts.
 const assert = require('assert');
@@ -18,8 +18,8 @@ const rowsAdded = (page, frames) => page.evaluate(async (n) => {
       const { page, log } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true });
       await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
       await page.waitForFunction(() => window.App && App.S.view === 'mini' && App.views.mini, null, { timeout: 120000, polling: 500 });
-      await page.tap('label[for=s20]'); await page.waitForTimeout(1500);
-      assert.strictEqual(await page.evaluate(() => App.S.speed), 20, 'the tap picks 20 min/s');
+      await page.tap('label[for=x1000]'); await page.waitForTimeout(1500);
+      assert.strictEqual(await page.evaluate(() => Math.round(App.S.speed * 60)), 1000, 'the tap picks 1000×');
       const closed = await rowsAdded(page, 6);
       console.log('phone, drawer closed, rows added over 6 frames:', closed);
       assert.strictEqual(closed, 0, 'no feed rows while the drawer hides it');
@@ -29,9 +29,9 @@ const rowsAdded = (page, frames) => page.evaluate(async (n) => {
       assert.ok(shown > 0, 'opening the drawer shows the latest records');
       await page.tap('#drawer-close'); await page.waitForTimeout(800);
       await page.tap('#play'); await page.waitForTimeout(800);
-      assert.strictEqual(await page.evaluate(() => App.S.playing), false, 'Pause answers at 20 min/s');
-      await page.tap('label[for=slive]'); await page.waitForTimeout(800);
-      assert.ok(await page.evaluate(() => App.S.speed < 1), 'Live answers');
+      assert.strictEqual(await page.evaluate(() => App.S.playing), false, 'Pause answers at 1000×');
+      await page.tap('label[for=x1]'); await page.waitForTimeout(800);
+      assert.ok(await page.evaluate(() => App.S.speed < 1), '1× answers');
       assert.deepStrictEqual(log.errors.filter((e) => !/WebGL/.test(e)), [], 'no page errors');
       await page.context().close();
     }
@@ -40,7 +40,7 @@ const rowsAdded = (page, frames) => page.evaluate(async (n) => {
       const { page, log } = await open(url, browser, { width: 1366, height: 1024, hasTouch: true });
       await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
       await page.waitForFunction(() => window.App && App.S.view === 'mini' && App.views.mini, null, { timeout: 120000, polling: 500 });
-      await page.click('label[for=s20]'); await page.waitForTimeout(1500);
+      await page.click('label[for=x1000]'); await page.waitForTimeout(1500);
       const free = await rowsAdded(page, 4);
       await page.evaluate(() => document.getElementById('play').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })));
       const down = await rowsAdded(page, 4);
