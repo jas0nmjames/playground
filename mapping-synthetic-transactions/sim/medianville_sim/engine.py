@@ -7,7 +7,7 @@ import numpy as np
 from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult, side_rng
 from . import text as TX
 
-from . import cardtiming, habits, mapmiles, worked
+from . import cardtiming, habits, mapmiles, oneplace, worked
 from .blocks import COLS as BLOCK_COLS
 
 COLS = ["record_id", "timestamp_local", "record_type", "job_category", "job_statement", "actor_person_id", "household_id",
@@ -78,6 +78,7 @@ class Sim:
         # daily-life switches: usual places (habits.py), map positions (mapmiles.py, set by main.build), pump holds
         # (cardtiming.py) and what the legs need to know about bus rides (trips.py)
         self.placeless = False                          # trust.py sets it while it writes
+        self.engaged = {}                               # what each person is in the middle of (oneplace.py)
         self.usual, self.habit_n, self.geo = {}, {}, None
         self.holds, self.pumps, self.hold_caused = {}, {}, {}
         self.rides, self.no_bus, self.school_hours = {}, {}, {}
@@ -154,7 +155,7 @@ class Sim:
         rng = self.rng
         commuting = P.works and P.shift and not P.wfh and P.shift[0][0] > 0
         t = max(280, P.shift[0][0] - P.cm - 6) if commuting else rng.randint(450, 720)
-        why = rng.choice(["a dead battery", "a dead battery", "a starter that only clicked", "a flat tire found in the driveway", "an empty tank and no cash for gas until payday"])
+        why = rng.choice(["a dead battery", "a dead battery", "a starter that only clicked", "a flat tire found in the driveway", "an empty tank and no money for gas"])
         W = P.wallet
 
         def run(t=t):
@@ -175,7 +176,7 @@ class Sim:
                          wait=rng.randint(25, 80), related=i, quiet_fail=0.0, fr=("price_spike",))
             else:
                 amt = round(rng.uniform(14, 38) * (1.6 if H.district in ("D5", "D6", "D3") else 1.0), 2)
-                self.pay(t + rng.randint(8, 20), P, H, W, None, "transportation", "ride_hail_trip", amt, channel="app", ctx=dict(why=why), tmin=rng.randint(15, 35),
+                self.pay(t + rng.randint(8, 20), P, H, W, None, "transportation", "ride_hail_trip", amt, channel="app", ctx=dict(why=why, org=self.X["x_ride1"].name), tmin=rng.randint(15, 35),
                          wait=rng.randint(6, 22), related=i, quiet_fail=0.0, to=self.X["x_ride1"])
             if commuting and P.emp != "self_employed" and P.wsched != "fixed" and rng.random() < .45:
                 hrs = rng.choice([1, 1.5, 2, 4, 8])
@@ -292,6 +293,11 @@ class Sim:
         t = int(max(0, min(1439, t)))
         if wait > tmin:          # time_minutes counts the wait (v2 phase 5: about 5,200 records a day had a wait longer than their time)
             tmin = tmin + wait
+        if P is not None and self.cfg.get("ONE_PLACE"):
+            if mode == "car" and P.hh.vehicles == 0:          # a caregiver from another household, whose own home has no car
+                mode = "ride_from_family_or_friend"
+            if channel == "in_person" and rtype != "b2b":
+                oneplace.note(self, P, kind, t, int(tmin))
         F = list(dict.fromkeys(fr))
         if fee > 0 and "fee" not in F:
             F.append("fee")
@@ -487,7 +493,11 @@ class Sim:
                 if rng.random() < .6:
                     meths.insert(k, m)
             c2 = dict(ctx)
-            c2["reason"] = {"outage": "the card readers were down", "other": rng.choice(["the chip would not read", "the bank flagged the charge for review", "the card on file had expired", "the terminal timed out"]),
+            at_counter = channel == "in_person"          # no chip and no terminal in an online payment
+            glitch = (["the chip would not read", "the bank flagged the charge for review", "the card had expired", "the terminal timed out"] if at_counter else
+                      ["the card number was entered wrong" if channel in ("online", "app", "phone") else "the card on file had been replaced", "the bank flagged the charge for review",
+                       "the card on file had expired", "the payment page timed out" if channel in ("online", "app") else "the payment system timed out"])
+            c2["reason"] = {"outage": "the card readers were down" if at_counter else "the payment system was down", "other": rng.choice(glitch),
                             "insufficient_funds": ("the card was over its limit" if m == "credit" else "there was not enough in the account")}[why]
             c2["method"] = m
             last_fail = self.emit(t, "failed_attempt", cat, kind, P, H, P, to, ben, channel=channel, method=m, gross=total, tax=tax,

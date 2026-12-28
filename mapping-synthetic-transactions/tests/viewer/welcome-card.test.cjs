@@ -19,8 +19,8 @@ const SHOTS = process.env.SHOTS;
       await page.click('#intro-follow');
     }
     await page.waitForFunction(() => document.getElementById('intro').hidden, null, { timeout: 30000 });
-    const d = await page.evaluate(() => ({ hh: App.S.hhDay, playing: App.S.playing, t: App.S.t, last: Math.max(...H.records.filter((r) => r.household_id === 'H40186').map((r) => r._t)), text: document.getElementById('rail').innerText }));
-    assert.ok(d.hh === 'H40186' && !d.playing && Math.abs(d.t - d.last) < 1, 'their day is open, paused after its last record');
+    const d = await page.evaluate(() => ({ hh: App.S.hhDay, playing: App.S.playing, t: App.S.t, last: Math.max(...H.records.filter((r) => r.household_id === 'H08529').map((r) => r._t)), text: document.getElementById('rail').innerText }));
+    assert.ok(d.hh === 'H08529' && !d.playing && Math.abs(d.t - d.last) < 1, 'their day is open, paused after its last record');
     assert.ok(/Child care payment/.test(d.text) && /Declined/i.test(d.text), 'the two records on the card are in the sheet');
     if (SHOTS) { await page.waitForTimeout(3000); await page.screenshot({ path: `${SHOTS}/follow-${w}.jpg`, quality: 88 }); }
     if (mob) { // reopened as About, on a short phone screen
@@ -37,9 +37,9 @@ const SHOTS = process.env.SHOTS;
     if (SHOTS) { await page.waitForTimeout(2000); await page.evaluate(() => document.getElementById('intro-lens').scrollIntoView({ block: 'center' })); await page.screenshot({ path: `${SHOTS}/lensline-${w}.jpg`, quality: 88 }); }
     await page.click('#intro-lens');
     await page.waitForFunction(() => App.Lens.on && App.Lens.ready, null, { timeout: 60000 });
-    const st = await page.evaluate(() => ({ intro: document.getElementById('intro').hidden, cur: App.Lens.cur, district: App.Lens.block(App.Lens.cur.block).district, own: H.party.get('H40186').dist, ctx: document.getElementById('lens-ctx').textContent }));
+    const st = await page.evaluate(() => ({ intro: document.getElementById('intro').hidden, cur: App.Lens.cur, district: App.Lens.block(App.Lens.cur.block).district, own: H.party.get('H08529').dist, ctx: document.getElementById('lens-ctx').textContent }));
     console.log('lens', w, JSON.stringify(st));
-    assert.ok(st.intro && st.district === 'D6' && st.own === 'D6' && st.cur.district && st.cur.hhId === 'H40186', "the lens is open on the household's own district");
+    assert.ok(st.intro && st.district === 'D1' && st.own === 'D1' && st.cur.district && st.cur.hhId === 'H08529', "the lens is open on the household's own district");
     if (SHOTS) { await page.waitForTimeout(2500); await page.screenshot({ path: `${SHOTS}/lens-${w}.jpg`, quality: 88 }); }
     await page.evaluate(() => document.getElementById('lens-back').click());
     assert.ok(await page.evaluate(() => !App.Lens.on && document.getElementById('intro').hidden), 'Back returns to the city, not the card');

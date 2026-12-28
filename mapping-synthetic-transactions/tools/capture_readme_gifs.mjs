@@ -423,13 +423,13 @@ const SCENES = {
   },
   '02-household': {
     seconds: 12, tol: 7,
-    url: (base) => viewer(base, '', 'record=R0112759'), // H22924's declined $100 ATM withdrawal at 12:28 p.m. (the Dec 23 rebuild, decision 5.14)
-    async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0112759' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
+    url: (base) => viewer(base, '', 'record=R0126211'), // H17413's declined $29.20 purchase at 1:30 p.m. (the final rebuild)
+    async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0126211' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
     async run(page) {
       await sleep(2600);
-      // scrub the timeline to 6:35 p.m., past the abandoned fast food at 6:30
+      // scrub the timeline to 6:35 p.m., past the groceries he couldn't cover at 3:58
       const tl = await spot(page, '#tl'), at = (m) => tl.left + 8 + (tl.w - 16) * (m / 1439);
-      await moveTo(page, at(748), tl.y, 700); await drag(page, at(1115), tl.y, 1500);
+      await moveTo(page, at(810), tl.y, 700); await drag(page, at(1115), tl.y, 1500);
       await sleep(500);
       const go = await spot(page, '#sheet [data-hhday]', { scroll: true }); await moveTo(page, go.x, go.y, 800); await click(page);
       await sleep(900);
@@ -538,8 +538,8 @@ const SCENES = {
   },
   '07-lens': {
     seconds: 13, tol: 7,
-    url: (base) => viewer(base, '', 'household=H22924'),
-    async setup(page) { await ready(page); await waitFor(page, "App.S.hhDay === 'H22924'", 20000, 'the household day'); await place(page, 1000, 560); await sleep(800); },
+    url: (base) => viewer(base, '', 'household=H17413'),
+    async setup(page) { await ready(page); await waitFor(page, "App.S.hhDay === 'H17413'", 20000, 'the household day'); await place(page, 1000, 560); await sleep(800); },
     async run(page, cdp) {
       await sleep(1000);
       const go = await spot(page, '#sheet [data-lens]', { scroll: true }); await moveTo(page, go.x, go.y, 800); await click(page);

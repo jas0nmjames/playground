@@ -17,6 +17,14 @@ P2P_PURPOSES = [
 ]
 
 
+def law_office(sim, immigration):
+    """A law office for this matter: a divorce doesn't go to an immigration practice, nor an immigration form to another. One draw, as before;
+    a firm of the wrong kind sends the client to the next one on the list that fits."""
+    offices = sim.by_kind["law"]
+    k = offices.index(sim.rng.choice(offices))
+    return next((o for o in offices[k:] + offices[:k] if ("Immigration" in o.name) == immigration), offices[k])
+
+
 def city_events(sim, q):
     p2p(sim, q)
     life_events(sim, q)
@@ -201,6 +209,8 @@ def life_events(sim, q):
         W = kin.wallet
         ins = rng.random() < .30
         t2 = min(1150, max(560, t + rng.randint(90, 400)))
+        if sim.cfg.get("ONE_PLACE") and org.close:
+            t2 = min(t2, org.close - 75)
 
         def run(t=t2, kin=kin, p=p, org=org, total=total, W=W, ins=ins, cremation=cremation):
             ctx = dict(org=org.name, kind="cremation" if cremation else "burial with a service", amt="%.0f" % total, rel=p.rel)
@@ -249,7 +259,7 @@ def life_events(sim, q):
         errand(sim, q, P, H, org, "civic_legal", "divorce_filing_fee", float(rng.choice([232, 268, 295, 310])), rng.randint(20, 40), OFFICE, taxable=False, wait=(5, 45), ctx=dict(),
                quiet_fail=0.0, W=P.wallet)
         if rng.random() < .6 and P.wallet is not None and sim.by_kind.get("law"):
-            online(sim, q, P, H, rng.choice(sim.by_kind["law"]), "civic_legal", "attorney_retainer", float(rng.choice([1500, 2500, 3500, 5000])), taxable=False, ctx=dict(), W=P.wallet)
+            online(sim, q, P, H, law_office(sim, False), "civic_legal", "attorney_retainer", float(rng.choice([1500, 2500, 3500, 5000])), taxable=False, ctx=dict(), W=P.wallet)
     # ---- moves
     renters = [H for H in reg if H.tenure == "renter" and H.landlord is not None]
     home_c = sim.by_kind["home_center"]
@@ -458,6 +468,8 @@ def civic(sim, q):
         H = P.hh
         form, fee = rng.choice([("a naturalization application (N-400)", 710.0), ("a work permit renewal (I-765)", 470.0), ("a green card replacement (I-90)", 415.0),
                                 ("a family petition (I-130)", 625.0), ("a work permit renewal (I-765)", 470.0)])
+        if "I-765" in form and P.age >= 66 and not P.has_job:      # someone retired has no use for a work permit
+            form, fee = "a green card replacement (I-90)", 415.0
         if rng.random() < .65 and H.internet != "no":
             online(sim, q, P, H, X["x_uscis"], "civic_legal", "immigration_filing_fee", fee, taxable=False, ctx=dict(form=form), dur=(40, 110), fr=("paperwork",) + (("language",) if H.lep else ()))
         else:
@@ -465,7 +477,7 @@ def civic(sim, q):
             errand(sim, q, P, H, mo, "civic_legal", "immigration_filing_fee", fee, rng.randint(15, 30), SHOP, taxable=False, wait=(0, 15), ctx=dict(form=form, mo="1"),
                    fee=("money_order_and_certified_mail", round(rng.choice([2.1, 2.55]) + 9.65, 2)), fr=("paperwork",) + (("language",) if H.lep else ()), quiet_fail=0.0)
         if rng.random() < .4 and sim.by_kind.get("law"):
-            online(sim, q, P, H, rng.choice(sim.by_kind["law"]), "civic_legal", "immigration_attorney_consultation", float(rng.choice([100, 150, 250, 400])), taxable=False, ctx=dict(form=form))
+            online(sim, q, P, H, law_office(sim, True), "civic_legal", "immigration_attorney_consultation", float(rng.choice([100, 150, 250, 400])), taxable=False, ctx=dict(form=form))
 
 
 # ------------------------------------------------------------------------------------------ institutions
@@ -488,7 +500,7 @@ def institutions(sim, q):
             if p.cov == "medicare_medicaid_dual":
                 emit(1, "insurance_claim", "health", "nursing_home_day", p, H, org, p, ben=p, method="insurance", gross=274.0, third=274.0, payer="Medicaid nursing facility benefit",
                      fund="mixed", tmin=1440, lens=("family_care",), ctx=dict(org=org.name))
-            elif rng.random() < .30:
+            elif p.cov.startswith("medicare") and rng.random() < .30:
                 emit(1, "insurance_claim", "health", "skilled_nursing_rehab_day", p, H, org, p, ben=p, method="insurance", gross=668.0, third=668.0 if rng.random() < .5 else 451.0,
                      payer="Medicare Part A skilled nursing benefit", fund="federal", tmin=1440, ctx=dict(org=org.name))
         elif g == "jail":

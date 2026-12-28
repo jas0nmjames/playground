@@ -78,6 +78,54 @@ def skeletons(sim, HH, person, counts, type_d, race_d, agew):
         i = int(u)
         return q[i] + (q[min(len(q) - 1, i + 1)] - q[i]) * (u - i)
 
+    def aged(a, name, lo, hi, sign=1):
+        """The age of someone in the family, from the measured gap to the head's age. A draw outside lo to hi is drawn again:
+        moving it to the limit instead piled thousands of people up at exactly 18 and 99."""
+        for _try in range(40):
+            x = round(a - gap(name) * sign)
+            if lo <= x <= hi:
+                return x
+        return rng.randint(lo, max(lo, min(hi, lo + 6)))
+
+    def under(name, x):
+        """The share of a relation's measured gaps that are at most x."""
+        return sum(v <= x for v in gaps[name]) / len(gaps[name])
+
+    mids = [(a + b) / 2 for a, b in zip(froms, tos)]
+    joint = {}
+
+    def families(t, g):
+        """Who else lives there, given the head's age band. The tables hold the two apart, so a head of 25 could draw three grown
+        children. This pairs them where the ages can be true, and keeps both measured totals."""
+        if (t, g) not in joint:
+            B = T["types"][t]["by_race"][g]
+            pats, ages = [dict(zip(fields, p)) for p, _ in B["patterns"]], B["ages"]
+            sp, sa = sum(w for _, w in B["patterns"]), sum(ages)
+            m = []
+            for p, (_, w) in zip(pats, B["patterns"]):
+                row = []
+                for x, y in zip(mids, ages):
+                    can = under("adult_child", x - 18) if p["ak"] else 1.0
+                    if p["pa"]:
+                        can *= 1.0 - under("parent", x - 98)
+                    if p["cl"] and not p["ak"]:
+                        can *= under("adult_child", x - 18)
+                    if p["g"]:
+                        can *= under("grandchild", x)
+                    row.append(w / sp * y / sa * max(can, 1e-4))
+                m.append(row)
+            for _round in range(60):
+                for r, (_, w) in zip(m, B["patterns"]):
+                    s = sum(r)
+                    r[:] = [v * w / sp / s for v in r]
+                for j, y in enumerate(ages):
+                    s = sum(r[j] for r in m)
+                    if s:
+                        for r in m:
+                            r[j] *= y / sa / s
+            joint[(t, g)] = pats, [[r[j] for r in m] for j in range(len(ages))]
+        return joint[(t, g)]
+
     def other(s):
         return ("F" if s == "M" else "M") if rng.random() > .015 else s
 
@@ -88,20 +136,27 @@ def skeletons(sim, HH, person, counts, type_d, race_d, agew):
             B = T["types"][t]["by_race"][g]
             k = rng.choices(range(len(froms)), [w * agew(d, a, b - 1) for w, a, b in zip(B["ages"], froms, tos)])[0]
             a = rng.randint(max(18, froms[k]), max(18, tos[k] - 1)) if k < len(froms) - 1 else min(97, 85 + int(rng.expovariate(1 / 4.0)))
-            pat = dict(zip(fields, rng.choices([p for p, _ in B["patterns"]], [w for _, w in B["patterns"]])[0]))
+            pats, fit = families(t, g)
+            pat = rng.choices(pats, fit[k])[0]
+            if pat["ak"] or pat["cl"]:
+                a = a if a >= 34 else rng.randint(34, 44)      # the few the pairing cannot place
+            if pat["g"]:
+                a = a if a >= 38 else rng.randint(38, 50)
             H = sim.new_household(d, t)
             H.race = RACES[g]
             HH.append(H)
             sex = "F" if rng.random() < B["female"] else "M"
             person(H, a, sex, "head")
             if pat["sp"] or pat["up"]:
-                person(H, max(18, round(a - gap("partner") * (1 if sex == "M" else -1))), other(sex), "spouse" if pat["sp"] else "unmarried_partner")
+                person(H, aged(a, "partner", 18, 97, 1 if sex == "M" else -1), other(sex), "spouse" if pat["sp"] else "unmarried_partner")
             grown = []
             for _i in range(pat["ak"]):
-                grown.append(max(18, min(a - 15, round(a - gap("adult_child")))))
+                grown.append(aged(a, "adult_child", 18, a - 15))
                 person(H, grown[-1], rng.choice("MF"), "adult_child")
             if pat["cl"]:
-                person(H, max(18, round((grown[0] if grown else a - gap("adult_child")) + rng.gauss(0, 3))), rng.choice("MF"), "child_in_law")
+                x = grown[0] if grown else aged(a, "adult_child", 18, a - 15)
+                y = next((v for v in (round(x + rng.gauss(0, 3)) for _try in range(40)) if v >= 18), x)
+                person(H, y, rng.choice("MF"), "child_in_law")
             ages = []
             if pat["k"]:
                 w = kid_ages[k] or next(x for x in kid_ages if x)
@@ -114,16 +169,15 @@ def skeletons(sim, HH, person, counts, type_d, race_d, agew):
             for x in sorted(ages, reverse=True):
                 person(H, x, rng.choice("MF"), "child")
             for _i in range(pat["g"]):
-                x = round(a - gap("grandchild"))
-                person(H, x if 0 <= x <= 25 else rng.randint(0, 17), rng.choice("MF"), "grandchild")
+                person(H, aged(a, "grandchild", 0, min(25, a - 30)), rng.choice("MF"), "grandchild")
             for _i in range(pat["pa"]):
-                person(H, min(99, max(a + 16, round(a - gap("parent")))), "F" if rng.random() < .72 else "M", "parent")
+                person(H, aged(a, "parent", a + 16, max(a + 16, 98)), "F" if rng.random() < .72 else "M", "parent")
             for _i in range(pat["sib"]):
-                person(H, max(18, round(a - gap("sibling"))), rng.choice("MF"), "sibling")
+                person(H, aged(a, "sibling", 18, 95), rng.choice("MF"), "sibling")
             for _i in range(pat["oth"]):
-                person(H, min(95, max(0, round(a - gap("other")))), rng.choice("MF"), "other_relative")
+                person(H, aged(a, "other", 0, 95), rng.choice("MF"), "other_relative")
             for _i in range(pat["non"]):
-                person(H, min(95, max(18, round(a - gap("nonrelative")))), rng.choice("MF"), "roommate")
+                person(H, aged(a, "nonrelative", 18, 95), rng.choice("MF"), "roommate")
 
 
 # ------------------------------------------------------------------ 3. race, language, schooling, disability, service

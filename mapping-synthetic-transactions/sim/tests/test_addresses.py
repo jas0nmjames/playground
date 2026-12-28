@@ -310,7 +310,7 @@ def test_rerun_is_byte_identical_without_random_or_the_simulator(tmp_path):
     guard = tmp_path / "guard.py"
     guard.write_text(IMPORT_GUARD % (os.path.join(REPO_DIR, "tools"), TOOL))
     out = tmp_path / "out"
-    run_tool([sys.executable, "-I", str(guard), "--out", str(out)], seed=0)
+    run_tool([sys.executable, "-I", str(guard), "--fresh-households", "--out", str(out)], seed=0)
     same_outputs(out)
 
 
@@ -343,7 +343,7 @@ def scrambled_zip(src, dst):
 @pytest.mark.slow
 def test_scrambled_days_in_reverse_order_give_the_same_bytes(tmp_path):
     """The reviewer's mutation test: the step reads only the allowed tables and fields, in any day and row order."""
-    args = [sys.executable, TOOL, "--out", str(tmp_path / "out")]
+    args = [sys.executable, TOOL, "--fresh-households", "--out", str(tmp_path / "out")]
     for z in reversed(v2_zips()):
         dst = tmp_path / os.path.basename(z)
         scrambled_zip(z, dst)

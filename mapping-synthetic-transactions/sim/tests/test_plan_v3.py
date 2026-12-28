@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from plan_common import DISTRICTS, PLAN, PLAN_DIR, PLAN_V2_DIR, addresses, assignment, buildings, by_id, in_poly, org_sites, read_csv, spec
+from plan_common import DISTRICTS, PLAN, PLAN_DIR, PLAN_V2_DIR, buildings, by_id, in_poly, org_sites, read_csv, spec
 
 pytestmark = pytest.mark.skipif(PLAN != "v3", reason="plan-v3 only")
 PLACE = ("x", "z", "ry", "w", "d", "h", "kind", "model", "recipe", "era_kit", "use")
@@ -49,19 +49,9 @@ def test_only_the_suburbs_change(old):
         assert {i for i, b in new.items() if b["district"] == d} == {i for i, b in old.items() if b["district"] == d}, d
 
 
-def test_addresses_move_once_and_only_where_the_building_went(old):
+def test_organizations_stay_where_the_building_stands():
+    """Households are drawn afresh on plan v3 (simulator v3 made everyone new); organizations keep the building plan v2 gave them."""
     new = by_id()
-    before = {r["household_id"]: r for r in read_csv(os.path.join(PLAN_V2_DIR, "addresses.csv"))}
-    moved = 0
-    for r in addresses():
-        o = before[r["household_id"]]
-        assert r["district"] == o["district"], r
-        if o["building_id"] in new:
-            assert (r["building_id"], r["unit"]) == (o["building_id"], o["unit"]), r
-        else:
-            moved += 1
-    kept = assignment()["kept_from"]
-    assert moved == kept["households_moved"] and len(before) == moved + kept["households_kept"]
     sites = {r["org_id"]: r for r in read_csv(os.path.join(PLAN_V2_DIR, "org_sites.csv"))}
     for r in org_sites():
         if sites[r["org_id"]]["building_id"] in new:

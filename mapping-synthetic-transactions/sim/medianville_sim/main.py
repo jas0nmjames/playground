@@ -8,7 +8,7 @@ from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
 from .mapmiles import Geo
-from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, people_v3, trust
+from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, oneplace, people_v3, trust
 
 
 def build(cfg, log=print):
@@ -84,6 +84,8 @@ def simulate(sim, log=print):
         day_d.business_day(sim)
     except ImportError:
         pass
+    if sim.cfg.get("ONE_PLACE"):
+        oneplace.settle(sim)
     n_help = help_jobs.run_day(sim)   # last, on its own streams: every record above is exactly as before
     if n_help:
         log("  help between households: %d records" % n_help)

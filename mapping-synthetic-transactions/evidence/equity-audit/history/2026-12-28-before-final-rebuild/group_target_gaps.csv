@@ -1,0 +1,18 @@
+target_id,group,metric,real_value,run_value,run_minus_real,status,comparability
+G01,White (non-Hispanic),unbanked households,1.9,4.0,2.1,gap,household rate by race of the head; matches the survey's unit
+G02,Black (non-Hispanic),unbanked households,10.6,4.1,-6.5,gap,same
+G03,Hispanic,unbanked households,9.5,4.5,-5.0,gap,same
+G04,American Indian or Alaska Native,unbanked households,12.2,2.5,-9.7,gap,same; the run has 243 AIAN heads of household so this group's rate is noisy
+G05,Asian (non-Hispanic),unbanked households,,4.7,,open,same
+G06,White,adults who could not cover a $400 emergency in cash,27,34.9,7.9,gap,SHED is adults and counts cash or equivalent; the run is a household and counts liquid balances at the close of the day
+G07,Black,adults who could not cover a $400 emergency in cash,60,36.7,-23.3,gap,same
+G08,Hispanic,adults who could not cover a $400 emergency in cash,54,36.0,-18.0,gap,same
+G09,Asian,adults who could not cover a $400 emergency in cash,23,37.5,14.5,gap,same
+G10,All adults,adults who could not cover a $400 emergency in cash,37,35.5,-1.5,gap,same
+G11,Women and men,$400 emergency by sex,,,,open,cut from the microdata by whoever fetches it; plan I2a lists it
+G12,Hispanic,median household income,70950,77058.0,6108.0,gap,"CPS household income 2024 dollars, nationwide; the run is 2027 households at Medianville's own scale"
+G13,All households,median household income,83730,78015.5,-5714.5,gap,same
+G14,Asian; White non-Hispanic; Black,median household income,,,,open,same
+G15,White families,median net worth,332000,,,no_run_measure,"the ledger holds liquid money only, so net worth cannot be measured until v3 (I4)"
+G16,Black families,median net worth,37000,,,no_run_measure,same
+G17,All groups,home ownership by race,,,,open,"owner share of households in the run is by district, not race"

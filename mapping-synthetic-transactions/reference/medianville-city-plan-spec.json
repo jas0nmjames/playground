@@ -9804,21 +9804,21 @@
  "addressing": {
   "universe": {
    "household_ids": 43521,
-   "baseline_rows": 43499,
+   "baseline_rows": 43500,
    "seasonal_only": {
-    "count": 22,
-    "first": "H43500",
+    "count": 21,
+    "first": "H43501",
     "last": "H43521",
     "district": "D6",
     "type": "group_quarters:h2a_worker_housing"
    },
    "rows_by_day": {
     "2027-01-19": 43477,
-    "2027-03-02": 43499,
-    "2027-03-03": 43499,
-    "2027-03-16": 43499,
-    "2027-07-05": 43515,
-    "2027-07-22": 43515,
+    "2027-03-02": 43500,
+    "2027-03-03": 43500,
+    "2027-03-16": 43500,
+    "2027-07-05": 43516,
+    "2027-07-22": 43516,
     "2027-09-01": 43521,
     "2027-10-05": 43521,
     "2027-10-08": 43521,
@@ -9831,7 +9831,7 @@
     "2027-10-20": 43521,
     "2027-10-26": 43521,
     "2027-10-27": 43521,
-    "2027-11-03": 43506
+    "2027-11-03": 43508
    },
    "month": "the March 2027 month uses the baseline's 43,499 rows on every day (month run record: \"People, households, jobs and bills stay the same all month\")",
    "stable_fields_checked": "district, household_type, housing_tenure, size, monthly_housing_cost and annual_income are identical for every id on every v2 day it appears; group-quarters facility likewise; organizations.csv has the same ids, names, types and districts on all 19 days (3 rows vary in size_employees and notes, e.g. O1583)"

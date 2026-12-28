@@ -2,8 +2,8 @@
 import math
 from .config import SALES_TAX, TRANSIT_SERVED, PART_B_DEDUCTIBLE, PART_D_OOP_CAP, side_rng
 from .engine import ANY, DAY, EVE, GAS, OFFICE, SHOP, LUNCH, MORN, MEAL, AFT, NIGHT
-from .day_a import push
-from . import cardtiming, habits, mapmiles
+from .day_a import push, subtract
+from . import cardtiming, habits, lottery, mapmiles, oneplace
 
 # Bus and paratransit, set from NTD 2025 (sources/raw/ntd, Master sheet of the September 2026 monthly ridership file):
 # agencies in urbanized areas of 50,000-400,000 people, trip-weighted. Bus: $8.74 operating cost and $0.79 in fares per
@@ -95,13 +95,13 @@ def bus_ride(sim, q, P, H, t, o_d, d_d, purpose="errand", to=None, frm=None, bac
                  fund="mixed", imputed=TRANSIT_COST, tmin=ride, wait=rng.randint(2, 14), miles=round(one_way, 1), mode="transit",
                  lens=("land_use",), related=rel, ctx=dict(purpose=purpose, fare="%.2f" % paid, reduced="1" if reduced and paid else "", free="1" if not fare else ""))
         sim.rides[i] = (P.pid, purpose, getattr(place, "oid", ""), back)      # for legs.csv (trips.py)
-    push(q, t, run)
+    oneplace.push_free(sim, q, t, P, run, close=LAST_BUS if hours else 1440)
     return True
 
 
 def errand(sim, q, P, H, org, cat, kind, amt, dur, prefs, taxable=True, wait=(0, 6), ctx=None, W=None, fr=(), lens=(), allow_partial=False,
            fee=None, anchor=None, chained=None, rtype="purchase", third=0.0, payer="", fund="", defer=0.0, zero="none", ben="", after=None,
-           before=None, quiet_fail=.65, imputed=0.0, pre=None):
+           before=None, quiet_fail=.65, imputed=0.0, pre=None, post=None):
     rng = sim.rng
     if org is None or org.open is None:
         return None
@@ -114,7 +114,7 @@ def errand(sim, q, P, H, org, cat, kind, amt, dur, prefs, taxable=True, wait=(0,
         op = max(op, after)
     if before:
         cl = min(cl, before)
-    buf = min(mins, 45)
+    buf = oneplace.room(sim, mode, mins, 45)
     t = sim.slot(P, dur + buf, prefs, op, cl)
     if t is None:
         return None
@@ -126,10 +126,12 @@ def errand(sim, q, P, H, org, cat, kind, amt, dur, prefs, taxable=True, wait=(0,
 
     def run(t=t):
         rel = pre(t) if pre else None
-        sim.pay(t, P, H, WW, org, cat, kind, amt, taxable=taxable, ctx=ctx, tmin=dur, wait=w, miles=miles, mode=mode, fr=tuple(fr) + tuple(tfr),
-                lens=lens, allow_partial=allow_partial, fee=fee, rtype=rtype, third=third, payer=payer, fund=fund, defer=defer, zero=zero, ben=ben,
-                quiet_fail=quiet_fail, imputed=imputed, related=rel)
-    push(q, t, run)
+        i, outcome, _ = sim.pay(t, P, H, WW, org, cat, kind, amt, taxable=taxable, ctx=ctx, tmin=dur, wait=w, miles=miles, mode=mode, fr=tuple(fr) + tuple(tfr),
+                                lens=lens, allow_partial=allow_partial, fee=fee, rtype=rtype, third=third, payer=payer, fund=fund, defer=defer, zero=zero, ben=ben,
+                                quiet_fail=quiet_fail, imputed=imputed, related=rel)
+        if post:
+            post(t, i, outcome)
+    oneplace.push_free(sim, q, t, P, run, close=cl)
     return t
 
 
@@ -255,13 +257,14 @@ def gen_shopping(sim, H, q):
     if H.gq in ("jail", "nursing_home"):
         return
     tm = wx["trips"]
+    simple = [lottery.row(r) if r[0] == "lottery_ticket" else r for r in SIMPLE] if sim.cfg.get("LOTTERY_2024") else SIMPLE
     for P in H.adults:
         W = P.wallet
         if P.inpatient or W is None:
             continue
         gqm = .5 if H.gq else 1.0
         work_d = P.wd if (P.works and not P.wfh and P.wd in TRANSIT_SERVED) else None
-        for (kind, cat, rate, mult, kinds, amtf, taxable, dur, wait, prefs, scale, pwork) in SIMPLE:
+        for (kind, cat, rate, mult, kinds, amtf, taxable, dur, wait, prefs, scale, pwork) in simple:
             pr = rate * tm * gqm * sim.cfg.get("PURCHASE_FREQ", 1.0) * sim.dow_mult
             if rng.random() >= pr * 2.5:
                 continue
@@ -282,8 +285,9 @@ def gen_shopping(sim, H, q):
             fee = None
             if kind == "furniture" and org.kind == "rent_to_own":
                 continue
+            post = lottery.prize(sim, P, H, W, org, amt, d) if kind == "lottery_ticket" and simple is not SIMPLE else None
             errand(sim, q, P, H, org, cat, kind, amt, d, pf, taxable=taxable, wait=wait, ctx=ctx, anchor=anchor, chained=bool(anchor) or None,
-                   allow_partial=kind in ("dollar_store", "convenience_store"), fee=fee)
+                   allow_partial=kind in ("dollar_store", "convenience_store"), fee=fee, post=post)
         # workplace cafeteria / vending
         if P.works and not P.wfh and P.lunch and P.org is not None and P.org.district != "EXT" and rng.random() < .045:
             amt = round(rng.uniform(1.75, 11), 2)
@@ -397,8 +401,8 @@ def gen_food(sim, H, q):
 
                 def run(t=t, P=P, org=org, amt=amt, sub=sub):
                     i, oc, m = sim.pay(t, P, H, W0, org, "food", "grocery_pickup_order", amt, channel="app", ctx=dict(n=n, sub="1" if sub else ""),
-                                       tmin=14, wait=rng.randint(2, 12), miles=round(2 * mapmiles.one_way(sim, H, org) if mapmiles.one_way(sim, H, org) is not None else sim.dist(H.district, org.district) * 1.2, 1), mode="car",
-                                       fr=(("out_of_stock",) if sub else ()))
+                                       tmin=14, wait=rng.randint(2, 12), miles=round(2 * mapmiles.one_way(sim, H, org) if mapmiles.one_way(sim, H, org) is not None else sim.dist(H.district, org.district) * 1.2, 1),
+                                       mode="car" if H.vehicles else "ride_from_family_or_friend", fr=(("out_of_stock",) if sub else ()))
                 push(q, t, run)
         elif r < .09 * inc(H, .2, .7, 1.4) + .04 and H.district in ("D1", "D2", "D3") and H.internet != "no":
             fee = ("delivery_and_service_fees", round(rng.choice([5.99, 7.99, 9.99]) + amt * .05, 2))
@@ -409,7 +413,7 @@ def gen_food(sim, H, q):
             if org is not None:
                 miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, rng.random() < .35, to=org)
                 dur = rng.randint(28, 58)
-                buf = min(mins, 45)
+                buf = oneplace.room(sim, mode, mins, 45)
                 t = sim.slot(P, dur + buf, SHOP, org.open, org.close)
                 if t is not None:
                     t += buf // 2
@@ -430,13 +434,13 @@ def gen_food(sim, H, q):
                             sim.skimmed.discard(H.hid)
                             H.snap_bal = 0.0
                         elif rng.random() < .028:
-                            item = rng.choice(["eggs", "the store-brand formula", "children's fever reducer", "the sale-price chicken thighs", "whole milk gallons", "the WIC-size cereal", "masa harina", "lactose-free milk"])
+                            item = rng.choice(["eggs", "the store-brand formula" if any(m.age < 2 for m in H.members) else "rice", "children's fever reducer" if H.kids else "cold medicine", "the sale-price chicken thighs", "whole milk gallons", "the WIC-size cereal", "masa harina", "lactose-free milk"])
                             rel = sim.emit(t, "failed_attempt", "food", "grocery_item_out_of_stock", P, H, P, org, method="none", tmin=4, outcome="failed",
                                            fr=("out_of_stock",), ctx=dict(org=org.name, item=item))
                         snap_part = 0.0
                         if H.snap_bal > 5 and "ebt_snap" in org.acc:
                             snap_part = round(min(H.snap_bal, amt * rng.uniform(.82, .97)), 2)
-                            H.snap_bal -= snap_part
+                            H.snap_bal = round(H.snap_bal - snap_part, 2)
                             rel = sim.emit(t, "benefit_redemption", "food", "grocery_snap_purchase", P, H, P, org, method="ebt_snap", gross=snap_part,
                                            third=snap_part, payer="SNAP EBT balance (issued earlier)", fund="federal", tmin=dur, wait=w, miles=miles, mode=mode,
                                            fr=tfr, related=rel, ctx=dict(n=n, org=org.name, bal="%.2f" % H.snap_bal))
@@ -448,7 +452,7 @@ def gen_food(sim, H, q):
                         else:
                             sim.pay(t, P, H, W0, org, "food", "grocery_main_trip", amt, ctx=ctx, tmin=dur, wait=w, miles=miles, mode=mode, fr=tfr,
                                     allow_partial=True, related=rel, quiet_fail=.3)
-                    push(q, t, run)
+                    oneplace.push_free(sim, q, t, P, run, close=org.close)
     if rng.random() < .09 * wx["trips"]:
         P = shopper()
         kinds = ("grocery_full", "grocery_indep", "dollar", "supercenter", "gas", "grocery_discount")
@@ -460,12 +464,16 @@ def gen_food(sim, H, q):
             t = sim.slot(P, 14 + min(mins, 30), SHOP, org.open, org.close)
             if t is not None:
                 def run(t=t, P=P, org=org, amt=amt, miles=miles, mode=mode, tfr=tfr):
-                    H.snap_bal -= amt
+                    if H.snap_bal < amt:          # an earlier trip today used the card's balance up, so this one is paid like anyone's
+                        sim.pay(t, P, H, W0, org, "food", "grocery_fill_in", amt, ctx=dict(n=n, org=org.name), tmin=14, wait=rng.randint(0, 8),
+                                miles=miles, mode=mode, fr=tfr, allow_partial=True)
+                        return
+                    H.snap_bal = round(H.snap_bal - amt, 2)
                     org.rev += amt
                     sim.emit(t, "benefit_redemption", "food", "grocery_snap_purchase", P, H, P, org, method="ebt_snap", gross=amt, third=amt,
                              payer="SNAP EBT balance (issued earlier)", fund="federal", tmin=14, wait=rng.randint(0, 8), miles=miles, mode=mode, fr=tfr,
                              ctx=dict(n=n, org=org.name, bal="%.2f" % H.snap_bal))
-                push(q, t, run)
+                oneplace.push_free(sim, q, t, P, run, close=org.close)
         else:
             errand(sim, q, P, H, org, "food", "grocery_fill_in", amt, rng.randint(9, 22), SHOP, taxable=False, wait=(0, 8), ctx=dict(n=n), W=W0,
                    chained=True, allow_partial=True)
@@ -485,13 +493,13 @@ def gen_food(sim, H, q):
                         rel = sim.emit(t, "failed_attempt", "food", "wic_item_rejected_at_register", P, H, P, org, method="wic", gross=amt, tmin=7,
                                        wait=rng.randint(3, 10), outcome="failed", fr=("eligibility_confusion",) if r < .06 else ("out_of_stock",),
                                        lens=("family_care", "public_finance"),
-                                       ctx=dict(org=org.name, item=rng.choice(["the 12.4-oz formula can", "a 16-oz bread loaf", "the organic milk", "a cereal box one ounce too big", "the only yogurt size on the shelf"])))
+                                       ctx=dict(org=org.name, item=rng.choice(["the 12.4-oz formula can" if any(m.age < 2 for m in H.members) else "a peanut butter jar two ounces too big", "a 16-oz bread loaf", "the organic milk", "a cereal box one ounce too big", "the only yogurt size on the shelf"])))
                     H.wic_bal -= amt
                     org.rev += amt
                     sim.emit(t + (5 if rel is not None else 0), "benefit_redemption", "food", "grocery_wic_purchase", P, H, P, org, method="wic", gross=amt,
                              third=amt, payer="WIC (USDA)", fund="federal", tmin=25, wait=rng.randint(1, 10), miles=miles, mode=mode, fr=tfr,
                              lens=("family_care",), related=rel, ctx=dict(org=org.name))
-                push(q, t, run)
+                oneplace.push_free(sim, q, t, P, run, close=org.close)
     # Wednesday farmers market (in season indoors)
     fm = sim.by_kind.get("farmers_market")
     if fm and fm[0].open is not None and H.district in ("D1", "D2", "D3") and rng.random() < .0045 * inc(H, .6, .9, 1.2):
@@ -503,8 +511,11 @@ def gen_food(sim, H, q):
             miles, mode, mins, tfr = sim.trip(P, H, H.district, org.district, to=org)
             t = sim.slot(P, 35 + min(mins, 30), ((840, 1080, 1),), org.open, org.close)
             if t is not None:
-                def run(t=t, P=P, use=use, miles=miles, mode=mode, tfr=tfr):
-                    H.snap_bal -= use
+                def run(t=t, P=P, org=org, use=use, miles=miles, mode=mode, tfr=tfr):
+                    use = min(use, H.snap_bal)
+                    if use < 1:
+                        return
+                    H.snap_bal = round(H.snap_bal - use, 2)
                     i = sim.emit(t, "benefit_redemption", "food", "farmers_market_snap_tokens", P, H, P, org, method="ebt_snap", gross=use, third=use,
                                  payer="SNAP EBT balance (issued earlier)", fund="federal", tmin=35, wait=rng.randint(2, 9), miles=miles, mode=mode, fr=tfr,
                                  ctx=dict(amt="%.0f" % use))
@@ -590,7 +601,7 @@ def gen_transport(sim, H, q):
         if p.works and p.wd == "D1" and p.mode == "car" and not p.wfh and p.shift and rng.random() < .10:
             amt = round(rng.choice([7, 8, 9, 11, 13]) if rng.random() < .6 else rng.uniform(1.5, 4.5), 2)
             t = max(0, p.shift[0][0] - 6)
-            push(q, t, lambda t=t, p=p, amt=amt: sim.pay(t, p, H, p.wallet, sim.one("parking"), "transportation", "parking_fee", amt, ctx=dict(), tmin=3,
+            push(q, t, lambda t=t, p=p, amt=amt: sim.pay(t, p, H, p.wallet, sim.one("parking"), "transportation", "parking_fee", amt, ctx=dict(where=sim.one("parking").name), tmin=3,
                                                           channel="app" if rng.random() < .4 else "in_person"))
     if not H.vehicles:
         return
@@ -800,7 +811,7 @@ def visit(sim, q, P, H, kinds, svc, kind, base, dur, wait, prefs=OFFICE, tele=Fa
                                         ben=P, fr=(("digital_barrier",) if H.internet != "yes" else ()), lens=lens, quiet_fail=0.0))
         return
     miles, mode, mins, tfr = sim.trip(sched, H, H.district, org.district, to=org)
-    buf = min(mins, 50)
+    buf = oneplace.room(sim, mode, mins, 50)
     w = rng.randint(*wait)
     t = sim.slot(sched, dur + w + buf, prefs, org.open, org.close)
     if t is None:
@@ -825,7 +836,7 @@ def visit(sim, q, P, H, kinds, svc, kind, base, dur, wait, prefs=OFFICE, tele=Fa
         if comp is not None and comp is not actor and i is not None:
             sim.emit(t, "non_monetary_job", "care_and_household", "escort_to_appointment", comp, comp.hh, comp, P, ben=P, tmin=dur + w + 2 * buf, wait=w,
                      miles=miles, mode=mode, lens=("family_care",), related=i, ctx=dict(org=org.name, rel=P.rel))
-    push(q, t, run)
+    oneplace.push_free(sim, q, t, sched, run, close=org.close, with_child=True)
 
 
 def rx_pickup(sim, q, P, H, nfill=None, after=None):
@@ -955,7 +966,7 @@ def rx_pickup(sim, q, P, H, nfill=None, after=None):
             i, oc, m = sim.pay(t + k, actor, H, W, org, "health", "prescription_pickup", cp + third, ctx=c, tmin=10 if k == 0 else 1, wait=w if k == 0 else 0,
                                miles=miles if k == 0 else 0, mode=mode, fr=F if k == 0 else (), rtype="insurance_claim" if third else "purchase", third=third,
                                payer=payer, fund=fund, defer=0.0, zero="insurance", ben=P, quiet_fail=0.0, related=prev)
-    push(q, t, run)
+    oneplace.push_free(sim, q, t, actor, run, close=org.close)
 
 
 def gen_health(sim, H, q):
@@ -1194,6 +1205,8 @@ def home_visit(sim, q, P, H):
         allowed, third, payer, fund, now = 34.0 * hrs, 0.0, "", "", 34.0 * hrs
         kind = "personal_care_aide_visit"
     noshow = rng.random() < .045 * sim.wx["noshow"]
+    if sim.cfg.get("ONE_PLACE"):
+        P.free = subtract(P.free, [(t, t + hrs * 60)])        # home for the visit
 
     def run(t=t):
         if noshow:

@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from .config import (DISTRICTS, DSHARE, DIST, SECTORS, SEC_AFF, SEC_DIST, SEC_YOUNG, SEC_OLD, UNION, CADENCE,
-                     PAY_WEEKDAY, OCC, GENERATIONS, SS_AVG_RETIRED, SS_AVG_DISABLED, SSI_FBR, SNAP_MAX,
+                     PAY_WEEKDAY, OCC, GENERATIONS, SS_AVG_RETIRED, SS_AVG_DISABLED, SSI_FBR, SSI_FBR_COUPLE, SNAP_MAX,
                      POVERTY_BASE, POVERTY_STEP, TRANSIT_SERVED)
 from . import config as C
 
@@ -44,6 +44,11 @@ class Person:
         self.medigap = self.inpatient = self.bnpl = self.absent = False
         self.k401 = self.prem = 0.0
         self.lunch, self.shift, self.cm, self.night = None, [], 0, False
+
+    @property
+    def has_job(self):
+        """Holds a job or works for themselves, whether or not today is a workday (works is today's)."""
+        return self.emp.startswith("employed") or self.emp == "self_employed"
 
 
 class Household:
@@ -129,6 +134,28 @@ def generation(by):
         if by >= y:
             return g
     return "greatest"
+
+
+def ssi_counts(m):
+    """The part of a person's monthly income that SSI counts: all but $20 of benefits, pensions and the like, and half the pay
+    above $65."""
+    return max(0.0, m.ss + m.pension + m.va + m.ui + m.inv - 20) + max(0.0, (m.wage / 12.0 - 65) / 2)
+
+
+def over_ssi_limit(H, p):
+    """True where the income SSI counts leaves no benefit: the person's own, a husband's or wife's, and a child's parents' (Social
+    Security calls it deeming), after an allowance for the parents and for each brother and sister. Other relatives' income
+    doesn't count, so an adult child or a parent can get SSI in a well-paid home."""
+    couple = [m for m in H.members if m.rel in ("head", "spouse")]
+    pair = len(couple) > 1
+    if ssi_counts(p) >= SSI_FBR:
+        return True
+    if p.rel in ("head", "spouse") and pair:
+        return sum(ssi_counts(m) for m in couple) >= SSI_FBR_COUPLE
+    if p.rel == "child":
+        kids = sum(m.rel == "child" for m in H.members) - 1
+        return sum(ssi_counts(m) for m in couple) - (SSI_FBR_COUPLE if pair else SSI_FBR) - kids * (SSI_FBR_COUPLE - SSI_FBR) >= SSI_FBR
+    return False
 
 
 def build_population(sim):
@@ -639,13 +666,13 @@ def build_population(sim):
                 p.ss, p.ss_type = rng.uniform(900, 2300), "social_security_survivor"
             # SSI
             if a >= 18 and p.dis != "none" and not working_ft and H.z < .3:
-                if p.ss == 0 and rng.random() < .58:
+                if p.ss == 0 and rng.random() < .78:
                     p.ssi = SSI_FBR * (1 if p.rel in ("head", "spouse", "resident") else .667)
                 elif 0 < p.ss < SSI_FBR and rng.random() < .75:
                     p.ssi = SSI_FBR + 20 - p.ss
-            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .55:
+            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .75:
                 p.ssi = max(40, SSI_FBR + 20 - p.ss)
-            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .45:
+            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .80:
                 p.ssi = SSI_FBR * .85
             if H.gq == "nursing_home" and p.ssi:
                 p.ssi = 30.0
@@ -661,6 +688,13 @@ def build_population(sim):
                 p.ui = rng.uniform(210, 560) * 4.33
             if p.vet and rng.random() < .31:
                 p.va = rng.choices([185, 560, 1150, 1780, 2450, 3940], [.22, .2, .18, .15, .13, .12])[0] * rng.uniform(.95, 1.05)
+            if p.ssi:          # SSI takes a pension off dollar for dollar and ends above $2,000 in savings
+                p.pension = p.inv = 0.0
+        for p in H.members:
+            if p.ssi and p.wage and sim.cfg.get("SSI_PAY_OFFSET"):
+                p.ssi = round(max(0.0, p.ssi - max(0.0, (p.wage / 12.0 - 65) / 2)), 2)
+            if p.ssi and over_ssi_limit(H, p):
+                p.ssi = 0.0
     ret = [p.ss for p in PP if p.ss_type == "social_security_retirement"]
     if ret:
         k = SS_AVG_RETIRED / (sum(ret) / len(ret))
@@ -725,10 +759,12 @@ def build_population(sim):
             dual_ok = (fpl < 1.38 or p.ssi > 0)
             if H.gq == "jail":
                 p.cov = "uninsured"
+            elif H.gq in ("group_home", "residential_treatment"):      # Medicaid pays for the home or the treatment
+                p.cov = "medicare_medicaid_dual" if a >= 65 or p.ss_type == "ssdi" else "medicaid"
             elif a >= 65 or (p.ss_type == "ssdi" and r < .85):
-                if a >= 65 and p.emp == "employed_full_time" and emp_cov is p:
+                if a >= 65 and p.emp == "employed_full_time" and emp_cov is p and not p.ssi:
                     p.cov = "employer"
-                elif dual_ok and rng.random() < .80 or H.gq == "nursing_home" and rng.random() < .62:
+                elif dual_ok and (rng.random() < .80 or p.ssi > 0) or H.gq == "nursing_home" and rng.random() < .62:
                     p.cov = "medicare_medicaid_dual"
                 elif rng.random() < .54:
                     p.cov = "medicare_advantage"
@@ -955,12 +991,14 @@ def build_population(sim):
             p.nrx = int(nrg.poisson(lam))
             pes = (.0045 if a >= 45 else .0007 if a >= 18 else 0) * (2.2 if p.dis != "none" else .8)
             p.esrd = rng.random() < pes and not H.gq == "jail"
+            if p.esrd and p.cov in ("uninsured", "medicaid"):          # kidney failure brings Medicare at any age
+                p.cov = "medicare" if p.cov == "uninsured" else "medicare_medicaid_dual"
             if p.dis in ("self_care", "independent_living", "multiple", "ambulatory", "cognitive") and a >= 18 and not H.gq:
                 if rng.random() < (.36 if a >= 65 else .10):
-                    p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare", "private_pay", "private_pay"])
+                    p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare" if p.cov.startswith("medicare") else "private_pay", "private_pay", "private_pay"])
             if a >= 18:
                 ps = [.20, .17, .13, .11, .05, .03][p.edu if p.edu is not None else 1] * (.6 if a >= 65 else 1)
-                p.smoker = rng.random() < ps
+                p.smoker = rng.random() < ps and a >= 21      # nobody under 21 can be sold tobacco
             cp = .15 + (.25 if a >= 55 else 0) + (.15 if a >= 70 else 0) + (.20 if H.alice == "poverty" else .10 if H.alice == "alice" else 0)
             cp += (.17 if H.district in ("D5", "D6") else 0) + (.15 if H.banked == "underbanked" else 0) - (.10 if a < 35 else 0) - (.10 if H.income > 150000 else 0)
             p.cashpref = .95 if H.banked == "unbanked" else min(.92, max(.02, cp + rng.gauss(0, .08)))
@@ -1209,6 +1247,7 @@ def reshape_owner_costs(sim, HH):
 # (sources/derived/h2a_on_the_job.csv, sources/tools/h2a_season.py), certified positions counted from employment start
 # to end. National rates, as Medianville's people are national; Georgia peaks earlier (peaches) and higher.
 H2A_PER_1000 = {1: .267, 2: .335, 3: .488, 4: .612, 5: .672, 6: .677, 7: .649, 8: .657, 9: .712, 10: .714, 11: .564, 12: .334}
+H2A_BEDS = 71     # beds in the farms' worker housing on the map (24, 24 and 23); v3's larger city asked for 73 in September and October
 H2A_WAGE_2027 = 16.23 * 1.03 ** 2   # FY2025 median certified wage offer, carried to 2027 at 3% a year; not boosted by
                                      # WAGE_SCALE, which makes up for resident household size (see config.py)
 
@@ -1228,7 +1267,7 @@ def add_h2a_workers(sim, HH, PP):
     for k in range(int(round(max(H2A_PER_1000.values()) * len(PP) / 1000.0))):
         roster.append((hosts[k % len(hosts)], int(min(55, max(21, srng.gauss(32, 7)))), "M" if srng.random() < .95 else "F",
                        srng.random() < .4, srng.randint(0, 1), math.exp(srng.gauss(0, .05))))
-    for org, age, sex, unbanked, edu, wf in roster[:n]:
+    for org, age, sex, unbanked, edu, wf in roster[:min(n, H2A_BEDS)]:
         H = Household("H%05d" % (len(HH) + 1), org.district, "group_quarters:h2a_worker_housing")
         H.gq, H.facility = "h2a_worker_housing", "%s worker housing" % org.name
         H.tenure, H.housing_cost, H.vehicles, H.internet = "group_quarters", 0.0, 0, "mobile_only"

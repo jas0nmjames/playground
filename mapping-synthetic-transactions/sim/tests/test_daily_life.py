@@ -1,4 +1,4 @@
-"""The daily-life switches (config PARAMS, on in NEXT_RUN), each on a 10% city."""
+"""The daily-life switches (config PARAMS, on since the final rebuild), each on a 10% city."""
 import datetime as dt
 import os
 
@@ -29,10 +29,10 @@ def minute(ts):
     return int(ts[11:13]) * 60 + int(ts[14:16])
 
 
-def test_switches_are_off_and_proposed():
+def test_switches_are_on():
     for k in SWITCHES:
-        assert PARAMS[k] is False and NEXT_RUN[k] is True
-    assert PARAMS["ADDRESSES_DIR"] is None and NEXT_RUN["ADDRESSES_DIR"]
+        assert PARAMS[k] is True, k
+    assert PARAMS["ADDRESSES_DIR"]
 
 
 def test_seasonal_shapes_average_one_and_peak_where_they_should():
@@ -49,7 +49,7 @@ def test_seasonal_bills_follow_the_month(tmp_path_factory):
 
     def gas(sim):
         return {H.hid: b[2] for H in sim.households for b in H.bills if b[0] == "gas_bill"}
-    plain, _ = run(tmp_path_factory, "daily_jul_off", date="2027-07-22")
+    plain, _ = run(tmp_path_factory, "daily_jul_off", date="2027-07-22", SEASONAL_BILLS=False)
     flat, summer = gas(plain), gas(jul)
     assert set(flat) == set(summer)
     level = [h for h in flat if flat[h] == summer[h]]

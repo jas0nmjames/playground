@@ -31,7 +31,7 @@ const SHOTS = process.env.SHOTS;
         await page.waitForFunction((n) => (document.querySelector('#toolbar .count') || {}).textContent === n + ' records', a.n, { timeout: 15000 }).catch(() => assert.fail(a.act + ' should open ' + a.n));
         await page.evaluate(() => { location.hash = '#summary'; }); await page.waitForSelector('#compare');
       }
-      if (date === '2027-01-19') assert.ok(acts.some((a) => a.act === 'why:outage') && acts.some((a) => a.act === 'whered:D5'), 'the storm: outages, and Rural town most of all');
+      if (date === '2027-01-19') assert.ok(acts.some((a) => a.act === 'why:outage') && acts.some((a) => a.act === 'whered:D6'), 'the storm: outages, and Open country most of all');
       if (date === '2027-09-01') assert.strictEqual(acts[0].act, 'why:insufficient_funds', 'the first of the month: not enough money');
       clean(log); await ctx.close();
     }

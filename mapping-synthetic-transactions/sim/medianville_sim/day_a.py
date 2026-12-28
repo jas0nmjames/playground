@@ -270,6 +270,9 @@ def handle_check(sim, q, P, H, W, amt, t0, what):
         push(q, t, run)
 
 
+PREMIUM_CAP = .5       # of pay after taxes: a health premium never takes more of one check, so nobody's take-home pay is below zero (an estimate)
+
+
 def gen_income(sim, H, q):
     rng, cal, X = sim.rng, sim.cal, sim.X
     dom = cal["dom"]
@@ -292,6 +295,7 @@ def gen_income(sim, H, q):
             if p.cov == "employer" and (p.rel in ("head", "resident") or rng.random() < .35):
                 fam = len([m for m in H.members if m.cov == "employer"]) > 1
                 prem = round((6900 if fam else 1650) * rng.uniform(.8, 1.25) / per, 2)
+                prem = min(prem, round(PREMIUM_CAP * (gross - fed - st - fica), 2))
             k401 = round(gross * p.k401, 2)
             dues = round(gross * .013, 2) if p.union else 0.0
             garn = round((gross - fed - st - fica) * rng.choice([.15, .15, .25]), 2) if p.garnish else 0.0
@@ -763,7 +767,7 @@ def gen_bills(sim, H, q):
                         if odf and sim.carry is not None:
                             sim.carry.overdraft(sim, W, i)
                     else:
-                        part = round(max(0, W.bank) * rng.uniform(.6, .95), 2)
+                        part = round(min(max(0, W.bank), amt) * rng.uniform(.6, .95), 2)
                         if kind in ("rent", "electric_bill", "gas_bill", "water_bill", "credit_card_payment", "car_payment") and part > 20:
                             W.take("ach", part)
                             ctx2 = dict(ctx)
@@ -860,7 +864,7 @@ def gen_bills(sim, H, q):
                     sim.emit(t, "bill_payment", cat, kind, P, H, P, org, method="debit", gross=amt, user=amt + f, fee_type=ft, fee=f, tmin=12,
                              wait=rng.randint(0, 15), miles=miles, mode=mode, fr=fr + tfr, lens=lens, ctx=ctx)
                 elif have > 25 and kind in ("rent", "lot_rent", "electric_bill", "gas_bill", "water_bill", "bhph_car_payment", "phone_bill"):
-                    part = round(have * rng.uniform(.7, .95), 0)
+                    part = round(min(have, amt) * rng.uniform(.7, .95), 0)
                     W.take("cash", part)
                     ctx["short"] = "%.2f" % (amt - part)
                     i = sim.emit(t, "bill_payment", cat, kind, P, H, P, org, method="cash", gross=amt, user=part, tmin=14, wait=rng.randint(0, 15),

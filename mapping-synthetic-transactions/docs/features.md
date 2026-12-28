@@ -25,20 +25,20 @@ Medianville is a fictitious American city of about 100,000 people. Built with pu
 
 ## One household's day {#household readme=opening}
 
-This household starts March 3, 2027 with $295.04 in checking and $49 in cash. Car insurance ($268.45) drafts at 3:53 a.m., and gas takes $39.65 of the cash at 9:28. At 12:28 p.m. the ATM turns down a $100 withdrawal. Eleven minutes later they are at the food pantry, after a 58-minute line. They end the day with $18.32.
+A 34-year-old who lives alone starts March 3, 2027 with $37 in cash, $17.43 in SNAP and nothing in checking. After a 28-minute line at a food pantry, his card is declined for $29.20 of basics, and cash covers it. That leaves too little for gas. He returns something he bought for $36.28, then spends the last of his SNAP on groceries and can't cover the rest. At 8:18 p.m. he walks over to help a neighbor with a phone problem.
 
 ![Household H22924's declined $36.84 gas purchase at 11:23 a.m., open in the record sheet. The timeline is dragged into the evening, and the household's day then lists the abandoned groceries at 6:05 p.m., the cash fill-up, the declined card and the car insurance at 1:46 a.m.](../readme-media/02-household.gif)
 
-[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#household=H22924)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#household=H17413)
 
 ## More than money {#more readme=opening}
 
-Government services and unpaid labor are records too. On the baseline day, more than one record in four is a public service (40,221) or an unpaid job (22,484).
+Government services and unpaid labor are records too. On the baseline day, more than one record in four is a public service (38,145) or an unpaid job (22,906).
 
-- A 64-year-old spends almost two hours helping her 71-year-old husband bathe and dress. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0177327)
-- A 73-year-old who lives alone has a four-hour visit from a home care aide; Medicaid pays the $110. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0128127)
-- A 59-year-old waits 71 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0198624)
-- A 45-year-old drives 35 miles to get a friend to hospital tests, because no bus goes there. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0087195)
+- An 88-year-old spends almost two hours helping her 85-year-old husband bathe and dress. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0042663)
+- An 81-year-old who lives alone has a four-hour visit from a home care aide; Medicaid pays the $110. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0077895)
+- A 52-year-old waits 72 minutes on the IRS phone line about a missing refund. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0085960)
+- A 49-year-old drives 35 miles there and back to take a friend to an appointment. [Try it →](https://medianville.jasonjames.works/explorer/?run=v2-2027-03-03#record-R0059874)
 
 ![The Activity panel's chips switch off purchases, income, bills and failures one at a time, until only public services (violet dashed paths) and unpaid work (white dotted paths) cross the miniature town on a weekday morning.](../readme-media/03-beyond-money.gif)
 
@@ -94,17 +94,17 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 **Records and households.** Open a record to see who paid whom, how, whether it worked and the job someone was trying to get done, then see the household's whole day. Help from another household is in the same list, marked, with the person who gave it a tap away; a filter shows everything, the household's own records or the help alone ([5.18](../story/decisions.md#518-help-from-others-is-part-of-a-households-day)). "Something look off?" at the end of a record sends feedback about it, and **Feedback** beside About sends anything else ([6.11](../story/decisions.md#611-feedback-opens-over-the-city-and-has-its-own-page)).
 
-[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0149501)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0197562)
 
 **What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record's; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics, adjusted for small packages and for the date ([3.90](../story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)).
 
 **When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](../story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What's real and what isn't" below.
 
-[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0127604)
+[Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0191276)
 
 ## Data explorer {#explorer about=features}
 
-Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn't work* counts what the run's summary calls a failure, 7,012 on the baseline day: the 5,847 failed attempts (the Kind of record filter's *Failed attempt*) plus 1,165 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel's Failures in the city count the same 7,012.
+Records, households, people, organizations and a summary, with filters, search, group-by and CSV download. *What worked* and *Trust* have filters of their own. *Didn't work* counts what the run's summary calls a failure, 7,006 on the baseline day: the 6,637 failed attempts (the Kind of record filter's *Failed attempt*) plus 369 records of other kinds that ended declined, abandoned, failed or rescheduled, or that paid a scammer. The Activity panel's Failures in the city count the same 7,006.
 
 **Compare a day with an ordinary weekday.** The Summary says what was breaking and what was working more than usual on the open day, and which district changed most ([3.81](../story/decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday)). Below that, all 19 days show at once on one subject, such as *Not enough money*, and each opens its own comparison ([3.82](../story/decisions.md#382-all-19-days-at-once-one-subject-at-a-time)).
 
@@ -149,12 +149,11 @@ Main limits:
 - Help between households is in v2: four kinds of unpaid help (caregiving visits, help to another household, neighbor help, volunteering), counted in hours, with a replacement value labelled as an estimate ([design](../reference/medianville-help-jobs-design.md)). Since the Dec 23 rebuild, so are money from family after a bill falls short and a relative or neighbor covering a sick child's day ([5.14](../story/decisions.md#514-the-published-days-are-rebuilt-with-the-next-simulator-run-dec-23-2026)). Savings circles, mutual aid and appointments missed for lack of a ride joined them in the Dec 24 rebuild ([5.19](../story/decisions.md#519-the-published-days-are-rebuilt-once-for-the-first-release-dec-24-2026)). No national count of savings circles or mutual aid groups exists, so how many people belong to one is an estimate, set low.
 - The trust records cover card fraud, scams, theft from homes and cars, and paychecks that come up short. They leave out violent crime, vandalism, accounts opened in someone's name, store losses, check, investment, title and contractor fraud, people in group quarters, and any effect of discrimination on fraud, credit or policing. Theft differs only between urban, suburban and rural places, never by race, income or district. Shorted pay is a partial count: its rate covers pay below the minimum wage and misses unpaid overtime and tips. Police appear only as a place to report a theft ([5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)).
 - The [source bias audit](../reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](../sources/bias_audit.csv)).
-- Households are built by rule to match national shares, not drawn from Census microdata.
-- Wages run about 14% high on purpose, to make up for households smaller than real ones. Compare households, not occupations.
-- Race and ethnicity are drawn from each district's mix and change nothing else, so there are no racial gaps within a district. Real ones are wider: in 2023, 1.9% of white households had no bank account, against 10.6% of Black and 9.5% of Hispanic households ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Compare incomes and districts, not groups. A later run will let these gaps reach households through bank access, savings and home ownership.
+- Households, jobs and pay are drawn from shares and medians in the Census Bureau's 2024 American Community Survey and other national surveys. No real household or person is copied ([how](../reference/medianville-simulator-v3.md)).
+- Race and ethnicity shape a household's day where national surveys find a gap between people who are otherwise alike: which jobs they hold, what those jobs pay, owning a home, having a bank account, and savings and credit. The city comes close to the real figures: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Over the year, 2.0% of attempts fail in households headed by a Black person, 1.9% Hispanic and 1.1% white. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run ([audit](../reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
 - Positions in the animated city are approximate: one home stands for about 150 households.
-- Travel miles come from the simulator's district table, not from the city plan's map, so a trip's drawn route can differ from its miles.
+- Travel miles are estimated from the distance on the map between two addresses, so a trip's drawn route can differ from its miles.
 - The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
 - On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 

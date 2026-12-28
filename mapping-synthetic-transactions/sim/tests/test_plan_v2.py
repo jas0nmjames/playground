@@ -276,12 +276,9 @@ def test_every_v1_building_with_a_record_maps_to_a_v2_building():
     B = by_id()
     for r in rows:
         assert r[new] in B, r
-    # a household's or an organization's v1 building maps to the v2 building that holds it, where it is one building
-    v2_hh = {r["household_id"]: r["building_id"] for r in addresses()}
+    # an organization's v1 building maps to the v2 building that holds it, where it is one building (households are new people since simulator v3)
     v2_org = {r["org_id"]: r["building_id"] for r in org_sites()}
     by_v1 = collections.defaultdict(set)
-    for r in v1_addr:
-        by_v1[r["building_id"]].add(v2_hh[r["household_id"]])
     for r in v1_org:
         by_v1[r["building_id"]].add(v2_org[r["org_id"]])
     for v1b, targets in by_v1.items():

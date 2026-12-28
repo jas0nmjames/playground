@@ -1,6 +1,6 @@
 // The itemized grocery receipt and the steps of a card payment (plan 1.11; Jason picked the paper receipt and the steps, Dec 26).
 // Every grocery record's receipt adds up to the record to the cent, both halves of a SNAP trip show the same receipt, and prices
-// match the BLS table. The published days have no card_timing.csv yet, so the steps are checked with made-up rows.
+// match the BLS table. The steps are checked with a published day's own card_timing.csv, then without a row, then with a made-up one that led to a failure.
 // MV_SHOTS=<dir> also saves screenshots at phone and laptop sizes.
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { chromium, serve, open, waitDay, ROOT } = require('./helper.cjs');
@@ -60,8 +60,10 @@ assert.strictEqual(M.settle(gas, undefined), null); assert.strictEqual(M.settle(
     assert.ok(!t.includes('Breakdown'), 'the receipt takes the breakdown’s place'); await shot('receipt-390');
     t = await sheet(all.wic); assert.ok(t.includes('WIC paid')); await shot('wic-390');
     const over = await page.evaluate(() => document.querySelector('#sheet-body').scrollWidth - document.querySelector('#sheet-body').clientWidth); assert.ok(over <= 0, 'nothing runs off the side');
-    // ---- the steps, with a made-up row; a record without a row shows none
-    const gasId = await page.evaluate(() => H.records.find((r) => r.job_category === 'transportation.gas_fill_up' && r.outcome === 'completed' && r.payment_method === 'debit').record_id);
+    // ---- the steps: a published row, no row (none shown), and a made-up row
+    const gasId = await page.evaluate(() => H.records.find((r) => r.job_category === 'transportation.gas_fill_up' && r.outcome === 'completed' && r.payment_method === 'debit' && H.cardTiming.has(r.record_id)).record_id);
+    t = await sheet(gasId); assert.ok(t.includes('How this payment settled') && t.includes('Held: $'), 'the published row shows its steps');
+    await page.evaluate((id) => { H.cardTiming.delete(id); App.Sheet.close(true); }, gasId);
     t = await sheet(gasId); assert.ok(!t.includes('How this payment settled') && t.includes('Breakdown'), 'no row, no steps');
     await page.evaluate((id) => { const r = H.recById.get(id), q = H.records.find((x) => x._vk === 'fail' && x._t > r._t); H.cardTiming.set(id, { record_id: id, held_amount: '125.00', charged_at: r.timestamp_local, posted_at: '2027-03-04T03:00:00', led_to: q.record_id }); App.Sheet.close(true); }, gasId);
     t = await sheet(gasId); for (const w of ['How this payment settled', 'Held: $125.00', 'Posted: $', 'couldn’t be spent', 'What the hold led to']) assert.ok(t.includes(w), `the steps say ${w}`);

@@ -199,7 +199,7 @@ def build_orgs(rng, cal, scale=1.0):
     chain("clothing", "Threadline Outlet", "business", "retail", [1, 1, 1, 1, 0, 0], 22, A_ALL + ";bnpl", "10:00-20:00", "discount apparel")
     chain("thrift", "Second Go Thrift", "nonprofit", "retail", [1, 1, 0, 1, 1, 0], 12, A_ALL, "09:00-18:00", "thrift store funding job training")
     chain("sporting", "Trailhead Sporting Goods", "business", "retail", [0, 0, 1, 0, 0, 0], 40, A_ALL, "09:00-21:00")
-    chain("pharmacy", "Wellspring Pharmacy", "business", "retail", [3, 2, 3, 2, 1, 0], 22, A_GROC.replace(";wic", "") + ";insurance", "08:00-21:00", "chain pharmacy and convenience")
+    chain("pharmacy", "Linden Pharmacy", "business", "retail", [3, 2, 3, 2, 1, 0], 22, A_GROC.replace(";wic", "") + ";insurance", "08:00-21:00", "chain pharmacy and convenience")
     add("pharmacy", "Main Street Apothecary", "business", "retail", "D4", 7, A_ALL + ";insurance", "Mo-Fr 09:00-18:00", "independent pharmacy")
     add("pharmacy", "Dunmore Drug", "business", "retail", "D5", 6, A_ALL + ";insurance;check", "Mo-Fr 09:00-17:30", "independent pharmacy; counter closes 13:00-13:30 for lunch")
     chain("auto_parts", "PartsPost Auto Parts", "business", "retail", [1, 1, 1, 1, 1, 0], 11, A_ALL, "07:30-21:00")
@@ -211,7 +211,7 @@ def build_orgs(rng, cal, scale=1.0):
     indep("furniture", B.g_sur("Furniture", "Home Furnishings", "Mattress & Furniture"), "business", "retail", [1, 1, 2, 1, 0, 0], (6, 18), A_ALL + ";bnpl", "10:00-19:00")
     indep("rent_to_own", lambda d: "EasyKeep Rent-to-Own", "business", "retail", [1, 1, 0, 1, 1, 0], 6, A_ALL, "10:00-19:00", "weekly-payment furniture and electronics")
     indep("pet_store", B.g_hood("Pet Supply", "Feed & Pet"), "business", "retail", [1, 1, 2, 1, 1, 0], (5, 14), A_ALL, "09:00-20:00")
-    indep("bookstore", lambda d: rng.choice(["Dog-Eared Books", "The Reading Lamp", "Inkwell Books & Games", "Paper Lantern Books"]), "business", "retail", [2, 0, 1, 1, 0, 0], (3, 8), A_ALL, "10:00-19:00")
+    indep("bookstore", lambda d: rng.choice(["Spine & Kettle Books", "The Reading Lamp", "Inkwell Books & Games", "Paper Lantern Books"]), "business", "retail", [2, 0, 1, 1, 0, 0], (3, 8), A_ALL, "10:00-19:00")
     indep("bike_shop", lambda d: rng.choice(["Spoke & Sprocket Cyclery", "Riverfront Bike Works", "Chainline Bicycles"]), "business", "retail", [2, 0, 1, 0, 0, 0], (3, 6), A_ALL, "10:00-18:00")
     indep("tobacco", B.g_hood("Smoke & Vape", "Tobacco Outlet"), "business", "retail", [3, 3, 1, 2, 1, 0], (2, 4), A_ALL, "09:00-22:00")
     indep("florist", B.g_sur("Flowers", "Floral Design"), "business", "retail", [2, 1, 2, 1, 1, 0], (2, 6), A_ALL, "09:00-17:30")
@@ -228,7 +228,7 @@ def build_orgs(rng, cal, scale=1.0):
         add("bhph_dealer", "Drive Today Auto Sales", "business", "retail", d, 7, "cash;debit;money_order", "09:00-18:00", "buy-here-pay-here lot; weekly payments in person")
 
     # ---------------- food service and lodging
-    for nm, cnt in [("Burger Depot", [2, 2, 3, 1, 1, 0]), ("Cluck & Biscuit", [1, 2, 2, 1, 1, 0]), ("Taco Rancho", [2, 2, 2, 1, 0, 0]),
+    for nm, cnt in [("Burger Depot", [2, 2, 3, 1, 1, 0]), ("Cluck & Biscuit", [1, 2, 2, 1, 1, 0]), ("Taco Zaguan", [2, 2, 2, 1, 0, 0]),
                     ("Slice Wagon Pizza", [2, 1, 2, 1, 1, 0]), ("Hoagie Junction", [2, 1, 2, 1, 1, 0]), ("Sunny Dip Donuts", [2, 2, 2, 1, 0, 0]),
                     ("Wokabout Express", [1, 1, 1, 0, 0, 0])]:
         chain("fastfood", nm, "business", "food", cnt, 22, A_ALL, "06:00-23:00", "quick-service chain")
@@ -239,7 +239,7 @@ def build_orgs(rng, cal, scale=1.0):
     for d, nm in [("D1", "The Gilded Finch"), ("D1", "Ember & Oak"), ("D3", "Larkspur Table"), ("D4", "Vintner's Hall")]:
         add("fine_dining", nm, "business", "food", d, rng.randint(22, 38), A_CARD + ";cash", "We-Su 17:00-22:00", "fine dining; reservations")
     indep("bar", B.g_bar, "business", "food", [13, 6, 5, 6, 2, 1], (4, 12), A_ALL, "15:00-01:00")
-    indep("food_truck", lambda d: rng.choice(["Tacos El Gallo Truck", "Seoul Wheels", "Smoke Signal BBQ Truck", "Arepa Parade", "Biscuit Wagon", "Curry Up Truck", "Halal Cart on Fifth", "Elote Loco Cart"]), "business", "food", [6, 4, 1, 1, 0, 0], (2, 3), "cash;debit;credit", "10:30-15:00", "food truck or cart")
+    indep("food_truck", lambda d: rng.choice(["Tacos El Gallo Truck", "Seoul Wheels", "Smoke Signal BBQ Truck", "Arepa Parade", "Biscuit Wagon", "Curry Wagon", "Halal Cart on Fifth", "Elote Loco Cart"]), "business", "food", [6, 4, 1, 1, 0, 0], (2, 3), "cash;debit;credit", "10:30-15:00", "food truck or cart")
     chain("hotel", "Wayfarer Inn & Suites", "business", "food", [1, 2, 2, 1, 0, 0], 28, A_CARD, "24h", "hotel")
     add("hotel", "Hotel Aurelia", "business", "food", "D1", 70, A_CARD, "24h", "downtown boutique hotel")
     add("hotel", "Dunmore Motor Lodge", "business", "food", "D5", 6, A_ALL, "24h", "motel; weekly rates")
@@ -259,7 +259,7 @@ def build_orgs(rng, cal, scale=1.0):
     indep("pt_clinic", B.g_hood("Physical Therapy", "Rehab & Sports Therapy"), "business", "health", [3, 2, 3, 2, 0, 0], (6, 14), A_MED, "Mo-Fr 07:00-19:00")
     add("dialysis", "Clearwater Dialysis Center – Downtown", "business", "health", "D1", 38, "insurance", "Mo-Sa 05:30-18:30", "in-center hemodialysis")
     add("dialysis", "Clearwater Dialysis Center – Ashford Mills", "business", "health", "D4", 30, "insurance", "Mo-Sa 05:30-18:30", "in-center hemodialysis")
-    indep("home_health", lambda d: rng.choice(["Hearthside Home Care", "Evergreen Home Health", "Helping Hands Personal Care", "Tri-County Visiting Nurses", "Comfort Keel Home Care", "Amistad Home Care"]), "business", "health", [2, 2, 1, 1, 1, 0], (60, 180), A_MED, "24h", "home health and personal care agency")
+    indep("home_health", lambda d: rng.choice(["Hearthside Home Care", "Evergreen Home Health", "Helping Hands Personal Care", "Tri-County Visiting Nurses", "Porch Swing Home Care", "Amistad Home Care"]), "business", "health", [2, 2, 1, 1, 1, 0], (60, 180), A_MED, "24h", "home health and personal care agency")
     add("nursing_home", "Maple Glen Nursing & Rehabilitation", "business", "health", "D2", 190, A_MED, "24h", "skilled nursing facility, 180 beds")
     add("nursing_home", "Cedar Hollow Care Center", "nonprofit", "health", "D4", 135, A_MED, "24h", "skilled nursing facility, 130 beds")
     add("nursing_home", "Prairie View Manor", "government", "health", "D5", 70, A_MED, "24h", "county-owned nursing home, 60 beds")
@@ -431,7 +431,7 @@ def build_orgs(rng, cal, scale=1.0):
         add("manufacturer", nm, "business", "mfg", d, sz, A_B2B, "24h", note)
     indep("manufacturer", B.g_sur("Fabrication", "Tool & Die", "Plastics", "Sign & Print Works", "Cabinet Works", "Metal Finishing", "Bakery Commissary"), "business", "mfg", [4, 8, 4, 6, 2, 1], (8, 60), A_B2B, "Mo-Fr 06:00-16:30", "small manufacturer")
     for nm, d, sz, note in [("Shopvale Fulfillment Center HV2", "D3", 760, "e-commerce fulfillment, 24-hour shifts"), ("Crosswind Logistics Distribution Center", "D2", 380, "third-party warehouse"),
-                            ("ParcelPoint Delivery Hub", "D2", 260, "parcel sort and delivery"), ("Airline Ground Services at HRA", "D2", 90, "airport ground handling")]:
+                            ("Milepost Parcel Hub", "D2", 260, "parcel sort and delivery"), ("Airline Ground Services at HRA", "D2", 90, "airport ground handling")]:
         add("warehouse", nm, "business", "trans", d, sz, A_B2B, "24h", note)
     indep("trucking", B.g_sur("Trucking", "Freight Lines", "Hauling", "Moving & Storage"), "business", "trans", [1, 4, 2, 2, 1, 1], (6, 40), A_B2B, "Mo-Sa 05:00-18:00")
     for nm, d, sz, note in [("Three Rivers Foodservice Distributors", "D2", 240, "broadline food distributor to restaurants and schools"), ("Medianville Building Supply", "D2", 90, "lumber and drywall wholesale"),
@@ -513,7 +513,7 @@ def build_orgs(rng, cal, scale=1.0):
         ("x_stream2", "Kinora+", "business", "info", "video streaming"),
         ("x_stream3", "TuneRiver", "business", "info", "music streaming"),
         ("x_stream4", "PlayOrbit", "business", "info", "games and app store"),
-        ("x_cloud", "VaultBox", "business", "info", "cloud storage"),
+        ("x_cloud", "Keepcrate", "business", "info", "cloud storage"),
         ("x_mobile1", "Vireo Wireless", "business", "info", "postpaid mobile carrier"),
         ("x_mobile2", "Tallgrass Mobile", "business", "info", "postpaid mobile carrier with rural coverage"),
         ("x_mobile3", "Pocket Prepaid", "business", "info", "prepaid mobile brand"),

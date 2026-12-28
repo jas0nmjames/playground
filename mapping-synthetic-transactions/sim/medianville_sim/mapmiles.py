@@ -19,6 +19,7 @@ STREET = 1.2       # street miles per straight-line mile (estimate)
 NEAR = 0.9         # miles the map is taken at face value, the engine's walking limit
 METRES_PER_MILE = 1609.344
 K_WITHIN = 3.0     # the most a same-district trip is stretched: no long tails in a compact town, at the cost of its average
+LONG, PAST_LONG = 30.0, .28      # past 30 miles one way the stretch eases off, so the longest round trip is about the district table's 82
 SAMPLE = 300       # households a district used to solve k
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -80,7 +81,8 @@ class Geo:
             return None
         if m <= NEAR:
             return m
-        return NEAR + (m - NEAR) * self.k.get((self.pos[a][2], self.pos[b][2]), 1.0)
+        v = NEAR + (m - NEAR) * self.k.get((self.pos[a][2], self.pos[b][2]), 1.0)
+        return v if v <= LONG else LONG + (v - LONG) * PAST_LONG
 
 
 def ident(x):

@@ -259,6 +259,9 @@ def measure_rows(records, households, S=None, persons=None):
     if S is not None:
         share, n = S["cash_rural"]
         m["rural_payments"], m["rural_cash_payments"] = n, round(share * n)
+    lot = [money(r["amount_paid_by_user"]) for r in records if kind(r) == "lottery_ticket" and r["outcome"] == "completed"]
+    m["lottery_dollars"], m["lottery_prizes"] = round(sum(lot), 2), round(sum(money(r["amount_gross"]) for r in records if kind(r) == "lottery_prize"), 2)
+    m["residents"] = len(persons or ())
     m["records"] = len(records)
     m.update(measure_help(records, persons))
     m.update(measure_trust(records, households, persons))
@@ -269,6 +272,9 @@ def measure_rows(records, households, S=None, persons=None):
 # --- the community help that was missing (CG- targets; reference/medianville-community-help-gaps-design.md, section 5) --------
 # pooled over the typed days: metric -> (numerator, denominator)
 GAPS_RATIOS = {"ride_driver_share": ("health_riders_driven", "health_riders"), "tax_volunteers_per_return": ("tax_volunteers", "tax_returns_free")}
+
+
+LOTTERY_RATIOS = {"lottery_per_resident": ("lottery_dollars", "residents"), "lottery_prize_share": ("lottery_prizes", "lottery_dollars")}
 
 
 def measure_gaps(records, households, persons):
@@ -345,6 +351,9 @@ def year_value(metric, days):
         # every day counts the same: theft doesn't vary by kind of day, and there are too few a day to weight
         rate = lambda p: sum(d["m"].get("thefts_" + p, 0) for d in days) / max(1, days[0]["m"].get("homes_" + p, 0))
         return rate(metric.split("_")[1]) / rate("suburban") if rate("suburban") else None
+    if metric in LOTTERY_RATIOS:
+        num, den = (sum(d["weight"] * d["m"].get(k, 0) for d in days) for k in LOTTERY_RATIOS[metric])
+        return num / den if den else None
     if metric in GAPS_RATIOS:
         num, den = (sum(d["weight"] * d["m"].get(k, 0) for d in days) for k in GAPS_RATIOS[metric])
         return num / den if den else 0.0
@@ -406,7 +415,7 @@ def fmt(metric, v):
         return "yes" if v >= 1 else "no"
     if metric.endswith("_pp"):
         return "%.3f" % v
-    if metric.endswith(("_per_helper", "_per_return", "_ratio")):
+    if metric.endswith(("_per_helper", "_per_return", "_ratio", "_per_resident")):
         return "%.2f" % v
     return "{:,.1f}".format(v) if abs(v) < 1000 else "{:,.0f}".format(v)
 

@@ -33,7 +33,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
       return { n: H.records.length, fail: f.length, failedAttempts: H.records.filter((r) => r.record_type === 'failed_attempt').length, d1: H.records.filter((r) => r.record_type === 'failed_attempt' && r.district === 'D1').length, walk: H.movers.walk.length, car: H.movers.car.length };
     });
     console.log('day', JSON.stringify(nums));
-    assert.strictEqual(nums.n, 212795, 'the published record count (Dec 24 rebuild, decision 5.19)'); assert.strictEqual(nums.failedAttempts, 5847, 'failed attempts, as summary.md counts them'); assert.strictEqual(nums.d1, 2063, 'Downtown failed attempts, as summary.md counts them');
+    assert.strictEqual(nums.n, 219013, 'the published record count (the final rebuild, Dec 28, decision 5.23)'); assert.strictEqual(nums.failedAttempts, 6637, 'failed attempts, as summary.md counts them'); assert.strictEqual(nums.d1, 2344, 'Downtown failed attempts, as summary.md counts them');
     const mini0 = await page.evaluate(() => { const v = App.views.mini; return v && v.moverStats ? v.moverStats() : null; });
     assert.ok(mini0, 'the Miniature reports its movers');
 
@@ -55,10 +55,11 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     const ord = await page.evaluate(() => { const flat = FullView._layers().filter((l) => !l.depthTest).map((l) => l.order); return { flatMax: Math.max(...flat), movers: Object.values(FullView._moverDebug()).map((m) => m.order) }; });
     assert.ok(ord.movers.length && ord.movers.every((o) => o > ord.flatMax), 'movers draw after the ground layers: ' + JSON.stringify(ord));
     // a mover is a record in motion, or a walk its journey implies (legs.csv: the way home, a walk at a bus stop or a parked car), drawn as
-    // that record's person on foot: then the record's own mode may be one that draws no figure (a bus ride), but the walk must be in the day's legs
+    // that record's person on foot: then the record's own mode may be one that draws no figure (a bus ride), but the walk must be in the day's legs;
+    // or a trip to work, which has no record of its own and must be in the day's trips
     const chk = await page.evaluate((list) => {
       const walks = new Set(); if (H.legs) for (const l of [H.legs.short, H.legs.ret]) for (const g of l) walks.add(g.rec.record_id);
-      return list.map((m) => { const r = H.recById.get(m.id); if (!r || !r.timestamp_local || !r.household_id) return 'missing ' + m.id;
+      return list.map((m) => { if (/^trip:/.test(m.id)) return H.legs && H.legs.workById.has(m.id) ? '' : 'missing ' + m.id; const r = H.recById.get(m.id); if (!r || !r.timestamp_local || !r.household_id) return 'missing ' + m.id;
         const drawn = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratransit'].includes(r.travel_mode), walk = m.kind === 1 && walks.has(m.id);
         return drawn || walk ? '' : m.id + ' ' + r.travel_mode + ' kind ' + m.kind; });
     }, st.list.map((m) => ({ id: m.id, kind: m.kind })));
@@ -68,11 +69,11 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
 
     // ---- tap a mover: its record opens ----
     // (none may be on screen from the district centre: look at one first)
-    await page.evaluate(() => { const on = FullView._movers().some((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; });
-      if (!on) { const m = FullView._movers()[0]; FullView.flyTo({ x: m.x, z: m.z, h: 300, heading: 0, pitch: 50 }, { instant: true }); } });
+    await page.evaluate(() => { const M = FullView._movers().filter((m) => !/^trip:/.test(m.id)), on = M.some((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; });
+      if (!on) { const m = M[0]; FullView.flyTo({ x: m.x, z: m.z, h: 300, heading: 0, pitch: 50 }, { instant: true }); } });
     await page.waitForTimeout(2000);
     const tgt = await page.evaluate(() => {
-      const l = FullView._movers().find((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; }) || FullView._movers()[0];
+      const M = FullView._movers().filter((m) => !/^trip:/.test(m.id)), l = M.find((m) => { const q = FullView.project(m.x, 1, m.z), [w, h] = FullView.size(); return q[0] > 60 && q[1] > 60 && q[0] < w - 60 && q[1] < h - 60 && q[2] < 1; }) || M[0]; // a record, not a trip to work (buses.test.cjs opens one)
       const q = FullView.project(l.x, 1, l.z); return { id: l.id, px: q[0], py: q[1] };
     });
     const box = await page.evaluate(() => { const r = document.getElementById('L-full').getBoundingClientRect(); return [r.left, r.top]; });
@@ -120,7 +121,7 @@ const MODES = ['walk', 'car', 'carpool', 'ride_from_family_or_friend', 'paratran
     // ---- the Miniature: no ambient filler, every figure is a record with a travel mode ----
     await page.evaluate(async () => { await App.setView('mini'); App.setPlaying(true); App.seek(10 * 60); App.S.speed = 5; });
     await page.waitForTimeout(25000);
-    const mini = await page.evaluate(() => { const s = App.views.mini.moverStats(); return { s, modes: s.ids.map((id) => H.recById.get(id).travel_mode) }; });
+    const mini = await page.evaluate(() => { const s = App.views.mini.moverStats(); return { s, modes: s.ids.map((id) => { const r = H.recById.get(id); return r ? r.travel_mode : H.legs.workById.get(id).mode; }) }; });
     console.log('mini', JSON.stringify({ live: mini.s.live, ambient: mini.s.ambient, cap: mini.s.cap, transit: mini.s.transit }));
     assert.strictEqual(mini.s.ambient, 0, 'the Miniature has no filler people or cars');
     assert.ok(mini.s.live <= mini.s.cap, 'Miniature movers under the cap');
