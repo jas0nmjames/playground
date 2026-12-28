@@ -219,6 +219,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The tables say how large a gap is, not why it is there. The Systems lens carries the history.
 - **Who:** Jason (E1), Build (how). **When:** 2026-12-26. **Source:** [simulator v3](../reference/medianville-simulator-v3.md#the-five-gaps).
 
+### 2.16 Four checks of the finished city, with the misses published
+- **Milestone:** The second release
+- **Decided:** Four checks run on the final days: whether each life is possible, eight national figures the simulator never read, a fresh reader on 440 records, and 20 questions to an agent. The results are a small table on About, under "How it was checked", with everything in [evidence/evals](../evidence/evals/README.md). Three of the four missed their mark, and About says so. The simulator is not adjusted to improve the eight figures.
+- **Why:** The scorecard shows the city meets figures it was adjusted to meet. It can't show that the rest is realistic.
+- **Considered:** An evals page beside About, which can wait until there is more to show; four lines of text, or a chart of the eight figures first, instead of the table.
+- **Cost:** Claude proposed the marks, wrote the records and read them. People reading the records would be stronger evidence.
+- **Who:** Jason (the table, from sketches; the figures and questions, agreed), Claude (the checks and the marks). **When:** 2026-12-28.
+
 ---
 
 ## 3. The viewer: how the day is shown

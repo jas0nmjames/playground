@@ -102,6 +102,8 @@ class AboutToMarkdown(HTMLParser):
         self.lists = []        # "ul" or "ol" counters
         self.links = []
         self.block = None
+        self.row = None        # the table row being written
+        self.table = []
         self.in_article = False
         self.in_footer = False
 
@@ -157,6 +159,11 @@ class AboutToMarkdown(HTMLParser):
         elif tag in ("ul", "ol"):
             self.flush()
             self.lists.append(tag)
+        elif tag == "tr":
+            self.flush()
+            self.row = []
+        elif tag == "span" and self.row is not None:
+            self.buf.append(" ")
         elif tag == "a":
             self.links.append(self.url(a.get("href", "")))
             self.buf.append("[")
@@ -187,6 +194,18 @@ class AboutToMarkdown(HTMLParser):
         elif tag in ("ul", "ol"):
             self.flush()
             self.lists.pop()
+        elif tag in ("th", "td") and self.row is not None:
+            self.row.append(re.sub(r"\s+", " ", "".join(self.buf)).strip().replace("|", "\\|"))
+            self.buf = []
+        elif tag == "tr" and self.row is not None:
+            self.table.append("| " + " | ".join(self.row) + " |")
+            if len(self.table) == 1:
+                self.table.append("|" + "---|" * len(self.row))
+            self.row = None
+        elif tag == "table":
+            self.buf = []
+            self.out.append("\n".join(self.table))
+            self.table = []
         elif tag == "article":
             self.flush()
             self.in_article = False
