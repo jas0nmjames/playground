@@ -5848,17 +5848,19 @@ function syncBuses(S) {
 }
 function syncTrips(S) {
   if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
-  const cap = MVMovers.miniCap(), want = new Map();
-  for (const [list, max, lim] of [[H.movers.walk, 45, Math.ceil(cap * 0.6)], [H.movers.car, 30, cap]]) {
+  const cap = MVMovers.miniCap(), want = new Map(), trips = [];
+  // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many. Their share, at most a fifth, comes out of the cap
+  const work = boardWork(S), few = Math.round(cap * 0.2);
+  for (let i = firstAt(work, S.t); i < work.length && work[i]._t <= S.t + 45 && trips.length < few; i++) { const w = work[i], f = 1 - (w._t - S.t) / tripMin(w); if (f >= 0 && tripPath(w)) trips.push([w.record_id, { r: w, f }]); }
+  const left = cap - trips.length;
+  for (const [list, max, lim] of [[H.movers.walk, 45, Math.min(left, Math.ceil(cap * 0.6))], [H.movers.car, 30, left]]) {
     for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max && want.size < lim; i++) {
       const r = list[i]; if (!S.filters.has(r._vk)) continue;
       const d = tripMin(r), f = 1 - (r._t - S.t) / d; if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2))) continue; // a failed trip stands a moment where it failed
       if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
     }
   }
-  // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many, after the records have their share
-  const work = boardWork(S), end = want.size + Math.round(cap * 0.2);
-  for (let i = firstAt(work, S.t); i < work.length && work[i]._t <= S.t + 45 && want.size < end; i++) { const w = work[i], f = 1 - (w._t - S.t) / tripMin(w); if (f >= 0 && tripPath(w)) want.set(w.record_id, { r: w, f }); }
+  for (const [id, w] of trips) want.set(id, w);
   // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before
   const now = performance.now();
   for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm) { a.fade = now; FADING.push(a); } else kill(a); }

@@ -59,7 +59,8 @@ async function explorer(url, browser) {
     await page.evaluate(() => { const d = [...document.querySelectorAll('details')].find((x) => /^What worked/.test(x.querySelector('summary').textContent.trim())); d.open = true; });
     const lab = page.locator('label', { hasText: 'A second try worked' }).first(); await lab.click(); await page.waitForTimeout(800);
     if (shots) await page.screenshot({ path: `${shots}/worked-explorer.png` });
-    assert.ok(/1,397/.test(await page.evaluate(() => document.body.innerText)) || run.id !== 'v2-2027-03-03');
+    const want = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/runs/v2/compare.json'), 'utf8')).days[run.date].worked.second_try_worked.toLocaleString('en-US');
+    assert.ok((await page.evaluate(() => document.body.innerText)).includes(want), 'the filter shows the day’s ' + want);
     assert.deepStrictEqual(log.errors, []); await page.close();
   }
 }

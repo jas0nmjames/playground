@@ -94,12 +94,12 @@
   // those are a power of attorney stamped at a bank.
   const ALSO = { law: 'lawyer', legal: 'lawyer', physician: 'doctor' };
   // Names that only mean something as a phrase: the words apart are another thing ("paying a friend back" is not back pay), so a day
-  // without the phrase has no match.
+  // without the phrase has no match. Small words count here: "drove there and back to pay" is not back pay either.
   const PHRASE_ONLY = new Set(['back pay']);
   // Of the texts that have every word of a query, the ones that say it best (textOf(i): the text, a line per field): the words side by side
   // and in order; failing that, all in one field; only when neither exists, the words anywhere. want: the words each typed term means.
   function closest(hits, want, textOf, phraseOnly) {
-    const cache = new Map(), of = (w) => cache.get(w) || cache.set(w, norm(w).split(' ').filter((x) => x && !STOP.has(x)).map((x) => { const t = stem(x); return ALSO[t] ? [t, ALSO[t]] : [t]; })).get(w);
+    const cache = new Map(), of = (w) => cache.get(w) || cache.set(w, norm(w).split(' ').filter((x) => x && (phraseOnly || !STOP.has(x))).map((x) => { if (STOP.has(x)) return []; const t = stem(x); return ALSO[t] ? [t, ALSO[t]] : [t]; })).get(w);
     const phrase = [], same = [], is = (at, k) => !!at && at.some((t) => want[k].has(t));
     for (const i of hits) {
       let best = 0;
