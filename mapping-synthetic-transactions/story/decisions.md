@@ -927,6 +927,22 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Code only; nothing is saved, requested or drawn that was not before.
 - **Who:** Jason picked A from the wireframes; built by Claude. **When:** 2026-12-26.
 
+### 3.96 A phone opens one day, and one city, at a time
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a touch device: (1) choosing another day, or leaving by any link, first gives back both cities' graphics memory and lets go of the day's records, and Back loads the page again; (2) a link into Full scale reads the day first and builds the city after it; (3) that link leaves the Miniature unbuilt until someone switches to it; (4) the crash guard of [3.35](#335-full-scale-starts-on-high-on-a-phone-with-a-crash-guard) holds until Full scale has been up for ten seconds, however long it took to load, and a page that was killed with a quality the visitor had chosen opens in the Miniature once, so the browser's own reload can't loop. A computer is unchanged by these. (5) On every device, another day opens paused at the same moment from the first frame; it used to play the sample day for a few seconds, then stop. Jason: "It feels buggy." The play button, speed and clock are right from the first paint, and the chosen speed carries over to the new day (it went back to 1 min/s, after showing Live while the page loaded).
+- **Why:** Jason's iPhone 16 Pro closed the page several times when they changed days in Full scale. Changing the day opens a new page at the same spot, so the phone was reading a day and building two cities at once, sometimes with the old page's day and cities still in memory. In a phone-sized Chromium test, the highest total fell from about 1,700 MB to 1,124 MB for the first day opened. For a change of day it fell from between 1,605 and 2,102 MB (three runs) to 1,385 and 1,661 MB (two). Most of what was left was old memory the browser had not yet cleared. The winter trees did not cause it: the first day peaked at 1,787 MB without them, against 1,763 MB with them.
+- **Considered:** Changing the day without a new page (a much larger change to the page's start), and starting phones on a lower quality.
+- **Cost:** Back on a phone reloads the day. The first switch from a Full scale link to the Miniature waits while it is built. Measured in Chromium, which has no iPhone memory limit and can't show the crash; Jason confirmed on Dec 27 that the iPhone no longer closes the page. Tests: `tests/viewer/phone-memory.test.cjs`, `open-paused.test.cjs`.
+- **Who:** Jason (report), Build. **When:** 2026-12-27.
+
+### 3.97 The day opens in real time, and speeds are times real time
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** A visit with no time in its link still opens at 7:30 AM ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), but plays in real time, one minute a minute, instead of 1 min/s. The speeds are 1×, 10×, 100× and 1000×, in place of Live, 1, 5 and 20 min/s (1×, 60×, 300× and 1200×). They play the whole day in 24 hours, 2.4 hours, 14 minutes and a minute and a half. Picking 1× keeps the moment you're at; Live used to jump to the visitor's own clock.
+- **Why:** Jason: "this is a fake city. So it's not 'live'." One unit says how fast every button is. On March 3, about 170 transactions a minute happen around 7:30 AM, so real time still shows about three new ones a second.
+- **Considered:** Keeping 1 min/s as the opening speed; going back to Live at the visitor's clock (always, or only by day); renaming Live to Real time beside the minutes a second; and stopping at 10×, where the day still takes 2.4 hours.
+- **Cost:** The clock barely moves at first, so seeing the day unfold takes a faster speed. The one-tap way to your own time of day is gone. The README's playback GIF still shows the old speeds.
+- **Who:** Jason; the four steps were Claude's pick. **When:** 2026-12-27.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -1311,6 +1327,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 7.1 The viewer opens in Live
 - **Milestone:** [M6 Refinements](06-refinements/)
+- *Superseded 2026-12-27:* the day opens at 7:30 AM in real time, and Live is now 1× ([3.97](#397-the-day-opens-in-real-time-and-speeds-are-times-real-time)).
 - **Decided:** Playback starts at Live: the simulated day plays at the visitor's own time of day, one minute a minute. 1, 5 and 20 min/s are still one tap away. A visit at night opens on a quiet, dark city, and that's accepted.
 - **Who:** Jason.
 

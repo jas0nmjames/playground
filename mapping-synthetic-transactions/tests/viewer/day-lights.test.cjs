@@ -39,13 +39,14 @@ const { chromium, serve, open } = require('./helper.cjs');
     console.log('homes out in view', f, 'warm pixels', now, 'against', before); assert.ok(now < before - 8, 'fewer windows are lit where the power is out');
     assert.deepStrictEqual(o.log.errors, []); await o.ctx.close();
 
-    // a phone lets go of a chunk's arrays once they are drawn (decision 3.92): chunks shown before the day's data came in still get their lights
+    // a phone lets go of a chunk's arrays once they are drawn (decision 3.92), and builds Full scale only once the day is in (3.96): asked for before
+    // that it says so and builds nothing, and then every chunk it shows is lit by the records
     const ph = await open(url, browser, { width: 390, height: 844, throttle: false, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), q = ph.page; let go; const held = new Promise((r) => { go = r; });
     await q.route('**/*.zip', async (rt) => { await held; await rt.continue(); }); await q.goto(url + '?intro=0&run=v2-2027-01-19'); await q.waitForFunction(() => window.App && App.views && App.views.mini, null, { timeout: 60000 });
-    await q.evaluate(async () => { App.setPlaying(false); await App.setView('full'); }); await q.waitForFunction(() => App.views.full._litChunks().shown >= 2, null, { timeout: 90000 });
-    const early = await q.evaluate(() => ({ ...App.views.full._litChunks(), real: !!H.realLoaded })); go();
-    await q.waitForFunction(() => { const c = App.views.full._litChunks(); return H.realLoaded && c.lit >= 2 && c.lit === c.shown; }, null, { timeout: 120000 });
-    console.log('phone', JSON.stringify(early), JSON.stringify(await q.evaluate(() => App.views.full._litChunks()))); assert.ok(!early.real && early.lit === 0 && early.shown >= 2, 'nothing is lit by record before the day is in');
+    await q.evaluate(async () => { App.setPlaying(false); App.setView('full'); await new Promise((r) => setTimeout(r, 3000)); });
+    const early = await q.evaluate(() => ({ built: !!App.views.full, says: document.querySelector('#L-full .loading').textContent, real: !!H.realLoaded })); go();
+    await q.waitForFunction(() => { if (!App.views.full) return false; const c = App.views.full._litChunks(); return H.realLoaded && c.lit >= 2 && c.lit === c.shown; }, null, { timeout: 120000 });
+    console.log('phone', JSON.stringify(early), JSON.stringify(await q.evaluate(() => App.views.full._litChunks()))); assert.ok(!early.real && !early.built && /Loading the day/.test(early.says), 'nothing is built before the day is in');
     assert.deepStrictEqual(ph.log.errors, []);
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
