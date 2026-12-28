@@ -143,6 +143,7 @@ def tables():
     with open(os.path.join(ROOT, "data", "runs", "manifest.json"), encoding="utf-8") as f:
         m = json.load(f)
     run = next(r for r in m["runs"] if r["id"] == m["default"])
+    assert run["id"] == RUN_ID, "the links name the day the figures are counted on"
     out = {}
     with zipfile.ZipFile(os.path.join(ROOT, run["path"])) as z:
         for t in ("records", "persons", "households", "organizations"):
@@ -225,9 +226,12 @@ def short_pick(t):
     return ("records", {"fee": kinds})
 
 
+RUN_ID = "v2-2027-03-03"      # the baseline day: the figures are counted on it, so the links open it
+
+
 def href(pick):
     esc = lambda s: s.replace("%", "%25").replace(",", "%2C").replace("+", "%2B").replace("&", "%26")
-    return "../explorer/#" + pick[0] + "?" + "&".join("%s=%s" % (k, ",".join(esc(x) for x in vals)) for k, vals in pick[1].items())
+    return "../explorer/?run=" + RUN_ID + "#" + pick[0] + "?" + "&".join("%s=%s" % (k, ",".join(esc(x) for x in vals)) for k, vals in pick[1].items())
 
 
 def build():

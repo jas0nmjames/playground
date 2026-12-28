@@ -310,7 +310,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `lens-beside.js` | The Systems lens beside the city in Full scale: which entries the panel lists, where each one touches the city, and the panel's HTML |
 | `receipt.js` | The itemized receipt on a grocery record and the steps of a card payment, both worked out in the browser when a record opens |
-| `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the default, or `?run=<id>`) and the day menu |
+| `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the manifest's `opens`, or `?run=<id>`) and the day menu |
 | `sound.js` | The latest viewer's sound, generated in the browser with Web Audio |
 | `archive/` | The frozen viewers, one folder each (v1, the first viewer; v3 as first shipped with its `real-day.js`; v4, the refined city, the last build before Full scale; v5, Full scale; v6, the realistic city; the last three each with their own `systems-lens/` and `explorer/`), each with its own README, and an [index page](archive/) that shows them side by side |
 | `v1/index.html`, `v3/index.html`, `v4/index.html`, `v5/index.html`, `v6/index.html` | Redirects to the archive, so old links and bookmarks still work |

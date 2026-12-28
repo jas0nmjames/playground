@@ -1,6 +1,7 @@
 // ===== Medianville runs: which day a viewer opens, and the picker that changes it =====
 // Reads data/runs/manifest.json (written by tools/pack_runs.py): every published run with its id, date, label, path,
-// size and record count. A page opens the manifest's default run, or the one named by ?run=<id>. Choosing another day
+// size and record count. A page opens the manifest's `opens` run, or the one named by ?run=<id>
+// (`default` is the baseline day, the one the project's figures are counted on). Choosing another day
 // in the picker reloads the page with ?run= set, keeping the hash, so each day is its own link. If the manifest can't
 // be read, the page falls back to the zip it was built with.
 (function () {
@@ -22,6 +23,8 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return iso || '';
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, opts));
   };
+  // the run a page opens when its link names none
+  const opens = (man) => man.opens || man.default;
   // 'Wed, Mar 3 · baseline'
   const optionLabel = (r) => dateLabel(r.date, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + (SHORT[r.class] || r.class);
 
@@ -32,7 +35,7 @@
       let man = null;
       try { const res = await fetch(base + 'data/runs/manifest.json', { cache: 'no-cache' }); if (res.ok) man = await res.json(); } catch (e) { /* try the next place */ }
       if (!man || !Array.isArray(man.runs) || !man.runs.length) continue;
-      const run = man.runs.find((r) => r.id === want) || man.runs.find((r) => r.id === man.default) || man.runs[man.runs.length - 1];
+      const run = man.runs.find((r) => r.id === want) || man.runs.find((r) => r.id === opens(man)) || man.runs[man.runs.length - 1];
       return { base, manifest: man, run, url: base + run.path, asked: want, found: !want || run.id === want };
     }
     return null;
@@ -63,7 +66,7 @@
     select.hidden = false;
     select.addEventListener('change', () => {
       const u = new URL(location.href);
-      if (select.value === sel.manifest.default) u.searchParams.delete('run'); else u.searchParams.set('run', select.value);
+      if (select.value === opens(sel.manifest)) u.searchParams.delete('run'); else u.searchParams.set('run', select.value);
       if (leaving) { const r = sel.manifest.runs.find((q) => q.id === select.value); leaving(r ? dateLabel(r.date, { weekday: 'short', month: 'short', day: 'numeric' }) : 'the day'); }
       location.assign(u.toString());
     });
@@ -71,7 +74,7 @@
 
   // keeps ?run= on links to the other viewer
   function carry(a, sel) {
-    if (!a || !sel || sel.run.id === sel.manifest.default) return;
+    if (!a || !sel || sel.run.id === opens(sel.manifest)) return;
     try { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('run', sel.run.id); a.href = u.toString(); } catch (e) { /* leave the link */ }
   }
 
@@ -101,5 +104,5 @@
     } catch (e) { return null; }
   }
 
-  window.MedianvilleRuns = { WORKED, resolve, picker, carry, dateLabel, optionLabel, parseTags, loadTags };
+  window.MedianvilleRuns = { WORKED, resolve, opens, picker, carry, dateLabel, optionLabel, parseTags, loadTags };
 })();

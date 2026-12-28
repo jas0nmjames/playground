@@ -4,7 +4,7 @@
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
 (async () => {
-  const { srv, url } = await serve(); const browser = await chromium.launch();
+  const { srv, url } = await serve({ opening: true }); const browser = await chromium.launch();
   const { page, log } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
   const start = await page.evaluate(() => ({ t: App.S.t, speed: App.S.speed, live: document.getElementById('x1').checked }));

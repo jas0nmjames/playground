@@ -40,9 +40,9 @@ const { chromium, serve, open } = require('./helper.cjs');
         const dist = f.h / Math.sin((f.pitch * Math.PI) / 180), hid = (h) => F.blockage({ x: lm.x, z: lm.z }, h, dist, f.pitch, blds, { skip: own.building_id, aimY: own.h / 2, halfW: Math.min(own.w, own.d) / 2 });
         out[t] = { f, atLandmark: f.x === lm.x && f.z === lm.z, nb: nb && nb.name, dist, sun: Math.sin(f.heading) * sx + Math.cos(f.heading) * sz, hidden: hid(f.heading), hiddenSunOnly: hid(v.sunHeading(t, 0)) };
       }
-      const first = v.firstFrame(-612, 684), firstOut = v.firstFrame(-14000, 2700);
+      const first = v.firstFrame(-612, 684), firstOut = v.firstFrame(-14000, 2700), firstIn = MVPlan.districtAt(first.x, first.z);
       const d3 = v.districtFrame('D3'), d3c = MVPlan.districts.D3.centre;
-      return { worst, noSun, far, nearer, phone, dense, blk, out, first, firstOut, d3, d3c };
+      return { worst, noSun, far, nearer, phone, dense, blk, out, first, firstIn, firstOut, d3, d3c };
     });
     console.log(JSON.stringify({ worst: r.worst, far: r.far, nearer: r.nearer, phone: r.phone, d1: r.out[720], first: r.first, firstOut: r.firstOut, d3: r.d3 }));
     assert.ok(r.worst > 0.2, 'the sun is behind or beside the camera at every sun direction: ' + r.worst);
@@ -58,7 +58,7 @@ const { chromium, serve, open } = require('./helper.cjs');
       assert.ok(o.sun > 0.2, 'sun behind or beside the camera at ' + t + ': ' + o.sun);
       assert.ok(o.hidden < 2 && o.hidden <= o.hiddenSunOnly, 'no tower stands between the camera and the courthouse at ' + t + ': ' + o.hidden.toFixed(1) + ' m (the sun rule alone: ' + o.hiddenSunOnly.toFixed(1) + ' m)');
     }
-    assert.ok(r.first && r.first.pitch === r.out[720].f.pitch && r.first.x === r.out[720].f.x, 'a first frame aimed at Downtown is Downtown\'s frame');
+    assert.ok(r.first && r.firstIn === 'D1' && r.first.h === 60 && r.first.pitch === 11 && r.first.x !== r.out[720].f.x, 'a first frame aimed at Downtown is the opening view, low over Downtown\'s leafy south side');
     assert.ok(r.firstOut && r.firstOut.x === -14000 && r.firstOut.pitch < 30, 'a first frame elsewhere keeps its aim, low and oblique');
     // the pure helpers: a tall building on the sight line hides the target, the same one beside it does not, and clearHeading turns past it
     { assert.ok(r.blk.on > 10 && r.blk.beside === 0, 'blockage counts what stands on the sight line only: ' + JSON.stringify(r.blk));

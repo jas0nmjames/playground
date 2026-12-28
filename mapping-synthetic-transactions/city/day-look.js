@@ -138,5 +138,5 @@ vec3 mvSnowC(vec3 c, vec2 p, float cover, float up){
 
   window.MVDay = { D, U, GLSL, set, solar, dark, weatherSky, makeFlakes, sunOf: (iso) => sunOf(parse(iso)) };
   // a page opened on a day by its link draws that day from the first frame; the weather follows with the manifest
-  const m = /(\d{4}-\d{2}-\d{2})$/.exec(new URLSearchParams(location.search).get('run') || ''); set(m ? m[1] : '2027-03-03');
+  const m = /(\d{4}-\d{2}-\d{2})$/.exec(new URLSearchParams(location.search).get('run') || ''); set(m ? m[1] : '2027-09-01'); // the manifest's `opens`
 })();

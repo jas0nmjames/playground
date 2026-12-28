@@ -1,6 +1,7 @@
 {
- "about": "Every published Medianville run. Paths are relative to mapping-synthetic-transactions/. The viewers open `default` unless the page is given ?run=<id>. The month (March 2027, 31 carried days) is a GitHub Release download, not listed here: see reference/medianville-2027-03-month-run-record.md.",
+ "about": "Every published Medianville run. Paths are relative to mapping-synthetic-transactions/. The viewers open `opens` unless the page is given ?run=<id>; `default` is the baseline day, which the project's figures are counted on. The month (March 2027, 31 carried days) is a GitHub Release download, not listed here: see reference/medianville-2027-03-month-run-record.md.",
  "default": "v2-2027-03-03",
+ "opens": "v2-2027-09-01",
  "simulator_commit": "596fdc66 (final rebuild: simulator v3 and the evals' fixes on, wording corrected)",
  "block_households": "systems-lens/block-households.csv",
  "runs": [

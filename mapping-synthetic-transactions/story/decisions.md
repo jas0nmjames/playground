@@ -943,6 +943,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The clock barely moves at first, so seeing the day unfold takes a faster speed. The one-tap way to your own time of day is gone. The README's playback GIF still shows the old speeds.
 - **Who:** Jason; the four steps were Claude's pick. **When:** 2026-12-27.
 
+### 3.98 The site opens on September 1, over leafy streets
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** A link that names no day opens Wednesday, September 1, 2027, instead of March 3. March 3 stays the baseline day: the project's figures are counted on it, it holds the 320 hand-written records, and it is first in the day menu. The manifest says both (`opens` and `default`). Full scale's first view of Downtown looks over the yards and rowhouses of its south side to the towers, instead of down on the courthouse; the Downtown tab still frames the courthouse. The welcome card's household is a nurse, a hotel housekeeper and their two children (H34597): a $977 mortgage payment at 4:38 a.m. (R0047615) and a declined $181.45 grocery order at 6:21 p.m. (R0211321).
+- **Why:** Jason: few visitors change the day, and March's bare trees make a plainer first look in Full scale. September 1 is a weekday with ordinary weather and full green trees. The view changed too because the old one had almost no trees in any season.
+- **Considered:** October 5, whose leaves are starting to turn; July 5, a holiday, and July 22, a heat wave; and 18 other starting views, including the inner suburbs and the satellite city.
+- **Cost:** The first load is 21.6 MB, 1.8 MB more. Older links that name no day now open September 1. The figures on About and in the docs are March 3's, so they don't match the first thing a visitor sees. The externalities page's links now name March 3.
+- **Who:** Jason; the day, the view and the household were Claude's picks. **When:** 2026-12-28.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
