@@ -50,24 +50,34 @@
     done() { return this.n === this.b.length ? this.b : this.b.subarray(0, this.n); }
   }
   const WANT = { 'records.csv': 'records', 'organizations.csv': 'organizations', 'households.csv': 'households', 'persons.csv': 'persons', 'card_timing.csv': 'timing' };
-  async function download(prog) {
+  const leaving = new AbortController(); // the page is being left: the download stops for good
+  // tell(st): how far it is, for App.status; a connection that drops is picked up where it stopped (runs.js readFile, decision 3.99)
+  async function download(tell) {
     if (!window.fflate) throw new Error('the unzip helper did not load');
-    const res = await fetch(RUN); if (!res.ok) throw new Error('the server answered ' + res.status);
-    const total = +res.headers.get('content-length') || RUN_BYTES, rd = res.body.getReader(), got = {};
-    let fail = null, seen = 0;
-    const unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
-    unz.onfile = (f) => {
-      const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || got[key]) return;
-      const g = (got[key] = new Grow(f.originalSize || 0));
-      f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
-      f.start();
+    if (!window.MedianvilleRuns) throw new Error('the run list did not load');
+    let got, fail, unz;
+    const start = () => {
+      got = {}; fail = null; unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
+      const mine = got;
+      unz.onfile = (f) => {
+        const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || mine[key]) return;
+        const g = (mine[key] = new Grow(f.originalSize || 0));
+        f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
+        f.start();
+      };
     };
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) { unz.push(new Uint8Array(0), true); break; }
-      unz.push(value, false); if (fail) throw fail;
-      seen += value.length; prog(Math.min(1, seen / total));
-    }
+    const at = (n, total, more) => ({ state: 'loading', p: 0.55 * Math.min(1, total ? n / total : 0), got: n, total, ...more });
+    let told = 0;
+    await MedianvilleRuns.readFile(RUN, {
+      bytes: RUN_BYTES, signal: leaving.signal, start,
+      chunk: (v, n, total) => {
+        unz.push(v, false); if (fail) throw fail;
+        const now = performance.now(); if (now - told > 200) { told = now; tell(at(n, total)); } // a few times a second, not on every piece that lands
+      },
+      wait: (n, total) => tell(at(n, total, { waiting: true })),
+      ask: (n, total) => new Promise((go) => tell({ state: 'failed', msg: 'the connection dropped', retry: () => { tell(at(n, total, { waiting: true })); go(); } })),
+    });
+    unz.push(new Uint8Array(0), true);
     const out = {}; for (const k in got) out[k] = got[k].done();
     if (!out.records) throw new Error('records.csv was not in the zip');
     return out;
@@ -157,7 +167,7 @@
   // the page is being left: let go of the day, so a browser that keeps the old page around doesn't keep its records too. Everything goes,
   // not just the records: any one of the functions the day put on H keeps all of the day's tables in reach
   let gone = false; // a day still on its way when the page is left just stops
-  H.dropDay = () => { gone = true; D = null; TAGS = null; for (const k of Object.keys(H)) delete H[k]; };
+  H.dropDay = () => { gone = true; leaving.abort(); D = null; TAGS = null; for (const k of Object.keys(H)) delete H[k]; };
 
   // ---------- build ----------
   async function build(b, prog, REP) {
@@ -382,8 +392,8 @@
   async function loadLegs(sel, day) {
     const run = sel && sel.run;
     if (!run || !run.legs || (run.legs_for && run.legs_for !== run.sha256)) return null;
-    const t0 = performance.now(), res = await fetch(sel.base + run.legs); if (!res.ok) throw new Error('legs: the server answered ' + res.status);
-    let bytes = new Uint8Array(await res.arrayBuffer()); const t1 = performance.now();
+    const t0 = performance.now();
+    let bytes = await window.MedianvilleRuns.again(async () => { const res = await fetch(sel.base + run.legs); if (!res.ok) throw new Error('legs: the server answered ' + res.status); return new Uint8Array(await res.arrayBuffer()); }); const t1 = performance.now();
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = fflate.gunzipSync(bytes); // a .gz the server did not unwrap itself
     // legs.csv holds ids, times, numbers and words, never a comma or a quote inside a field, so plain splits read it (five times the
     // general reader's speed: about 0.1 s for a day's 190,000 legs in a test)
@@ -474,14 +484,14 @@
     const status = (t) => App.status && App.status(t);
     status({ state: 'loading', p: 0 });
     try {
-      const sel = window.MedianvilleRuns ? await window.MedianvilleRuns.resolve(['']) : null;
+      const sel = window.MedianvilleRuns ? await window.MedianvilleRuns.resolve([''], { must: true }) : null;
       if (sel) { RUN = sel.url; RUN_BYTES = sel.run.bytes || RUN_BYTES; }
       if (App.onRuns) App.onRuns(sel);
       const tagging = sel && window.MedianvilleRuns.loadTags ? window.MedianvilleRuns.loadTags(sel) : Promise.resolve(null);
       const repping = window.MVPlan ? window.MVPlan.loadRep().catch((e) => { console.warn('rep_buildings.csv did not load; homes fall back to the hashed fold', e); return null; }) : Promise.resolve(null);
-      const bufs = await download((p) => status({ state: 'loading', p: p * 0.55 }));
+      const bufs = await download(status);
       TAGS = await tagging;
-      const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45 }), await repping);
+      const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45, reading: true }), await repping);
       patchWords();
       H.realLoaded = true;
       Object.assign(H, { schoolBus: day.schoolBus, movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });

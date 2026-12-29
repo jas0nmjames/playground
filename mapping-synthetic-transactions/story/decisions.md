@@ -959,6 +959,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The first load is 21.6 MB, 1.8 MB more. Older links that name no day now open September 1. The figures on About and in the docs are March 3's, so they don't match the first thing a visitor sees. The externalities page's links now name March 3.
 - **Who:** Jason; the day, the view and the household were Claude's picks. **When:** 2026-12-28.
 
+### 3.99 The city opens while the day downloads, and a dropped download goes on
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), after viewer v9
+- **Decided:** The welcome card's button says "Enter the city" from the start. A line under it says how much of the day is in, in megabytes, and that a sample day plays until then; in the city, the header says the same, on phones too. A connection that drops, ends early or goes quiet for 20 seconds is tried again by itself, from the byte it reached. After six tries that bring nothing the page says so and offers "Try again", which also goes on from there. The data explorer does the same. The site now serves three.js itself, minified, instead of loading it from jsDelivr.
+- **Why:** Jason was on a call with a friend on a bad connection, and even the opening day took a very long time. The button already let people in, but it read "Loading the day…", so nobody could know. At 1.5 megabits a second the city can be drawn after about 7 seconds and the day takes about 2 minutes. One dropped connection used to end the download for good.
+- **Considered:** Loading the opening day in two parts, or a smaller day file. Both wait until Jason has tried this.
+- **Cost:** The day is still 21.6 MB. Someone who enters early sees sample records first, then the counts change when the day lands. A phone that has already built Full scale reloads the page on "Try again", since it can't read a day beside it ([3.96](#396-a-phone-opens-one-day-and-one-city-at-a-time)).
+- **Who:** Jason approved it; the words and the number of tries were Claude's picks. **When:** 2026-12-29.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
