@@ -90,6 +90,28 @@ function server(net) {
     await page.context().close();
   }
 
+  // ---- the card is up before any of the page's scripts are in, and what is pressed on it then is done once it can be ----
+  for (const press of ['go', 'follow', 'lens']) {
+    const url = await start({}), { page, log } = await open(url, browser, { width: 390, height: 780, isMobile: true, hasTouch: true, throttle: false });
+    let letGo; const held = new Promise((r) => (letGo = r)); await page.route(/city\/day-look\.js/, async (rt) => { await held; await rt.fallback(); });
+    await page.goto(url, { waitUntil: 'commit' }); await page.waitForFunction(() => document.getElementById('intro') && !document.getElementById('intro').hidden, null, { timeout: 30000 });
+    const early = await page.evaluate(() => ({ app: !!window.App, key: document.getElementById('intro-key').innerHTML, marks: [...document.querySelectorAll('.intro-story [data-key]')].map((i) => i.innerHTML).join(), inert: document.querySelector('header.top').inert, focus: document.activeElement.id, wide: document.documentElement.scrollWidth, go: document.getElementById('intro-go').getBoundingClientRect().toJSON() }));
+    assert.ok(!early.app && early.inert && early.focus === 'intro-h', 'the card is up, and in focus, before the first script of the city');
+    assert.ok(early.wide === 390 && early.go.left >= 0 && early.go.right <= 390 && early.go.bottom <= 780, 'and on screen: ' + JSON.stringify([early.wide, early.go]));
+    if (SHOTS && press === 'go') await page.screenshot({ path: `${SHOTS}/card-first.png` });
+    await page.click('#intro-' + press);
+    const now = await page.evaluate(() => ({ open: !document.getElementById('intro').hidden, follow: document.getElementById('intro-follow').textContent, lens: document.getElementById('intro-lens').textContent, inert: document.querySelector('header.top').inert }));
+    if (press === 'go') assert.ok(!now.open && !now.inert, 'Enter the city works at once');
+    else assert.ok(now.open && (press === 'follow' ? now.follow === 'Loading their day…' : now.lens === 'Opening the Systems lens…'), 'the button says it has been pressed');
+    letGo(); await page.waitForFunction(() => window.App && App.intro && document.readyState === 'complete', null, { timeout: 60000 });
+    const late = await page.evaluate(() => ({ key: document.getElementById('intro-key').innerHTML, marks: [...document.querySelectorAll('.intro-story [data-key]')].map((i) => i.innerHTML).join() }));
+    assert.deepStrictEqual(late, { key: early.key, marks: early.marks }, "the page's own copy of the key is the key the scripts draw");
+    if (press === 'go') assert.ok(await page.evaluate(() => document.getElementById('intro').hidden), 'and the card stays closed');
+    if (press === 'follow') { await page.waitForFunction(() => App.S.hhDay === 'H34597' && document.getElementById('intro').hidden, null, { timeout: 240000 }); }
+    if (press === 'lens') { await page.waitForFunction(() => App.Lens.on && document.getElementById('intro').hidden, null, { timeout: 60000 }); }
+    assert.deepStrictEqual(log.errors, [], 'no page errors'); console.log('early', press); await page.context().close();
+  }
+
   // ---- gives up, says so, and "Try again" goes on from there; a missing list of days is an error, not another day; then the data explorer ----
   const quick = (page) => page.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms >= 1000 && ms <= 15000 && /removeEventListener\('online'/.test(String(f)) ? 30 : ms, ...a); }); // the waits between tries, shortened
   for (const which of ['city', 'explorer']) {
