@@ -289,6 +289,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The pins read as pink decoration, didn't match the plum used for failures elsewhere, and their counts were too small to read. They stayed all day while every record's path vanished in seconds, so the board showed the day's failures against almost none of its activity: at Live, about four paths were in flight at once. Failures hold longer than the end marks because they are what the project is looking for.
 - **Considered:** Faint trails along the whole path for three minutes. They were tried and dropped the same day: they couldn't be clicked, since hundreds of them would catch clicks meant for buildings, so they added only noise, and on the Map they covered the sheet. A first flag, larger, unlit, with its number always on and a breeze, dominated the view, so it was cut to about two thirds of the size and lost the number at normal zoom. A count of only the recent failures on each flag was also considered; the day's count was kept because it matches the place's sheet ("N failures here so far today") and shows where failures pile up.
 - **Who:** Jason, on a proposal (lingering activity came from a design critique; the red flag, failures that come down but stay longer than activity, lingering end marks instead of trails, and a quieter flag were his). **When:** 2026-11-23.
+- *Partly superseded 2026-12-29:* a flag stands at full size for a few seconds, then draws in to a small one; it is full size again up close. In the Miniature the small flag stays three minutes, not eight. The Map's triangles are flags too. See [3.111](#3111-a-failure-is-noticed-then-settles).
 
 ### 3.10 Failure is crimson everywhere
 - **Milestone:** [M6 Refinements](06-refinements/)
@@ -297,6 +298,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Pure red. Against purchase's brown `#A65300` it measured 2.8 ΔE for deuteranopes, and against income's green `#145A33` 2.8 for protanopes, so a failure would look the same as either to them. A search of hues from 325° to 360° found crimson (about 345°) the best balance. Making the flag plum instead was dropped: it would have lost the red flag and left the public-service clash.
 - **Costs:** For tritanopes (about 1 in 10,000), failure and purchase drop from 9.6 to 5.9 ΔE; the × and the path stopping halfway still mark a failure. In the explorer, crimson and its income green `#0A7A4B` measure 4.8 for deuteranopes (plum measured 19), but there both always come with a label, a sign or a key shape; its teal unpaid work against failure rises from 7.4 to 28. In the systems lens, crimson sits 8 ΔE from the Social layer's rose `#C2556A` (plum was 17). Moving Social toward magenta clears crimson but collides with the Cultural violet and Political blue for protanopes, and Social was already 4.3 from Built & natural for deuteranopes, so the lens's layer colors are left for a review of their own (4.7).
 - **Who:** Jason, on a proposal. **When:** 2026-11-23.
+- *Partly superseded 2026-12-29:* the flag's cloth is a softer crimson than the paths, and darker at night. See [3.111](#3111-a-failure-is-noticed-then-settles).
 
 ### 3.11 The Activity feed holds still while you use it
 - **Milestone:** [M6 Refinements](06-refinements/)
@@ -849,6 +851,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Far flags drawn small but through buildings; flags close together joined into one with their total.
 - **Cost:** A sight line is worked out for flags within 420 m, again only when the eye has moved half a meter. Test: tests/viewer/street-flags.test.cjs.
 - **Who:** Jason, option A from pictures of all three side by side; built by Claude. **When:** 2026-12-26.
+- *Partly superseded 2026-12-29:* the street is as decided here, but from above most flags are small. See [3.111](#3111-a-failure-is-noticed-then-settles).
 
 ### 3.87 Each day has its own sun, season and weather
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
@@ -1042,6 +1045,18 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The page was about 6,000 words, and the middle read like release notes. It now shows about 2,800.
 - **Cost:** What is folded has to be opened to be found with the browser's own search in some browsers.
 - **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.111 A failure is noticed, then settles
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** When something fails, its place raises a flag at full size for four real seconds, then the flag draws in to a small one. At most two stand at full size this way at once, however fast the day plays, and only for failures in view. A place's flag is full size, with its count, up close, while the place is open, and everywhere while Activity shows only failures. The rules are one file for the Miniature, Full scale and the map sheet, `city/fail-marks.js`.
+- **The small flag** is six tenths of the full one's height in Full scale and seven tenths in the Miniature, with no count, and has a pale edge, so it reads on brick, grass and asphalt and at night. **In the Miniature** it stands three simulated minutes, as long as other records' marks last. **In Full scale** it stands eight, as flags did before, fading in the last two, and is smaller toward the horizon. **On the map sheet** flags replace the triangles, small until you zoom in. **At street level** nothing changes: real flags ([3.86](#386-on-the-street-failure-flags-are-real-flags)). A failure's × still ends its path, and gives way to the flag.
+- **Also:** The cloth is a softer crimson, `#C63F5E` by day and `#962E48` at night, because it is drawn unlit. The timeline's failure bars are a line two pixels high, pale for the hours still to come.
+- **Why:** Jason found the flags too prominent. Measured on September 1 at 9:06 p.m., failures were 1 in 18 of the last three minutes' records and 62% of the marker pixels in the Miniature, because a flag stood eight minutes at full strength while every other mark faded over three.
+- **Considered:** Quieter flags with the same rules; one count for each neighborhood; flags only when asked for; marking what worked as well, which needs a second shape, since red and green flags look nearly the same to deuteranopes. The first build settled to a small × on a pale disc. Jason could not find those in the first Full scale pictures; when they were made larger, he asked for small flags instead. One symbol that shrinks is also easier to learn than a flag that turns into something else.
+- **Still counted:** Nothing leaves the Failures number, Activity, the place's own list or the map sheet's keyboard list.
+- **Fixed with it:** Turning Failures off in Activity took away the × marks and left every flag standing. It now hides both, in both cities and on the map sheet.
+- **Cost:** From above, how many failures a place has had needs a closer look or a tap. Recordings made before this show the old flags. Test: tests/viewer/fail-marks.test.cjs.
+- **Who:** Jason: "Notice, then settle", from pictures of six options side by side, and small flags in place of the ×. The sizes, the hours and the limit of two were Claude's. **When:** 2026-12-29.
 
 ## 4. The systems lens
 
