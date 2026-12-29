@@ -175,6 +175,9 @@ footer .credit a{color:var(--ink2)}
 .plate.ghost .pname{display:none}
 .hit:focus-visible{outline:none}
 .hit:focus-visible .focusring{stroke:#1F5AF0;stroke-width:3}
+/* a mark or a layer that a story has dimmed comes back to full strength while it holds the keyboard's focus, so its ring can be seen */
+.hit.dim:focus-visible,.hit.offside:focus-visible,.plate:has(.hit:focus-visible),.plate:has(.pname:focus-visible){opacity:1}
+.sheet .title:focus{outline:none}
 
 /* embed mode (?embed=1): the lens drawn inside v3's overlay, which supplies the header, the way back and the clock */
 body.embed header.top, body.embed .ctxbar, body.embed footer.bar{display:none}
@@ -343,6 +346,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
     </div>
     <nav class="seg" aria-label="View">
       <a href="../#view=mini">Miniature</a>
+      <a href="../#view=full">Full scale</a>
       <a href="../#view=map">Map</a>
       <a aria-current="page">Systems lens</a>
     </nav>
@@ -356,7 +360,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
   <div class="ctxbar">
     <a class="btn ghost" href="../" id="tocity"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to the city</a>
     <label class="muted" for="blocksel">Block</label>
-    <select id="blocksel" class="blocksel"></select>
+    <select id="blocksel" class="blocksel" aria-label="Block"></select>
     <a class="btn ghost" id="overcity" href="../">Open over the city</a>
     <span class="muted small place" id="place"></span>
   </div>
@@ -458,7 +462,7 @@ function onActivate(el, fn){
 /* ================================================================ data */
 const TYPES = {
   hist:{name:"Historical", v:"--c-hist"}, pol:{name:"Political", v:"--c-pol"}, econ:{name:"Economic", v:"--c-econ"},
-  env:{name:"Environmental", v:"--c-env"}, soc:{name:"Social", v:"--c-soc"}, cult:{name:"Cultural", v:"--c-cult"}
+  env:{name:"Built & natural", v:"--c-env"}, soc:{name:"Social", v:"--c-soc"}, cult:{name:"Cultural", v:"--c-cult"}
 };
 const col = t => css(TYPES[t].v);
 const LAYER_PLATE = {econ:1, pol:2, env:3, soc:4, hist:5};
@@ -668,7 +672,7 @@ function drawWhere(){
   // close up, in the block's section
   const CT = Math.min(16, Math.floor(81 / ch), Math.floor(84 / cw));
   const svg = s("svg", {class:"close", viewBox:`-2 -2 ${cw * CT + 4} ${ch * CT + 4}`, width:cw * CT + 4, height:ch * CT + 4, role:"img",
-    "aria-label":`${BLOCK.name}'s tiles on the Miniature, ${FOOT.ref}, with their neighbours, ${span}`}, fig);
+    "aria-label":`${BLOCK.name}'s tiles on the Miniature, ${FOOT.ref}, with their neighbors, ${span}`}, fig);
   for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
     const X = (x - x0) * CT, Y = (y - y0) * CT, a = {x:X + .5, y:Y + .5, width:CT - 1, height:CT - 1, rx:1.5};
     s("rect", Object.assign({fill:dist && inDistrict(x, y) && !has.has(x + "," + y) ? "#C9D6F6" : FILL[tileAt(x, y).k] || FILL.lot}, a), svg);
@@ -691,6 +695,15 @@ function reg(id, el, p){
   el.setAttribute("tabindex", "0"); el.setAttribute("role", "button");
   el.setAttribute("aria-label", BY[id].kindOf === "record" ? `Pattern ${BY[id].n}, ${BY[id].pattern}${BY[id].matched ? "" : " (not in the simulator)"}` : `${BY[id].title}, ${BY[id].year}`);
   onActivate(el, () => select(id));
+  // most drawings (a road, a shaded area) have no outline of their own to color: they get a box while they hold the focus
+  if(!el.querySelector(".focusring")){
+    el.addEventListener("focus", () => {
+      if(!el.matches(":focus-visible") || el.querySelector(".focusbox")) return;
+      const b = el.getBBox();
+      s("rect", {x:b.x - 5, y:b.y - 5, width:b.width + 10, height:b.height + 10, rx:6, fill:"none", stroke:"#1F5AF0", "stroke-width":3, class:"focusbox", "pointer-events":"none"}, el);
+    });
+    el.addEventListener("blur", () => { const r = el.querySelector(".focusbox"); if(r) r.remove(); });
+  }
 }
 
 PLATES.forEach((P, p) => {
@@ -908,17 +921,25 @@ function applyLayout(L){
     g.setAttribute("opacity", L.op[p].toFixed(3));
   }
 }
+let orderNow = null;
 function setOrder(){
-  // lower plates first so upper plates sit on top; a soloed plate goes last
+  // lower plates first so upper plates sit on top; a soloed plate goes last. Moving a plate in the page drops the keyboard's focus from
+  // anything on it, so the plates move only when their order changes, and the focus is put back
+  if(orderNow === String(state.solo)) return;
+  orderNow = String(state.solo);
+  const at = document.activeElement;
   for(let p = 5; p >= 0; p--) if(p !== state.solo) stack.appendChild(plateEls[p].g);
   if(state.solo != null) stack.appendChild(plateEls[state.solo].g);
+  if(at && stack.contains(at) && document.activeElement !== at) at.focus({preventScroll:true});
 }
 let animToken = 0;
 function relayout(){
   const to = targetLayout();
   for(let p = 0; p < 6; p++){ plateEls[p].g.classList.toggle("quiet", to.quiet[p]); plateEls[p].g.classList.toggle("ghost", state.solo != null && state.solo !== p); }
+  // with one layer shown, the marks on the faint others leave the Tab order
+  Object.values(featEls).forEach(els => els.forEach(el => el.setAttribute("tabindex", el.closest(".plate.ghost") ? "-1" : "0")));
   setOrder();
-  if(!cur || reduced){ cur = to; applyLayout(cur); drawOverlay(); return; }
+  if(!cur || reduced){ cur = to; applyLayout(cur); drawOverlay(); backToCallout(); return; }
   const from = {y:cur.y.slice(), sc:cur.sc.slice(), op:cur.op.slice()};
   const t0 = performance.now(), token = ++animToken;
   function step(now){
@@ -927,7 +948,7 @@ function relayout(){
     cur = {y:[], sc:[], op:[], quiet:to.quiet};
     for(let p = 0; p < 6; p++){ cur.y[p] = from.y[p] + (to.y[p] - from.y[p]) * e; cur.sc[p] = from.sc[p] + (to.sc[p] - from.sc[p]) * e; cur.op[p] = from.op[p] + (to.op[p] - from.op[p]) * e; }
     applyLayout(cur); drawOverlay();
-    if(k < 1) requestAnimationFrame(step);
+    if(k < 1) requestAnimationFrame(step); else backToCallout();
   }
   requestAnimationFrame(step);
 }
@@ -999,7 +1020,15 @@ function drawOverlay(){
   drawCallouts(set);
 }
 /* Biesty-style callouts: full text for the circumstances in the selected story, in a column beside the stack */
+// the cards are drawn afresh on every step of a move: a card that held the focus gets it back once the layers have settled
+let callAt = null;
+function backToCallout(){
+  const id = callAt; callAt = null; if(!id || document.activeElement !== document.body) return;
+  const g = [...calloutLayer.children].find(x => x.dataset.id === id);
+  if(g) g.focus({preventScroll:true}); else focusTitle();
+}
 function drawCallouts(set){
+  const held = calloutLayer.contains(document.activeElement) ? document.activeElement.dataset.id : null; if(held) callAt = held;
   calloutLayer.innerHTML = ""; document.getElementById("caption").classList.remove("off");
   if(!set || state.solo != null) return;
   let items = [...set].filter(id => BY[id].kindOf === "context").map(id => ({id, a:anchor(id)})).sort((p, q) => p.a[1] - q.a[1]);
@@ -1025,6 +1054,7 @@ function drawCallouts(set){
     s("circle", {cx:o.a[0], cy:o.a[1], r:4, fill:"#FFFFFF", stroke:"#0E1B2E", "stroke-width":1.4, "pointer-events":"none"}, calloutLayer);
     const help = c.side === "helped";
     const g = s("g", {class:"hit", tabindex:0, role:"button", "aria-label":`${help ? "What helped: " : ""}${c.title}, ${c.year}${c.scope === "district" ? `, across ${DNAME}` : c.scope === "city" ? ", across Medianville" : ""}`}, calloutLayer);
+    g.dataset.id = o.id;
     s("rect", {x:CX, y, width:CW, height:TH2, rx:10, fill:"#FFFFFF", stroke: state.sel === o.id ? "#1F5AF0" : help ? "#08663F" : "#DDE2EA", "stroke-width": state.sel === o.id ? 2 : help ? 1.4 : 1, "stroke-dasharray": help && state.sel !== o.id ? "5 3" : null, filter:"url(#liftsm)", class:"focusring"}, g);
     c.types.forEach((ty, j) => s("rect", {x:CX + (10 + j * 14) * q, y:y + 9 * q, width:10 * q, height:10 * q, rx:3 * q, fill:col(ty)}, g));
     const mx = CX + (14 + c.types.length * 14) * q;
@@ -1215,7 +1245,17 @@ function renderHelped(){
   h("h3", {text:"Across Medianville"}, sh); rowList(sh, city);
   h("p", {class:"note", text:"A green + marks what helped. “Hurt and helped” marks what did both. Switch to What hurt or Both to see the rest."}, sh);
 }
+// a row in the details that was just used is gone once the details are drawn again: the focus goes to their new title, not to the top of the page
+function focusTitle(box){
+  const t = (box || detailEl).querySelector(".title") || document.getElementById("rail-h"); if(!t) return;
+  t.setAttribute("tabindex", "-1"); t.focus({preventScroll:true});
+}
 function renderDetail(){
+  const had = detailEl.contains(document.activeElement);
+  drawDetail();
+  if(had) focusTitle();
+}
+function drawDetail(){
   detailEl.innerHTML = "";
   const id = state.sel;
   if(PHONE.on && id && PHONE.prev && BY[PHONE.prev]){
@@ -1332,11 +1372,16 @@ function renderDetail(){
       const ic = h("span", {class:"ic", text:kk}, b); ic.style.background = "#fff"; ic.style.color = "var(--loop)"; ic.style.border = "2px solid var(--loop)"; ic.style.fontSize = "12px";
       const m = h("span", null, b); h("span", {class:"nm", text:LOOPS[kk].name}, m); h("span", {class:"sub", text:LOOPS[kk].kind === "R" ? "Reinforcing loop" : "Balancing loop"}, m);
       h("span", {html:CHEV}, b);
-      b.addEventListener("click", () => setLoop(kk));
+      b.addEventListener("click", () => { setLoop(kk); focusTitle(loopEl); });
     });
   }
 }
 function renderLoopCard(){
+  const had = loopEl.contains(document.activeElement);
+  drawLoopCard();
+  if(had) focusTitle(state.loop ? loopEl : null);
+}
+function drawLoopCard(){
   loopEl.innerHTML = "";
   if(!state.loop) return;
   const L = LOOPS[state.loop];
@@ -1401,8 +1446,9 @@ if(DISTRICT.length){
   h("small", {text:`${DISTRICT.length} circumstances true across the district, not just here`}, m);
   distBtn.addEventListener("click", () => setDistrict(!state.district));
 }
-document.getElementById("allplates").addEventListener("click", () => setSolo(null));
-document.getElementById("soloall").addEventListener("click", () => { setSolo(null); if(LAP.on && !LAP.open) document.getElementById("drawerbtn").focus(); });
+// "Show all layers" and "Hide loop" switch themselves off once used, which would drop the focus: it goes to the button that brings the layer or loop back
+document.getElementById("allplates").addEventListener("click", () => { const p = state.solo; setSolo(null); if(p != null) plateBtns[p].focus(); });
+document.getElementById("soloall").addEventListener("click", () => { const p = state.solo; setSolo(null); if(LAP.on && !LAP.open) document.getElementById("drawerbtn").focus(); else if(p != null && !PHONE.on) plateBtns[p].focus(); });
 /* the names beside the stack do the same as the list. Lifting a layer moves its name, so a lifted name holds for as long as
    the pointer stays where it was, or on the name where it went; phones keep the names as plain labels */
 PLATES.forEach((P, p) => {
@@ -1422,7 +1468,7 @@ svgP.addEventListener("pointermove", e => {
   nameHold = {p, x:e.clientX, y:e.clientY}; setHover(p);
 });
 svgP.addEventListener("pointerleave", () => { if(nameHold){ nameHold = null; setHover(null); } });
-document.getElementById("noloop").addEventListener("click", () => setLoop(null));
+document.getElementById("noloop").addEventListener("click", () => { const k = state.loop; setLoop(null); if(k && loopBtns[k]) loopBtns[k].focus(); });
 let hoverTimer = null;
 function setHover(p){
   if(state.solo != null) return;
@@ -1443,7 +1489,7 @@ function select(id){
   // on phones a circumstance opened from a pattern keeps a way back to the pattern
   if(PHONE.on) PHONE.prev = id && BY[id].kindOf === "context" ? (state.sel && BY[state.sel].kindOf === "record" ? state.sel : PHONE.prev) : null;
   state.sel = id; if(state.rec && state.rec.pattern !== id) state.rec = null; syncTools(); renderDetail(); relayout();
-  if(PHONE.on) PHONE.picked(id);
+  if(PHONE.on){ const chip = document.getElementById("peek").contains(document.activeElement); PHONE.picked(id); if(chip && id) focusTitle(); }
 }
 function setDistrict(on){
   state.district = !!on && DISTRICT.length > 0; state.solo = null; state.sel = null; state.rec = null;
