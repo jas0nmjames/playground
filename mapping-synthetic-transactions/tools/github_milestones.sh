@@ -73,7 +73,7 @@ Not built: Parquet and a Hugging Face dataset, a local MCP server and Open in li
 Releases: viewer-v6 and viewer-v7."
   "M9|Medianville · M9 Work, trust and community, and a city refined|open||09-work-trust-and-community|From Dec 17: cars that drive kerb to kerb and turn through their corners, the day's real walks, one set of movement rules for both cities, people and organizations in the city, Open country, the lens's half on the Miniature, the impact page, Find for transactions and people, the Externalities page, trust records, more community help, a broader mix of jobs, and the published days rebuilt for the release.
 Then the second release: each day's own season and weather, buses, the 1965-90 growth era, simulator v3 and the checks of the city.
-Releases: viewer-v8 (Dec 26) and viewer-v9."
+Releases: viewer-v8 (Dec 26) and viewer-v9 (Dec 28)."
   "NEXT|Medianville · Next: mining for projects|open||next-mining-for-projects|Not started. The project's actual goal: rank the frictions, recheck the project leads, and make the field visits.
 Its tasks are issues filed here."
 )

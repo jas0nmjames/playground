@@ -4,7 +4,7 @@
 
 ## When
 
-From 2026-12-17, the day viewer v7 reached `main` ([#233](https://github.com/jas0nmjames/playground/pull/233)) and closed [M8](../08-realistic-city/). The work resumed on 2026-12-22. **Shipped as viewer v8** on 2026-12-26 ([#293](https://github.com/jas0nmjames/playground/pull/293), commit [`adee68a`](https://github.com/jas0nmjames/playground/commit/adee68a)), the first of the milestone's two releases ([decision 5.15](../decisions.md#515-v8-opens-m9-the-city-in-motion-and-v7-is-frozen)).
+From 2026-12-17, the day viewer v7 reached `main` ([#233](https://github.com/jas0nmjames/playground/pull/233)) and closed [M8](../08-realistic-city/). The work resumed on 2026-12-22. **Shipped as viewer v8** on 2026-12-26 ([#293](https://github.com/jas0nmjames/playground/pull/293), commit [`adee68a`](https://github.com/jas0nmjames/playground/commit/adee68a)), and **as viewer v9** on 2026-12-28 ([#320](https://github.com/jas0nmjames/playground/pull/320), commit [`dba7d97`](https://github.com/jas0nmjames/playground/commit/dba7d97)) ([decision 5.15](../decisions.md#515-v8-opens-m9-the-city-in-motion-and-v7-is-frozen)).
 
 ## What I wanted
 
@@ -92,6 +92,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 | 2026-12-28 | [#317](https://github.com/jas0nmjames/playground/pull/317) | Four checks of the city, with the misses published ([2.16](../decisions.md#216-four-checks-of-the-finished-city-with-the-misses-published)) |
 | 2026-12-28 | [#318](https://github.com/jas0nmjames/playground/pull/318) | The site opens on September 1, over leafy streets ([3.98](../decisions.md#398-the-site-opens-on-september-1-over-leafy-streets)) |
 | 2026-12-28 | [#319](https://github.com/jas0nmjames/playground/pull/319) | v8 frozen in the archive, the release named and its share image replaced |
+| 2026-12-28 | [#320](https://github.com/jas0nmjames/playground/pull/320) | Viewer v9 reaches `main` |
 
 ## Who did what
 
