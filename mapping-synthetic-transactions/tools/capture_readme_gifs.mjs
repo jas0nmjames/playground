@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * Medianville: retakes the project README's GIFs, readme-media/01-city.gif to 07-lens.gif, from a local server of
- * this folder, so they show the work as it is on disk.
+ * Medianville: retakes the project README's GIFs (readme-media/01-city.gif to 08-full-scale.gif), its three stills and the
+ * playground page's hover video, from a local server of this folder, so they show the work as it is on disk.
  *
- *   node tools/capture_readme_gifs.mjs                 all seven (run from mapping-synthetic-transactions/)
+ *   node tools/capture_readme_gifs.mjs                 all eight GIFs (run from mapping-synthetic-transactions/)
  *   node tools/capture_readme_gifs.mjs 02 05           just these
+ *   node tools/capture_readme_gifs.mjs stills          00-miniature-board.jpg, 08-full-scale.webp, 09-map-sheet.webp
+ *   node tools/capture_readme_gifs.mjs --stepped preview     ../preview.mp4 (needs ffmpeg)
  *   node tools/capture_readme_gifs.mjs --frames DIR    also save about one frame a second of each GIF as PNG, to look at
+ *   node tools/capture_readme_gifs.mjs --stepped       hold the page's clock between frames, for a computer with no GPU:
+ *                                                      set CHROME_PATH, and CHROME_FLAGS to a software renderer
  *
  * Like scripts/capture-media.mjs (the playground's thumbnails), it drives the Google Chrome already on this computer
  * over the DevTools protocol with Node's built-in WebSocket, so nothing needs installing: Node 22 or later, Chrome,
@@ -13,14 +17,13 @@
  * cut, then k-means), no dithering, and each frame stores only the pixels that changed, so a still city costs little.
  *
  * Every GIF is a 1280×800 viewport written 800 px wide at 10 frames a second, looping, with the intro skipped
- * (?intro=0) and a drawn cursor and click ring, since headless Chrome draws neither. Two other things are drawn
- * for the camera only and change nothing on the site:
- * - 1× (Live until Dec 27, 2026) used to play at the visitor's time of day, so its scenes set the page's clock to a fixed morning hour. It now keeps the page's moment.
+ * (?intro=0) and a drawn cursor and click ring, since headless Chrome draws neither. One other thing is drawn for the
+ * camera only and changes nothing on the site:
  * - Headless Chrome doesn't capture a <select>'s native menu, so 05-days draws the day menu's own options in a plain
  *   menu below the control, then picks the storm day on the real <select>, which reloads the page as a click would.
  */
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,10 +38,16 @@ const VW = 1280, VH = 800;          // the viewport
 const SCALE = 0.625;                // → 800×500
 const GW = Math.round(VW * SCALE), GH = Math.round(VH * SCALE);
 const FPS = 10;
-const RUN = 'v2-2027-03-03';
+const RUN = 'v2-2027-03-03';        // the baseline day, which the README's figures and the household in it are from
+const OPENS = 'v2-2027-09-01';      // the day the site opens on, in leaf (decision 3.98), for the scenes about the city itself
 
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const now = () => performance.now();
+const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// --stepped: while a scene records, time is the camera's, not the wall's. `stepper` holds the page's clock and moves it on one
+// frame at a time, so a computer that draws one frame a second still records smooth motion (see STEP below).
+let stepper = null;
+const stepping = () => stepper && !stepper.paused;
+export const sleep = (ms) => (stepping() ? stepper.advance(ms) : realSleep(ms));
+const now = () => (stepping() ? stepper.t : performance.now());
 
 // ─── a static server for this folder ──────────────────────────────────────────────────────────────────────────────
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -88,6 +97,49 @@ export async function launchChrome({ headless = true, width = VW, height = VH, f
   return { send, on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, close };
 }
 
+// --stepped: every clock a page can read (Date, performance.now, animation frames, timers, CSS transitions and Web Animations)
+// goes through this one, in the top page and in same-origin frames. It follows the real clock until `freeze()`; after
+// that it moves only when `tick(ms)` is called: due timers run, then one animation frame, then the CSS animations.
+const STEP = () => `(() => {
+  if (window.__clk) return;
+  const P = performance, rNow = P.now.bind(P), RD = Date, rRAF = requestAnimationFrame.bind(window), rST = setTimeout.bind(window), rCT = clearTimeout.bind(window);
+  let frozen = false, off = 0, vt = 0, id = 1e6, pumping = false, seen = new Map();
+  const base = RD.now() - rNow(), vnow = () => (frozen ? vt : rNow() - off);
+  P.now = vnow;
+  class D extends RD { constructor(...a) { if (a.length) super(...a); else super(base + vnow()); } static now() { return Math.round(base + vnow()); } }
+  window.Date = D;
+  // animation frames: until the day has loaded, slow frames would starve its loader, so they come twice a second
+  let rafs = new Map();
+  const run = (t) => { const now = rafs; rafs = new Map(); for (const cb of now.values()) try { cb(t); } catch (e) { console.error(e); } };
+  const busy = () => window.H && window.App && !H.realLoaded;
+  const pump = () => { if (pumping || frozen) return; pumping = true; const go = () => rRAF(() => { pumping = false; if (frozen) return; run(vnow()); if (rafs.size) pump(); }); busy() ? rST(go, 500) : go(); };
+  window.requestAnimationFrame = (cb) => { rafs.set(++id, cb); pump(); return id; };
+  window.cancelAnimationFrame = (i) => { rafs.delete(i); };
+  const timers = new Map();
+  const arm = (k) => { const T = timers.get(k); if (!T || frozen) return; T.real = rST(() => { if (!frozen) fire(k); }, Math.max(0, T.due - vnow())); };
+  const fire = (k) => { const T = timers.get(k); if (!T) return; if (T.every != null) { T.due = Math.max(T.due + Math.max(4, T.every), vnow()); arm(k); } else timers.delete(k); try { typeof T.cb === 'function' ? T.cb(...T.args) : (0, eval)(T.cb); } catch (e) { console.error(e); } };
+  const add = (cb, ms, every, args) => { ms = Math.max(0, +ms || 0); const k = ++id; timers.set(k, { cb, args, due: vnow() + ms, every: every ? ms : null }); arm(k); return k; };
+  window.setTimeout = (cb, ms, ...a) => add(cb, ms, false, a);
+  window.setInterval = (cb, ms, ...a) => add(cb, ms, true, a);
+  window.clearTimeout = window.clearInterval = (k) => { const T = timers.get(k); if (T) { rCT(T.real); timers.delete(k); } };
+  const anims = (dt) => { for (const a of document.getAnimations()) {
+    try {
+      if (!seen.has(a)) { if (a.playState !== 'running') continue; const c = dt ? 0 : a.currentTime || 0; a.pause(); a.currentTime = c; seen.set(a, 1); if (dt) continue; }
+      if (!dt) continue;
+      const end = a.effect ? a.effect.getComputedTiming().endTime : 0, c = (a.currentTime || 0) + dt;
+      if (c >= end) { seen.delete(a); a.finish(); } else a.currentTime = c;
+    } catch (e) { /* an animation whose element has gone */ } } };
+  const kids = () => [...document.querySelectorAll('iframe')].map((f) => { try { return f.contentWindow.__clk; } catch (e) { return null; } }).filter(Boolean);
+  window.__clk = {
+    freeze() { if (!frozen) { vt = vnow(); frozen = true; anims(0); } kids().forEach((k) => k.freeze()); },
+    thaw() { if (frozen) { off = rNow() - vt; frozen = false; for (const a of seen.keys()) try { a.play(); } catch (e) { /* gone */ } seen = new Map(); for (const k of timers.keys()) arm(k); if (rafs.size) pump(); } kids().forEach((k) => k.thaw()); },
+    step(dt) { this.freeze(); const to = vt + dt;
+      for (let n = 0; n < 2000; n++) { let k = 0, T = null; for (const [i, q] of timers) if (q.due <= to && (!T || q.due < T.due)) { k = i; T = q; } if (!T) break; vt = Math.max(vt, T.due); fire(k); }
+      vt = to; anims(dt); run(vt); kids().forEach((k) => k.step(dt)); },
+    tick(dt) { return new Promise((ok) => rRAF(() => { this.step(dt); rRAF(() => ok(true)); })); },
+  };
+})();`;
+
 // The cursor and click ring, drawn in the top document over everything (the systems lens is an iframe, so the
 // pointer's position comes from here rather than from mouse events). Also, optionally, a fixed time of day for Live.
 const SHIM = (clock) => `(() => {
@@ -115,7 +167,7 @@ const SHIM = (clock) => `(() => {
   };
 })();`;
 
-export async function openPage(cdp, url, { clock = null, width = VW, height = VH, dsf = 1, scheme = 'light', init = '' } = {}) {
+export async function openPage(cdp, url, { clock = null, width = VW, height = VH, dsf = 1, scheme = 'light', init = '', stepped = false } = {}) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const s = (method, params) => cdp.send(method, params, sessionId);
@@ -128,7 +180,7 @@ export async function openPage(cdp, url, { clock = null, width = VW, height = VH
   await s('Page.enable'); await s('Runtime.enable');
   await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dsf, mobile: false });
   await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
-  await s('Page.addScriptToEvaluateOnNewDocument', { source: SHIM(clock) + init });
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: (stepped ? STEP() : '') + SHIM(clock) + init });
   const page = { s, sessionId, targetId, errors, x: width * 0.55, y: height * 0.55 };
   await navigate(cdp, page, url);
   return page;
@@ -168,7 +220,7 @@ export async function moveTo(page, x, y, ms = 600, { button = 'none' } = {}) {
     await page.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: px, y: py, button, buttons: button === 'left' ? 1 : 0 });
     await place(page, px, py);
     if (t >= 1) break;
-    await sleep(16);
+    await sleep(stepping() ? stepper.every : 16);
   }
 }
 export async function click(page, x = page.x, y = page.y) {
@@ -208,6 +260,30 @@ function record(page) {
     kept: (t0) => now() - t0 - offset,
     async stop() { on = false; await loop; return frames; },
   };
+}
+
+// The same, for --stepped: the page's clock holds still between frames. Each frame moves it on by 1/fps second, waits for it to
+// be drawn, however long that takes, and takes one screenshot. A pause gives the page its real clock back (to load).
+function recordStepped(page, fps, shot) {
+  const frames = [], every = 1000 / fps;
+  const me = {
+    frames, every, t: 0, next: 0, off: 0, paused: false,
+    async advance(ms) {
+      const to = me.t + ms;
+      while (me.next <= to + 1e-6) {
+        me.t = me.next; me.next += every;
+        for (let tries = 0; ; tries++) { try { await evaluate(page, `__clk.tick(${me.t === 0 ? 0 : every})`); break; } catch (e) { if (tries > 20) throw e; await realSleep(100); /* navigating */ } }
+        frames.push({ t: me.t, png: await shot(page) });
+      }
+      me.t = to;
+    },
+    pause() { if (me.paused) return; me.paused = true; me.thawing = evaluate(page, '__clk.thaw()').catch(() => {}); },
+    resume() { me.paused = false; },
+    kept: () => me.t,
+    async stop() { stepper = null; return frames; },
+  };
+  stepper = me;
+  return me;
 }
 
 // ─── PNG in (Chrome's screenshots: 8-bit RGB or RGBA, not interlaced) ─────────────────────────────────────────────
@@ -396,13 +472,28 @@ function resample(shots, seconds) {
 // Each opens its page, gets it ready off camera, then records its steps; `seconds` is the GIF's length.
 const loaded = "(document.getElementById('datachip') || {}).textContent.includes('records in the day')";
 const ready = async (page) => { await waitFor(page, loaded, 120000, 'the day to load'); await sleep(2500); };
-const viewer = (base, q = '', h = '') => `${base}?intro=0&run=${RUN}${q}${h ? '#' + h : ''}`;
+const viewer = (base, q = '', h = '', run = RUN) => `${base}?intro=0&run=${run}${q}${h ? '#' + h : ''}`;
 const label = (id) => `label[for="${id}"]`;
+
+const FULL_READY = "window.FullView && FullView.quality && FullView.quality() === 'high' && !document.querySelector('#L-full .loading') && document.getElementById('dtabs') && !document.getElementById('dtabs').hidden";
+
+const toFull = async (page) => {
+  await evaluate(page, "document.getElementById('vsq-high').click()"); // High as a saved choice, so the automatic step-down can't change it mid-clip
+  await evaluate(page, "document.getElementById('v-full').click()");
+  await waitFor(page, FULL_READY, 300000, 'Full scale to load');
+  await evaluate(page, 'FullView.autoQuality = false');
+};
+// Full scale's camera on Market Street, Downtown, k of the way from 60 m up (0) to eye height (1), then `on` metres further along
+const down = (k, on = 0) => {
+  const H = 0.22, h = 60 * (2 / 60) ** k, pitch = 11 - 9 * k, along = 519 * k + on, back = h / Math.tan(Math.max(pitch, 4) * Math.PI / 180);
+  const ex = 666.6 - Math.sin(H) * along, ez = 1615 - Math.cos(H) * along; // where the eye is; the camera is set by the point it looks at
+  return `FullView.setCam(${JSON.stringify({ x: ex - Math.sin(H) * back, z: ez - Math.cos(H) * back, h, pitch, heading: H })})`;
+};
 
 const SCENES = {
   '01-city': {
-    seconds: 13, tol: 9, alt: 'Medianville',
-    async setup(page) { await ready(page); await evaluate(page, "App.S.speed = 5; App.seek(712)"); await place(page, 700, 470); await sleep(1500); },
+    seconds: 13, tol: 9, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, "document.getElementById('x100').click(); App.seek(712)"); await place(page, 700, 470); await sleep(1500); },
     async run(page) {
       await sleep(1300);
       // Flows: open the pop-over, show Records, and let the ribbons draw
@@ -422,24 +513,26 @@ const SCENES = {
     },
   },
   '02-household': {
-    seconds: 12, tol: 7,
+    seconds: 13, tol: 7,
     url: (base) => viewer(base, '', 'record=R0126211'), // H17413's declined $29.20 purchase at 1:30 p.m. (the final rebuild)
     async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0126211' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
     async run(page) {
       await sleep(2600);
-      // scrub the timeline to 6:35 p.m., past the groceries he couldn't cover at 3:58
+      // scrub the timeline to 8:25 p.m., past the groceries he couldn't cover and the neighbor he helped
       const tl = await spot(page, '#tl'), at = (m) => tl.left + 8 + (tl.w - 16) * (m / 1439);
-      await moveTo(page, at(810), tl.y, 700); await drag(page, at(1115), tl.y, 1500);
-      await sleep(500);
-      const go = await spot(page, '#sheet [data-hhday]', { scroll: true }); await moveTo(page, go.x, go.y, 800); await click(page);
-      await sleep(900);
-      await moveTo(page, go.x - 40, go.y + 160, 900);
-      await sleep(3000);
+      await moveTo(page, at(810), tl.y, 600); await drag(page, at(1225), tl.y, 1500);
+      await sleep(400);
+      const go = await spot(page, '#sheet [data-hhday]', { scroll: true }); await moveTo(page, go.x, go.y, 700); await click(page);
+      await sleep(1100);
+      // down the household's day, to what happened in it
+      const len = await evaluate(page, `(() => { const s = [...document.querySelectorAll('#sheet, #sheet *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))[0]; window.__sc = s; return s ? s.scrollHeight - s.clientHeight : 0; })()`);
+      for (let k = 0; k <= 1; k += 0.04) { await evaluate(page, `window.__sc && (__sc.scrollTop = ${Math.min(len, 620) * ease(k)})`); await sleep(100); }
+      await sleep(1500);
     },
   },
   '03-beyond-money': {
-    seconds: 8, tol: 9,
-    async setup(page) { await ready(page); await evaluate(page, "App.S.speed = 5; App.seek(505)"); await place(page, 800, 300); await sleep(1500); },
+    seconds: 8, tol: 9, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, "document.getElementById('x100').click(); App.seek(505)"); await place(page, 800, 300); await sleep(1500); },
     async run(page) {
       await sleep(700);
       for (const k of ['purchase', 'income', 'bill', 'fail']) { const b = await spot(page, `#filters button[data-k="${k}"]`); await moveTo(page, b.x, b.y, 450); await click(page); await sleep(350); }
@@ -448,9 +541,8 @@ const SCENES = {
     },
   },
   '04-speed': {
-    seconds: 8, tol: 9, clock: 7 * 60 + 41,
-    url: (base) => viewer(base),
-    async setup(page) { await ready(page); await place(page, 640, 560); await sleep(800); },
+    seconds: 8, tol: 9, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, 'App.seek(461)'); await place(page, 640, 560); await sleep(800); },
     async run(page) {
       const live = await spot(page, label('x1')); await moveTo(page, live.x, live.y - 2, 900);
       await sleep(500);
@@ -464,9 +556,8 @@ const SCENES = {
     },
   },
   '05-days': {
-    seconds: 6, tol: 9, clock: 10 * 60 + 5,
-    url: (base) => viewer(base),
-    async setup(page) { await ready(page); await place(page, 520, 330); await sleep(600); },
+    seconds: 6, tol: 9, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, 'App.seek(605)'); await place(page, 520, 330); await sleep(600); },
     async run(page, cdp) {
       await sleep(400);
       const dp = await spot(page, '.daypick'); await moveTo(page, dp.x, dp.y, 700); await tap(page);
@@ -514,30 +605,18 @@ const SCENES = {
     },
   },
   '08-full-scale': {
-    seconds: 9, tol: 9, alt: 'Full scale',
-    async setup(page) {
-      await ready(page);
-      // High as a saved choice, so the automatic step-down toast can't change the level mid-clip
-      await evaluate(page, "document.getElementById('vsq-high').click()");
-      await evaluate(page, "App.S.speed = 5; App.seek(720)");
-      await evaluate(page, "document.getElementById('v-full').click()");
-      await waitFor(page, "window.FullView && FullView.quality && FullView.quality() === 'high' && !document.querySelector('#L-full .loading') && document.getElementById('dtabs') && !document.getElementById('dtabs').hidden", 180000, 'Full scale to load');
-      await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.setCam(Object.assign({}, f, { h: f.h * 0.5 })); })()");
-      await place(page, 900, 600); await sleep(4000);
-    },
+    seconds: 9, tol: 9, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, "document.getElementById('x10').click(); App.seek(720)"); await toFull(page); await evaluate(page, down(0)); await place(page, 900, 600); await sleep(12000); },
     async run(page) {
-      await sleep(800);
-      // down to street level in Downtown, then a slow turn along the street
-      await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.flyTo({ x: f.x + 90, z: f.z, h: 45, pitch: 14, heading: f.heading }); })()");
-      await moveTo(page, 700, 500, 1500);
-      await sleep(2000);
-      await evaluate(page, "(() => { const c = FullView.getCam(); FullView.flyTo({ heading: c.heading + 0.4, h: 45, pitch: 14 }); })()");
-      await moveTo(page, 780, 420, 2200);
-      await sleep(3200);
+      await sleep(700);
+      // down Market Street, from over the trees to a person's eye height, then a few steps along it
+      const every = 1000 / FPS; let t = 0;
+      for (; t < 5200; t += every) { await evaluate(page, down(ease(t / 5200))); await sleep(every); }
+      for (t = 0; t < 2800; t += every) { await evaluate(page, down(1, 26 * ease(t / 2800))); await sleep(every); }
     },
   },
   '07-lens': {
-    seconds: 13, tol: 7,
+    seconds: 15, tol: 7,
     url: (base) => viewer(base, '', 'household=H17413'),
     async setup(page) { await ready(page); await waitFor(page, "App.S.hhDay === 'H17413'", 20000, 'the household day'); await place(page, 1000, 560); await sleep(800); },
     async run(page, cdp) {
@@ -553,7 +632,7 @@ const SCENES = {
       for (const name of ['Today', 'Economic', 'Political', 'Built & natural', 'Social & cultural', 'Historical']) {
         const r = await evaluate(page, `(() => { const d = document.getElementById('lens-frame').contentDocument;
           const el = [...d.querySelectorAll('#platelist .pbtn')].find((e) => e.querySelector('b').textContent.startsWith(${JSON.stringify(name)}));
-          if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left + Math.min(60, b.width / 2), y: b.top + b.height / 2 }; })()`);
+          if (!el) return null; el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); const b = el.getBoundingClientRect(); return { x: b.left + Math.min(60, b.width / 2), y: b.top + b.height / 2 }; })()`);
         if (!r) throw new Error(`no ${name} layer in the lens`);
         await moveTo(page, frame.left + r.x, frame.top + r.y, 450);
         await sleep(1000);
@@ -562,14 +641,40 @@ const SCENES = {
   },
 };
 
+// ─── the stills, and the playground's hover video ─────────────────────────────────────────────────────────────────
+const STILLS = {
+  '00-miniature-board': { width: 1280, height: 800, dsf: 2, scale: 1, type: 'jpeg', quality: 82, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, 'App.seek(720)'); for (let i = 0; i < 3; i++) { await evaluate(page, "document.getElementById('zout').click()"); await sleep(1500); } await sleep(6000); } },
+  '08-full-scale-still': { file: '08-full-scale', width: 1440, height: 900, dsf: 2, scale: 0.5, type: 'webp', quality: 86, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, 'App.seek(720)'); await toFull(page); await evaluate(page, "FullView.setCam(FullView.districtFrame('D1'))"); await sleep(25000); } },
+  '09-map-sheet': { width: 1440, height: 900, dsf: 2, scale: 0.5, type: 'webp', quality: 86, day: OPENS,
+    async setup(page) { await ready(page); await evaluate(page, 'App.seek(720)'); await evaluate(page, "document.querySelector('.mapctl .mv-mapbtn').click()"); await sleep(12000); } },
+};
+// Six seconds that start on the thumbnail's own view, so the picture comes alive under the pointer
+const PREVIEW = { seconds: 6, fps: 30, day: OPENS,
+  async setup(page) { await ready(page); await evaluate(page, 'App.S.speed = 1 / 60; App.seek(495)'); await toFull(page); await sleep(20000); },
+  async run(page) {
+    const c = await evaluate(page, 'FullView.getCam()'), n = 180;
+    for (let i = 1; i <= n; i++) { // a slow glide up the street, easing in and out
+      const k = ease(i / n), d = 150 * k;
+      await evaluate(page, `FullView.setCam({ x: ${c.x - Math.sin(c.heading) * d}, z: ${c.z - Math.cos(c.heading) * d}, h: ${c.h - 8 * k}, pitch: ${c.pitch}, heading: ${c.heading + 0.10 * k} })`);
+      await sleep(1000 / 30);
+    }
+  } };
+
 // ─── main ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Only when run as a script: tools/capture_social_video.mjs imports the driver above.
 async function main() {
 const args = process.argv.slice(2);
 const fi = args.indexOf('--frames'), framesDir = fi >= 0 ? path.resolve(args[fi + 1]) : null;
+const stepped = args.includes('--stepped');
 const wanted = args.filter((a, i) => !a.startsWith('--') && (fi < 0 || i !== fi + 1)); // fi + 1 is --frames' folder
-const names = Object.keys(SCENES).filter((n) => !wanted.length || wanted.some((w) => n.startsWith(w)));
-if (!names.length) { console.log(`No scene matches ${wanted.join(' ')}. Scenes: ${Object.keys(SCENES).join(', ')}`); process.exit(1); }
+const wants = (group, n) => wanted.includes(group) || wanted.some((w) => n.startsWith(w));
+const names = Object.keys(SCENES).filter((n) => !wanted.length || wants('gifs', n));
+const stills = Object.keys(STILLS).filter((n) => wanted.includes('stills') || wanted.includes(n));
+const preview = wanted.includes('preview');
+if (!names.length && !stills.length && !preview) { console.log(`No scene matches ${wanted.join(' ')}. Scenes: ${Object.keys(SCENES).join(', ')}; stills: ${Object.keys(STILLS).join(', ')} (or just "stills"); preview`); process.exit(1); }
+if (preview && !stepped) { console.log('The preview video needs --stepped (and ffmpeg).'); process.exit(1); }
 mkdirSync(OUT, { recursive: true });
 if (framesDir) mkdirSync(framesDir, { recursive: true });
 
@@ -577,33 +682,57 @@ const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}/`;
 const cdp = await launchChrome();
 let failures = 0;
-for (const name of names) {
+const attempt = async (name, fn) => { try { await fn(); } catch (err) { failures++; stepper = null; console.log(`✗ ${name}: ${err.message}`); } };
+const done = async (page) => { if (page.errors.length) console.log(`  page errors:\n    ${page.errors.join('\n    ')}`); await cdp.send('Target.closeTarget', { targetId: page.targetId }); };
+const grab = (format, quality) => async (page) => Buffer.from((await page.s('Page.captureScreenshot', { format, ...(quality ? { quality } : { optimizeForSpeed: true }), clip: { x: 0, y: 0, width: VW, height: VH, scale: SCALE } })).data, 'base64');
+
+for (const name of names) await attempt(name, async () => {
   const sc = SCENES[name];
-  try {
-    const page = await openPage(cdp, (sc.url || viewer)(base), { clock: sc.clock ?? null });
-    await sc.setup(page);
-    await place(page, page.x, page.y);
-    const rec = record(page); sc.rec = rec;
-    const t0 = now();
-    await sc.run(page, cdp);
-    rec.resume();
-    const took = rec.kept(t0) / 1000, left = sc.seconds * 1000 - rec.kept(t0);
-    if (left > 0) await sleep(left + 200);
-    const shots = await rec.stop();
-    const frames = resample(shots, sc.seconds);
-    const file = path.join(OUT, `${name}.gif`);
-    const { bytes, frames: written } = writeGIF(file, frames, sc.tol);
-    if (framesDir) for (const f of decodeGIF(readFileSync(file))) writeFileSync(path.join(framesDir, `${name}-${f.at.toFixed(1).padStart(4, '0')}s.png`), encodePNG(GW, GH, f.rgb));
-    const fps = shots.length / ((shots[shots.length - 1].t - shots[0].t) / 1000);
-    console.log(`✓ ${name}.gif  ${(bytes / 1048576).toFixed(2)} MB, ${sc.seconds} s, ${written} frames written (${shots.length} screenshots at ${fps.toFixed(1)} a second; steps took ${took.toFixed(1)} s on camera)`);
-    if (took > sc.seconds + 0.3) console.log(`  note: the steps ran ${(took - sc.seconds).toFixed(1)} s past the GIF's ${sc.seconds} s, so the end is cut`);
-    if (page.errors.length) { console.log(`  page errors:\n    ${page.errors.join('\n    ')}`); }
-    await cdp.send('Target.closeTarget', { targetId: page.targetId });
-  } catch (err) {
-    failures++;
-    console.log(`✗ ${name}: ${err.message}`);
-  }
-}
+  const page = await openPage(cdp, sc.url ? sc.url(base) : viewer(base, '', '', sc.day), { stepped });
+  await sc.setup(page);
+  await place(page, page.x, page.y);
+  const rec = stepped ? recordStepped(page, FPS, grab('png')) : record(page); sc.rec = rec;
+  const t0 = now();
+  await sc.run(page, cdp);
+  rec.resume();
+  const took = rec.kept(t0) / 1000, left = sc.seconds * 1000 - rec.kept(t0);
+  if (left > 0) await sleep(left + (stepped ? 0 : 200));
+  const shots = await rec.stop();
+  const frames = resample(shots, sc.seconds);
+  const file = path.join(OUT, `${name}.gif`);
+  const { bytes, frames: written } = writeGIF(file, frames, sc.tol);
+  if (framesDir) for (const f of decodeGIF(readFileSync(file))) writeFileSync(path.join(framesDir, `${name}-${f.at.toFixed(1).padStart(4, '0')}s.png`), encodePNG(GW, GH, f.rgb));
+  const fps = shots.length / ((shots[shots.length - 1].t - shots[0].t) / 1000);
+  console.log(`✓ ${name}.gif  ${(bytes / 1048576).toFixed(2)} MB, ${sc.seconds} s, ${written} frames written (${shots.length} screenshots at ${fps.toFixed(1)} a second; steps took ${took.toFixed(1)} s on camera)`);
+  if (took > sc.seconds + 0.3) console.log(`  note: the steps ran ${(took - sc.seconds).toFixed(1)} s past the GIF's ${sc.seconds} s, so the end is cut`);
+  await done(page);
+});
+
+for (const name of stills) await attempt(name, async () => {
+  const st = STILLS[name], { width, height, dsf, type } = st;
+  const page = await openPage(cdp, viewer(base, '', '', st.day), { width, height, dsf, stepped });
+  await st.setup(page);
+  const { data } = await page.s('Page.captureScreenshot', { format: type, quality: st.quality, clip: { x: 0, y: 0, width, height, scale: st.scale } });
+  const file = `${st.file || name}.${type === 'jpeg' ? 'jpg' : type}`, buf = Buffer.from(data, 'base64');
+  writeFileSync(path.join(OUT, file), buf);
+  console.log(`✓ ${file}  ${Math.round(buf.length / 1024)} KB`);
+  await done(page);
+});
+
+if (preview) await attempt('preview.mp4', async () => {
+  const page = await openPage(cdp, viewer(base, '', '', PREVIEW.day), { stepped });
+  await PREVIEW.setup(page);
+  const rec = recordStepped(page, PREVIEW.fps, grab('png'));
+  await PREVIEW.run(page);
+  const shots = (await rec.stop()).slice(0, PREVIEW.seconds * PREVIEW.fps);
+  const dir = mkdtempSync(path.join(tmpdir(), 'medianville-preview-'));
+  shots.forEach((f, i) => writeFileSync(path.join(dir, `${String(i).padStart(4, '0')}.png`), f.png));
+  const { status, stderr } = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(PREVIEW.fps), '-i', path.join(dir, '%04d.png'), '-c:v', 'libx264', '-profile:v', 'main', '-pix_fmt', 'yuv420p', '-crf', '25', '-preset', 'veryslow', '-movflags', '+faststart', '-an', path.join(PROJECT, 'preview.mp4')], { encoding: 'utf8' });
+  rmSync(dir, { recursive: true, force: true });
+  if (status !== 0) throw new Error(`ffmpeg: ${stderr || 'not found'}`);
+  console.log(`✓ preview.mp4  ${Math.round(statSync(path.join(PROJECT, 'preview.mp4')).size / 1024)} KB, ${shots.length} frames`);
+  await done(page);
+});
 cdp.close();
 server.close();
 process.exit(failures ? 1 : 0);
