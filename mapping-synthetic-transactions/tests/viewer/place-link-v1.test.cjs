@@ -35,6 +35,7 @@ const csv = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').trim().split('\n'
     const h2 = await page.evaluate(() => { App.writeHash(); return location.hash; });
     console.log('link of today ->', h2);
     assert.ok(h2.includes('place=' + encodeURIComponent(newId)), 'a link of today opens its own id');
+    await page.goto('about:blank'); // one city at a time: without a graphics card, two drawing at once hold each other up past the waits below
     // plan=v2 links: a building that is gone goes to the one that took its organization, and one that still stands opens as it is
     const map2 = new Map(csv('data/plan/v3/building-id-map-v2.csv').map((r) => [r[0], r[1]])), rows2 = csv('data/plan/v2/org_sites.csv').filter((r) => r[3]);
     const movedOrg = rows2.find((r) => map2.has(r[3]) && now.get(r[0])[3] === map2.get(r[3]) && r[2] === 'Garfield Park'), stays = rows2.find((r) => !map2.has(r[3]) && now.get(r[0])[3] === r[3]);
