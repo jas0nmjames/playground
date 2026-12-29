@@ -11,6 +11,7 @@ Every day in the typed-day set must be there. Each zip holds, under medianville_
     SHA256SUMS         the SHA-256 of every other file, so two builds can be compared file by file
     records.csv, households.csv, persons.csv, organizations.csv, household_ledger.csv,
     public_services_context.csv, assumptions.csv, summary.md      the run's tables
+    card_timing.csv    when card payments were held, charged and posted (only for a run with CARD_TIMING)
     blocks.json        the systems lens's mapped blocks the records are tagged with
     simulate.py, medianville_sim/   the simulator that made it
     detailed_overrides.csv, detailed_sample.csv   the hand-written text (baseline day only, once it exists)
@@ -41,6 +42,7 @@ sys.path.insert(0, os.path.join(SIM, "evidence"))
 import typed_days  # noqa: E402
 
 BASELINE = "2027-03-03"
+OPENS = "2027-09-01"       # the day a link with no ?run= opens: summer trees, an ordinary weekday (decision 3.98)
 TABLES = ("records.csv", "households.csv", "persons.csv", "organizations.csv", "household_ledger.csv",
           "public_services_context.csv", "assumptions.csv", "summary.md")
 V1 = [  # published before v2; never rebuilt here
@@ -80,7 +82,7 @@ businesses or local agencies. Federal programs keep their real names because the
 - `household_ledger.csv`: each household's opening and closing balances; the money reconciles.
 - `public_services_context.csv`, `assumptions.csv`, `summary.md`: what public services cost, every estimate and its
   source, and the day in figures.
-- `blocks.json`: the systems lens's mapped blocks, which tag records with `block_id`, `block_pattern` and `context_ids`.
+{card_file}- `blocks.json`: the systems lens's mapped blocks, which tag records with `block_id`, `block_pattern` and `context_ids`.
 - `simulate.py`, `medianville_sim/`: the simulator, unchanged from the commit above.
 {hand_files}- `SHA256SUMS`: the SHA-256 of every file here.
 
@@ -175,11 +177,16 @@ def pack_day(row, run_dir, out_dir, commit):
         wtxt = "%.2f of 365 days" % weight
     hand_files = ("- `detailed_overrides.csv`, `detailed_sample.csv`: the hand-written text, keyed to this day's record ids, "
                   "and the hand-written records on their own.\n" if hand else "")
+    cards = os.path.join(run_dir, "card_timing.csv")
+    card_file = ("- `card_timing.csv`: for card payments where timing matters, the amount held, when it was charged and posted, the tip,\n"
+                 "  and a later payment the hold got declined or overdrawn; keyed by `record_id`.\n" if os.path.exists(cards) else "")
     readme = README.format(long=long_date(date), kind=CLASS_LABEL[row["class"]], weather=weather, weight=wtxt, records=records,
                            hand=("%d (their narratives start with `[detailed]`)" % hand) if hand else "none (only the baseline day has them)",
-                           commit=commit, about=about, hand_files=hand_files, date=date,
+                           commit=commit, about=about, hand_files=hand_files, date=date, card_file=card_file,
                            weather_flag="" if weather == "ordinary" else " --weather " + weather).encode("utf-8")
     files = [("README.md", readme)] + [(n, os.path.join(run_dir, n)) for n in TABLES]
+    if card_file:
+        files.append(("card_timing.csv", cards))
     blocks = os.path.join(HERE, "systems-lens", "blocks.json")
     files += [("blocks.json", blocks)] + sim_files() + extra
     pinned = os.path.join(HERE, "systems-lens", "block-households.csv")
@@ -234,9 +241,9 @@ def main():
         e["bytes"], e["sha256"] = os.path.getsize(p), sha_file(p)
         v1.append(e)
     man = {"about": "Every published Medianville run. Paths are relative to mapping-synthetic-transactions/. The viewers "
-                    "open `default` unless the page is given ?run=<id>. The month (March 2027, 31 carried days) is a GitHub "
+                    "open `opens` unless the page is given ?run=<id>; `default` is the baseline day, which the project's figures are counted on. The month (March 2027, 31 carried days) is a GitHub "
                     "Release download, not listed here: see reference/medianville-2027-03-month-run-record.md.",
-           "default": "v2-%s" % BASELINE, "simulator_commit": a.commit}
+           "default": "v2-%s" % BASELINE, "opens": "v2-%s" % OPENS, "simulator_commit": a.commit}
     if "block_households" in prev:
         man["block_households"] = prev["block_households"]
     man["runs"] = v1 + entries

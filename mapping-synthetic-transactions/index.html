@@ -7,7 +7,11 @@
 <meta name="description" content="Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people.">
 <link rel="canonical" href="https://medianville.jasonjames.works/">
 <meta property="og:url" content="https://medianville.jasonjames.works/">
-<meta property="og:image" content="https://medianville.jasonjames.works/thumbnail.webp">
+<meta property="og:image" content="https://medianville.jasonjames.works/share.jpg">
+<meta property="og:image:width" content="1800">
+<meta property="og:image:height" content="945">
+<meta property="og:image:alt" content="Medianville in Full scale on a September morning: yards, brick rowhouses and Downtown towers with red flags where transactions failed, beside a panel counting the money moved, records, failures and unpaid hours so far.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="For agents and LLMs">
 <meta property="og:title" content="Medianville: a simulated city’s transactions">
 <meta property="og:description" content="Medianville is a simulated American city of about 100,000 people: one day of its transactions (purchases, bills, benefits, waits and failures) as a miniature and a map. Synthetic data built from real research; no real people.">
@@ -149,6 +153,22 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .kv dd { margin:0; text-align:right; font-weight:500; }
 #sheet h3 { font-size:13px; font-weight:700; color:var(--ink2); margin:18px 0 6px; }
 .job { margin:0 0 10px; padding:12px 14px; background:var(--page); border-left:3px solid var(--ctrl); border-radius:0 10px 10px 0; font-size:15px; line-height:1.45; }
+/* a grocery record's receipt, and the steps of a card payment (receipt.js) */
+.paper { background:var(--page); border-radius:10px; padding:8px 14px; margin:0; }
+.paper div { display:flex; justify-content:space-between; gap:12px; font-size:14px; line-height:1.35; padding:6px 0; }
+.paper dt small { display:block; font-size:12.5px; color:var(--ink2); }
+.paper dd { margin:0; font-weight:600; }
+.paper .tot { border-top:1px solid var(--ctrl); margin-top:4px; padding-top:9px; font-weight:700; }
+.paper .s { display:inline-block; font-size:11px; font-weight:700; color:#08663F; background:#E2F0E8; border-radius:4px; padding:0 5px; margin-left:3px; }
+.steps { list-style:none; margin:6px 0 0; padding:0 0 0 24px; }
+.steps li { position:relative; padding:0 0 16px; font-size:14px; line-height:1.4; }
+.steps li::before { content:''; position:absolute; left:-24px; top:3px; width:13px; height:13px; box-sizing:border-box; border:2px solid var(--blue); border-radius:50%; background:var(--surface); }
+.steps li.done::before { background:var(--blue); }
+.steps li:not(:last-child)::after { content:''; position:absolute; left:-18.5px; top:18px; bottom:-1px; width:2px; background:var(--line); }
+.steps .at { display:block; font-size:12.5px; color:var(--ink2); }
+.steps b { font-size:15px; }
+.steps p { margin:2px 0 0; color:var(--ink2); }
+.steps-call { background:var(--page); border-radius:10px; padding:10px 14px; font-size:14px; line-height:1.45; margin:0; }
 .narr { color:var(--ink2); font-size:13.5px; line-height:1.45; }
 .btn { min-height:40px; border-radius:10px; font-weight:600; font-size:14px; padding:8px 14px; cursor:pointer; border:1px solid var(--ctrl); background:#fff; color:var(--ink); }
 .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
@@ -336,6 +356,35 @@ a.go { text-decoration:none; }
   .lens-ctx { flex:1 1 100%; white-space:normal; font-size:13px; line-height:1.35; }
   .lens-esc { display:none; }
 }
+/* the lens beside the live city, in Full scale (decision 4.15): a details sheet, and on a phone a half-height one, so the street stays in view */
+.lb { list-style:none; margin:0; padding:0; }
+.lb-e { border-radius:10px; margin:0 -8px; }
+.lb-e > button { display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; width:100%; min-height:44px; padding:9px 8px; border:0; border-radius:10px; background:none; font:inherit; text-align:left; color:var(--ink); cursor:pointer; }
+.lb-e > button:hover { background:var(--page); }
+.lb-e b { display:block; font-size:15px; font-weight:600; line-height:1.3; }
+.lb-e small { display:block; font-size:12.5px; line-height:1.4; color:var(--ink2); }
+.lb-e em { font-style:normal; font-weight:600; color:var(--ink); }
+.lb-e.on { background:var(--page); box-shadow:inset 0 0 0 2px var(--lc); }
+.lb-e.on > button:hover { background:none; }
+.lb-sq { display:grid; place-items:center; width:26px; height:26px; border-radius:6px; font-size:14px; font-weight:700; }
+.lb-pin svg { vertical-align:-2px; margin-right:3px; }
+.lb-body { padding:0 10px 10px 48px; font-size:14px; line-height:1.5; }
+.lb-body p { margin:0 0 6px; }
+#sheet .lb-side { display:flex; margin:12px 0 0; } .lb-side label { flex:1; padding:5px 6px; font-size:13.5px; white-space:nowrap; }
+.lb-subj { display:flex; justify-content:space-between; gap:12px; margin:10px 0 0; padding:9px 12px; border-radius:10px; background:var(--page); font-size:14px; }
+.lb-subj b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lb-more { margin:10px 0 0; } .lb-more summary { min-height:44px; display:flex; align-items:center; font-size:14px; font-weight:600; color:var(--blue); cursor:pointer; }
+.lb-full { width:100%; justify-content:center; margin:14px 0 4px; }
+.lens-tag { position:absolute; left:0; top:0; z-index:4; display:flex; align-items:center; gap:7px; max-width:min(300px, calc(100% - 24px)); padding:5px 11px 5px 5px; border-radius:10px; background:var(--surface); box-shadow:var(--shadow); font-size:14px; font-weight:600; line-height:1.25; pointer-events:none; } .lens-tag[hidden] { display:none; }
+.lens-tag .lb-sq { width:24px; height:24px; flex:none; }
+@media (max-width:760px) {
+  body.lensside aside.rail { top:auto; left:0; width:auto; height:min(58dvh, 560px); border-radius:16px 16px 0 0; box-shadow:0 -6px 30px rgba(14,27,46,.28); transform:translateY(100%); }
+  body.lensside aside.rail.open { transform:none; }
+  body.lensside #sheet-body { padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+  body.lensside .sheet-top { padding-top:6px; } body.lensside #sheet-title { font-size:20px; } body.lensside #sheet-body .eyebrow { margin-top:0; }
+  /* only the view switch and the lens button stay over the strip of city; pinch and drag still move it */
+  body.lensside:has(aside.rail.open) :is(#scene-right, #dchipwrap, #findwrap, #data-btn, #hop-back, #riseset) { display:none; }
+}
 /* a district beside the others (decision 3.77) */
 .cmp-lead { margin:4px 0 6px; }
 .cmp { list-style:none; margin:0 0 8px; padding:0; }
@@ -420,7 +469,6 @@ a.go { text-decoration:none; }
   #clock { font-size:18px; min-width:0; }
   #play { width:40px; height:40px; }
   #speedseg label { padding:4px 9px; font-size:13px; min-width:36px; }
-  #speedseg .u { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } /* "1", "5", "20 min/s" on screen; full names for screen readers */
   .tlwrap { flex-basis:100%; min-width:0; }
 }
 /* the switch: two real buttons, one pressed */
@@ -455,6 +503,7 @@ a.go { text-decoration:none; }
 .vspop .vstog[aria-checked="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
 .vspop .seg input:checked + label { background:var(--ink); color:#fff; }
 .loading.full { background:#2B2622; }
+.leaving { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:#2B2622; color:#F4EDE2; font-size:16px; }
 body.rm .layer { transition:opacity .15s ease !important; } /* reduced motion: a cut with a short crossfade */
 /* details sheets for places, districts and neighbourhoods */
 .hist { display:block; width:100%; height:56px; margin:6px 0 2px; }
@@ -589,6 +638,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <div class="layer" id="L-full"></div>
     <canvas id="overlay" aria-hidden="true"></canvas>
     <div id="hoverchip" hidden aria-hidden="true"></div>
+    <div class="lens-tag" id="lens-tag" hidden aria-hidden="true"></div>
     <div class="chooser" id="chooser" hidden role="dialog" aria-labelledby="ch-h"></div>
     <!-- Full scale only: the six districts as tabs along the top edge (1280 px and wider), one chip with a list below that -->
     <div class="dtabs" id="dtabs" role="tablist" aria-label="Districts" hidden></div>
@@ -684,7 +734,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     </div>
     </div>
     <div class="debug" id="debug" hidden></div>
-    <p id="scene-help" class="sr-only">Arrow keys pan. Plus and minus zoom. Q and E turn the view, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and full scale. In full scale the number keys 1 to 6 fly to a district. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
+    <p id="scene-help" class="sr-only">Arrow keys pan; at street level in Full scale, up and down walk and left and right turn. Plus and minus zoom. Q and E turn the view, N puts north up, and Page Up and Page Down tilt it; with a mouse, drag with the right button or with Shift held to turn and tilt, and on a touch screen use two fingers. Left and right square brackets step through records in flight; Enter opens the one in focus. Escape clears. Space plays or pauses. M switches between the miniature and full scale. In full scale the number keys 1 to 6 fly to a district. L opens the Systems lens over the city, and Escape closes it. Every record is also listed in the Activity feed.</p>
   </section>
   <aside id="rail" class="rail" aria-labelledby="rail-h">
     <div class="rail-head"><h2 id="rail-h" tabindex="-1">Activity</h2><button class="btn ghost" id="drawer-close" aria-label="Close activity">Close</button></div>
@@ -739,10 +789,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   <button id="play" aria-label="Pause"><svg class="pi" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="10.5" y="3" width="3.5" height="12" rx="1" fill="currentColor"/></svg><svg class="pl" hidden width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3l10 6-10 6z" fill="currentColor"/></svg></button>
   <fieldset class="seg" id="speedseg">
     <legend>Playback speed</legend>
-    <input type="radio" name="speed" id="slive" value="live" checked><label for="slive">Live</label>
-    <input type="radio" name="speed" id="s1" value="1"><label for="s1">1<span class="u"> min/s</span></label>
-    <input type="radio" name="speed" id="s5" value="5"><label for="s5">5<span class="u"> min/s</span></label>
-    <input type="radio" name="speed" id="s20" value="20"><label for="s20">20 min/s</label>
+    <input type="radio" name="speed" id="x1" value="1" checked><label for="x1" title="Real time: one minute a minute">1×</label>
+    <input type="radio" name="speed" id="x10" value="10"><label for="x10" title="The day in about two and a half hours">10×</label>
+    <input type="radio" name="speed" id="x100" value="100"><label for="x100" title="The day in about 14 minutes">100×</label>
+    <input type="radio" name="speed" id="x1000" value="1000"><label for="x1000" title="The day in about a minute and a half">1000×</label>
   </fieldset>
   <div class="tlwrap">
     <div class="timeline"><canvas id="hist" aria-hidden="true"></canvas><input id="tl" type="range" min="0" max="1439" step="1" value="480" aria-label="Time of day" aria-describedby="tl-help"></div>
@@ -764,15 +814,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <button type="button" class="btn primary loading" id="intro-go" data-intro-close><span id="intro-go-l">Loading the day…</span><span class="bar" aria-hidden="true"></span></button>
       <a class="btn" id="intro-data" data-intro-close href="explorer/">Explore the data</a>
     </div>
-    <!-- one household's real records from the baseline day (decision 3.75). The intro script checks them against the loaded day and
+    <!-- one household's real records from the day the site opens on (decisions 3.75 and 3.98). The intro script checks them against the loaded day and
          hides the story on any other day, or if a rebuilt run no longer holds them -->
     <div class="intro-hh" id="intro-hh">
       <p>Or start with one household:</p>
       <div class="intro-story">
-        <p class="who">A 32-year-old packaging operator with two children, 5 and 3</p>
+        <p class="who">A nurse, a hotel housekeeper and their two children, 7 and 5</p>
         <ol>
-          <li><i data-key="bill"></i><time datetime="02:15">2:15 a.m.</time><span>Child care tuition drafts, $717.05</span></li>
-          <li><i data-key="fail"></i><time datetime="16:26">4:26 p.m.</time><span><span class="bad">Card declined</span> for the week’s groceries</span></li>
+          <li><i data-key="bill"></i><time datetime="04:38">4:38 a.m.</time><span>The mortgage is paid, $977.00</span></li>
+          <li><i data-key="fail"></i><time datetime="18:21">6:21 p.m.</time><span><span class="bad">Card declined</span> for a $181.45 grocery order</span></li>
         </ol>
         <button type="button" class="btn" id="intro-follow">Follow their day</button>
         <div class="intro-why">
@@ -786,7 +836,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
 </div>
-<script src="data/plan/v2/miniature.js"></script>
+<script src="city/day-look.js"></script>
+<script src="city/day-lights.js"></script>
+<script src="data/plan/v3/miniature.js"></script>
 <script>// ===== Medianville in Motion v3 · shared city plan, parties, placeholder day, record language =====
 // Everything here is deterministic, so the Miniature and the Map draw the same city.
 (function () {
@@ -802,11 +854,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
   const pad = (n, w) => String(n).padStart(w, '0');
 
-  // ---------- the board: plan-v2's Miniature layout, 24 × 18 (data/plan/v2/miniature.js; M8 A2) ----------
+  // ---------- the board: the city plan's Miniature layout, 24 × 18 (data/plan/v3/miniature.js; M8 A2) ----------
   // Everything below comes from window.MV_BOARD (tiles, features, cells, representatives); no position or name is set by hand.
   // A tile's district is its cell's (D1 to D6); tiles in no cell take the nearest cell's.
   const B = (H.BOARD = window.MV_BOARD);
-  if (!B || !B.tiles) throw new Error('data/plan/v2/miniature.js did not load');
+  if (!B || !B.tiles) throw new Error('data/plan/v3/miniature.js did not load');
   H.DISTRICTS = {}; for (const d in B.districts) H.DISTRICTS[d] = B.districts[d].name;
   const NX = (H.NX = B.nx), NY = (H.NY = B.ny);
   H.N = NX;
@@ -884,13 +936,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return `${h % 12 === 0 ? 12 : h % 12}:${pad(mm, 2)} ${h < 12 ? 'a.m.' : 'p.m.'}`;
   };
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  H.dark = (m) => { const h = m / 60; return h < 12 ? 1 - sm(5.6, 7.4, h) : sm(17.6, 19.4, h); };
+  H.dark = MVDay.dark; // the run's own sunrise and sunset (city/day-look.js)
   H.warm = (m) => { const h = m / 60; return Math.max(0, 1 - Math.abs(h - 7.6) / 1.6) + Math.max(0, 1 - Math.abs(h - 17.8) / 1.6); };
   H.sunAngle = (m) => ((m / 60 - 6) / 12) * Math.PI;
   const litTbl = [.2, .12, .07, .06, .08, .2, .45, .4, .2, .1, .1, .1, .1, .1, .1, .1, .2, .45, .62, .66, .62, .55, .42, .3];
   H.litFrac = (m) => { const h = (m / 60) % 24, i = Math.floor(h), f = h - i; return litTbl[i] * (1 - f) + litTbl[(i + 1) % 24] * f; };
   H.workLit = (m) => { const hr = m / 60; return hr >= 7 && hr < 18 ? 0.6 : hr >= 18 && hr < 20 ? 0.6 - (hr - 18) * 0.22 : hr >= 6 && hr < 7 ? 0.25 : 0.1; };
-  H.winLit = (w, m) => w.seed < (w.work ? H.workLit(m) : H.litFrac(m));
+  H.winLit = MVLights.winLit; // a window's own household or business decides, once the day is in (city/day-lights.js)
 
   // ---------- the plan: one list of parts, footprints and anchors ----------
   const W2 = (H.W2 = (t) => [t.x - (NX - 1) / 2, t.y - (NY - 1) / 2]);
@@ -938,7 +990,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         const u = ((c + 0.5) / cols - 0.5) * (span - 0.06), yy = y0 + f * fh + fh * 0.32;
         const m = face === 0 ? [x + u, yy, z + wz / 2 + 0.003, ws, wh, 0.006] : face === 1 ? [x - wx / 2 - 0.003, yy, z + u, 0.006, wh, ws]
           : face === 2 ? [x + u, yy, z - wz / 2 - 0.003, ws, wh, 0.006] : [x + wx / 2 + 0.003, yy, z + u, 0.006, wh, ws];
-        PLAN.wins.push({ m, face, tile, fi: back ? -1 : fi, back, seed: rnd(), work: !!o.work, glass: o.glass || '#56606e', refl: rnd() < 0.25 });
+        PLAN.wins.push({ m, face, tile, rep: CUR && CUR.rep ? CUR.rep.id : '', fi: back ? -1 : fi, back, seed: rnd(), work: !!o.work, glass: o.glass || '#56606e', refl: rnd() < 0.25 });
       }
     }
   }
@@ -968,14 +1020,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const i = PLAN.dwell.length; PLAN.dwell.push({ tile: F.t, x: b.x, z: b.z, top: b.top, fi: b.fi, rep: CUR ? CUR.rep : null }); if (b.fi >= 0) PLAN.foot[b.fi].dw = i;
     if (CUR) CUR.i = i; return i;
   }
+  const leafy = (n0, x, z, s) => { const tr = { x, y: Y0, z, s, w: s * SCL, tile: cur }; for (let i = n0; i < PLAN.parts.length; i++) PLAN.parts[i].tr = tr; }; // the parts of one tree that drops its leaves: on a bare day a modeled tree stands in for them (winterTrees)
   function tree(x, z, s = 1, kind) {
     const conifer = kind === 'conifer' || (kind == null && R() < 0.28);
-    put('cyl', x, Y0, z, 0.011 * s, 0.07 * s, 0.011 * s, '#6b4a32', 0, 'bark');
+    const n0 = PLAN.parts.length; put('cyl', x, Y0, z, 0.011 * s, 0.07 * s, 0.011 * s, '#6b4a32', 0, 'bark');
     if (conifer) put('cone', x, Y0 + 0.04 * s, z, 0.055 * s, 0.2 * s, 0.055 * s, pick(['#2f5d34', '#3a6b3c', '#2c5530']), 0, 'leaf');
     else {
       const g = pick(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a', '#7aad4a']);
       put('ball', x, Y0 + 0.13 * s, z, 0.08 * s, 0.085 * s, 0.08 * s, g, 0, 'leaf');
       if (R() < 0.6) put('ball', x + 0.035 * s, Y0 + 0.1 * s, z + 0.025 * s, 0.055 * s, 0.055 * s, 0.055 * s, g, 0, 'leaf');
+      leafy(n0, x, z, s);
     }
   }
   const CARC = ['#e63946', '#457b9d', '#f1faee', '#1d3557', '#e9c46a', '#2a9d8f', '#9aa5b1', '#2b2d42', '#c9ada7'];
@@ -988,6 +1042,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function sym(t, kind, x, z) { PLAN.syms.push({ tile: t, kind, x, z }); }
   const BRICK = ['#c9573b', '#b84e33', '#d46848', '#a9503b', '#c66a4a'];
   const PASTEL = ['#F6D9A8', '#cfe3ef', '#f2c9c2', '#d6e8c4', '#fbe7b0', '#e9e4d8', '#d8d2ee'];
+
+  // the growth era's colours: the original wood and brick, and homes painted or re-sided since (KITS.growth in city/fs-kits.js)
+  const GSIDE = ['#7a5a3c', '#d8d2c0', '#9fae9c', '#b9c3cb', '#a08a68', '#e4dfd2', '#6f7f8c', '#c4b090'], GBRICK = ['#8a4a36', '#9c6a4a', '#a07850'], GDOOR = ['#2f4a6a', '#8a2f2f', '#c08a2a', '#1f5a5a'];
+  const GROWTH = (wood) => [pick(wood ? ['#7a5a3c', '#a08a68', '#6f7f8c', '#8a6a48'] : GSIDE), pick(['#7d6c5c', '#8d7a66', '#70707a', '#948878'])];
+  function growthLot(F, u, v, w) { // the garage door in the wall at v, its drive, and two trees with fifty years on them
+    let [x, z] = F.P(u, v + 0.003); put('flat', x, Y0, z, w, 0.055, 0.008, '#efece3', F.rot);
+    [x, z] = F.P(u, (v + 0.5) / 2); put('flat', x, Y0, z, w, 0.004, 0.5 - v, '#9a978f', F.rot);
+    if (R() < 0.6) parkedCar(x, z, F.rot + Math.PI / 2);
+    [x, z] = F.P(-0.3, 0.36); tree(x, z, 1.15, 'shade'); if (R() < 0.8) { [x, z] = F.P(R() < 0.5 ? -0.28 : 0.28, -0.34); tree(x, z, 1.35, 'shade'); }
+  }
 
   function drawKind(t, kind, F, o) {
     const P2 = F.P;
@@ -1202,7 +1266,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         for (const u of [-0.32, -0.22, -0.12]) { const [a, c] = P2(u, -0.3); put('box', a, Y0, c, 0.06, 0.07, 0.06, '#4c6a52', F.rot); }
         break;
       }
-      // ----- M8: the era kits at Miniature scale (plan-v2's building kinds) -----
+      // ----- M8: the era kits at Miniature scale (the city plan's building kinds) -----
       case 'ranch': { // D2, Larkin: one storey, long and low, a garage at one end
         const wall = pick(PASTEL), roofC = pick(['#4a4f5a', '#5b4a44', '#3d4655', '#6a5a4c']);
         const b = blk(F, -0.1, 0.04, 0.5, 0.26, 0.095, wall, { floors: 1, roof: 'gable', rh: 0.055, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
@@ -1220,6 +1284,74 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         [x, z] = P2(0.12, -0.02); put('box', x, b.top - 0.05, z, 0.04, 0.09, 0.04, '#7a3a2a', F.rot);
         [x, z] = P2(0, 0.36); put('box', x, Y0, z, 0.14, 0.02, 0.08, '#b8b0a0', F.rot);
         [x, z] = P2(-0.3, -0.3); tree(x, z, 0.9);
+        break;
+      }
+      // the 1965–90 growth era, fifty years on (the Full scale forms are city/fs-era-growth.js; decision 3.88)
+      case 'splitfoyer': { // brick below, siding above, the door half way up
+        const [wall, roofC] = GROWTH(), w = 0.52, d = 0.28;
+        blk(F, 0, 0.02, w - 0.03, d - 0.03, 0.065, pick(GBRICK), { floors: 1, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        const b = blk(F, 0, 0.02, w, d, 0.075, wall, { y0: Y0 + 0.065, floors: 1, roof: 'gable', rh: 0.05, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true, noFoot: true });
+        b.fi = PLAN.foot.length - 1; PLAN.foot[b.fi].wx = b.wx; PLAN.foot[b.fi].wz = b.wz; dwelling(F, b);
+        [x, z] = P2(-0.02, 0.02 + d / 2 + 0.004); put('box', x, Y0 + 0.03, z, 0.05, 0.08, 0.012, pick(GDOOR), F.rot);
+        growthLot(F, 0.17, 0.02 + d / 2 - 0.012, 0.13);
+        break;
+      }
+      case 'growthranch': { // one long storey, brick at the front, the garage under the same roof
+        const [wall, roofC] = GROWTH(), w = 0.68, d = 0.27;
+        const b = blk(F, 0, 0.02, w, d, 0.09, wall, { floors: 1, roof: 'gable', rh: 0.05, roofC, pitch: 0.11, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        [x, z] = P2(-0.16, 0.02 + d / 2 + 0.003); put('flat', x, Y0, z, 0.2, 0.05, 0.008, pick(GBRICK), F.rot);
+        growthLot(F, 0.23, 0.02 + d / 2, 0.14);
+        break;
+      }
+      case 'contemporary': { // two wings of stained wood under single-slope roofs that face each other
+        const [wall, roofC] = GROWTH(true);
+        const b = blk(F, -0.13, 0.02, 0.3, 0.32, 0.12, wall, { floors: 2, pitch: 0.1, glass: '#3f4a57', ww: 0.05, noAnchor: true });
+        dwelling(F, b); PLAN.roofs.pop();
+        put('shed', b.x, b.top, b.z, 0.32, 0.11, 0.35, roofC, F.rot, 'roof');
+        const g = blk(F, 0.15, 0.05, 0.26, 0.26, 0.085, wall, { noAnchor: true, dw: CUR.i }); PLAN.roofs.pop();
+        put('shed', g.x, g.top, g.z, 0.28, 0.07, 0.29, roofC, F.rot + Math.PI, 'roof');
+        growthLot(F, 0.17, 0.18, 0.14);
+        break;
+      }
+      case 'garagefront': { // the 1980s two-storey: the garage comes forward to the street
+        const [wall, roofC] = GROWTH();
+        const b = blk(F, -0.06, -0.04, 0.42, 0.27, 0.155, wall, { floors: 2, roof: 'gable', rh: 0.09, roofC, pitch: 0.09, glass: '#4f5a68', noAnchor: true });
+        dwelling(F, b);
+        blk(F, 0.15, 0.13, 0.22, 0.24, 0.08, wall, { roof: 'gable', ridgeV: true, rh: 0.06, roofC, noAnchor: true, dw: CUR.i });
+        growthLot(F, 0.15, 0.25, 0.16);
+        break;
+      }
+      case 'townrow': { // attached townhouses: brick or siding below, a mansard above, each with its own drive
+        for (let i = 0; i < 4; i++) {
+          const u = -0.33 + i * 0.22, brick = R() < 0.5, wall = brick ? pick(GBRICK) : pick(GSIDE);
+          const b = blk(F, u, 0, 0.212, 0.32, 0.1, wall, { floors: 1, pitch: 0.08, glass: '#4a5260', noAnchor: true });
+          dwelling(F, b); PLAN.roofs.pop();
+          put('mansard', b.x, b.top, b.z, 0.216, 0.085, 0.34, pick(['#947a60', '#86705c', '#75757c']), F.rot, 'roof');
+          [x, z] = P2(u - 0.05, 0.162); put('flat', x, Y0, z, 0.035, 0.06, 0.006, pick(GDOOR), F.rot);
+          [x, z] = P2(u + 0.04, 0.32); put('flat', x, Y0, z, 0.09, 0.004, 0.3, '#8a8a8c', F.rot);
+          if (R() < 0.5) parkedCar(x, z, F.rot + Math.PI / 2);
+        }
+        for (const u of [-0.3, 0.3]) { [x, z] = P2(u, -0.36); tree(x, z, 1); }
+        break;
+      }
+      case 'gardenflats': { // a garden apartment: two storeys and a mansard, stairs at the middle, parking in front
+        const wall = pick(['#e2dccf', '#a07850', '#9c6a4a', '#d8d2c0']);
+        const b = blk(F, 0, -0.14, 0.84, 0.32, 0.17, wall, { floors: 2, pitch: 0.09, glass: '#465668', noAnchor: true });
+        dwelling(F, b); PLAN.roofs.pop();
+        put('mansard', b.x, b.top, b.z, 0.87, 0.085, 0.36, pick(['#947a60', '#86705c']), F.rot, 'roof');
+        for (const u of [-0.2, 0.2]) { [x, z] = P2(u, 0.026); put('box', x, Y0, z, 0.07, 0.21, 0.02, '#efece3', F.rot); [x, z] = P2(u, 0.038); put('flat', x, Y0 + 0.01, z, 0.04, 0.17, 0.004, '#3a3f48', F.rot); }
+        [x, z] = P2(0, 0.3); put('flat', x, Y0, z, 0.86, 0.004, 0.22, '#6b6b70', F.rot);
+        for (let u = -0.36; u <= 0.37; u += 0.12) if (R() < 0.55) { const [a, c] = P2(u, 0.29); parkedCar(a, c, F.rot + Math.PI / 2); }
+        for (const u of [-0.4, 0, 0.4]) { [x, z] = P2(u, 0.1); tree(x, z, 0.75); }
+        break;
+      }
+      case 'stripshops': { // a shop strip: one long low roof, a shingled canopy and a row of blank sign boards
+        const b = blk(F, 0, -0.24, 0.92, 0.34, 0.12, '#c4b090', { parapet: '#947a60' });
+        [x, z] = P2(0, -0.035); put('box', x, Y0 + 0.085, z, 0.92, 0.05, 0.09, '#947a60', F.rot);
+        for (let i = 0; i < 5; i++) { const u = -0.368 + i * 0.184; [x, z] = P2(u, 0.012); put('flat', x, Y0 + 0.097, z, 0.11, 0.028, 0.006, ['#e8c25a', '#efece3', '#4f7a5a', '#e08a3a', '#2f4a6a'][i], F.rot); [x, z] = P2(u, -0.067); put('flat', x, Y0 + 0.008, z, 0.14, 0.07, 0.006, '#3a4450', F.rot); }
+        [x, z] = P2(0, 0.27); put('flat', x, Y0, z, 0.92, 0.004, 0.4, '#6b6b70', F.rot);
+        for (const v of [0.18, 0.37]) for (let u = -0.4; u <= 0.41; u += 0.1) if (R() < 0.5) { const [a, c] = P2(u, v); parkedCar(a, c, F.rot + Math.PI / 2); }
         break;
       }
       case 'threeflat': { // D1, Pelham: three storeys, flat roof, porches stacked on the front
@@ -1310,9 +1442,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const HU = (m) => m * 0.03; // a model building's height in metres to Miniature units
   function caseOf(r) {
     const bk = r.bk;
+    if (r.kit === 'growth') { // the 1965–90 forms; each form of house has its own height in the plan
+      const g = { townhouse: 'townrow', garden_apartment: 'gardenflats', strip_bay: 'stripshops' }[bk] || (bk === 'house' ? { 3.4: 'growthranch', 5.2: 'contemporary', 6.2: 'splitfoyer', 6.6: 'garagefront' }[r.h] : null);
+      if (g) return g;
+    }
     if (r.kind === 'home' || r.kind === 'gq') {
       switch (bk) {
-        case 'rowhouse': return 'rowhouse';
+        case 'rowhouse': case 'townhouse': return 'rowhouse';
         case 'threeflat': return 'threeflat';
         case 'apartment': case 'garden_apartment': case 'shelter': return 'apartment';
         case 'midrise': return 'midrise';
@@ -1345,7 +1481,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     }
   }
   // the old six-kind names the placeholder day and the sector table know the buildings by
-  const PKIND = { cornershop: 'cornershop', bigbox: 'bigbox', tower2: 'tower', office: 'office', shed: 'shed', church: 'church', school: 'school', bank: 'bank', clinic: 'clinic', farmstand: 'farmstand', barn: 'farmstand', hospital: 'clinic', cityhall: 'cityhall', bushub: 'bushub', garage: 'shed', silo: 'silo' };
+  const PKIND = { cornershop: 'cornershop', bigbox: 'bigbox', stripshops: 'bigbox', tower2: 'tower', office: 'office', shed: 'shed', church: 'church', school: 'school', bank: 'bank', clinic: 'clinic', farmstand: 'farmstand', barn: 'farmstand', hospital: 'clinic', cityhall: 'cityhall', bushub: 'bushub', garage: 'shed', silo: 'silo' };
   function slotsFor(n) {
     if (n === 1) return [{ u: 0, v: 0, s: 1 }];
     const cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), s = 1 / Math.max(cols, rows), out = [];
@@ -1532,7 +1668,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (RD() < 0.12) { const [x, z] = at((RD() - 0.5) * 0.6); put('cyl', x, Y0 + 0.022, z, 0.008, 0.022, 0.008, RD() < 0.7 ? '#c0392b' : '#4a5a6a', 0, 'paint'); }
         if (main && side.d === 'D1' && side.kind === 'lot') for (const u of [-0.3, 0.3]) {
           const [x, z] = at(u); put('flat', x, Y0 + 0.022, z, 0.06, 0.003, 0.06, '#6b5440', 0, 'conc');
-          put('cyl', x, Y0, z, 0.008, 0.05, 0.008, '#6b4a32', 0, 'bark'); put('ball', x, Y0 + 0.095, z, 0.055, 0.06, 0.055, pick2(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a']), 0, 'leaf');
+          const n0 = PLAN.parts.length; put('cyl', x, Y0, z, 0.008, 0.05, 0.008, '#6b4a32', 0, 'bark'); put('ball', x, Y0 + 0.095, z, 0.055, 0.06, 0.055, pick2(['#4f8f3a', '#5fa043', '#467f35', '#6aa84a']), 0, 'leaf'); leafy(n0, x, z, 0.72);
         }
         if (!main && (t.x + t.y) % 3 === 0 && sg === 1) { const [x, z] = at(0); lamp(x, z); }
       }
@@ -1794,23 +1930,22 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const esc = (s) => String(s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const debugOn = /[?&#]debug\b/.test(location.search + location.hash);
-  // Live: the simulated day runs at the visitor's own time of day, one minute a minute
-  const LIVE = 1 / 60;
-  const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
-  // where a visit with no time in its link opens (Jason, Dec 23): 7:30 AM, in daylight with the school walks and buses under way, playing
-  // at 1 min/s; Live (the visitor's own clock at real speed) is one tap away in the speed menu. OPEN_DARK_ONLY = true would keep Live
-  // for daytime visitors and open at 7:30 AM only when their clock is in the dark (H.dark > 0.5, about 6:30 PM to 6:30 AM).
-  const OPEN_AT = 7.5 * 60, OPEN_DARK_ONLY = false;
-  const openLive = OPEN_DARK_ONLY && H.dark(nowMinutes()) <= 0.5;
+  // Speeds are times real time: 1× is one simulated minute a minute. Not "Live" (Jason, Dec 27): the city is made up, so nothing here is live.
+  // S.speed is in simulated minutes a second
+  const TIMES = [1, 10, 100, 1000], REAL_TIME = 1 / 60;
+  // where a visit with no time in its link opens (Jason, Dec 23 and 27): 7:30 AM, in daylight with the school walks and buses under way,
+  // playing in real time. On a day whose sun is up later than that (autumn, the January storm), it opens about 35 minutes after sunrise,
+  // so it is still daylight.
+  const OPEN_AT = Math.max(7.5 * 60, Math.round((MVDay.D.rise + 0.6) * 12) * 5);
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
-  // simulated minutes, so Live shows where the last few minutes of the city's activity went; the marks can be clicked,
-  // and hovering one draws its path again. At 5 or 20 min/s a mark is gone in a blink. A failure raises a red flag at
+  // simulated minutes, so at 1× the city shows where the last few minutes of the city's activity went; the marks can be clicked,
+  // and hovering one draws its path again. At 100× or more a mark is gone in a blink. A failure raises a red flag at
   // its place, which comes down FAIL_HOLD simulated minutes after the latest failure there, and never sooner than
   // FAIL_HOLD_SEC real seconds, so flags stay long enough to see and tap at fast speeds.
   const MARK_MIN = 3, FAIL_HOLD = 8, FAIL_HOLD_SEC = 4, FLAG_DOWN_SEC = 0.7;
 
   const S = {
-    t: openLive ? nowMinutes() : OPEN_AT, playing: !rmQuery.matches, speed: openLive ? LIVE : 1, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
+    t: OPEN_AT, playing: !rmQuery.matches, speed: REAL_TIME, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
     flights: [], fmap: new Map(), pins: new Map(), hoverId: null, selId: null, focusId: null, selPin: null, hhDay: null,
     filters: new Set(['purchase', 'income', 'bill', 'service', 'unpaid', 'fail']), dark: 0, blur: 'subtle', place: null, mapOpen: false,
   };
@@ -1927,7 +2062,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   // a missed bus's stop by name. The Miniature's board has stops of its own; Full scale and the map sheet place one on the
   // main street nearest the home, so each names the stop it marks
-  const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.street : H.STOP_NAME(r._stop); };
+  const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.name.replace('Bus stop on ', '') : H.STOP_NAME(r._stop); };
   const trusted = (r) => !!(r._real && MVTrust.is(r));
   // a theft has no other party, so its row is named for what the person found
   const cpName = (r) => (trusted(r) && MVTrust.THEFT.has(MVTrust.kind(r)) ? MVTrust.headline(r) : r._stop ? `Medianville Transit · ${stopName(r)}` : H.counterparty(r).name);
@@ -1973,7 +2108,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       return performance.now() - this.touchedAt < 6000 || (smallScreen() && $('#rail').classList.contains('open'));
     },
     // iOS Safari treats a tap as a hover, and sends no click, when new buttons appear on the page just after the finger
-    // lands (WebKit's content-change check). At 5 and 20 min/s the feed added rows every frame, even in the closed drawer
+    // lands (WebKit's content-change check). At fast speeds the feed added rows every frame, even in the closed drawer
     // off screen, so taps on Pause, the speeds and most other controls were lost while it played. The feed stays still
     // while a finger is down and for a moment after, and doesn't touch the page at all while the drawer hides it.
     hidden() { return smallScreen() && !$('#rail').classList.contains('open'); },
@@ -2030,7 +2165,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     async loadDoc() {
       if (this.doc) return this.doc;
       try { const res = await fetch('systems-lens/blocks.json'); if (res.ok) this.doc = await res.json(); } catch (e) { /* the lens says so when opened */ }
-      try { const res = await fetch('data/plan/v2/lens-footprints.json'); if (res.ok) this.foot = (await res.json()).blocks; } catch (e) { /* no outline on the board, nothing else changes */ }
+      try { const res = await fetch('data/plan/v3/lens-footprints.json'); if (res.ok) this.foot = (await res.json()).blocks; } catch (e) { /* no outline on the board, nothing else changes */ }
       if (this.doc) $('#lens-block').innerHTML = this.doc.blocks.map((b) => `<option value="${b.id}">${esc(b.name)} · ${esc((b.districtName || b.district).split(' and ')[0])}</option>`).join('');
       return this.doc;
     },
@@ -2080,7 +2215,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       return { counts, recs, household: hhId ? { id: hhId, recs: mine.slice(-12).reverse().map((r) => this.payload(r)) } : null };
     },
     // district: open on the block's district tier, for a record or household from elsewhere in its district
-    async open(block, pattern, fromId, opener, hhId, district) {
+    // stack: the full stack over the city, even in Full scale, where the lens otherwise opens beside the city (decision 4.15)
+    async open(block, pattern, fromId, opener, hhId, district, stack) {
+      if (!stack && !this.on && S.view === 'full' && views.full && views.full.highlight && !S.mapOpen) return Beside.open(block, pattern, fromId, opener, hhId, district);
       await this.loadDoc();
       if (!this.doc) { say('The Systems lens could not load its mapped blocks.'); return; }
       const b = this.block(block) || this.districtBlock(block) || this.block(this.last) || this.block('larkin') || this.doc.blocks[0];
@@ -2124,7 +2261,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const o = this.opener; this.opener = null;
       if (o && document.contains(o) && !o.closest('#lens')) o.focus(); else $('#scene').focus();
       say('Back to the city.');
-      this.restore(opts);
+      this.restore(opts); applyHighlight();
     },
     // Back to the city: the same view, spot, sheet and map sheet as when the lens opened; if the person moved to another
     // block inside the lens, the city lands on that block's street instead
@@ -2146,6 +2283,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     toggle(opener) {
       if (this.on) return this.close();
       const top = Sheet.stack[Sheet.stack.length - 1];
+      if (top && top.type === 'lens' && S.view === 'full' && !S.mapOpen) return Sheet.back();
       if (top && top.type === 'record') {
         const r = H.recById.get(top.id), k = this.match(r);
         if (k) return this.open(k.block, k.pattern, r.record_id, opener);
@@ -2158,6 +2296,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (p && p.block) return this.open(p.block, null, null, opener, top.id);
         if (db) return this.open(db.id, null, null, opener, top.id, true);
       }
+      // in Full scale with nothing selected: the block mapped in the district on screen
+      if (S.view === 'full' && views.full && MVPlan.districts) { const t = views.full.target(), b = this.districtBlock(MVPlan.districtAt(t[0], t[1])); if (b) return this.open(b.id, null, null, opener); }
       this.open(this.last, null, null, opener);
     },
     // #lens=<block>[/<pattern>[/<record>]] opens the lens, and #lens=<block>/district[/<record>] its district tier;
@@ -2168,12 +2308,93 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const [block, p0, rid] = L.split('/'), dm = p0 === 'district', pat = dm ? null : p0 || null;
       if (rid) {
         if (!realReady) return; // the record exists once the real day has loaded
-        const r = H.recById.get(rid); if (!r) return this.open(block, pat, null, null, null, dm);
+        const r = H.recById.get(rid); if (!r) return this.open(block, pat, null, null, null, dm, true);
         if (r._t > S.t) seek(r._t + .01);
         selectRecord(rid, scene());
-        return this.open(block, pat, rid, null, null, dm);
+        return this.open(block, pat, rid, null, null, dm, true);
       }
-      if (!realReady) this.open(block, pat, null, null, null, dm);
+      if (!realReady) this.open(block, pat, null, null, null, dm, true);
+    },
+  };
+
+  // ---------- the lens beside the live city, in Full scale (decision 4.15; lens-beside.js picks and writes the entries) ----------
+  // A details sheet of its own: the block's homes are tinted inside an outline until an entry is picked; then the camera goes to the
+  // entry's place, which takes the layer's color and a tag. The city plays on. History is told in the sheet, never on the land.
+  const Beside = {
+    places: null, P: null, spot: null, was: null, homes: new Map(),
+    load() { return this.P || (this.P = fetch(MVPlan.BASE + 'lens-places.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((j) => { this.places = j; }).catch(() => { this.P = null; })); },
+    async open(block, pattern, fromId, opener, hhId, district) {
+      await Promise.all([Lens.loadDoc(), this.load(), MVPlan.loadAddresses().catch(() => {})]);
+      if (!Lens.doc) { say('The Systems lens could not load its mapped blocks.'); return; }
+      const b = Lens.block(block) || Lens.block(Lens.last) || Lens.block('larkin'), p = !district && pattern ? Lens.pattern(b.id, pattern) : null, top = Sheet.stack[Sheet.stack.length - 1];
+      if (Data.on) Data.close();
+      const v = { type: 'lens', id: b.id, pattern: p ? p.id : null, rec: typeof fromId === 'string' && H.recById.get(fromId) ? fromId : null, hh: hhId || null, district: !!district, side: 'both', ctx: null, more: false, key: [pattern, fromId, hhId, district].map((x) => (typeof x === 'object' ? '' : x || '')).join('/') };
+      v.ctx = MVLensBeside.firstPick(this.places, b, MVLensBeside.pick(Lens.doc, this.places, b, v).main, v.pattern);
+      if (!top || top.type !== 'lens') this.was = { cam: views.full.getCam(), to: null };
+      Lens.last = b.id; views.full.stopFollow && views.full.stopFollow();
+      if (top && top.type === 'lens') Sheet.replace(v); else Sheet.open(v, opener);
+      if (smallScreen()) openDrawer(true);
+      this.look(v);
+      say(`Systems lens on ${b.name}, beside the city${v.ctx ? `, showing ${MVLensBeside.whereText(this.places, b, this.entry(v)).t}` : ''}. Escape goes back.`);
+    },
+    entry(v) { const b = Lens.block(v.id); return v.ctx && b ? MVLensBeside.all(Lens.doc, b).find((c) => c.id === v.ctx) : null; },
+    html(v) {
+      const b = Lens.block(v.id), r = v.rec && H.recById.get(v.rec), p = v.hh && H.party.get(v.hh), pat = v.pattern && Lens.pattern(v.id, v.pattern);
+      const subject = r ? `<div class="lb-subj"><span>${esc(H.catLabel(r))}</span><b>${esc(amountOf(r).txt)}</b></div>` : p ? `<div class="lb-subj"><span>${esc(p.name)}</span></div>` : '';
+      return MVLensBeside.html(Lens.doc, this.places, b, v, { subject, about: r && !v.district ? 'Layers around this transaction' : pat ? `Layers around ${pat.title.toLowerCase()}` : v.district ? `Layers across ${b.districtName.replace(/^The /, 'the ')}` : 'Layers on this block' });
+    },
+    pick(id) {
+      const v = Sheet.stack[Sheet.stack.length - 1]; if (!v || v.type !== 'lens') return;
+      const m = $('#sheet-body .lb-more'); if (m) v.more = m.open; // its toggle event may not have come yet
+      v.ctx = v.ctx === id ? null : id; Sheet.render(true);
+      const n = $(`#sheet-body [data-lctx="${CSS.escape(id)}"]`); if (n) n.focus({ preventScroll: true });
+      if (v.ctx) { this.look(v); say(MVLensBeside.whereText(this.places, Lens.block(v.id), this.entry(v)).t + '.'); }
+    },
+    // the homes a block's households live in, by building
+    homesOf(id) {
+      if (!this.homes.has(id) && MVPlan.addr && H.realLoaded) { const s = new Set(); for (const p of H.party.values()) if (p.block === id) { const at = MVPlan.partySite(p.id); if (at && at.b) s.add(at.b); } this.homes.set(id, [...s]); }
+      return this.homes.get(id) || [];
+    },
+    // what Full scale lights up for a details sheet: the picked entry's place, or the block's homes inside their outline
+    lit(v) {
+      const c = v.type === 'lens' ? this.entry(v) : null, w = c && this.places && MVLensBeside.whereOf(this.places, Lens.block(v.id), c);
+      if (w && w.keys) {
+        const color = MVLensBeside.layerOf(c).c, ps = w.keys.map((k) => this.places.places[k]);
+        return { color, edge: true, tint: ps.flatMap((p) => (p.b || []).map(([id, x, z]) => ({ id, x, z }))), lines: ps.flatMap((p) => (p.line ? [{ pts: p.line, w: p.w, color }] : (p.poly || []).map((pts) => ({ pts, closed: true, color })))) };
+      }
+      const area = v.type === 'lens' ? (v.district ? null : { block: v.id }) : lensAreaOf(v); if (!area || area.district) return null;
+      if (!this.places) { this.load().then(() => { if (this.places) applyHighlight(); }); return null; }
+      return { tint: this.homesOf(area.block), lines: this.places.blocks[area.block].outline.map((pts) => ({ pts, closed: true, color: '#C2570C' })) };
+    },
+    // the camera goes to the picked entry's place, or to the block, clear of the panel
+    look(v) {
+      if (S.view !== 'full' || !this.places || !views.full) return;
+      const b = Lens.block(v.id), c = this.entry(v), w = c && MVLensBeside.whereOf(this.places, b, c), near = b.plan.centre; let s;
+      if (w && w.keys) s = MVLensBeside.spotOf(this.places.places[w.keys[0]], near);
+      else if (c && this.spot) return; // nowhere of its own: the view stays
+      else { const o = this.places.blocks[b.id].outline; s = MVLensBeside.spotOf({ poly: [o.reduce((m, q) => (q.length > m.length ? q : m), o[0])] }, near); }
+      this.spot = s;
+      const [W, Hh] = views.full.size(), el = $('#rail'), phone = innerWidth <= 760, h = Math.max(120, Math.min(1500, s.span * (W < Hh ? 1.1 : 0.62))), pitch = 38, heading = views.full.sunHeading ? views.full.sunHeading(S.t) : 0;
+      const box = phone && views.full.canvasBox ? views.full.canvasBox() : null, below = box ? Math.max(0, Math.min(0.75, (box.bottom - (innerHeight - el.offsetHeight) - 72) / Hh)) : 0, right = !phone && smallScreen() ? Math.min(0.6, el.offsetWidth / W) : 0;
+      const at = MVLensBeside.aim(s, { h, pitch, heading, fov: 30, aspect: W / Hh, below, right });
+      if (this.was) this.was.to = { x: at.x, z: at.z, h };
+      views.full.flyTo({ x: at.x, z: at.z, h, heading, pitch });
+    },
+    // the panel closed: back to the view it opened on, unless the person has moved the camera since
+    leave() {
+      const w = this.was; this.was = null; this.spot = null; if (!w || !w.to || S.view !== 'full' || !views.full) return;
+      const c = views.full.getCam(), fly = views.full.flying && views.full.flying(); if (fly || (Math.hypot(c.x - w.to.x, c.z - w.to.z) < 5 && Math.abs(c.h - w.to.h) < 5)) views.full.flyTo(w.cam);
+    },
+    tagFor: null,
+    // the picked place's name over it, each frame
+    tag() {
+      const el = $('#lens-tag'), v = Sheet.stack[Sheet.stack.length - 1], c = v && v.type === 'lens' && S.view === 'full' && !Lens.on && !Data.on && !S.mapOpen && this.places ? this.entry(v) : null, w = c && MVLensBeside.whereOf(this.places, Lens.block(v.id), c);
+      if (!w || !w.keys) { if (!el.hidden) el.hidden = true; this.tagFor = null; return; }
+      const p = this.places.places[w.keys[0]], id = v.id + '/' + c.id;
+      if (this.tagFor !== id) { const l = MVLensBeside.layerOf(c); el.innerHTML = `<span class="lb-sq" style="background:${l.c};color:${l.ink}">${l.l}</span><span>${esc(p.name)}</span>`; this.tagFor = id; this.at = MVLensBeside.spotOf(p, Lens.block(v.id).plan.centre); el.hidden = false; this.tw = el.offsetWidth; this.th = el.offsetHeight; }
+      const [x, y, d] = views.full.project(this.at.x, p.b ? 14 : 2, this.at.z), [W, Hh] = views.full.size(), off = d > 1 || x < 0 || x > W || y < 0 || y > Hh;
+      if (el.hidden !== off) el.hidden = off;
+      if (!off) el.style.transform = `translate(${Math.round(Math.max(12, Math.min(W - this.tw - 12, x - this.tw / 2)))}px, ${Math.round(Math.max(8, y - this.th - 14))}px)`;
     },
   };
 
@@ -2242,7 +2463,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       try { idx = await this.load(); } catch (e) { /* the note says so; the day's own words still work */ }
       if (turn !== this.turn) return;
       const one = MVSearch.idQuery(t), who = !one && H.realLoaded && H.works ? MVSearch.peopleQuery(H.works, t) : null;
-      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t) : [], tags: one ? [] : this.tagsFor(t) };
+      this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t, (i) => H.searchText(this.reading.recs[i])) : [], tags: one ? [] : this.tagsFor(t) };
       // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
       const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
       this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
@@ -2433,7 +2654,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
 
   // ---------- detail sheet ----------
-  const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb']);
+  const NEEDS_ADDR = new Set(['place', 'group', 'district', 'nb', 'bus']);
   const Sheet = {
     stack: [], opener: null,
     // a sheet already in the trail is gone back to, not stacked again, so loops (person → household → the same person…) can't grow it (decision 3.73)
@@ -2449,11 +2670,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
     replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
     drop(top) {
+      if (top && top.type === 'lens') Beside.leave();
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
       if (top && top.type === 'hhday') unpinHousehold();
       if (top && top.type === 'pin') S.selPin = null;
     },
     back() {
+      if (smallScreen() && this.stack.length === 1 && this.stack[0].type === 'lens') return this.closeAll(); // opened from the city: back to it
       this.drop(this.stack.pop());
       if (!this.stack.length) return this.close();
       this.render();
@@ -2465,8 +2688,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (phone) { openDrawer(false); $('#drawer-btn').focus(); }
     },
     close(noFocus) {
-      for (const v of this.stack) { if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
-      this.stack = []; S.place = null;
+      for (const v of this.stack) { if (v.type === 'lens') Beside.leave(); if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
+      this.stack = []; S.place = null; S.selBus = null;
       const el = $('#sheet'); el.classList.remove('open'); el.hidden = true; $('#feedwrap').inert = false; $('#feedwrap').removeAttribute('aria-hidden');
       if (S.selId) clearSelection(true);
       applyHighlight(); syncChrome();
@@ -2493,6 +2716,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       $('#sheet-close').setAttribute('aria-label', smallScreen() ? 'Close and go back to the city' : 'Close');
       if (!noFocus) body.scrollTop = v.scroll || 0;
       if (noFocus) { body.scrollTop = keep; if (hadTitle) { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); } } else { const h = $('#sheet-title'); h && h.focus({ preventScroll: true }); }
+      S.selBus = v.type === 'bus' || v.type === 'commute' ? v.id : null;
       S.place = v.type === 'place' ? v.b || (placeModel(v) || {}).b || null : null;
       applyHighlight(); syncChrome();
     },
@@ -2516,6 +2740,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       case 'group': return groupHTML(v);
       case 'district': case 'nb': return areaHTML(v);
       case 'stop': return stopHTML(v);
+      case 'bus': return busHTML(v);
+      case 'lens': return Beside.html(v);
+      case 'commute': return commuteHTML(v);
       case 'scenery': return sceneryHTML(v);
       default: return hhDayHTML(v.id, v.person, v.show);
     }
@@ -2533,6 +2760,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // the selected record's or household's lens block, as board tiles to outline (decision 4.11); places and the rest get none
   function lensAreaOf(v) {
     if (!v) return null;
+    if (v.type === 'lens') return Lens.area(v.district ? null : v.id, (Lens.block(v.id) || {}).district);
     if (v.type === 'record') { const r = H.recById.get(v.id); return r ? Lens.area(r._blk, r.district) : null; }
     if (v.type === 'hhday' || v.type === 'party') { const p = H.party.get(v.id); return p ? Lens.area(p.block, p.dist) : null; }
     return null;
@@ -2547,7 +2775,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const v = Sheet.stack[Sheet.stack.length - 1] || null;
     if (views.mini && views.mini.ring) views.mini.ring(S.view === 'mini' ? miniAnchorOf(v) : null);
     if (views.mini && views.mini.outline) views.mini.outline(S.view === 'mini' ? lensAreaOf(v) : null);
-    if (views.full && views.full.highlight) views.full.highlight({ ring: S.view === 'full' ? fullBuildingOf(v) : null, tint: S.view === 'full' && v && v.type === 'group' ? v.tint : [] });
+    const full = S.view === 'full', lit = full && v ? (v.type === 'group' ? { tint: v.tint } : Beside.lit(v)) : null;
+    if (views.full && views.full.highlight) views.full.highlight({ ring: full ? fullBuildingOf(v) : null, ...(lit || {}) });
+    document.body.classList.toggle('lensside', !!v && v.type === 'lens');
+    if (!Lens.on) $('#lens-btn').setAttribute('aria-pressed', String(full && !!v && v.type === 'lens'));
   }
   const pushSheet = (v, opener) => { Sheet.stack.length ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
 
@@ -2563,7 +2794,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
     build() {
-      const top = Sheet.stack[Sheet.stack.length - 1], p = [];
+      const top = [...Sheet.stack].reverse().find((v) => v.type !== 'lens'), p = []; // the lens beside the city is on top of the record it was opened from
       p.push('view=' + (S.mapOpen && S.view === 'mini' ? 'map' : S.view));
       if (top && top.type === 'record') p.push('record=' + encodeURIComponent(top.id));
       else if (top && top.type === 'hhday') p.push(top.person ? 'person=' + encodeURIComponent(top.person) : 'household=' + encodeURIComponent(top.id));
@@ -2600,6 +2831,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     pushSheet(v, opener);
   }
   App.openPlace = openPlace;
+  App.openTrip = (id, opener) => pushSheet({ type: 'commute', id }, opener);
   App.openDistrict = async (d, opener) => { try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet says so */ } pushSheet({ type: 'district', d }, opener); };
   App.openNeighbourhood = async (d, name, opener) => { try { await MVPlan.loadAddresses(); } catch (e) { /* the sheet says so */ } pushSheet({ type: 'nb', d, name }, opener); };
   App.openScenery = (name, landmark, opener) => pushSheet({ type: 'scenery', name, landmark: landmark || null }, opener);
@@ -2665,10 +2897,28 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     return { head, eye: answer ? 'An answer' : REC[r._vk].label, pill: `<span class="pill ${r._vk === 'fail' ? 'fail' : tone === 'ok' ? 'ok' : 'open'}">${esc(MVTrust.pill(r))}</span>`,
       body: `<h3>What it cost</h3>${kv(MVTrust.ledger(r, spent, before && before.amount_gross).map(([k, v]) => [k, esc(v)]))}${note ? `<p class="dim small">${esc(note)}</p>` : ''}${list(MVTrust.kind(r) === 'pay_came_up_short' ? 'The paycheck' : 'What came before', before ? [before] : [])}${list('What happened next', next)}` };
   }
+  // what was in the cart, on one paper receipt for the whole trip (receipt.js); null when the record isn't groceries
+  function receiptHTML(r) {
+    if (!r._real || !window.MVReceipt || !MVReceipt.has(r)) return null;
+    const info = r._hh && r._hh.info, after = (q) => { const out = []; for (let i = q._i + 1; i < H.records.length && H.records[i]._t < q._t + 20; i++) if (H.records[i].household_id === q.household_id) out.push(H.records[i]); return out; };
+    const t = MVReceipt.trip(r, { get: (id) => H.recById.get(id), after, size: info && !/^group_quarters/.test(info.type || '') ? info.size : 1, dry: r._to.dry }); if (!t) return null;
+    const usd = (c) => H.fmtMoney(c / 100), mark = (p) => (p.by === 'SNAP' ? ' <span class="s" title="Paid by SNAP"><span aria-hidden="true">S</span><span class="sr-only">, paid by SNAP</span></span>' : '');
+    const line = (l, p) => `<div><dt>${esc(l.name)}${mark(p)}${l.lb ? `<small>${l.lb.toFixed(2)} lb at ${H.fmtMoney(l.unit)}</small>` : l.qty > 1 ? `<small>${l.qty} at ${usd(l.cents / l.qty)}</small>` : l.other ? '<small>Not itemized</small>' : ''}</dt><dd>${usd(l.cents)}</dd></div>`;
+    const by = (p) => (p.by ? `${p.by} paid${p.by === 'SNAP' ? ' <span class="s" aria-hidden="true">S</span>' : ''}` : p.rec.payment_method === 'cash' ? 'Paid in cash' : `Paid by ${esc((H.methodLabel(p.rec) || 'the household').replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))}`);
+    return `<h3>${t.parts.length > 1 ? 'Receipt for the whole trip' : 'Receipt'}</h3><dl class="paper">${t.parts.map((p) => p.lines.map((l) => line(l, p)).join('')).join('')}<div class="tot"><dt>Total</dt><dd>${usd(t.cents)}</dd></div>${t.parts.map((p) => `<div><dt>${by(p)}</dt><dd>${usd(p.cents)}</dd></div>`).join('')}</dl>
+      <p class="dim small">The total is from the record. The items are an estimate that adds up to it, at U.S. average prices (Bureau of Labor Statistics, November 2026), adjusted for small packages and for the date.</p>`;
+  }
+  // how a card payment settled, step by step (receipt.js); nothing on a day without card_timing.csv
+  function settleHTML(r) {
+    const s = r._real && H.cardTiming && window.MVReceipt && MVReceipt.settle(r, H.cardTiming.get(r.record_id)); if (!s) return '';
+    const q = s.ledTo ? H.recById.get(s.ledTo) : null;
+    return `<h3>How this payment settled</h3><ol class="steps">${s.steps.map((x) => `<li${x.done ? ' class="done"' : ''}><span class="at">${x.at}</span><b>${x.head}</b><p>${x.text}</p></li>`).join('')}</ol>${s.call ? `<p class="steps-call">For ${s.call.time}, <b>${s.call.more}</b> ${s.call.end}</p>` : ''}${q ? `<h3>What the hold led to</h3><ul class="feed inline">${rowHTML(q)}</ul>` : ''}`;
+  }
   function recordHTML(r) {
+    const rc = receiptHTML(r);
     const tr = trustHTML(r);
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
-    const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : 'Completed'}</span>`;
+    const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : r.outcome === 'excused' ? 'Excused' : 'Completed'}</span>`;
     const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(stopName(r))} stop</span>` : partyLine(r._to);
     const money = (v) => H.fmtMoney(v);
     const bd = vk === 'unpaid' ? kv([['Time spent', `${r.time_minutes} min`], ['Getting there', r.travel_mode ? `${r.travel_mode[0].toUpperCase() + r.travel_mode.slice(1)}${r.travel_miles ? `, ${r.travel_miles} mi` : ''}` : '']])
@@ -2680,7 +2930,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       <p class="status">${tr ? tr.pill : status}${fail && !tr ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
       ${tr ? tr.body + '<h3>Details</h3>' : ''}
       ${kv([alone ? null : ['From', partyLine(r._from)], alone ? null : ['To', to], recWho(r, 'actor_person_id', 'Who'), recWho(r, 'beneficiary_person_id', 'For'), ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
-      ${tr ? '' : `<h3>Breakdown</h3>${bd}`}
+      ${rc || ''}${settleHTML(r)}
+      ${tr || (rc && !r.fee_amount) ? '' : `<h3>Breakdown</h3>${bd}`}
       <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
       ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
       ${closerHTML(r)}`;
@@ -2688,7 +2939,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const CLOCK_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const TABLE_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h13M2.5 11h13M7 7v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   // the explorer's own addresses: #record-<id> and #household-<id>
-  // the data explorer, on the day that is open here (its ?run=, when that is not the default day)
+  // the data explorer, on the day that is open here (its ?run=, when that is not the day the site opens on)
   const explorerAt = () => { const run = new URL(Data.href, location.href).searchParams.get('run'); return 'explorer/' + (run ? '?run=' + encodeURIComponent(run) : ''); };
   const explorerGo = (kind, id, sub) => `<a class="go" href="${explorerAt()}#${kind}-${encodeURIComponent(id)}"><span class="gi">${TABLE_ICON}</span><span><b>Open in data explorer</b><small>${sub}</small></span><span class="chev" aria-hidden="true">›</span></a>`;
   const COPY_ICON = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6V4.5A2 2 0 0 0 10 2.5H4.5a2 2 0 0 0-2 2V10a2 2 0 0 0 2 2H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -2750,9 +3001,34 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function stopHTML(v) {
     const s = MVPlan.stopInfo(v.key); if (!s) return '<h2 id="sheet-title" tabindex="-1">No missed buses here</h2>';
     Idx.extendPlan(); const recs = Idx.list(Idx.b.get(s.key)).map((i) => H.records[i]), n = recs.length;
-    return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Missed buses at a stop</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(s.name)}</h2><p class="dim">${esc(s.nb ? `${s.nb}, ` : '')}${esc(MVPlan.DNAME[s.d] || '')} · ${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today</p><p class="dim small">${esc(MVPlan.STOP_NOTE)}</p>
+    return `<p class="eyebrow">${iconSVG('fail', 24)}<span>Missed buses at a stop</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(s.name)}</h2><p class="dim">${esc(s.nb ? `${s.nb}, ` : '')}${esc(MVPlan.DNAME[s.d] || '')} · ${n.toLocaleString('en-US')} missed ${n === 1 ? 'bus' : 'buses'} here so far today</p><p class="dim small">${esc(s.route ? MVPlan.STOP_NOTE_ROUTE : MVPlan.STOP_NOTE)}</p>
       <ul class="feed inline">${recs.slice(-60).reverse().map((r) => rowHTML(r)).join('')}</ul>
       <div class="closer" style="margin-top:12px">${lensRow(s.d, null)}${explorerRoot('Every failure of the day: filter Outcome in Records')}</div>`;
+  }
+  // a bus (plan 1.9): its line and timetable, then the ride records that fit it. The bus itself is not a record, and says so.
+  const CAR_PATH = 'M-7 1.5V-0.5A1.5 1.5 0 0 1 -5.7 -2L-4 -5.2A2 2 0 0 1 -2.2 -6.2H2.2A2 2 0 0 1 4 -5.2L5.7 -2A1.5 1.5 0 0 1 7 -0.5V4H5V5.5H3V4H-3V5.5H-5V4H-7ZM-4.2 -2H4.2L2.8 -4.8H-2.8Z';
+  function busHTML(v) {
+    const D = MVTransit.day(), t = D && D.byId.get(v.id); if (!t) return '<h2 id="sheet-title" tabindex="-1" class="title">That bus isn’t running today</h2>';
+    const city = t.kind === 'city', on = MVTransit.ridersOf(t) || [], n = on.length, m = MVTransit.marksOf(t.line), word = city ? 'bus ride' : 'school day', dot = (x) => (x.endsWith('.') ? x : x + '.'); // “a.m.” ends a sentence by itself
+    const head = city ? `${dot(`Leaves the Transit center at ${H.fmt(t.t0)} and is back at ${H.fmt(t.t1)}`)} ${dot(`One leaves every ${t.route.headway} minutes, from ${H.fmt(t.route.first + t.route.out)} to ${H.fmt(t.route.last + t.route.out)}`)}`
+      : t.pm ? dot(`Leaves the school at ${H.fmt(t.t0)}, with its last stop at ${H.fmt(t.t1)}`) : `First stop at ${H.fmt(t.t0)}, at the school by ${H.fmt(t.t1)} for the ${H.fmt(t.run.bell)} bell.`;
+    const list = city ? `<details class="bus-stops"><summary>Stops and times</summary><ol class="dim small">${t.line.stops.map((s, k) => `<li>${H.fmt(t.t0 + m[k])} · ${esc(s.name)}</li>`).join('')}</ol></details>` : '';
+    const rows = (l) => { const recs = l.map((q) => q.rec).sort((a, b) => a._t - b._t); return `<ul class="feed inline">${recs.slice(0, 60).map((r) => rowHTML(r)).join('')}</ul>${recs.length > 60 ? '<p class="dim small">The first 60 are listed.</p>' : ''}`; };
+    const out = on.filter((q) => q.from), back = on.filter((q) => !q.from);
+    const riders = !city ? (n ? rows(on) : '') : `${out.length ? `<h3>Setting out (${out.length})</h3>${rows(out)}` : ''}${back.length ? `<h3>Going home (${back.length})</h3><p class="dim small">One record covers the ride out and the ride home, so these carry the time of the ride out.</p>${rows(back)}` : ''}`;
+    return `<p class="eyebrow">${vehicleIcon(MVPlan.BUS_PATH, 24)}<span>${city ? 'City bus' : 'School bus'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(city ? `Route ${t.route.id}, ${t.route.name}` : t.pm ? 'School bus going home' : 'School bus on its way to school')}</h2><p class="dim">${head}</p>${list}
+      <h3>${n ? `${n.toLocaleString('en-US')} ${word} ${n === 1 ? 'record fits' : 'records fit'} this bus` : `No ${word} records fit this bus`}</h3>
+      <p class="dim small">The bus is not a record. Its route and times were designed for this city. ${city ? 'A ride’s record says who rode and when, but not which bus, so riders are matched by the stop nearest their home and by time.' : 'A school day’s record says a child rode a school bus, but not which one, so children are matched by the stop nearest their home and by their school’s bell.'}</p>
+      ${riders}`;
+  }
+  // a trip to work or home from it: no money moves, so there is no record, only the trip (legs.csv, from simulator v3)
+  function commuteHTML(v) {
+    const w = H.legs && H.legs.workById && H.legs.workById.get(v.id); if (!w) return '<h2 id="sheet-title" tabindex="-1" class="title">That trip isn’t in this day</h2>';
+    const how = { car: 'by car', carpool: 'in a carpool', walk: 'on foot' }[w.mode] || '', a = w._back ? w._to : w._hh, b = w._back ? w._hh : w._to;
+    const who = (p) => (p === w._hh ? whoBtn(w.person, p.id) : esc(p.name));
+    return `<p class="eyebrow">${vehicleIcon(CAR_PATH, 24)}<span>Trip, not a transaction</span></p><h2 id="sheet-title" tabindex="-1" class="title">${tripWord(w)}</h2><p class="dim">${H.fmt(w._t0)} to ${H.fmt(w._t)}, ${w.miles.toFixed(1)} miles ${how}.</p>
+      ${kv([['From', who(a)], ['To', who(b)]])}
+      <p class="dim small">No money changes hands on the way to work, so this trip has no record of its own. The pay it leads to is a record on the day it arrives.</p>`;
   }
   // a person's day (#person=, the explorer's "See their day in the city"): the household's day sheet, kept to the records where
   // they act, benefit, pay or are paid. Their household's paths stay drawn, as for the household's day.
@@ -3146,17 +3422,26 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // anchor drifted. The gesture is applied once a frame with both fingers where they are, and the spread zooms only once it has changed by
   // 6% since the fingers came down: a two-finger drag tilts and turns without zooming, as in the Miniature
   // one set of movement rules for both cities (Jason's pick after trying them on his phone, Dec 23, decision 3.72): both cities zoom toward the
-  // fingers or cursor, a one-finger drag at street level looks around instead of moving the map, and a flick keeps the map gliding. Zooming
+  // fingers or cursor, a one-finger drag at street level walks and turns (decision 3.95), and a flick keeps the map gliding. Zooming
   // through from the Miniature into Full scale was tried and dropped (no easy way back out on a phone, and a jarring switch)
   // a flick keeps the map gliding, slowing over about a third of a second
   let glide = null;
+  // at street level (Full scale below about 40 m) a drag, a trackpad swipe and the arrow keys walk: up and down move along the way you face, sideways turns
+  const street = () => { const v = views.full; return S.view === 'full' && v && v.walk && v.isStreet() ? v : null; };
+  const move = (dx, dy) => { const v = street(); if (v) v.walk(dx, dy); else active().panPx(dx, dy); };
+  // a thumb pulled down the screen drifts sideways: the smaller direction of a walking drag counts only once it is a real part of the movement
+  function walkDrag(d, dx, dy) {
+    d.ax = (d.ax || 0) * 0.8 + Math.abs(dx); d.ay = (d.ay || 0) * 0.8 + Math.abs(dy);
+    const wx = d.ax < d.ay * 0.35 ? 0 : dx, wy = d.ay < d.ax * 0.35 ? 0 : dy;
+    street().walk(wx, wy); return wy;
+  }
   function stopGlide() { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } }
   function startGlide(vx, vy) {
     stopGlide(); const sp = Math.hypot(vx, vy); if (sp < 0.25) return; // px per ms
     const k = Math.min(1, 3 / sp); glide = { vx: vx * k, vy: vy * k, t: performance.now(), raf: 0 };
     const step = (now) => {
       if (!glide) return; const dt = Math.min(50, now - glide.t); glide.t = now;
-      active().panPx(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
+      move(glide.vx * dt, glide.vy * dt); const d = Math.exp(-dt / 325); glide.vx *= d; glide.vy *= d;
       if (Math.hypot(glide.vx, glide.vy) < 0.02) { glide = null; return; }
       glide.raf = requestAnimationFrame(step);
     };
@@ -3204,10 +3489,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (drag.moved) {
           const m = mini();
           if (drag.turn && m) { m.turn(-dx * 0.006, true); m.tilt(dy * 0.25, true); }
-          else if (S.view === 'full' && views.full && views.full.look && views.full.isStreet()) { views.full.look(dx, dy); drag.look = true; } // at street level one finger looks around
           else {
-            active().panPx(dx, dy);
-            { const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (dx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (dy / dt) * a; drag.mt = now; }
+            let gx = dx, gy = dy; if (street()) { gy = walkDrag(drag, dx, dy); gx = 0; } else active().panPx(dx, dy); // a flick on the street glides ahead, never round
+            const now = performance.now(), dt = Math.max(1, now - (drag.mt || now - 16)), a = Math.min(1, dt / 50); drag.vx = (drag.vx || 0) * (1 - a) + (gx / dt) * a; drag.vy = (drag.vy || 0) * (1 - a) + (gy / dt) * a; drag.mt = now;
           }
           drag.x = e.clientX; drag.y = e.clientY; hideChip();
         }
@@ -3223,7 +3507,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
-      if (d && d.moved && !d.two && !d.turn && !d.look && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
+      if (d && d.moved && !d.two && !d.turn && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
       if (!d || d.moved || d.right || e.target.closest(CTRL_SEL)) return;
       const [px, py] = pointerPos(e);
       const hits = hitFlights(px, py);
@@ -3231,6 +3515,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       // a mover is a record in motion: tapping it opens that record (the household is one tap further), and the camera follows for a few seconds
       const mover = active().pickMover && active().pickMover(px, py, e.pointerType !== 'mouse', { crowd: true });
       if (mover && mover.kind === 'crowd') { toast('Background crowd: added for life on the street, not a record. Turn it off in View settings.'); return; }
+      if (mover && mover.kind === 'bus') { pushSheet({ type: 'bus', id: mover.id }, sc); active().followMover && active().followMover(mover.id); return; }
+      if (mover && mover.rec._commute) { pushSheet({ type: 'commute', id: mover.id }, sc); active().followMover && active().followMover(mover.id); return; }
       if (mover) { selectRecord(mover.id, sc, { noPan: true }); active().followMover && active().followMover(mover.id); return; }
       if (hits.length === 1 || (hits.length > 1 && hits[0].head && !hits[1].head)) return selectRecord(hits[0].F.id, sc);
       if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
@@ -3247,7 +3533,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       e.preventDefault(); stopGlide(); const m = mini();
       if (e.shiftKey && m) { m.turn(-(e.deltaY || e.deltaX) * 0.0025, true); return; }
       const [px, py] = pointerPos(e), k = wheelKind(e, wheelSt);
-      if (k === 'swipe') { camTw = null; active().panPx(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan, as a drag does
+      if (k === 'swipe') { camTw = null; move(-e.deltaX, -e.deltaY); hideChip(); return; } // two fingers on a trackpad pan (or walk), as a drag does
       if (k === 'pinch') { active().zoomAt(Math.exp(-e.deltaY * 0.01), px, py); return; } // a trackpad pinch zooms smoothly with the fingers
       active().zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
     }, { passive: false });
@@ -3260,7 +3546,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const mover = active().pickMover && active().pickMover(px, py, false);
     if (active().setMoverHover) active().setMoverHover(mover ? mover.id : null);
     if (mover) { // a mover under the pointer: highlight its ring, and its path if the record's path is up
-      S.hoverId = S.fmap.has(mover.id) ? mover.id : null; scene().style.cursor = 'pointer'; showChip(mover.rec, px, py, 1); return;
+      S.hoverId = S.fmap.has(mover.id) ? mover.id : null; scene().style.cursor = 'pointer';
+      if (mover.kind === 'bus') showBusChip(mover.bus, px, py); else if (mover.rec._commute) showTripChip(mover.rec, px, py); else showChip(mover.rec, px, py, 1);
+      return;
     }
     const id = hits.length ? hits[0].F.id : null;
     S.hoverId = id;
@@ -3284,6 +3572,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     placeChip(c, px, py);
   }
   // a failure flag: the place, its count so far today and the latest one (the flag itself carries no number until zoomed in)
+  // a bus is a vehicle on a timetable and a trip to work moves no money, so their chips name the line or the trip, not an amount
+  const vehicleIcon = (path, size) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.25" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5"/><path transform="translate(10 10) scale(.68)" fill="currentColor" d="${path}"/></svg>`;
+  const busName = (t) => (t.kind === 'city' ? `Route ${t.route.id} bus` : 'School bus'), busWay = (t) => (t.kind === 'city' ? t.route.name : t.pm ? 'Heading home from school' : `To school for the ${H.fmt(t.run.bell)} bell`);
+  function showBusChip(t, px, py) { const c = $('#hoverchip'); c.innerHTML = `${vehicleIcon(MVPlan.BUS_PATH, 20)}<span><b>${esc(busName(t))}</b><br><span class="dim">${esc(busWay(t))}</span></span>`; placeChip(c, px, py); }
+  const tripWord = (w) => (w._back ? 'Going home from work' : 'Going to work');
+  function showTripChip(w, px, py) { const c = $('#hoverchip'); c.innerHTML = `${vehicleIcon(CAR_PATH, 20)}<span><b>${tripWord(w)}</b><br><span class="dim">${esc(w._back ? w._to.name : w._hh.name)} → ${esc(w._back ? w._hh.name : w._to.name)}</span></span>`; placeChip(c, px, py); }
   function showPinChip(p, px, py) {
     const c = $('#hoverchip'), n = p.recs.length, last = p.recs[n - 1];
     c.innerHTML = `${iconSVG('fail', 20)}<span><b>${esc(pinName(p))}</b><br><span class="dim">${n.toLocaleString('en-US')} ${n === 1 ? 'failure' : 'failures'} here today · latest ${H.fmt(last._t)}</span></span>`;
@@ -3304,7 +3598,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   function sceneKey(e) {
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
-    if (k === 'ArrowLeft') v.panPx(step, 0); else if (k === 'ArrowRight') v.panPx(-step, 0); else if (k === 'ArrowUp') v.panPx(0, step); else if (k === 'ArrowDown') v.panPx(0, -step);
+    if (k === 'ArrowLeft') move(step, 0); else if (k === 'ArrowRight') move(-step, 0); else if (k === 'ArrowUp') move(0, step); else if (k === 'ArrowDown') move(0, -step);
     else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
     else if (k === '[' || k === ']') {
@@ -3351,6 +3645,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     L.innerHTML = '<div class="loading full">Loading Full scale…</div>';
     fullP = (async () => {
       VS.arm();
+      // a touch device reads the day first and builds Full scale after it: the two at once peak far higher than either alone (decision 3.96)
+      if (TOUCH && !dayDone) { L.firstChild.textContent = waitLine(0); await dayIn; L.firstChild.textContent = 'Loading Full scale…'; }
       await Promise.all([import('./city/fullscale.js'), MVPlan.load()]);
       const F = window.FullView; if (!F) throw new Error('city/fullscale.js did not define FullView');
       try { F.mount(L); } catch (e) { noGL = true; throw e; }
@@ -3362,10 +3658,35 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const l = L.querySelector('.loading'); l && l.remove();
       if (pendingCam) { F.setCam(pendingCam); pendingCam = null; }
       App.camFull = F.getCam();
+      VS.disarm(10000);
       return F;
-    })().catch((e) => { fullP = null; throw e; });
+    })().catch((e) => { fullP = null; VS.disarm(); throw e; });
     return fullP;
   }
+
+  // ---------- memory on a touch device (decision 3.96) ----------
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  let dayDone = false, dayResolve; const dayIn = new Promise((r) => (dayResolve = r)); // settles once the day is in, or has failed to load
+  const waitLine = (p) => `Loading the day ${Math.round(p * 100)}%, then Full scale…`;
+  // Leaving the page (another day, or any link): give back both cities' graphics memory and the day's records at once. A browser can keep the
+  // page it left in memory for the Back button, or be slow to clear it, and a phone can't hold two days. Coming Back then loads the page afresh.
+  // Computers keep the quick Back.
+  App.leave = () => {
+    if (!TOUCH || App.left) return;
+    App.left = true; clearTimeout(restTimer);
+    for (const v of [window.FullView, window.MiniView]) { try { v && v.leave && v.leave(); } catch (e) { /* the page is going anyway */ } }
+    App.timers = []; S.flights = []; if (H.dropDay) H.dropDay();
+  };
+  addEventListener('pagehide', App.leave);
+  addEventListener('pageshow', (e) => { if (e.persisted && App.left) location.reload(); });
+  // the day picker, just before it opens the other day: cover the page, which is about to lose its picture
+  const SPEED_KEY = 'medianville-speed-kept';
+  App.leaveFor = (label) => {
+    try { sessionStorage.setItem(SPEED_KEY, String(Math.round(S.speed / REAL_TIME))); } catch (e) { /* the new day opens at the usual speed */ }
+    if (!TOUCH) return;
+    const c = document.createElement('div'); c.className = 'leaving'; c.setAttribute('role', 'status'); c.textContent = `Opening ${label}…`; document.body.appendChild(c);
+    App.leave();
+  };
 
   // the part of the other city to aim at when the view changes
   function aimFor(from, to) {
@@ -3415,10 +3736,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
 
   let viewSeq = 0;
+  let restTimer = 0;
   async function setView(v, opts) {
     if (opts === true) opts = { force: true };
     opts = opts || {};
     if (v === 'full' && noGL) { say('The 3D views could not start on this device. The map sheet shows the same city.'); return false; }
+    if (v === 'mini' && miniWaits) { // put off while a link opened Full scale (below): build it now
+      const b = $('#v-mini'); b.setAttribute('aria-busy', 'true'); say('Loading the Miniature.');
+      await new Promise((r) => setTimeout(r, 40)); if (miniWaits) { miniWaits = false; if (window.MiniView) App.onMiniReady(); } b.removeAttribute('aria-busy');
+    }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
     if (!opts.street) Hop.back = null; // a switch by hand (or a link) ends the way back
@@ -3439,6 +3765,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const sk = document.getElementById('lg-stands'); if (sk) sk.hidden = v !== 'mini';
     const sf = document.getElementById('lg-flows'); if (sf) sf.hidden = v !== 'mini';
     fading = true; clearTimeout(fadeTimer); fadeTimer = setTimeout(() => (fading = false), S.rm ? 200 : 340);
+    // a phone hasn't the memory for both cities' buffers: once the fade is over, the one left behind lets go of its own (decision 3.92)
+    clearTimeout(restTimer); if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) restTimer = setTimeout(() => { const o = views[S.view === 'full' ? 'mini' : 'full']; if (o && o.rest) o.rest(); }, 800);
     S.hoverId = null; hideChip(); closeChooser();
     chromeFor(v);
     if (v === 'full' && !views.full) {
@@ -3526,9 +3854,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   };
   let shellReady = false, mapInit = false;
   function ensureMapSheet() { if (mapInit || !window.MapSheet) return; mapInit = true; try { MapSheet.init({ scene: scene(), page: false }); } catch (e) { console.warn('map sheet', e); } }
+  // a link into Full scale on a touch device doesn't build the Miniature behind it: that city costs graphics memory even when it isn't
+  // drawn (decision 3.96). It is built the first time someone switches to it
+  let openFull = null, miniWaits = false;
+  const opensFull = () => { if (openFull === null) { const hp = Hash.parse(); openFull = hp.view === 'full' && !hp.lens && !VS.skipFull(); miniWaits = openFull && TOUCH; } return openFull; };
   App.onMiniReady = () => {
-    ensureMapSheet();
-    if (noGL) return;
+    ensureMapSheet(); opensFull();
+    if (views.mini || miniWaits) return;
+    if (noGL) { if (!miniFailed) miniFail(); return; }
     // the module can load where WebGL can't start: mount throws, and the map sheet stands in as if the module never came
     try { window.MiniView.mount($('#L-mini'), { quality: (VS.shown || VS.cur()).quality }); } catch (e) { noGL = true; miniFail(); return; }
     views.mini = window.MiniView; views.mini.setBlur(S.blur);
@@ -3542,9 +3875,10 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   setTimeout(() => {
     if (views.mini || miniFailed) return;
     if (!hasGL) { miniFail(); return; }
+    if (miniWaits) return;
     const l = $('#L-mini .loading'); if (l) l.textContent = 'Still loading the 3D city…';
     // the module (or three.js) never came: after a long wait, the map sheet stands in
-    setTimeout(() => { if (!views.mini && !miniFailed) miniFail(); }, 33000);
+    setTimeout(() => { if (!views.mini && !miniFailed && !miniWaits) miniFail(); }, 33000);
   }, 12000);
 
   // ---------- view settings (Full scale): quality and tilt-shift, remembered per view ----------
@@ -3552,7 +3886,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // lasts for that visit, and a saved quality is always a choice. v1 could not tell a choice from a step-down (and a tilt change saved the level
   // in force at the time), so v2 carries over the tilt and drops v1's quality: everyone starts on High once.
   const VS = {
-    KEY: 'medianville-view-settings-v2', KEY1: 'medianville-view-settings-v1',
+    KEY: 'medianville-view-settings-v2', KEY1: 'medianville-view-settings-v1', FORGIVEN: 'medianville-phone-memory-fixed',
     migrate() {
       try {
         if (localStorage.getItem(this.KEY) !== null) return;
@@ -3560,6 +3894,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         const full = {}; if (old.full && typeof old.full.tilt === 'boolean') full.tilt = old.full.tilt;
         localStorage.setItem(this.KEY, JSON.stringify({ full })); // v1 stays as it was, for a rollback
       } catch (e) { /* nothing to carry over */ }
+    },
+    // once per phone: forget a saved Light. Before decision 3.92 a phone could run out of memory, and the guard below then saved Light. If a phone
+    // still can't hold High, the guard saves Light again
+    forgive() {
+      try {
+        if (!(matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) || localStorage.getItem(this.FORGIVEN)) return; localStorage.setItem(this.FORGIVEN, '1');
+        const all = this.read(); if (all.full && all.full.quality === 'light') { delete all.full.quality; localStorage.setItem(this.KEY, JSON.stringify(all)); }
+      } catch (e) { /* nothing saved */ }
     },
     read() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
     get PHONE() { return window.matchMedia('(pointer: coarse)').matches && innerWidth < 900; },
@@ -3571,13 +3913,22 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const saved = this.read().full || {};
       return { quality: saved.quality || (this.PHONE && this.crashed ? 'light' : 'high'), tilt: saved.tilt === true, crowd: saved.crowd !== false };
     },
+    // a link into Full scale that ended in a killed page, with a quality the visitor chose: open the Miniature this once, so the browser's own
+    // reload can't loop. Full scale is still a tap away, at the same spot
+    skipFull() {
+      if (!this.PHONE || !this.crashed || !(this.read().full || {}).quality) return false;
+      this.crashed = false; try { localStorage.removeItem(this.GUARD); } catch (e) { /* ignore */ }
+      toast('Full scale closed unexpectedly last time, so the city opened in the Miniature. Tap Full scale to try again, or choose Light in its view settings.'); return true;
+    },
     // set when Full scale starts to load, cleared after it has drawn for a while or on a normal exit (pagehide); a killed page never gets to
     arm() {
       if (!this.PHONE) return;
       try { localStorage.setItem(this.GUARD, '1'); } catch (e) { return; }
       const clear = () => { try { localStorage.removeItem(this.GUARD); } catch (e) { /* ignore */ } };
-      setTimeout(clear, 10000); addEventListener('pagehide', clear);
+      this.clear = clear; addEventListener('pagehide', clear);
     },
+    // Full scale is in (or gave up): the flag goes once it has drawn for a while. Counted from here, since a slow load can outlast ten seconds
+    disarm(ms) { if (this.clear) setTimeout(this.clear, ms || 0); },
     set(patch, noSave) {
       const c = Object.assign({}, this.shown || this.cur(), patch);
       // saved: what was just set, over what was saved before, never the level in force (an automatic drop could be riding in `shown`)
@@ -3594,7 +3945,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     },
   };
 
-  VS.migrate();
+  VS.migrate(); VS.forgive();
 
   // ---------- keyboard and controls ----------
   const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -3667,6 +4018,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       await setView(b.dataset.view);
       b.focus({ preventScroll: true }); // focus stays on the switch
     }));
+    $('#sheet-body').addEventListener('change', (e) => {
+      if (e.target.name !== 'lbside') return;
+      const v = Sheet.stack[Sheet.stack.length - 1]; if (!v || v.type !== 'lens') return;
+      v.side = e.target.value; Sheet.render(true); const n = $('#lb-' + v.side); n && n.focus({ preventScroll: true });
+    });
+    $('#sheet-body').addEventListener('toggle', (e) => { const v = Sheet.stack[Sheet.stack.length - 1]; if (v && v.type === 'lens' && e.target.classList.contains('lb-more')) v.more = e.target.open; }, true);
     // a household's day: everything, its own records, or help from others. The choice lasts while its sheet is in the trail
     $('#sheet-body').addEventListener('change', (e) => {
       if (e.target.name !== 'dayshow') return;
@@ -3675,8 +4032,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     });
     $$('input[name="blur"]').forEach((i) => i.addEventListener('change', () => { S.blur = i.value; views.mini && views.mini.setBlur(i.value); }));
     $$('input[name="speed"]').forEach((i) => i.addEventListener('change', () => {
-      if (i.value === 'live') { S.speed = LIVE; seek(nowMinutes()); say(`Live: playing at real speed from ${H.fmt(S.t)}.`); }
-      else S.speed = +i.value;
+      S.speed = +i.value * REAL_TIME;
     }));
     $('#play').addEventListener('click', () => setPlaying(!S.playing));
     $('#zin').addEventListener('click', () => active().zoomAt(1.25)); $('#zout').addEventListener('click', () => active().zoomAt(1 / 1.25));
@@ -3736,6 +4092,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       const pl = e.target.closest('[data-place]'); if (pl && pl.dataset.place) { openPlace(pl.dataset.place, pl); return; }
       const gp = e.target.closest('[data-gpage]'); if (gp) { const t0 = Sheet.stack[Sheet.stack.length - 1]; if (t0 && t0.type === 'group') { t0.page = Math.max(0, (t0.page || 0) + +gp.dataset.gpage); Sheet.render(true); const nx = $(`#sheet-body [data-gpage="${gp.dataset.gpage}"]:not([disabled])`) || $('#sheet-title'); nx && nx.focus({ preventScroll: true }); } return; }
       const ai = e.target.closest('[data-copyai]'); if (ai) { copyForAI(ai.dataset.copyai, ai); return; }
+      const lc = e.target.closest('[data-lctx]'); if (lc) { Beside.pick(lc.dataset.lctx); return; }
+      const ls = e.target.closest('[data-lens-stack]'); if (ls) { const v = Sheet.stack[Sheet.stack.length - 1]; if (v && v.type === 'lens') Lens.open(v.id, v.pattern, v.rec, ls, v.hh, v.district, true); return; }
       const ln = e.target.closest('[data-lens]'); if (ln) { const [bk, pt] = ln.dataset.lens.split('/'), dm = pt === 'district'; Lens.open(bk, dm ? null : pt || null, ln.dataset.from || null, ln, ln.dataset.hh || null, dm); return; }
       const lo = e.target.closest('[data-lens-open]'); if (lo) { e.preventDefault(); Lens.open(null, null, lo); return; }
     });
@@ -3978,6 +4336,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   let flightAcc = 0;
   let last = performance.now();
   function loop(now) {
+    if (App.left) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (S.playing) {
       const dm = dt * S.speed;
@@ -4003,7 +4362,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (progress(F) > F.stop + (F.kind === 'fail' ? 0.6 : 0.55) && App.linger(F) <= 0) dropFlight(F);
     }
     if (S.flights.some((F) => F.dead)) S.flights = S.flights.filter((F) => !F.dead);
-    updatePins();
+    updatePins(); Beside.tag();
     S.dark = H.dark(S.t);
     if (window.MedianvilleSound) MedianvilleSound.frame(dt);
     hoverTest(); stepCam(); syncMapOpen();
@@ -4020,11 +4379,25 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     requestAnimationFrame(loop);
   }
 
+  // the play button, speed and clock, right from the page's first paint: the scripts the cities need can take seconds more, and the bar must not
+  // change its mind when they arrive. A link to a moment, a record or a place opens paused (openFromHash), another day from the picker among
+  // them, and the picker hands on the speed that was chosen
+  let heldOpen = false;
+  function showPlayback() {
+    setPlaying(S.playing); $('#clock').textContent = H.fmt(S.t);
+    $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs(+i.value * REAL_TIME - S.speed) < 1e-6));
+  }
+  {
+    const hp = Hash.parse(); heldOpen = !hp.lens && (hp.t != null || !!(hp.record || hp.household || hp.person || hp.org || hp.place));
+    if (heldOpen) { S.playing = false; if (hp.t != null) S.t = clamp(hp.t, 0, 1439); }
+    try { const v = +sessionStorage.getItem(SPEED_KEY); sessionStorage.removeItem(SPEED_KEY); if (TIMES.includes(v)) S.speed = v * REAL_TIME; } catch (e) { /* the usual speed */ }
+    showPlayback();
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     initScene(); initControls();
     if (dbg) $('#debug').hidden = false;
-    $$('input[name="speed"]').forEach((i) => (i.checked = Math.abs((i.value === 'live' ? LIVE : +i.value) - S.speed) < 1e-6));
-    setPlaying(S.playing);
+    showPlayback(); // again: a browser that puts back old form choices does it as the page finishes loading
     seek(S.t);
     initDistricts(); initViewSettings(); initFlows(); chromeFor('mini'); ensureMapSheet();
     const hp = Hash.parse();
@@ -4034,12 +4407,14 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     shellReady = true;
     if (Hash.wantMap && views.mini) { Hash.wantMap = false; openMapSheet('mini', null); }
     // view=full loads Full scale and opens there; view=map never does
-    if (hp.view === 'full' && !hp.lens) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] } : null });
+    if (opensFull()) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] } : null });
     requestAnimationFrame(loop);
   });
   // real-day.js calls these: status while the run loads, then useDay once H.records holds it
   // the day control: "Sample day" over the loading state while the run downloads, then the day over its record count
   App.status = (st) => {
+    if (st.state !== 'loading') { dayDone = true; dayResolve(); }
+    else if (fullP && !dayDone) { const w = $('#L-full .loading'); if (w) w.textContent = waitLine(st.p); }
     const c = $('#datachip'), d = $('#dp-day'); if (!c) return;
     c.classList.toggle('warn', st.state === 'failed');
     if (st.state === 'real') d.textContent = App.dayLabel || App.runDate(st.date, false) || 'March 3, 2027';
@@ -4051,11 +4426,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   App.onRuns = (sel) => {
     if (!sel || !window.MedianvilleRuns) return;
     App.runId = sel.run.id;
-    App.dayIso = sel.run.date;
+    App.dayIso = sel.run.date; MVDay.set(sel.run.date, sel.run.weather);
     // 'Wed, Mar 3, 2027 · baseline', shown once the run is in
     const kind = MedianvilleRuns.optionLabel(sel.run).split(' · ').slice(1).join(' · ');
     App.dayLabel = MedianvilleRuns.dateLabel(sel.run.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (kind ? ' · ' + kind : '');
-    MedianvilleRuns.picker($('#runpick'), sel);
+    MedianvilleRuns.picker($('#runpick'), sel, App.leaveFor);
     { const a = document.createElement('a'); a.href = 'explorer/?embed=1'; MedianvilleRuns.carry(a, sel); Data.href = a.href; const f = $('#data-frame'); if (f.getAttribute('src') && f.getAttribute('src') !== Data.href) f.src = Data.href; }
     if (!sel.found) say('That day is not in the list; showing ' + sel.run.label + '.');
   };
@@ -4064,7 +4439,16 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric', ...(weekday ? { weekday: 'long' } : {}) });
   };
+  // Full scale's two large files (the county and the far city, about 0.8 MB on the wire), fetched into the browser's cache once the day is in
+  // and the page is idle, so the first switch opens sooner. Only on a computer with a fast connection: never on a phone, a tablet or with Save-Data
+  let fetchedAhead = false;
+  App.fetchAhead = () => {
+    const c = navigator.connection; if (fetchedAhead || fullP || noGL || !matchMedia('(hover: hover) and (pointer: fine)').matches || (c && (c.saveData || (c.effectiveType && c.effectiveType !== '4g')))) return false;
+    fetchedAhead = true; for (const f of ['county.json', 'far.json']) fetch(MVPlan.BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {});
+    return true;
+  };
   App.useDay = () => {
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => App.fetchAhead()), 4000);
     Idx.reset(); Hash.ready = false;
     if (Sheet.stack.length) Sheet.close(true);
     S.selId = null; S.hhDay = null; S.selPin = null; histDrawnAt = -1;
@@ -4080,12 +4464,13 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }
   App.followHousehold = followHousehold;
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
-  // day, paused just after its last record; #place=<building id>&plan=v2 opens the place (without plan=, a plan-v1 id, translated); t seeks and cam sets the camera. All
+  // day, paused just after its last record; #place=<building id>&plan=v3 opens the place (plan=v2 or none: that plan's id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
   async function openFromHash() {
     const hp = Hash.parse();
     if (hp.lens) { Hash.ready = true; return; }
-    if (hp.t != null) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
+    const pressed = heldOpen && S.playing; heldOpen = false; // Play was pressed while the day loaded: a link to a moment lets it run on
+    if (hp.t != null && !pressed) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
     if (hp.record) {
       const r = H.recById.get(hp.record);
       if (r && r.record_id === hp.record) { setPlaying(false); if (hp.t == null || r._t > S.t) seek(r._t + 0.01); selectRecord(hp.record, scene()); }
@@ -4119,21 +4504,21 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         if (smallScreen()) openDrawer(true);
       }
     }
-    // a link without plan= predates plan-v2: its building id is plan-v1's, translated by the plan's id map
+    // a link without plan= names a plan-v1 building and one with plan=v2 a plan-v2 building; the plan's id maps translate both
     let placeB = null; // (a home opens as its household in the Miniature: remember its building, as search does, so the link keeps place=)
     if (hp.place) { try { await MVPlan.loadAddresses(); const b = await MVPlan.placeFromLink(hp.place, hp.plan); if (b && MVPlan.buildingInfo(b)) { placeB = b; setPlaying(false); await openPlace(b, scene()); const top = Sheet.stack[Sheet.stack.length - 1]; if (top && top.type === 'party' && typeof Find !== 'undefined') Find.hint = { top, b }; } } catch (e) { console.warn('place link', e); } }
-    // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera from before plan-v2 (no plan=) stood
-    // over plan-v1's land: with a place, look at its plan-v2 building instead (same height and heading)
+    // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera that stood over an older plan's land
+    // looks at the place's building of today instead (same height and heading), if that building has moved
     if (hp.cam4 && hp.view === 'full') {
       let c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] };
-      if (!hp.plan && placeB) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
+      if (placeB && (!hp.plan || placeB !== hp.place)) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
       if (views.full) views.full.setCam(c); else pendingCam = c;
     }
     else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
     Hash.ready = true;
   }
   Hash.wantMap = Hash.parse().view === 'map';
-  App.Sheet = Sheet; App.Hash = Hash; App.Lens = Lens; App.openFromHash = openFromHash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
+  App.Sheet = Sheet; App.Hash = Hash; App.Lens = Lens; App.Beside = Beside; App.openFromHash = openFromHash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
   App.headPoint = headPoint; App.progress = progress; App.seek = seek; App.select = selectRecord; App.setView = setView; App.setPlaying = setPlaying; App.hitFlights = hitFlights; App.openHouseholdDay = openHouseholdDay;
 })();
 </script>
@@ -4217,9 +4602,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   }, true);
   window.addEventListener('keyup', (e) => { if (!root.hidden) e.stopImmediatePropagation(); }, true);
 
-  // "start with one household": the card's story is two of this household's real records on the baseline day, checked against the
+  // "start with one household": the card's story is two of this household's real records on the day the site opens on, checked against the
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
-  const STORY = { run: 'v2-2027-03-03', hh: 'H40186', district: 'D6', recs: [['R0012317', 135, 717.05, 'completed'], ['R0149501', 986, 58.81, 'declined']] };
+  const STORY = { run: 'v2-2027-09-01', hh: 'H34597', district: 'D4', recs: [['R0047615', 278, 977, 'completed'], ['R0211321', 1101, 181.45, 'declined']] };
   const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
@@ -4301,9 +4686,12 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="city/plan.js"></script>
 <script src="city/route.js"></script>
 <script src="city/movers.js"></script>
+<script src="city/transit.js"></script>
 <script src="city/search.js"></script>
 <script src="city/mapsheet.js"></script>
 <script src="trust.js"></script>
+<script src="lens-beside.js"></script>
+<script src="receipt.js"></script>
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
 <script src="feedback/feedback.js"></script>
@@ -4314,6 +4702,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 // on it and nothing past it (Dec 2–3, 2026: the land past the board was removed, and the board stands on its own). Focus blur is still the v3 band.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { grown, lost, GONE, HABITS } from './city/trees.js';
 
 const col = (h) => new THREE.Color(h);
 const Y0 = H.Y0, W2 = H.W2;
@@ -4338,6 +4727,11 @@ function makeGeoms() {
   const tri = new THREE.Shape([new THREE.Vector2(-0.5, 0), new THREE.Vector2(0.5, 0), new THREE.Vector2(0, 1)]);
   G.gable = new THREE.ExtrudeGeometry(tri, { depth: 1, bevelEnabled: false }); G.gable.translate(0, 0, -0.5); G.gable.rotateY(Math.PI / 2);
   G.hip = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); G.hip.rotateY(Math.PI / 4); G.hip.translate(0, 0.5, 0);
+  { // the growth era's roofs: a mansard (sides that lean in to a flat top) and a single slope, high at the back
+    let g = new THREE.CylinderGeometry(0.6, Math.SQRT1_2, 1, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); g.computeVertexNormals(); G.mansard = g;
+    const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0.5, 0.12); s.lineTo(-0.5, 1); s.closePath();
+    g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); G.shed = g;
+  }
   G.cyl = new THREE.CylinderGeometry(1, 1, 1, 28); G.cyl.translate(0, 0.5, 0);
   G.cone = new THREE.ConeGeometry(1, 1, 20); G.cone.translate(0, 0.5, 0);
   G.dome = new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -4400,15 +4794,27 @@ function makeRadialTex() {
 // ---------- materials: one per class, grain in world space so nothing is a flat colour ----------
 let NOISE, RADIAL, REAL, GROUND, carLight;
 // Nov 26 fidelity pass: one set of uniforms drives leg swing, tree sway and cloud shadows; all three are 0 under reduced motion
-const FID = { uTime: { value: 0 }, uWalk: { value: 1 }, uLife: { value: 1 }, uCloud: { value: 0 } };
+const FID = { uTime: { value: 0 }, uPxM: { value: 0 }, uWalk: { value: 1 }, uLife: { value: 1 }, uCloud: { value: 0 } };
+const VN_GLSL = `
+  float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.1 + 7.3) + 0.15 * vn(p * 4.3 + 3.1); }
+`;
 const CLOUD_K = 0.17; // noise cells about 6 tiles wide, so one cloud shadow spans two or three blocks
-function grainy(mat, amount, scale = 1.7, sway = false) {
+// kind: what the season and the snow do to it (city/day-look.js): 'any' (a wall, a roof, the ground), 'leaf', 'evergreen', 'crop' (field rows), 'plain' (snow only)
+// sway: true for a crown, 'branch' for a bare tree, which bends from its foot and is drawn no thinner than its distance can show
+function grainy(mat, amount, scale = 1.7, sway = false, kind = 'any') {
   mat.userData.grain = { value: amount };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNoise = { value: NOISE }; sh.uniforms.uGrain = mat.userData.grain; sh.uniforms.uGScale = { value: scale };
-    Object.assign(sh.uniforms, FID);
+    Object.assign(sh.uniforms, FID, DAY.U);
     // trees in the wind (crowns only): a slow gust and a faster sway, phase from the instance's position, strongest at the top; flat pieces (crop rows) stay put
-    const swayGLSL = sway ? `#include <begin_vertex>
+    const swayGLSL = sway === 'branch' ? `#include <begin_vertex>
+      float ir = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), sc = length(instanceMatrix[1].xyz), bend = transformed.y * transformed.y / 50.0;
+      float vd = -(modelViewMatrix * instanceMatrix * vec4(transformed, 1.0)).z; transformed += objectNormal * min(0.13, 0.02 + uPxM * vd * 0.5 / sc);
+      float gust = 0.55 + 0.45 * sin(uTime * 0.45 + ir * 6.0);
+      transformed.x += sin(uTime * 1.9 + ir * 20.0) * 0.12 * uLife * gust * bend; transformed.z += cos(uTime * 1.4 + ir * 13.0) * 0.09 * uLife * gust * bend;` : sway ? `#include <begin_vertex>
       float ir = 0.0, crown = 0.0;
       #ifdef USE_INSTANCING
         ir = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
@@ -4417,19 +4823,15 @@ function grainy(mat, amount, scale = 1.7, sway = false) {
       float gust = 0.55 + 0.45 * sin(uTime * 0.45 + ir * 6.0);
       transformed.x += sin(uTime * 1.9 + ir * 20.0) * 0.07 * uLife * gust * (transformed.y + 1.0) * crown;
       transformed.z += cos(uTime * 1.4 + ir * 13.0) * 0.05 * uLife * gust * (transformed.y + 1.0) * crown;` : '#include <begin_vertex>';
-    sh.vertexShader = (sway ? 'uniform float uTime; uniform float uLife;\n' : '') + 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <begin_vertex>', swayGLSL).replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 wp0 = vec4(transformed, 1.0);
+    sh.vertexShader = (sway ? 'uniform float uTime; uniform float uLife; uniform float uPxM;\n' : '') + 'varying vec3 vWPos; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', swayGLSL).replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp0 = vec4(transformed, 1.0); vTree = 0.5;
       #ifdef USE_INSTANCING
-        wp0 = instanceMatrix * wp0;
+        wp0 = instanceMatrix * wp0;${kind === 'leaf' ? ' vTree = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453); /* one number a crown */' : ''}
       #endif
       vWPos = (modelMatrix * wp0).xyz;`);
     const cloudFn = `uniform float uTime; uniform float uCloud;
-      float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y); }
-      float fbm(vec2 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.1 + 7.3) + 0.15 * vn(p * 4.3 + 3.1); }
-      `;
-    sh.fragmentShader = 'uniform sampler2D uNoise; uniform float uGrain; uniform float uGScale; varying vec3 vWPos;\n' + cloudFn + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      ${VN_GLSL}`;
+    sh.fragmentShader = 'uniform sampler2D uNoise; uniform float uGrain; uniform float uGScale; varying vec3 vWPos; varying float vTree;\n' + cloudFn + DAY.GLSL + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if (uCloud > 0.001) {
         float cl = 1.0 - uCloud * 0.58 * smoothstep(0.46, 0.66, fbm(vWPos.xz * ${CLOUD_K.toFixed(3)} + vec2(uTime * 0.03, uTime * 0.012)));
         reflectedLight.directDiffuse *= cl; reflectedLight.directSpecular *= cl;
@@ -4437,11 +4839,74 @@ function grainy(mat, amount, scale = 1.7, sway = false) {
       vec2 gq = vWPos.xz + vec2(vWPos.y * 0.7, vWPos.y * 1.3);
       vec3 n1 = texture2D(uNoise, gq * uGScale).rgb; vec3 n2 = texture2D(uNoise, gq * 0.23 + 0.37).rgb;
       float gr = (n1.r - 0.5) * 0.8 + (n1.g - 0.5) * 0.7 + (n2.b - 0.5) * 0.9;
-      diffuseColor.rgb *= max(0.2, 1.0 + gr * uGrain);`);
+      diffuseColor.rgb *= max(0.2, 1.0 + gr * uGrain);`).replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 P = vWPos, N = normalize(cross(dFdx(P), dFdy(P))), c = diffuseColor.rgb; float fw = length(fwidth(P)), cover = 0.96;
+        ${kind === 'leaf' ? `float tr = vTree;
+        #ifdef MV_BARE
+          if (mvGap(P * 20.0, tr, 1.0 - smoothstep(0.2, 0.7, fw * 20.0))) discard;
+        #endif
+        c = mvLeafC(c, tr, fract(tr * 5.7)); cover = 0.4;` : kind === 'evergreen' ? 'cover = 0.55;' : kind === 'crop' ? 'c = mvCropC(c, mvRow); cover = 0.8;' : kind === 'any' ? `
+        float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+        if (N.y > 0.6 && P.y < 0.12) { // near the ground: grass by its green, and the roads by their gray, which are driven clear in places
+          c = mix(c, mvGrass(c, P.xz * 14.0, 1.0 - smoothstep(0.2, 0.7, fw * 38.0)), smoothstep(0.02, 0.1, c.g - max(c.r, c.b)));
+          if (P.y < 0.052 && hi - lo < 0.04 && hi < 0.3) cover = mix(0.25, 0.75, smoothstep(0.35, 0.62, fbm(P.xz * 5.0)));
+        }` : ''}
+        if (mvSnow > 0.0) c = mvSnowC(c, P.xz * 14.0, cover, N.y);
+        diffuseColor.rgb = c;
+      }`);
   };
-  mat.customProgramCacheKey = () => 'grain' + scale + (sway ? 's' : '');
+  mat.customProgramCacheKey = () => 'grain' + scale + (sway ? 's' : '') + (sway === 'branch' ? 'b' : '') + kind;
   return mat;
 }
+// a day whose crowns are thin: the leaf material and its shadow get gaps (compiled in only then: a shader that can discard is slower on phones)
+function leafShadow() {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, DAY.U);
+    sh.vertexShader = 'varying vec3 vWPos; varying float vTree;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp0 = vec4(transformed, 1.0); vTree = 0.5;
+      #ifdef USE_INSTANCING
+        wp0 = instanceMatrix * wp0; vTree = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+      #endif
+      vWPos = (modelMatrix * wp0).xyz;`);
+    sh.fragmentShader = 'varying vec3 vWPos; varying float vTree;\n' + VN_GLSL + DAY.GLSL + sh.fragmentShader.replace('void main() {', 'void main() {\n if (mvGap(vWPos * 20.0, vTree, 0.85)) discard;');
+  };
+  return m;
+}
+let dayRev = -1;
+// A tree that has dropped its leaves is a modeled one (city/trees.js, decision 3.94), standing where its crown and trunk stood. Which trees those are
+// follows the number the leaf shader gives each crown, and a tree counts once nearly all its leaf is gone.
+const winter = { meshes: [], on: 0 }, NONE = new THREE.Matrix4().makeScale(0, 0, 0);
+function winterTrees() {
+  for (const m of winter.meshes) { scene.remove(m); m.dispose(); } winter.meshes = []; winter.on = 0;
+  const F = Math.fround, leaf = DAY.D.leaf, bare = new Map(), sets = new Map();
+  for (const im of kitMeshes) {
+    const trs = im.userData.trees; if (!trs) continue; const whole = im.userData.whole || (im.userData.whole = im.instanceMatrix.array.slice());
+    trs.forEach((tr, i) => {
+      if (!tr) return;
+      if (!bare.has(tr)) { const n = Math.sin(F(F(tr.x) * F(12.9898)) + F(F(tr.z) * F(78.233))) * 43758.5453, r = n - Math.floor(n), b = leaf < 0.97 && lost(r, leaf) > GONE; bare.set(tr, b); if (b) { const k = HABITS[Math.floor(r * 977) % 3] + '|' + (Math.floor(r * 7919) % 3); (sets.get(k) || sets.set(k, []).get(k)).push([tr, r]); } }
+      if (bare.get(tr)) im.setMatrixAt(i, NONE); else im.instanceMatrix.array.set(whole.subarray(i * 16, i * 16 + 16), i * 16);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  }
+  for (const [k, list] of sets) {
+    const [form, v] = k.split('|'), g = grown(form, +v, true), geo = winter[k] || (winter[k] = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(g.pos.flat(), 3)).setAttribute('normal', new THREE.Float32BufferAttribute(g.nrm.flat(), 3)).setIndex(g.idx));
+    const im = new THREE.InstancedMesh(geo, REAL.branch, list.length);
+    list.forEach(([tr, r], i) => { const q = 0.0285; im.setMatrixAt(i, tmpM.compose(tmpP.set(tr.x, tr.y, tr.z), tmpQ.setFromAxisAngle(UP, r * 40), tmpS.set(tr.w * q, tr.s * q, tr.w * q))); im.setColorAt(i, tmpC.setRGB(0.2 + 0.05 * ((r * 31) % 1), 0.15 + 0.035 * ((r * 31) % 1), 0.11 + 0.02 * ((r * 31) % 1))); });
+    im.castShadow = im.receiveShadow = true; im.raycast = () => {}; scene.add(im); winter.meshes.push(im); winter.on += list.length;
+  }
+}
+function applyDay() { // the run's date and weather arrive with its manifest, after the first frames
+  if (dayRev === DAY.D.rev) return; dayRev = DAY.D.rev;
+  const bare = DAY.D.bare && DAY.D.leaf > 0.05, L = REAL.leaf; // in winter no crown is left to thin
+  if (!!(L.defines && L.defines.MV_BARE) !== bare) { L.defines = L.defines || {}; if (bare) L.defines.MV_BARE = ''; else delete L.defines.MV_BARE; L.needsUpdate = true; }
+  for (const m of kitMeshes) if (m.material === L) m.customDepthMaterial = bare ? (leafShadow.mat || (leafShadow.mat = leafShadow())) : undefined;
+  winterTrees();
+  if (DAY.D.snow && !flakes) { flakes = DAY.makeFlakes(THREE, 1800); scene.add(flakes); }
+  shadowSun.set(1e9, 0, 0); lastWinKey = '';
+}
+let flakes = null;
 function makeMaterials() {
   NOISE = makeNoiseTex(); RADIAL = makeRadialTex();
   const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -4450,11 +4915,14 @@ function makeMaterials() {
     roof: grainy(std({ roughness: 0.92, envMapIntensity: 0.6 }), 0.28, 3.1),
     conc: grainy(std({ roughness: 0.9, envMapIntensity: 0.6 }), 0.24),
     paint: grainy(std({ roughness: 0.62, envMapIntensity: 0.6 }), 0.22),
-    metal: std({ roughness: 0.36, metalness: 0.6, envMapIntensity: 0.9 }),
-    car: std({ roughness: 0.2, metalness: 0.35, envMapIntensity: 1.4 }),
+    metal: grainy(std({ roughness: 0.36, metalness: 0.6, envMapIntensity: 0.9 }), 0, 1.7, false, 'plain'),
+    car: grainy(std({ roughness: 0.2, metalness: 0.35, envMapIntensity: 1.4 }), 0, 1.7, false, 'plain'),
     glass: std({ roughness: 0.06, metalness: 0.9, envMapIntensity: 1.4 }),
-    leaf: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true),
+    leaf: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true, 'leaf'),
+    evergreen: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.5, 5.0, true, 'evergreen'),
+    crop: grainy(std({ roughness: 0.86, envMapIntensity: 0.6 }), 0.16, 2.3, false, 'crop'),
     bark: std({ roughness: 0.95, envMapIntensity: 0.6 }),
+    branch: grainy(std({ roughness: 0.95, envMapIntensity: 0.6 }), 0.2, 5.0, 'branch', 'plain'),
     water: std({ roughness: 0.04, metalness: 0.3, envMapIntensity: 1.6 }),
     wood: grainy(std({ roughness: 0.85, envMapIntensity: 0.6 }), 0.25, 4.0),
   };
@@ -4489,16 +4957,18 @@ function build() {
 
   // the city: one instanced mesh per geometry and material class
   const byKey = {};
-  for (const part of H.plan.parts) (byKey[part.k + '|' + part.m] || (byKey[part.k + '|' + part.m] = [])).push(part);
+  const CROPS = new Set(['#6aa84a', '#d1b154', '#7fb342', '#b9a04a']); // drawKind's field rows
+  const matOf = (p) => (p.m === 'leaf' && p.k === 'cone' ? 'evergreen' : p.k === 'flat' && p.m === 'wall' && CROPS.has(p.c) ? 'crop' : p.m); // what the season treats apart
+  for (const part of H.plan.parts) { const key = part.k + '|' + matOf(part); (byKey[key] || (byKey[key] = [])).push(part); }
   for (const [key, list] of Object.entries(byKey)) {
     const [k, m] = key.split('|');
     const im = new THREE.InstancedMesh(G[k], REAL[m] || REAL.wall, list.length);
     list.forEach((pt, i) => {
       tmpQ.setFromAxisAngle(UP, pt.r); im.setMatrixAt(i, tmpM.compose(tmpP.set(pt.x, pt.y, pt.z), tmpQ, tmpS.set(pt.sx, pt.sy, pt.sz)));
-      const c = col(pt.c); im.setColorAt(i, m === 'paint' || m === 'glass' ? c : jitter(c, jr, m === 'leaf' ? 0.22 : 0.12));
+      const c = col(pt.c); im.setColorAt(i, m === 'paint' || m === 'glass' ? c : jitter(c, jr, m === 'leaf' || m === 'evergreen' ? 0.22 : 0.12));
     });
     im.castShadow = k !== 'flat' || m === 'glass'; im.receiveShadow = true;
-    im.userData.tiles = list.map((pt) => pt.tile);
+    im.userData.tiles = list.map((pt) => pt.tile); if (list.some((pt) => pt.tr)) im.userData.trees = list.map((pt) => pt.tr);
     scene.add(im); kitMeshes.push(im);
   }
   // windows: glass that reflects the sky, and an emissive layer for lit rooms after dark
@@ -4599,7 +5069,7 @@ function buildWater() {
 // (city/mapsheet.js); the other faces are plain paper. Nothing is placed past the board's edge, not even v3's table (Jason, Dec 3):
 // the board stands on its own in the sky's haze, which shows below the horizon.
 const SHEET = { paper: '#FBF9F4', ink: '#0E1B2E', ink2: '#5B6676', wash: '#5D7393', font: 'Figtree, "Hanken Grotesk", system-ui, sans-serif' };
-// M8: the board is 24 × 18 tiles (plan-v2's Miniature layout) with a margin round it: 0.6 north and east, 1.7 west (the out-of-town
+// M8: the board is 24 × 18 tiles (the city plan's Miniature layout) with a margin round it: 0.6 north and east, 1.7 west (the out-of-town
 // arrow and label) and 1.5 south (the index and the key line). The board's centre is not the tiles' centre.
 const NXT = H.NX, NYT = H.NY, MG = { n: 0.6, e: 0.6, w: 1.7, s: 1.5 };
 const BOARD = { w: NXT + MG.w + MG.e, d: NYT + MG.n + MG.s, h: 0.2, r: 0.08, cx: (MG.e - MG.w) / 2, cz: (MG.s - MG.n) / 2 };
@@ -4756,6 +5226,7 @@ function updateLabels(S) {
     LBL.v.copy(s.position).project(camera);
     const sx = (LBL.v.x * 0.5 + 0.5) * Wc, sy = (-LBL.v.y * 0.5 + 0.5) * Hc, hpx = em * u.chk, wpx = em * u.cwk;
     u.x0 = sx - wpx / 2 - 3; u.x1 = sx + wpx / 2 + 3; u.y0 = sy - hpx - 2; u.y1 = sy + 2; u.em = em; u.sx = sx; u.sy = sy; u.depth = depth;
+    if (u.x1 < 0 || u.x0 > Wc || u.y1 < 0 || u.y0 > Hc) { u.on = s.visible = false; if (u.stem) u.stem.visible = u.dot.visible = false; continue; } // off the screen: nothing to draw or to make room for
     order.push(s);
   }
   order.sort((p, q) => p.userData.rank - q.userData.rank || q.userData.y1 - p.userData.y1);
@@ -5269,11 +5740,13 @@ function updateLegs() {
   }
   legIM.count = n; legIM.instanceMatrix.needsUpdate = true; legIM.instanceColor.needsUpdate = true; legPh.needsUpdate = true;
 }
-function addCar(kind, color, ribbon) {
+function addCar(kind, color, ribbon, band) {
   const g = new THREE.Group(), bus = kind === 'bus';
   const body = new THREE.Mesh(G.box, mat(color)); body.scale.set(bus ? 0.42 : 0.17, bus ? 0.11 : 0.05, bus ? 0.12 : 0.085); body.position.y = 0.012; body.castShadow = true; g.add(body);
-  if (bus) { const w = new THREE.Mesh(G.flat, mat('#2b2f38')); w.scale.set(0.36, 0.035, 0.122); w.position.y = 0.075; g.add(w); }
-  else { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
+  // a bus's glass, as [x, y, length, height, width]: the side windows, the windshield, and a smaller window at the back
+  if (bus) for (const [x, y, l, h, w] of [[0, 0.075, 0.36, 0.035, 0.122], [0.21, 0.066, 0.006, 0.046, 0.102], [-0.21, 0.075, 0.006, 0.034, 0.08]]) { const p = new THREE.Mesh(G.flat, mat('#2b2f38')); p.scale.set(l, h, w); p.position.set(x, y, 0); g.add(p); }
+  if (band) { const b = new THREE.Mesh(G.flat, mat('#1d6a72')); b.scale.set(0.422, 0.022, 0.123); b.position.y = 0.042; g.add(b); }
+  if (!bus) { const cab = new THREE.Mesh(G.box, mat('#cfdbe4', { roughness: 0.2 })); cab.scale.set(0.09, 0.04, 0.075); cab.position.set(-0.012, 0.058, 0); g.add(cab); }
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const wh = new THREE.Mesh(G.wheel, mat('#222')); wh.position.set(x * (bus ? 0.14 : 0.052), 0.018, z * (bus ? 0.06 : 0.044)); g.add(wh); }
   if (ribbon) { const rb = new THREE.Mesh(G.flat, mat('#ffffff', { emissive: col('#555') })); rb.scale.set(0.028, 0.008, 0.09); rb.position.set(-0.012, 0.098, 0); g.add(rb); }
   // headlights, tail lights and a pool of headlight on the road: shared materials, lit after dark
@@ -5303,17 +5776,12 @@ function spawn(path, kind, o = {}) {
 function kill(a) { a.dead = true; scene.remove(a.obj); }
 const trim = (p, n) => (p.length > n ? p.slice(p.length - n) : p);
 // A mover is a record in motion (decision 3.37): only a record with a travel mode and a time becomes a figure, from the household's home to the
-// record's place. No filler people or cars. The buses (a missed bus at its stop) and the train are the transit service: they carry no household
-// and cannot be tapped.
+// record's place. No filler people or cars. The buses run on the plan's timetable (city/transit.js): a tap lists the ride records that fit one. The
+// train is scenery and cannot be tapped.
 const moverCount = () => { let n = 0; for (const a of agents) if (a.rec && !a.dead) n++; return n; };
 function onRecord(r, sampled) {
   if (App.S.rm || agents.length > 150) return;
   const vk = r._vk, mk = r._real ? r._mk : 0;
-  if (vk === 'fail' && r._stop) {
-    const stop = r._stop; let far = H.randomRoad();
-    for (let k = 0; k < 6 && Math.abs(far.x - stop.x) + Math.abs(far.y - stop.y) < 6; k++) far = H.randomRoad();
-    spawn(H.path(stop, far), 'bus', { color: '#f2c14e', speed: 1.7, side: 0.17 });
-  }
   if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
 }
 // Trips from the clock (decision 3.37, after the first look at the preview): a figure is on the street while its trip is under way, and the
@@ -5334,7 +5802,7 @@ const tripMin = (r) => {
 const firstAt = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]._t < t) lo = m + 1; else hi = m; } return lo; };
 function tripPath(r) {
   if (r._mpath !== undefined) return r._mpath;
-  const from = r._hh && r._hh.tile, dp = MVMovers.destParty(r), to = r._vk === 'fail' ? r._place : dp && dp.tile;
+  const dp = MVMovers.destParty(r); let from = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile; if (r._back) [from, to] = [to, from];
   const p = from && to && from !== to ? H.path(from, to) : null; return (r._mpath = p && p.length >= 2 ? p : null);
 }
 // A Miniature car used to move tile centre to tile centre and turn a corner in one frame, its lane offset jumping to the new side. It now
@@ -5346,7 +5814,7 @@ function carDrive(r, path) {
   if (!path || path.length < 2) return null;
   const P = path.map(W2), n = P.length, LANE = 0.15, KERB = 0.3;
   const sideOf = (a, b, t) => { if (!t) return 1; const [tx, tz] = W2(t), dx = b[0] - a[0], dz = b[1] - a[1]; return (tx - a[0]) * -dz + (tz - a[1]) * dx >= 0 ? 1 : -1; };
-  const dp = MVMovers.destParty(r), home = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile;
+  const dp = MVMovers.destParty(r); let home = r._hh && r._hh.tile, to = r._vk === 'fail' ? r._place : dp && dp.tile; if (r._back) [home, to] = [to, home];
   const k0 = sideOf(P[0], P[1], home) * KERB, k1 = sideOf(P[n - 2], P[n - 1], to) * KERB, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const pts = [P[0], mid(P[0], P[1])], off = [k0];
   for (let i = 1; i < n - 1; i++) { pts.push(P[i]); off.push(LANE); }
@@ -5354,16 +5822,49 @@ function carDrive(r, path) {
   pts.push(P[n - 1]); off.push(k1);
   return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, wb: 0.1, v: 1, a: 0.6, lat: 1.6, v0: 0, v1: 0 });
 }
+// one trip to work in so many, the same people all day, so that about 18 are out at the busiest hour; none while the visitor is filtering records
+let workOn = null, workPick = [];
+function boardWork(S) {
+  const L = H.legs && H.legs.work; if (!L || !L.length || S.filters.size < Object.keys(H.REC).length) return [];
+  if (workOn !== L) { workOn = L; const k = Math.max(1, Math.round(L.length / 2400)); workPick = L.filter((w) => w._who.seed % k === 0); }
+  return workPick;
+}
+// The buses on the board (plan 1.9), from the same timetable as Full scale's: each city route runs between the Transit center's tile and its
+// farthest stop's and back, and a few school runs stand for the rest. Placed from the clock, like the trips.
+const BUSES = new Map(), CITY_BUS = '#f1efe6', BUS_AT = {};
+// How far right of the middle a bus drives: clear of the cars parked at the curb, which on a narrow street leaves less room.
+function busLine(t) {
+  const o = t.line.board && (t.kind === 'city' ? t.route : t.run); if (!o) return null; const key = t.pm ? '_miniPm' : '_mini'; if (o[key] !== undefined) return o[key];
+  const b = o.board, drive = (path) => { const P = path.map(W2), n = P.length, off = P.slice(1).map((_, i) => (path[i].narrow || path[i + 1].narrow ? 0.09 : i === 0 || i === n - 2 ? 0.2 : 0.16)); return MVRoute.Drive(P, off, { w: 0.3, wk: 1.6, wb: 0.24, v: 1, a: 0.6, lat: 1.2, v0: 0, v1: 0 }); };
+  const path = t.kind === 'city' ? H.path(H.transit.tile, H.T(b[0], b[1])) : t.pm ? H.path(H.T(b[2], b[3]), H.T(b[0], b[1])) : H.path(H.T(b[0], b[1]), H.T(b[2], b[3]));
+  return (o[key] = path.length < 2 ? null : t.kind === 'city' ? [drive(path), drive(path.slice().reverse())] : [drive(path)]);
+}
+function syncBuses(S) {
+  const D = S.rm ? null : MVTransit.day(), want = new Map(), now = performance.now();
+  if (D) for (const list of [D.city, D.school]) for (const t of list) { if (t.t0 > S.t) break; if (S.t <= t.t1 && busLine(t)) want.set(t.id, t); }
+  for (const [id, a] of BUSES) if (!want.has(id) || a.dead) { BUSES.delete(id); if (!a.dead) { if (S.rm) kill(a); else { a.fade = now; FADING.push(a); } } }
+  for (const [id, t] of want) {
+    let a = BUSES.get(id);
+    if (!a) { const obj = addCar('bus', t.kind === 'city' ? CITY_BUS : '#efa51b', false, t.kind === 'city'); a = { kind: 'bus', obj, bus: t, clk: true, born: now }; agents.push(a); BUSES.set(id, a); }
+    const L = busLine(t), f = ((S.t - t.t0) / (t.t1 - t.t0)) * L.length, k = Math.min(L.length - 1, Math.floor(f)); MVRoute.Drive.at(L[k], (f - k) * L[k].T, BUS_AT);
+    a.obj.position.set(BUS_AT.x, Y0, BUS_AT.z); a.obj.rotation.y = Math.atan2(-BUS_AT.dz, BUS_AT.dx); a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300)));
+  }
+}
 function syncTrips(S) {
   if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
-  const cap = MVMovers.miniCap(), want = new Map();
-  for (const [list, max, lim] of [[H.movers.walk, 45, Math.ceil(cap * 0.6)], [H.movers.car, 30, cap]]) {
+  const cap = MVMovers.miniCap(), want = new Map(), trips = [];
+  // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many. Their share, at most a fifth, comes out of the cap
+  const work = boardWork(S), few = Math.round(cap * 0.2);
+  for (let i = firstAt(work, S.t); i < work.length && work[i]._t <= S.t + 45 && trips.length < few; i++) { const w = work[i], f = 1 - (w._t - S.t) / tripMin(w); if (f >= 0 && tripPath(w)) trips.push([w.record_id, { r: w, f }]); }
+  const left = cap - trips.length;
+  for (const [list, max, lim] of [[H.movers.walk, 45, Math.min(left, Math.ceil(cap * 0.6))], [H.movers.car, 30, left]]) {
     for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max && want.size < lim; i++) {
       const r = list[i]; if (!S.filters.has(r._vk)) continue;
       const d = tripMin(r), f = 1 - (r._t - S.t) / d; if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2))) continue; // a failed trip stands a moment where it failed
       if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
     }
   }
+  for (const [id, w] of trips) want.set(id, w);
   // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before
   const now = performance.now();
   for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm) { a.fade = now; FADING.push(a); } else kill(a); }
@@ -5515,23 +6016,24 @@ const moverPx = (a) => project(new THREE.Vector3(a.obj.position.x, Y0 + 0.07, a.
 function pickMover(px, py, touch) {
   let best = null, bd = MVMovers.pickRadius(touch);
   for (const a of agents) {
-    if (!a.rec || a.dead) continue;
+    if ((!a.rec && !a.bus) || a.dead) continue;
     const q = moverPx(a); if (q[2] > 1) continue;
     const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = a; }
   }
-  return best ? { id: best.rec.record_id, rec: best.rec, kind: best.kind === 'peg' ? 'walker' : 'car' } : null;
+  return best && best.bus ? { id: best.bus.id, bus: best.bus, kind: 'bus' } : best ? { id: best.rec.record_id, rec: best.rec, kind: best.kind === 'peg' ? 'walker' : 'car' } : null;
 }
+const idOf = (a) => (a.rec ? a.rec.record_id : a.bus ? a.bus.id : '');
 function syncMoverRings(S) {
   if (!moverRings) {
     const mk = (c, order) => { const g = new THREE.RingGeometry(0.8, 1, 40); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.layers.set(1); m.renderOrder = order; m.visible = false; scene.add(m); return m; };
     moverRings = { sel: mk(0xff8a1f, 40), hov: mk(0xffffff, 39) };
   }
   const place = (m, id, pulse) => {
-    const a = id && agents.find((q) => q.rec && !q.dead && q.rec.record_id === id);
+    const a = id && agents.find((q) => !q.dead && idOf(q) === id);
     if (!a) { m.visible = false; return; }
     m.visible = true; m.position.set(a.obj.position.x, Y0 + 0.02, a.obj.position.z); m.scale.setScalar(Math.max(0.12, dist() * 0.016) * (pulse && !S.rm ? 1 + 0.07 * Math.sin(clock * 5) : 1));
   };
-  place(moverRings.sel, S.selId, true); place(moverRings.hov, moverHoverId !== S.selId ? moverHoverId : null, false);
+  place(moverRings.sel, S.selId || S.selBus, true); place(moverRings.hov, moverHoverId !== S.selId ? moverHoverId : null, false);
 }
 function syncPins(S) {
   for (const [k, o] of pinObjs) if (!S.pins.has(k)) { scene.remove(o.g); o.tex.dispose(); o.cloth.material.dispose(); pinObjs.delete(k); }
@@ -5572,13 +6074,8 @@ function flagAt(px, py, S) {
   return best;
 }
 
-// ---------- light: a solar path for 3 March near 39° N; north is up on the Map (-z), east is +x ----------
-function solar(t) {
-  const h = t / 60, rise = 6.8, set = 18.2;
-  if (h >= rise && h <= set) { const f = (h - rise) / (set - rise); return { el: 44 * Math.sin(Math.PI * f), az: 97 + 166 * f }; }
-  const dn = h > set ? h - set : rise - h;
-  return { el: -Math.min(40, dn * 12), az: h > set ? 263 + dn * 12 : 97 - dn * 12 };
-}
+// ---------- light: the sun on the run's own date near 39° N (city/day-look.js, decision 3.87); north is up on the Map (-z), east is +x ----------
+const DAY = window.MVDay, solar = DAY.solar;
 // sky colours keyed to the sun's height: [elevation, zenith, horizon, sun colour, sun disc]
 const SKYK = [
   [-30, '#010208', '#04060c', '#000000', 0.0], [-12, '#03050f', '#0a0d18', '#000000', 0.0], [-6, '#0d1636', '#2a2740', '#000000', 0.0],
@@ -5595,11 +6092,12 @@ function light(t) {
   const { el, az } = solar(t), er = el * DEG, ar = az * DEG;
   const dk = sm(3, -8, el), golden = sm(22, 6, el) * (1 - sm(0, -5, el));
   const dir = new THREE.Vector3(Math.sin(ar) * Math.cos(er), Math.sin(er), -Math.cos(ar) * Math.cos(er));
-  const k = skyAt(el), sunI = 3.9 * sm(-1, 7, el), moonI = 0.32 * dk;
+  const k = skyAt(el), through = DAY.weatherSky(k), { cloud, haze, snow } = DAY.D, sunI = 3.9 * sm(-1, 7, el) * through, moonI = 0.32 * dk * (1 - 0.6 * cloud);
   if (sunI >= moonI) { sun.position.copy(dir).multiplyScalar(30); sun.color.copy(k.sunc); sun.intensity = sunI; }
   else { sun.position.set(-11, 24, 13); sun.color.setRGB(0.55, 0.66, 1.0); sun.intensity = moonI; }
   hemi.color.copy(k.zen).lerp(k.hor, 0.35); hemi.groundColor.copy(col('#4a3e32')).multiplyScalar(1 - dk * 0.9);
-  hemi.intensity = 0.4 + 0.18 * (1 - dk) + 0.25 * golden;
+  hemi.intensity = (0.4 + 0.18 * (1 - dk) + 0.25 * golden) * (1 + 0.6 * cloud * (1 - dk));
+  if (snow) hemi.groundColor.lerp(col('#a8adb8'), 0.7 * (1 - dk));
   const gain = lerp(1.0, 0.06, dk);
   SKY.zen.copy(k.zen).multiplyScalar(gain * 0.9); SKY.hor.copy(k.hor).multiplyScalar(gain * 1.05); SKY.gnd.copy(col('#3a3a34')).multiplyScalar(gain * 0.5);
   SKY.haze.copy(SKY.hor).lerp(SKY.zen, 0.3).multiplyScalar(0.78);
@@ -5607,10 +6105,10 @@ function light(t) {
   // auto exposure from an estimate of the light reaching the ground
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   boardLight(t, golden);
-  LIGHT = { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), sunUp: sm(-1, 7, el) };
-  updateEnv(String(Math.round(t / 6)));
+  LIGHT = { dk, golden, exposure: Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))) * (1 - 0.22 * snow * (1 - dk)), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze) };
+  updateEnv(DAY.D.rev + '|' + Math.round(t / 6));
   // windows, lamps, car lights: emissive after dark
-  const key = Math.round(dk * 24) + '|' + Math.floor(t);
+  const key = Math.round(dk * 24) + '|' + Math.floor(t) + '|' + MVLights.rev;
   if (key !== lastWinKey) {
     lastWinKey = key;
     const c = new THREE.Color(), glowF = sm(0.12, 0.6, dk);
@@ -5662,11 +6160,15 @@ let shadowAge = 0, castersMoved = true;
 // resolution steps down when frames run long (a big window, a slower GPU, Firefox) and, after a while, tries the step above again
 // once more; a step that has been too slow twice is not tried again
 const PR_STEPS = [1.5, 1.25, 1, 0.85];
-let prStep = 0, prFrames = 0, prAvg = 1 / 60, prSince = 0;
+let prStep = 0, prFrames = 0, prAvg = 1 / 60, prSince = 0, rested = false, prFrom = 0;
 const prSlow = PR_STEPS.map(() => 0);
 const prList = () => [...new Set(PR_STEPS.map((s) => Math.min(s, window.devicePixelRatio || 1)))];
 function setPrStep(s) { prStep = s; prFrames = 0; prAvg = 1 / 60; prSince = performance.now(); resize(); }
 function adaptResolution(dt) {
+  // back from a rest (decision 3.92): start again at the sharpest step, and let the first two seconds go by, when the buffers are made anew
+  // and both cities draw for the fade. Those slow frames used to count, and a few quick switches left the Miniature blurry for good
+  if (rested) { rested = false; prSlow.fill(0); prFrom = performance.now() + 2000; setPrStep(0); }
+  if (performance.now() < prFrom) return;
   if (!(dt > 0) || dt >= 0.099 || document.hidden) return; // a stall while loading or in a hidden tab says nothing about drawing
   prAvg += (dt - prAvg) * 0.05; prFrames++;
   const steps = prList().length;
@@ -5677,8 +6179,8 @@ function adaptResolution(dt) {
 // dtAnim stops while paused; dtReal keeps running so turns, tilts and north-up still ease into place
 function frame(S, dtAnim, dtReal = dtAnim) {
   clock += dtAnim;
-  light(S.t);
-  syncTrips(S);
+  applyDay(); light(S.t);
+  syncTrips(S); syncBuses(S);
   for (const a of agents) {
     if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
     if (a.kind === 'train') { a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
@@ -5696,7 +6198,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
     if (follow.a.dead || S.rm || performance.now() > follow.until) follow = null;
     else { const k = 1 - Math.exp(-dtReal * 4); App.cam.x += (follow.a.obj.position.x - App.cam.x) * k; App.cam.z += (follow.a.obj.position.z - App.cam.z) * k; }
   }
-  FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp;
+  FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp; FID.uPxM.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
   updateLegs();
   if (dtAnim > 0) { transit(dtAnim, S.t); castersMoved = true; }
   // a paycheck lands: the employer's windows flash
@@ -5720,6 +6222,7 @@ function render(S, dt) {
   updateCamera(dt);
   updateLabels(S); // after the camera, so the chips and their stems are placed for the frame about to be drawn
   const dk = LIGHT.dk;
+  if (flakes) { const u = flakes.material.uniforms, b = Math.max(6, dist() * 0.9); flakes.visible = !S.rm && DAY.D.snow > 0; u.uT.value = clock; u.uBox.value = b; u.uAt.value.copy(camera.position).addScaledVector(camera.getWorldDirection(tmpP), b * 0.55); u.uPx.value = 4 * renderer.getPixelRatio(); u.uLight.value = 0.95 - 0.8 * dk; }
   // 1. depth of the city (layer 0), for contact shadows, haze and the records pass
   camera.layers.set(0); scene.overrideMaterial = depthOnly;
   renderer.setRenderTarget(RT.depth); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
@@ -5735,7 +6238,7 @@ function render(S, dt) {
   // 4. light composite: contact shadows and haze
   const LU = litMat.uniforms, d = dist();
   LU.uInvProj.value.copy(invP); LU.uAOTexel.value.set(1 / RT.ao.width, 1 / RT.ao.height);
-  LU.uHazeStart.value = d + 4; LU.uHazeColor.value.copy(SKY.haze);
+  LU.uHazeStart.value = d + 4 - d * (0.35 * DAY.D.haze + 0.3 * DAY.D.cloud); LU.uHazeColor.value.copy(SKY.haze);
   pass(litMat, RT.lit);
   // 5. focus blur: the v3 band, Off / Subtle / Full, faded out as you zoom in
   const pr = renderer.getPixelRatio(), zoomFade = THREE.MathUtils.smoothstep(d, 10, 24);
@@ -5800,8 +6303,12 @@ window.MiniView = {
   // o.quality: the view settings' quality level; Light draws the board's collar at 1024² instead of 2048²
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
+  // Full scale is on screen: give back the picture's buffers and the shadow map. The next frame drawn makes them again
+  rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); rested = true; },
+  // the page is being left on a touch device: hand all the graphics memory back now (decision 3.96)
+  leave() { if (!built) return; this.rest(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; scene.clear(); },
   pickMover, setMoverHover(id) { moverHoverId = id || null; },
-  followMover(id) { const a = agents.find((q) => q.rec && !q.dead && q.rec.record_id === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
+  followMover(id) { const a = agents.find((q) => !q.dead && id && idOf(q) === id); if (!a || App.S.rm) return false; follow = { a, until: performance.now() + 7000 }; return true; },
   stopFollow() { const was = !!follow; follow = null; return was; },
   moverStats() { const list = agents.filter((a) => (a.kind === 'peg' || a.kind === 'car') && !a.dead && !a.fade); return { live: list.filter((a) => a.rec).length, ambient: list.filter((a) => !a.rec).length, cap: MVMovers.miniCap(), transit: agents.filter((a) => (a.kind === 'bus' || a.kind === 'train') && !a.dead).length, ids: list.filter((a) => a.rec).map((a) => a.rec.record_id), walkers: list.filter((a) => a.kind === 'peg' && a.rec && a.obj.userData.leg).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ph: a.obj.userData.leg.phNow, w: a.walkW || 0, stride: STRIDE_W })), cars: list.filter((a) => a.kind === 'car' && a.rec).map((a) => ({ id: a.rec.record_id, x: a.obj.position.x, z: a.obj.position.z, ry: a.obj.rotation.y, v: a.cum ? a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) : 0 })), paces: list.filter((a) => a.rec && a.cum).map((a) => ({ kind: a.kind, v: a.cum[a.cum.length - 1] / (tripMin(a.rec) * 60) })) }; },
   pathPoint(F, s) { const [x, y] = project(pathPointWorld(F, s)); return [x, y]; },
@@ -5834,10 +6341,11 @@ window.MiniView = {
   outline: setOutline,
   outlined: () => (outlineObj ? { ...outlineObj.userData } : null),
   // a seek clears the board; the trips map goes with it, or the trips under way stayed in it unseen and no car showed until they ended (plan 1.3)
-  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; TRIPS.clear(); FADING.length = 0; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
+  reset() { follow = null; for (const a of agents) scene.remove(a.obj); agents = []; TRIPS.clear(); BUSES.clear(); FADING.length = 0; glowTiles.clear(); lastWinKey = ''; castersMoved = true; },
   // the labels on screen now, for the tests: kind, text, font size in CSS px, opacity and screen rectangle; ms is the last update's cost
   labels: () => ({ ms: LBL.ms, n: LBL.n, list: labelList.filter((s) => s.visible).map((s) => { const u = s.userData; return { kind: u.kind, text: u.text, em: u.em, op: s.material.opacity, a: u.a, vis: u.vis, r: [u.x0 + 3, u.y0 + 2, u.x1 - 3, u.y1 - 2], pin: u.stem ? { tile: u.tile, ground: [u.gx, u.gy, u.gz], dot: [u.ax, u.ay], foot: [u.sx, u.sy], on: u.stem.visible && u.dot.visible, op: u.stem.material.opacity, dop: u.dot.material.opacity, w: u.stem.scale.x, ro: u.stem.renderOrder, chipRo: s.renderOrder } : null }; }) }),
   labelBytes: () => { let b = 0; for (const l of labelList) { const i = l.material.map.image; b += i.width * i.height * 4 * (4 / 3); } return { n: labelList.length, bytes: b }; }, // the chips' textures, mipmaps included, for the tests and the notes
+  winterTrees: () => ({ bare: winter.on, meshes: winter.meshes.length }), // the modeled bare trees standing now, for the tests
   info: () => renderer && { ...renderer.info.render, pr: renderer.getPixelRatio(), collar: collar ? collar.cv.width : 0 },
   size: () => [W, Hh],
 };

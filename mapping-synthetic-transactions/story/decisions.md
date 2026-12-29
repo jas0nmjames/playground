@@ -203,6 +203,30 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A record's `travel_miles` still come from the simulator's district table, so they can differ from the map's distances until trips are routed on the plan. Tests run the step under an import guard and against a spy on the zips, rather than trusting a read of the code.
 - **Who:** Jason (the Nov 30 build plan, wave 2), Build (how). **When:** 2026-12-01. **Source:** [city plan spec](../reference/medianville-city-plan-spec.md) section 8; [the plan as data](../reference/medianville-city-plan-data.md).
 
+### 2.14 The people, their jobs and their money are drawn again from national surveys
+- **Milestone:** The second release, in the published days since the final rebuild ([5.23](#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026))
+- **Decided:** Simulator v3 draws households at their real size, gives every worker a job tied to a Census occupation, pays national wages with no boost, and gives homes a value. The tables come from the ACS 2024, SCF 2025 and FDIC 2023. The number of households, their districts and the 1,820 organizations stay the same, so the city plan still fits.
+- **Why:** Medianville's households were too small (2.36 people) and paid too much (x 1.23) to make up for it, so one person's pay was wrong even where a household's money was right. Too many of some jobs and none of others came from one job list per industry.
+- **Considered:** Copying whole households from the ACS file. It is more exact, and was rejected: Medianville never holds a real household's survey answers ([2.7](#27-keep-real-and-synthetic-apart)).
+- **Cost:** Nearly everyone is a new person. All 320 hand-written records have to be written again at the rebuild, and all addresses drawn again.
+- **Who:** Jason ("Yes get started please"), Build (how). **When:** 2026-12-26. **Source:** [simulator v3](../reference/medianville-simulator-v3.md).
+
+### 2.15 Gaps by race and sex are modeled one mechanism at a time
+- **Milestone:** The second release, in the published days since the final rebuild ([5.23](#523-the-published-days-are-rebuilt-for-the-last-time-dec-28-2026))
+- **Decided:** Five measured gaps, each with its own switch: who holds which job, pay for the same job, owning a home, having a bank account, and money within reach, with cards and credit. Each is what a survey finds between people alike in income, age and schooling. Where a survey can't tell a gap from zero, as with mortgage and car-loan rates, there is none. Theft still never varies by race.
+- **Why:** Jason, December 16: "I'm just trying to approximate reality." Without them the city said race makes no difference, which is not what surveys find. Separate switches let a run show what each one does.
+- **Considered:** Setting each group's outcomes straight to its national totals. That would match the figures and explain nothing.
+- **Cost:** The tables say how large a gap is, not why it is there. The Systems lens carries the history.
+- **Who:** Jason (E1), Build (how). **When:** 2026-12-26. **Source:** [simulator v3](../reference/medianville-simulator-v3.md#the-five-gaps).
+
+### 2.16 Four checks of the finished city, with the misses published
+- **Milestone:** The second release
+- **Decided:** Four checks run on the final days: whether each life is possible, eight national figures the simulator never read, a fresh reader on 440 records, and 20 questions to an agent. The results are a small table on About, under "How it was checked", with everything in [evidence/evals](../evidence/evals/README.md). Three of the four missed their mark, and About says so. The simulator is not adjusted to improve the eight figures.
+- **Why:** The scorecard shows the city meets figures it was adjusted to meet. It can't show that the rest is realistic.
+- **Considered:** An evals page beside About, which can wait until there is more to show; four lines of text, or a chart of the eight figures first, instead of the table.
+- **Cost:** Claude proposed the marks, wrote the records and read them. People reading the records would be stronger evidence.
+- **Who:** Jason (the table, from sketches; the figures and questions, agreed), Claude (the checks and the marks). **When:** 2026-12-28.
+
 ---
 
 ## 3. The viewer: how the day is shown
@@ -781,6 +805,160 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **When it shows:** Only on days that carry the trust records, so nothing changes until the rebuild. The lens's four entries (the right to dispute a charge, social trust, congregations and youth leagues, weak odds of getting lost pay back) don't depend on the days and show once merged.
 - **Who:** Jason, on Claude's recommendations. **When:** 2026-12-24.
 
+### 3.81 A day's summary sets it next to an ordinary weekday
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The data explorer's Summary opens with "Next to an ordinary weekday": how many records didn't work on the open day and on four ordinary weekdays, up to three reasons that were more common than usual beside what was working, and the district that changed most. Each row opens its records. The view of all 19 days (3.82) opens into this.
+- **What counts as usual:** The four published weekdays with no holiday, payday, storm, heat or benefit date (March 16, October 5, 14 and 26). The default day isn't one of them: Social Security and tax refunds land on it. An ordinary weekday is compared with the other three.
+- **The bar for being listed:** a quarter or more from the ordinary days' average, a tenth or more past their range, and at least 75 records apart. "Someone helped" is always shown, so there is something on the working side. "Other" never is.
+- **Why counts, not rates:** Nearly the same households live every day, so counts compare directly. A payday adds so many deposits and tax records that its failure rate looks low while more things fail.
+- **What it can't say:** Each day is simulated on its own, so nothing here is before and after, and the page says so. Only the March month carries days forward.
+- **Considered:** All 19 days at once (built next, 3.82), and one household on two days (a second full download, and one family's day is partly chance). Wireframes: project files compare-days/.
+- **Cost:** One small file, `data/runs/v2/compare.json` (17 KB), written by `tools/compare_days.cjs` after each rebuild. A day whose zip has changed since is left out. Test: tests/viewer/compare-day.test.cjs.
+- **Who:** Jason chose "A first, then B" from the wireframes; built by Claude. **When:** 2026-12-26.
+
+### 3.82 All 19 days at once, one subject at a time
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Under 3.81's comparison, the Summary shows every published day's count for one subject: everything that didn't work, a reason, or something that worked. Days are grouped by kind, as columns on a wide screen and rows on a phone. Selecting a day opens its comparison with the same subject showing (`?run=<id>#compare=<subject>`). It starts on "Not enough money".
+- **What stands out:** a day is coloured, and its number bold, when it clears 3.81's bar against the four ordinary weekdays: red for what was breaking, green for what was working. For money only September 1, the first of the month, does: 5,123 against 2,292 to 2,928.
+- **What it can't say:** the days are samples of kinds of day, and most kinds have one or two. The card says so, and doesn't put them in date order or join them with a line.
+- **Cost:** No new file; it reads 3.81's. Test: tests/viewer/compare-day.test.cjs.
+- **Who:** Jason, "A first, then B", from the wireframes; built by Claude. **When:** 2026-12-26.
+
+### 3.83 The far city comes from one file
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Full scale draws every distant building from one file, `far.json` (577 KB on the wire), in place of about 2,900 chunk files. Full records are fetched only near the camera and where a flight will land. A chunk's boxes are switched off where its detail stands, not rebuilt. On a computer with a fast connection the file is fetched once the day is in and the page is idle; never on a phone or with Save-Data.
+- **A bug it turned up:** since the first Full scale build, a 300 m chunk holding any building that isn't a house was missing from the distance (2,355 of 2,903 chunks, about three buildings in four), because the drawing code read a name that didn't exist and the error was swallowed. All of them are drawn now.
+- **What stays the same:** the distant buildings' shapes and colours, vertex for vertex, and which people and cars are shown.
+- **Cost:** One more plan file, written with the plan. Test: tests/viewer/far-city.test.cjs.
+- **Who:** Jason, from the second release's list; built by Claude. **When:** 2026-12-26.
+
+### 3.85 The street at eye level: signs name who is there, and cars look like cars
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On Balanced and High, a building is lettered with its landmark's name, or else with the name of the organization at its address, the same name its records carry. This widens 3.36, where only landmarks were lettered: 137 of the 1,820 organizations stood in a named landmark, and the other storefronts were blank. All 1,736 buildings that hold an organization now have a sign. The branch is left off ("Copper Kettle Coffee", not "Copper Kettle Coffee – Eastgate"), and a chain has one look everywhere.
+- **Where signs go:** on a shop's board, over an office's door, above a workshop's high windows, and on two posts beside the walk for churches, schools and clinics with a front yard. Shops are in color; offices, churches, schools and workshops are plainer.
+- **Cars:** a parked car has two forms of the same size. The near one, about 120 triangles, has a shaped body, windows, wheels and lights, and is drawn within 110 m of the camera when it is below 90 m. The far one is about 20 triangles, less than most parked cars cost before. Moving cars take the near shape. A parked car's windows no longer light up at night.
+- **Fixed on the way:** at eye height, grass could disappear in some views and leave the sky's color, because the ground was one 140 km square. It is now drawn in 5 km squares.
+- **Cost:** No new file and no new data. Lettering uses about 25 MB more texture memory Downtown on a desktop, and a quarter of that per name on a phone; pages of names nobody nearby uses are freed. Light draws none of it, except the moving cars' shape. Test: tests/viewer/street-signs-cars.test.cjs.
+- **Who:** Jason, "bring them into the ongoing work", on Claude's list of fidelity ideas; built by Claude. **When:** 2026-12-26.
+
+### 3.86 On the street, failure flags are real flags
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** At eye level a failure's flag stands at its building's door or its bus stop, 3.4 m tall, so it gets smaller with distance, buildings hide the ones behind them, and none is drawn past 400 m. From above nothing changes: every flag that is up shows, at one size. Between 40 m and 12 m up, each flag moves from one form to the other.
+- **Why:** Every flag in the county used to line up along the horizon and hide the street. On a Downtown street at 2:08 pm, 122 flags are up and 2 stand in sight.
+- **Still counted:** The Failures number counts every failure, drawn or not, and all the flags are there again from above and on the map sheet.
+- **Considered:** Far flags drawn small but through buildings; flags close together joined into one with their total.
+- **Cost:** A sight line is worked out for flags within 420 m, again only when the eye has moved half a meter. Test: tests/viewer/street-flags.test.cjs.
+- **Who:** Jason, option A from pictures of all three side by side; built by Claude. **When:** 2026-12-26.
+
+### 3.87 Each day has its own sun, season and weather
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Both cities draw the date and weather of the day they show. Until now all 19 days were drawn as March 3. One file, `city/day-look.js`, reads the run's date and weather from the manifest and gives both cities the sun's path at 39° N (with daylight time), the leaves, lawns, crops and fallen leaves of that week, and the storm's or the heat wave's sky.
+- **What changes:** January 19 has snow on the ground and roofs, falling snow and a gray sky, with sunset at 5:23 PM. July 22 has dry lawns, haze and sunset at 8:39 PM. The October days turn from green to orange as the month goes on. March 3 keeps its sun, but its trees are now bare, to match the winter fields it already had.
+- **What is data and what isn't:** the date and "storm" or "heat" are the simulator's. The snow, the haze and how far the leaves have turned are drawing choices, and nothing is counted from them. Days marked ordinary get fair weather.
+- **Opening time:** still 7:30 AM ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), or about 35 minutes after sunrise on days when the sun is up later than that.
+- **Shade at noon:** in Full scale, walls in shade took their light from the deep blue overhead and looked like early evening. They now take it from haze and the sunlit ground.
+- **Cost:** colours and light in the existing shaders, with no new shapes on Light. Only days with bare or thinning trees use a second material, for the gaps in the branches. Reduced motion shows the snow lying, not falling. Test: tests/viewer/day-look.test.cjs.
+- **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
+
+### 3.88 The 1965–90 growth era is built along the roads
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The city gets the twenty-five years it skipped. Four new outer-suburb neighborhoods stand along the roads between the inner and outer suburbs (Bellwether, Cobblers Green, Whippletree, Windlass: 1,999 homes), and two garden-apartment complexes go up beyond the interstate (1,000 homes), where the inner suburbs had only shops. The inner suburbs are reshaped in the same pass to fit the rail, the interstate, the river and Downtown's streets.
+- **A call made by eye:** Jason picked the layout along the roads over one belt to the south, and the colors of today, fifty years on, over the colors of the year they were built: original wood and brick beside homes that have since been painted, re-sided and re-roofed.
+- **People move once, on paper:** 9,389 households change address, inside their own district, and none of their records change. Everyone whose building still stands keeps their address. That is more than the 3,000 homes, because reshaping the inner suburbs moves most of their households too; doing both at once means nobody moves twice.
+- **What stays put:** the six mapped blocks of the Systems lens, Larkin Avenue included. The number of homes in each district is the same as before: the new homes come from outer-suburb phases dated 1991–92 and 2006 on, whose land goes back to fields.
+- **Old links still work:** a link made on either earlier plan opens the building that now holds the same people or organization. Plan-v2 stays published for the archived viewers.
+- **Not built:** the mall and the low offices of the time.
+- **Cost:** The published days don't need a rebuild for this, since no day's file names a building.
+- **Who:** Jason, from side-by-side sketches; built by Claude. **When:** 2026-12-26.
+
+### 3.89 Every bus meets Downtown, and its riders are matched, not recorded
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Buses run in both cities. Six routes leave the Transit center every 30 minutes, the last just before 11 p.m., with eight buses in all, and school buses run to 71 schools on days with school rides. Jason picked this shape, "Everything meets Downtown", over three long lines or a grid, from maps shown side by side.
+- **What a bus is:** a vehicle on a timetable, not a record. The records are its riders. A ride's record names no route or stop, so riders are matched by the stop nearest their home and by time, and the bus's sheet says so. On March 3, 87% of the rides that start or end at a home fit a bus. The rest are left off rather than put on a bus that doesn't go there: Ashford, whose bus was cut in 2015, the outer suburbs, and rides outside bus hours.
+- **From high up:** Full scale opens at 900 m after a switch, where a bus is a speck behind the roofs. While a bus is shorter than 26 px on screen it carries a round marker, teal for a city bus and yellow for a school bus; buses standing together share one. Jason couldn't find any bus in Full scale on an iPhone (2026-12-26).
+- **What it follows:** the Systems lens. Route 6 goes to Larkin Avenue every 30 minutes, night buses end about 11 p.m., and no bus goes to Fox Hollow, Ashford or Dunmore.
+- **Trips to work:** from the next simulator version, people drive and walk to work and home again. No money moves on the way, so they are drawn as movement and never as records, and their sheet says "Trip, not a transaction". Records fill the streets first.
+- **No filler:** this keeps 3.37. The buses the Miniature used to send to a random street after a missed bus are gone, and a missed bus is now marked at the real stop nearest the home (3.78 still holds for homes far from any route).
+- **Roads that stopped short:** 61 main roads ended a few yards before the street they should meet, so a drive from Downtown to Garfield Park took 7.5 miles instead of 1.9. They now meet, for cars as well as buses. No building moved.
+- **Cost:** Two files (about 53 KB to download) and about half a millisecond a frame. No rebuild of the published days for the buses. Test: tests/viewer/buses.test.cjs.
+- **Who:** Jason, the routes; built by Claude. **When:** 2026-12-26.
+
+### 3.90 A grocery record opens with an itemized receipt
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** A grocery record shows what was in the cart as one paper receipt, in the place of its breakdown. A trip that SNAP and a card paid for together is two records; both show the whole trip, with an S on what SNAP covered. The items are made when the record opens, so no data file grows, and the same record always gives the same cart.
+- **What's real:** The total and who paid are the record's. The items are an estimate, and the receipt says so. Every price starts from a U.S. average the Bureau of Labor Statistics published for November 2026, and is never bent to fit the total; the weight of the bananas or loose potatoes closes the gap to the cent. "Everything else" covers what those 27 foods can't fill. Household size sets how much of each; nothing else about a household does.
+- **Prices, adjusted:** Jason read a receipt and some prices seemed a little low, and asked for an index that makes them realistic, even if not perfect. The averages cover every package size and count sale prices. So a package smaller than the amount the Bureau prices now costs more per ounce (half a gallon of milk is about $3.20, not $2.09), and every price follows the Department of Agriculture's 2027 forecast, 2.3% a year, to the record's month. Both are estimates; the figures and sources are in [`receipt_price_index.csv`](../sources/derived/receipt_price_index.csv). Brands aren't adjusted for.
+- **Left out:** Delivery orders, whose total includes a tip the record doesn't separate, and warehouse clubs, where the trip may not be groceries.
+- **Considered:** Items grouped by who paid, and a short summary that opens on a tap, which Claude recommended because the full list is long on a phone. Jason compared the three side by side at phone size (project files receipts-and-payments/).
+- **Who:** Jason. **When:** 2026-12-26.
+
+### 3.91 A card payment shows its steps: held, pending, posted
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Where the timing matters, a card record lists dated steps (the hold, the final amount, the day it posts), then one line on how much more than the final charge was tied up and for how long, and a link to a decline or overdraft the hold caused.
+- **When it shows:** Only on days whose zip carries `card_timing.csv`, from the next simulator version, so nothing changes until the rebuild.
+- **Considered:** A small chart of the money tied up, and extra lines in the breakdown.
+- **Who:** Jason, on Claude's recommendation. **When:** 2026-12-26.
+
+### 3.92 A phone holds one city at a time, and one copy of its streets
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a touch device with a small screen: (1) a Full scale chunk's arrays are let go as they reach the GPU, and a chunk that leaves the view is built again if the camera comes back; (2) the budget of [3.21](#321-a-phone-guard-for-full-scale-a-byte-budget-and-a-light-default) is now 96 MB of that single copy (it was 48 MB of two) and also limits what is shown: chunks within 450 m of the camera's target are always drawn, and past that a chunk stays as far-city boxes until there is room; (3) 0.8 s after a switch between the Miniature and Full scale, the city left behind gives back its picture buffers and shadow map, and Full scale its street detail. The frames that rebuild them don't count toward the automatic drops in resolution or quality. (4) A phone forgets a saved Light once, since the crash guard of [3.35](#335-full-scale-starts-on-high-on-a-phone-with-a-crash-guard) may have saved it. A laptop is unchanged.
+- **Why:** The page closed several times on Jason's iPhone 16 Pro. The old cap only dropped chunks that were out of view, so a phone Downtown stood at five to seven times its budget. In a phone-sized Chromium test, the memory held after moving around Full scale on High fell from about 970 MB to about 660 MB, and the highest total from about 1,400 MB to about 1,170 MB. `development` measured the same as this branch before the change, so the buses did not cause it.
+- **Considered:** Starting phones on Balanced (a plainer picture for everyone, and the hidden city's buffers would stay), and a smaller shadow map (a visible change).
+- **Cost:** Going back to Full scale on a phone fills the near streets in again over a second or more. Measured in Chromium, not on an iPhone. Test: `tests/viewer/fidelity2-browser.test.cjs`.
+- **Who:** Jason (report), Build. **When:** 2026-12-26.
+
+### 3.93 The city's lights follow the records
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** After dark, a lit window belongs to a household or a business in the day's records, in both cities. Until now each window was lit by chance and the hour alone. One file, `city/day-lights.js`, holds the rules.
+- **What the records decide:** a home is dark while its power is out. On January 19 that is 3,995 homes, each for the start and length in its own record, porch lamp included. A business is lit while it is open that day of the week (`hours` in organizations.csv) and nearly dark once it closes. A home with a night worker (`usual_shift` in persons.csv, or `work_schedule` on days made before it) keeps other hours: dark in the late evening if they live alone, lit before a shift if they don't.
+- **What stays a drawing choice:** which of a home's windows is lit, how many are lit at each hour, and the hours a night worker is up. The records don't say when anyone turns a light on.
+- **In Full scale,** a building uses its own households and businesses. In a building with both, the ground floor is the business's. An office tower is lit while any of its businesses is open. Street lights stay on, because the records only have outages at homes.
+- **In the Miniature,** one home stands for about 150 households, so each window belongs to one of them, and a home goes partly dark when some of them lose power.
+- **Cost:** no new shapes. Four bytes for each corner of the detailed buildings near the camera, filled once when the day's records are in. Test: tests/viewer/day-lights.test.cjs.
+- **Who:** Jason, from the analysis of what would raise fidelity; built by Claude. **When:** 2026-12-26.
+
+### 3.94 A winter tree is modeled, not cut out of its summer crown
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a day with no leaves, both cities draw a modeled tree: a trunk that forks into limbs and branches, with no round crown. There are three shapes (spreading like an oak, a vase like an elm, upright like a tulip tree), mixed along a street, each turned and scaled its own way. They stand exactly where the summer trees do, sway less, and hold snow on their limbs. Hedges and foundation shrubs stay green in winter, as yews and boxwoods do. One file, `city/trees.js`.
+- **Why:** A call made by eye. [3.87](#387-each-day-has-its-own-sun-season-and-weather) cut gaps in the summer crown, so a bare tree still read as a ball. Jason: "weird circular balls as opposed to a proper tree with no leaves."
+- **What stays:** Spring, summer and fall. A tree is modeled bare only once nearly all its leaf is gone, so the published days from July to November are drawn as before.
+- **Considered:** Flat branch cutouts (light to run, but flat up close and from above) and thinning the old pattern (still a ball). For the shape, one kind for every tree.
+- **Cost:** On a bare day, about 3.5% more shape data over a spread of chunks, and 38.3 MB against 37.2 MB on a phone-sized screen in the Inner suburbs. No crown is cut by the shader any more in winter, and the frame there took no longer (Chromium, software drawing). Not measured on an iPhone. Tests: tests/viewer/winter-trees.test.cjs, day-look.test.cjs.
+- **Who:** Jason; built by Claude. **When:** 2026-12-26.
+
+### 3.95 On the street, one finger walks
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** At street level in Full scale (below about 40 m, where Back up shows) a one-finger or mouse drag walks: down pulls the road toward you and carries you forward, up takes you back, sideways turns you where you stand. A flick keeps you going for a moment. A trackpad swipe and the arrow keys do the same. Once at eye level, spreading two fingers, the + button and scrolling in walk on ahead, where they used to do nothing; the rest of the scroll or pinch that brought you down is let go, so you still stop at the spot you aimed for. Looking up or down takes two fingers, or a right-button or Shift drag. This replaces the one-finger look of [3.72](#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor); the rest of 3.72 stands.
+- **Why:** Jason (Dec 26): zoomed in on a street, "you can't actually move around"; you had to go back up to a top view. On a phone-sized touch screen no gesture went forward along the street.
+- **How:** A drag the height of the screen is 50 m at every street height. The smaller direction of a drag is ignored until it is about a third of the larger, so a thumb pulled down the screen walks straight. Each step is at most a metre between checks for buildings, so a flick can't pass through a house (`walk` and `walkAhead` in `city/fullscale.js`, `walkDrag` in `index.html`; test `tests/viewer/move-rules.test.cjs`).
+- **Considered:** (B) tapping the road to glide there, with dragging left as a look around: a near miss opens a car's or a house's record, and nothing shows that you can tap. (C) walk buttons at street level: one more control on a small screen, over the street. Wireframes: project files street-walk/.
+- **Cost:** Code only; nothing is saved, requested or drawn that was not before.
+- **Who:** Jason picked A from the wireframes; built by Claude. **When:** 2026-12-26.
+
+### 3.96 A phone opens one day, and one city, at a time
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** On a touch device: (1) choosing another day, or leaving by any link, first gives back both cities' graphics memory and lets go of the day's records, and Back loads the page again; (2) a link into Full scale reads the day first and builds the city after it; (3) that link leaves the Miniature unbuilt until someone switches to it; (4) the crash guard of [3.35](#335-full-scale-starts-on-high-on-a-phone-with-a-crash-guard) holds until Full scale has been up for ten seconds, however long it took to load, and a page that was killed with a quality the visitor had chosen opens in the Miniature once, so the browser's own reload can't loop. A computer is unchanged by these. (5) On every device, another day opens paused at the same moment from the first frame; it used to play the sample day for a few seconds, then stop. Jason: "It feels buggy." The play button, speed and clock are right from the first paint, and the chosen speed carries over to the new day (it went back to 1 min/s, after showing Live while the page loaded).
+- **Why:** Jason's iPhone 16 Pro closed the page several times when they changed days in Full scale. Changing the day opens a new page at the same spot, so the phone was reading a day and building two cities at once, sometimes with the old page's day and cities still in memory. In a phone-sized Chromium test, the highest total fell from about 1,700 MB to 1,124 MB for the first day opened. For a change of day it fell from between 1,605 and 2,102 MB (three runs) to 1,385 and 1,661 MB (two). Most of what was left was old memory the browser had not yet cleared. The winter trees did not cause it: the first day peaked at 1,787 MB without them, against 1,763 MB with them.
+- **Considered:** Changing the day without a new page (a much larger change to the page's start), and starting phones on a lower quality.
+- **Cost:** Back on a phone reloads the day. The first switch from a Full scale link to the Miniature waits while it is built. Measured in Chromium, which has no iPhone memory limit and can't show the crash; Jason confirmed on Dec 27 that the iPhone no longer closes the page. Tests: `tests/viewer/phone-memory.test.cjs`, `open-paused.test.cjs`.
+- **Who:** Jason (report), Build. **When:** 2026-12-27.
+
+### 3.97 The day opens in real time, and speeds are times real time
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** A visit with no time in its link still opens at 7:30 AM ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am)), but plays in real time, one minute a minute, instead of 1 min/s. The speeds are 1×, 10×, 100× and 1000×, in place of Live, 1, 5 and 20 min/s (1×, 60×, 300× and 1200×). They play the whole day in 24 hours, 2.4 hours, 14 minutes and a minute and a half. Picking 1× keeps the moment you're at; Live used to jump to the visitor's own clock.
+- **Why:** Jason: "this is a fake city. So it's not 'live'." One unit says how fast every button is. On March 3, about 170 transactions a minute happen around 7:30 AM, so real time still shows about three new ones a second.
+- **Considered:** Keeping 1 min/s as the opening speed; going back to Live at the visitor's clock (always, or only by day); renaming Live to Real time beside the minutes a second; and stopping at 10×, where the day still takes 2.4 hours.
+- **Cost:** The clock barely moves at first, so seeing the day unfold takes a faster speed. The one-tap way to your own time of day is gone. The README's playback GIF still shows the old speeds.
+- **Who:** Jason; the four steps were Claude's pick. **When:** 2026-12-27.
+
+### 3.98 The site opens on September 1, over leafy streets
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** A link that names no day opens Wednesday, September 1, 2027, instead of March 3. March 3 stays the baseline day: the project's figures are counted on it, it holds the 320 hand-written records, and it is first in the day menu. The manifest says both (`opens` and `default`). Full scale's first view of Downtown looks over the yards and rowhouses of its south side to the towers, instead of down on the courthouse; the Downtown tab still frames the courthouse. The welcome card's household is a nurse, a hotel housekeeper and their two children (H34597): a $977 mortgage payment at 4:38 a.m. (R0047615) and a declined $181.45 grocery order at 6:21 p.m. (R0211321).
+- **Why:** Jason: few visitors change the day, and March's bare trees make a plainer first look in Full scale. September 1 is a weekday with ordinary weather and full green trees. The view changed too because the old one had almost no trees in any season.
+- **Considered:** October 5, whose leaves are starting to turn; July 5, a holiday, and July 22, a heat wave; and 18 other starting views, including the inner suburbs and the satellite city.
+- **Cost:** The first load is 21.6 MB, 1.8 MB more. Older links that name no day now open September 1. The figures on About and in the docs are March 3's, so they don't match the first thing a visitor sees. The externalities page's links now name March 3.
+- **Who:** Jason; the day, the view and the household were Claude's picks. **When:** 2026-12-28.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -880,6 +1058,24 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **A call made by eye:** The drawer went through four mock-ups. Jason saw that blank color squares on a side rail looked unrefined, that icons with names on the rail repeated the names already beside the stack, and that icons on the stack itself felt clunky but worked in the open drawer. Each call took something off the page, and the last one left the stack with its slim color bars and names, and nothing else. A build that shrank the stack to fit beside the open drawer was tried and dropped: Jason preferred the overlap, because the lens itself looks larger.
 - **Considered:** An icon rail beside the stack (letters, icons, or icons with names); opening one layer at a time up close; larger type alone.
 - **Who:** Jason. **When:** 2026-12-23.
+
+### 4.14 The 1965–90 suburbs get entries for the whole district, and a mixed story
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The growth era ([3.88](#388-the-196590-growth-era-is-built-along-the-roads)) comes into the lens as ten entries that hold across a whole suburb: four across the inner suburbs (on Larkin Avenue) and six across the outer suburbs (on Fox Hollow). They tell a mixed story: more people could choose the suburbs, on unequal terms, in homes that are now aging. Four helped, four did both and two hurt. An entry that helped or did both gives its other side, except New arrivals after 1965, whose source has none.
+- **Why:** The sources tie decline to the suburbs of the 1950s and 60s, not these. Entries for a whole district need no rebuild, because no record is tagged with them.
+- **Two lines rest on no source:** that jobs moving out left the city bus's reach (Offices move out), and that fewer homes come up for sale (Staying put). Both were marked as Claude's inference in the draft Jason read.
+- **The lens changed a little:** a district circumstance that did both now shows its other side and wears the "±" the citywide ones have; What helped lists the district's entries under their own heading; and when there are more cards than the column beside the drawing holds, the citywide ones give up their cards.
+- **Considered:** A seventh mapped block with its own households, which would wait for the final rebuild. It can still follow. Lead paint (the postwar houses entry is close to it) and two-paycheck families (the source couldn't be opened) were left out.
+- **Who:** Jason approved the wording; the approach was Claude's recommendation. **When:** 2026-12-26.
+
+### 4.15 In Full scale, the lens opens beside the live city
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** Selecting a record or household on a mapped block tints its homes in Full scale, inside one outline (the Miniature's outline, [4.11](#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026), on the streets). Opening the lens there no longer covers the city. A panel takes the details' place, a half-height sheet on a phone, and the city plays on. It lists what the record's pattern rests on, what helped beside that, and what else holds at the same building, in the stack's order; everything else on the block waits under one line. Picking an entry with a place lights the place in the layer's color, tags it and brings the camera to it. The full stack is one tap away, and Back returns to the record and the view. The Miniature, and links to the lens, open the full stack as before.
+- **Why:** The city plan already tied lens entries to buildings, roads and areas, and Full scale is the only view that has them. The panel puts a layer and the corner it touches on screen together.
+- **What stays off the land:** The tag carries only what stands there today, so the 1962 renewal area reads "Civic Center and parking blocks". Three entries (the two about the 1930s lending maps, and the farms that became Fox Hollow) are told in the panel and never drawn. 49 of the 109 block and district entries have a place; the rest say they cover the block or its whole district.
+- **Considered:** The full stack over the city, as in the Miniature (nothing connects a layer to a place); and the stack with a picture of the city's block as its top layer (the lower layers are drawn on an invented grid, so they wouldn't line up).
+- **Cost:** No new 3D detail: a tint, a few flat lines and an 11 KB file (`tools/lens_places.py`). On a phone the streets stay loaded while the lens is open, inside the budget of [3.92](#392-a-phone-holds-one-city-at-a-time-and-one-copy-of-its-streets). Measured in Chromium, not on an iPhone. Test: `tests/viewer/lens-beside.test.cjs`.
+- **Who:** Jason picked it from three sketches. **When:** 2026-12-26.
 
 ## 5. Data access and the repo
 
@@ -1041,6 +1237,37 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** About twenty names, among them "The people behind the transactions", "Who a transaction touches" and "Work, trust and community in a truer city". "Refined" echoes [M4](04-the-refined-city/), The refined city.
 - **Who:** Jason. **When:** 2026-12-26.
 
+### 5.21 An ordinary absence from school is not a failure
+- **Milestone:** The second release
+- **Decided:** A school day missed because a child is home sick, at a medical appointment or out for a family matter stays in the records but no longer counts as a failure. A day missed for want of a ride after missing the bus, or because the child was needed at home to help, still counts. It changes at the second release's rebuild; the first release keeps the count it was tested with.
+- **Why:** Missed school days are the most common failure on March 3, 967 of about 7,000, and 819 of them have ordinary reasons: 498 home sick, 135 at a medical appointment, 186 out for a family matter. Counting those as "Failed" puts them beside declined cards and missed buses, and hides the 148 where something did go wrong.
+- **Considered:** Excusing only the sick days.
+- **Who:** Jason, on a finding from a newcomer’s review of the first release. **When:** 2026-12-26.
+
+### 5.22 The second release is the last, and takes in the fidelity ideas
+- **Milestone:** The second release
+- **Decided:** The next release is Medianville's last, so its rebuild of the published days is the final one. Six ideas join it: each day drawn in its own season and weather (plan 1.7); bills that follow the season, regular places and trip miles from the map (2.8); a street that holds up at eye level (1.8); buses and the trip to work (1.9, 2.9); lights that follow the records (1.10); and itemized receipts with how a card payment settles (1.11, 2.9).
+- **Why:** An analysis of what would raise fidelity further found that the biggest gaps are where the picture and the records disagree. All 19 days are drawn as March 3, the winter storm and the heat wave included; the median gas bill is about $132 in January, March and July; and a household's next main grocery trip lands at the same store 12% of the time.
+- **Considered:** Adding only the top three, or those plus trips to work and card timing, which Claude recommended; Jason took the whole list. Photo-real textures and room interiors, left out because they cost the most speed and work against the model look.
+- **Cost:** A bigger last release. Anything that needs new records and misses this rebuild is dropped.
+- **Who:** Jason, on Claude's analysis. **When:** 2026-12-26. **Source:** [Raising Medianville's fidelity further](https://claude.ai/artifact/Gw59XKj6CXBaYvFXhJfNLm).
+
+### 5.23 The published days are rebuilt for the last time (Dec 28, 2026)
+- **Milestone:** The second release
+- **Decided:** All 19 published days are rebuilt with simulator v3 ([2.14](#214-the-people-their-jobs-and-their-money-are-drawn-again-from-national-surveys), [2.15](#215-gaps-by-race-and-sex-are-modeled-one-mechanism-at-a-time)) and everything else that was waiting: ordinary school absences that aren't failures ([5.21](#521-an-ordinary-absence-from-school-is-not-a-failure)), lottery spending at the national level, nobody in two unrelated places at once, SSI that falls as pay rises, and seven new business names. Everyone in the city is new, so homes, school buses and the systems lens's block households were picked again, and all 320 hand-written records were drawn and written again.
+- **Why:** This is the final rebuild ([5.22](#522-the-second-release-is-the-last-and-takes-in-the-fidelity-ideas)), done once, after the last change to the simulator.
+- **Cost:** A fifth full copy of the zips in the history ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)). Links to a person, household or record from before December 28 open a different one.
+- **Who:** Jason (when to rebuild, and the seven names); Build (the order of the steps and the hand-written records). **When:** 2026-12-28. **Source:** [the final rebuild](../reference/medianville-final-rebuild.md).
+
+### 5.24 v9 is named Street by street, season by season: people and their odds in finer detail, and v8 is frozen
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The milestone's second release is viewer v9, "Street by street, season by season: people and their odds in finer detail". The milestone keeps its own name ([5.20](#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)). As [5.10](#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships) decided, v8 is frozen now as `archive/v8-work-trust-and-community/`, from the `viewer-v8` tag. The image shown when the site's link is shared is replaced with the site as it opens in Full scale, Activity beside it.
+- **Why:** Jason wanted the name to reflect the attention to detail and the decisions behind this build, without calling the city final, since it can always grow and change; and to include the unequal odds without leading with them. The old image dated from Nov 24 and showed the old city.
+- **Considered:** "Unequal odds, and a city in every season", "New households, seasons and streets", "The finished city, checked" and "A closer look at people and place". For the image: Full scale without the controls, the whole Miniature, and the Miniature close on Downtown.
+- **Left out:** building detail by era on the Light quality setting (plan 1.1d), so the release doesn't wait on a speed check (Jason, Dec 28).
+- **Cost:** The image's text is too small to read in a feed. v8's frozen copy plays the rebuilt days, not the ones it shipped with.
+- **Who:** Jason (the name, the image and what to leave out); Build (the frozen copy). **When:** 2026-12-28.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
@@ -1132,6 +1359,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 
 ### 7.1 The viewer opens in Live
 - **Milestone:** [M6 Refinements](06-refinements/)
+- *Superseded 2026-12-27:* the day opens at 7:30 AM in real time, and Live is now 1× ([3.97](#397-the-day-opens-in-real-time-and-speeds-are-times-real-time)).
 - **Decided:** Playback starts at Live: the simulated day plays at the visitor's own time of day, one minute a minute. 1, 5 and 20 min/s are still one tap away. A visit at night opens on a quiet, dark city, and that's accepted.
 - **Who:** Jason.
 

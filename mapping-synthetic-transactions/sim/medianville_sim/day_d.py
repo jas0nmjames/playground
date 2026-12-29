@@ -101,9 +101,10 @@ def business_day(sim):
                 ws = rng.choice(food_ws)
                 r = rng.random()
                 terms = "cod" if (o.size < 12 and r < .45) else ("ach" if r < .65 else "net")
+                item = rng.choice(["eggs", "fryer oil", "chicken wings", "to-go containers", "romaine"]) if rng.random() < .08 else ""
                 b2b(rng.randint(300, 660), "foodservice_delivery", o, ws, amt, user=amt if terms != "net" else 0.0, method={"cod": "check", "ach": "ach", "net": "none"}[terms],
-                    outcome="partial" if terms == "net" else "completed", fr=(("out_of_stock",) if rng.random() < .08 else ()), tmin=rng.randint(10, 30),
-                    ctx=dict(org=ws.name, buyer=o.name, terms=terms, short=rng.choice(["eggs", "fryer oil", "chicken wings", "to-go containers", "romaine"])))
+                    outcome="partial" if terms == "net" else "completed", fr=(("out_of_stock",) if item else ()), tmin=rng.randint(10, 30),
+                    ctx=dict(org=ws.name, buyer=o.name, terms=terms, lacking=item))
             elif k in ("grocery_full", "grocery_discount", "supercenter", "warehouse_club", "dollar", "grocery_indep", "home_center", "department"):
                 base = o.rev if o.rev > 0 else o.size * 900.0
                 amt = round(base * rng.uniform(.62, .80) * (1.0 if k != "grocery_indep" else .9), 2)
@@ -293,10 +294,14 @@ def business_day(sim):
           "house cleaner": (.15, (15, 60), "dollar", "cleaning supplies"), "food vendor": (.60, (120, 600), "warehouse_club", "food and packaging"),
           "home child care provider": (.30, (25, 90), "grocery_full", "snacks and supplies"), "truck owner-operator": (.70, (280, 720), "gas", "diesel"),
           "shop owner": (.20, (200, 2400), "wholesaler", "inventory"), "hair stylist": (.08, (30, 160), "pharmacy", "color and supplies")}
+    SELLS = ("shop owner", "small business owner", "independent seller", "market stall seller", "restaurant owner", "retail buyer", "sales worker",
+             "wholesale sales representative")
     for p in sim.persons:
         if p.emp != "self_employed" or not p.works or p.wallet is None:
             continue
         spec = SE.get(p.occ)
+        if p.occ == "shop owner" and jobs.title(p) not in SELLS:       # this group also holds the self-employed who sell their time
+            spec = (.20, (60, 700), "auto_parts", "parts") if "mechanic" in jobs.title(p) else (.20, (15, 160), "supercenter", "supplies")
         if spec and rng.random() < spec[0]:
             org = sim.pick((spec[2],), p.hh.district, 8.0)
             if org is None:

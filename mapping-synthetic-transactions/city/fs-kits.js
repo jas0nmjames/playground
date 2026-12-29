@@ -1,4 +1,4 @@
-// ===== Full scale · the six era kits, built from the plan's building records =====
+// ===== Full scale · the era kits, built from the plan's building records =====
 // A port of the ideas in labs/era-kits/index.html, cut to what a 600 m view shows: each building's `era_kit`, `model` and
 // `recipe` seed pick the walls, roof, porch, garage, yard and the little extras, deterministically (mulberry32, no
 // Math.random). Parts go straight into merged arrays (Geo), one pair per 300 m chunk: solid parts, and flat ground
@@ -10,6 +10,9 @@
 // numbers that jump at a block's end from lining up again, and the door also steps with the hundreds block. Neighbours
 // are lots within two of each other and 120 m apart along the street (farmhouses miles apart are not). `sigOf(b)` gives
 // the signature the tests count (tests/viewer/norepeat.test.cjs checks every street side in the county).
+
+import { growthBuilding } from './fs-era-growth.js';
+import { bareTree, isBare, evergreen } from './trees.js';
 
 const TAU = Math.PI * 2;
 export const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -203,6 +206,7 @@ const KITS = {
   ashford: { siding: ['#a3875f', '#8f7a60', '#b09a76', '#7d6c58', '#9c8468', '#8a8f86', '#a49a86', '#8a7058'], brick: ['#8a4a3a', '#7a4034', '#935444'], roof: ['#5a504a', '#4a4540', '#665e56', '#3f3d3b', '#6a584a'], trim: '#d9d2c0', door: ['#4a3a2a', '#6b2f2f', '#2f4a3a', '#3b3b3f'] },
   dunmore: { siding: ['#e0d9c8', '#c9c0a8', '#b5a98a', '#a4b0a6', '#d4c0a0', '#bfcbd0', '#d9d3c4', '#c7b79a'], brick: ['#9a5a45', '#a96d52', '#8a5a48'], roof: ['#4a4a4f', '#5a4f48', '#6b6560', '#3f4348', '#59504a'], trim: '#f0ede4', door: ['#7a2e2e', '#2f4a6a', '#2f5a3f', '#3a3a3f'] },
   route9: { siding: ['#e4e0d4', '#d9d4c8', '#c9c2b0', '#b5a58a', '#a4b0a6', '#cfc4aa', '#d4d8d6'], brick: ['#8a5040'], roof: ['#5a5a5f', '#665e56', '#4a4a4f', '#7a3a2f', '#3f4348'], trim: '#f2efe6', door: ['#7a2e2e', '#2f4a6a', '#2f5a3f'] },
+  growth: { siding: ['#7a5a3c', '#d8d2c0', '#9fae9c', '#b9c3cb', '#a08a68', '#e4dfd2', '#6f7f8c', '#c4b090'], brick: ['#8a4a36', '#9c6a4a', '#e2dccf', '#a07850'], roof: ['#4a4540', '#5a4f48', '#4a4a4f', '#665e56', '#3f4348', '#5c4a3c'], trim: '#efece3', door: ['#2f4a6a', '#8a2f2f', '#c08a2a', '#1f5a5a', '#3b3b3f'] },
 };
 const LAWN = ['#6c9a45', '#73a04a', '#679343', '#7a9a4c', '#748f48', '#8a9a58'].map(season);
 // the lab's eight canopy greens, muted for the season (the base tree's palette below is lifted 35% to read in the old flat light)
@@ -312,7 +316,7 @@ function lotRec(out, cu, cv, w, d) { if (out.rec) out.rec.lots.push({ cu, cv, w,
 const FINE_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse'];
 const fineCache = new Map();
 export function fineOf(b) {
-  if (!FINE_HOUSES.includes(b.kind)) return null;
+  if (!FINE_HOUSES.includes(b.kind) || b.era_kit === 'growth') return null; // the growth era's forms draw their own entries
   let F = fineCache.get(b.building_id); if (F) return F;
   const r = mulberry(h32(b.building_id) ^ 0x0f1be5), x = r(), y = r();
   const porchy = ['bungalow', 'foursquare', 'victorian', 'gfw', 'cape', 'two', 'pyramid', 'gablefront', 'millhouse', 'house'].includes(b.model) && b.era_kit !== 'fox';
@@ -342,7 +346,8 @@ export function car(out, T, cu, cv, ru, R, tag = 'lot') {
 export function tree(out, T, cu, cv, s, R, kind, f = 1) {
   if (out.rec && kind !== 'shrub') (out.rec.trees || (out.rec.trees = [])).push([cu, cv, s]); // where the yard's trees stand (the era modules keep their own parts clear of the trunks); no draw from R
   const g = out.treeL || out.solid, ph = Math.floor(R() * 255), lc = rgb(pick(R, LEAF));
-  if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, lc, ph); if (out.lobe) lobe(out.lobe, T, cu, cv, 0.35 * s, 0.6 * s, 0.5 * s, tint(LAB_LEAF[(ph * 3) % LAB_LEAF.length], ((ph * 37) % 100) / 100, 0, 0.8), ph); return; }
+  if (kind === 'shrub') { ball(g, T, cu, cv, 0, 0.6 * s, 0.55 * s, evergreen(lc), ph); if (out.lobe) lobe(out.lobe, T, cu, cv, 0.35 * s, 0.6 * s, 0.5 * s, evergreen(tint(LAB_LEAF[(ph * 3) % LAB_LEAF.length], ((ph * 37) % 100) / 100, 0, 0.8)), ph); return; }
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, 0.79 * s + 0.26, ph, true); if (out.lobe) bareTree(out.lobe, x, z, 0.95 * s * f, ph); return; } }
   const th = 2.2 * s + 1.2;
   cyl(g, T, cu, cv, 0, 0.12 * s + 0.05, th, rgb('#5a4636'), 14, ph, 5);
   ball(g, T, cu, cv, th - 0.6, 2.4 * s + 0.7, 2.0 * s + 0.6, lc, ph);
@@ -370,6 +375,7 @@ function lobe(g, T, cu, cv, cy, r, ry, c, ph) {
 // the lab's greens vary lobe to lobe (its leaf jitter is 0.18): value, and a little toward olive or toward blue
 function tint(c, u, warm, k = 1) { const v = (0.9 + u * 0.22) * k; return [c[0] * v * (1 + warm * 0.14), c[1] * v, c[2] * v * (1 - warm * 0.12)].map((x) => Math.max(0, Math.min(255, Math.round(x)))); }
 function lobedTree(g, T, cu, cv, s, f, lc, ph) {
+  { const [x, , z] = WU(T, cu, cv, 0); if (isBare(x, z)) { bareTree(g, x, z, 0.95 * s * f, ph); return; } }
   const q = mulberry((ph * 2654435761 + Math.round(cu * 131 + cv * 17) + 12345) >>> 0 || 1), S = s * f, n = 2 + Math.floor(q() * 3), warm = q() - 0.5;
   cyl(g, T, cu, cv, 0, 0.2 * S + 0.05, 3.7 * S, rgb('#5b4332'), 14, ph, 6);
   for (let k = 0; k < n; k++) {
@@ -387,24 +393,25 @@ function lamp(out, T, cu, cv) {
 // Drawn from the building's own frame, so it needs no new data. The road edge sits GAP metres in front of a kind's front face (measured
 // from the plan: it is constant per kit and kind). Fences use seven kinds, chosen per district kit; none of it touches a building's own
 // random stream, so the no-repeat rule and every house look the same with it on or off.
-export const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, ashford: { millhouse: 4, apartment: 8.7 } };
+export const GAP = { pelham: { rowhouse: 2.5, threeflat: 2.5, house: 4, church: 2, school: 2 }, fox: { house: 4, garden_apartment: 3.5 }, larkin: { house: 6 }, growth: { house: 10, townhouse: 9 }, ashford: { millhouse: 4, apartment: 8.7 } };
 const FENCES = {
   pelham: [['chain', 'chain', 'picket', 'hedge'], 0.35, 'iron'], larkin: [['chain', 'privacy', 'chain', 'picket', 'hedge'], 0.55, null],
   fox: [['privacy', 'privacy', 'picket', 'hedge'], 0.4, null], ashford: [['chain', 'chain', 'picket'], 0.4, null],
   dunmore: [['picket', 'picket', 'hedge', 'rail'], 0.4, null], route9: [['wire', 'rail', 'chain'], 0.5, 'rail'],
+  growth: [['privacy', 'chain', 'hedge', 'rail'], 0.4, null],
 };
 const WOODS = ['#a58a6a', '#8c7458', '#b49a78', '#7d6b57'], HEDGES = ['#3f6a32', '#46713a', '#355c2c'];
 // a fence run of length L centered at (cu, cv), along u (au) or along v
 function fenceRun(g, T, kind, cu, cv, L, au, R) {
   if (L < 1) return; const ph = Math.floor(R() * 255);
-  const part = (u, v, len, t, y0, h, c, k) => { const [w, d] = au ? [len, t] : [t, len]; box(g, T, u, v, y0, w, d, h, rgb(c), k, ph); };
+  const part = (u, v, len, t, y0, h, c, k) => { const [w, d] = au ? [len, t] : [t, len]; box(g, T, u, v, y0, w, d, h, Array.isArray(c) ? c : rgb(c), k, ph); };
   const posts = (step, h, t, c, k) => { for (let i = 0, n = Math.max(1, Math.round(L / step)); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, t, t, 0, h, c, k); } };
   if (kind === 'privacy') { part(cu, cv, L, 0.06, 0, 1.8, WOODS[ph & 3], 14); posts(2.4, 1.9, 0.1, '#6e5b47', 14); }
   else if (kind === 'picket') { part(cu, cv, L, 0.05, 0.12, 0.07, '#ece9e2', 0); part(cu, cv, L, 0.05, 0.62, 0.07, '#ece9e2', 0); posts(0.9, 1.0, 0.07, '#ece9e2', 0); }
   else if (kind === 'chain') { posts(3, 1.25, 0.06, '#9aa0a5', 12); part(cu, cv, L, 0.04, 1.2, 0.04, '#9aa0a5', 12); part(cu, cv, L, 0.012, 0.05, 1.15, '#a7adb2', 12); }
   else if (kind === 'rail') { posts(2.5, 1.15, 0.12, '#7b6a55', 14); part(cu, cv, L, 0.06, 0.95, 0.1, '#8a7860', 14); part(cu, cv, L, 0.06, 0.5, 0.1, '#8a7860', 14); }
   else if (kind === 'wire') { posts(4, 1.2, 0.1, '#6f6151', 14); for (const y of [0.45, 0.8, 1.1]) part(cu, cv, L, 0.02, y, 0.02, '#777777', 12); }
-  else if (kind === 'hedge') { part(cu, cv, L, 1.0, 0, 0.9 + (ph & 7) * 0.09, HEDGES[ph % 3], 8); }
+  else if (kind === 'hedge') { part(cu, cv, L, 1.0, 0, 0.9 + (ph & 7) * 0.09, evergreen(rgb(HEDGES[ph % 3])), 8); }
   else if (kind === 'iron') { for (let i = 0, n = Math.round(L / 0.5); i <= n; i++) { const o = -L / 2 + (L * i) / n; part(au ? cu + o : cu, au ? cv : cv + o, 0.03, 0.03, 0, 1.1, '#1f2224', 12); } part(cu, cv, L, 0.04, 1.0, 0.04, '#1f2224', 12); }
 }
 const FURN_HOUSES = ['house', 'rural_house', 'farmhouse', 'millhouse', 'group_home'];
@@ -429,6 +436,7 @@ export function furniture(g, b, R, poles, info) { // info (optional): what was d
 }
 
 export function buildBuilding(out, b, R) {
+  if (b.era_kit === 'growth') { growthBuilding(out, b, R); return; } // the 1965–90 forms (fs-era-growth.js)
   const T = frameOf(b), Q = recipeOf(b), K = Q.K, rank = Q.rank;
   const wallBrick = Q.brick;
   const wallC = Q.wall, roofC = Q.roof;
@@ -635,7 +643,7 @@ export function massing(g, b) {
   const house = h < 9.5 && !['barn', 'silo', 'warehouse', 'bigbox', 'shop', 'strip_bay', 'school', 'water_tower', 'terminal', 'hangar', 'church', 'pad', 'mobile_home'].includes(b.kind);
   const roofC = rgb(shade(Q.roof, 1.35));
   if (house) { const wh = h * 0.62; box(g, T, 0, 0, -0.3, b.w, b.d, wh + 0.3, c, 1, ph, { noTop: true }); hipRoof(g, T, 0, 0, wh, b.w, b.d, h - wh, roofC, 3, ph, 0.3); }
-  else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
+  else box(g, T, 0, 0, -0.3, b.w, b.d, h + 0.3, c, Q.brick ? 2 : 1, ph, { topC: rgb('#5a5a60'), topK: 18 });
 }
 
 // for the era kits' own modules (city/fs-era-<kit>.js): the lab's lobed tree, its parts and greens, and the brick-wall test

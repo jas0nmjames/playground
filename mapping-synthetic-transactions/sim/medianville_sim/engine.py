@@ -4,10 +4,10 @@ import csv
 import math
 import random
 import numpy as np
-from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult
+from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult, side_rng
 from . import text as TX
 
-from . import worked
+from . import cardtiming, habits, mapmiles, oneplace, worked
 from .blocks import COLS as BLOCK_COLS
 
 COLS = ["record_id", "timestamp_local", "record_type", "job_category", "job_statement", "actor_person_id", "household_id",
@@ -50,6 +50,9 @@ def base_cash(a):
     return .38 if a < 5 else .30 if a < 10 else .20 if a < 25 else .13 if a < 50 else .08 if a < 100 else .04
 
 
+MAP_WALK = .65     # MAP_MILES: the walking limit that keeps walk and bus shares near the district table's (map trips cluster short)
+
+
 class Sim:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -72,6 +75,13 @@ class Sim:
         self.trng = random.Random(cfg["RANDOM_SEED"] + 7)
         self.payroll, self.tanf_idx, self.delivery_orders, self.toll_draw = {}, {}, [], {}
         self.passholders, self.skimmed = set(), set()
+        # daily-life switches: usual places (habits.py), map positions (mapmiles.py, set by main.build), pump holds
+        # (cardtiming.py) and what the legs need to know about bus rides (trips.py)
+        self.placeless = False                          # trust.py sets it while it writes
+        self.engaged = {}                               # what each person is in the middle of (oneplace.py)
+        self.usual, self.habit_n, self.geo = {}, {}, None
+        self.holds, self.pumps, self.hold_caused = {}, {}, {}
+        self.rides, self.no_bus, self.school_hours = {}, {}, {}
         self.carry = None             # carry.Carry in a carried run (several days); None in a one-day run
 
     # ------------------------------------------------------------------ helpers
@@ -82,9 +92,14 @@ class Sim:
     NOT_FOR = {"adult_f": ("Pediatric",), "adult_m": ("Pediatric", "Women's Health"),
                "child": ("Internal Medicine", "Women's Health", "Cardiology")}
 
-    def pick(self, kinds, origin, scale=7.0, who=None):
+    def pick(self, kinds, origin, scale=7.0, who=None, habit=None):
         """One draw, weighted by size and distance. `who` ('child', 'adult_f', 'adult_m') leaves out practices that don't
-        see that patient; the draw count is the same either way."""
+        see that patient; the draw count is the same either way. `habit` (category, household or person id): with HABITS, the usual place for
+        this visit if there is one to go to, and no draw."""
+        if habit is not None and self.cfg.get("HABITS"):
+            o = habits.usual(self, habit[0], habit[1], origin, kinds, scale, who)
+            if o is not None:
+                return o
         if origin not in INTRA:
             origin = "D2"
         key = (kinds, origin, scale, who)
@@ -140,7 +155,7 @@ class Sim:
         rng = self.rng
         commuting = P.works and P.shift and not P.wfh and P.shift[0][0] > 0
         t = max(280, P.shift[0][0] - P.cm - 6) if commuting else rng.randint(450, 720)
-        why = rng.choice(["a dead battery", "a dead battery", "a starter that only clicked", "a flat tire found in the driveway", "an empty tank and no cash for gas until payday"])
+        why = rng.choice(["a dead battery", "a dead battery", "a starter that only clicked", "a flat tire found in the driveway", "an empty tank and no money for gas"])
         W = P.wallet
 
         def run(t=t):
@@ -161,7 +176,7 @@ class Sim:
                          wait=rng.randint(25, 80), related=i, quiet_fail=0.0, fr=("price_spike",))
             else:
                 amt = round(rng.uniform(14, 38) * (1.6 if H.district in ("D5", "D6", "D3") else 1.0), 2)
-                self.pay(t + rng.randint(8, 20), P, H, W, None, "transportation", "ride_hail_trip", amt, channel="app", ctx=dict(why=why), tmin=rng.randint(15, 35),
+                self.pay(t + rng.randint(8, 20), P, H, W, None, "transportation", "ride_hail_trip", amt, channel="app", ctx=dict(why=why, org=self.X["x_ride1"].name), tmin=rng.randint(15, 35),
                          wait=rng.randint(6, 22), related=i, quiet_fail=0.0, to=self.X["x_ride1"])
             if commuting and P.emp != "self_employed" and P.wsched != "fixed" and rng.random() < .45:
                 hrs = rng.choice([1, 1.5, 2, 4, 8])
@@ -171,13 +186,39 @@ class Sim:
                           ctx=dict(hrs=hrs, lost="%.2f" % lost, why="the car would not start"))
         push(q, t, run)
 
-    def trip(self, P, H, o_d, d_d, chained=False):
+    def bus_ok(self, home, o_d, d_d):
+        """With TRANSIT_RULES, a bus trip needs the home and both ends in well-served districts (TRANSIT_SERVED over .5:
+        Downtown and the inner suburbs), or all three in the satellite city."""
+        if not self.cfg.get("TRANSIT_RULES"):
+            return True
+        return all(TRANSIT_SERVED.get(d, 0) > .5 for d in (home, o_d, d_d)) or home == o_d == d_d == "D4"
+
+    def commute_mode(self, p):
+        """How the person gets to work today: their standing mode, unless that is the bus and no bus serves the trip
+        (TRANSIT_RULES). Then the household car if there is one, else a walk, a carpool or ride hail (day_b.other_way's
+        rules, the same every day). Movement only."""
+        H = p.hh
+        if p.mode != "transit" or self.bus_ok(H.district, H.district, p.wd):
+            return p.mode
+        if H.vehicles and p.age >= 16:
+            return "car"
+        m = mapmiles.one_way(self, H, p.org)
+        m = self.dist(H.district, p.wd) if m is None else m
+        r = side_rng(self.cfg["RANDOM_SEED"], "commute_no_bus", p.pid).random()
+        if m <= .9 or (m <= 2.5 and r < .5):
+            return "walk"
+        return "carpool" if r % .5 < .3 else "rideshare"
+
+    def trip(self, P, H, o_d, d_d, chained=False, to=None, frm=None):
         rng = self.rng
         if o_d not in INTRA:
             o_d = H.district
         if d_d not in INTRA:
             d_d = o_d
         base = INTRA[d_d] * rng.uniform(.35, 1.5) if o_d == d_d else DIST[(o_d, d_d)] * rng.uniform(.92, 1.08)
+        if self.geo is not None and to is not None:      # MAP_MILES: from home, or from `frm` (the workplace for a trip that starts there)
+            m = mapmiles.one_way(self, frm if frm is not None else H, to)
+            base = base if m is None else m
         miles = base * 2 * (.6 if chained else 1.0)
         car = H.vehicles > 0 and P.age >= 16 and not (P.age >= 86 and P.dis != "none")
         fr = []
@@ -185,9 +226,9 @@ class Sim:
             mode = "car"
         else:
             ts = min(TRANSIT_SERVED.get(o_d, 0), TRANSIT_SERVED.get(d_d, 0))
-            if base <= .9:
+            if base <= (MAP_WALK if self.geo is not None else .9):
                 mode = "walk"
-            elif rng.random() < ts * .8:
+            elif rng.random() < ts * .8 and self.bus_ok(H.district, o_d, d_d):
                 mode = "transit"
             elif base <= 2.5 and rng.random() < .5:
                 mode = "bike" if (P.age < 60 and rng.random() < .4) else "walk"
@@ -252,6 +293,11 @@ class Sim:
         t = int(max(0, min(1439, t)))
         if wait > tmin:          # time_minutes counts the wait (v2 phase 5: about 5,200 records a day had a wait longer than their time)
             tmin = tmin + wait
+        if P is not None and self.cfg.get("ONE_PLACE"):
+            if mode == "car" and P.hh.vehicles == 0:          # a caregiver from another household, whose own home has no car
+                mode = "ride_from_family_or_friend"
+            if channel == "in_person" and rtype != "b2b":
+                oneplace.note(self, P, kind, t, int(tmin))
         F = list(dict.fromkeys(fr))
         if fee > 0 and "fee" not in F:
             F.append("fee")
@@ -271,7 +317,8 @@ class Sim:
                 (top in ("health", "civic_legal", "public_services") and channel in ("in_person", "phone")) or (top in ("utilities", "money_services", "housing") and channel == "phone")):
             if (n * 37 + t) % 100 < 18:
                 F.append("language")
-        if P is not None and "disability_access" not in F:
+        placeless = self.placeless and self.cfg.get("RECORD_FIXES")       # a theft or a scam isn't a place that was hard to use
+        if P is not None and "disability_access" not in F and not placeless:
             if P.dis in ("ambulatory", "multiple", "vision") and channel == "in_person" and miles > 0 and top in ("health", "civic_legal", "public_services", "transportation", "food", "discretionary") and (n * 53 + t) % 100 < 6:
                 F.append("disability_access")
             elif P.dis == "hearing" and channel == "phone" and (n * 29 + t) % 100 < 30:
@@ -308,6 +355,8 @@ class Sim:
                 ad("farmworker")
         if H is not None and H.district in ("D5", "D6") and (F or miles >= 8 or top in ("health", "public_services", "civic_legal", "utilities", "business", "income", "work")):
             ad("rural")
+        if kind in ("gas_bill", "electric_bill") and self.cfg.get("SEASONAL_BILLS") and 4 <= self.cal["month"] <= 9:
+            ctx = dict(ctx or {}, warm="1")
         js, narr = TX.make(self.trng, kind, ctx or {}, outcome, F, wait, fee, fee_type, who=P, hh=H, mode=mode)
         frm = frm.pid if hasattr(frm, "pid") else frm.oid if hasattr(frm, "oid") else frm
         to = to.pid if hasattr(to, "pid") else to.oid if hasattr(to, "oid") else to
@@ -402,6 +451,9 @@ class Sim:
             m = meths[k]
             k += 1
             have = W.avail(m)
+            held = cardtiming.held(self, W, m, t) if self.holds else 0.0
+            clear = have                 # what the account would hold without the pump's hold
+            have -= held
             tech = (not tech_done) and m in CARDS and rng.random() < (.022 if channel in ("online", "app") else .0055)
             down = m in CARDS and org is not None and org is self.down_org and self.cfg["CARD_READER_OUTAGE"][0] <= t <= self.cfg["CARD_READER_OUTAGE"][1]
             f2type, f2 = ftype, famt
@@ -411,6 +463,8 @@ class Sim:
                 f2type, f2 = (ftype + "+overdraft_fee" if ftype else "overdraft_fee"), famt + W.od_fee
             if (have >= need or od) and not tech and not down:
                 paid = need + (W.od_fee if od else 0)
+                if od and held and clear >= need:
+                    cardtiming.blame(self, W, m, t, len(self.rows))
                 W.take(m, paid)
                 if org is not None:
                     org.ntx += 1
@@ -439,12 +493,18 @@ class Sim:
                 if rng.random() < .6:
                     meths.insert(k, m)
             c2 = dict(ctx)
-            c2["reason"] = {"outage": "the card readers were down", "other": rng.choice(["the chip would not read", "the bank flagged the charge for review", "the card on file had expired", "the terminal timed out"]),
+            at_counter = channel == "in_person"          # no chip and no terminal in an online payment
+            glitch = (["the chip would not read", "the bank flagged the charge for review", "the card had expired", "the terminal timed out"] if at_counter else
+                      ["the card number was entered wrong" if channel in ("online", "app", "phone") else "the card on file had been replaced", "the bank flagged the charge for review",
+                       "the card on file had expired", "the payment page timed out" if channel in ("online", "app") else "the payment system timed out"])
+            c2["reason"] = {"outage": "the card readers were down" if at_counter else "the payment system was down", "other": rng.choice(glitch),
                             "insufficient_funds": ("the card was over its limit" if m == "credit" else "there was not enough in the account")}[why]
             c2["method"] = m
             last_fail = self.emit(t, "failed_attempt", cat, kind, P, H, P, to, ben, channel=channel, method=m, gross=total, tax=tax,
                                   tmin=max(1, min(6, tmin // 2 + 1)), wait=wait, miles=miles, mode=mode, outcome="declined",
                                   fr=tuple(fr) + (why,), lens=lens, related=prev, ctx=c2)
+            if why == "insufficient_funds" and held and clear >= need:
+                cardtiming.blame(self, W, m, t, last_fail)
             self.bump("declined_" + why)
             prev = last_fail
             t += rng.randint(1, 4)

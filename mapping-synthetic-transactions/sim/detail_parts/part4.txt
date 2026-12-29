@@ -1,6 +1,77 @@
-R0107077|my relative can no longer bathe on his own|drive out and help him wash and dress|keep him at home and not in a facility|A 51-year-old federal officer drove 44.7 miles each way to help an 87-year-old relative bathe and dress, more than two hours in all.
-R0118742|my specialist wants to see me again|get a ride to the appointment|keep up with my care|A 71-year-old school custodian got a ride 56.5 miles to a specialist, waited 30 minutes, and will be billed $404.16 later; Medicare Part B paid $1,616.66.
-R0121425|I have a short break on a busy day|grab a slice and eat in the car|keep moving|A 25-year-old machine operator spent $15.94 on pizza at Slice Wagon Pizza and ate in the car.
-R0122024|I am downtown at lunchtime|pick up something quick|eat before I head back|A 60-year-old paid $9.18 in cash at Sunny Dip Donuts, 12 miles from home.
-R0128127|I cannot manage on my own all day|have the aide come for four hours|stay in my own home|A 73-year-old who lives alone had a 4-hour visit from a Comfort Keel Home Care aide; Medicaid paid the $110.00.
-R0133899|my paycheck comes as a paper check|have the tax withheld|avoid owing at filing time|$16.15 in income tax came out of a 48-year-old fast food worker's paycheck: $2.16 federal and $13.99 state.
+R0151168|my shop is low on drinks|buy a load with cash|keep the shelves stocked|A 23-year-old shop owner paid $1,294.13 in cash for inventory at Bellweather Beverage Distributing.
+R0151810|I have work of my own on the side|pick up supplies|be ready for the next job|An 18-year-old living in a college dorm bought $57.88 of supplies at Oxbow Supercenter – Hospital Hill.
+R0151946|our clinic has room for more patients|run an ad in the local paper|fill open appointments|Northside Women's Health – Fox Hollow paid The Medianville Ledger $1,209.04 for advertising.
+R0152280|someone in my family is in jail|add money to their account|hear from them|A registered nurse sent $40.00 through ConnectInside and paid a $5.95 fee on top.
+R0152900|I have jewelry to buy|go to a jeweler across town|see it before I pay|A bricklayer spent $198.46 at Halloran Fine Jewelry, 45 miles there and back.
+R0153711|the contractor finishes a repair|have the bill paid|keep the homes in good shape|Kettle Creek Mobile Home Community paid Petrov Homes $280.05 by check for maintenance.
+R0154650|I am at the register with our WIC foods|have the milk go through|bring it home to my kids|The WIC-approved milk was out at Tillbrook Foods – Dunmore. The register rejected the organic milk, and it went back on the shelf.
+R0155279|I get a paper check and have no bank account|cash it at the store|have my pay today|A middle school teacher cashed a $1,276.91 paycheck at Oxbow Supercenter – Fox Hollow for a $4.00 fee.
+R0156229|I need cash|take out $100|have some money for the week|The ATM turned down a $100 withdrawal from a 19-year-old college student. Her balance was too low.
+R0156294|one of my tickets wins|get paid at the counter|add it to what I have|Lantern Fuel & Go – Eastgate paid $15 in cash on a winning ticket.
+R0156768|clients pay their bills by card|have the money come in|keep my practice going|A 70-year-old attorney took in $2,873.08 for the day and paid $83.62 in card fees.
+R0156933|clients pay me for sessions|have the money go to my bank|support myself on my own work|A 62-year-old counselor received $3,631.50 in client payments by bank transfer, with no fee.
+R0157101|I need some cash|take it out at my bank|have it on hand|A 60-year-old retiree withdrew $100 at First Medianville Bank – Courthouse Square.
+R0159769|we have no car and my bike needs work|get the tube and brake pads replaced|ride it again|A man took the bus to Riverfront Bike Works and paid $93.46.
+R0160039|my title loan payment is due|get it in before I fall behind|keep my car|A hotel housekeeper drove 39 miles there and back to pay TitleWorks Loans – Dunmore Square $262.50. Of that, $87.50 was finance charges.
+R0160992|I need groceries|use my SNAP|cook for myself|A 75-year-old man spent $48.65 in SNAP at Pennywell Discount Grocery – Southgate and has $280.57 left.
+R0161063|the rent is due|pay what I can today|stay in my home|A woman living on SSI paid $157.70 of her $309.00 rent to the Medianville Housing Authority. She is $151.30 short.
+R0161746|something I bought does not work out|take it back|have the money for something else|Threadline Outlet – Highland Meadows refunded a bookkeeper $130.71.
+R0161877|I save with a circle of people I trust|put in my share|have a larger sum when my turn comes|A training specialist paid $100 into a savings circle. It was the first of ten rounds.
+R0164400|I run my spending through a prepaid card|load cash at the pharmacy|pay for things with the card|A baggage handler loaded $141 at Linden Pharmacy – Riverfront and paid a $5.95 fee.
+R0164496|clients pay me by card|have the payments settle|keep my own practice paid up|An attorney took in $2,599.96 from clients and paid $75.70 in card fees.
+R0166219|my toll balance runs low|have it reload on its own|keep driving without stopping to pay|A teaching assistant's toll account reloaded with $25.00 from a credit card.
+R0169187|I am between stops and hungry|get something fast|keep my evening moving|A security guard and mother spent $13.51 at Burger Depot – Sycamore Ridge.
+R0170276|I owe a friend money|send it from my phone|settle up|A 20-year-old server sent a friend $18.00 through an app.
+R0170880|the shop closes for the day|have the card sales come in|pay for what I sold|A 28-year-old shop owner took in $1,554.17 for the day and paid $45.37 in card fees.
+R0172069|the offering plate comes around|give what I can|be part of my church|A single mother with no income on record gave $10.00 at New Hebron AME Church (Lakeshore).
+R0172154|someone in my family is in jail|put money on their account|help them keep in touch|An administrative assistant sent $40.00 through ConnectInside. The fee was $8.95.
+R0173354|I stop at the gas station on the way home|buy a few lottery tickets|have a chance at something big|A construction laborer spent $20.00 in cash on tickets at Lantern Fuel & Go – Dunmore.
+R0173473|I need books for my classes|order them this evening|be ready to study|A 19-year-old student ordered $87.22 of textbooks from Shopvale.
+R0173645|the offering plate comes around at the midweek service|give by check|support my church|A 34-year-old man gave $100.00 at Redeemer Lutheran Church (Hospital Hill).
+R0174005|the offering plate comes around at the midweek service|put in what I can|help keep the church going|A 64-year-old woman drove 55 miles there and back to Emmanuel Assembly and gave $25.00.
+R0175033|I feel sick and it cannot wait|be seen at urgent care|start feeling better|A preschool teacher paid $70.00 for a visit to PromptCare Urgent Care – Eastgate, and her plan paid $125.09. It was 34 miles there and back.
+R0175202|my family needs someone with my granddaughter|drive over and stay with her|help the family out|A server drove 63 miles there and back to spend about two hours with his 14-year-old granddaughter.
+R0175786|the workday is over|sit down at a restaurant|sit back for an hour|An operations manager spent $29.41 with tip at The Crooked Acorn (Dunmore Square), after a 14-minute wait.
+R0176663|I need groceries|use up the last of my SNAP|have something to cook|A 63-year-old man spent his last $13.48 in SNAP at Stonebridge Natural Grocer, 32 miles there and back.
+R0177232|the offering plate comes around|give to my church|help it carry on|A 28-year-old man gave $50.00 by check at Iglesia Monte Sion (Tolliver Valley).
+R0178330|the boat payment comes due|pay it online|keep the boat|A legal secretary paid $318.00 on a boat loan from Three Forks Credit Union – Midtown.
+R0179231|the car needs gas|fill up on the way|get where I am going|The card was declined for $41.38 of gas at Lantern Fuel & Go – Dunmore Square. There was not enough in the account.
+R0180922|someone at home needs my care|get the housework and laundry done|make her day easier|A 62-year-old man spent 26 minutes on housework and laundry for the 42-year-old he cares for at home. It is unpaid.
+R0181970|I am scammed out of $312|report it to my credit union|have a chance of getting it back|A 38-year-old woman called Three Forks Credit Union – Midtown, and a claim is open.
+R0182234|my SNAP does not cover the full cart|pay the rest with my debit card|have enough food in the house|A 68-year-old woman paid $45.31 at Fox Hollow Butcher & Provisions for what SNAP did not cover.
+R0182441|I sign up to volunteer|get there after work|keep my promise|An assembler had to put off a volunteer shift when his workday ran long.
+R0184205|I sign up to volunteer|still make my shift|do something for others|A truck driver's day ran long, so his volunteer shift will wait for another day.
+R0184407|the offering plate comes around at the midweek service|give my share|support my church|A 78-year-old woman gave $100.00 by check at Covenant United Methodist Church.
+R0187091|I stop at the gas station|pick up some lottery tickets|dream a little|A mail carrier, a veteran, spent $20.00 on lottery tickets at Lantern Fuel & Go – Midtown.
+R0187926|I am out of work|send out applications tonight|get back to earning|A 42-year-old man spent 75 minutes sending three job applications online.
+R0188322|the phone bill comes|pay it by check|keep the line on|An executive's household mailed Vireo Wireless a check for $57.06, plus 78 cents for the stamp.
+R0188752|the car payment comes due|pay it online|keep the loan on track|A 68-year-old property tax assessor paid $555.41 on a car loan from First Medianville Bank.
+R0190092|I get hungry and live close by|get it at the burger place|have a hot meal|A 66-year-old woman spent $15.46 at Burger Depot – Dunmore, just down the road.
+R0190592|the association dues come up|mail a check|stay current on the house|A software developer mailed $110.00 in homeowner association dues, plus 78 cents for the stamp.
+R0191276|my paycheck looks low|add up my hours|see what I am owed|A medical receptionist's check was $1,635.57 before taxes. Her hours came to $1,844.47, so it was $208.90 short.
+R0191749|I have a little to spare this month|move it to savings|be ready for a surprise|A 63-year-old retiree moved $250 into savings at Three Forks Credit Union – Midtown.
+R0193352|I am scammed out of $293|tell the bank|get the money back if I can|A shift supervisor spent 40 minutes on the phone with First Medianville Bank – Courthouse Square. A claim is open.
+R0194581|I need dinner after class|eat in the dining hall|get back to my evening|An 18-year-old student used $9.85 of his semester meal plan at Wexley College.
+R0195055|I need groceries and have no car|take the bus|get to the store|A production worker paid a $1.50 fare for a grocery run. The other $7.77 of the ride's cost was public money.
+R0195214|I am short of cash this week|get an advance on my phone|cover what cannot wait|A 61-year-old woman who is out of work took a $150 advance from PaySooner and paid $3.49 to get it right away.
+R0195937|my family needs someone with my grandson tonight|stay with him|give his mother the evening|A man spent about two hours with his 5-year-old grandson, 28 miles there and back.
+R0196141|the boat payment comes due|pay it from my phone or computer|keep our boat|An operations manager paid $392.00 online on a boat loan from Three Forks Credit Union – Midtown.
+R0196852|the lot rent is due|pay it online|keep our home where it is|A 65-year-old man paid Maplewood Property Group $500.00 for the lot his family's home stands on.
+R0197331|I find something online|order it|have it sent to me|A car wash attendant's $19.62 Shopvale order was declined because the bank flagged it for review.
+R0199048|I have some time to myself|buy something small online|unwind this evening|A rideshare and delivery driver spent $21.39 on PlayOrbit.
+R0199927|the boat payment comes due|pay it over the phone|have it in on time|An industrial electrician paid $318.00 on a boat loan. Paying by phone cost another $5.95.
+R0200174|my family needs someone with my grandson tonight|be there for him|take some weight off his mother|A management consultant spent the evening's first hour or so with his 11-year-old grandson.
+R0201159|I need some cash|walk to the bank machine|have it for tomorrow|A mover walked to First Medianville Bank – Courthouse Square and withdrew $100.
+R0202952|I am looking for a new place to live|apply for an apartment|have a chance at it|A 97-year-old woman paid Dunmore Square Rentals $75.00 to apply. The fee is not refunded either way.
+R0204184|I finish my gig work for the day|cash out tonight|have the money now|A rideshare and delivery driver moved $158.95 from Rydeline to the bank for an 85-cent fee.
+R0204722|I find an apartment I like|get my application in|be considered for it|A mechanical engineer spent 41 minutes on an application to Dunmore Square Rentals and paid the $50.00 fee, which is not refunded.
+R0206839|someone does a job around the house|pay from my phone|thank them right away|A plumber sent $210.00 to a 23-year-old for work around the house.
+R0208286|the club bill comes|pay it online|keep our membership|A telecom equipment technician paid Stonebridge Country Club $934.83 for the month's dues and dining minimum.
+R0208622|one of my tickets wins|cash it at the counter|treat myself to something|Lantern Fuel & Go – Lakeshore paid a real estate broker $60 in cash on a winning ticket.
+R0209482|my pet's license runs out|renew it from home|keep my pet's tag current|A physician renewed a pet license with the city: $15.00, plus $1.50 for paying online.
+R0211776|I am filing for divorce|hire a lawyer|protect my share|A financial analyst paid a $5,000.00 retainer to Redcloud & Partners LLP by credit card.
+R0212943|someone I care about needs money|send it from my phone|help from a distance|A $268.00 transfer was declined. There was not enough in the linked account.
+R0214734|I finish my deliveries for the day|cash out right away|have the money tonight|A project manager moved $43.86 from Zipmeal to the bank for an 85-cent fee.
+R0217591|my family lives somewhere else|send them money tonight|help them out|A retail supervisor sent $53.00 to family outside Medianville through an app.
+R0217893|the store closes for the day|have the card sales deposited|pay suppliers and staff|Tallgrass Farm & Ranch Supply – Dunmore had $3,464.82 in card sales and received $3,400.68 after fees.
+R0217979|I am paying back an advance on my shop's sales|have today's share come out|finish paying it off|TillStream Merchant Services took $256.39, 10% of the day's card sales at Slice Wagon Pizza – Old Depot.

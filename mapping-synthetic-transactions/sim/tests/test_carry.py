@@ -13,11 +13,12 @@ from medianville_sim.carry import LINK_COLS, Carry
 # organizations renamed and a helped pattern added to every block (text and block columns only). The next-run prep (Dec 23)
 # re-pins all three: the help records' text fits their time, mode and age, family money after a bill shortfall, and sick
 # children covered by a relative or neighbor (both on from Dec 23, Jason). The Dec 24 rebuild re-pins all three again: every
-# waiting switch is on (decision 5.19).
+# waiting switch is on (decision 5.19). The practice of the final rebuild (Dec 27) re-pins all three: simulator v3 is on. The final rebuild (Dec 28)
+# re-pins them once more: lottery spending, one place at a time, SSI against pay, and visits kept at the organization planned.
 ONE_DAY_SHA256 = {
-    "records.csv": "1f17fa76ac7aa109670972dad1ec6ebaea3a491aedbf8ff537212de66d35625f",
-    "household_ledger.csv": "d835340b1b306c76fb7be710e4c9c9314843b13752971aff669248738478bfc1",
-    "summary.md": "fad3b6190a418d4201739fa3f6a675ca93eedd9291441b8b46c4b882e7742f6d",
+    "records.csv": "64bddc2b109c8bbfbe779f9cc7fccd228be45f3ad57c5333c3a5dd0ffc24f936",
+    "household_ledger.csv": "582cdaf242c2f7df0a6880804caffe5c42a0d19d17d711fec360922a0966a0e9",
+    "summary.md": "6664547c41c2074339669977b6b7c353cd40d9f9e5914312d9346e84dc9bffe6",
 }
 
 

@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from .config import (DISTRICTS, DSHARE, DIST, SECTORS, SEC_AFF, SEC_DIST, SEC_YOUNG, SEC_OLD, UNION, CADENCE,
-                     PAY_WEEKDAY, OCC, GENERATIONS, SS_AVG_RETIRED, SS_AVG_DISABLED, SSI_FBR, SNAP_MAX,
+                     PAY_WEEKDAY, OCC, GENERATIONS, SS_AVG_RETIRED, SS_AVG_DISABLED, SSI_FBR, SSI_FBR_COUPLE, SNAP_MAX,
                      POVERTY_BASE, POVERTY_STEP, TRANSIT_SERVED)
 from . import config as C
 
@@ -45,13 +45,19 @@ class Person:
         self.k401 = self.prem = 0.0
         self.lunch, self.shift, self.cm, self.night = None, [], 0, False
 
+    @property
+    def has_job(self):
+        """Holds a job or works for themselves, whether or not today is a workday (works is today's)."""
+        return self.emp.startswith("employed") or self.emp == "self_employed"
+
 
 class Household:
     __slots__ = ("hid", "district", "htype", "members", "income", "alice", "banked", "tenure", "housing_cost", "vehicles",
                  "internet", "lang", "notes", "lep", "immigrant", "recent", "race", "z", "wallets", "bills", "snap",
                  "snap_day", "wic", "wic_day", "tanf", "tanf_day", "subsidized", "mortgage", "escrow", "hoa", "ev", "gq",
                  "fragile", "landlord", "rent_day", "head", "adults", "kids", "pov_ratio", "cs", "util_incl", "gasheat",
-                 "washer", "mobile_home", "ccdf", "liheap", "pets", "snap_bal", "wic_bal", "flags", "late_rent", "facility", "tloan")
+                 "washer", "mobile_home", "ccdf", "liheap", "pets", "snap_bal", "wic_bal", "flags", "late_rent", "facility", "tloan",
+                 "credit", "has_card", "liquid", "assets")
 
     def __init__(self, hid, district, htype):
         self.hid, self.district, self.htype = hid, district, htype
@@ -69,6 +75,7 @@ class Household:
         self.tloan = None   # an open auto title loan (v2; finance.open_title_loans)
         self.head, self.adults, self.kids = None, [], []
         self.pov_ratio = 1.0
+        self.credit, self.has_card, self.liquid, self.assets = 1.0, None, 1.0, None      # simulator v3 (people_v3.money)
         self.util_incl = self.gasheat = self.washer = self.mobile_home = self.ccdf = self.liheap = False
         self.pets = 0
         self.snap_bal = self.wic_bal = 0.0
@@ -127,6 +134,28 @@ def generation(by):
         if by >= y:
             return g
     return "greatest"
+
+
+def ssi_counts(m):
+    """The part of a person's monthly income that SSI counts: all but $20 of benefits, pensions and the like, and half the pay
+    above $65."""
+    return max(0.0, m.ss + m.pension + m.va + m.ui + m.inv - 20) + max(0.0, (m.wage / 12.0 - 65) / 2)
+
+
+def over_ssi_limit(H, p):
+    """True where the income SSI counts leaves no benefit: the person's own, a husband's or wife's, and a child's parents' (Social
+    Security calls it deeming), after an allowance for the parents and for each brother and sister. Other relatives' income
+    doesn't count, so an adult child or a parent can get SSI in a well-paid home."""
+    couple = [m for m in H.members if m.rel in ("head", "spouse")]
+    pair = len(couple) > 1
+    if ssi_counts(p) >= SSI_FBR:
+        return True
+    if p.rel in ("head", "spouse") and pair:
+        return sum(ssi_counts(m) for m in couple) >= SSI_FBR_COUPLE
+    if p.rel == "child":
+        kids = sum(m.rel == "child" for m in H.members) - 1
+        return sum(ssi_counts(m) for m in couple) - (SSI_FBR_COUPLE if pair else SSI_FBR) - kids * (SSI_FBR_COUPLE - SSI_FBR) >= SSI_FBR
+    return False
 
 
 def build_population(sim):
@@ -195,94 +224,100 @@ def build_population(sim):
     def osex(s):
         return ("F" if s == "M" else "M") if rng.random() > .015 else s
 
-    types = list(TYPE_W)
-    for d in DISTRICTS:
-        tws = [tw[d][t] for t in types]
-        for _ in range(counts[d]):
-            t = rng.choices(types, tws)[0]
-            H = Household("H%05d" % (len(HH) + 1), d, t)
-            HH.append(H)
-            a = head_age(t, d)
-            if t in ("married_kids", "cohab_kids"):
-                hs = "M" if rng.random() < .55 else "F"
-                h = person(H, a, hs, "head")
-                ss = osex(hs)
-                sp = person(H, a + int(rng.gauss(-1.5 if hs == "M" else 1.5, 3)), ss, "spouse" if t == "married_kids" else "unmarried_partner")
-                sp.age = max(18, sp.age)
-                ma = h.age if hs == "F" else sp.age
-                n = rng.choices([1, 2, 3, 4, 5], [.40, .39, .15, .045, .015])[0] if t == "married_kids" else rng.choices([1, 2, 3], [.5, .33, .17])[0]
-                kids_for(H, ma, n)
-                if t == "married_kids" and ma >= 42 and rng.random() < .22:
-                    person(H, min(ma - 19, rng.randint(18, 22)), rng.choice("MF"), "adult_child")
-            elif t == "married_nokids":
-                hs = "M" if rng.random() < .55 else "F"
-                h = person(H, a, hs, "head")
-                sp = person(H, a + int(rng.gauss(-1.5 if hs == "M" else 1.5, 3.5)), osex(hs), "spouse")
-                sp.age = max(18, sp.age)
-            elif t == "single_parent":
-                hs = "F" if rng.random() < .80 else "M"
-                h = person(H, a, hs, "head")
-                kids_for(H, a if hs == "F" else a - 2, rng.choices([1, 2, 3, 4], [.50, .31, .13, .06])[0])
-            elif t == "alone":
-                pf = .67 if a >= 75 else (.58 if a >= 65 else .46)
-                person(H, a, "F" if rng.random() < pf else "M", "head")
-            elif t == "roommates":
-                hs = rng.choice("MF")
-                person(H, a, hs, "head")
-                if rng.random() < .45:
-                    person(H, max(18, a + int(rng.gauss(0, 3))), osex(hs) if rng.random() < .9 else hs, "unmarried_partner")
-                else:
-                    for _i in range(rng.choices([1, 2, 3], [.62, .26, .12])[0]):
-                        person(H, max(18, a + int(rng.gauss(0, 4))), rng.choice("MF"), "roommate")
-            elif t == "multigen":
-                if rng.random() < .55:
+    v3 = sim.cfg.get("V3_PEOPLE")
+    if v3:
+        from . import people_v3 as V3
+        sim.new_household = lambda d, t: Household("H%05d" % (len(HH) + 1), d, t)
+        V3.skeletons(sim, HH, person, counts, TYPE_D, RACE_D, agew)
+    else:
+        types = list(TYPE_W)
+        for d in DISTRICTS:
+            tws = [tw[d][t] for t in types]
+            for _ in range(counts[d]):
+                t = rng.choices(types, tws)[0]
+                H = Household("H%05d" % (len(HH) + 1), d, t)
+                HH.append(H)
+                a = head_age(t, d)
+                if t in ("married_kids", "cohab_kids"):
+                    hs = "M" if rng.random() < .55 else "F"
+                    h = person(H, a, hs, "head")
+                    ss = osex(hs)
+                    sp = person(H, a + int(rng.gauss(-1.5 if hs == "M" else 1.5, 3)), ss, "spouse" if t == "married_kids" else "unmarried_partner")
+                    sp.age = max(18, sp.age)
+                    ma = h.age if hs == "F" else sp.age
+                    n = rng.choices([1, 2, 3, 4, 5], [.40, .39, .15, .045, .015])[0] if t == "married_kids" else rng.choices([1, 2, 3], [.5, .33, .17])[0]
+                    kids_for(H, ma, n)
+                    if t == "married_kids" and ma >= 42 and rng.random() < .22:
+                        person(H, min(ma - 19, rng.randint(18, 22)), rng.choice("MF"), "adult_child")
+                elif t == "married_nokids":
+                    hs = "M" if rng.random() < .55 else "F"
+                    h = person(H, a, hs, "head")
+                    sp = person(H, a + int(rng.gauss(-1.5 if hs == "M" else 1.5, 3.5)), osex(hs), "spouse")
+                    sp.age = max(18, sp.age)
+                elif t == "single_parent":
+                    hs = "F" if rng.random() < .80 else "M"
+                    h = person(H, a, hs, "head")
+                    kids_for(H, a if hs == "F" else a - 2, rng.choices([1, 2, 3, 4], [.50, .31, .13, .06])[0])
+                elif t == "alone":
+                    pf = .67 if a >= 75 else (.58 if a >= 65 else .46)
+                    person(H, a, "F" if rng.random() < pf else "M", "head")
+                elif t == "roommates":
                     hs = rng.choice("MF")
                     person(H, a, hs, "head")
-                    if rng.random() < .5:
-                        person(H, a + int(rng.gauss(0, 3)), osex(hs), "spouse")
-                    ca = max(19, a - rng.randint(20, 32))
-                    cs = rng.choice("MF")
-                    person(H, ca, cs, "adult_child")
-                    if rng.random() < .35:
-                        person(H, max(19, ca + int(rng.gauss(0, 3))), osex(cs), "child_in_law")
-                    for k in kids_for(H, ca, rng.choices([1, 2, 3], [.5, .35, .15])[0]):
-                        k.rel = "grandchild"
-                else:
-                    a2 = rng.randint(31, 50)
+                    if rng.random() < .45:
+                        person(H, max(18, a + int(rng.gauss(0, 3))), osex(hs) if rng.random() < .9 else hs, "unmarried_partner")
+                    else:
+                        for _i in range(rng.choices([1, 2, 3], [.62, .26, .12])[0]):
+                            person(H, max(18, a + int(rng.gauss(0, 4))), rng.choice("MF"), "roommate")
+                elif t == "multigen":
+                    if rng.random() < .55:
+                        hs = rng.choice("MF")
+                        person(H, a, hs, "head")
+                        if rng.random() < .5:
+                            person(H, a + int(rng.gauss(0, 3)), osex(hs), "spouse")
+                        ca = max(19, a - rng.randint(20, 32))
+                        cs = rng.choice("MF")
+                        person(H, ca, cs, "adult_child")
+                        if rng.random() < .35:
+                            person(H, max(19, ca + int(rng.gauss(0, 3))), osex(cs), "child_in_law")
+                        for k in kids_for(H, ca, rng.choices([1, 2, 3], [.5, .35, .15])[0]):
+                            k.rel = "grandchild"
+                    else:
+                        a2 = rng.randint(31, 50)
+                        hs = rng.choice("MF")
+                        person(H, a2, hs, "head")
+                        if rng.random() < .7:
+                            person(H, a2 + int(rng.gauss(0, 3)), osex(hs), "spouse")
+                        kids_for(H, a2, rng.choices([1, 2, 3], [.4, .4, .2])[0])
+                        pa = a2 + rng.randint(22, 33)
+                        person(H, pa, "F" if rng.random() < .68 else "M", "parent")
+                        if rng.random() < .3:
+                            person(H, pa + int(rng.gauss(1, 3)), "M", "parent")
+                elif t == "adult_child":
                     hs = rng.choice("MF")
-                    person(H, a2, hs, "head")
-                    if rng.random() < .7:
-                        person(H, a2 + int(rng.gauss(0, 3)), osex(hs), "spouse")
-                    kids_for(H, a2, rng.choices([1, 2, 3], [.4, .4, .2])[0])
-                    pa = a2 + rng.randint(22, 33)
-                    person(H, pa, "F" if rng.random() < .68 else "M", "parent")
-                    if rng.random() < .3:
-                        person(H, pa + int(rng.gauss(1, 3)), "M", "parent")
-            elif t == "adult_child":
-                hs = rng.choice("MF")
-                person(H, a, hs, "head")
-                if rng.random() < .68:
-                    person(H, a + int(rng.gauss(0, 3)), osex(hs), "spouse")
-                for _i in range(1 if rng.random() < .75 else 2):
-                    person(H, min(38, max(18, a - rng.randint(20, 36))), rng.choice("MF"), "adult_child")
-                if rng.random() < .2 and a < 60:
-                    person(H, rng.randint(12, 17), rng.choice("MF"), "child")
-            else:  # other_family
-                v = rng.random()
-                if v < .38:      # grandparent(s) raising grandchildren
-                    a = max(a, rng.randint(52, 72))
-                    hs = "F" if rng.random() < .65 else "M"
                     person(H, a, hs, "head")
-                    if rng.random() < .5:
+                    if rng.random() < .68:
                         person(H, a + int(rng.gauss(0, 3)), osex(hs), "spouse")
-                    for _i in range(rng.choice([1, 1, 2])):
-                        person(H, rng.randint(2, 16), rng.choice("MF"), "grandchild")
-                else:           # siblings or other relatives
-                    person(H, a, rng.choice("MF"), "head")
-                    for _i in range(rng.choice([1, 1, 2])):
-                        person(H, max(18, a + int(rng.gauss(0, 6))), rng.choice("MF"), "sibling" if v < .8 else "other_relative")
-            for p in H.members:
-                p.age = max(0, min(101, p.age))
+                    for _i in range(1 if rng.random() < .75 else 2):
+                        person(H, min(38, max(18, a - rng.randint(20, 36))), rng.choice("MF"), "adult_child")
+                    if rng.random() < .2 and a < 60:
+                        person(H, rng.randint(12, 17), rng.choice("MF"), "child")
+                else:  # other_family
+                    v = rng.random()
+                    if v < .38:      # grandparent(s) raising grandchildren
+                        a = max(a, rng.randint(52, 72))
+                        hs = "F" if rng.random() < .65 else "M"
+                        person(H, a, hs, "head")
+                        if rng.random() < .5:
+                            person(H, a + int(rng.gauss(0, 3)), osex(hs), "spouse")
+                        for _i in range(rng.choice([1, 1, 2])):
+                            person(H, rng.randint(2, 16), rng.choice("MF"), "grandchild")
+                    else:           # siblings or other relatives
+                        person(H, a, rng.choice("MF"), "head")
+                        for _i in range(rng.choice([1, 1, 2])):
+                            person(H, max(18, a + int(rng.gauss(0, 6))), rng.choice("MF"), "sibling" if v < .8 else "other_relative")
+                for p in H.members:
+                    p.age = max(0, min(101, p.age))
 
     # ---------- 2. group quarters (each resident is a one-person unit flagged in household_type)
     for kind, d, n, fac in GQ_PLAN:
@@ -305,268 +340,275 @@ def build_population(sim):
                 person(H, rng.randint(19, 60), "M" if rng.random() < .6 else "F", "resident")
 
     # ---------- 3. race, language, latent SES, disability, education, veteran
-    LANG_ASIAN = ["Chinese", "Vietnamese", "Tagalog", "Korean", "Hindi", "Gujarati", "Nepali"]
-    for H in HH:
-        d = H.district
-        H.race = rng.choices(RACES, RACE_D[d])[0]
-        H.z = rng.gauss(Z_D[d], 1.15 if d == "D1" else 1.0)
-        if H.gq == "college_dorm":
-            H.z = rng.gauss(.4, .8)
-        elif H.gq in ("jail", "shelter", "group_home", "residential_treatment"):
-            H.z = rng.gauss(-1.0, .7)
-        r = rng.random()
-        if H.race == "hispanic":
-            H.lang = "Spanish" if r < .52 else "English"
-        elif H.race == "asian_non_hispanic":
-            H.lang = rng.choice(LANG_ASIAN) if r < .55 else "English"
-        elif H.race == "white_non_hispanic":
-            H.lang = rng.choice(["Russian", "Arabic", "Polish", "Portuguese", "Ukrainian", "Bosnian"]) if r < .035 else "English"
-        elif H.race == "black_non_hispanic":
-            H.lang = rng.choice(["Haitian Creole", "French", "Amharic", "Somali", "Swahili"]) if r < .07 else "English"
-        else:
-            H.lang = rng.choice(["Spanish", "Arabic", "Karen", "Marshallese"]) if r < .08 else "English"
-        if H.gq and H.gq != "shelter":
-            H.lang = "English" if rng.random() < .95 else H.lang
-        if H.lang != "English":
-            H.lep = rng.random() < .30
-            H.immigrant = rng.random() < .80
-            H.recent = H.immigrant and rng.random() < .16
-        else:
-            H.immigrant = rng.random() < .045
-            H.recent = H.immigrant and rng.random() < .06
-        for p in H.members:
-            p.race = H.race
-            if p.rel in ("spouse", "unmarried_partner", "roommate", "child_in_law") and rng.random() < (.12 if p.rel != "roommate" else .45):
-                p.race = rng.choices(RACES, RACE_D[d])[0]
-        if len({p.race for p in H.members if p.rel in ("head", "spouse", "unmarried_partner")}) > 1:
-            for p in H.members:
-                if p.rel in ("child", "grandchild"):
-                    p.race = "multiracial_or_other"
-    cuts = [-1.31, -.372, .113, .358, 1.103]
-    for H in HH:
-        for p in H.members:
-            a = p.age
-            pd = tbl(DIS_AGE, a) * (1.35 if H.z < -.8 else (.75 if H.z > .8 else 1))
-            if H.gq in ("nursing_home", "assisted_living"):
-                pd = .97
-            elif H.gq == "group_home":
-                pd = 1.0
-            elif H.gq in ("shelter", "residential_treatment"):
-                pd = .42
-            if rng.random() < pd:
-                if a < 18:
-                    p.dis = rng.choices(["cognitive", "hearing", "vision", "ambulatory", "self_care"], [.62, .1, .1, .1, .08])[0]
-                elif a < 65:
-                    p.dis = rng.choices(["cognitive", "ambulatory", "independent_living", "hearing", "vision", "self_care", "multiple"], [.30, .26, .12, .10, .08, .04, .10])[0]
-                else:
-                    p.dis = rng.choices(["ambulatory", "hearing", "independent_living", "cognitive", "vision", "self_care", "multiple"], [.32, .20, .13, .10, .07, .06, .12])[0]
-                if H.gq == "nursing_home":
-                    p.dis = rng.choice(["self_care", "multiple", "cognitive", "ambulatory"])
-                elif H.gq == "group_home":
-                    p.dis = rng.choice(["cognitive", "cognitive", "independent_living", "multiple"])
+    if v3:
+        V3.traits(sim, HH, RACE_D, Z_D)
+        sim.zmean = sum(H.z for H in HH) / len(HH)
+    else:
+        LANG_ASIAN = ["Chinese", "Vietnamese", "Tagalog", "Korean", "Hindi", "Gujarati", "Nepali"]
+        for H in HH:
+            d = H.district
+            H.race = rng.choices(RACES, RACE_D[d])[0]
+            H.z = rng.gauss(Z_D[d], 1.15 if d == "D1" else 1.0)
+            if H.gq == "college_dorm":
+                H.z = rng.gauss(.4, .8)
+            elif H.gq in ("jail", "shelter", "group_home", "residential_treatment"):
+                H.z = rng.gauss(-1.0, .7)
+            r = rng.random()
+            if H.race == "hispanic":
+                H.lang = "Spanish" if r < .52 else "English"
+            elif H.race == "asian_non_hispanic":
+                H.lang = rng.choice(LANG_ASIAN) if r < .55 else "English"
+            elif H.race == "white_non_hispanic":
+                H.lang = rng.choice(["Russian", "Arabic", "Polish", "Portuguese", "Ukrainian", "Bosnian"]) if r < .035 else "English"
+            elif H.race == "black_non_hispanic":
+                H.lang = rng.choice(["Haitian Creole", "French", "Amharic", "Somali", "Swahili"]) if r < .07 else "English"
             else:
-                p.dis = "none"
-            if a >= 18:
-                e = .72 * H.z + .69 * rng.gauss(0, 1) + (.12 if 25 <= a < 45 else (-.15 if a >= 70 else 0))
-                lvl = sum(1 for c in cuts if e > c)
-                if a < 22:
-                    lvl = min(lvl, 2)
-                elif a < 24:
-                    lvl = min(lvl, 4)
-                if H.gq == "college_dorm":
-                    lvl = 2
-                elif H.gq in ("group_home", "shelter", "residential_treatment", "jail"):
-                    lvl = min(lvl, 2)
-                p.edu = lvl
-            pv = 0.0
-            if a >= 18:
-                if p.sex == "M":
-                    pv = .30 if a >= 75 else (.20 if a >= 65 else (.075 if a >= 35 else .025))
+                H.lang = rng.choice(["Spanish", "Arabic", "Karen", "Marshallese"]) if r < .08 else "English"
+            if H.gq and H.gq != "shelter":
+                H.lang = "English" if rng.random() < .95 else H.lang
+            if H.lang != "English":
+                H.lep = rng.random() < .30
+                H.immigrant = rng.random() < .80
+                H.recent = H.immigrant and rng.random() < .16
+            else:
+                H.immigrant = rng.random() < .045
+                H.recent = H.immigrant and rng.random() < .06
+            for p in H.members:
+                p.race = H.race
+                if p.rel in ("spouse", "unmarried_partner", "roommate", "child_in_law") and rng.random() < (.12 if p.rel != "roommate" else .45):
+                    p.race = rng.choices(RACES, RACE_D[d])[0]
+            if len({p.race for p in H.members if p.rel in ("head", "spouse", "unmarried_partner")}) > 1:
+                for p in H.members:
+                    if p.rel in ("child", "grandchild"):
+                        p.race = "multiracial_or_other"
+        cuts = [-1.31, -.372, .113, .358, 1.103]
+        for H in HH:
+            for p in H.members:
+                a = p.age
+                pd = tbl(DIS_AGE, a) * (1.35 if H.z < -.8 else (.75 if H.z > .8 else 1))
+                if H.gq in ("nursing_home", "assisted_living"):
+                    pd = .97
+                elif H.gq == "group_home":
+                    pd = 1.0
+                elif H.gq in ("shelter", "residential_treatment"):
+                    pd = .42
+                if rng.random() < pd:
+                    if a < 18:
+                        p.dis = rng.choices(["cognitive", "hearing", "vision", "ambulatory", "self_care"], [.62, .1, .1, .1, .08])[0]
+                    elif a < 65:
+                        p.dis = rng.choices(["cognitive", "ambulatory", "independent_living", "hearing", "vision", "self_care", "multiple"], [.30, .26, .12, .10, .08, .04, .10])[0]
+                    else:
+                        p.dis = rng.choices(["ambulatory", "hearing", "independent_living", "cognitive", "vision", "self_care", "multiple"], [.32, .20, .13, .10, .07, .06, .12])[0]
+                    if H.gq == "nursing_home":
+                        p.dis = rng.choice(["self_care", "multiple", "cognitive", "ambulatory"])
+                    elif H.gq == "group_home":
+                        p.dis = rng.choice(["cognitive", "cognitive", "independent_living", "multiple"])
                 else:
-                    pv = .016 if a < 65 else .012
-            p.vet = rng.random() < pv
+                    p.dis = "none"
+                if a >= 18:
+                    e = .72 * H.z + .69 * rng.gauss(0, 1) + (.12 if 25 <= a < 45 else (-.15 if a >= 70 else 0))
+                    lvl = sum(1 for c in cuts if e > c)
+                    if a < 22:
+                        lvl = min(lvl, 2)
+                    elif a < 24:
+                        lvl = min(lvl, 4)
+                    if H.gq == "college_dorm":
+                        lvl = 2
+                    elif H.gq in ("group_home", "shelter", "residential_treatment", "jail"):
+                        lvl = min(lvl, 2)
+                    p.edu = lvl
+                pv = 0.0
+                if a >= 18:
+                    if p.sex == "M":
+                        pv = .30 if a >= 75 else (.20 if a >= 65 else (.075 if a >= 35 else .025))
+                    else:
+                        pv = .016 if a < 65 else .012
+                p.vet = rng.random() < pv
 
     # ---------- 4. employment
     adults = [p for p in PP if p.age >= 16]
-    base = []
-    for p in adults:
-        H = p.hh
-        q = tbl(EMP_AGE, p.age)
-        if p.edu is not None:
-            q += (.06 if p.edu == 5 else .04 if p.edu == 4 else (-.10 if p.edu == 0 else 0))
-        if p.sex == "F" and any(k.age < 5 for k in H.members) and p.rel in ("head", "spouse", "unmarried_partner", "adult_child"):
-            q -= .11
-        q += .035 * H.z
-        if p.age >= 80:     # very few people work past 80; almost none past 90
-            q = min(q, .030 if p.age < 85 else (.011 if p.age < 90 else .003))
-        if p.dis != "none":
-            q *= .22 if p.dis in ("self_care", "independent_living", "multiple") else .42
-        if H.gq in ("nursing_home", "assisted_living", "jail", "residential_treatment"):
-            q = 0.0
-        elif H.gq == "college_dorm":
-            q = .33
-        elif H.gq == "group_home":
-            q = .15
-        elif H.gq == "shelter":
-            q = .28
-        base.append(min(.985, max(0.0, q)))
-    target = .48 * len(PP)
-    lo, hi = -3.0, 3.0
-    arr = np.array(base)
-    lg = np.log(np.clip(arr, 1e-6, 1 - 1e-6) / (1 - np.clip(arr, 1e-6, 1 - 1e-6)))
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        s = (1 / (1 + np.exp(-(lg + mid))) * (arr > 0)).sum()
-        if s < target:
-            lo = mid
-        else:
-            hi = mid
-    pe = 1 / (1 + np.exp(-(lg + (lo + hi) / 2))) * (arr > 0)
-    u = nrg.random(len(adults))
-    emp = [p for p, a, b in zip(adults, pe, u) if b < a]
-    for p in emp:
-        a = p.age
-        ppt = .75 if a < 20 else .32 if a < 25 else .11 if a < 55 else .15 if a < 65 else .42
-        if p.sex == "F" and any(k.age < 13 for k in p.hh.members) and 25 <= a < 55:
-            ppt = .19
-        if p.hh.gq:
-            ppt = .9
-        p.ft = rng.random() > ppt
-        p.emp = "employed_full_time" if p.ft else "employed_part_time"
-    # sectors by iterative proportional fitting
-    codes = [c for c, _, _ in SECTORS]
-    A = np.zeros((len(emp), len(codes)))
-    for i, p in enumerate(emp):
-        e = p.edu if p.edu is not None else 0
-        d = p.hh.district
-        for j, c in enumerate(codes):
-            ew, fs = SEC_AFF[c]
-            w = ew[e] * (fs if p.sex == "F" else 1 - fs) * 2
-            w *= SEC_DIST.get(c, {}).get(d, 1.0)
-            if p.age < 25:
-                w *= SEC_YOUNG.get(c, 1.0)
-            elif p.age >= 55:
-                w *= SEC_OLD.get(c, 1.0)
-            if not p.ft and c in ("mfg", "constr", "mgmt", "util", "fin"):
-                w *= .35
-            A[i, j] = w
-    tgt = np.array([s for _, _, s in SECTORS])
-    tgt = tgt / tgt.sum() * len(emp)
-    wv = np.ones(len(codes))
-    for _ in range(25):
+    by_kind = sim.by_kind
+    if v3:
+        emp = V3.work(sim, HH, PP, adults)
+    else:
+        base = []
+        for p in adults:
+            H = p.hh
+            q = tbl(EMP_AGE, p.age)
+            if p.edu is not None:
+                q += (.06 if p.edu == 5 else .04 if p.edu == 4 else (-.10 if p.edu == 0 else 0))
+            if p.sex == "F" and any(k.age < 5 for k in H.members) and p.rel in ("head", "spouse", "unmarried_partner", "adult_child"):
+                q -= .11
+            q += .035 * H.z
+            if p.age >= 80:     # very few people work past 80; almost none past 90
+                q = min(q, .030 if p.age < 85 else (.011 if p.age < 90 else .003))
+            if p.dis != "none":
+                q *= .22 if p.dis in ("self_care", "independent_living", "multiple") else .42
+            if H.gq in ("nursing_home", "assisted_living", "jail", "residential_treatment"):
+                q = 0.0
+            elif H.gq == "college_dorm":
+                q = .33
+            elif H.gq == "group_home":
+                q = .15
+            elif H.gq == "shelter":
+                q = .28
+            base.append(min(.985, max(0.0, q)))
+        target = .48 * len(PP)
+        lo, hi = -3.0, 3.0
+        arr = np.array(base)
+        lg = np.log(np.clip(arr, 1e-6, 1 - 1e-6) / (1 - np.clip(arr, 1e-6, 1 - 1e-6)))
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            s = (1 / (1 + np.exp(-(lg + mid))) * (arr > 0)).sum()
+            if s < target:
+                lo = mid
+            else:
+                hi = mid
+        pe = 1 / (1 + np.exp(-(lg + (lo + hi) / 2))) * (arr > 0)
+        u = nrg.random(len(adults))
+        emp = [p for p, a, b in zip(adults, pe, u) if b < a]
+        for p in emp:
+            a = p.age
+            ppt = .75 if a < 20 else .32 if a < 25 else .11 if a < 55 else .15 if a < 65 else .42
+            if p.sex == "F" and any(k.age < 13 for k in p.hh.members) and 25 <= a < 55:
+                ppt = .19
+            if p.hh.gq:
+                ppt = .9
+            p.ft = rng.random() > ppt
+            p.emp = "employed_full_time" if p.ft else "employed_part_time"
+        # sectors by iterative proportional fitting
+        codes = [c for c, _, _ in SECTORS]
+        A = np.zeros((len(emp), len(codes)))
+        for i, p in enumerate(emp):
+            e = p.edu if p.edu is not None else 0
+            d = p.hh.district
+            for j, c in enumerate(codes):
+                ew, fs = SEC_AFF[c]
+                w = ew[e] * (fs if p.sex == "F" else 1 - fs) * 2
+                w *= SEC_DIST.get(c, {}).get(d, 1.0)
+                if p.age < 25:
+                    w *= SEC_YOUNG.get(c, 1.0)
+                elif p.age >= 55:
+                    w *= SEC_OLD.get(c, 1.0)
+                if not p.ft and c in ("mfg", "constr", "mgmt", "util", "fin"):
+                    w *= .35
+                A[i, j] = w
+        tgt = np.array([s for _, _, s in SECTORS])
+        tgt = tgt / tgt.sum() * len(emp)
+        wv = np.ones(len(codes))
+        for _ in range(25):
+            P = A * wv
+            P /= P.sum(1, keepdims=True)
+            wv *= tgt / P.sum(0)
         P = A * wv
         P /= P.sum(1, keepdims=True)
-        wv *= tgt / P.sum(0)
-    P = A * wv
-    P /= P.sum(1, keepdims=True)
-    cum = P.cumsum(1)
-    uu = nrg.random(len(emp))
-    sidx = (cum < uu[:, None]).sum(1).clip(0, len(codes) - 1)
-    for p, j in zip(emp, sidx):
-        p.sector = codes[j]
+        cum = P.cumsum(1)
+        uu = nrg.random(len(emp))
+        sidx = (cum < uu[:, None]).sum(1).clip(0, len(codes) - 1)
+        for p, j in zip(emp, sidx):
+            p.sector = codes[j]
 
-    by_kind = sim.by_kind
-    secorgs = {}
-    for o in sim.orgs:
-        if o.district == "EXT" or o.kind.startswith("school_") and o.kind != "school_district":
-            continue
-        for c in codes:
-            if o.sector == C.SECNAME[c]:
-                secorgs.setdefault(c, []).append(o)
-    OK = OCC_KINDS
-    outemp = by_kind["x_outemp"][0]
-    for p in emp:
-        H, c = p.hh, p.sector
-        e = p.edu if p.edu is not None else 0
-        occs = OCC[c]
-        ws = []
-        for (t, wg, w, me, sk, tip) in occs:
-            f = 1.0 if e >= me else (.04 if me - e >= 2 else .15)
-            if me <= 1 and e >= 4:
-                f *= .25
-            if p.age < 22 and wg > 60000:
-                f *= .1
-            ws.append(w * f)
-        t, wg, w, me, sk, tip = rng.choices(occs, ws)[0]
-        p.occ, p.sched, p.tipped = t, sk, bool(tip)
-        af = .72 if p.age < 20 else .82 if p.age < 25 else .92 if p.age < 30 else 1.0 if p.age < 40 else 1.06 if p.age < 55 else 1.04 if p.age < 65 else .92
-        sg = .42 if me >= 4 else .22
-        wage = wg * C.WAGE_SCALE * math.exp(rng.gauss(0, sg) + .13 * H.z) * af   # WAGE_SCALE pays ~14% above real pay on purpose; see config.py
-        if wg >= 130000 and rng.random() < .12:
-            wage *= rng.uniform(1.3, 2.6)
-        p.fte = wage
-        hrs = 1.0 if p.ft else rng.uniform(.35, .72)
-        p.seasonal = t in ("crop farmworker", "landscaping worker", "golf course groundskeeper", "landscaper", "lifeguard")
-        if p.seasonal:
-            hrs *= .8
-        p.wage = max(wage * hrs, 4500)
-        if c == "self":
-            p.emp = "self_employed"
-            p.org, p.cadence, p.wd = None, "irregular", H.district
-            p.gig = t == "rideshare and delivery driver"
-        else:
-            if rng.random() < .05 and not H.gq:
-                p.org, p.wd = outemp, "EXT"
+        secorgs = {}
+        for o in sim.orgs:
+            if o.district == "EXT" or o.kind.startswith("school_") and o.kind != "school_district":
+                continue
+            for c in codes:
+                if o.sector == C.SECNAME[c]:
+                    secorgs.setdefault(c, []).append(o)
+        OK = OCC_KINDS
+        outemp = by_kind["x_outemp"][0]
+        for p in emp:
+            H, c = p.hh, p.sector
+            e = p.edu if p.edu is not None else 0
+            occs = OCC[c]
+            ws = []
+            for (t, wg, w, me, sk, tip) in occs:
+                f = 1.0 if e >= me else (.04 if me - e >= 2 else .15)
+                if me <= 1 and e >= 4:
+                    f *= .25
+                if p.age < 22 and wg > 60000:
+                    f *= .1
+                ws.append(w * f)
+            t, wg, w, me, sk, tip = rng.choices(occs, ws)[0]
+            p.occ, p.sched, p.tipped = t, sk, bool(tip)
+            af = .72 if p.age < 20 else .82 if p.age < 25 else .92 if p.age < 30 else 1.0 if p.age < 40 else 1.06 if p.age < 55 else 1.04 if p.age < 65 else .92
+            sg = .42 if me >= 4 else .22
+            wage = wg * C.WAGE_SCALE * math.exp(rng.gauss(0, sg) + .13 * H.z) * af   # WAGE_SCALE pays ~14% above real pay on purpose; see config.py
+            if wg >= 130000 and rng.random() < .12:
+                wage *= rng.uniform(1.3, 2.6)
+            p.fte = wage
+            hrs = 1.0 if p.ft else rng.uniform(.35, .72)
+            p.seasonal = t in ("crop farmworker", "landscaping worker", "golf course groundskeeper", "landscaper", "lifeguard")
+            if p.seasonal:
+                hrs *= .8
+            p.wage = max(wage * hrs, 4500)
+            if c == "self":
+                p.emp = "self_employed"
+                p.org, p.cadence, p.wd = None, "irregular", H.district
+                p.gig = t == "rideshare and delivery driver"
             else:
-                kinds = OK.get(t)
-                cand = []
-                if kinds:
-                    for k in kinds:
-                        cand.extend(by_kind.get(k, []))
-                if not cand:
-                    cand = secorgs.get(c, [])
-                if t == "nanny":
-                    p.org = by_kind["x_customers"][0]
-                    p.wd = rng.choice(["D3", "D3", "D1", H.district])
+                if rng.random() < .05 and not H.gq:
+                    p.org, p.wd = outemp, "EXT"
                 else:
-                    wts = [o.size * (1.0 if o.district == H.district else math.exp(-DIST[(H.district, o.district)] / 16.0) + .04) for o in cand]
-                    p.org = rng.choices(cand, wts)[0]
-                    p.wd = p.org.district
-                    p.org.emp += 1
-            cw = CADENCE.get(c, CADENCE["default"])
-            p.cadence = rng.choices(["weekly", "biweekly", "semimonthly", "monthly"], cw)[0]
-            if p.cadence in ("weekly", "biweekly"):
-                p.payday = (rng.choices([x[1] for x in PAY_WEEKDAY], [x[0] for x in PAY_WEEKDAY])[0], rng.randint(0, 1))
-            elif p.cadence == "semimonthly":
-                p.payday = rng.choices([(15, 31), (1, 16), (5, 20), (3, 18)], [.60, .25, .12, .03])[0]
+                    kinds = OK.get(t)
+                    cand = []
+                    if kinds:
+                        for k in kinds:
+                            cand.extend(by_kind.get(k, []))
+                    if not cand:
+                        cand = secorgs.get(c, [])
+                    if t == "nanny":
+                        p.org = by_kind["x_customers"][0]
+                        p.wd = rng.choice(["D3", "D3", "D1", H.district])
+                    else:
+                        wts = [o.size * (1.0 if o.district == H.district else math.exp(-DIST[(H.district, o.district)] / 16.0) + .04) for o in cand]
+                        p.org = rng.choices(cand, wts)[0]
+                        p.wd = p.org.district
+                        p.org.emp += 1
+                cw = CADENCE.get(c, CADENCE["default"])
+                p.cadence = rng.choices(["weekly", "biweekly", "semimonthly", "monthly"], cw)[0]
+                if p.cadence in ("weekly", "biweekly"):
+                    p.payday = (rng.choices([x[1] for x in PAY_WEEKDAY], [x[0] for x in PAY_WEEKDAY])[0], rng.randint(0, 1))
+                elif p.cadence == "semimonthly":
+                    p.payday = rng.choices([(15, 31), (1, 16), (5, 20), (3, 18)], [.60, .25, .12, .03])[0]
+                else:
+                    p.payday = rng.choices([(1,), (31,), (15,)], [.45, .45, .10])[0]
+                p.union = rng.random() < UNION.get(c, .03) * (1.7 if t in ("public school teacher", "police officer", "firefighter", "mail carrier", "transit bus operator", "electrical lineworker", "electrician") else 1.0)
+            # stable shift slot
+            if sk in ("shift3",):
+                p.slot = rng.choices([1, 2, 3], [.52, .28, .20])[0]
+            elif sk == "shift12":
+                p.slot = rng.choices([1, 3], [.66, .34])[0]
+            elif sk == "night":
+                p.slot = 3
             else:
-                p.payday = rng.choices([(1,), (31,), (15,)], [.45, .45, .10])[0]
-            p.union = rng.random() < UNION.get(c, .03) * (1.7 if t in ("public school teacher", "police officer", "firefighter", "mail carrier", "transit bus operator", "electrical lineworker", "electrician") else 1.0)
-        # stable shift slot
-        if sk in ("shift3",):
-            p.slot = rng.choices([1, 2, 3], [.52, .28, .20])[0]
-        elif sk == "shift12":
-            p.slot = rng.choices([1, 3], [.66, .34])[0]
-        elif sk == "night":
-            p.slot = 3
-        else:
-            p.slot = 0
-        p.wsched = ("night" if p.slot == 3 or sk == "late" else "variable" if sk in ("var", "gig", "farm") else "fixed")
-        if c in ("retail", "food", "admin", "self", "trans", "arts") and p.age < 45 and not p.gig and rng.random() < .06:
-            p.gig = True     # side gig on top of main job
-    # everyone else
-    for p in adults:
-        if p.emp.startswith("employed") or p.emp == "self_employed":
-            continue
-        H, a = p.hh, p.age
-        if H.gq == "college_dorm":
-            p.emp, p.student = "student", "college"
-        elif H.gq in ("nursing_home", "assisted_living"):
-            p.emp = "retired"
-        elif H.gq == "jail":
-            p.emp = "not_in_labor_force"
-        elif a < 19:
-            p.emp = "student"
-        elif a < 25 and rng.random() < .42:
-            p.emp, p.student = "student", "college"
-        elif a >= 62 or (a >= 55 and rng.random() < .25):
-            p.emp = "retired"
-        elif p.dis != "none" and rng.random() < .7:
-            p.emp = "not_in_labor_force"
-        elif rng.random() < (.27 if a < 55 else .13):
-            p.emp = "unemployed"
-        else:
-            p.emp = "not_in_labor_force"
+                p.slot = 0
+            p.wsched = ("night" if p.slot == 3 or sk == "late" else "variable" if sk in ("var", "gig", "farm") else "fixed")
+            if c in ("retail", "food", "admin", "self", "trans", "arts") and p.age < 45 and not p.gig and rng.random() < .06:
+                p.gig = True     # side gig on top of main job
+        # everyone else
+        for p in adults:
+            if p.emp.startswith("employed") or p.emp == "self_employed":
+                continue
+            H, a = p.hh, p.age
+            if H.gq == "college_dorm":
+                p.emp, p.student = "student", "college"
+            elif H.gq in ("nursing_home", "assisted_living"):
+                p.emp = "retired"
+            elif H.gq == "jail":
+                p.emp = "not_in_labor_force"
+            elif a < 19:
+                p.emp = "student"
+            elif a < 25 and rng.random() < .42:
+                p.emp, p.student = "student", "college"
+            elif a >= 62 or (a >= 55 and rng.random() < .25):
+                p.emp = "retired"
+            elif p.dis != "none" and rng.random() < .7:
+                p.emp = "not_in_labor_force"
+            elif rng.random() < (.27 if a < 55 else .13):
+                p.emp = "unemployed"
+            else:
+                p.emp = "not_in_labor_force"
     for p in emp:
         if p.hh.gq == "college_dorm" or (p.age < 25 and not p.ft and rng.random() < .55 and p.age >= 18):
             p.student = "college"
@@ -624,13 +666,13 @@ def build_population(sim):
                 p.ss, p.ss_type = rng.uniform(900, 2300), "social_security_survivor"
             # SSI
             if a >= 18 and p.dis != "none" and not working_ft and H.z < .3:
-                if p.ss == 0 and rng.random() < .58:
+                if p.ss == 0 and rng.random() < .78:
                     p.ssi = SSI_FBR * (1 if p.rel in ("head", "spouse", "resident") else .667)
                 elif 0 < p.ss < SSI_FBR and rng.random() < .75:
                     p.ssi = SSI_FBR + 20 - p.ss
-            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .55:
+            elif a >= 65 and p.ss < 780 and H.z < -.4 and rng.random() < .75:
                 p.ssi = max(40, SSI_FBR + 20 - p.ss)
-            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .45:
+            elif a < 18 and p.dis != "none" and H.z < -.2 and rng.random() < .80:
                 p.ssi = SSI_FBR * .85
             if H.gq == "nursing_home" and p.ssi:
                 p.ssi = 30.0
@@ -646,6 +688,13 @@ def build_population(sim):
                 p.ui = rng.uniform(210, 560) * 4.33
             if p.vet and rng.random() < .31:
                 p.va = rng.choices([185, 560, 1150, 1780, 2450, 3940], [.22, .2, .18, .15, .13, .12])[0] * rng.uniform(.95, 1.05)
+            if p.ssi:          # SSI takes a pension off dollar for dollar and ends above $2,000 in savings
+                p.pension = p.inv = 0.0
+        for p in H.members:
+            if p.ssi and p.wage and sim.cfg.get("SSI_PAY_OFFSET"):
+                p.ssi = round(max(0.0, p.ssi - max(0.0, (p.wage / 12.0 - 65) / 2)), 2)
+            if p.ssi and over_ssi_limit(H, p):
+                p.ssi = 0.0
     ret = [p.ss for p in PP if p.ss_type == "social_security_retirement"]
     if ret:
         k = SS_AVG_RETIRED / (sum(ret) / len(ret))
@@ -710,10 +759,12 @@ def build_population(sim):
             dual_ok = (fpl < 1.38 or p.ssi > 0)
             if H.gq == "jail":
                 p.cov = "uninsured"
+            elif H.gq in ("group_home", "residential_treatment"):      # Medicaid pays for the home or the treatment
+                p.cov = "medicare_medicaid_dual" if a >= 65 or p.ss_type == "ssdi" else "medicaid"
             elif a >= 65 or (p.ss_type == "ssdi" and r < .85):
-                if a >= 65 and p.emp == "employed_full_time" and emp_cov is p:
+                if a >= 65 and p.emp == "employed_full_time" and emp_cov is p and not p.ssi:
                     p.cov = "employer"
-                elif dual_ok and rng.random() < .80 or H.gq == "nursing_home" and rng.random() < .62:
+                elif dual_ok and (rng.random() < .80 or p.ssi > 0) or H.gq == "nursing_home" and rng.random() < .62:
                     p.cov = "medicare_medicaid_dual"
                 elif rng.random() < .54:
                     p.cov = "medicare_advantage"
@@ -762,7 +813,7 @@ def build_population(sim):
               "multigen": .5, "adult_child": .8, "cohab_kids": -.5, "other_family": .1}[H.htype]
         x += {"D1": -1.0, "D2": -.3, "D3": .8, "D4": 0, "D5": .35, "D6": 1.0}[H.district]
         return x
-    lgs = np.array([own_logit(H) for H in reg])
+    lgs = np.array([own_logit(H) for H in reg]) if not v3 else V3.own_logits(sim, reg, {"D1": -1.0, "D2": -.3, "D3": .8, "D4": 0, "D5": .35, "D6": 1.0})
     lo, hi = -4.0, 4.0
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -940,12 +991,14 @@ def build_population(sim):
             p.nrx = int(nrg.poisson(lam))
             pes = (.0045 if a >= 45 else .0007 if a >= 18 else 0) * (2.2 if p.dis != "none" else .8)
             p.esrd = rng.random() < pes and not H.gq == "jail"
+            if p.esrd and p.cov in ("uninsured", "medicaid"):          # kidney failure brings Medicare at any age
+                p.cov = "medicare" if p.cov == "uninsured" else "medicare_medicaid_dual"
             if p.dis in ("self_care", "independent_living", "multiple", "ambulatory", "cognitive") and a >= 18 and not H.gq:
                 if rng.random() < (.36 if a >= 65 else .10):
-                    p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare", "private_pay", "private_pay"])
+                    p.home_care = "medicaid" if p.cov in ("medicare_medicaid_dual", "medicaid") else rng.choice(["medicare" if p.cov.startswith("medicare") else "private_pay", "private_pay", "private_pay"])
             if a >= 18:
                 ps = [.20, .17, .13, .11, .05, .03][p.edu if p.edu is not None else 1] * (.6 if a >= 65 else 1)
-                p.smoker = rng.random() < ps
+                p.smoker = rng.random() < ps and a >= 21      # nobody under 21 can be sold tobacco
             cp = .15 + (.25 if a >= 55 else 0) + (.15 if a >= 70 else 0) + (.20 if H.alice == "poverty" else .10 if H.alice == "alice" else 0)
             cp += (.17 if H.district in ("D5", "D6") else 0) + (.15 if H.banked == "underbanked" else 0) - (.10 if a < 35 else 0) - (.10 if H.income > 150000 else 0)
             p.cashpref = .95 if H.banked == "unbanked" else min(.92, max(.02, cp + rng.gauss(0, .08)))
@@ -1009,6 +1062,7 @@ def build_population(sim):
 
     # ---------- 12. caregiving links
     pool = [p for p in PP if 32 <= p.age <= 70 and p.dis == "none" and not p.hh.gq]
+    at_home = .65 if v3 else .85       # v3's fuller households hold more possible helpers: tuned so 4 in 5 who care for an older adult care across households (PE-08)
     by_d = {}
     for p in pool:
         by_d.setdefault(p.hh.district, []).append(p)
@@ -1022,7 +1076,7 @@ def build_population(sim):
             if not need:
                 continue
             inside = [q for q in H.members if q is not p and q.age >= 18 and q.dis in ("none", "hearing", "vision")]
-            if inside and rng.random() < .85:
+            if inside and rng.random() < (.85 if p.age < 60 else at_home):
                 q = inside[0] if p.age < 18 else rng.choice(inside)
                 q.care_for.append(p)
                 p.cared_by.append(q)
@@ -1086,9 +1140,14 @@ def adjust_banking(sim, HH):
             continue
         inc = H.income / DOLLARS_2027_PER_2023
         k = next(i for i, (hi, _) in enumerate(FDIC_UNBANKED) if inc < hi)
-        bands.setdefault(k, []).append(H)
-    for k, hs in sorted(bands.items()):
-        want = int(round(FDIC_UNBANKED[k][1] * len(hs)))
+        rate = FDIC_UNBANKED[k][1]
+        if sim.cfg.get("V3_PEOPLE") and sim.cfg.get("V3_BANK_GAP"):      # simulator v3: each race at its own rate within the band
+            from . import people_v3
+            k, rate = (k, H.race), people_v3.unbanked_rate(sim, H, DOLLARS_2027_PER_2023)[1]
+        bands.setdefault(k, []).append((H, rate))
+    for k, hr in sorted(bands.items()):
+        hs = [H for H, _ in hr]
+        want = int(round(hr[0][1] * len(hs)))
         unb = [H for H in hs if H.banked == "unbanked"]
         if len(unb) < want:
             pool = [H for H in hs if H.banked == "underbanked"]
@@ -1188,6 +1247,7 @@ def reshape_owner_costs(sim, HH):
 # (sources/derived/h2a_on_the_job.csv, sources/tools/h2a_season.py), certified positions counted from employment start
 # to end. National rates, as Medianville's people are national; Georgia peaks earlier (peaches) and higher.
 H2A_PER_1000 = {1: .267, 2: .335, 3: .488, 4: .612, 5: .672, 6: .677, 7: .649, 8: .657, 9: .712, 10: .714, 11: .564, 12: .334}
+H2A_BEDS = 71     # beds in the farms' worker housing on the map (24, 24 and 23); v3's larger city asked for 73 in September and October
 H2A_WAGE_2027 = 16.23 * 1.03 ** 2   # FY2025 median certified wage offer, carried to 2027 at 3% a year; not boosted by
                                      # WAGE_SCALE, which makes up for resident household size (see config.py)
 
@@ -1207,7 +1267,7 @@ def add_h2a_workers(sim, HH, PP):
     for k in range(int(round(max(H2A_PER_1000.values()) * len(PP) / 1000.0))):
         roster.append((hosts[k % len(hosts)], int(min(55, max(21, srng.gauss(32, 7)))), "M" if srng.random() < .95 else "F",
                        srng.random() < .4, srng.randint(0, 1), math.exp(srng.gauss(0, .05))))
-    for org, age, sex, unbanked, edu, wf in roster[:n]:
+    for org, age, sex, unbanked, edu, wf in roster[:min(n, H2A_BEDS)]:
         H = Household("H%05d" % (len(HH) + 1), org.district, "group_quarters:h2a_worker_housing")
         H.gq, H.facility = "h2a_worker_housing", "%s worker housing" % org.name
         H.tenure, H.housing_cost, H.vehicles, H.internet = "group_quarters", 0.0, 0, "mobile_only"

@@ -1,10 +1,78 @@
-R0035938|my paycheck from the plant posts|have Social Security and Medicare taken out|keep building my record for retirement|$129.27 in Social Security and Medicare tax came out of a 33-year-old machine operator's paycheck.
-R0037476|my paycheck from the theater posts|have federal and state tax withheld|avoid owing when I file|$42.01 in income tax came out of a 53-year-old cinema worker's pay, $15.91 federal and $26.10 state; his six-person household rents and gets SNAP.
-R0037652|my paycheck as a social worker posts|have the payroll tax taken out|keep earning Social Security credits|$91.67 in Social Security and Medicare tax came out of a 38-year-old social worker's pay; he has no health coverage.
-R0041282|I bought something on a payment plan|have the installment come out of my debit card|pay it off a piece at a time|A 61-year-old who lives alone on about $6,000 a year paid a $62.50 installment to LaterLeaf.
-R0046170|my homeowner's insurance is due|pay it online|keep the house covered|A 59-year-old retail supervisor who owns her house outright paid $195.66 for this month's homeowners insurance.
-R0057072|it is a school day|ride the bus to the middle school|keep up in seventh grade|A 12-year-old with no health coverage rode the bus to Eastgate Middle School for a day of grade 7; her family of four has no income this year.
-R0067758|it is a school day|walk to the elementary school|learn with the other kindergartners|A 5-year-old walked 0.2 miles to kindergarten at Kettle Creek Elementary School.
-R0071542|it is a school day|get a ride to school|keep up in third grade|An 8-year-old was driven 1.7 miles to Prairie Crossing Elementary School for a day of grade 3.
-R0081050|I need new glasses|get a ride to the eye doctor|see well enough to read my mail|A 49-year-old got a ride 27.4 miles for an eye exam and glasses; Medicaid paid the $218.69, and no bus goes there.
-R0098871|I served on a jury|get paid for the day|have something for the time I gave|A 59-year-old received a $30 juror check for the day at the county courthouse.
+R0105703|I have a list for the house|get it all at one big store|save a second trip|A 71-year-old woman spent $91.51 at Oxbow Supercenter – Hospital Hill, 42 miles there and back.
+R0105723|a customer owes us $14,141|find out when they will pay|plan around it|Trask Electrical Supply followed up on an invoice that is 38 days old. The answer: the check is in the next run.
+R0106479|one of my tickets wins|cash it at the counter|have the money in my pocket|Lantern Fuel & Go – Ashford East paid $20 in cash on a winning ticket.
+R0106725|it is lunchtime at school|sit down with my lunch|be ready for the afternoon|An 11-year-old had a free lunch at Prairie Crossing Middle School. Federal meal funds paid $4.95.
+R0106812|some of our WIC foods are turned down|get the ones that do go through|bring something home for the kids|After the milk was rejected, $20.26 of WIC foods went through at Mill Street Market. The trip was 28 miles there and back.
+R0109550|it is lunchtime at school|go through the lunch line|have a hot meal with my class|An 8-year-old had a free lunch at Kettle Creek Elementary School. Federal meal funds paid $4.95.
+R0110105|the gas gauge is low|put in ten dollars|get home and to work|A nurse case manager bought 3.1 gallons of gas for $10.00 cash at Ashford East Quick Stop.
+R0110149|I need some cash|take out $80|pay for a few things today|The ATM turned down an $80 withdrawal from a 60-year-old man with no income on record. His balance was too low.
+R0113197|it is lunchtime at school|get my lunch|make it to the last bell|A 15-year-old had a free lunch at Ashford High School (Dunmore). Federal meal funds paid $4.95.
+R0113221|I need cash and this is the nearest machine|take out $20|have it on me|Getting $20 from the machine at Lantern Fuel & Go – Midtown cost a man on SSI $6.50 in fees.
+R0113660|I keep my money on a prepaid card|load my cash onto it|pay for things without carrying cash|A 24-year-old student living in a treatment center loaded $100 at Lantern Fuel & Go – Midtown for a $3.95 fee.
+R0115166|one of my tickets wins|get paid right there|enjoy a small win|Lantern Fuel & Go – Eastgate paid a public school teacher $25 in cash on a winning ticket.
+R0116841|my first card is declined at the jeweler's|try another one|still bring it home|A credit card went through for a $164.25 purchase at Oyelaran Jewelers after the first try was declined.
+R0117261|the farm needs crop protection|get it on our credit line|have it here when we need it|Kettle Creek Mushroom Farm put $34,345.24 of crop protection from Prairie Ag Supply on its operating line of credit.
+R0118550|the high school needs help at the concession stand|work a shift|do something for the town|A 70-year-old man spent over two hours at the Ashford High School (Dunmore) concession stand.
+R0118876|I need a few things|order them online|skip the trip|A nurse case manager placed a $21.54 order on Shopvale.
+R0118991|my doctor sends me to a specialist|be seen today|get some answers|A 53-year-old woman waited 38 minutes at Mill Street Internal Medicine Associates – Ashford Mills. Medicaid paid the $445.14.
+R0119469|the cattle are ready|sell them at the Wednesday auction|turn a season's work into income|A farmer sold 17 head at Tolliver Sale Barn. After $1,495.34 in commission and charges, $37,607.56 was left.
+R0119944|the heating and cooling needs a service call|have someone out to fix it|be comfortable at home|A 74-year-old woman gave up on a $2,015.79 repair by Cho Heating & Air. There was not enough money on hand or on a card.
+R0121082|we need groceries|use what is left of our SNAP|have food for the two of us|A dance teacher's $35.55 of groceries at Dunmore Hometown Grocery used the last of the couple's SNAP.
+R0122197|we need groceries|pay with SNAP|feed the three of us|A line cook bought $71.28 of groceries with SNAP at Dunmore Hometown Grocery.
+R0125711|something is stolen from my home|ask how the case is going|know if there is any news|An office manager called Tolliver County about her theft report. There was nothing new.
+R0125879|I fall behind on the power bill|have my energy assistance paid straight to the company|stay warm at home|The city's Community Action Agency pledged $400 to Medianville Power & Light for an 82-year-old man who lives alone.
+R0126361|my daughter's WIC visit comes around|have her weighed and seen|keep up her WIC foods|A 20-year-old father took his 4-year-old to the county health department for a WIC visit, 23 miles there and back.
+R0126415|something is stolen from my home|find out if the police know more|stop wondering|A 26-year-old woman called the city about her theft report and learned the case has been solved.
+R0126455|I finish a run of driving jobs|cash out today|have the money now|A cook moved $25.95 of the day's earnings from Vamos Ride to the bank for an 85-cent fee.
+R0127983|I have work of my own to do|pick up supplies|get it done|A material handler with side work spent $101.54 on supplies at Oxbow Supercenter – Kettle Creek.
+R0127996|I come home and someone has been inside|take in what is gone|decide what to do next|About $1,165 in belongings was taken from a couple's rented home. They did not report it to the police.
+R0128012|one of my tickets wins|cash it on the spot|take the money home|Lantern Fuel & Go – Fox Hollow paid a civil engineer $40 in cash on a winning ticket.
+R0128098|my prescription is ready|walk over and get it|keep taking what my doctor ordered|A 92-year-old veteran walked to Dunmore Drug for a generic. Medicare's extra help covered the $11.83.
+R0128326|I need another car|finance it over five years|get where I need to go|A store manager put $1,127 down on a used car at Bridgeview Motors – Kettle Creek and financed the rest at 6.9%. The papers cost $699.00.
+R0128501|I am planning to travel|get my passport application in|have it back before I leave|A systems analyst applied at the main post office for $216.95 in all, after a 33-minute wait and a 29-mile round trip.
+R0129135|a client is 47 days late paying|get someone to approve the invoice|cover my own costs|Wojcik Accounting & Tax chased an $8,225 invoice. The person who approves payments is out until Monday.
+R0129176|our cash assistance is on the card|take some out as cash|pay for things in person|A man with no bank account withdrew $200 of cash assistance and paid a $2.50 ATM surcharge.
+R0129886|I get my paper paycheck|have the payroll tax already taken out|know the check is what I have to spend|$101.21 in Social Security and Medicare tax came out of a retail worker's check. He has a family of five.
+R0130147|I lose money to a scam|tell the bank about it|try to get my $33 back|A janitor spent 41 minutes on the phone with First Medianville Bank – Courthouse Square, and a claim is open.
+R0130519|my benefits claim is denied|ask a legal aid lawyer about it|decide whether to appeal|A 57-year-old woman met with Legal Aid of the Three Rivers about a denied benefits claim. The visit was free.
+R0131741|I have yards to do on my own time|get fuel and trimmer line|keep the mowers going|A landscaper with a family of six spent $45.35 on fuel and trimmer line at Hospital Hill Fuel Mart.
+R0131893|too few people know our agency|run an ad on local television|bring in new customers|Osei Insurance Agency paid Channel 9 Medianville $325.51 for advertising.
+R0132521|my phone plan runs out|pay for another month in cash|stay in touch|A 68-year-old woman paid $45.00 for a month with Pocket Prepaid, plus $1.50 to pay in person.
+R0133202|my toll balance runs low|have it reload by itself|keep driving without a violation|A furniture delivery driver's toll account reloaded with $25.00 from a credit card.
+R0133578|my title loan payment is due|pay it at the office|keep the car|A 19-year-old barista went to make a $950.00 title loan payment at TitleWorks Loans – Airport Road but did not have enough.
+R0133732|I have cleaning work of my own|buy the supplies nearby|be ready for the next job|A cleaning supervisor spent $46.55 on cleaning supplies at Penny Pine Dollar – Eastgate.
+R0133879|my title loan payment is due|get it in today|keep my car and finish the loan|A school cook paid $175.00 at TitleWorks Loans – Airport Road, $50.00 of it finance charges. Three payments are left.
+R0134384|we need a few groceries|put them on the SNAP card|stretch it over the month|A farmworker spent $26.41 in SNAP at Pennywell Discount Grocery – Foundry District. There is $87.43 left for a household of six.
+R0135411|my Medicaid renewal comes due|fill it out online|keep my coverage while I look for work|An unemployed man who lives alone spent 67 minutes completing his Medicaid renewal online.
+R0135534|I stop for something to eat|pay with my card|get back to my day|A janitor's card had expired, so a $12.60 order at Sunny Dip Donuts – Eastgate 2 was declined.
+R0136551|something is stolen from my home|ask the city about my report|hear where it stands|A 74-year-old tailor waited 19 minutes on the phone and learned there was nothing new on her theft report.
+R0137800|I have a volunteer shift tonight|still make it after work|keep my word to them|A hairdresser's workday ran long, so she had to put off a volunteer shift.
+R0137901|we need groceries for the week|fill a cart and watch the total|stay within what I can pay|A 21-year-old warehouse picker spent $74.49 on groceries at Penny Pine Dollar – Airport Road.
+R0138168|my pet's license runs out|renew it online|have it out of the way|A quality inspector renewed a pet license with the city: $15.00, plus $1.50 for paying online.
+R0139471|school lets out|be there in the pickup line|bring my son home|A mother waited 11 minutes to pick up her 13-year-old at Riverbend Middle School.
+R0139762|my bike needs work|have the tube and brake pads replaced|get around on it again|An 85-year-old man with no car got a ride to Riverfront Bike Works and paid $13.91.
+R0139798|we need groceries|use the SNAP we have left|cook at home this week|A mother of one spent the last $32.22 of her SNAP at Marlow's Market – Fox Hollow.
+R0139830|I have an errand to run and no car|take the bus|get it done on my own|A 20-year-old college student paid the reduced 75-cent fare. The other $8.52 of the ride's cost was public money.
+R0140674|the firm needs new clients|run an ad on local television|grow the firm|Petrov Financial Planning paid Channel 9 Medianville $290.00 for advertising.
+R0140930|school lets out|be there to pick up my son|get him home|A retail supervisor waited 13 minutes in the pickup line at Stonebridge Elementary School (Hospital Hill).
+R0141330|school lets out|pick up my daughter|have her home safe|A mother spent 24 minutes picking up her 11-year-old at Prairie Crossing Middle School (Southgate).
+R0143386|I need a little cash|take out $20|get through today|The ATM turned down a $20 withdrawal from an unemployed woman. Her balance was too low.
+R0143963|I go to pick up a prescription|pay what I expected|start the medicine|His share at Linden Pharmacy – Ashford East was $345.48 of a $421.32 cash price, more than he expected. He left without the prescription.
+R0144196|we need a few groceries|use the SNAP that is left|get us to the next deposit|A mother in a family of five spent the last $15.04 of their SNAP at Oxbow Supercenter – Stonebridge.
+R0144486|I shop at the farmers market|swap some SNAP for tokens|buy from the farm stands|A pharmacy technician turned $20 of SNAP into tokens at the Medianville Winter Farmers Market.
+R0144754|I have work of my own to do|buy supplies with cash|have them ready for tomorrow|A security guard with a family of five and side work paid $83.39 for supplies at Oxbow Supercenter – Kettle Creek.
+R0144825|my prescription is ready|pick it up at the pharmacy|stay on my medicine|Medicaid covered the $4.94 for a generic at Linden Pharmacy – Fox Hollow. The cash price was $10.98.
+R0145031|customers pay me for my own work|have their card payments come in|earn more than my regular job pays|A receptionist with side work took in $1,557.99 from customers and paid $45.48 in card fees.
+R0145168|I am scheduled for a full shift|work all of it|earn what I planned on|A home health aide was sent home an hour early and lost about $7.44 in pay.
+R0146154|I find mold in the bathroom|tell the leasing office|have it dealt with|A mother reported the mold to Foundry Lofts Leasing Office by phone.
+R0146216|we need to plan for the season|buy crop protection on our credit line|have it ready in time|Double T Cattle Company put $27,145.06 of crop protection from Prairie Ag Supply on its operating line of credit.
+R0146242|there is mold in our bathroom|report it to the apartment office|get it cleaned up|A 22-year-old renter called The Preserve at Stonebridge about the mold.
+R0147848|I have yards to do|get fuel and trimmer line|earn for my family|A landscaper raising a family on her own spent $31.35 on fuel and trimmer line at Ashford East Quick Stop.
+R0148272|my prescription is ready|pay the copay in cash|take it home today|A generic at Linden Pharmacy – Millrace cost her $3.00. Medicaid paid the other $15.45.
+R0148288|the association dues come up|pay them in person|stay current|A retail salesperson paid $140.00 in homeowner association dues, plus $1.50 for paying in person.
+R0148344|our cattle are ready|sell them at the Wednesday auction|bring money in for the farm|Hollis Family Farms sold 18 head at Tolliver Sale Barn. After $1,526.15 in commission and charges, $38,008.82 was left.
+R0148770|a charity I care about asks for help|give online|do my part|A 46-year-old woman gave $100.00 to a national charity.
+R0148859|I need a few things and take the bus to the store|pay with my prepaid card|bring them home|A $10.71 purchase at Lantern Fuel & Go – Riverfront was declined. There was not enough on the card.
+R0149956|one of my tickets wins|cash it before I leave|walk out with the money|Addis Market & Spice paid a plumber $20 in cash on a winning ticket.
+R0150799|my Medicaid renewal comes due|finish the packet online|have it done before the deadline|A 66-year-old man spent 45 minutes completing a Medicaid renewal online.
+R0151113|a bike in our house needs work|have the tube and brake pads replaced|have a way to get around without a car|A school cook in a family without a car got a ride to Riverfront Bike Works and paid $82.41.

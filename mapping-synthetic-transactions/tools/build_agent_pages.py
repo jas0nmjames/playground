@@ -102,6 +102,8 @@ class AboutToMarkdown(HTMLParser):
         self.lists = []        # "ul" or "ol" counters
         self.links = []
         self.block = None
+        self.row = None        # the table row being written
+        self.table = []
         self.in_article = False
         self.in_footer = False
 
@@ -157,6 +159,11 @@ class AboutToMarkdown(HTMLParser):
         elif tag in ("ul", "ol"):
             self.flush()
             self.lists.append(tag)
+        elif tag == "tr":
+            self.flush()
+            self.row = []
+        elif tag == "span" and self.row is not None:
+            self.buf.append(" ")
         elif tag == "a":
             self.links.append(self.url(a.get("href", "")))
             self.buf.append("[")
@@ -187,6 +194,18 @@ class AboutToMarkdown(HTMLParser):
         elif tag in ("ul", "ol"):
             self.flush()
             self.lists.pop()
+        elif tag in ("th", "td") and self.row is not None:
+            self.row.append(re.sub(r"\s+", " ", "".join(self.buf)).strip().replace("|", "\\|"))
+            self.buf = []
+        elif tag == "tr" and self.row is not None:
+            self.table.append("| " + " | ".join(self.row) + " |")
+            if len(self.table) == 1:
+                self.table.append("|" + "---|" * len(self.row))
+            self.row = None
+        elif tag == "table":
+            self.buf = []
+            self.out.append("\n".join(self.table))
+            self.table = []
         elif tag == "article":
             self.flush()
             self.in_article = False
@@ -310,6 +329,7 @@ SOURCES = [
     ("engine.py", "the code that writes each record, " + GH + "sim/medianville_sim/engine.py"),
     ("blocks.py", "the code that tags records with the systems lens's blocks, " + GH + "sim/medianville_sim/blocks.py"),
     ("population.py", "the code that makes the households and people, " + GH + "sim/medianville_sim/population.py"),
+    ("people_v3.py, trips.py, cardtiming.py", "the code for home values and savings, trips to work and card timing, in " + GH + "sim/medianville_sim/"),
     ("finance.py", "the code that opens each household's wallets and accounts, " + GH + "sim/medianville_sim/finance.py"),
     ("orgs.py", "the code that makes the organizations, " + GH + "sim/medianville_sim/orgs.py"),
     ("config.py", GH + "sim/medianville_sim/config.py"),
@@ -326,7 +346,7 @@ DICT = {
         ("record_id", "One row per transaction, encounter or job attempt. `R` and 7 digits; the table is in time order. Ids start again at R0000001 in every run (and every day of the month), so name a record by its run and id.", "prompt, day README, month record"),
         ("timestamp_local", "When the record started (the explorer's \"Started\"), as `YYYY-MM-DDTHH:MM:SS` on the simulated date. The engine keeps every record inside the day's 1,440 minutes.", "explorer, engine.py"),
         ("record_type", "One of 12 kinds (values below). The prompt lists them without defining each.", "prompt"),
-        ("job_category", "`category.kind`, for example `food.grocery_snap_purchase`. 383 distinct on the v2 baseline day (367 in v1). Categories below.", "v1 README, summary"),
+        ("job_category", "`category.kind`, for example `food.grocery_snap_purchase`. 399 distinct on the v2 baseline day (367 in v1). Categories below.", "v1 README, summary"),
         ("job_statement", "\"When [situation], I want to [motivation], so I can [outcome].\" Written from the actor's point of view, in plain words. Templated, except the hand-written records.", "prompt, v1 README"),
         ("actor_person_id", "A person id (`P…`). The prompt writes `job_statement` from the actor's point of view; no fuller definition is written down.", "v1 README, prompt"),
         ("household_id", "A household id (`H…`), as in households.csv: the actor's household unless the record names another. Empty when no household takes part, mostly business-to-business records and business taxes.", "v1 README, engine.py"),
@@ -335,7 +355,7 @@ DICT = {
         ("beneficiary_person_id", "The person the job was done for, when the record names one: a child's school meal, a parent's prescription, the actor themselves. The record-reading tool labels it \"For\" when it differs from the actor. Empty on most records (about two in three on the baseline day).", "sample_records.py, engine.py"),
         ("district", "District code, D1 to D6 (table below).", "prompt"),
         ("channel", "in_person, online, app, phone, mail or automatic.", "prompt"),
-        ("payment_method", "cash, debit, credit, prepaid, ebt_snap, ebt_cash, wic, check, ach, p2p_app, bnpl, money_order, paycard, payroll_deduction, insurance or none.", "prompt"),
+        ("payment_method", "cash, debit, credit, prepaid, ebt_snap, ebt_cash, wic, check, ach, p2p_app, bnpl, money_order, paycard, payroll_deduction, insurance or none. For SNAP spending, also filter record_type to `benefit_redemption`: the monthly SNAP deposits are `ebt_snap` too, as `benefit_issuance`.", "prompt"),
         ("amount_gross", "The face amount, in dollars: the price including sales tax and before fees; for a transfer the amount moved; for a prescription the cash price; for a public service the full cost of providing it.", "v1 README"),
         ("amount_paid_by_user", "What left the person's pocket, fees included (often 0).", "v1 README, prompt"),
         ("amount_paid_by_third_party", "What an insurer, program or agency paid.", "v1 README"),
@@ -349,8 +369,8 @@ DICT = {
         ("wait_minutes", "Waiting, in minutes (the explorer's \"Waiting\"). A wait of 20 minutes or more adds the `wait` friction tag.", "explorer, engine.py"),
         ("travel_miles", "Travel, in miles. Distances come from a district-to-district table, so some single trips look long for the errand. 24 miles or more adds the `distance` friction tag.", "explorer, v1 README, engine.py"),
         ("travel_mode", "The explorer's \"Travel mode\": how the person got there. `car` when the household has a vehicle and the person is 16 or over; otherwise walk for short trips, transit where the district is served, bike or walk for trips under about 2.5 miles, or a ride from family or a friend. Other values come from particular jobs (school bus, carpool, ambulance, paratransit). Empty when nobody travelled.", "explorer, engine.py"),
-        ("outcome", "completed, partial, declined, abandoned, rescheduled or failed. A record \"didn't work\" when it is a `failed_attempt` or ended declined, abandoned, failed or rescheduled; partial counts as worked.", "prompt, README"),
-        ("friction_tags", "What got in the way, `;`-separated, from the 24 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above). `theft` and `short_pay` came with the trust records.", "prompt, engine.py, trust.py"),
+        ("outcome", "completed, partial, excused, declined, abandoned, rescheduled or failed. Excused is an ordinary absence from school (home sick, a medical appointment or a family matter): it neither worked nor failed. A record \"didn't work\" when it is a `failed_attempt` or ended declined, abandoned, failed or rescheduled; partial counts as worked.", "prompt, README"),
+        ("friction_tags", "What got in the way, `;`-separated, from the 25 tags below; empty for none. The engine adds `fee`, `wait` and `distance` by rule (above). `theft` and `short_pay` came with the trust records; `vehicle_lost` is a trip on a day the lender took or disabled the car.", "prompt, engine.py, trust.py"),
         ("lens_tags", "Which perspective would flag this record, `;`-separated (values below). `trust` marks a record about card fraud, a scam, a theft or shorted pay, and its answers. Not the systems lens: that is `block_id`, `block_pattern` and `context_ids`.", "prompt, README, trust.py"),
         ("related_record_id", "Links records: every paycheck has linked rows for income tax withholding and FICA; a Social Security deposit shows the gross benefit and the Part B premium is a linked row; a retry points to the attempt that failed.", "v1 README"),
         ("narrative", "One short sentence of context. Hand-written narratives start with `[detailed]` (320 on the v2 baseline day, 500 in v1).", "prompt, day README"),
@@ -375,6 +395,9 @@ DICT = {
         ("internet_at_home", "yes, no or mobile_only.", "prompt"),
         ("primary_language", "The language spoken at home, drawn by the household's race and ethnicity and district. Households with a language other than English can be limited-English, which adds the `language` friction on some phone and in-person records.", "population.py, engine.py"),
         ("notes", "Free text, often empty; households with SNAP carry `snap_monthly=<n>`.", "output.py"),
+        ("home_value", "What the home is worth, to the nearest $1,000; 0 for renters and group quarters.", "output.py, people_v3.py"),
+        ("home_equity", "The part of `home_value` the household owns outright, to the nearest $1,000.", "output.py, people_v3.py"),
+        ("retirement_savings", "Retirement accounts, in dollars; 0 when there are none.", "output.py, people_v3.py"),
         ("block_id", "The mapped block the household lives on, or empty.", "v1 README"),
     ],
     "persons.csv": [
@@ -401,7 +424,8 @@ DICT = {
         ("neighbor_helper_year", "no, yes or frequent: whether the person helps friends and neighbors this year (about 54% say yes or frequent).", "help_jobs.py"),
         ("relatives_in_other_households", "Person ids of relatives in other households, `;`-separated, or none. Relatives are listed by both people; `help_other_household` records run between them.", "help_jobs.py, help_gaps.py"),
         ("neighbor_households", "Household ids of neighbors this person knows: they help them, or could ask them, `;`-separated, or none.", "help_jobs.py"),
-        ("eldercare_cross_household", "`person_id:kin` or `person_id:friend` for each older person in another household this person visits to care for, `;`-separated, or none..", "help_jobs.py"),
+        ("eldercare_cross_household", "`person_id:kin` or `person_id:friend` for each older person in another household this person visits to care for, `;`-separated, or none.", "help_jobs.py"),
+        ("usual_shift", "day, evening, night, varies or none: when the person usually works. It sets the trips to and from work in legs.csv.", "output.py, trips.py"),
     ],
     "organizations.csv": [
         ("org_id", "`O` and 4 digits; outside parties included.", "v1 README"),
@@ -434,7 +458,16 @@ DICT = {
         ("reconciles", "yes when `open_net + inflows − outflows` equals `close_net` to within 6 cents. \"The money reconciles.\"", "output.py, day README"),
         ("snap_open", "The SNAP balance at the start of the day.", "output.py"),
         ("snap_close", "The SNAP balance at the end of the day.", "output.py"),
-        ("could_cover_400_emergency", "yes or no. The SHED anchor: 63% of adults would cover a $400 emergency with cash or its equivalent; the run solves a liquid-funds threshold ($4,263 on the baseline day) or $400 free on a card paid in full.", "output.py, summary"),
+        ("could_cover_400_emergency", "yes or no. The SHED anchor: 63% of adults would cover a $400 emergency with cash or its equivalent; the run solves a liquid-funds threshold ($3,370 on the baseline day) or $400 free on a card paid in full.", "output.py, summary"),
+    ],
+    "card_timing.csv": [
+        ("record_id", "The card payment, as in records.csv. Only payments where timing matters have a row: gas pumps, tips added later, and debit purchases by accounts that ran low.", "cardtiming.py"),
+        ("held_amount", "What was first authorized, in dollars; empty when that was the final charge. Hold amounts are estimates.", "cardtiming.py"),
+        ("held_at", "When it was held, if not at the record's own time.", "cardtiming.py"),
+        ("charged_at", "When the final amount was known.", "cardtiming.py"),
+        ("tip_amount", "The tip already inside the record's amount, in dollars.", "cardtiming.py"),
+        ("posted_at", "When the charge posts and any hold ends.", "cardtiming.py"),
+        ("led_to", "The record id of a later decline or overdraft the hold caused.", "cardtiming.py"),
     ],
     "public_services_context.csv": [
         ("agency_or_service", "One row per agency or service, with its approximate daily operating cost and main funding source, so analysts can see the full public budget behind the day.", "prompt"),
@@ -457,12 +490,14 @@ VALUES = {
                     "travel_mode", "job_category", "district", "block_id", "worked_tags"],
     "households.csv": ["household_type", "housing_tenure", "alice_status", "banked_status", "internet_at_home", "vehicles", "primary_language"],
     "persons.csv": ["sex", "race_ethnicity", "relationship_to_head", "education", "disability", "health_coverage", "employment_status",
-                    "work_schedule", "pay_cadence"],
+                    "work_schedule", "pay_cadence", "usual_shift"],
     "organizations.csv": ["org_type", "district", "sector"],
 }
 FRICTIONS = ("wait, distance, no_transit, hours_mismatch, missing_document, language, disability_access, digital_barrier, fee, "
              "insufficient_funds, pending_hold, benefits_cliff, eligibility_confusion, out_of_stock, outage, caregiving_conflict, "
              "schedule_volatility, scam_attempt, price_spike, paperwork, repeat_trip, other").split(", ")
+# what the runs before the people were drawn again (v1) don't have
+V3_ONLY = {"households.csv": ("home_value", "home_equity", "retirement_savings"), "persons.csv": ("usual_shift",)}
 DISTRICTS = [  # from the generator prompt's district table
     ("D1", "Downtown and core neighborhoods", "31%", "Dense, transit-served, renters, government offices, night shifts"),
     ("D2", "Inner suburbs", "20%", "Older housing and apartments, immigrant gateways, airport and service jobs"),
@@ -506,6 +541,7 @@ def data_dictionary(m):
     out.append("- `records.csv`: every record of the day, one job someone was trying to get done, in time order.\n"
                "- `households.csv`, `persons.csv`, `organizations.csv`: who is in the city.\n"
                "- `household_ledger.csv`: each household's opening and closing balances; the money reconciles.\n"
+               "- `card_timing.csv`: when some card payments were held, charged and posted.\n"
                "- `public_services_context.csv`, `assumptions.csv`, `summary.md`: what public services cost, every estimate and its source, and the day in figures.\n"
                "- `blocks.json`: the systems lens's mapped blocks (%sagents/districts.md).\n"
                "- `simulate.py`, `medianville_sim/`: the simulator. `SHA256SUMS`: the SHA-256 of every file.\n"
@@ -531,7 +567,7 @@ def data_dictionary(m):
                "| Circumstance | letters and a number, per block | `EC1`, `DH1` | blocks.json `contexts[].id`; the D… ids are the district tier |\n"
                "| Evidence | `E` + 3 digits | `E009` | evidence/evidence.csv on GitHub (third-party material) |\n")
     out.append("## Districts\n")
-    out.append("Shares are the prompt's targets; the baseline day's are in its summary (30.5 / 19.7 / 21.6 / 14.3 / 7.9 / 6.0%). "
+    out.append("Shares are the prompt's targets; the baseline day's are in its summary (30.4 / 20.2 / 21.8 / 14.1 / 7.7 / 5.8%). "
                "Each district has one mapped block in the systems lens.\n")
     out.append("| Code | District | Share of residents | Character | Mapped block |\n|---|---|---|---|---|")
     bmap = {b["district"]: b for b in blocks["blocks"]}
@@ -543,17 +579,20 @@ def data_dictionary(m):
     for r in m["runs"]:  # every published run has the same columns as the baseline day (v1 predates the help columns at the end of persons.csv and worked_tags at the end of records.csv)
         with zipfile.ZipFile(path(r["path"])) as z:
             for table, cols in DICT.items():
-                member = sorted((n for n in z.namelist() if n.endswith("/" + table)), key=len)[0]
+                found = sorted((n for n in z.namelist() if n.endswith("/" + table)), key=len)
+                if not found and r.get("version") == "v1" and table == "card_timing.csv":
+                    continue
+                member = found[0]
                 got = next(csv.reader(io.TextIOWrapper(z.open(member), encoding="utf-8", newline="")))
-                want = [c for c, _, _ in cols]
+                want = [c for c, _, _ in cols if not (r.get("version") == "v1" and c in V3_ONLY.get(table, ()))]
                 if r.get("version") == "v1" and table in ("persons.csv", "records.csv") and got == want[:len(got)]:
                     continue
                 if got != want:
                     raise SystemExit("%s in %s has columns %s, not the dictionary's" % (table, r["id"], got))
-    out.append("Every published run has exactly these columns in each table, except v1, which has neither the five help columns at the end of persons.csv nor `worked_tags` in records.csv.\n")
+    out.append("Every published run has exactly these columns in each table, except v1. It has no card_timing.csv, no home value, home equity or retirement savings, no `worked_tags`, and none of the help and shift columns at the end of persons.csv.\n")
 
     names = {"records.csv": "records.csv", "households.csv": "households.csv", "persons.csv": "persons.csv",
-             "organizations.csv": "organizations.csv", "household_ledger.csv": "household_ledger.csv",
+             "organizations.csv": "organizations.csv", "household_ledger.csv": "household_ledger.csv", "card_timing.csv": "card_timing.csv",
              "public_services_context.csv": "public_services_context.csv", "assumptions.csv": "assumptions.csv"}
     for table, cols in DICT.items():
         header, n, counts = value_counts(zp, table, VALUES.get(table, []))
@@ -574,7 +613,32 @@ def data_dictionary(m):
     out.append("## Sources\n")
     for k, v in SOURCES:
         out.append("- **%s**: %s" % (k, v))
-    return page("\n".join(out))
+    return dictionary_pages("\n".join(out))
+
+
+def dictionary_pages(body):
+    """The dictionary, split between its ## sections when one page would run over LIMIT: the first is always agents/data-dictionary.md."""
+    whole = page(body)
+    if len(whole) <= LIMIT:
+        return {"agents/data-dictionary.md": whole}
+    head, *rest = re.split(r"\n(?=## )", body)
+    room = LIMIT - 1000  # for the header and the lines saying which part a page is
+    parts = [[head]]
+    for sec in rest:
+        if len("\n".join(parts[-1] + [sec])) > room:
+            parts.append([])
+        parts[-1].append(sec)
+    keys = ["agents/data-dictionary.md"] + ["agents/data-dictionary/part-%d.md" % i for i in range(2, len(parts) + 1)]
+    pages = {}
+    for i, (key, secs) in enumerate(zip(keys, parts)):
+        where = "Part %d of %d, split to keep each page under about 8,000 tokens: %s\n" % (i + 1, len(parts), ", ".join(SITE + k for k in keys))
+        text = "\n".join(secs)
+        if i:
+            text = "# Data dictionary, part %d\n\n%s\n%s" % (i + 1, where, text)
+        else:
+            text = text.replace("# Data dictionary\n", "# Data dictionary\n\n" + where, 1)
+        pages[key] = page(text)
+    return pages
 
 
 # ─── runs ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -598,9 +662,9 @@ def runs_md(m, files):
     out.append("Every published run of Medianville: v1, the first baseline day, and v2, the baseline day and the 18 typed days "
                "that stand for 2027 (their weights add up to the 365 days of the year). Each is one simulated day of the whole city; "
                "nothing carries from one day to the next except in the March month (%sagents/month.md), a separate download.\n" % SITE)
-    out.append("The site opens `%s` by default; `?run=<id>` opens another, as in %s?run=v2-2027-07-22. "
+    out.append("The site opens `%s` by default; `?run=<id>` opens another, as in %s?run=v2-2027-07-22. The baseline day, which the project's figures are counted on, is `%s`. "
                "Downloads are from GitHub, not this site; the manifest (%sdata/runs/manifest.json) has each file's size and SHA-256.\n"
-               % (m["default"], SITE, SITE))
+               % (m["opens"], SITE, m["default"], SITE))
     out.append("| Run | Date | Kind of day | Weather | Weight (days of 2027) | Records | Hand-written records | Size | Summary | Download |")
     out.append("|---|---|---|---|---|---|---|---|---|---|")
     for r in m["runs"]:
@@ -617,7 +681,7 @@ def runs_md(m, files):
 
 
 def run_page(m, r, readme, summary):
-    view = SITE if r["id"] == m["default"] else SITE + "?run=" + r["id"]
+    view = SITE if r["id"] == m["opens"] else SITE + "?run=" + r["id"]
     out = ["# Run %s\n" % r["id"]]
     out.append("%s.\n" % r["label"])
     out.append("| | |\n|---|---|")
@@ -627,7 +691,7 @@ def run_page(m, r, readme, summary):
     out.append("| Records | %s |" % fmt(r["records"]))
     out.append("| Hand-written records | %s |" % fmt(r["handwritten"]))
     out.append("| In the viewer | %s |" % view)
-    out.append("| In the data explorer | %sexplorer/%s |" % (SITE, "" if r["id"] == m["default"] else "?run=" + r["id"]))
+    out.append("| In the data explorer | %sexplorer/%s |" % (SITE, "" if r["id"] == m["opens"] else "?run=" + r["id"]))
     out.append("")
     out.append("Below are the zip's own README.md and summary.md, as they are. Columns are explained in %sagents/data-dictionary.md.\n" % SITE)
     out.append("---\n\n<!-- README.md from the zip -->\n")
@@ -862,7 +926,8 @@ def build():
     pages = {}
     about = about_md()
     pages.update(about)
-    pages["agents/data-dictionary.md"] = data_dictionary(m)
+    dictionary = data_dictionary(m)
+    pages.update(dictionary)
     files = {r["id"]: run_files(r) for r in m["runs"]}
     pages["agents/runs.md"] = runs_md(m, files)
     for r in m["runs"]:
@@ -876,7 +941,7 @@ def build():
 
     # llms-full.txt: llms.txt, then about, the data dictionary, runs, districts and the baseline day's summary
     parts = [read("llms.txt").strip("\n")]
-    order = list(about) + ["agents/data-dictionary.md", "agents/runs.md"] + list(districts)  # the index, then D1 to D6
+    order = list(about) + list(dictionary) + ["agents/runs.md"] + list(districts)  # the index, then D1 to D6
     for k in order:
         parts.append("<!-- %s%s -->\n\n%s" % (SITE, k, strip_header(pages[k]).strip("\n")))
     _, base_summary = files[m["default"]]

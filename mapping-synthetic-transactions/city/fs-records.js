@@ -117,12 +117,12 @@ void main(){
 // flags: screen-sized, instanced. Parts: 0 pole, 1 cloth, 2 foot
 const flagVS = `
 attribute vec2 aLoc; attribute vec2 aUv; attribute float aPart;
-attribute vec3 iPos; attribute vec4 iFlag; // vis, count cell (+ 100 at a bus stop), hoist, hover
+attribute vec3 iPos; attribute float iSize; attribute vec4 iFlag; // vis, count cell (+ 100 at a bus stop), hoist, hover
 uniform vec2 uRes; uniform float uScale; uniform float uNum;
 varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide;
 void main(){
   vec4 c = projectionMatrix * viewMatrix * vec4(iPos, 1.0);
-  float k = uScale * (1.0 + 0.25 * iFlag.w);
+  float k = uScale * iSize * (1.0 + 0.25 * iFlag.w); // iSize: 1 from above; at street level, the size of a real flag at that distance
   vBus = step(99.5, iFlag.y); vWide = 1.0 + 0.5 * vBus * uNum; // a missed bus's cloth is longer when it carries the bus and the count
   vec2 loc = aLoc; if (aPart == 1.0) loc.x = 1.0 + (loc.x - 1.0) * vWide;
   loc *= k;
@@ -217,8 +217,8 @@ export function makeRecords(scene, view) {
 
   // ---- flags ----
   const FMAX = 6000;
-  const fi = { iPos: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 3), 3), iFlag: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 4), 4) };
-  fi.iPos.setUsage(THREE.DynamicDrawUsage); fi.iFlag.setUsage(THREE.DynamicDrawUsage);
+  const fi = { iPos: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 3), 3), iFlag: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 4), 4), iSize: new THREE.InstancedBufferAttribute(new Float32Array(FMAX).fill(1), 1) };
+  fi.iPos.setUsage(THREE.DynamicDrawUsage); fi.iFlag.setUsage(THREE.DynamicDrawUsage); fi.iSize.setUsage(THREE.DynamicDrawUsage);
   const loc = [], uv = [], part = [], fidx = [];
   const addQ = (x0, y0, x1, y1, p) => { const b = loc.length / 2; loc.push(x0, y0, x1, y0, x1, y1, x0, y1); uv.push(0, 0, 1, 0, 1, 1, 0, 1); part.push(p, p, p, p); fidx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
   addQ(-5, -3, 5, 3, 2); addQ(-1, 0, 1, 36, 0); addQ(1, 36, 27, 20, 1);
@@ -226,7 +226,7 @@ export function makeRecords(scene, view) {
   const flagGeo = new THREE.InstancedBufferGeometry();
   flagGeo.setIndex(fidx); flagGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Array(loc.length / 2 * 3).fill(0), 3));
   flagGeo.setAttribute('aLoc', new THREE.Float32BufferAttribute(loc, 2)); flagGeo.setAttribute('aUv', new THREE.Float32BufferAttribute(uv, 2)); flagGeo.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
-  flagGeo.setAttribute('iPos', fi.iPos); flagGeo.setAttribute('iFlag', fi.iFlag); flagGeo.instanceCount = 0;
+  flagGeo.setAttribute('iPos', fi.iPos); flagGeo.setAttribute('iFlag', fi.iFlag); flagGeo.setAttribute('iSize', fi.iSize); flagGeo.instanceCount = 0;
   // the count atlas: 10 × 10 cells, 0 is "99+"
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 640; const cx = cv.getContext('2d');
   const drawAtlas = () => { cx.clearRect(0, 0, 640, 640); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; for (let n = 0; n < 100; n++) { const s = n === 0 ? '99+' : String(n); cx.font = `700 ${s.length > 2 ? 30 : 40}px Figtree, system-ui, sans-serif`; cx.fillText(s, (n % 10) * 64 + 28, Math.floor(n / 10) * 64 + 34); } };
@@ -239,34 +239,47 @@ export function makeRecords(scene, view) {
   const flagMesh = new THREE.Mesh(flagGeo, new THREE.ShaderMaterial({ uniforms: fu, vertexShader: flagVS, fragmentShader: flagFS, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
   flagMesh.frustumCulled = false; flagMesh.layers.set(1); flagMesh.renderOrder = 32; scene.add(flagMesh);
   let shown = [], hoverPin = null;
+  // From above, a flag is one size on the screen and shows through everything. On the street (view.street(), 0 above 40 m to 1 at 12 m) it is a
+  // real flag, FLAG_M tall, at its building's door or its bus stop: smaller further away, and hidden by the buildings in front of it. Between the
+  // two heights each flag moves from one to the other. A hidden flag is still counted: the failure totals never come from what is drawn.
+  const FLAG_M = 3.4, FLAG_PX = 36, FLAG_FAR = 400, mixN = (a, b, t) => a + (b - a) * t;
+  const zoomK = (camH) => (camH > 3000 ? 0.7 : 1.15);
+  function placeFlag(p, st, base) { // sets p._at = [x, y, z] and p._k, its size next to a flag seen from above
+    if (!st) { p._at = [p.x, 4, p.z]; p._k = 1; p._d = 0; return; }
+    const q = view.streetPin(p), real = q.clear && q.d < FLAG_FAR ? Math.min(1.6, Math.max(0.3, (FLAG_M * q.pxPerM) / (FLAG_PX * base))) : 0;
+    p._at = [mixN(p.x, q.x, st), mixN(4, 0.1, st), mixN(p.z, q.z, st)]; p._k = mixN(1, real, st); p._d = q.d;
+  }
   function syncFlags(S, camH) {
-    const pins = MVPlan.addr ? MVPlan.syncPins(S) : new Map();
+    const pins = MVPlan.addr ? MVPlan.syncPins(S) : new Map(), st = view.street(), base = zoomK(camH);
     let n = 0; shown = [];
-    for (const p of pins.values()) {
-      if (!(p.vis > 0) || n >= FMAX) continue;
+    for (const p of pins.values()) if (p.vis > 0) { placeFlag(p, st, base); if (p._k > 0.02) shown.push(p); }
+    if (st) shown.sort((a, b) => b._d - a._d); // nearer flags are drawn over further ones
+    if (shown.length > FMAX) shown.length = FMAX;
+    for (const p of shown) {
       const hoist = S.rm || S.animNow - p.born > 0.45 ? 1 : (S.animNow - p.born) / 0.45;
-      fi.iPos.setXYZ(n, p.x, 4, p.z);
+      fi.iPos.setXYZ(n, p._at[0], p._at[1], p._at[2]); fi.iSize.setX(n, p._k);
       const c = p.recs.length;
       fi.iFlag.setXYZW(n, p.vis * (S.rm ? 1 : Math.min(1, (S.animNow - p.born + 0.6) / 0.5)), (c > 99 ? 0 : c) + (p.stop ? 100 : 0), hoist, hoverPin === p ? 1 : 0);
-      shown.push(p); n++;
+      n++;
     }
-    flagGeo.instanceCount = n; fi.iPos.needsUpdate = fi.iFlag.needsUpdate = true;
+    flagGeo.instanceCount = n; fi.iPos.needsUpdate = fi.iFlag.needsUpdate = fi.iSize.needsUpdate = true;
     fu.uNum.value = camH < 450 ? 1 : 0; // the count only once you are near enough to read it (3.9)
-    fu.uScale.value = (camH > 3000 ? 0.7 : 1.15) * view.pr();
+    fu.uScale.value = base * view.pr();
   }
   function pickPin(px, py, S) {
     let best = null, bd = 1e9;
     for (const p of shown) {
       if (p.vis < 0.5) continue;
-      const q = view.project(p.x, 4, p.z); if (q[2] > 1) continue;
-      const dx = px - q[0], dy = py - q[1] + 20; // the box round pole and cloth
-      if (dx > -10 && dx < (p.stop ? 48 : 32) && dy > -26 && dy < 26) { const d = Math.hypot(dx - 10, dy); if (d < bd) { bd = d; best = p; } }
+      const q = view.project(p._at[0], p._at[1], p._at[2]); if (q[2] > 1) continue;
+      const k = p._k, up = Math.max(26, 26 * k), dx = px - q[0], dy = py - q[1] + 20 * k; // the box round pole and cloth, never smaller than a finger's
+      if (dx > -10 && dx < Math.max(p.stop ? 48 : 32, (p.stop ? 48 : 32) * k) && dy > -up && dy < up) { const d = Math.hypot(dx - 10 * k, dy); if (d < bd) { bd = d; best = p; } }
     }
     return best;
   }
   return {
     sync(S, camH) { syncFlights(S); syncFlags(S, camH); },
     pathPoint(F, s) { if (!MVPlan.addr) return [-1e4, -1e4]; const q = view.project(worldAt(F, s).x, worldAt(F, s).y, worldAt(F, s).z); return [q[0], q[1]]; },
+    shownFlags: () => shown.map((p) => ({ key: p.key, at: p._at, k: p._k, d: p._d, n: p.recs.length })), // tests
     pickPin, setHover(p) { hoverPin = p; },
     clear() { for (const [id, i] of slotOf) { inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iRec.setX(i, -1e6); slotF[i] = null; free.push(i); } slotOf.clear(); for (const a of Object.values(inst)) a.needsUpdate = true; },
     meshes: [arcMesh, headMesh, flagMesh],

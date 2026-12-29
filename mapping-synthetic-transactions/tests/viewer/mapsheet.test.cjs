@@ -32,7 +32,7 @@ const noFull = (log) => log.requests.filter((u) => /city\/fullscale\.js|\/chunks
     const st = await page.evaluate(() => { const S = App.S; return { stats: MapSheet.stats(), fails: H.cum.fails[S.idx], dlg: document.getElementById('mv-sheet').getAttribute('aria-label'), key: document.querySelectorAll('.mv-key svg').length, list: document.querySelectorAll('.mv-places button').length }; });
     console.log(JSON.stringify(st));
     await page.evaluate(() => MapSheet.fit()); await page.waitForTimeout(300);
-    // the day opens playing at 1 min/s (decision 3.74): pause it, so the pins and the count are read at the same minute
+    // the day opens playing (decision 3.97): pause it, so the pins and the count are read at the same minute
     await page.evaluate(() => App.setPlaying(false)); await page.waitForTimeout(1000);
     const st2 = await page.evaluate(() => MapSheet.stats());
     await shot(page, 'sheet-mini-1440.png');

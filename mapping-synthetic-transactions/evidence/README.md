@@ -13,6 +13,7 @@ The real-world research read beside Medianville. Nothing here goes into a record
 | [`sources.csv`](sources.csv) | The 199 sources: title, publisher, year, URL, method, sample, population, geography and lens (nonpartisan, government, advocacy, industry, center, right). |
 | [`evidence.csv`](evidence.csv) | The 220 findings, each tied to a source and to Medianville by job category, friction tags, household type and district type, with how it relates to the simulation and a strength grade (A to D). Their `E` ids are the `evidence_ids` in `../systems-lens/blocks.json`. |
 | [`quotes.csv`](quotes.csv) | 25 short quotes (under 15 words, one per source), each with its speaker as the source described them and a "When…, I want…, so I can…" restatement in Medianville's form. |
+| [`evals/`](evals/README.md) | Four checks of the finished city (December 28, 2026), with their marks, results and misses. |
 | [`research-prompt.md`](research-prompt.md) | The prompt that produced the files above. |
 
 `evidence.csv` now uses two new values from pass E:

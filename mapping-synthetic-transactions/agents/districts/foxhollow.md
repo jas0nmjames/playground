@@ -14,11 +14,21 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **DW1** · 2025 · Child care priced like rent. Across the outer suburbs, two-earner families buy child care to cover long commutes. Nationally it averaged $13,184 a year in 2025, about 10% of a two-parent household's income and a third of a single parent's.
   - Types: economic, social. Rests on: DE1, Zoned for driving. Evidence: E081.
+- **DG4** · 1981 · Borrowing at 18%. The average 30-year mortgage rate went from 7.5% in 1971 to 16.6% in 1981, and peaked at 18.63% that October. Housing starts fell to 1.06 million in 1982, from 2.36 million ten years before.
+  - Types: economic. Evidence: E246, E238.
+- **DG5** · 1979–1999 · hurt and helped: Offices move out. In 13 large metros, the suburbs’ share of office space rose from 26% to 42%. More jobs came within reach of a suburban home.
+  - Types: economic, environmental. Evidence: E247. The other side: Downtown’s share fell, and with it the jobs a city bus could reach.
 
 **Political** (changes over decades)
 
 - **DW3** · 2025 · Errands that still need a counter. Government errands still mean a drive and a wait. In one state about 68% of driver's license transactions happen in person, and customers at a suburban office reported waits from half an hour to more than two hours, far above the agency's statewide average.
   - Types: political. Rests on: DE1, Zoned for driving. Evidence: E084, E085, E086.
+- **DG1** · 1968–1990 · hurt and helped: Fair housing, slowly. The 1968 law banned discrimination in housing. The share of Black residents of metro areas who lived in suburbs rose from 18% in 1970 to 30% in 1990.
+  - Types: political, social. Evidence: E243. The other side: The law was little enforced in the years after it passed. For white residents the share went from 49% to 59%, so a wide gap stayed.
+- **DG2** · 1974 · helped: Credit in her own name. Banks had often refused a woman a loan or a credit card without a male co-signer. The Equal Credit Opportunity Act banned lenders from discriminating by sex or marital status.
+  - Types: political, economic. Evidence: E244. Who was left out: Race, religion, national origin, age and public assistance weren’t covered until Congress added them in 1976. Set beside: DG1, Fair housing, slowly.
+- **DG3** · 1974 · hurt and helped: The school district line. The Supreme Court ruled that Detroit’s suburban school districts couldn’t be forced to merge with the city’s to integrate schools. After that, a district line could be part of what a family weighed in choosing a home.
+  - Types: political, social. Evidence: E245. The other side: Desegregation orders shifted where some families lived, but they weren’t a main force behind suburban growth.
 
 **Built & natural** (changes over generations)
 
@@ -29,6 +39,8 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **DW2** · 2025 · Caring for parents from a distance. Many families here care for an aging parent while both adults work. Family caregivers now spend about $11,508 a year out of pocket, about 31% of their income, and half have made a major financial sacrifice.
   - Types: social, economic. Evidence: E048, E049.
+- **DG6** · today · hurt and helped: Staying put. 41% of the owners of 1970s homes are 65 or over, more than for any other decade. Many have stayed for decades: 35% of owners in homes from 1970 to 1989 moved in before 2000.
+  - Types: social, environmental. Evidence: E248, E249. The other side: The homes are aging along with their owners, and fewer of them come up for sale.
 
 **Historical** (bedrock, lasts a century)
 

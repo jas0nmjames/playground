@@ -152,7 +152,7 @@ function shots(F) {
       async setup(p) {
         await fullReady(p); await high(p);
         await evaluate(p, `FullView.setCam(${frame('D1', { h: 420, pitch: 30 })})`);
-        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await evaluate(p, "App.S.speed = 1; App.setPlaying(true)");
         await hideCursor(p); await sleep(8000);
         const c = await evaluate(p, 'FullView.getCam()'); await preload(p, [{ h: 230, pitch: 26, heading: c.heading + 0.25 }]);
       },
@@ -167,13 +167,13 @@ function shots(F) {
         await hideCursor(p); await sleep(9000);
       },
       async run(p) {
-        await evaluate(p, "document.getElementById('s20').click(); App.setPlaying(true)");
+        await evaluate(p, "App.S.speed = 20; App.setPlaying(true)");
         const c = await evaluate(p, 'FullView.getCam()'); await tween(p, { heading: c.heading + 0.3 }, 5400);
       } },
     { id: '02b-dusk-mini', beat: 2, seconds: 4.2, url: '?intro=0#t=1060',
       captions: [['The same hours on the Miniature', 0.1, 4.1]],
       async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await hideCursor(p); await turnMini(p, 2.4); await sleep(1500); },
-      async run(p) { await evaluate(p, "document.getElementById('s20').click(); App.setPlaying(true)"); await sleep(4000); } },
+      async run(p) { await evaluate(p, "App.S.speed = 20; App.setPlaying(true)"); await sleep(4000); } },
 
     // ── 3. records as movers ──
     { id: '03-full-tap', beat: 3, seconds: 6.4, url: '?intro=0#view=full&t=735',
@@ -181,7 +181,7 @@ function shots(F) {
       async setup(p) {
         await fullReady(p); await high(p);
         await evaluate(p, `FullView.setCam(${frame('D1', { h: 160, pitch: 38 })})`);
-        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await evaluate(p, "App.S.speed = 1; App.setPlaying(true)");
         await waitFor(p, '(FullView._movers() || []).length > 3', 120000, 'Full scale movers');
         await place(p, 430, 520); await sleep(6000);
       },
@@ -248,7 +248,7 @@ function shots(F) {
         await evaluate(p, `(() => { const s = ${home}; FullView.setCam({ x: s.x, z: s.z + 70, h: 80, pitch: 24, heading: 0 }); })()`);
         await hideCursor(p); await sleep(6000);
         await preload(p, [{ h: 650, pitch: 40 }], 5000);
-        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await evaluate(p, "App.S.speed = 1; App.setPlaying(true)");
         await waitFor(p, `FullView._movers().some((m) => m.id === '${DRIVE}' && !m.gone)`, 240000, `the drive ${DRIVE}`);
         if (!(await evaluate(p, `FullView.followMover('${DRIVE}')`))) throw new Error('could not follow the drive');
         await sleep(1000);
@@ -285,7 +285,7 @@ function shots(F) {
     // ── 6. beyond money ──
     { id: '09-beyond-money', beat: 9, dsf: 1.2, seconds: 6, url: '?intro=0#t=505',
       captions: [['Public services and unpaid work count too', 0.2, 3.0], ['More than one record in four', 3.0, 5.9]],
-      async setup(p) { await ready(p); await evaluate(p, "document.getElementById('s5').click(); App.setPlaying(true)"); await evaluate(p, "document.getElementById('drawer-btn').click()"); await sleep(900); await place(p, 450, 400); },
+      async setup(p) { await ready(p); await evaluate(p, "App.S.speed = 5; App.setPlaying(true)"); await evaluate(p, "document.getElementById('drawer-btn').click()"); await sleep(900); await place(p, 450, 400); },
       async run(p) {
         for (const k of ['purchase', 'income', 'bill', 'fail']) { await go(p, `#filters button[data-k="${k}"]`, 380); await sleep(180); }
         const shut = await evaluate(p, "(() => { const b = [...document.querySelectorAll('#rail button')].find((e) => e.textContent.trim() === 'Close' && e.getClientRects().length); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()");
@@ -296,7 +296,7 @@ function shots(F) {
     // ── 7. the map, the table, agents ──
     { id: '10-map', beat: 10, dsf: 1.2, seconds: 5.2, url: '?intro=0#t=720',
       captions: [['The same city, as a printed map', 0.2, 5.1]],
-      async setup(p) { await ready(p); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await place(p, 560, 380); await sleep(800); },
+      async setup(p) { await ready(p); await evaluate(p, "App.S.speed = 1; App.setPlaying(true)"); await place(p, 560, 380); await sleep(800); },
       async run(p) {
         await go(p, '.mapctl .mv-mapbtn', 600); await sleep(800);
         for (let i = 0; i < 3; i++) { await p.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 450, y: 330, deltaX: 0, deltaY: -240 }); await sleep(450); }
@@ -336,7 +336,7 @@ function shots(F) {
       async setup(p) {
         await fullReady(p); await evaluate(p, "FullView.autoQuality = true; FullView.setQuality('high')");
         await evaluate(p, `FullView.setCam(${frame('D1', { h: 300, pitch: 30 })})`);
-        await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)");
+        await evaluate(p, "App.S.speed = 1; App.setPlaying(true)");
         await hideCursor(p); await sleep(8000);
         await p.s('Emulation.setCPUThrottlingRate', { rate: SLOW });
         await sleep(2500);
@@ -357,7 +357,7 @@ function shots(F) {
       async run() {} },
     { id: '14b-chosen', beat: 14, seconds: 3.4, url: '?intro=0#t=482',
       captions: [['The one I chose.', 0.1, 3.3]],
-      async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await evaluate(p, "document.getElementById('s1').click(); App.setPlaying(true)"); await hideCursor(p); await turnMini(p, 2.4); await sleep(1500); },
+      async setup(p) { await ready(p); await clickTimes(p, 'zout', 1); await evaluate(p, "App.S.speed = 1; App.setPlaying(true)"); await hideCursor(p); await turnMini(p, 2.4); await sleep(1500); },
       async run() {} },
 
     // ── the close, in Jason's words ──

@@ -17,13 +17,16 @@ function threeDir() {
   return dir;
 }
 
-function serve() {
+// Most tests check the baseline day's figures and open the site without naming a day, so here such a link opens the baseline day.
+// serve({ opening: true }) keeps the manifest's own `opens`, the day a visitor gets (decision 3.98).
+function serve(o = {}) {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+      if (!o.opening && p === '/data/runs/manifest.json') { const m = JSON.parse(fs.readFileSync(f, 'utf8')); m.opens = m.default; res.writeHead(200, { 'Content-Type': TYPES['.json'] }); res.end(JSON.stringify(m)); return; }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size });
       fs.createReadStream(f).pipe(res);
     });

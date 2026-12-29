@@ -1,5 +1,28 @@
 <!-- Paste into the GitHub release form for the tag viewer-v8 (tag the commit where development was promoted to main). It is not read by github_milestones.sh. -->
-**Viewer v8: Work, trust and community, and a city refined.** Opens milestone [M9](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/09-work-trust-and-community). The same A5 valley city as v7, with what the work since [#233](https://github.com/jas0nmjames/playground/pull/233) added: pull requests [#238](https://github.com/jas0nmjames/playground/pull/238) to [#291](https://github.com/jas0nmjames/playground/pull/291). v7 is now frozen in [the archive](https://medianville.jasonjames.works/archive/v7-city-with-crowd/).
+**Viewer v8: Work, trust and community, and a city refined.** Shipped 2026-12-26. Opens milestone [M9](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/story/09-work-trust-and-community). The same A5 valley city as v7, with what the work since [#233](https://github.com/jas0nmjames/playground/pull/233) added: pull requests [#238](https://github.com/jas0nmjames/playground/pull/238) to [#291](https://github.com/jas0nmjames/playground/pull/291). v7 is now frozen in [the archive](https://medianville.jasonjames.works/archive/v7-city-with-crowd/).
+
+## Summary
+
+**In the city**
+- The welcome card follows one household's real day, and the site opens in daylight.
+- Cars drive and turn properly, and Full scale shows people's real walks. Downtown at noon goes from about 15 of those walkers in view to about 150.
+- Touch and zoom work the same way in the Miniature and Full scale.
+- Find searches transactions and people, including what worked and what got in the way.
+- You can open a person's or an organization's day in the city, and see how a district compares with the others.
+- Open country has more detail, the Systems lens has more room, and the map pins work from the keyboard.
+
+**In the records**
+- All 19 days are rebuilt, with 320 hand-written records.
+- New crime, fraud and trust records show what came back and what didn't.
+- There is more community help, such as savings circles and rides to the doctor.
+- There are 558 job titles, up from 221.
+
+**New pages**
+- [Externalities](https://medianville.jasonjames.works/externalities/) lists 34 harms and who carries them.
+- [Environmental and societal impact](https://medianville.jasonjames.works/impact/) covers the project's own footprint.
+- Visitors can send feedback from the header or from any record.
+
+## Full notes
 
 **In the viewer**
 - **A first minute that explains itself.** The welcome card shows what a line in the city is and follows one household's real day, from a tuition draft at 2:15 a.m. to a declined card at 4:26 p.m. A visit with no time in its link opens at 7:30 AM, in daylight. Zoomed all the way in on the Miniature, "See this street in Full scale" takes you there, with a way back to the same view ([#259](https://github.com/jas0nmjames/playground/pull/259), decisions 3.74 and 3.75).

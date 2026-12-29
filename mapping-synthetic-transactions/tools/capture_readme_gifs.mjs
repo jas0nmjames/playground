@@ -15,7 +15,7 @@
  * Every GIF is a 1280×800 viewport written 800 px wide at 10 frames a second, looping, with the intro skipped
  * (?intro=0) and a drawn cursor and click ring, since headless Chrome draws neither. Two other things are drawn
  * for the camera only and change nothing on the site:
- * - Live plays at the visitor's time of day, so the scenes that show Live set the page's clock to a fixed morning hour.
+ * - 1× (Live until Dec 27, 2026) used to play at the visitor's time of day, so its scenes set the page's clock to a fixed morning hour. It now keeps the page's moment.
  * - Headless Chrome doesn't capture a <select>'s native menu, so 05-days draws the day menu's own options in a plain
  *   menu below the control, then picks the storm day on the real <select>, which reloads the page as a click would.
  */
@@ -402,7 +402,7 @@ const label = (id) => `label[for="${id}"]`;
 const SCENES = {
   '01-city': {
     seconds: 13, tol: 9, alt: 'Medianville',
-    async setup(page) { await ready(page); await evaluate(page, "document.getElementById('s5').click(); App.seek(712)"); await place(page, 700, 470); await sleep(1500); },
+    async setup(page) { await ready(page); await evaluate(page, "App.S.speed = 5; App.seek(712)"); await place(page, 700, 470); await sleep(1500); },
     async run(page) {
       await sleep(1300);
       // Flows: open the pop-over, show Records, and let the ribbons draw
@@ -423,13 +423,13 @@ const SCENES = {
   },
   '02-household': {
     seconds: 12, tol: 7,
-    url: (base) => viewer(base, '', 'record=R0112759'), // H22924's declined $100 ATM withdrawal at 12:28 p.m. (the Dec 23 rebuild, decision 5.14)
-    async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0112759' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
+    url: (base) => viewer(base, '', 'record=R0126211'), // H17413's declined $29.20 purchase at 1:30 p.m. (the final rebuild)
+    async setup(page) { await ready(page); await waitFor(page, "App.S.selId === 'R0126211' && !document.getElementById('sheet').hidden", 20000, 'the record sheet'); await place(page, 1000, 420); await sleep(800); },
     async run(page) {
       await sleep(2600);
-      // scrub the timeline to 6:35 p.m., past the abandoned fast food at 6:30
+      // scrub the timeline to 6:35 p.m., past the groceries he couldn't cover at 3:58
       const tl = await spot(page, '#tl'), at = (m) => tl.left + 8 + (tl.w - 16) * (m / 1439);
-      await moveTo(page, at(748), tl.y, 700); await drag(page, at(1115), tl.y, 1500);
+      await moveTo(page, at(810), tl.y, 700); await drag(page, at(1115), tl.y, 1500);
       await sleep(500);
       const go = await spot(page, '#sheet [data-hhday]', { scroll: true }); await moveTo(page, go.x, go.y, 800); await click(page);
       await sleep(900);
@@ -439,7 +439,7 @@ const SCENES = {
   },
   '03-beyond-money': {
     seconds: 8, tol: 9,
-    async setup(page) { await ready(page); await evaluate(page, "document.getElementById('s5').click(); App.seek(505)"); await place(page, 800, 300); await sleep(1500); },
+    async setup(page) { await ready(page); await evaluate(page, "App.S.speed = 5; App.seek(505)"); await place(page, 800, 300); await sleep(1500); },
     async run(page) {
       await sleep(700);
       for (const k of ['purchase', 'income', 'bill', 'fail']) { const b = await spot(page, `#filters button[data-k="${k}"]`); await moveTo(page, b.x, b.y, 450); await click(page); await sleep(350); }
@@ -452,11 +452,11 @@ const SCENES = {
     url: (base) => viewer(base),
     async setup(page) { await ready(page); await place(page, 640, 560); await sleep(800); },
     async run(page) {
-      const live = await spot(page, label('slive')); await moveTo(page, live.x, live.y - 2, 900);
+      const live = await spot(page, label('x1')); await moveTo(page, live.x, live.y - 2, 900);
       await sleep(500);
-      const s5 = await spot(page, label('s5')); await moveTo(page, s5.x, s5.y, 450); await click(page);
+      const s5 = await spot(page, label('x100')); await moveTo(page, s5.x, s5.y, 450); await click(page);
       await sleep(1600);
-      const s20 = await spot(page, label('s20')); await moveTo(page, s20.x, s20.y, 450); await click(page);
+      const s20 = await spot(page, label('x1000')); await moveTo(page, s20.x, s20.y, 450); await click(page);
       await sleep(1500);
       const tl = await spot(page, '#tl'), at = (m) => tl.left + 8 + (tl.w - 16) * (m / 1439), t = await evaluate(page, 'App.S.t');
       await moveTo(page, at(t), tl.y, 500); await drag(page, at(1050), tl.y, 1300);
@@ -519,7 +519,7 @@ const SCENES = {
       await ready(page);
       // High as a saved choice, so the automatic step-down toast can't change the level mid-clip
       await evaluate(page, "document.getElementById('vsq-high').click()");
-      await evaluate(page, "document.getElementById('s5').click(); App.seek(720)");
+      await evaluate(page, "App.S.speed = 5; App.seek(720)");
       await evaluate(page, "document.getElementById('v-full').click()");
       await waitFor(page, "window.FullView && FullView.quality && FullView.quality() === 'high' && !document.querySelector('#L-full .loading') && document.getElementById('dtabs') && !document.getElementById('dtabs').hidden", 180000, 'Full scale to load');
       await evaluate(page, "(() => { const f = FullView.districtFrame('D1'); FullView.setCam(Object.assign({}, f, { h: f.h * 0.5 })); })()");
@@ -538,8 +538,8 @@ const SCENES = {
   },
   '07-lens': {
     seconds: 13, tol: 7,
-    url: (base) => viewer(base, '', 'household=H22924'),
-    async setup(page) { await ready(page); await waitFor(page, "App.S.hhDay === 'H22924'", 20000, 'the household day'); await place(page, 1000, 560); await sleep(800); },
+    url: (base) => viewer(base, '', 'household=H17413'),
+    async setup(page) { await ready(page); await waitFor(page, "App.S.hhDay === 'H17413'", 20000, 'the household day'); await place(page, 1000, 560); await sleep(800); },
     async run(page, cdp) {
       await sleep(1000);
       const go = await spot(page, '#sheet [data-lens]', { scroll: true }); await moveTo(page, go.x, go.y, 800); await click(page);

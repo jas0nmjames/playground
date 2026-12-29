@@ -1,16 +1,18 @@
-// The first minute (Jason, Dec 23): a visit with no time in its link opens at 7:30 AM at 1 min/s (a #t= link still wins), and at the
+// The first minute (Jason, Dec 23): a visit with no time in its link opens at 7:30 AM in real time (a #t= link still wins), and at the
 // Miniature's closest zoom "See this street in Full scale" flies Full scale to that street, with "Back to the Miniature" returning
 // to the exact Miniature view.
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
 (async () => {
-  const { srv, url } = await serve(); const browser = await chromium.launch();
+  const { srv, url } = await serve({ opening: true }); const browser = await chromium.launch();
   const { page, log } = await open(url, browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page);
-  const start = await page.evaluate(() => ({ t: App.S.t, speed: App.S.speed, live: document.getElementById('slive').checked, one: document.getElementById('s1').checked }));
+  const start = await page.evaluate(() => ({ t: App.S.t, speed: App.S.speed, live: document.getElementById('x1').checked }));
   console.log('opening', JSON.stringify(start));
   assert.ok(start.t >= 450 && start.t < 480, 'opens at 7:30 AM (give or take the load)');
-  assert.ok(start.speed === 1 && start.one && !start.live, 'at 1 min/s, Live not ticked');
+  assert.ok(Math.abs(start.speed - 1 / 60) < 1e-9 && start.live, 'in real time, with 1× ticked');
+  const kept = await page.evaluate(() => { const t = App.S.t; document.getElementById('x100').click(); App.seek(900); document.getElementById('x1').click(); const r = { t: App.S.t, speed: App.S.speed }; App.seek(t); return r; });
+  assert.ok(kept.t === 900 && kept.speed < 0.1, '1× keeps the moment');
 
   // the Miniature, zoomed all the way in: the button shows; elsewhere it doesn't
   await page.evaluate(() => { App.setPlaying(false); App.cam.zoom = 1.1; });

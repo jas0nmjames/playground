@@ -87,3 +87,33 @@ def test_app_transfers_say_why(tables):
         if kind(r) == "p2p_transfer" and r["outcome"] == "completed":
             owed = re.search(r"splitting|paying a friend back|buying a used item|a share of rent", r["narrative"], re.I)
             assert ("owe someone" in r["job_statement"]) == bool(owed), (r["record_id"], r["narrative"])
+
+
+def test_wording_agrees_with_the_record():
+    """What the evals' reader found on December 28: text that said something its own record didn't."""
+    from types import SimpleNamespace as N
+
+    import numpy as np
+    from medianville_sim import text as TX
+
+    rng = np.random.default_rng(1)
+    home = lambda income, *rels: N(income=income, vehicles=[1], members=[N(rel=r, age=40, emp="employed", works=True, has_job=True) for r in rels])
+
+    def lines(kind, ctx, outcome="completed", F=(), hh=None, who=None, n=40):
+        hh = hh or home(50000, "head")
+        return {TX.make(rng, kind, dict(ctx), outcome, list(F), 0, 0, "", who=who or hh.members[0], hh=hh) for _ in range(n)}
+
+    # a meeting that was put off is not told as one that happened
+    assert not any(narr.startswith(("Met ", "Worked ")) for _, narr in lines("housing_case_management_meeting", {"org": "Harbor House"}, "rescheduled", ["missing_document"]))
+    # money running out is not said for homes with a high income, and still is for others
+    assert not any("a few dollars to spare" in js for js, _ in lines("gas_fill_up", {"org": "X"}, hh=home(200000, "head")))
+    assert any("a few dollars to spare" in js for js, _ in lines("gas_fill_up", {"org": "X"}, hh=home(30000, "head")))
+    # a caregiver's word for the other person is the caregiver's, not the head of household's
+    hh = home(50000, "head", "spouse", "adult_child", "parent")
+    head, _, grown, _ = hh.members
+    assert TX.kin("caregiving_at_home", "spouse", head, hh) == "spouse"
+    assert TX.kin("caregiving_at_home", "spouse", grown, hh) == "parent"
+    assert TX.kin("caregiving_at_home", "parent", grown, hh) == "grandparent"
+    assert TX.kin("caregiving_purchase_for_family_member", "sibling", head, hh) == "relative"
+    # the text gives the obstacle that the record gives
+    assert all("out at" in narr for _, narr in lines("wic_item_rejected_at_register", {"org": "X", "item": "the organic milk"}, "failed", ["out_of_stock"]))

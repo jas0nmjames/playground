@@ -1,4 +1,4 @@
-"""The Miniature's board on A5 (tools/miniature_board.py, data/plan/v2/miniature.js; M8 track A)."""
+"""The Miniature's board on A5 (tools/miniature_board.py, data/plan/v3/miniature.js; M8 track A)."""
 import csv
 import json
 import os

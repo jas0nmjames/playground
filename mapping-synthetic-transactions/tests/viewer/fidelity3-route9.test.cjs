@@ -6,7 +6,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 (async () => {
   const root = path.join(__dirname, '..', '..'), cityDir = process.env.R9_CITY || path.join(root, 'city'), K = await import(path.join(cityDir, 'fs-kits.js')), F = await import(path.join(cityDir, 'fs-fine.js')), E = await import(path.join(cityDir, 'fs-era.js'));
-  const plan = path.join(root, 'data', 'plan', 'v2'), county = JSON.parse(fs.readFileSync(path.join(plan, 'county.json'))), dir = path.join(plan, 'chunks');
+  const plan = path.join(root, 'data', 'plan', 'v3'), county = JSON.parse(fs.readFileSync(path.join(plan, 'county.json'))), dir = path.join(plan, 'chunks');
   const load = (k) => JSON.parse(fs.readFileSync(path.join(dir, k + '.json'))).buildings;
   const FENCED = ['county', 'section', 'route'];
   // chunks: a farmhouse with two or more outbuildings and a fenced road through it, then the hamlet's (a shop or the church of the kit)

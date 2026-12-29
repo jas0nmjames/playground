@@ -90,10 +90,12 @@ def run_day(sim):
     sim.rng = side_rng(seed, "trust", "day", iso, sim.cfg["WEATHER"])
     sim.trng = side_rng(seed, "trust", "text", iso)
     start = sim.trust_start = len(sim.rows)
+    sim.placeless = True
     try:
         _Day(sim).run()
     finally:
         sim.rng, sim.trng = saved
+        sim.placeless = False
     return len(sim.rows) - start
 
 
@@ -266,7 +268,7 @@ class _Day:
             return ("she", "her") if q.sex == "F" else ("he", "him")
         nearby = lambda r, q: r[25] == "walk" and r[22] <= 40 and 540 <= r[1] <= 1200
         for r, q in take(self.poisson(PACKAGES_A_DAY), nearby):
-            r[4] = "When a package lands next door and nobody is home, I want to take it in, so I can hand it over tonight."
+            r[4] = "When a package lands next door and nobody is home, I want to take it in, so I can hand it over when they are back."
             r[30] = "Took in a delivery for a neighbor and brought it over later."
             _lens(r)
         carded = lambda r, q: 15 <= r[22] <= 90 and 540 <= r[1] <= 1140 and q.wallet is not None and (q.wallet.cc_limit > 0 or q.wallet.bank is not None)
@@ -544,7 +546,7 @@ class _Day:
             if who != "relative" and self.open:
                 org = sim.pick(("supercenter", "pharmacy") if who == "cashier" else (self.branch_kind(),), p.hh.district, 2.5) or ""
                 if org:
-                    miles, mode, mins, _ = sim.trip(p, p.hh, p.hh.district, org.district)
+                    miles, mode, mins, _ = sim.trip(p, p.hh, p.hh.district, org.district, to=org)
                     t = sim.slot(p, 25, OFFICE, max(540, org.open), min(1020, org.close))
                     ch = "in_person"
             if t is None:
