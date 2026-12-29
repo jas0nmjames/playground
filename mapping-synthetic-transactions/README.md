@@ -58,7 +58,7 @@ This doesn't replace research with real people. It's a way to explore what publi
 
 ## How it was made
 
-A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, the data the site opens on, with rates set from 42 public datasets. Claude also hand-wrote 820 detailed records (500 in v1, 320 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction. Layout and interaction questions are settled first with quick wireframes in the conversation, and only the chosen direction is built at full fidelity, which keeps model use down ([decision 5.6](story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
+A simulator produces the records. People, households, employers and bills come from a seed, and each day is settled minute by minute against every household's money. Claude Fable 5.2 wrote the first simulator and generated the first day. Claude Opus 5.5 wrote v2, and Claude Opus 5.6 rebuilt it on December 28, 2026, for the days the site now shows. Its rates are set from 45 public datasets. Claude also hand-wrote 820 detailed records (500 in v1, 320 in v2). Jason James had the idea, framed it and made the design decisions; Claude built the viewers under his direction. Layout and interaction questions are settled first with quick wireframes in the conversation, and only the chosen direction is built at full fidelity, which keeps model use down ([decision 5.6](story/decisions.md#56-wireframes-in-the-chat-before-full-renders)).
 
 The city's map comes after the simulation, not before it. A separate step lays out the streets and buildings ([the city plan as data](reference/medianville-city-plan-data.md)), and another gives every household and organization a place in it, using only facts that are the same on every day, so an address never changes between days and no random numbers are drawn ([decisions 2.13 and 5.7](story/decisions.md#213-addresses-are-drawn-after-the-simulation-with-no-randomness)). A record's travel miles come from the simulator's table of distances between districts, so they can differ from distances on the map until trips are routed on the plan. Every view draws the plan: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.
 
@@ -117,7 +117,7 @@ The city's map comes after the simulation, not before it. A separate step lays o
 
 **What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record's; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics, adjusted for small packages and for the date ([3.90](story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)).
 
-**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What's real and what isn't" below.
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What's real and what isn't".
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0191276)
 
@@ -172,7 +172,6 @@ Main limits:
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles are estimated from the distance on the map between two addresses, so a trip's drawn route can differ from its miles.
 - The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
-- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 What the model can't see yet (money between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).
 
@@ -343,7 +342,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `sim/evidence/month.py`, `sim/evidence/month_targets.csv` | The month's evidence checks: its targets, the chains across days, and the typed-day targets over the month |
 | `sim/evidence/results/v2_month_2027-03/` | The March 2027 month's `summary.md` and `evidence_checks.md`. The month itself is a Release download (above), not in the repo. |
 | `tools/pack_month.py` | Packs a carried month into one zip, the same bytes every time, with a `SHA256SUMS` file inside |
-| `evidence/` | The real-accounts research that came before the downloads: the human-evidence report (the first day scored against 69 real sources), its 69 sources, 76 findings and 25 quotes, and the prompt that produced them. The findings' `E` ids are the `evidence_ids` in `systems-lens/blocks.json`. |
+| `evidence/` | The real-accounts research that came before the downloads: the human-evidence report (the first day scored against 69 real sources), its 69 sources, 76 findings and 25 quotes, and the prompt that produced them, with the later rounds (214 sources and 236 findings in all). The findings' `E` ids are the `evidence_ids` in `systems-lens/blocks.json`. |
 | `sources/` | The download manifest and log, the tools that build `sources/derived/` from the raw downloads, and the derived tables the simulator reads. Raw files stay out of git. |
 | `story/` | How the project was made, one folder per milestone: the documents behind it, the decision log and the screenshots, listed below |
 | `tools/check_links.py` | Checks every link in the project's documents and pages, relative or to this repo on GitHub, play.jasonjames.works and medianville.jasonjames.works |
@@ -377,8 +376,8 @@ Everything in the data is synthetic. People, businesses and local agencies are i
 The research came in four rounds, and the [About page](https://medianville.jasonjames.works/about/#sources) lists every source:
 
 1. **Calibration anchors** for the first run: the American Community Survey, Current Employment Statistics, the Diary of Consumer Payment Choice, SHED, United For ALICE, the Consumer Expenditure Survey and 2027 program figures ([run record](story/01-one-day/medianville-2027-03-03-run-record.md)).
-2. **Real accounts** beside the first day: 69 sources, 76 findings and 25 quotes in [`evidence/`](evidence/), summed up in the [evidence report](evidence/report.md), which named what v2 had to add.
-3. **Downloaded datasets** that set v2's rates: 42 public datasets in [`sources/manifest.csv`](sources/manifest.csv), built into `sources/derived/` and named target by target in `sim/evidence_targets.csv`.
+2. **Real accounts** beside the first day: 69 sources, 76 findings and 25 quotes in [`evidence/`](evidence/), summed up in the [evidence report](evidence/report.md), which named what v2 had to add. Later rounds brought the folder to 214 sources and 236 findings.
+3. **Downloaded datasets** that set v2's rates: 45 public datasets in [`sources/manifest.csv`](sources/manifest.csv), built into `sources/derived/` and named target by target in `sim/evidence_targets.csv`.
 4. **District history** behind the systems lens: each circumstance's `source_note` in `systems-lens/blocks.json`.
 
 **Wages follow national pay by occupation**, carried to 2027 by wage growth alone, and households are close to their real size (2.42 people; 2.46 nationally). Before the rebuild of December 28, 2026, pay was raised by about 14% to make up for smaller households. [Simulator v3](reference/medianville-simulator-v3.md) explains the change.

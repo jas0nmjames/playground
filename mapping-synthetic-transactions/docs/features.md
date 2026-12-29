@@ -98,7 +98,7 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 **What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record's; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics, adjusted for small packages and for the date ([3.90](../story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)).
 
-**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](../story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What's real and what isn't" below.
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](../story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What's real and what isn't".
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0191276)
 
@@ -155,7 +155,6 @@ Main limits:
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles are estimated from the distance on the map between two addresses, so a trip's drawn route can differ from its miles.
 - The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
-- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 <!-- only:readme -->
 What the model can't see yet (money between households, the costs to the planet, wealth, history as an input, time beyond one day, people in no dataset, meaning and relationships, real places) is written out on the [About page](https://medianville.jasonjames.works/about/#blind).

@@ -51,7 +51,7 @@ const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroa
     }
     await page.goto(url + 'systems-lens/?block=dunmore&side=helped');
     await page.click('#detail .row:has-text("Congregations and youth leagues")');
-    assert.ok((await page.textContent('#detail')).includes('no confirmed effect on property crime'), 'Dunmore: no claim about theft');
+    assert.ok((await page.textContent('#detail')).includes('it counted groups focused on crime and community life'), 'Dunmore: says which groups the study counted');
     assert.deepStrictEqual(log.errors, [], 'console clean across blocks');
     // the 1965–90 suburbs (decision 4.14): ten entries across the inner and outer suburbs; what did both says so and gives its other side
     for (const [b, across, n, name, want] of [['larkin', 'Across Inner suburbs', 3, 'Rent help tied to the building', ['What it left out', '51,131', 'E240', 'Set beside']], ['foxhollow', 'Across Outer suburbs', 5, 'Fair housing, slowly', ['Hurt and helped', 'The other side', '49% to 59%', 'E243']]]) {

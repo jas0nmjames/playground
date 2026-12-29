@@ -1077,6 +1077,13 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** No new 3D detail: a tint, a few flat lines and an 11 KB file (`tools/lens_places.py`). On a phone the streets stay loaded while the lens is open, inside the budget of [3.92](#392-a-phone-holds-one-city-at-a-time-and-one-copy-of-its-streets). Measured in Chromium, not on an iPhone. Test: `tests/viewer/lens-beside.test.cjs`.
 - **Who:** Jason picked it from three sketches. **When:** 2026-12-26.
 
+### 4.16 Where the lens and the records disagree, the lens changes
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), after viewer v9
+- **Decided:** The lens's prices, fees, schedules and places match the city's records and organizations. A fact check on December 29 found seven entries that didn't: jail calls, the Parkway's tolls, Ashford's biggest employer, the Medicaid home care rate, the van in Tolliver County, the last bus and the plasma center. Their words changed, and in Full scale the plasma center's entry now goes to its building in Garfield Park. The same pass corrected outside facts against their sources.
+- **Why:** In Full scale the lens opens beside the record ([4.15](#415-in-full-scale-the-lens-opens-beside-the-live-city)), so a visitor can see both. Changing the records instead would renumber them and void the 320 hand-written texts.
+- **Tests:** The simulator reads a block's `select` and each pattern's `match`, never the words. `test_blocks.py` and `test_stable_blocks.py` now leave out a pattern's `example`, which is text for the lens; everything the tagger reads is still compared with every published day.
+- **Who:** Claude checked and proposed; Jason reviews the wording. **When:** 2026-12-29.
+
 ## 5. Data access and the repo
 
 ### 5.1 A separate data explorer

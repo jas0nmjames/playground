@@ -43,7 +43,7 @@ GROUPS = [
         ("Dirty air", "Traffic, gas heating, power plants", "People beside highways, children, people with asthma", "Cleaner buses and trucks, trees, homes and schools set back from highways",
          None, None, "Living, working or going to school near a major road is linked to more asthma and heart disease.", "EPA", "https://19january2021snapshot.epa.gov/sites/static/files/2015-11/documents/420f14044_0.pdf"),
         ("Noise", "Traffic, trucks, night deliveries", "People living beside busy roads", "Slower streets, quiet hours",
-         None, None, "Traffic noise disturbs sleep and raises the risk of heart disease.", "World Health Organization guidelines", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5923855/"),
+         None, None, "Traffic noise disturbs sleep and raises the risk of heart disease.", "An introduction to the World Health Organization’s guidelines", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5923855/"),
         ("Water pollution", "Road runoff, lawn and farm chemicals, sewage", "People and wildlife downstream", "Wetlands, planted strips, water treatment",
          None, None, "Rain carries fertilizer and pesticides from lawns and farms into streams.", "US Geological Survey", "https://pubs.usgs.gov/circ/circ1225/html/sources.html"),
         ("Trash and plastic", "Takeout, online orders, cheap goods", "People near landfills, future residents", "Reuse, secondhand, less packaging",
@@ -72,7 +72,7 @@ GROUPS = [
          "{n} visits, favors and volunteer shifts put off; {help_work} say work got in the way", jobs(*HELP, outcome="rescheduled"),
          None, None, None),
         ("Families on different clocks", "Night shifts and changing schedules", "Children, partners", "Steady schedules, shift swaps",
-         "{n} people work nights or changing hours; {sched_kids} of them live with children", ("people", {"sched": ["variable", "night"]}),
+         "{n} people work nights or changing hours; {sched_kids} of them are adults who live with children", ("people", {"sched": ["variable", "night"]}),
          "Children sleep worse when a parent’s work schedule is unpredictable. The study shows a link, not a cause.", "The Shift Project", "https://shift.hks.harvard.edu/parental-exposure-to-work-schedule-instability-and-child-sleep-quality"),
         ("Friendships that fade", "Long hours, second jobs, long drives", "Friends, and the worker", "Free time, places to meet",
          None, None, None, None, None),
@@ -127,7 +127,7 @@ GROUPS = [
         ("Trust worn thin", "Scams, junk fees, fine print", "Honest businesses, and people who stop answering", "Refunds, clear prices, keeping one’s word",
          "{n} scam attempts turned away, and {scam_lost} that took money", ("records", {"job": ["money_services.scam_attempt_handled"]}),
          "Relying only on self-interest can wear away the honesty that markets need.", "Samuel Bowles", "https://sites.santafe.edu/~simon/Bowles_Machiavelli.pdf"),
-        ("Theft from homes", "Packages, phones and bikes taken", "The household that has to replace it, and neighbors who grow wary", "Neighbors who look out for each other, safe places for deliveries",
+        ("Theft from homes and cars", "Packages, wallets, phones and bikes taken", "The household that has to replace it, and neighbors who grow wary", "Neighbors who look out for each other, safe places for deliveries",
          "{n} thefts, worth about ${theft_usd}; {theft_quiet} weren’t reported to police", ("records", {"job": ["housing.theft_from_home"]}),
          "Only about a quarter of US property crimes were reported to police in 2024, not counting vandalism.", "Bureau of Justice Statistics", "https://bjs.ojp.gov/document/verncvsi24.pdf"),
         ("Little say at work", "Schedules and pay set by someone else", "Workers", "Unions, worker ownership",
@@ -171,7 +171,7 @@ def measure(t):
     late = [r for r in rec if r["job_category"] in HELP and r["outcome"] == "rescheduled"]
     v["help_work"] = num(sum("work" in r["narrative"].replace("workday", "work").lower() for r in late))
     kids = {p["household_id"] for p in per if int(p["age"]) < 18}
-    v["sched_kids"] = num(sum(p["work_schedule"] in ("variable", "night") and p["household_id"] in kids for p in per))
+    v["sched_kids"] = num(sum(int(p["age"]) >= 18 and p["work_schedule"] in ("variable", "night") and p["household_id"] in kids for p in per))
     v["vol_hours"] = about(sum(f(r["time_minutes"]) for r in rec if r["job_category"] == "community.volunteering" and done(r)) / 60, 10)
     v["gap_usd"] = about(sum(f(r["amount_gross"]) for r in rec if r["job_category"] == "income.pay_came_up_short"), 100)
     theft = [r for r in rec if r["job_category"] == "housing.theft_from_home"]
