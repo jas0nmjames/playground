@@ -40,6 +40,7 @@
     return out;
   }
   P.parseCSV = parseCSV;
+  const again = (window.MedianvilleRuns && window.MedianvilleRuns.again) || ((job) => job()); // a dropped connection is tried again (runs.js)
   const getText = (f) => fetch(BASE + f).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.text(); });
   const getJSON = (f) => fetch(BASE + f).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
   const once = (fn) => { let p = null; return () => p || (p = fn().catch((e) => { p = null; throw e; })); };
@@ -47,7 +48,7 @@
   // ---------- representative buildings (loaded with the page; ~185 KB gzipped) ----------
   // rep.party: party id → { rep, kind, district, tx, ty, n, model }; rep.members: rep id → [party ids]
   P.loadRep = once(async () => {
-    const rows = parseCSV(await getText('rep_buildings.csv')), h = rows[0], c = (k) => h.indexOf(k);
+    const rows = parseCSV(await again(() => getText('rep_buildings.csv'))), h = rows[0], c = (k) => h.indexOf(k);
     const iP = c('party_id'), iK = c('party_kind'), iD = c('district'), iR = c('rep_id'), iRK = c('rep_kind'), iX = c('tile_x'), iY = c('tile_y'), iN = c('stands_for'), iM = c('model_building_id');
     const party = new Map(), members = new Map(), info = new Map();
     for (let k = 1; k < rows.length; k++) {
@@ -153,7 +154,7 @@
   P.chunkKey = (x, z) => Math.floor(x / CHUNK) + '_' + Math.floor(z / CHUNK);
   P.chunk = (cx, cz) => {
     const k = cx + '_' + cz;
-    if (!chunks.has(k)) chunks.set(k, getJSON('chunks/' + k + '.json').then((j) => j.buildings).catch(() => []));
+    if (!chunks.has(k)) chunks.set(k, again(() => getJSON('chunks/' + k + '.json')).then((j) => j.buildings).catch(() => []));
     return chunks.get(k);
   };
   // every building as Full scale draws it from a distance (far.json, tools/far_city.mjs; city/fs-far.js reads it)

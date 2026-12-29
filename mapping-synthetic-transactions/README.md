@@ -242,7 +242,7 @@ No build step. Serve the folder, then open `/` for the latest viewer, `/systems-
 python3 -m http.server 5181 --directory mapping-synthetic-transactions
 ```
 
-Opening an `index.html` as a file can't fetch the data, so each animated page then plays its placeholder day, and the explorer says it couldn't load the run. The Miniature also needs internet access for three.js and its fonts.
+Opening an `index.html` as a file can't fetch the data, so each animated page then plays its placeholder day, and the explorer says it couldn't load the run. The Miniature also needs internet access for its fonts.
 
 The README's GIFs (`readme-media/`) are taken the same way, from a local server of this folder, with the Google Chrome on this computer and nothing to install. From this folder:
 
@@ -326,6 +326,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `systems-lens/index.html` | The systems lens: the layers, callouts, loops and details sheet, with its prototype content built in |
 | `explorer/index.html` | The data explorer: loading, tables, filters, search, group-by, detail sheets and summary, in one page |
 | `systems-lens/directions.html` | The three directions tried first (Section, Exploded view, The Works), in their original hand-drawn style |
+| `vendor/three-0.160.0/` | [three.js](https://threejs.org/) 0.160.0 (MIT), the part both cities use, as published on npm: the minified library, one addon and the license. The labs and the archived viewers still load it from jsDelivr |
 | `fflate.js` | [fflate](https://github.com/101arrowz/fflate) (MIT), used by every page to unzip the run in the browser |
 | `data/halvern_2027-03-03.zip` | The v1 run, frozen exactly as delivered under the city's first name: the data tables, the simulator, and the hand-written records. The archived viewers load this file. |
 | `data/medianville_2027-03-03.zip` | The same run with only the name changed, in every file's contents and paths (`medianville/`). The day menu lists it as v1. |
@@ -453,7 +454,7 @@ Until M8 the town itself was v3's, unchanged by the look. Since M8 the board is 
 
 ### Known limits
 
-- Both cities need WebGL and load three.js 0.160.0 from jsDelivr. If either is missing, the full map sheet becomes the page after 12 seconds ("3D views off"), with the records still drawn and every place's details a tap away.
+- Both cities need WebGL and load three.js 0.160.0 from this site (`vendor/`). If either is missing, the full map sheet becomes the page after 12 seconds ("3D views off"), with the records still drawn and every place's details a tap away.
 - Positions are approximate, as described above, and a building's sheet lists the real places it stands for. The Miniature's district, community and landmark names, like the map sheet's, come from the city plan; a landmark is named only when its name is a proper name ([3.36](story/decisions.md#336-full-scale-fidelity-second-pass-car-kinds-half-full-lots-signs-mid-detail-and-wires)).
 - In this container's software rendering, the miniature ran at about one frame a second, as the unmodified artifact did. Frame rates on real hardware weren't measured. The new look draws the scene twice plus its shadows, about six million triangles a frame with the land past the board, and renders at no more than 1.5 times the screen's pixel density to pay for it.
 

@@ -497,7 +497,7 @@ html.embed .ext, html.embed nav.site { display:none; }
   }
   async function pickRun() {
     try { await loadScript(RUNSJS, () => !!window.MedianvilleRuns, 'the run list'); } catch (e) { return; }
-    const sel = await MedianvilleRuns.resolve(['../', '']); if (!sel) return;
+    const sel = await MedianvilleRuns.resolve(['../', ''], { must: true }); if (!sel) return;
     RUNS = [sel.url]; RUN_BYTES = sel.run.bytes || RUN_BYTES; DAY = sel.run.date; RUNSEL = sel;
     MedianvilleRuns.picker($('#runpick'), sel, carrySteps);
     MedianvilleRuns.carry($('#anim-link'), sel);
@@ -508,25 +508,35 @@ html.embed .ext, html.embed nav.site { display:none; }
     done() { return this.b.subarray(0, this.n); }
   }
   const WANT = { 'records.csv': 'rec', 'organizations.csv': 'org', 'households.csv': 'hh', 'persons.csv': 'per', 'household_ledger.csv': 'led' };
+  // A connection that drops is picked up where it stopped (runs.js readFile, decision 3.99); after several tries "Try again" goes on from there
+  let resume = null;
   async function download(prog) {
-    let res = null;
-    for (const u of RUNS) { try { const r = await fetch(u); if (r.ok) { res = r; break; } } catch (e) { /* try the next place */ } }
-    if (!res) throw new Error('the run file could not be found');
-    const total = +res.headers.get('content-length') || RUN_BYTES, rd = res.body.getReader(), got = {};
-    let fail = null, seen = 0;
-    const unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
-    unz.onfile = (f) => {
-      const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || got[key] || /detailed/.test(f.name)) return;
-      const g = (got[key] = new Grow(f.originalSize || 0));
-      f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
-      f.start();
+    if (!window.MedianvilleRuns) throw new Error('the run list did not load');
+    let got, fail, unz, lost = null, told = 0;
+    const start = () => {
+      got = {}; fail = null; unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
+      const mine = got;
+      unz.onfile = (f) => {
+        const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || mine[key] || /detailed/.test(f.name)) return;
+        const g = (mine[key] = new Grow(f.originalSize || 0));
+        f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
+        f.start();
+      };
     };
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) { unz.push(new Uint8Array(0), true); break; }
-      unz.push(value, false); if (fail) throw fail;
-      seen += value.length; prog(Math.min(1, seen / total));
+    const at = (n, total) => MedianvilleRuns.progress(n, total);
+    for (const u of RUNS) {
+      try {
+        await MedianvilleRuns.readFile(u, {
+          bytes: RUN_BYTES, start,
+          chunk: (v, n, total) => { unz.push(v, false); if (fail) throw fail; const now = performance.now(); if (now - told > 200) { told = now; prog(Math.min(1, n / total), at(n, total) + ' downloaded'); } },
+          wait: (n, total) => prog(Math.min(1, n / total), 'The connection dropped. Trying again' + (n ? ', with ' + at(n, total) + ' in' : '') + '.'),
+          ask: (n) => new Promise((go) => { resume = () => { resume = null; go(); }; notLoaded('the connection dropped', n ? 'Try again picks up where it stopped.' : ''); }),
+        });
+        lost = null; break;
+      } catch (e) { lost = e; if (!e.status) throw e; } // the server's answer was no: try the next place
     }
+    if (lost) throw new Error('the run file could not be found');
+    unz.push(new Uint8Array(0), true); if (fail) throw fail;
     const out = {}; for (const k in got) out[k] = got[k].done();
     for (const k of ['rec', 'org', 'hh', 'per']) if (!out[k]) throw new Error('a table was missing from the zip');
     return out;
@@ -1609,11 +1619,10 @@ html.embed .ext, html.embed nav.site { display:none; }
       await loadScript(TRUSTJS, () => !!window.MVTrust, 'the words for trust records').catch(() => {}); // without it, the Trust filter stays away
       await pickRun();
       $('#load-h').textContent = 'Loading ' + dayLong();
-      $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";
-      $('#status').textContent = 'Downloading the day…';
+      downloading();
       const tagging = window.MedianvilleRuns && MedianvilleRuns.loadTags ? MedianvilleRuns.loadTags(RUNSEL) : Promise.resolve(null);
       const daysReady = loadDays();
-      const bytes = await download((p) => { setBar(p * 0.55); $('#load-sub').textContent = Math.round(p * 100) + '% downloaded'; });
+      const bytes = await download((p, words) => { setBar(p * 0.55); $('#load-sub').textContent = words; });
       $('#load-msg').textContent = 'Reading the tables.';
       const raw = {};
       const plan = [['org', 'organizations', ['size_employees']], ['hh', 'households', ['weight', 'size', 'annual_income', 'monthly_housing_cost', 'vehicles']], ['per', 'people', ['age']],
@@ -1636,12 +1645,20 @@ html.embed .ext, html.embed nav.site { display:none; }
       route();
     } catch (e) {
       console.error(e);
-      $('#status').textContent = "Couldn't load the day"; $('#status').classList.add('err');
-      $('#load-msg').textContent = "The run couldn't be loaded: " + (e && e.message ? e.message : e) + '.';
-      $('#load-sub').textContent = 'Check your connection and try again.'; $('#retry').hidden = false;
+      notLoaded(e && e.message ? e.message : e);
     }
   }
-  $('#retry').onclick = start;
+  function notLoaded(why, more) {
+    $('#status').textContent = "Couldn't load the day"; $('#status').classList.add('err');
+    $('#load-msg').textContent = "The run couldn't be loaded: " + why + '.';
+    $('#load-sub').textContent = more || 'Check your connection and try again.'; $('#retry').hidden = false;
+  }
+  function downloading() {
+    $('#retry').hidden = true; $('#status').classList.remove('err'); $('#status').textContent = 'Downloading the day…';
+    $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";
+  }
+  $('#retry').onclick = () => { if (!resume) { start(); return; } downloading(); $('#load-sub').textContent = 'Trying again.'; resume(); };
+  window.addEventListener('online', () => { if (resume) $('#retry').onclick(); });
   window.HX = { get D() { return D; }, V, run };
   start();
 })();

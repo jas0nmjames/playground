@@ -1,12 +1,12 @@
 // The far city: one small file (far.json) draws every building of the county from a distance, exactly as the ~2,900 chunk files would; full
 // records are fetched only near the camera; and a chunk's boxes go away while its detail stands there, and come back after.
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const { chromium, serve, open, waitDay, ROOT, threeDir } = require('./helper.cjs');
+const { chromium, serve, open, waitDay, ROOT } = require('./helper.cjs');
 const PLAN = /const PLAN = '(v\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'city', 'plan.js'), 'utf8'))[1], dir = path.join(ROOT, 'data', 'plan', PLAN);
 
 (async () => {
   // ---- the file, without a browser: fs-far.js with three.js from the local copy ----
-  const url3 = 'file://' + path.join(threeDir(), 'build', 'three.module.js'), kitsUrl = 'file://' + path.join(ROOT, 'city', 'fs-kits.js');
+  const url3 = 'file://' + path.join(ROOT, 'vendor', 'three-0.160.0', 'three.module.min.js'), kitsUrl = 'file://' + path.join(ROOT, 'city', 'fs-kits.js');
   const src = fs.readFileSync(path.join(ROOT, 'city', 'fs-far.js'), 'utf8').replace("'three'", JSON.stringify(url3)).replace("'./fs-kits.js'", JSON.stringify(kitsUrl));
   const { decodeFar, farCells } = await import('data:text/javascript,' + encodeURIComponent(src)), kits = await import(kitsUrl);
   const text = fs.readFileSync(path.join(dir, 'far.json'), 'utf8'), far = decodeFar(JSON.parse(text));

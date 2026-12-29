@@ -8,8 +8,8 @@ Model / effort / fan-out: Claude Code on Opus 5.5, low effort; no subagents. Not
 
 | Library | Licence | Version | How it arrives | Used for |
 |---|---|---|---|---|
-| [three.js](https://threejs.org/) | MIT | 0.160.0 | jsDelivr, through an import map (`three`, `three/addons/`) | The Miniature and Full scale cities in [`index.html`](../index.html), and the labs (era kits, H4 realism, H6 city plan, H6 one-to-one, board edge collar, board edge and labels) |
-| three.js addon `RoundedBoxGeometry` | MIT (part of three.js) | 0.160.0 | jsDelivr | Rounded building and kit forms in `index.html`, the era kits, H4 realism and board edge and labels labs |
+| [three.js](https://threejs.org/) | MIT | 0.160.0 | Hosted with the site in [`vendor/three-0.160.0/`](../vendor/three-0.160.0/), with its license, through an import map (`three`, `three/addons/`); the labs load it from jsDelivr | The Miniature and Full scale cities in [`index.html`](../index.html), and the labs (era kits, H4 realism, H6 city plan, H6 one-to-one, board edge collar, board edge and labels) |
+| three.js addon `RoundedBoxGeometry` | MIT (part of three.js) | 0.160.0 | Hosted with the site, as above; the labs load it from jsDelivr | Rounded building and kit forms in `index.html`, the era kits, H4 realism and board edge and labels labs |
 | [fflate](https://github.com/101arrowz/fflate) | MIT | Not recorded: the minified [`fflate.js`](../fflate.js) has no version banner. Vendored Nov 17, 2026 with the first viewer | A copy in the repo | Unzipping each day's run in the browser, on every page that reads data |
 
 Everything else in the pages is the project's own code, including the sound ([`sound.js`](../sound.js), generated with the Web Audio API) and the GIF encoder in `tools/capture_readme_gifs.mjs`. There are no third-party images, textures, models or audio files outside `archive/`.

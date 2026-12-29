@@ -40,8 +40,13 @@ header.top { position:relative; display:flex; align-items:center; gap:8px; paddi
 .brand { display:flex; align-items:center; gap:14px; margin-right:auto; padding-right:10px; min-width:0; flex:1 1 auto; }
 .brandname { flex:none; min-width:0; }
 h1 { font-size:18px; line-height:1.2; font-weight:700; margin:0; letter-spacing:-.01em; }
-.brandname .sub { margin:1px 0 0; font-size:13px; line-height:1.3; font-weight:500; color:var(--ink2); }
+.brandname .sub, .brandname .sub-load { margin:1px 0 0; font-size:13px; line-height:1.3; font-weight:500; color:var(--ink2); }
 #datachip { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+/* the day control is in the menu below 1280 px, so while the sample day plays there the line under the name says so instead */
+.brandname .sub-load { display:none; }
+body.compact.sample .brandname .sub { display:none; }
+body.compact.sample .brandname .sub-load { display:block; }
+#day-retry { flex:none; min-height:40px; } #day-retry[hidden] { display:none; }
 #menu-btn { display:none; flex:none; }
 .chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; }
 fieldset.seg { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; margin:0; background:var(--surface); gap:2px; }
@@ -309,10 +314,14 @@ a.go { text-decoration:none; }
 .intro-x { position:absolute; top:14px; right:14px; }
 .intro-acts { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:18px; }
 .intro-acts .btn { min-height:44px; padding:10px 18px; font-size:15px; text-decoration:none; display:inline-flex; align-items:center; }
-#intro-go { position:relative; overflow:hidden; min-width:172px; justify-content:center; }
-#intro-go.loading { background:var(--ink); border-color:var(--ink); }
-#intro-go .bar { position:absolute; left:0; bottom:0; height:3px; width:0; background:#8FB0FF; transition:width .3s; }
-#intro-go:not(.loading) .bar { display:none; }
+#intro-go { min-width:172px; justify-content:center; }
+/* how the day's download is going, under the buttons: the city is open while it runs (decision 3.99) */
+.intro-load { margin-top:14px; } .intro-load[hidden] { display:none; }
+.intro-card .intro-load p { font-size:13.5px; line-height:1.45; min-height:2.9em; margin:7px 0 0; color:var(--ink2); } /* two lines, so nothing below moves as the words change */
+.intro-track { height:4px; border-radius:2px; background:var(--line); overflow:hidden; }
+.intro-track i { display:block; height:100%; width:0; background:var(--blue); transition:width .3s; }
+.intro-load.off .intro-track i { background:var(--ctrl); }
+.intro-load .intro-link { font-size:inherit; min-height:0; padding:0 2px; text-decoration:underline; } .intro-load .intro-link[hidden] { display:none; }
 .intro-key { display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:6px 10px; font-size:13.5px; font-weight:600; }
 .intro-key span { display:flex; align-items:center; gap:6px; white-space:nowrap; }
 .intro-hh { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
@@ -346,7 +355,7 @@ a.go { text-decoration:none; }
   .intro-story .btn { width:100%; }
 }
 @keyframes intro-up { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
-@media (prefers-reduced-motion: reduce) { .intro-card { animation:none; } #intro-go .bar { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .intro-card { animation:none; } .intro-track i { transition:none; } }
 /* drawer below 1280 px */
 @media (max-width:1279px) {
   main.body { grid-template-columns:minmax(0,1fr); }
@@ -465,6 +474,10 @@ a.go { text-decoration:none; }
   header.top { padding:8px max(12px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
   #menu-btn { display:grid; width:40px; height:40px; }
   #drawer-btn { flex:none; }
+  .brand { flex-wrap:wrap; row-gap:6px; } /* "Try again" goes under the name on a phone */
+  /* until the compact layout's script is in, the controls it moves stay out of sight: side by side they make the page wider than a phone, and
+     the welcome card, up before it, would sit off to the side */
+  body:not(.compact) :is(#daypick, .hdlinks, #viewseg, #lens-btn, #data-btn) { display:none; }
   .brandname { flex:0 1 auto; } /* the subtitle wraps under the title rather than running under the buttons */
 }
 @media (max-width:600px) {
@@ -611,7 +624,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <body>
 <header class="top">
   <div class="brand">
-    <div class="brandname"><h1>Medianville</h1><p class="sub">One day of transactions in a simulated American city</p></div>
+    <div class="brandname"><h1>Medianville</h1><p class="sub">One day of transactions in a simulated American city</p><p class="sub-load" id="sub-load">Sample day · loading the full day</p></div>
     <!-- the day: which one is showing, its size or loading state, and the menu to change it, as one control. The native
          select lies invisibly over the whole box, so a click anywhere opens it and keys and screen readers get a real select. -->
     <label class="daypick" id="daypick">
@@ -622,6 +635,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       </span>
       <select class="runpick" id="runpick" hidden aria-label="Day to show" aria-describedby="datachip" title="Choose a day: each opens as its own link"></select>
     </label>
+    <button type="button" class="btn" id="day-retry" hidden>Try again</button>
   </div>
   <!-- the two cities: real buttons (aria-pressed), not radios; M toggles. Below 1280 px the compact layout moves it over the city. -->
   <div class="vsw" id="viewseg" role="group" aria-label="View">
@@ -822,20 +836,24 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <span class="chip">Simulated transactions · no real people</span>
     <h2 id="intro-h" tabindex="-1">One day in Medianville</h2>
     <p id="intro-d">A made-up American city of about 100,000 people, built from public research. Each line in the city is a transaction:</p>
-    <div class="intro-key" id="intro-key" role="group" aria-label="Key"></div>
+    <div class="intro-key" id="intro-key" role="group" aria-label="Key"><span><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H19" stroke="#A65300" stroke-width="2"/><circle cx="22" cy="5" r="3.3" fill="#A65300"/></svg>Purchase</span><span><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H19" stroke="#145A33" stroke-width="3.2"/><path d="M22 1l4 4-4 4-4-4z" fill="#145A33"/></svg>Income</span><span><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H19" stroke="#426B9D" stroke-width="2" stroke-dasharray="6 3"/><rect x="19" y="2" width="6" height="6" fill="#426B9D"/></svg>Bill</span><span><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H19" stroke="#4A3198" stroke-width="2" stroke-dasharray="6 2.5 1.5 2.5"/><path d="M22 1l4 7h-8z" fill="#4A3198"/></svg>Public service</span><span><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H19" stroke="#1A1A1A" stroke-width="2" stroke-dasharray="2 3"/><circle cx="22" cy="5" r="3" fill="none" stroke="#1A1A1A" stroke-width="1.6"/></svg>Unpaid work</span><span><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H13" stroke="#BC2F52" stroke-width="2"/><path d="M15 2l6 6M21 2l-6 6" stroke="#BC2F52" stroke-width="2"/></svg>Failure</span></div>
     <div class="intro-acts">
-      <button type="button" class="btn primary loading" id="intro-go" data-intro-close><span id="intro-go-l">Loading the day…</span><span class="bar" aria-hidden="true"></span></button>
+      <button type="button" class="btn primary" id="intro-go" data-intro-close>Enter the city</button>
       <a class="btn" id="intro-data" data-intro-close href="explorer/">Explore the data</a>
+    </div>
+    <div class="intro-load" id="intro-load">
+      <div class="intro-track" id="intro-track" role="progressbar" aria-label="Loading the full day" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p><span id="intro-load-l">The full day is loading. A sample day plays until it’s in.</span> <button type="button" class="intro-link" id="intro-retry" hidden>Try again</button></p>
     </div>
     <!-- one household's real records from the day the site opens on (decisions 3.75 and 3.98). The intro script checks them against the loaded day and
          hides the story on any other day, or if a rebuilt run no longer holds them -->
-    <div class="intro-hh" id="intro-hh">
+    <div class="intro-hh" id="intro-hh" data-run="v2-2027-09-01">
       <p>Or start with one household:</p>
       <div class="intro-story">
         <p class="who">A nurse, a hotel housekeeper and their two children, 7 and 5</p>
         <ol>
-          <li><i data-key="bill"></i><time datetime="04:38">4:38 a.m.</time><span>The mortgage is paid, $977.00</span></li>
-          <li><i data-key="fail"></i><time datetime="18:21">6:21 p.m.</time><span><span class="bad">Card declined</span> for a $181.45 grocery order</span></li>
+          <li><i data-key="bill"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H19" stroke="#426B9D" stroke-width="2" stroke-dasharray="6 3"/><rect x="19" y="2" width="6" height="6" fill="#426B9D"/></svg></i><time datetime="04:38">4:38 a.m.</time><span>The mortgage is paid, $977.00</span></li>
+          <li><i data-key="fail"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M1 5H13" stroke="#BC2F52" stroke-width="2"/><path d="M15 2l6 6M21 2l-6 6" stroke="#BC2F52" stroke-width="2"/></svg></i><time datetime="18:21">6:21 p.m.</time><span><span class="bad">Card declined</span> for a $181.45 grocery order</span></li>
         </ol>
         <button type="button" class="btn" id="intro-follow">Follow their day</button>
         <div class="intro-why">
@@ -849,6 +867,73 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <p class="sr-only" id="intro-live" aria-live="polite"></p>
   </section>
 </div>
+<script>
+// ===== First-visit intro: what the city is and who made it, in a few lines. It doubles as the loading moment. =====
+// Shown once (remembered in localStorage), reopened from About in the header, and skipped by deep links and ?intro=0.
+// ?intro=1 shows it even after it was dismissed.
+// It opens right here, before any of the scripts below, which take many seconds on a slow connection (decision 3.99). So nothing in this
+// block may use what comes after it: the story, its two buttons' work and the download line are in the intro script further down.
+window.Intro = (function () {
+  const KEY = 'medianville-intro-v1';
+  const root = document.getElementById('intro'), card = root.querySelector('.intro-card'), head = document.getElementById('intro-h'), loadBox = document.getElementById('intro-load');
+  const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow'), lens = document.getElementById('intro-lens'), LENS = lens.textContent;
+  const aboutBtn = document.getElementById('about-btn');
+  const outside = () => [document.querySelector('header.top'), document.querySelector('main.body'), document.querySelector('footer.bar')];
+  let opener = null;
+  // dayIn: the full day is in. want: 'follow' or 'lens', pressed before the page could do it; the intro script does it once it can
+  const I = { root, head, dayIn: false, want: '' };
+  const ask = I.ask = (w) => { I.want = w; follow.textContent = w === 'follow' ? 'Loading their day…' : 'Follow their day'; lens.textContent = w === 'lens' ? 'Opening the Systems lens…' : LENS; };
+
+  const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+  const remember = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked: shown once per page load */ } };
+  const qs = new URLSearchParams(location.search), h = location.hash.replace(/^#/, '');
+  const deepLink = /(^|&)(lens|view|rec|record|hh|household|t|time|place|cam)=/.test(h) || /^(record|household)-/.test(h);
+
+  function focusables() { return [...card.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null); }
+  function open(from) {
+    if (!root.hidden) return;
+    opener = from || null;
+    root.hidden = false;
+    for (const el of outside()) if (el) el.inert = true;
+    aboutBtn.setAttribute('aria-expanded', 'true');
+    head.focus({ preventScroll: true });
+  }
+  function close() {
+    if (root.hidden) return;
+    root.hidden = true; remember(); if (I.want === 'lens') ask(''); if (I.dayIn) loadBox.hidden = true;
+    for (const el of outside()) if (el) el.inert = false;
+    if (window.App && App.syncInert) App.syncInert(); // the data may be opening over the city
+    aboutBtn.setAttribute('aria-expanded', 'false');
+    // About can live in the compact menu, which is closed by now: go back to the menu button instead
+    const menuBtn = document.getElementById('menu-btn'), shown = (el) => el && document.contains(el) && el.offsetParent !== null;
+    const back = shown(opener) ? opener : shown(menuBtn) ? menuBtn : document.getElementById('scene');
+    opener = null;
+    back && back.focus({ preventScroll: true });
+  }
+  root.addEventListener('click', (e) => { if (e.target.closest('[data-intro-close]')) close(); });
+  aboutBtn.addEventListener('click', () => open(aboutBtn));
+  // While it's open, the viewer's shortcuts (M, L, S, Q/E, N, Space, arrows…) are inert: keys stop here, before the page's handlers.
+  window.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Tab') {
+      const f = focusables(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === first || at === head || !card.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !card.contains(at))) { e.preventDefault(); first.focus(); }
+    }
+  }, true);
+  window.addEventListener('keyup', (e) => { if (!root.hidden) e.stopImmediatePropagation(); }, true);
+  follow.addEventListener('click', () => { if (!I.follow) ask('follow'); });
+  lens.addEventListener('click', () => { if (!I.lens) ask('lens'); });
+  const run = qs.get('run'); if (run && run !== story.dataset.run) story.hidden = true; // another day: the story isn't in it
+
+  const force = qs.get('intro') === '1', skip = qs.get('intro') === '0' || deepLink;
+  if (force || (!skip && !seen())) open(null);
+  return Object.assign(I, { open, close, isOpen: () => !root.hidden });
+})();
+</script>
 <script src="city/day-look.js"></script>
 <script src="city/day-lights.js"></script>
 <script src="data/plan/v3/miniature.js"></script>
@@ -3753,7 +3838,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     fullP = (async () => {
       VS.arm();
       // a touch device reads the day first and builds Full scale after it: the two at once peak far higher than either alone (decision 3.96)
-      if (TOUCH && !dayDone) { L.firstChild.textContent = waitLine(0); await dayIn; L.firstChild.textContent = 'Loading Full scale…'; }
+      if (TOUCH && !dayDone) { L.firstChild.textContent = waitLine(); await dayIn; L.firstChild.textContent = 'Loading Full scale…'; }
       await Promise.all([import('./city/fullscale.js'), MVPlan.load()]);
       const F = window.FullView; if (!F) throw new Error('city/fullscale.js did not define FullView');
       try { F.mount(L); } catch (e) { noGL = true; throw e; }
@@ -3774,7 +3859,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   // ---------- memory on a touch device (decision 3.96) ----------
   const TOUCH = matchMedia('(pointer: coarse)').matches;
   let dayDone = false, dayResolve; const dayIn = new Promise((r) => (dayResolve = r)); // settles once the day is in, or has failed to load
-  const waitLine = (p) => `Loading the day ${Math.round(p * 100)}%, then Full scale…`;
+  const waitLine = (st) => (st && st.waiting ? `The connection dropped. Trying again: ${dayMB(st)}, then Full scale…` : `Loading the day${st && st.got ? ', ' + dayMB(st) : st && st.reading ? ` ${Math.round(st.p * 100)}%` : ''}, then Full scale…`);
+  const dayMB = (st) => MedianvilleRuns.progress(st.got, st.total);
   // Leaving the page (another day, or any link): give back both cities' graphics memory and the day's records at once. A browser can keep the
   // page it left in memory for the Back button, or be slow to clear it, and a phone can't hold two days. Coming Back then loads the page afresh.
   // Computers keep the quick Back.
@@ -4552,16 +4638,32 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   });
   // real-day.js calls these: status while the run loads, then useDay once H.records holds it
   // the day control: "Sample day" over the loading state while the run downloads, then the day over its record count
+  // st: { state: 'loading', p (0 to 1), got and total bytes while it downloads, waiting: the connection dropped, reading: unpacked, being read },
+  // { state: 'failed', retry: picks the download up where it stopped, when it can be }, or { state: 'real', n, date }
+  let dayRetry = null, wasWaiting = false;
+  const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; }; // several calls a second: touch the page only when the words change
   App.status = (st) => {
     if (st.state !== 'loading') { dayDone = true; dayResolve(); }
-    else if (fullP && !dayDone) { const w = $('#L-full .loading'); if (w) w.textContent = waitLine(st.p); }
+    else if (fullP && !dayDone) { const w = $('#L-full .loading'); if (w) setText(w, waitLine(st)); }
     const c = $('#datachip'), d = $('#dp-day'); if (!c) return;
-    c.classList.toggle('warn', st.state === 'failed');
+    const bad = st.state === 'failed', mb = st.got ? dayMB(st) : '';
+    c.classList.toggle('warn', bad); document.body.classList.toggle('sample', st.state !== 'real');
     if (st.state === 'real') d.textContent = App.dayLabel || App.runDate(st.date, false) || 'March 3, 2027';
-    c.textContent = st.state === 'loading' ? `Loading the full simulation ${Math.round(st.p * 100)}%`
-      : st.state === 'real' ? `${st.n.toLocaleString('en-US')} records in the day` : 'The full simulation didn’t load';
+    setText(c, st.state === 'real' ? `${st.n.toLocaleString('en-US')} records in the day` : bad ? 'The full simulation didn’t load'
+      : st.waiting ? `Reconnecting${mb ? ' · ' + mb : ''}` : mb ? `Loading ${mb}` : st.reading ? `Reading the full simulation ${Math.round(st.p * 100)}%` : 'Loading the full simulation');
+    setText($('#sub-load'), bad ? 'Sample day · the full day didn’t load' : `Sample day · ${st.waiting ? 'reconnecting' : 'loading the full day'}${mb ? ', ' + mb : ''}`);
+    $('#day-retry').hidden = !bad; dayRetry = bad ? st.retry || null : null;
+    // back online, it goes on by itself; not where Full scale has been built on a phone, which can't read a day beside it (decision 3.96)
+    if (dayRetry && !(TOUCH && fullP)) { const r = dayRetry; addEventListener('online', () => { if (dayRetry === r) App.retryDay(); }, { once: true }); }
     if (st.state !== 'loading') say(`${d.textContent}: ${c.textContent}.`);
+    else if (st.waiting && !wasWaiting) say('The connection dropped. Trying again.');
+    wasWaiting = !!st.waiting;
   };
+  App.retryDay = () => {
+    const r = dayRetry; if (r && !(TOUCH && fullP)) { dayRetry = null; r(); return; }
+    if (navigator.onLine === false) App.toast('You’re offline. Try again once you’re connected.'); else location.reload(); // offline, a reload would lose the city too
+  };
+  $('#day-retry').addEventListener('click', () => { $('#scene').focus({ preventScroll: true }); App.retryDay(); }); // the button goes away, so its focus moves on first
   // real-day.js calls this once it knows which run it will load (sel is null without a manifest)
   App.onRuns = (sel) => {
     if (!sel || !window.MedianvilleRuns) return;
@@ -4679,7 +4781,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   document.getElementById('filters').innerHTML = '<span class="filters-l" aria-hidden="true">Showing</span>' + order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
-  document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key
+  document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key; the page carries the same marks, for the card is up before this runs
   document.querySelectorAll('.intro-story [data-key]').forEach((i) => { i.innerHTML = line(i.dataset.key); }); // and its marks beside the two records
   document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
@@ -4696,91 +4798,49 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 })();
 </script>
 <script>
-// ===== First-visit intro: what the city is and who made it, in a few lines. It doubles as the loading moment. =====
-// Shown once (remembered in localStorage), reopened from About in the header, and skipped by deep links and ?intro=0.
-// ?intro=1 shows it even after it was dismissed.
+// ===== First-visit intro, the rest: the household's story, its buttons and the download line. The card itself opens far above (window.Intro). =====
 (function () {
-  const KEY = 'medianville-intro-v1';
-  const root = document.getElementById('intro'), card = root.querySelector('.intro-card'), head = document.getElementById('intro-h');
-  const go = document.getElementById('intro-go'), goL = document.getElementById('intro-go-l'), bar = go.querySelector('.bar');
-  const aboutBtn = document.getElementById('about-btn');
-  const outside = () => [document.querySelector('header.top'), document.querySelector('main.body'), document.querySelector('footer.bar')];
-  let opener = null, ready = false;
-
-  const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
-  const remember = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked: shown once per page load */ } };
-  const qs = new URLSearchParams(location.search), h = location.hash.replace(/^#/, '');
-  const deepLink = /(^|&)(lens|view|rec|record|hh|household|t|time|place|cam)=/.test(h) || /^(record|household)-/.test(h);
-
-  function focusables() { return [...card.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null); }
-  function open(from) {
-    if (!root.hidden) return;
-    opener = from || null;
-    root.hidden = false;
-    for (const el of outside()) if (el) el.inert = true;
-    aboutBtn.setAttribute('aria-expanded', 'true');
-    head.focus({ preventScroll: true });
-  }
-  function close() {
-    if (root.hidden) return;
-    root.hidden = true; remember();
-    for (const el of outside()) if (el) el.inert = false;
-    if (App.syncInert) App.syncInert(); // the data may be opening over the city
-    aboutBtn.setAttribute('aria-expanded', 'false');
-    // About can live in the compact menu, which is closed by now: go back to the menu button instead
-    const menuBtn = document.getElementById('menu-btn'), shown = (el) => el && document.contains(el) && el.offsetParent !== null;
-    const back = shown(opener) ? opener : shown(menuBtn) ? menuBtn : document.getElementById('scene');
-    opener = null;
-    back && back.focus({ preventScroll: true });
-  }
-  root.addEventListener('click', (e) => { if (e.target.closest('[data-intro-close]')) close(); });
-  aboutBtn.addEventListener('click', () => open(aboutBtn));
-  // While it's open, the viewer's shortcuts (M, L, S, Q/E, N, Space, arrows…) are inert: keys stop here, before the page's handlers.
-  window.addEventListener('keydown', (e) => {
-    if (root.hidden) return;
-    e.stopImmediatePropagation();
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key === 'Tab') {
-      const f = focusables(); if (!f.length) return;
-      const first = f[0], last = f[f.length - 1], at = document.activeElement;
-      if (e.shiftKey && (at === first || at === head || !card.contains(at))) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && (at === last || !card.contains(at))) { e.preventDefault(); first.focus(); }
-    }
-  }, true);
-  window.addEventListener('keyup', (e) => { if (!root.hidden) e.stopImmediatePropagation(); }, true);
+  const I = window.Intro, { root, head, close } = I;
+  const loadBox = document.getElementById('intro-load'), loadL = document.getElementById('intro-load-l'), track = document.getElementById('intro-track'), retry = document.getElementById('intro-retry');
 
   // "start with one household": the card's story is two of this household's real records on the day the site opens on, checked against the
   // loaded day (time, amount, outcome). Any other day, or a run that no longer holds them, shows the card without the story.
-  const STORY = { run: 'v2-2027-09-01', hh: 'H34597', district: 'D4', recs: [['R0047615', 278, 977, 'completed'], ['R0211321', 1101, 181.45, 'declined']] };
-  const story = document.getElementById('intro-hh'), follow = document.getElementById('intro-follow');
+  const story = document.getElementById('intro-hh'), STORY = { run: story.dataset.run, hh: 'H34597', district: 'D4', recs: [['R0047615', 278, 977, 'completed'], ['R0211321', 1101, 181.45, 'declined']] };
+  const follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
-  let wantFollow = false;
-  const followNow = () => { wantFollow = false; close(); App.followHousehold(STORY.hh, false, true); };
-  follow.addEventListener('click', () => { if (H.realLoaded) followNow(); else { wantFollow = true; follow.textContent = 'Loading their day…'; } });
+  const followNow = () => { I.ask(''); close(); App.followHousehold(STORY.hh, false, true); };
+  I.follow = () => { if (H.realLoaded) followNow(); else I.ask('follow'); };
+  follow.addEventListener('click', I.follow);
   // the lens on what holds across this household's district, as the household's own sheet opens it; Back to the city closes it
-  document.getElementById('intro-lens').addEventListener('click', () => { wantFollow = false; close(); App.Lens.open(STORY.district, null, null, null, STORY.hh, true); });
+  const lensNow = () => { I.ask(''); close(); App.Lens.open(STORY.district, null, null, null, STORY.hh, true); };
+  let shellIn = false; window.addEventListener('DOMContentLoaded', () => { shellIn = true; if (I.want === 'lens') lensNow(); }); // the lens opens over a page that is ready for it
+  I.lens = () => { if (shellIn) lensNow(); else I.ask('lens'); };
+  document.getElementById('intro-lens').addEventListener('click', I.lens);
   const onRuns = App.onRuns;
   App.onRuns = (sel) => { onRuns(sel); if (!sel || sel.run.id !== STORY.run) showStory(false); };
-  // the primary button follows the real day's download
-  const prev = App.status;
+  // The city opens at any time: the line under the buttons follows the real day's download, and says what plays until it's in
+  const prev = App.status, live = document.getElementById('intro-live');
+  const put = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  retry.addEventListener('click', () => { head.focus({ preventScroll: true }); App.retryDay(); });
   App.status = (st) => {
-    prev(st);
-    if (st.state === 'loading') { bar.style.width = Math.round(st.p * 100) + '%'; goL.textContent = 'Loading the day…'; return; }
-    if (ready) return; ready = true;
-    follow.textContent = 'Follow their day';
-    if (st.state !== 'real' || !holds()) showStory(false); else if (wantFollow && !root.hidden) followNow();
-    go.classList.remove('loading'); goL.textContent = 'Enter the city';
-    if (!root.hidden) document.getElementById('intro-live').textContent = 'The day has loaded.';
+    prev(st); if (I.dayIn) return;
+    const bad = st.state === 'failed', pct = st.state === 'real' ? 100 : Math.round((st.p || 0) * 100);
+    if (!bad) { track.firstChild.style.width = pct + '%'; track.setAttribute('aria-valuenow', pct); }
+    loadBox.classList.toggle('off', bad || !!st.waiting); retry.hidden = !bad;
+    const mb = st.got ? MedianvilleRuns.progress(st.got, st.total) : '';
+    put(loadL, st.state === 'real' ? 'The full day is in.' : bad ? 'The full day didn’t load, so a sample day is playing.'
+      : st.waiting ? `The connection dropped. Trying again${mb ? ', with ' + mb + ' in' : ''}. A sample day plays until then.`
+      : `The full day is loading${mb ? ': ' + mb : ''}. A sample day plays until it’s in.`);
+    if (!root.hidden) { if (bad) put(live, 'The full day didn’t load. Try again, or enter the city with a sample day.'); else if (st.waiting) put(live, 'The connection dropped. Trying again.'); else if (st.state === 'real') put(live, 'The full day has loaded.'); }
+    if (st.state !== 'real') { if (bad && I.want === 'follow') I.ask(''); return; }
+    I.dayIn = true; loadBox.hidden = root.hidden; // open, the line stays put until the card closes, so nothing moves under a finger
+    const wanted = I.want === 'follow'; if (wanted) I.ask('');
+    if (!holds()) showStory(false); else if (wanted && !root.hidden) followNow();
+    if (root.hidden && performance.now() > 8000 && document.getElementById('toast').hidden) App.toast('The full day is in.'); // someone already inside sees the numbers change; not over another message they may be reading, such as how to walk
   };
 
-  const force = qs.get('intro') === '1', skip = qs.get('intro') === '0' || deepLink;
-  if (force || (!skip && !seen())) {
-    // after the page shell has rendered
-    const show = () => requestAnimationFrame(() => requestAnimationFrame(() => open(null)));
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
-  }
-  App.intro = { open, close, isOpen: () => !root.hidden };
+  App.intro = I;
 })();
 </script>
 <script>
@@ -4842,7 +4902,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 <script src="real-day.js"></script>
 <script src="sound.js"></script>
 <script src="feedback/feedback.js"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three-0.160.0/three.module.min.js", "three/addons/": "./vendor/three-0.160.0/addons/" } }</script>
 <script type="module">// ===== Medianville in Motion v3 · Miniature view: photographic light and surface, the board edge as the map's margin, turns and tilts =====
 // From the realism lab (Nov 19, 2026): sun and sky through the day, filmic tone, contact shadows, night lights,
 // street detail, materials with grain and haze. The board ends in v3's pale board edge, with the map sheet's margin printed

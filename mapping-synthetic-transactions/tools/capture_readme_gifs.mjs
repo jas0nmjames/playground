@@ -13,7 +13,7 @@
  *
  * Like scripts/capture-media.mjs (the playground's thumbnails), it drives the Google Chrome already on this computer
  * over the DevTools protocol with Node's built-in WebSocket, so nothing needs installing: Node 22 or later, Chrome,
- * and internet access for three.js and the fonts. It writes the GIFs itself: one 255-colour palette per GIF (median
+ * and internet access for the fonts. It writes the GIFs itself: one 255-colour palette per GIF (median
  * cut, then k-means), no dithering, and each frame stores only the pixels that changed, so a still city costs little.
  *
  * Every GIF is a 1280×800 viewport written 800 px wide at 10 frames a second, looping, with the intro skipped
