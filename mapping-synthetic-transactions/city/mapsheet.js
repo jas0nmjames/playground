@@ -63,7 +63,7 @@
   // ---------- state ----------
   let C = null; // the county (plan.js)
   let scene = null, root = null, surface = null, bcv = null, rcv = null, bctx = null, rctx = null;
-  let opened = false, pushed = false, skipPop = false, mode = 'mini', opener = null, pageMode = false, loaded = false, loading = null;
+  let opened = false, pushed = 0, skipPop = false, mode = 'mini', opener = null, pageMode = false, loaded = false, loading = null;
   let W = 0, Hh = 0, dpr = 1;
   const V = { cx: 0, cz: 600, k: 0.1 };
   let fitK = 0.02, baseDirty = true, lastFrame = 0, raf = 0, hoverId = null, wash = -1, lastFp = null;
@@ -878,11 +878,12 @@ body.mv-page #scene { cursor:default; }
   MS._view = () => ({ k: V.k, cx: V.cx, cz: V.cz }); // for tests
   MS.frame = frame;
   MS.onChange = null;
+  const nav = (fn) => { const N = App().Nav; return N ? N.run(fn) : fn(); };
   function setOpen(v) {
     opened = v; document.body.classList.toggle('mv-open', v && !pageMode);
     // the city's own controls sit under the sheet: out of the tab order while it's open (Sound stays raised above it)
-    for (const n of document.querySelectorAll('.scene-ctrls, .dtabs, .dchipwrap, .mapctl, .scene-key, #vswrap')) n.inert = v && !pageMode;
-    const a = App(); if (a.S) a.S.mapOpen = v;
+    for (const n of document.querySelectorAll('.scene-ctrls, .dtabs, .dchipwrap, .mapctl, .scene-key, .findwrap, .find-open, #vswrap, #flowwrap')) n.inert = v && !pageMode;
+    const a = App(); if (a.S) a.S.mapOpen = v; if (a.syncInert) a.syncInert();
     for (const c of ctl) if (c.btn) c.btn.setAttribute('aria-expanded', String(v));
     if (typeof MS.onChange === 'function') { try { MS.onChange(v); } catch (e) { /* the shell's hook must not break the sheet */ } }
   }
@@ -894,7 +895,8 @@ body.mv-page #scene { cursor:default; }
     root.querySelector('.mv-load').hidden = false; root.hidden = false;
     footprint = pageMode ? null : (o.footprint || ctlState.footprint || null);
     setOpen(true); resize();
-    if (!pageMode && !pushed) { try { history.pushState({ mvMap: 1 }, ''); pushed = true; } catch (e) { /* no history: Close still works */ } }
+    // its own step in the history, once a step back that is still on its way has landed (Nav in index.html)
+    if (!pageMode && !pushed) nav(() => { if (!opened || pushed) return; try { const st = history.state || {}, n = (st.mvMap || 0) + 1; history.pushState({ ...st, mvMap: n }, ''); pushed = n; } catch (e) { /* no history: Close still works */ } });
     const centre = o.centre || (footprint && footprint.length ? [footprint.reduce((s, p) => s + p[0], 0) / footprint.length, footprint.reduce((s, p) => s + p[1], 0) / footprint.length] : [300, 900]);
     try {
       if (!loaded) {
@@ -926,12 +928,12 @@ body.mv-page #scene { cursor:default; }
   MS.close = function (o) {
     o = o || {};
     if (!opened || pageMode) return;
-    if (pushed && !o.keepHistory) { pushed = false; if (!o.noHistory) { skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } }
+    if (pushed && !o.keepHistory) { pushed = 0; if (!o.noHistory) { const N = App().Nav; if (N) N.back('mvMap'); else { skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } } }
     teardown(o.noFocus);
   };
   window.addEventListener('popstate', () => {
     if (skipPop) { skipPop = false; return; }
-    if (opened && pushed && !pageMode) { pushed = false; teardown(); }
+    if (opened && pushed && !pageMode && ((history.state || {}).mvMap || 0) < pushed) { pushed = 0; teardown(); } // something opened over the map was closed: the map stays
   });
 
   // ---------- the no-WebGL page ----------
