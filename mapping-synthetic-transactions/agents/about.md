@@ -43,7 +43,7 @@ The city was called Halvern until November 20, 2026. The first run as it shipped
 Main limits:
 
 - Households, jobs and pay are drawn from shares and medians in the Census Bureau’s 2024 American Community Survey and other national surveys. No real household or person is copied ([how](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-simulator-v3.md)).
-- Race and ethnicity shape a household’s day where national surveys find a gap between people who are otherwise alike: which jobs they hold, what those jobs pay, owning a home, having a bank account, and savings and credit. The city comes close to the real figures: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Over the year, 2.0% of attempts fail in households headed by a Black person, 1.9% Hispanic and 1.1% white. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run ([audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
+- Race and ethnicity are one factor among many in how a household’s day goes. Income makes the biggest difference: over the year, 3.7% of attempts fail in the fifth of households with the lowest incomes, and 0.7% in the fifth with the highest. Race comes in where national surveys find a gap: the jobs people hold, their pay, owning a home, having a bank account, and savings and credit. The gaps come out close to the real ones or a little smaller: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). No rule makes a purchase fail because of race. But with lower pay, fewer bank accounts and less money within reach, 2.0% of attempts fail in households headed by a Black person and 1.9% in Hispanic ones, against 1.1% in white ones. Among households with similar incomes that gap is smaller, but still there. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run ([audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
 - The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
 - The trust records cover card fraud, scams, theft from homes and cars, and paychecks that come up short. They leave out violent crime, vandalism, accounts opened in someone’s name, store losses, check, investment, title and contractor fraud, people in group quarters, and any effect of discrimination on fraud, credit or policing. Theft differs only between urban, suburban and rural places, never by race, income or district. Shorted pay is a partial count: its rate covers pay below the minimum wage and misses unpaid overtime and tips. Police appear only as a place to report a theft ([5.17](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)).
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
@@ -55,17 +55,18 @@ Main limits:
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles are estimated from the distance on the map between two addresses, so a trip’s drawn route can differ from its miles.
 - The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
-- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 ### From the close reading
 
-v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) lists them:
+v2 began with the first run’s people. A [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) found households that didn’t hold up, and the final rebuild, on December 28, 2026, drew everyone again. Some things are still wrong. On March 3:
 
-- Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.
-- Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.
-- A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.
-- Overdraft fees fall on fewer accounts than in life.
-- Some 2027 figures, such as the Medicare Part B premium, are projections.
+- Every renter with no income pays the same $380, or $50 with housing assistance.
+- Coverage doesn’t always follow eligibility: 718 adults with no household income are uninsured.
+- Refundable credits reach some households earning over $70,000 (110 of the day’s 515).
+- SSI goes to 448 people in homes with more than $60,000 a year, mostly because of other adults’ income.
+- 811 trips run 60 miles or more there and back. The longest is 82.
+- A record’s minutes count the wait but not the travel.
+- The Medicare Part B premium is $209.50. The [official 2027 premium](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles) is $209.40.
 
 ## How it was checked
 
@@ -86,7 +87,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 - **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. Savings circles, mutual aid and rides to a doctor are in too, but each day’s help starts fresh, so it never adds up across months.
 - **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. [Externalities](https://medianville.jasonjames.works/externalities/) lists these harms beside the ones the records can count.
-- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **Wealth over time.** Households have savings, home equity and retirement accounts, but the model follows money through a day. It doesn’t show wealth growing, shrinking or being inherited over the years.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
 - **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
 - **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
@@ -155,7 +156,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 **What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record’s; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics, adjusted for small packages and for the date ([3.90](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)).
 
-**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What’s real and what isn’t" below.
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What’s real and what isn’t".
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0191276)
 

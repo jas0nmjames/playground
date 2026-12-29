@@ -844,7 +844,7 @@ footer a { color:var(--ink2); }
 <p>Main limits:</p>
 <ul>
   <li>Households, jobs and pay are drawn from shares and medians in the Census Bureau’s 2024 American Community Survey and other national surveys. No real household or person is copied (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-simulator-v3.md">how</a>).</li>
-  <li>Race and ethnicity shape a household’s day where national surveys find a gap between people who are otherwise alike: which jobs they hold, what those jobs pay, owning a home, having a bank account, and savings and credit. The city comes close to the real figures: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 (<a href="https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report">FDIC</a>). Over the year, 2.0% of attempts fail in households headed by a Black person, 1.9% Hispanic and 1.1% white. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28">audit</a>).</li>
+  <li>Race and ethnicity are one factor among many in how a household’s day goes. Income makes the biggest difference: over the year, 3.7% of attempts fail in the fifth of households with the lowest incomes, and 0.7% in the fifth with the highest. Race comes in where national surveys find a gap: the jobs people hold, their pay, owning a home, having a bank account, and savings and credit. The gaps come out close to the real ones or a little smaller: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 (<a href="https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report">FDIC</a>). No rule makes a purchase fail because of race. But with lower pay, fewer bank accounts and less money within reach, 2.0% of attempts fail in households headed by a Black person and 1.9% in Hispanic ones, against 1.1% in white ones. Among households with similar incomes that gap is smaller, but still there. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28">audit</a>).</li>
   <li>The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md">source bias audit</a> lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv">table</a>).</li>
   <li>The trust records cover card fraud, scams, theft from homes and cars, and paychecks that come up short. They leave out violent crime, vandalism, accounts opened in someone’s name, store losses, check, investment, title and contractor fraud, people in group quarters, and any effect of discrimination on fraud, credit or policing. Theft differs only between urban, suburban and rural places, never by race, income or district. Shorted pay is a partial count: its rate covers pay below the minimum wage and misses unpaid overtime and tips. Police appear only as a place to report a theft (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers">5.17</a>).</li>
   <li>Each typed day is simulated on its own; only the March month carries bills and loans forward.</li>
@@ -857,20 +857,21 @@ footer a { color:var(--ink2); }
   <li>Positions in the animated city are approximate: one home stands for about 150 households.</li>
   <li>Travel miles are estimated from the distance on the map between two addresses, so a trip’s drawn route can differ from its miles.</li>
   <li>The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.</li>
-  <li>On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.</li>
 </ul>
 </details>
 <!-- END features-real -->
 
   <details class="more" id="close-reading">
   <summary><h3>From the close reading</h3></summary>
-  <p>v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> lists them:</p>
+  <p>v2 began with the first run’s people. A <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md">close reading</a> found households that didn’t hold up, and the final rebuild, on December 28, 2026, drew everyone again. Some things are still wrong. On March 3:</p>
   <ul>
-    <li>Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.</li>
-    <li>Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.</li>
-    <li>A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.</li>
-    <li>Overdraft fees fall on fewer accounts than in life.</li>
-    <li>Some 2027 figures, such as the Medicare Part B premium, are projections.</li>
+    <li>Every renter with no income pays the same $380, or $50 with housing assistance.</li>
+    <li>Coverage doesn’t always follow eligibility: 718 adults with no household income are uninsured.</li>
+    <li>Refundable credits reach some households earning over $70,000 (110 of the day’s 515).</li>
+    <li>SSI goes to 448 people in homes with more than $60,000 a year, mostly because of other adults’ income.</li>
+    <li>811 trips run 60 miles or more there and back. The longest is 82.</li>
+    <li>A record’s minutes count the wait but not the travel.</li>
+    <li>The Medicare Part B premium is $209.50. The <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles">official 2027 premium</a> is $209.40.</li>
   </ul>
   </details>
 
@@ -892,7 +893,7 @@ footer a { color:var(--ink2); }
   <ul>
     <li><strong>Help over time.</strong> Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. Savings circles, mutual aid and rides to a doctor are in too, but each day’s help starts fresh, so it never adds up across months.</li>
     <li><strong>Costs to the planet.</strong> Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. <a href="../externalities/">Externalities</a> lists these harms beside the ones the records can count.</li>
-    <li><strong>Wealth.</strong> The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.</li>
+    <li><strong>Wealth over time.</strong> Households have savings, home equity and retirement accounts, but the model follows money through a day. It doesn’t show wealth growing, shrinking or being inherited over the years.</li>
     <li><strong>History as an input.</strong> History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.</li>
     <li><strong>Time beyond one day.</strong> Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.</li>
     <li><strong>People in no dataset.</strong> The rates come from public datasets, and people those datasets miss or count badly are missed here too.</li>
@@ -947,7 +948,7 @@ footer a { color:var(--ink2); }
 <details class="more">
 <summary><h3>Receipts, and records about trust</h3></summary>
 <p><strong>What was in the cart.</strong> A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record’s; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics, adjusted for small packages and for the date (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt">3.90</a>).</p>
-<p><strong>When trust breaks, and who repairs it.</strong> Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next">3.80</a>). What these records leave out is listed under "What’s real and what isn’t" below.</p>
+<p><strong>When trust breaks, and who repairs it.</strong> Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way (<a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next">3.80</a>). What these records leave out is listed under "What’s real and what isn’t".</p>
 <p><a href="https://medianville.jasonjames.works/?intro=0&amp;run=v2-2027-03-03#record=R0191276">Try it →</a></p>
 </details>
 <h2 id="explorer">Data explorer</h2>
@@ -976,7 +977,7 @@ footer a { color:var(--ink2); }
     <li>The day is settled minute by minute against each household’s money. Every action goes into one queue in time order, so a bill at 2 a.m. can decline a card at 5 p.m.</li>
     <li>The first run was calibrated to published anchors and checked: money reconciles for every household, nobody exceeds 24 hours in a day, and every paycheck has its withholding.</li>
     <li>Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.</li>
-    <li>The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.</li>
+    <li>The second version (v2) started with the same people and set its rates from real evidence: first a pass of real accounts read beside the first day, then downloaded public datasets, 45 so far. The final rebuild, on December 28, 2026, drew every person, job and home again from tables of national surveys. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.</li>
     <li>v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was first frozen, two readers read 200 of its records. The baseline day now holds 320 records written by hand.</li>
     <li>The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. Every view draws it: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.</li>
   </ul>
@@ -994,7 +995,7 @@ footer a { color:var(--ink2); }
   <ul>
     <li><a href="https://www.census.gov/programs-surveys/acs">American Community Survey</a> (Census Bureau): national shares of household types, income, tenure, language and more</li>
     <li><a href="https://www.bls.gov/ces/">Current Employment Statistics</a> (BLS): the industry mix of jobs</li>
-    <li><a href="https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice">Diary of Consumer Payment Choice</a> (Federal Reserve): about 43 payments per adult a month, 14% of them in cash</li>
+    <li><a href="https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice">Diary of Consumer Payment Choice</a> (Federal Reserve): about 47 payments per adult a month in 2025, 14% of them in cash. The first run aimed at 43</li>
     <li><a href="https://www.federalreserve.gov/consumerscommunities/shed.htm">Survey of Household Economics and Decisionmaking</a> (Federal Reserve): 63% of adults could cover a $400 emergency</li>
     <li><a href="https://www.unitedforalice.org/">United For ALICE</a>: about 4 in 10 households below the ALICE threshold. ALICE stands for Asset Limited, Income Constrained, Employed: households that earn above the poverty line but less than the cost of basics where they live</li>
     <li><a href="https://www.bls.gov/cex/">Consumer Expenditure Survey</a> (BLS): the order of spending, housing first, then transportation, then food</li>
@@ -1005,17 +1006,18 @@ footer a { color:var(--ink2); }
   </details>
   <details class="more">
   <summary><h3>2. Real accounts beside the first day</h3></summary>
-  <p>Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md">evidence report</a> scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence">evidence folder</a> holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident.</p>
+  <p>Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md">evidence report</a> scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence">evidence folder</a> holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident. Later rounds, on what helps, on trust and shorted pay, and on the 1965–90 suburbs, brought the folder to 214 sources and 236 findings.</p>
 
   </details>
   <details class="more">
   <summary><h3>3. Downloaded datasets that set v2’s rates</h3></summary>
-  <p>Then 42 public datasets were downloaded, each logged in the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv">sources manifest</a> with its publisher, vintage, files, checksums and terms:</p>
+  <p>Then public datasets were downloaded, 45 so far, each logged in the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv">sources manifest</a> with its publisher, vintage, files, checksums and terms:</p>
   <p class="group"><strong>Time and care</strong></p>
   <ul>
     <li><a href="https://www.bls.gov/tus/">American Time Use Survey</a> (BLS): annual tables, the eldercare release and the 2003–2025 microdata, for caregiving hours and when in the day errands, care and shopping happen</li>
     <li><a href="https://www.dol.gov/agencies/wb/topics/featured-childcare">National Database of Childcare Prices</a> (Department of Labor): weekly child care prices</li>
     <li><a href="https://www.bls.gov/ebs/">National Compensation Survey: Employee Benefits</a> (BLS): paid sick leave by wage level</li>
+    <li>Civic Engagement and Volunteering Supplement (AmeriCorps with the Census Bureau), <a href="https://data.americorps.gov/d/m6yw-8nvi">2025</a> and <a href="https://data.americorps.gov/d/twy4-5nxu">2017</a>: who volunteers and helps neighbors, and for which kinds of organization</li>
   </ul>
   <p class="group"><strong>Money and payments</strong></p>
   <ul>
@@ -1051,6 +1053,7 @@ footer a { color:var(--ink2); }
   </ul>
   <p class="group"><strong>Work, places and getting around</strong></p>
   <ul>
+    <li><a href="https://www.census.gov/programs-surveys/acs/microdata/access.html">American Community Survey microdata</a> (Census Bureau), 2024: who lives together, the jobs they hold, what those pay and who owns a home, kept only as shares and medians</li>
     <li><a href="https://www.bls.gov/oes/tables.htm">Occupational Employment and Wage Statistics</a> (BLS), May 2025</li>
     <li><a href="https://www.census.gov/programs-surveys/cbp/data/datasets.html">County Business Patterns</a> (Census Bureau), 2023: how many of each kind of business</li>
     <li><a href="https://www.dol.gov/agencies/eta/national-agricultural-workers-survey/data">National Agricultural Workers Survey</a> and <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">H-2A disclosure data</a> (Department of Labor): farmworkers and guest workers</li>
@@ -1062,32 +1065,25 @@ footer a { color:var(--ink2); }
     <li><a href="https://www.cdc.gov/nchs/nvss/marriage-divorce.htm">Births, deaths, marriages and divorces</a> (CDC NCHS) and <a href="https://www.irs.gov/statistics/soi-tax-stats-migration-data">migration data</a> (IRS)</li>
     <li><a href="https://www.ncei.noaa.gov/stormevents/ftp.jsp">Storm Events Database</a> and <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">GHCN-Daily</a> for Atlanta’s airport (NOAA): how often storm and heat days come</li>
   </ul>
-  <p>v2 is checked against them across the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_phase5_typed_days_2027/evidence_checks.md">typed-day year</a> and the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md">March month</a>.</p>
+  <p>The city is checked against them across the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v3_final_typed_days_2027/evidence_checks.md">typed-day year</a>. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md">March month</a> was checked before the final rebuild.</p>
 
   </details>
   <details class="more">
   <summary><h3>4. History behind the systems lens</h3></summary>
   <p>Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s <a href="https://dsl.richmond.edu/panorama/redlining/">Mapping Inequality</a> and <a href="https://dsl.richmond.edu/panorama/renewal/">Renewing Inequality</a>; the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md">design record</a> lists the figures that were checked and reworded.</p>
   </details>
-  <p class="note">Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.</p>
+  <p class="note">No real household is copied into either version. The first run’s households were built by rule to match national shares. Today’s come from tables of shares and medians, many made from the Census Bureau’s 2024 microdata.</p>
 
   <h2 id="next">What’s next</h2>
-  <p>The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Since then, cars turn at their corners, start and park at the curb and keep their distance, and Full scale draws the walks home and to the bus.</p>
-  <p>This is what Jason would like to do with it next, in no particular order:</p>
-  <ul>
-    <li>A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.</li>
-    <li>A triple bottom line overlay: people, planet, profit.</li>
-    <li>A ride from a relative or neighbor that saves an appointment missed after a broken car or a cancelled bus, in a later simulator run.</li>
-    <li>Evals of how realistic the records are.</li>
-    <li>Clean-up: a sweep of all older text for British spellings, so it is American English throughout.</li>
-  </ul>
+  <p>The latest version, from December 28, 2026, drew the city’s 19 days again with new households close to their real size, and with the gaps by race and sex that national surveys find. It added neighborhoods from 1965 to 1990, each day’s own sun, season and weather, city buses, streets you can walk along, and the systems lens beside the city in Full scale.</p>
+  <p>Most of what was once listed here is built, and <a href="../externalities/">Externalities</a> took the place of a planned triple bottom line overlay. For now the work is on what is already here: making the site easier to use, and correcting what its pages say.</p>
 
   <h2 id="credits">Who made it</h2>
   <dl class="who">
     <dt>Jason James</dt>
     <dd>The idea and where it came from, the jobs-to-be-done framing, the systems lens, and every design decision: the visual direction, the views, the sound and the structure.</dd>
     <dt>Claude (Anthropic’s AI model)</dt>
-    <dd>Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.</dd>
+    <dd>Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2, and Claude Opus 5.6 for most of the simulator and data work since December 20, including the final rebuild), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.</dd>
   </dl>
   <p>Every design decision, and why, is in the <a href="https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md">decision log</a>.</p>
   <p>What making it drew on, from energy and water to the people who labeled the data and the open work it rests on, is on <a href="../impact/">Environmental and societal impact</a>. How a day’s transactions affect people and places that had no say in them is on <a href="../externalities/">Externalities</a>.</p>

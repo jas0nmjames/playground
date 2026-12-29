@@ -31,7 +31,8 @@ TODAY = {
     'd1-former-rooming-hotels': 'Office towers and lofts',
     'd1-walkups': 'Walk-ups on Market Street',
     'd4-mill-houses': 'Houses along the river',
-    'd1-old-department-store': 'Old department store, now a plasma center',
+    'org:O0657': 'Plasma center in Garfield Park',
+    'd5-dollar-stores': 'Two of the three dollar stores',
     'd5-former-bank': 'Former bank branch',
     'd6-crossroads-chapel': 'Crossroads Chapel',
     'd6-rivera-produce': 'Rivera Produce Farm',
@@ -41,8 +42,9 @@ TODAY = {
     'geo:interstate-spur': 'The I-361 Spur',
     'geo:old-rail-bed': 'Old rail bed',
 }
-# an entry whose attachment is only a zone round a road is shown by the road
-INSTEAD = {'d2-spur-exhaust-zone': 'geo:interstate-spur'}
+# an entry whose attachment is only a zone round a road is shown by the road; the plasma center is shown where the city has it,
+# in the inner suburbs, not at the Downtown store the plan spec named (`org:` is an organization's own building)
+INSTEAD = {'d2-spur-exhaust-zone': 'geo:interstate-spur', 'd1-old-department-store': 'org:O0657'}
 
 
 def hull(pts):
@@ -111,11 +113,15 @@ def main():
     marks = {l['landmark_id']: l for l in county['landmarks']}
     at = {l['id']: l.get('at') or {} for l in spec['landmarks']}
     geo = {'geo:' + g['id']: g for g in spec['geography']}
+    site = {'org:' + r['org_id']: r['building_id'] for r in csv.DictReader(open(P('data/plan/v3/org_sites.csv')))}
 
     def place(key):
         if key in geo:
             g = geo[key]
             return {'name': TODAY.get(key, g['name']), 'line': [[round(x), round(z)] for x, z in g['pts']], 'w': 2 * g['half_width']}
+        if key in site:
+            b = built[site[key]]
+            return {'name': TODAY[key], 'b': [[b['building_id'], b['x'], b['z']]]}
         l, a = marks[key], at.get(key, {})
         out = {'name': TODAY.get(key, l['name'])}
         ids = [b for b in l['building_ids'] if b in built]

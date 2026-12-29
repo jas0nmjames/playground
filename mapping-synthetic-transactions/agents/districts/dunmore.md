@@ -16,7 +16,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
   - Types: economic, social. Evidence: E011, E014.
 - **DW2** · 2016 · Home care hours go unfilled. Approved home care often goes unstaffed. In one agency survey, 85% lacked staff to cover every shift and 43% left shifts unfilled at least seven times a month; one rural state counted about 11,000 approved hours unstaffed each week.
   - Types: economic, social. Rests on: DH1, Fewer, bigger farms. Evidence: E053, E054, E055.
-- **DW3** · 2024 · Called in on a day off. The town's jobs are thin and the stores are short-staffed. Workers describe being called in at the last minute, even on days off, and scrambling for child care when they are.
+- **DW3** · 2024 · Called in on a day off. The town's jobs are thin and the stores are short-staffed. One dollar store worker described being called in at the last minute, even on days off, and scrambling for child care.
   - Types: economic. Evidence: E040, E047.
 
 **Political** (changes over decades)
@@ -42,17 +42,17 @@ The simulator puts 380 of the district's households on this block (`block_id = d
   - Types: economic.
 - **EC2** · 2016 · The hometown bank closes. The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.
   - Types: economic.
-- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.
+- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the town's three dollar stores now sell much of the everyday food, most of it canned and packaged.
   - Types: economic.
 
 **Political** (changes over decades)
 
 - **P1** · state program · helped: The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
-- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
+- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $27.50 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
 - **HL2** · 1949 on · helped: USDA rural home loans. The Department of Agriculture lends to, or guarantees loans for, buyers in small towns, usually with no down payment. About 41,000 guaranteed and 2,750 direct loans were made in FY2025.
-  - Types: political, economic. Evidence: E154. Who was left out: Direct loans are down from about 133,000 in FY1976, income limits apply by design, and the FY2026 budget proposed no new direct funding. Set beside: DE1, Homes on rented land.
+  - Types: political, economic. Evidence: E154. Who was left out: Direct loans are down from about 133,000 in FY1976, and income limits apply by design. Set beside: DE1, Homes on rented land.
 
 **Built & natural** (changes over generations)
 
@@ -63,14 +63,14 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **S1** · today · hurt and helped: Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
   - Types: social, cultural. Rests on: H1, The railroad is abandoned.
-- **HL3** · today · helped: Congregations and youth leagues. Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more community nonprofits per 100,000 residents went with a murder rate about 9% lower and a violent crime rate about 6% lower.
-  - Types: social, cultural. Evidence: E105, E222. Who was left out: People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024. Contested: Whether this reaches theft, or towns this small: the study covers cities, and we found no confirmed effect on property crime. Set beside: S1, Aging in place.
+- **HL3** · today · helped: Congregations and youth leagues. Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more nonprofits working on crime and community life per 100,000 residents went with a murder rate about 9% lower, a violent crime rate about 6% lower and a property crime rate about 4% lower.
+  - Types: social, cultural. Evidence: E105, E222. Who was left out: People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024. Contested: Whether this holds for congregations and teams, or for towns this small. The study covers cities, and it counted groups focused on crime and community life. Set beside: S1, Aging in place.
 
 **Historical** (bedrock, lasts a century)
 
 - **H1** · 1979 · The railroad is abandoned. Dunmore grew up around a rail siding and a grain elevator. The railroad abandoned the branch in 1979, the elevator went to trucks, and Main Street lost the trade that came with the trains.
   - Types: historical, economic. Rests on: DH1, Fewer, bigger farms.
-- **HL1** · 1935 · helped: Rural electrification. Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.
+- **HL1** · 1935 · helped: Rural electrification. Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to 78% in 1950 and 93% in 1954.
   - Types: historical, political. Evidence: E152, E153. Who was left out: Uneven by state (Oklahoma was about 66% in 1950), and by 1954 about 90% of sharecroppers and share tenants had power. Set beside: DH1, Fewer, bigger farms.
 
 ## Patterns: the records the block's circumstances shape

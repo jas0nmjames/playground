@@ -4,7 +4,7 @@
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `ashford`, on Mill St. A textile town whose mill closed in 1998; the county jail went into the mill yard and the college became the biggest employer.
+Block id `ashford`, on Mill St. A textile town whose mill closed in 1998; the county jail went into the mill yard and the regional hospital is now the biggest employer.
 
 The simulator puts 480 of the district's households on this block (`block_id = ashford` in households.csv and records.csv).
 
@@ -12,7 +12,7 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Economic** (changes over years)
 
-- **DW2** · 2025 · Hours that won't hold still. Retail and restaurant hours change from week to week, so a monthly work report can fail even for people who work. In one state's first year, enrollees struggled to upload proof and the website sometimes went down.
+- **DW2** · 2025 · Hours that won't hold still. Retail and restaurant hours change from week to week, so a monthly work report can fail even for people who work. Federal law checks work when people apply and at each renewal, every six months. States may check more often, and this one does. In one state's first year, enrollees struggled to upload proof and the website sometimes went down.
   - Types: economic, political. Rests on: DW1, Paperwork that ends coverage; DH1, The factories close. Evidence: E026, E027, E031.
 - **DW4** · 2018 · The car as collateral. Subprime car loans here often come with starter-interrupt devices. One Southeast servicer admitted disabling cars at least 5,200 times when the borrower was not in default. Lenders say the devices let them lend to people who would otherwise be turned down.
   - Types: economic. Rests on: DH1, The factories close. Evidence: E061, E063, E064.
@@ -31,14 +31,14 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Historical** (bedrock, lasts a century)
 
-- **DH1** · 1979–2010 · The factories close. US manufacturing employment peaked in 1979 at about 19.6 million jobs and fell by roughly a third during the 2000s alone. Mill and factory towns lost their steady, full-time work, and hourly service jobs took its place.
+- **DH1** · 1979–2010 · The factories close. US manufacturing employment peaked in 1979 at about 19.6 million jobs. By 2010 it had fallen about 41%, and most of that fall came in the 2000s. Mill and factory towns lost their steady, full-time work, and hourly service jobs took its place.
   - Types: historical, economic. Source: BLS Current Employment Statistics, manufacturing employment (CES3000000001).
 
 ## On Mill Street, Ashford Mills itself
 
 **Economic** (changes over years)
 
-- **EC1** · today · hurt and helped: The college is the biggest employer. With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
+- **EC1** · today · hurt and helped: A college town's jobs and rentals. The mill is gone and the regional hospital is the biggest employer now. Wexley College adds about 350 jobs, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
   - Types: economic.
 - **EC2** · 2010s · Rent-to-own and pay advances on Mill Street. Where the mill workers' shops were, Mill Street now has a rent-to-own store and a pay-advance app's kiosk. Both serve people with thin credit, and both cost far more over a year than buying or borrowing from a bank.
   - Types: economic. Rests on: H1, Ashford Mills closes.
@@ -47,12 +47,12 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 - **P1** · 2004 · The county jail goes into the mill yard. The county needed a bigger jail and the mill site was cheap and already zoned industrial. It holds about 240 people, most of them waiting for trial because they could not post bail.
   - Types: political, historical. Rests on: H1, Ashford Mills closes.
-- **P2** · contract · Jail phone and commissary contracts. The county contracts phone calls, video visits and the commissary to private vendors and keeps a share of what families pay. A 15-minute call costs $3.15, and money for snacks or soap goes through a deposit fee.
+- **P2** · contract · Jail phone and commissary contracts. The county contracts phone calls, video visits and the commissary to private vendors. A 15-minute call costs $1.35, and money for snacks or soap goes through a deposit fee of about $4 to $9.
   - Types: political, economic.
 - **P3** · 2015 · The bus to Medianville is cut. The regional bus that ran to Medianville every hour was cut in 2015. A county van runs twice a day by reservation. People without a car pay neighbors or apps for rides, or search for one each morning.
   - Types: political.
-- **HL1** · 1972 · helped: Pell grants. Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, the grant has covered tuition and fees on average for first-time, full-time community college students.
-  - Types: political, economic. Evidence: E150, E151. Who was left out: The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s. Set beside: EC1, The college is the biggest employer; DH1, The factories close.
+- **HL1** · 1972 · helped: Pell grants. Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, grant aid (Pell plus state and college grants) has covered tuition and fees on average for first-time, full-time community college students.
+  - Types: political, economic. Evidence: E150, E151. Who was left out: The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s. Set beside: EC1, A college town's jobs and rentals; DH1, The factories close.
 
 **Built & natural** (changes over generations)
 

@@ -4,7 +4,7 @@
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached fastest by a private toll road, and run by homeowners’ associations instead of a city.
+Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached fastest by a toll road, and run by homeowners’ associations instead of a city.
 
 The simulator puts 420 of the district's households on this block (`block_id = foxhollow` in households.csv and records.csv).
 
@@ -58,7 +58,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 **Political** (changes over decades)
 
-- **P1** · 2006 · The Parkway: a private toll road. The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.
+- **P1** · 2006 · The Parkway: a toll road. The Three Rivers Tollway Authority, a public agency, runs the Parkway. A trip costs $1.75 to $3.50 with a transponder. Without one, cameras at the toll plaza read the plate and a bill comes by mail, with a $2.00 administrative fee each time.
   - Types: political, economic.
 - **P2** · 1996 · An HOA for every new subdivision. To avoid paying for new roads, pools and storm ponds, the county required each subdivision to form a homeowners' association. Dues pay for what a city would, and an association can fine and file liens.
   - Types: political. Rests on: H1, The dairy farms are subdivided.
@@ -79,7 +79,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **H1** · 1994–2008 · The dairy farms are subdivided. Two family dairies sold out as milk prices fell and land values rose. Builders platted them into cul-de-sacs of four-bedroom houses, sold with builder financing to families moving out from the inner suburbs.
   - Types: historical, environmental. Rests on: DH1, Interchanges reach the farms.
-- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.
+- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about half of that rise came by 1947, so credit was only part of it.
   - Types: historical, political. Evidence: E137, E138, E139, E140. Who was left out: Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South. Set beside: H1, The dairy farms are subdivided.
 
 ## Patterns: the records the block's circumstances shape
@@ -98,11 +98,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ## Loops (hypotheses, not findings)
 
-- **R1 Plate-bill pileup** (reinforcing). A toll bill that goes unpaid gets a fee, and the fee doubles. The bigger bill is harder to pay on time, so more of the next bills go unpaid.
+- **R1 Plate-bill pileup** (reinforcing). Each toll bill that comes by mail has a fee added. The bigger bill is harder to pay on time, so more of the next bills go unpaid.
   - Bills paid on time → Unpaid tolls (−): Fewer bills paid on time means more unpaid tolls.
   - Unpaid tolls → Fees added (+): More unpaid tolls mean more fees.
   - Fees added → Bills paid on time (−): More fees make the next bill harder to pay on time.
-  - Pushed + by P1: The concession sets a $4.50 fee that doubles.
+  - Pushed + by P1: The tollway authority adds a $2.00 fee to each mailed bill.
   - Seen in the records of pattern F2.
 - **B1 Carpool** (balancing). School trips by car pile up for every family. Neighbors trade drop-offs, which cuts each family's trips and eases the load.
   - School trips by car → Carpools with neighbors (+): More trips mean more carpools.

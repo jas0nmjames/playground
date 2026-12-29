@@ -4,7 +4,7 @@
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `crossroads`, on County Rd 12. Farm country consolidated in the 1980s, eleven miles from town, with no bus, no pharmacy and broadband that stops at Route 9.
+Block id `crossroads`, on County Rd 12. Farm country consolidated in the 1980s, eleven miles from town, with no bus route, no pharmacy and broadband that stops at Route 9.
 
 The simulator puts 360 of the district's households on this block (`block_id = crossroads` in households.csv and records.csv).
 
@@ -17,24 +17,24 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 
 **Political** (changes over decades)
 
-- **DW4** · 2025 · Seasonal guest workers. Farms here hire seasonal crews on H-2A visas, whose minimum wage is set by federal rule and has been fought over in court. Nationally they are a small group, but in farm counties they are much of the harvest.
+- **DW4** · 2025 · Seasonal guest workers. Farms here hire seasonal crews on H-2A visas, whose minimum wage is set by federal rule and has been fought over in court.
   - Types: political, economic. Evidence: E087, E088.
 
 **Built & natural** (changes over generations)
 
-- **DW1** · 2024 · A pharmacy desert. Across open country, prescriptions mean a long drive. About 1 in 7 Americans lives in a pharmacy desert, and nonmetro residents average an 85-minute, 36-mile round trip. More than 7,000 pharmacies closed from 2022 through 2024.
+- **DW1** · 2024 · A pharmacy desert. Across open country, prescriptions mean a long drive. About 1 in 7 Americans lives in a pharmacy desert. Among those outside metro areas, the round trip averages 36 miles and 85 minutes. More than 7,000 pharmacies closed from 2022 through 2024.
   - Types: environmental, economic. Rests on: DE1, Services consolidated far away. Evidence: E056, E057.
 - **DE1** · 1940–today · Services consolidated far away. Rural services were merged into fewer, farther places. The number of public school districts fell from about 117,000 in 1940 to about 13,000 today, and more than a hundred rural hospitals have closed or stopped inpatient care since 2010. Each merger added miles to ordinary trips.
   - Types: environmental, political. Rests on: DH1, The farm crisis. Source: NCES Digest of Education Statistics, table 214.10; UNC Sheps Center rural hospital closures.
 
 **Social & cultural** (changes over generations)
 
-- **DW3** · 2024 · Caregivers on the road. Out here a treatment day can be a whole day. In one rural region, dialysis patients ride a medical transit bus more than 200 miles, three days a week, and the family members who go with them say it takes most of their free time.
+- **DW3** · 2015 · Caregivers on the road. Out here a treatment day can be a whole day. In one rural region in 2015, dialysis patients rode a medical transit bus more than 200 miles, three days a week. A daughter who cared for her mother full time said most of her time went there.
   - Types: social, economic. Rests on: DE1, Services consolidated far away. Evidence: E050.
 
 **Historical** (bedrock, lasts a century)
 
-- **DH1** · 1980s · The farm crisis. In the early 1980s high interest rates and falling export prices collapsed farmland values. From their 1982 peak to 1987 they fell by about a third nationally, and by more than half in Iowa. Many indebted farms were sold, and the people and businesses around them left too.
+- **DH1** · 1980s · The farm crisis. In the early 1980s high interest rates and falling export demand collapsed farmland values. From their 1982 peak to 1987 they fell by about a third nationally, and by more than half in Iowa. Many indebted farms were sold, and the people and businesses around them left too.
   - Types: historical, economic. Source: USDA ERS farm real estate values, as reported in FDIC, History of the Eighties, vol. 1, ch. 8 (1997).
 
 ## On Route 9 Crossroads itself
@@ -46,11 +46,11 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 - **EC2** · 2018 · The pharmacy closes. The pharmacy at the crossroads closed in 2018 when its owner retired and no buyer came forward. Prescriptions come by mail now, a few days late when the mail is.
   - Types: economic.
 - **HL1** · 1938 on · helped: Crop insurance. Subsidized crop insurance pays when yields or prices fall. It covers 572 million acres and $209 billion of crops; subsidies of about $15 billion pay about 66% of premiums.
-  - Types: economic, political. Evidence: E155, E156. Who was left out: The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them. Set beside: H1, The farm crisis; DH1, The farm crisis.
+  - Types: economic, political. Evidence: E155, E156. Who was left out: The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them in 2016–2025. Set beside: H1, The farm crisis; DH1, The farm crisis.
 
 **Political** (changes over decades)
 
-- **P1** · today · No public transit in the county. The county has no bus. A volunteer van runs to Medianville once a week by reservation for medical trips. Anyone without a car pays a neighbor for rides to work.
+- **P1** · today · No bus route, only a van by request. No bus route reaches the open country. Tolliver County Rides sends a van for $3, on weekdays from 7 to 5, to people who book 48 hours ahead. Anyone without a car who needs a ride sooner, earlier or on a weekend pays a neighbor.
   - Types: political.
 - **P2** · 2009 · School districts consolidated. The township schools merged into a county district in 2009. Children ride the bus 50 minutes each way, and the district serves breakfast to everyone because so many leave home before 6:30.
   - Types: political.
@@ -66,7 +66,7 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 
 - **S1** · today · helped: Church ride lists. The church at the crossroads keeps a list of who can drive when. Rides to work are paid, a few dollars toward gas; rides to the doctor usually are not.
   - Types: social, cultural.
-- **HL2** · 1914 · helped: The extension office. The Smith-Lever Act put a land-grant college agent in every farm county to teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.
+- **HL2** · 1914 · helped: The extension office. The Smith-Lever Act began paying for county agents from the land-grant colleges, who teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.
   - Types: social, political. Evidence: E157, E158. Who was left out: In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South. Set beside: DE1, Services consolidated far away; S1, Church ride lists.
 
 **Historical** (bedrock, lasts a century)
@@ -93,7 +93,7 @@ A record from the block's households that matches a pattern (the first that matc
   - A working car → Paid rides (−): No car means more paid rides.
   - Paid rides → Money for repairs (−): More paid rides leave less for repairs.
   - Money for repairs → A working car (+): Money for repairs keeps the car running.
-  - Pushed + by P1: With no county transit, rides are the only option.
+  - Pushed + by P1: With no bus route, most trips to work need a ride.
   - Seen in the records of pattern C1.
 - **B1 Ride list** (balancing). When someone needs a ride, the church list finds a driver. The more drivers on the list, the fewer trips go unmade.
   - Rides needed → Drivers on the list (+): More need recruits more drivers.

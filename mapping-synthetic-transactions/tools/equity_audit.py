@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Equity audit, step I2b: the disparity table (outcomes by race, by sex x household type, by district).
+"""Equity audit, step I2b: the disparity table (outcomes by race, by income, by race at similar incomes, by sex x household type, by district).
 
     python3 tools/equity_audit.py [RUN_ZIP ...] [--out DIR] [--root TREE]
 
@@ -42,6 +42,7 @@ FAIL = {"failed", "abandoned"}
 RACE_LABEL = {"white_non_hispanic": "White, non-Hispanic", "hispanic": "Hispanic", "black_non_hispanic": "Black, non-Hispanic",
               "asian_non_hispanic": "Asian, non-Hispanic", "multiracial_or_other": "Multiracial or other",
               "american_indian_alaska_native": "American Indian or Alaska Native"}
+FIFTHS = ["1 lowest", "2", "3", "4", "5 highest"]
 METRICS = [  # column, header, kind
     ("households", "Households", "n"),
     ("unbanked_pct", "Unbanked %", "pct"),
@@ -130,6 +131,11 @@ def day_tables(path):
 def cuts(hh):
     """(cut, group) -> list of household dicts."""
     g = defaultdict(list)
+    homes = sorted((k for k in hh if not hh[k]["gq"]), key=lambda k: (hh[k]["income"], k))
+    for i, k in enumerate(homes):          # fifths of the city's households by income, so race can be read beside income and within it
+        fifth = FIFTHS[5 * i // len(homes)]
+        g[("income fifth", fifth)].append(hh[k])
+        g[("income fifth x race (head)", "%s, %s" % (fifth, RACE_LABEL.get(hh[k]["race"], hh[k]["race"])))].append(hh[k])
     for h in hh.values():
         if h["gq"]:
             g[("group quarters", h["type"])].append(h)
@@ -273,6 +279,8 @@ def main(argv):
             f.write("### %s\n\n" % label)
             f.write(md_table(tab, "all households", "All households", cols) + "\n")
             f.write(md_table(tab, "race (head)", "By race and ethnicity of the head", cols) + "\n")
+            f.write(md_table(tab, "income fifth", "By fifth of household income", cols) + "\n")
+            f.write(md_table(tab, "income fifth x race (head)", "By fifth of household income and race and ethnicity of the head", cols) + "\n")
             f.write(md_table(tab, "sex of head x household type", "By sex of the head and household type", cols) + "\n")
             f.write(md_table(tab, "district", "By district", cols) + "\n")
             f.write(md_table(tab, "primary language", "By primary language", cols) + "\n")

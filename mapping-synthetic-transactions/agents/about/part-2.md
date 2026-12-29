@@ -32,7 +32,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 - The day is settled minute by minute against each household’s money. Every action goes into one queue in time order, so a bill at 2 a.m. can decline a card at 5 p.m.
 - The first run was calibrated to published anchors and checked: money reconciles for every household, nobody exceeds 24 hours in a day, and every paycheck has its withholding.
 - Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.
-- The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
+- The second version (v2) started with the same people and set its rates from real evidence: first a pass of real accounts read beside the first day, then downloaded public datasets, 45 so far. The final rebuild, on December 28, 2026, drew every person, job and home again from tables of national surveys. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
 - v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was first frozen, two readers read 200 of its records. The baseline day now holds 320 records written by hand.
 - The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. Every view draws it: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.
 
@@ -52,7 +52,7 @@ The first run was calibrated to these:
 
 - [American Community Survey](https://www.census.gov/programs-surveys/acs) (Census Bureau): national shares of household types, income, tenure, language and more
 - [Current Employment Statistics](https://www.bls.gov/ces/) (BLS): the industry mix of jobs
-- [Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve): about 43 payments per adult a month, 14% of them in cash
+- [Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve): about 47 payments per adult a month in 2025, 14% of them in cash. The first run aimed at 43
 - [Survey of Household Economics and Decisionmaking](https://www.federalreserve.gov/consumerscommunities/shed.htm) (Federal Reserve): 63% of adults could cover a $400 emergency
 - [United For ALICE](https://www.unitedforalice.org/): about 4 in 10 households below the ALICE threshold. ALICE stands for Asset Limited, Income Constrained, Employed: households that earn above the poverty line but less than the cost of basics where they live
 - [Consumer Expenditure Survey](https://www.bls.gov/cex/) (BLS): the order of spending, housing first, then transportation, then food
@@ -62,17 +62,18 @@ The thinking behind the city is in the white paper, [Seeing the Margins](https:/
 
 ### 2. Real accounts beside the first day
 
-Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The [evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The [evidence folder](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence) holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident.
+Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The [evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The [evidence folder](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence) holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident. Later rounds, on what helps, on trust and shorted pay, and on the 1965–90 suburbs, brought the folder to 214 sources and 236 findings.
 
 ### 3. Downloaded datasets that set v2’s rates
 
-Then 42 public datasets were downloaded, each logged in the [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) with its publisher, vintage, files, checksums and terms:
+Then public datasets were downloaded, 45 so far, each logged in the [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) with its publisher, vintage, files, checksums and terms:
 
 **Time and care**
 
 - [American Time Use Survey](https://www.bls.gov/tus/) (BLS): annual tables, the eldercare release and the 2003–2025 microdata, for caregiving hours and when in the day errands, care and shopping happen
 - [National Database of Childcare Prices](https://www.dol.gov/agencies/wb/topics/featured-childcare) (Department of Labor): weekly child care prices
 - [National Compensation Survey: Employee Benefits](https://www.bls.gov/ebs/) (BLS): paid sick leave by wage level
+- Civic Engagement and Volunteering Supplement (AmeriCorps with the Census Bureau), [2025](https://data.americorps.gov/d/m6yw-8nvi) and [2017](https://data.americorps.gov/d/twy4-5nxu): who volunteers and helps neighbors, and for which kinds of organization
 
 **Money and payments**
 
@@ -108,6 +109,7 @@ Then 42 public datasets were downloaded, each logged in the [sources manifest](h
 
 **Work, places and getting around**
 
+- [American Community Survey microdata](https://www.census.gov/programs-surveys/acs/microdata/access.html) (Census Bureau), 2024: who lives together, the jobs they hold, what those pay and who owns a home, kept only as shares and medians
 - [Occupational Employment and Wage Statistics](https://www.bls.gov/oes/tables.htm) (BLS), May 2025
 - [County Business Patterns](https://www.census.gov/programs-surveys/cbp/data/datasets.html) (Census Bureau), 2023: how many of each kind of business
 - [National Agricultural Workers Survey](https://www.dol.gov/agencies/eta/national-agricultural-workers-survey/data) and [H-2A disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance) (Department of Labor): farmworkers and guest workers
@@ -119,25 +121,19 @@ Then 42 public datasets were downloaded, each logged in the [sources manifest](h
 - [Births, deaths, marriages and divorces](https://www.cdc.gov/nchs/nvss/marriage-divorce.htm) (CDC NCHS) and [migration data](https://www.irs.gov/statistics/soi-tax-stats-migration-data) (IRS)
 - [Storm Events Database](https://www.ncei.noaa.gov/stormevents/ftp.jsp) and [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) for Atlanta’s airport (NOAA): how often storm and heat days come
 
-v2 is checked against them across the [typed-day year](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_phase5_typed_days_2027/evidence_checks.md) and the [March month](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md).
+The city is checked against them across the [typed-day year](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v3_final_typed_days_2027/evidence_checks.md). The [March month](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md) was checked before the final rebuild.
 
 ### 4. History behind the systems lens
 
 Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/) and [Renewing Inequality](https://dsl.richmond.edu/panorama/renewal/); the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The [design record](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md) lists the figures that were checked and reworded.
 
-Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.
+No real household is copied into either version. The first run’s households were built by rule to match national shares. Today’s come from tables of shares and medians, many made from the Census Bureau’s 2024 microdata.
 
 ## What’s next
 
-The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Since then, cars turn at their corners, start and park at the curb and keep their distance, and Full scale draws the walks home and to the bus.
+The latest version, from December 28, 2026, drew the city’s 19 days again with new households close to their real size, and with the gaps by race and sex that national surveys find. It added neighborhoods from 1965 to 1990, each day’s own sun, season and weather, city buses, streets you can walk along, and the systems lens beside the city in Full scale.
 
-This is what Jason would like to do with it next, in no particular order:
-
-- A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
-- A triple bottom line overlay: people, planet, profit.
-- A ride from a relative or neighbor that saves an appointment missed after a broken car or a cancelled bus, in a later simulator run.
-- Evals of how realistic the records are.
-- Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
+Most of what was once listed here is built, and [Externalities](https://medianville.jasonjames.works/externalities/) took the place of a planned triple bottom line overlay. For now the work is on what is already here: making the site easier to use, and correcting what its pages say.
 
 ## Who made it
 
@@ -147,7 +143,7 @@ The idea and where it came from, the jobs-to-be-done framing, the systems lens, 
 
 **Claude (Anthropic’s AI model)**
 
-Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
+Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2, and Claude Opus 5.6 for most of the simulator and data work since December 20, including the final rebuild), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
 
 Every design decision, and why, is in the [decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md).
 

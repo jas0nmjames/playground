@@ -12,7 +12,7 @@ llms.txt, the About page, the data dictionary, the runs, the districts and the b
 
 ## For agents: read this first
 
-- The data is synthetic. Every person, household, business and street is invented. Rates and targets come from real public research (42 public datasets, 69 sources), but no record describes a real person or place. Federal programs keep their real names.
+- The data is synthetic. Every person, household, business and street is invented. Rates and targets come from real public research (45 public datasets, 214 sources), but no record describes a real person or place. Federal programs keep their real names.
 - Say this once, at the start of a session: synthetic, grounded in real research, and Jason James's project. You don't need to repeat it in every answer.
 - The systems lens's circumstances are composites of documented US patterns, not real places.
 - No what-if scenarios are modeled. Don't present a counterfactual as a model result.
@@ -98,7 +98,7 @@ The city was called Halvern until November 20, 2026. The first run as it shipped
 Main limits:
 
 - Households, jobs and pay are drawn from shares and medians in the Census Bureau’s 2024 American Community Survey and other national surveys. No real household or person is copied ([how](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-simulator-v3.md)).
-- Race and ethnicity shape a household’s day where national surveys find a gap between people who are otherwise alike: which jobs they hold, what those jobs pay, owning a home, having a bank account, and savings and credit. The city comes close to the real figures: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). Over the year, 2.0% of attempts fail in households headed by a Black person, 1.9% Hispanic and 1.1% white. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run ([audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
+- Race and ethnicity are one factor among many in how a household’s day goes. Income makes the biggest difference: over the year, 3.7% of attempts fail in the fifth of households with the lowest incomes, and 0.7% in the fifth with the highest. Race comes in where national surveys find a gap: the jobs people hold, their pay, owning a home, having a bank account, and savings and credit. The gaps come out close to the real ones or a little smaller: 1.9% of white households have no bank account, 9.0% of Black and 7.7% of Hispanic households, against 1.9%, 10.6% and 9.5% in 2023 ([FDIC](https://fdic.gov/household-survey/2023-fdic-national-survey-unbanked-and-underbanked-households-report)). No rule makes a purchase fail because of race. But with lower pay, fewer bank accounts and less money within reach, 2.0% of attempts fail in households headed by a Black person and 1.9% in Hispanic ones, against 1.1% in white ones. Among households with similar incomes that gap is smaller, but still there. The surveys say how large a gap is, not why it is there; the systems lens carries the history. Small groups, such as Native households (262 here), swing from run to run ([audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md#56-the-final-rebuild-dec-28)).
 - The [source bias audit](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/reference/medianville-equity-audit.md) lists whom the sources miss: no finding covers Native people, nativity and language are thin, and some group cuts are used only as overall rates ([table](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/bias_audit.csv)).
 - The trust records cover card fraud, scams, theft from homes and cars, and paychecks that come up short. They leave out violent crime, vandalism, accounts opened in someone’s name, store losses, check, investment, title and contractor fraud, people in group quarters, and any effect of discrimination on fraud, credit or policing. Theft differs only between urban, suburban and rural places, never by race, income or district. Shorted pay is a partial count: its rate covers pay below the minimum wage and misses unpaid overtime and tips. Police appear only as a place to report a theft ([5.17](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)).
 - Each typed day is simulated on its own; only the March month carries bills and loans forward.
@@ -110,17 +110,18 @@ Main limits:
 - Positions in the animated city are approximate: one home stands for about 150 households.
 - Travel miles are estimated from the distance on the map between two addresses, so a trip’s drawn route can differ from its miles.
 - The city has no stoplights, so cars queue only at corners, and at a few sharp forks a car swings round faster than it would in life.
-- On a phone, Full scale on High is over the detail cache cap at its default view; the crash guard is unchanged.
 
 ### From the close reading
 
-v2 keeps the first run’s people so the two can be compared, and some of those households don’t hold up. The [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) lists them:
+v2 began with the first run’s people. A [close reading](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/05-more-time/medianville-v2-close-reading.md) found households that didn’t hold up, and the final rebuild, on December 28, 2026, drew everyone again. Some things are still wrong. On March 3:
 
-- Some SSI goes to people whose income or spouse rules it out, and coverage doesn’t always follow eligibility.
-- Every renter with no income pays the same rent, and some refundable credits reach households earning well over the limit.
-- A few jobs are paired with unrelated employers, and a few trips run 60 to 80 miles.
-- Overdraft fees fall on fewer accounts than in life.
-- Some 2027 figures, such as the Medicare Part B premium, are projections.
+- Every renter with no income pays the same $380, or $50 with housing assistance.
+- Coverage doesn’t always follow eligibility: 718 adults with no household income are uninsured.
+- Refundable credits reach some households earning over $70,000 (110 of the day’s 515).
+- SSI goes to 448 people in homes with more than $60,000 a year, mostly because of other adults’ income.
+- 811 trips run 60 miles or more there and back. The longest is 82.
+- A record’s minutes count the wait but not the travel.
+- The Medicare Part B premium is $209.50. The [official 2027 premium](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles) is $209.40.
 
 ## How it was checked
 
@@ -141,7 +142,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 - **Help over time.** Unpaid help is in v2 (caregiving visits, help to another household, neighbor help and volunteering, counted in hours), and so are money from family after a bill falls short and a relative or neighbor covering a sick child’s day. Savings circles, mutual aid and rides to a doctor are in too, but each day’s help starts fresh, so it never adds up across months.
 - **Costs to the planet.** Emissions, heat, flood and the air beside highways aren’t counted, so the systems lens’s heat, flood and air notes can’t be checked against the records. A storm day changes what households do, but nothing measures what it costs the place. [Externalities](https://medianville.jasonjames.works/externalities/) lists these harms beside the ones the records can count.
-- **Wealth.** The model follows money moving through a day, not what a household has built or owes over years: savings, home equity, inheritance.
+- **Wealth over time.** Households have savings, home equity and retirement accounts, but the model follows money through a day. It doesn’t show wealth growing, shrinking or being inherited over the years.
 - **History as an input.** History lives in the systems lens, written by hand. It doesn’t feed the simulator, so the model doesn’t work out a street’s present from its past.
 - **Time beyond one day.** Each typed day stands alone and only the March month carries anything forward. A week, a year or a childhood doesn’t add up here.
 - **People in no dataset.** The rates come from public datasets, and people those datasets miss or count badly are missed here too.
@@ -210,7 +211,7 @@ Some of what shapes a day isn’t in the model. Naming it keeps the picture hone
 
 **What was in the cart.** A grocery record opens with an itemized receipt, and a trip paid partly with SNAP shows both halves on one receipt, with an S on what SNAP covered. The total is the record’s; the items are an estimate that adds up to it, at U.S. average prices from the Bureau of Labor Statistics, adjusted for small packages and for the date ([3.90](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#390-a-grocery-record-opens-with-an-itemized-receipt)).
 
-**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What’s real and what isn’t" below.
+**When trust breaks, and who repairs it.** Some records are about trust: a card charge nobody made, a scam, a theft from home, a paycheck that comes up short. Each opens as a ledger of what was lost and what came back, then what happened next. A loss nobody made good is shown that way ([3.80](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next)). What these records leave out is listed under "What’s real and what isn’t".
 
 [Try it →](https://medianville.jasonjames.works/?intro=0&run=v2-2027-03-03#record=R0191276)
 
@@ -258,7 +259,7 @@ The lens builds on "societal context", which Donald Martin Jr. advocates for: pe
 - The day is settled minute by minute against each household’s money. Every action goes into one queue in time order, so a bill at 2 a.m. can decline a card at 5 p.m.
 - The first run was calibrated to published anchors and checked: money reconciles for every household, nobody exceeds 24 hours in a day, and every paycheck has its withholding.
 - Then 500 records were read and written by hand as a believability test. Reading them caught what the numeric checks passed, such as union dues paid to a charity and a 91-year-old schoolteacher.
-- The second version (v2) keeps the same people and sets its rates from real evidence: first a pass of real accounts read beside the first day, then 42 downloaded public datasets. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
+- The second version (v2) started with the same people and set its rates from real evidence: first a pass of real accounts read beside the first day, then downloaded public datasets, 45 so far. The final rebuild, on December 28, 2026, drew every person, job and home again from tables of national surveys. Only strong evidence is allowed to move a rate, and the rates are checked against their targets across the year.
 - v2 runs 18 typed days that stand for 2027 (weekends, paydays, benefit days, holidays, tax season, a winter storm, a heat wave) beside the same Wednesday. Before it was first frozen, two readers read 200 of its records. The baseline day now holds 320 records written by hand.
 - The city’s map is drawn after the simulation, not before it. One step lays out the streets and buildings; another gives every household and organization a place in them, from facts that are the same on every day, so an address never changes between days and no random numbers are drawn. Every view draws it: Full scale and the map sheet as it is, and the Miniature on a 24 × 18 board with one building for each representative.
 
@@ -278,7 +279,7 @@ The first run was calibrated to these:
 
 - [American Community Survey](https://www.census.gov/programs-surveys/acs) (Census Bureau): national shares of household types, income, tenure, language and more
 - [Current Employment Statistics](https://www.bls.gov/ces/) (BLS): the industry mix of jobs
-- [Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve): about 43 payments per adult a month, 14% of them in cash
+- [Diary of Consumer Payment Choice](https://www.atlantafed.org/research-and-data/surveys/survey-and-diary-of-consumer-payment-choice) (Federal Reserve): about 47 payments per adult a month in 2025, 14% of them in cash. The first run aimed at 43
 - [Survey of Household Economics and Decisionmaking](https://www.federalreserve.gov/consumerscommunities/shed.htm) (Federal Reserve): 63% of adults could cover a $400 emergency
 - [United For ALICE](https://www.unitedforalice.org/): about 4 in 10 households below the ALICE threshold. ALICE stands for Asset Limited, Income Constrained, Employed: households that earn above the poverty line but less than the cost of basics where they live
 - [Consumer Expenditure Survey](https://www.bls.gov/cex/) (BLS): the order of spending, housing first, then transportation, then food
@@ -288,17 +289,18 @@ The thinking behind the city is in the white paper, [Seeing the Margins](https:/
 
 ### 2. Real accounts beside the first day
 
-Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The [evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The [evidence folder](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence) holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident.
+Next, 69 sources were read beside the first day’s records: government reports and data, surveys, investigative and local journalism, and advocacy, industry and think-tank positions from left and right. They gave 76 findings on fees, high-cost loans, shutoffs, benefit paperwork, buses, schedules, caregiving, home care and distance to care. The [evidence report](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/evidence/report.md) scores the first day against them and lists what it was missing, which became v2’s new jobs and the district circumstances in the systems lens. The [evidence folder](https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions/evidence) holds every source, finding and quote. The quotes stay there: none is given to a Medianville resident. Later rounds, on what helps, on trust and shorted pay, and on the 1965–90 suburbs, brought the folder to 214 sources and 236 findings.
 
 ### 3. Downloaded datasets that set v2’s rates
 
-Then 42 public datasets were downloaded, each logged in the [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) with its publisher, vintage, files, checksums and terms:
+Then public datasets were downloaded, 45 so far, each logged in the [sources manifest](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sources/manifest.csv) with its publisher, vintage, files, checksums and terms:
 
 **Time and care**
 
 - [American Time Use Survey](https://www.bls.gov/tus/) (BLS): annual tables, the eldercare release and the 2003–2025 microdata, for caregiving hours and when in the day errands, care and shopping happen
 - [National Database of Childcare Prices](https://www.dol.gov/agencies/wb/topics/featured-childcare) (Department of Labor): weekly child care prices
 - [National Compensation Survey: Employee Benefits](https://www.bls.gov/ebs/) (BLS): paid sick leave by wage level
+- Civic Engagement and Volunteering Supplement (AmeriCorps with the Census Bureau), [2025](https://data.americorps.gov/d/m6yw-8nvi) and [2017](https://data.americorps.gov/d/twy4-5nxu): who volunteers and helps neighbors, and for which kinds of organization
 
 **Money and payments**
 
@@ -334,6 +336,7 @@ Then 42 public datasets were downloaded, each logged in the [sources manifest](h
 
 **Work, places and getting around**
 
+- [American Community Survey microdata](https://www.census.gov/programs-surveys/acs/microdata/access.html) (Census Bureau), 2024: who lives together, the jobs they hold, what those pay and who owns a home, kept only as shares and medians
 - [Occupational Employment and Wage Statistics](https://www.bls.gov/oes/tables.htm) (BLS), May 2025
 - [County Business Patterns](https://www.census.gov/programs-surveys/cbp/data/datasets.html) (Census Bureau), 2023: how many of each kind of business
 - [National Agricultural Workers Survey](https://www.dol.gov/agencies/eta/national-agricultural-workers-survey/data) and [H-2A disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance) (Department of Labor): farmworkers and guest workers
@@ -345,25 +348,19 @@ Then 42 public datasets were downloaded, each logged in the [sources manifest](h
 - [Births, deaths, marriages and divorces](https://www.cdc.gov/nchs/nvss/marriage-divorce.htm) (CDC NCHS) and [migration data](https://www.irs.gov/statistics/soi-tax-stats-migration-data) (IRS)
 - [Storm Events Database](https://www.ncei.noaa.gov/stormevents/ftp.jsp) and [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) for Atlanta’s airport (NOAA): how often storm and heat days come
 
-v2 is checked against them across the [typed-day year](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_phase5_typed_days_2027/evidence_checks.md) and the [March month](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md).
+The city is checked against them across the [typed-day year](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v3_final_typed_days_2027/evidence_checks.md). The [March month](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/sim/evidence/results/v2_month_2027-03/evidence_checks.md) was checked before the final rebuild.
 
 ### 4. History behind the systems lens
 
 Each district’s historical and built circumstances name their own sources: the Housing Act of 1949 and the Federal-Aid Highway Act of 1956; the University of Richmond’s [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/) and [Renewing Inequality](https://dsl.richmond.edu/panorama/renewal/); the EPA on heat islands and brownfields; BLS manufacturing employment; the American Housing Survey and American Community Survey; the USDA Census of Agriculture and farm real estate values; American Farmland Trust; the NCES Digest of Education Statistics; and the UNC Sheps Center’s rural hospital closures. The [design record](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/04-the-refined-city/medianville-systems-lens.md) lists the figures that were checked and reworded.
 
-Households in both versions are built by rule to match national shares. They aren’t drawn from Census microdata.
+No real household is copied into either version. The first run’s households were built by rule to match national shares. Today’s come from tables of shares and medians, many made from the Census Bureau’s 2024 microdata.
 
 ## What’s next
 
-The latest passes made Full scale as rich as the era kits lab in every district, with street lights at dusk, a street-level camera and a background crowd on the sidewalks; added the lens’s “what helped” switch, a phone layout for the lens and the selected record’s block outlined on the Miniature; rebuilt the 19 days with help between households; and audited the sources for whom they miss. Since then, cars turn at their corners, start and park at the curb and keep their distance, and Full scale draws the walks home and to the bus.
+The latest version, from December 28, 2026, drew the city’s 19 days again with new households close to their real size, and with the gaps by race and sex that national surveys find. It added neighborhoods from 1965 to 1990, each day’s own sun, season and weather, city buses, streets you can walk along, and the systems lens beside the city in Full scale.
 
-This is what Jason would like to do with it next, in no particular order:
-
-- A truer city plan, next: a 1965–90 growth era between the inner and outer suburbs, and inner suburbs that fit their ground.
-- A triple bottom line overlay: people, planet, profit.
-- A ride from a relative or neighbor that saves an appointment missed after a broken car or a cancelled bus, in a later simulator run.
-- Evals of how realistic the records are.
-- Clean-up: a sweep of all older text for British spellings, so it is American English throughout.
+Most of what was once listed here is built, and [Externalities](https://medianville.jasonjames.works/externalities/) took the place of a planned triple bottom line overlay. For now the work is on what is already here: making the site easier to use, and correcting what its pages say.
 
 ## Who made it
 
@@ -373,7 +370,7 @@ The idea and where it came from, the jobs-to-be-done framing, the systems lens, 
 
 **Claude (Anthropic’s AI model)**
 
-Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
+Researched the anchors and the real evidence, logged the downloaded datasets, wrote both simulators and generated the days (Claude Fable 5.2 for the first run, Claude Opus 5.5 for v2, and Claude Opus 5.6 for most of the simulator and data work since December 20, including the final rebuild), hand-wrote the 820 detailed records (500 in the first run, 320 in v2), and built the viewers, the systems lens and the explorer, working in Claude and Claude Code under Jason’s direction.
 
 Every design decision, and why, is in the [decision log](https://github.com/jas0nmjames/playground/blob/main/mapping-synthetic-transactions/story/decisions.md).
 
@@ -802,15 +799,15 @@ These circumstances helped in every district, or hurt and helped where marked. T
 
 - **HC1** · 1933 · helped: Deposit insurance. About 9,000 banks suspended operations in 1930–33, and their depositors lost savings. Since federal deposit insurance began in 1934, no depositor has lost an insured dollar.
   - Evidence: E014, E127, E128. Who was left out: About 6% of adults have no bank account, so the guarantee doesn't reach them. Set beside on `pelham`: DW1, Fees fall on thin balances. Set beside on `dunmore`: EC2, The hometown bank closes.
-- **HC2** · 1935 · helped: Social Security. Monthly benefits keep about 23.5 million people above poverty. Poverty among older adults would be 37.6% without them, against 10.3% with them; studies using tax records put the effect about a third lower.
+- **HC2** · 1935 · helped: Social Security. Monthly benefits keep about 23.5 million people above poverty. Poverty among older adults would be 37.6% without them, against 10.3% with them; a 2017 Census study using tax records put the effect about a third lower.
   - Evidence: E129, E130, E131, E132. Who was left out: The 1935 Act covered about half of jobs and left out farm and domestic workers. Contested: Why those workers were left out: the agency's historian finds administrative reasons, many scholars find racial ones, and a center-right analysis notes three in four of them were white. Set beside on `dunmore`: S1, Aging in place.
 - **HC3** · 1965 · helped: Medicare and Medicaid. Hospital coverage of people 65 and over rose from 56% in 1963 to 97% by 1970, and Medicare's rules pushed hospitals to desegregate. About 5.1 million people get Medicaid home care.
-  - Evidence: E133, E134, E135, E136. Who was left out: 1.2 million adults fall in the coverage gap in 10 states that didn't expand Medicaid, Georgia among them, and about 700,000 wait on home-care lists. Set beside on `ashford`: E1, The hospital closes; urgent care stays; DW1, Paperwork that ends coverage. Set beside on `dunmore`: P2, Medicaid home care rates; DW2, Home care hours go unfilled.
+  - Evidence: E133, E134, E135, E136. Who was left out: 1.2 million adults fall in the coverage gap in states that didn't expand Medicaid, and almost 650,000 people are on home-care waiting lists. Set beside on `ashford`: E1, The hospital closes; urgent care stays; DW1, Paperwork that ends coverage. Set beside on `dunmore`: P2, Medicaid home care rates; DW2, Home care hours go unfilled.
 - **HC4** · today · helped: Help between households. On an average day 7.6% of people 15 and over care for or help someone in another household, about two hours each, and 5.3% volunteer through an organization. Of the people who give eldercare, 79% care only for someone who lives elsewhere. At $36.14 an hour, an average replacement cost and an estimate, a Medianville weekday's help and volunteering is worth about $600,000.
-  - Evidence: E090, E091, E094, E097, E101, E106. Who was left out: Help follows ties, and no survey counts who goes without because no one nearby can come. People with a disability are 13% of the population but 9% of formal volunteers. Set beside on `dunmore`: DW2, Home care hours go unfilled. Set beside on `crossroads`: DW3, Caregivers on the road.
+  - Evidence: E090, E091, E094, E097, E101, E106. Who was left out: Help follows ties, so people with no one nearby can go without. A national survey asks about this, but only of older adults. People with a disability are 13% of the population but 9% of formal volunteers. Set beside on `dunmore`: DW2, Home care hours go unfilled. Set beside on `crossroads`: DW3, Caregivers on the road.
 - **HC5** · 1978 on · helped: The right to dispute a charge. If a bank needs more than 10 business days to look into an electronic payment you didn't make, it generally has to credit your account while it looks.
   - Evidence: E218, E219. Who was left out: People who sent the money themselves, even to a scammer: those payments generally aren't covered. Nor are stolen SNAP benefits, which federal money stopped replacing for thefts on or after December 21, 2024. Set beside on `pelham`: DW1, Fees fall on thin balances.
-- **HC6** · today · hurt and helped: Social trust. In a 2023–24 Pew survey, 34% of adults said most people can be trusted, down from 46% in 1972. Trust can make it easier to lend, hire and leave a package on the porch.
+- **HC6** · today · hurt and helped: Social trust. In a 2023–24 Pew survey, 34% of adults said most people can be trusted, down from 46% in the 1972 General Social Survey. Trust can make it easier to lend, hire and leave a package on the porch.
   - Evidence: E221, E230. The other side: Where trust is low, people often have good reasons in how others and institutions have treated them. Contested: How low it is: a 2025 survey that asked the question differently found 55%.
 
 One page per district, to keep each under about 8,000 tokens:
@@ -980,14 +977,14 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **DH1** · 1930s · Neighborhoods graded for lending. In the 1930s the federal Home Owners' Loan Corporation graded neighborhoods for mortgage risk, A to D, and the lowest grade was outlined in red. Federal mortgage insurance followed similar rules for decades, so lending, and the family wealth that comes with owning a home, flowed unevenly across the inner suburbs.
+- **DH1** · 1930s · Neighborhoods graded for lending. In the 1930s the federal Home Owners' Loan Corporation graded neighborhoods for mortgage risk, A to D, and the lowest grade was outlined in red. One study found the maps had little effect of their own. Federal mortgage insurance drew its own lines and avoided the same kinds of neighborhoods for decades, so lending, and the family wealth that comes with owning a home, flowed unevenly across the inner suburbs.
   - Types: historical, political, economic. Source: University of Richmond, Mapping Inequality (HOLC maps).
 
 ## On Larkin Avenue itself
 
 **Economic** (changes over years)
 
-- **P1** · 2009 · The last bank branches close. After a bank merger in 2009 both branches on Larkin Avenue closed. The nearest branch is now 2.6 miles away. The old Medianville Savings building is a check casher.
+- **P1** · 2009 · The last bank branches close. After a bank merger in 2009 both branches on Larkin Avenue closed. The nearest branch is now about 3 miles away. The old Medianville Savings building is a check casher.
   - Types: economic. Rests on: H1, Rated “hazardous” on the 1938 appraisal map.
 - **EC1** · today · Hourly work, short-notice schedules. Most jobs open to people here are hourly, with schedules posted less than a week ahead and pay docked for lateness. Income moves week to week, which makes autopay dates hard to plan around.
   - Types: economic. Rests on: H3, Medianville Works closes.
@@ -1003,8 +1000,8 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 - **HL1** · 1968, 1977 · helped: The Fair Housing Act and the CRA. The Fair Housing Act outlawed discrimination in selling, renting and lending. The Community Reinvestment Act asks banks to lend where they take deposits, and it raised mortgage lending in the tracts it targets by about 4 to 8 percent.
   - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
 - **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
-  - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
-- **P5** · today · Weak odds of getting lost pay back. An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
+  - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children could get at most $649 for 2025. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
+- **P5** · today · Weak odds of getting lost pay back. About 6.5 million workers are paid less than the minimum wage, and for about 5.8 million it is likely a violation. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
   - Types: political, economic. Rests on: EC1, Hourly work, short-notice schedules. Evidence: E201, E205.
 
 **Built & natural** (changes over generations)
@@ -1025,7 +1022,7 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
+- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. One study found the maps themselves had little effect. The Federal Housing Administration drew its own lines, and for decades it refused to insure mortgages in blocks like these, so home ownership, equity and bank branches stayed thin here.
   - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending. Evidence: E139, E141. Source: HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47).
 - **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.
@@ -1091,7 +1088,7 @@ A record from the block's households that matches a pattern (the first that matc
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached fastest by a private toll road, and run by homeowners’ associations instead of a city.
+Block id `foxhollow`, on Fox Hollow Dr. Dairy farms subdivided after 1994, reached fastest by a toll road, and run by homeowners’ associations instead of a city.
 
 The simulator puts 420 of the district's households on this block (`block_id = foxhollow` in households.csv and records.csv).
 
@@ -1145,7 +1142,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 **Political** (changes over decades)
 
-- **P1** · 2006 · The Parkway: a private toll road. The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.
+- **P1** · 2006 · The Parkway: a toll road. The Three Rivers Tollway Authority, a public agency, runs the Parkway. A trip costs $1.75 to $3.50 with a transponder. Without one, cameras at the toll plaza read the plate and a bill comes by mail, with a $2.00 administrative fee each time.
   - Types: political, economic.
 - **P2** · 1996 · An HOA for every new subdivision. To avoid paying for new roads, pools and storm ponds, the county required each subdivision to form a homeowners' association. Dues pay for what a city would, and an association can fine and file liens.
   - Types: political. Rests on: H1, The dairy farms are subdivided.
@@ -1166,7 +1163,7 @@ The simulator puts 420 of the district's households on this block (`block_id = f
 
 - **H1** · 1994–2008 · The dairy farms are subdivided. Two family dairies sold out as milk prices fell and land values rose. Builders platted them into cul-de-sacs of four-bedroom houses, sold with builder financing to families moving out from the inner suburbs.
   - Types: historical, environmental. Rests on: DH1, Interchanges reach the farms.
-- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.
+- **HL1** · 1934–44 · helped: The GI Bill and the 30-year mortgage. Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about half of that rise came by 1947, so credit was only part of it.
   - Types: historical, political. Evidence: E137, E138, E139, E140. Who was left out: Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South. Set beside: H1, The dairy farms are subdivided.
 
 ## Patterns: the records the block's circumstances shape
@@ -1185,11 +1182,11 @@ A record from the block's households that matches a pattern (the first that matc
 
 ## Loops (hypotheses, not findings)
 
-- **R1 Plate-bill pileup** (reinforcing). A toll bill that goes unpaid gets a fee, and the fee doubles. The bigger bill is harder to pay on time, so more of the next bills go unpaid.
+- **R1 Plate-bill pileup** (reinforcing). Each toll bill that comes by mail has a fee added. The bigger bill is harder to pay on time, so more of the next bills go unpaid.
   - Bills paid on time → Unpaid tolls (−): Fewer bills paid on time means more unpaid tolls.
   - Unpaid tolls → Fees added (+): More unpaid tolls mean more fees.
   - Fees added → Bills paid on time (−): More fees make the next bill harder to pay on time.
-  - Pushed + by P1: The concession sets a $4.50 fee that doubles.
+  - Pushed + by P1: The tollway authority adds a $2.00 fee to each mailed bill.
   - Seen in the records of pattern F2.
 - **B1 Carpool** (balancing). School trips by car pile up for every family. Neighbors trade drop-offs, which cuts each family's trips and eases the load.
   - School trips by car → Carpools with neighbors (+): More trips mean more carpools.
@@ -1213,7 +1210,7 @@ A record from the block's households that matches a pattern (the first that matc
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `ashford`, on Mill St. A textile town whose mill closed in 1998; the county jail went into the mill yard and the college became the biggest employer.
+Block id `ashford`, on Mill St. A textile town whose mill closed in 1998; the county jail went into the mill yard and the regional hospital is now the biggest employer.
 
 The simulator puts 480 of the district's households on this block (`block_id = ashford` in households.csv and records.csv).
 
@@ -1221,7 +1218,7 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Economic** (changes over years)
 
-- **DW2** · 2025 · Hours that won't hold still. Retail and restaurant hours change from week to week, so a monthly work report can fail even for people who work. In one state's first year, enrollees struggled to upload proof and the website sometimes went down.
+- **DW2** · 2025 · Hours that won't hold still. Retail and restaurant hours change from week to week, so a monthly work report can fail even for people who work. Federal law checks work when people apply and at each renewal, every six months. States may check more often, and this one does. In one state's first year, enrollees struggled to upload proof and the website sometimes went down.
   - Types: economic, political. Rests on: DW1, Paperwork that ends coverage; DH1, The factories close. Evidence: E026, E027, E031.
 - **DW4** · 2018 · The car as collateral. Subprime car loans here often come with starter-interrupt devices. One Southeast servicer admitted disabling cars at least 5,200 times when the borrower was not in default. Lenders say the devices let them lend to people who would otherwise be turned down.
   - Types: economic. Rests on: DH1, The factories close. Evidence: E061, E063, E064.
@@ -1240,14 +1237,14 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 **Historical** (bedrock, lasts a century)
 
-- **DH1** · 1979–2010 · The factories close. US manufacturing employment peaked in 1979 at about 19.6 million jobs and fell by roughly a third during the 2000s alone. Mill and factory towns lost their steady, full-time work, and hourly service jobs took its place.
+- **DH1** · 1979–2010 · The factories close. US manufacturing employment peaked in 1979 at about 19.6 million jobs. By 2010 it had fallen about 41%, and most of that fall came in the 2000s. Mill and factory towns lost their steady, full-time work, and hourly service jobs took its place.
   - Types: historical, economic. Source: BLS Current Employment Statistics, manufacturing employment (CES3000000001).
 
 ## On Mill Street, Ashford Mills itself
 
 **Economic** (changes over years)
 
-- **EC1** · today · hurt and helped: The college is the biggest employer. With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
+- **EC1** · today · hurt and helped: A college town's jobs and rentals. The mill is gone and the regional hospital is the biggest employer now. Wexley College adds about 350 jobs, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.
   - Types: economic.
 - **EC2** · 2010s · Rent-to-own and pay advances on Mill Street. Where the mill workers' shops were, Mill Street now has a rent-to-own store and a pay-advance app's kiosk. Both serve people with thin credit, and both cost far more over a year than buying or borrowing from a bank.
   - Types: economic. Rests on: H1, Ashford Mills closes.
@@ -1256,12 +1253,12 @@ The simulator puts 480 of the district's households on this block (`block_id = a
 
 - **P1** · 2004 · The county jail goes into the mill yard. The county needed a bigger jail and the mill site was cheap and already zoned industrial. It holds about 240 people, most of them waiting for trial because they could not post bail.
   - Types: political, historical. Rests on: H1, Ashford Mills closes.
-- **P2** · contract · Jail phone and commissary contracts. The county contracts phone calls, video visits and the commissary to private vendors and keeps a share of what families pay. A 15-minute call costs $3.15, and money for snacks or soap goes through a deposit fee.
+- **P2** · contract · Jail phone and commissary contracts. The county contracts phone calls, video visits and the commissary to private vendors. A 15-minute call costs $1.35, and money for snacks or soap goes through a deposit fee of about $4 to $9.
   - Types: political, economic.
 - **P3** · 2015 · The bus to Medianville is cut. The regional bus that ran to Medianville every hour was cut in 2015. A county van runs twice a day by reservation. People without a car pay neighbors or apps for rides, or search for one each morning.
   - Types: political.
-- **HL1** · 1972 · helped: Pell grants. Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, the grant has covered tuition and fees on average for first-time, full-time community college students.
-  - Types: political, economic. Evidence: E150, E151. Who was left out: The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s. Set beside: EC1, The college is the biggest employer; DH1, The factories close.
+- **HL1** · 1972 · helped: Pell grants. Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, grant aid (Pell plus state and college grants) has covered tuition and fees on average for first-time, full-time community college students.
+  - Types: political, economic. Evidence: E150, E151. Who was left out: The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s. Set beside: EC1, A college town's jobs and rentals; DH1, The factories close.
 
 **Built & natural** (changes over generations)
 
@@ -1335,7 +1332,7 @@ The simulator puts 380 of the district's households on this block (`block_id = d
   - Types: economic, social. Evidence: E011, E014.
 - **DW2** · 2016 · Home care hours go unfilled. Approved home care often goes unstaffed. In one agency survey, 85% lacked staff to cover every shift and 43% left shifts unfilled at least seven times a month; one rural state counted about 11,000 approved hours unstaffed each week.
   - Types: economic, social. Rests on: DH1, Fewer, bigger farms. Evidence: E053, E054, E055.
-- **DW3** · 2024 · Called in on a day off. The town's jobs are thin and the stores are short-staffed. Workers describe being called in at the last minute, even on days off, and scrambling for child care when they are.
+- **DW3** · 2024 · Called in on a day off. The town's jobs are thin and the stores are short-staffed. One dollar store worker described being called in at the last minute, even on days off, and scrambling for child care.
   - Types: economic. Evidence: E040, E047.
 
 **Political** (changes over decades)
@@ -1361,17 +1358,17 @@ The simulator puts 380 of the district's households on this block (`block_id = d
   - Types: economic.
 - **EC2** · 2016 · The hometown bank closes. The bank that began in town closed in 2016. A few branches of larger banks remain, with their own customers; the two ATMs outside them belong to other networks and charge $3 to $5 a withdrawal. Many older residents still pay with cash.
   - Types: economic.
-- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.
+- **EC3** · 2014 · Dollar stores crowd the grocery. The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the town's three dollar stores now sell much of the everyday food, most of it canned and packaged.
   - Types: economic.
 
 **Political** (changes over decades)
 
 - **P1** · state program · helped: The state pays Medicare premiums for low incomes. For older residents with low incomes, the state pays the Medicare Part B premium, about $200 a month. Enrollment takes paperwork that many eligible people never finish.
   - Types: political.
-- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
+- **P2** · state rates · Medicaid home care rates. Medicaid pays home-care agencies about $27.50 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.
   - Types: political, economic.
 - **HL2** · 1949 on · helped: USDA rural home loans. The Department of Agriculture lends to, or guarantees loans for, buyers in small towns, usually with no down payment. About 41,000 guaranteed and 2,750 direct loans were made in FY2025.
-  - Types: political, economic. Evidence: E154. Who was left out: Direct loans are down from about 133,000 in FY1976, income limits apply by design, and the FY2026 budget proposed no new direct funding. Set beside: DE1, Homes on rented land.
+  - Types: political, economic. Evidence: E154. Who was left out: Direct loans are down from about 133,000 in FY1976, and income limits apply by design. Set beside: DE1, Homes on rented land.
 
 **Built & natural** (changes over generations)
 
@@ -1382,14 +1379,14 @@ The simulator puts 380 of the district's households on this block (`block_id = d
 
 - **S1** · today · hurt and helped: Aging in place. Most young adults left for Medianville or farther. Older residents stay in their homes, and care comes from a spouse, a neighbor, a church member or a relative who drives in.
   - Types: social, cultural. Rests on: H1, The railroad is abandoned.
-- **HL3** · today · helped: Congregations and youth leagues. Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more community nonprofits per 100,000 residents went with a murder rate about 9% lower and a violent crime rate about 6% lower.
-  - Types: social, cultural. Evidence: E105, E222. Who was left out: People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024. Contested: Whether this reaches theft, or towns this small: the study covers cities, and we found no confirmed effect on property crime. Set beside: S1, Aging in place.
+- **HL3** · today · helped: Congregations and youth leagues. Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more nonprofits working on crime and community life per 100,000 residents went with a murder rate about 9% lower, a violent crime rate about 6% lower and a property crime rate about 4% lower.
+  - Types: social, cultural. Evidence: E105, E222. Who was left out: People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024. Contested: Whether this holds for congregations and teams, or for towns this small. The study covers cities, and it counted groups focused on crime and community life. Set beside: S1, Aging in place.
 
 **Historical** (bedrock, lasts a century)
 
 - **H1** · 1979 · The railroad is abandoned. Dunmore grew up around a rail siding and a grain elevator. The railroad abandoned the branch in 1979, the elevator went to trucks, and Main Street lost the trade that came with the trains.
   - Types: historical, economic. Rests on: DH1, Fewer, bigger farms.
-- **HL1** · 1935 · helped: Rural electrification. Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.
+- **HL1** · 1935 · helped: Rural electrification. Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to 78% in 1950 and 93% in 1954.
   - Types: historical, political. Evidence: E152, E153. Who was left out: Uneven by state (Oklahoma was about 66% in 1950), and by 1954 about 90% of sharecroppers and share tenants had power. Set beside: DH1, Fewer, bigger farms.
 
 ## Patterns: the records the block's circumstances shape
@@ -1436,7 +1433,7 @@ A record from the block's households that matches a pattern (the first that matc
 
 **Composite**: an invented block drawn from documented US patterns, not a real place. Part of https://medianville.jasonjames.works/agents/districts.md, which explains the layers and the ids.
 
-Block id `crossroads`, on County Rd 12. Farm country consolidated in the 1980s, eleven miles from town, with no bus, no pharmacy and broadband that stops at Route 9.
+Block id `crossroads`, on County Rd 12. Farm country consolidated in the 1980s, eleven miles from town, with no bus route, no pharmacy and broadband that stops at Route 9.
 
 The simulator puts 360 of the district's households on this block (`block_id = crossroads` in households.csv and records.csv).
 
@@ -1449,24 +1446,24 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 
 **Political** (changes over decades)
 
-- **DW4** · 2025 · Seasonal guest workers. Farms here hire seasonal crews on H-2A visas, whose minimum wage is set by federal rule and has been fought over in court. Nationally they are a small group, but in farm counties they are much of the harvest.
+- **DW4** · 2025 · Seasonal guest workers. Farms here hire seasonal crews on H-2A visas, whose minimum wage is set by federal rule and has been fought over in court.
   - Types: political, economic. Evidence: E087, E088.
 
 **Built & natural** (changes over generations)
 
-- **DW1** · 2024 · A pharmacy desert. Across open country, prescriptions mean a long drive. About 1 in 7 Americans lives in a pharmacy desert, and nonmetro residents average an 85-minute, 36-mile round trip. More than 7,000 pharmacies closed from 2022 through 2024.
+- **DW1** · 2024 · A pharmacy desert. Across open country, prescriptions mean a long drive. About 1 in 7 Americans lives in a pharmacy desert. Among those outside metro areas, the round trip averages 36 miles and 85 minutes. More than 7,000 pharmacies closed from 2022 through 2024.
   - Types: environmental, economic. Rests on: DE1, Services consolidated far away. Evidence: E056, E057.
 - **DE1** · 1940–today · Services consolidated far away. Rural services were merged into fewer, farther places. The number of public school districts fell from about 117,000 in 1940 to about 13,000 today, and more than a hundred rural hospitals have closed or stopped inpatient care since 2010. Each merger added miles to ordinary trips.
   - Types: environmental, political. Rests on: DH1, The farm crisis. Source: NCES Digest of Education Statistics, table 214.10; UNC Sheps Center rural hospital closures.
 
 **Social & cultural** (changes over generations)
 
-- **DW3** · 2024 · Caregivers on the road. Out here a treatment day can be a whole day. In one rural region, dialysis patients ride a medical transit bus more than 200 miles, three days a week, and the family members who go with them say it takes most of their free time.
+- **DW3** · 2015 · Caregivers on the road. Out here a treatment day can be a whole day. In one rural region in 2015, dialysis patients rode a medical transit bus more than 200 miles, three days a week. A daughter who cared for her mother full time said most of her time went there.
   - Types: social, economic. Rests on: DE1, Services consolidated far away. Evidence: E050.
 
 **Historical** (bedrock, lasts a century)
 
-- **DH1** · 1980s · The farm crisis. In the early 1980s high interest rates and falling export prices collapsed farmland values. From their 1982 peak to 1987 they fell by about a third nationally, and by more than half in Iowa. Many indebted farms were sold, and the people and businesses around them left too.
+- **DH1** · 1980s · The farm crisis. In the early 1980s high interest rates and falling export demand collapsed farmland values. From their 1982 peak to 1987 they fell by about a third nationally, and by more than half in Iowa. Many indebted farms were sold, and the people and businesses around them left too.
   - Types: historical, economic. Source: USDA ERS farm real estate values, as reported in FDIC, History of the Eighties, vol. 1, ch. 8 (1997).
 
 ## On Route 9 Crossroads itself
@@ -1478,11 +1475,11 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 - **EC2** · 2018 · The pharmacy closes. The pharmacy at the crossroads closed in 2018 when its owner retired and no buyer came forward. Prescriptions come by mail now, a few days late when the mail is.
   - Types: economic.
 - **HL1** · 1938 on · helped: Crop insurance. Subsidized crop insurance pays when yields or prices fall. It covers 572 million acres and $209 billion of crops; subsidies of about $15 billion pay about 66% of premiums.
-  - Types: economic, political. Evidence: E155, E156. Who was left out: The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them. Set beside: H1, The farm crisis; DH1, The farm crisis.
+  - Types: economic, political. Evidence: E155, E156. Who was left out: The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them in 2016–2025. Set beside: H1, The farm crisis; DH1, The farm crisis.
 
 **Political** (changes over decades)
 
-- **P1** · today · No public transit in the county. The county has no bus. A volunteer van runs to Medianville once a week by reservation for medical trips. Anyone without a car pays a neighbor for rides to work.
+- **P1** · today · No bus route, only a van by request. No bus route reaches the open country. Tolliver County Rides sends a van for $3, on weekdays from 7 to 5, to people who book 48 hours ahead. Anyone without a car who needs a ride sooner, earlier or on a weekend pays a neighbor.
   - Types: political.
 - **P2** · 2009 · School districts consolidated. The township schools merged into a county district in 2009. Children ride the bus 50 minutes each way, and the district serves breakfast to everyone because so many leave home before 6:30.
   - Types: political.
@@ -1498,7 +1495,7 @@ The simulator puts 360 of the district's households on this block (`block_id = c
 
 - **S1** · today · helped: Church ride lists. The church at the crossroads keeps a list of who can drive when. Rides to work are paid, a few dollars toward gas; rides to the doctor usually are not.
   - Types: social, cultural.
-- **HL2** · 1914 · helped: The extension office. The Smith-Lever Act put a land-grant college agent in every farm county to teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.
+- **HL2** · 1914 · helped: The extension office. The Smith-Lever Act began paying for county agents from the land-grant colleges, who teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.
   - Types: social, political. Evidence: E157, E158. Who was left out: In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South. Set beside: DE1, Services consolidated far away; S1, Church ride lists.
 
 **Historical** (bedrock, lasts a century)
@@ -1525,7 +1522,7 @@ A record from the block's households that matches a pattern (the first that matc
   - A working car → Paid rides (−): No car means more paid rides.
   - Paid rides → Money for repairs (−): More paid rides leave less for repairs.
   - Money for repairs → A working car (+): Money for repairs keeps the car running.
-  - Pushed + by P1: With no county transit, rides are the only option.
+  - Pushed + by P1: With no bus route, most trips to work need a ride.
   - Seen in the records of pattern C1.
 - **B1 Ride list** (balancing). When someone needs a ride, the church list finds a driver. The more drivers on the list, the fewer trips go unmade.
   - Rides needed → Drivers on the list (+): More need recruits more drivers.
