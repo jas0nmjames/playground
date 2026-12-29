@@ -6,7 +6,7 @@ url: https://medianville.jasonjames.works/
 title: Medianville
 summary: v9 (street by street, season by season: people and their odds in finer detail) is the latest: one simulated day in an invented American city of about 100,000 people, played back record by record (purchases, bills, paychecks, bus rides, failed attempts) in one valley city, A5, drawn as a 24 × 18 Miniature, a full-scale county and a printed map sheet, with a systems lens and a data explorer.
 pinned: 1
-status: active
+status: done
 issue: 115
 ---
 

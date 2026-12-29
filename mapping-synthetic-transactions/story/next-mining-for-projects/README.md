@@ -2,7 +2,7 @@
 
 ## When
 
-Not started. [GitHub milestone](https://github.com/jas0nmjames/playground/issues?q=milestone%3A%22Medianville+%C2%B7+Next%3A+mining+for+projects%22), open; its tasks are issues there.
+Not started, and parked by Jason on 2026-12-29 (issues 125 to 128 are closed, not finished). [GitHub milestone](https://github.com/jas0nmjames/playground/issues?q=milestone%3A%22Medianville+%C2%B7+Next%3A+mining+for+projects%22); its tasks are issues there.
 
 ## What I wanted
 

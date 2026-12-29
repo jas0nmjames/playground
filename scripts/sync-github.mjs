@@ -24,7 +24,8 @@
  *                            `issue:`, so later runs update the same issue. Edit the
  *                            README, not the issue: the body is rewritten.
  *   tasks                    only from scripts/tasks/<dir>.md, a reviewed list: one
- *                            "- [ ] task" per line ("- [x]" closes it), optional
+ *                            "- [ ] task" per line ("- [x]" closes it; "- [~]" is parked:
+ *                            closed as not planned, and never created), optional
  *                            indented lines below a task as its body, and optional
  *                            "## <milestone title>" headings that file the tasks below
  *                            them under that milestone. Each task is an issue with the
@@ -172,8 +173,8 @@ function readTasks(dir) {
   for (const line of readFileSync(file, 'utf8').split('\n')) {
     const h = line.match(/^##\s+(.+?)\s*$/);
     if (h) { milestone = h[1]; continue; }
-    const t = line.match(/^- \[( |x|X)\] (.+?)\s*$/);
-    if (t) { tasks.push({ title: t[2], done: t[1] !== ' ', milestone, body: [] }); continue; }
+    const t = line.match(/^- \[( |x|X|~)\] (.+?)\s*$/);
+    if (t) { tasks.push({ title: t[2], done: /x/i.test(t[1]), parked: t[1] === '~', milestone, body: [] }); continue; }
     const b = line.match(/^ {2,}(\S.*)$/);
     if (b && tasks.length) tasks[tasks.length - 1].body.push(b[1]);
   }
@@ -285,9 +286,10 @@ if (step('tasks')) {
     for (const t of tasks) {
       const ms = t.milestone ? milestones.find(m => m.title === t.milestone) : null;
       if (t.milestone && !ms) console.log(`          (no milestone "${t.milestone}" on GitHub yet; filed without one)`);
-      const state = t.done ? 'closed' : 'open';
+      const state = t.done || t.parked ? 'closed' : 'open';
       const have = findTask(p, t);
       let n = have ? have.number : null;
+      if (!have && t.parked) { say('ok', `parked, no issue: "${t.title}"`); continue; }
       if (!have) {
         say('create', `"${t.title}"${ms ? ` → ${ms.title}` : ''}`);
         const url = write(['issue', 'create', '--repo', REPO, '--title', t.title, '--label', labelOf(p), '--body-file', '-', ...(ms ? ['--milestone', ms.title] : [])], { input: t.body || `A task for ${p.title}, from \`scripts/tasks/${p.dir}.md\`.` });
@@ -297,8 +299,8 @@ if (step('tasks')) {
         const msNow = have.milestone ? have.milestone.title : null;
         if (ms && msNow !== ms.title) { say('update', `#${n} milestone → ${ms.title}`); write(['issue', 'edit', String(n), '--repo', REPO, '--milestone', ms.title]); }
         if (have.state.toLowerCase() !== state) {
-          say(t.done ? 'close' : 'reopen', `#${n} "${t.title}"`);
-          write(t.done ? ['issue', 'close', String(n), '--repo', REPO, '--reason', 'completed'] : ['issue', 'reopen', String(n), '--repo', REPO]);
+          say(state === 'closed' ? 'close' : 'reopen', `#${n} "${t.title}"`);
+          write(state === 'closed' ? ['issue', 'close', String(n), '--repo', REPO, '--reason', t.parked ? 'not planned' : 'completed'] : ['issue', 'reopen', String(n), '--repo', REPO]);
         } else if (!(ms && msNow !== ms.title)) say('ok', `#${n} "${t.title}"`);
       }
       if (!n || !parent || !subs.includes(n)) {

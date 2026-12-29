@@ -14,15 +14,18 @@ Done: research pass E, help jobs design and the labeler note (see the plan); M6'
 Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken (fidelity 3's last run, Dec 15: viewer 28/28, pytest 194)
 
 ## Medianville · M6 Refinements
-- [ ] Add the Claude-app prompts to each milestone's prompts/ folder, word for word
-  The story READMEs list each one as "To add".
-- [ ] Write the "What I wanted" lines in each story README
+- [x] Write the "What I wanted" lines in each story README
   Each is a TODO(Jason) placeholder.
-- [ ] Review the systems lens's new layer colours (decision 4.7)
-- [ ] Let the explorer open a record or a moment in the animated city
+- [x] Review the systems lens's new layer colours (decision 4.7)
+- [x] Let the explorer open a record or a moment in the animated city
   The viewer doesn't take a record or a time in its address yet.
-- [ ] Measure the miniature's frame rate on real hardware
-- [ ] Switch the About and archive pages' repo links from development to main once it's promoted
+- [x] Switch the About and archive pages' repo links from development to main once it's promoted
+
+## Medianville · M9 Work, trust and community, and a city refined
+Parked by Jason, Dec 29, 2026: not finished, not planned for now.
+- [~] Add the Claude-app prompts to each milestone's prompts/ folder, word for word
+  The story READMEs list each one as "To add".
+- [~] Measure the miniature's frame rate on real hardware
 
 ## Medianville · M8 The realistic city
 - [ ] Rebuild the Miniature on A5's 24 × 18 cells
@@ -93,11 +96,12 @@ Last verified 2026-12-14: viewer 22/22, pytest --run-slow 194, links 0 broken (f
 - [ ] Colour-blind check of bill and service colours
 
 ## Medianville · Next: mining for projects
-- [ ] Rank the frictions across the typed-day year and the March month
+Parked by Jason, Dec 29, 2026: not started, not planned for now.
+- [~] Rank the frictions across the typed-day year and the March month
   Each run's summary.md ranks the ten costliest frictions for one day; rank them across v2's weighted year and the month, where chains across days change the cost.
-- [ ] Recheck the evidence report's nine project leads against v2
+- [~] Recheck the evidence report's nine project leads against v2
   evidence/report.md, section 4: refund-day fee check, payday-timed low-balance alerts, renewal checklist, ghost-bus log, backup child care, call ahead to the pharmacy, home-care no-show fallback, title-pawn exit referrals, invoice follow-up nudges.
-- [ ] Plan the eight field visits, one or two per district
+- [~] Plan the eight field visits, one or two per district
   The city design's field visit plan, with the evidence report's prompts for each.
-- [ ] Record field-visit notes in the record schema, tagged as observed
+- [~] Record field-visit notes in the record schema, tagged as observed
 - [x] Bring medianville-future-phases.md into story/next-mining-for-projects/
