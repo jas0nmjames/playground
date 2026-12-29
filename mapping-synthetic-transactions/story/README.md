@@ -2,7 +2,7 @@
 
 Medianville was dreamed as a question about which American town is most like America, built as one simulated day and a way to watch it, grounded in real evidence, refined into a city you can read through a systems lens, and given more time: a year of typed days and a month carried day to day. Milestones 1 through 5 took about a week, from November 16 to 22, 2026, with milestones 3, 4 and 5 running side by side. What's next is the reason for all of it: mining the city for small, practical projects that improve daily life at the margins.
 
-Each milestone has a folder with its documents, screenshots and a README: when, what Jason wanted, what he asked for, what came back, what was decided and what was dropped, who did what, and what it set up. Every decision is in [the decision log](decisions.md), tagged with its milestone. The frozen viewers are in [the archive](../archive/).
+Each milestone has a folder with its documents, screenshots and a README: when, what Jason wanted, what he asked for, what came back, what was decided and what was dropped, who did what, and what it set up. Every decision is in [the decision log](decisions.md), tagged with its milestone. What Jason noticed by using the city, and what changed because of it, is gathered in [Made by eye](made-by-eye.md). The frozen viewers are in [the archive](../archive/).
 
 ## Versions
 

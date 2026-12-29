@@ -96,7 +96,7 @@ The work in the log. Status by plan step is kept in [the plan's status table](..
 
 ## Who did what
 
-**Jason James:** the plan and its priorities, the picks from each set of wireframes, the checks of each preview on his phone, and two calls made by eye: how cars turn about their wheels (3.70) and the way to a person from either city (3.71). **Claude:** in Claude Code, a session per plan step, run side by side from the project's threads.
+**Jason James:** the plan and its priorities, the picks from each set of wireframes, the checks of each preview on his phone, and calls made by eye, such as how cars turn about their wheels (3.70) and the way to a person from either city (3.71). They are gathered in [Made by eye](../made-by-eye.md). **Claude:** in Claude Code, a session per plan step, run side by side from the project's threads.
 
 ## What it set up next
 
