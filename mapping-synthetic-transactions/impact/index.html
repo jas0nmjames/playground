@@ -35,7 +35,7 @@ nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight
 @media (max-width:420px) { nav.site { gap:0; } nav.site a { padding:5px 7px; font-size:13px; white-space:nowrap; } }
 @media (max-width:359px) { nav.site { flex-wrap:wrap; border-radius:20px; } }
 nav.site a:hover { background:var(--page); color:var(--ink); }
-nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
+nav.site a[aria-current] { background:var(--ink); color:#fff; }
 main { padding:32px 16px 56px; }
 article { max-width:60rem; margin:0 auto; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:36px 44px 40px; }
 article > * { max-width:68ch; }
@@ -138,7 +138,7 @@ tr.tot td { font-weight:700; border-top:1.5px solid var(--ink); }
     <a href="../">The city</a>
     <a href="../explorer/">Data</a>
     <a href="../externalities/">Externalities</a>
-    <a href="../about/">About</a>
+    <a href="../about/" aria-current="true">About</a>
     <a href="../feedback/">Feedback</a>
   </nav>
 </header>
@@ -157,13 +157,13 @@ tr.tot td { font-weight:700; border-top:1.5px solid var(--ink); }
   </div>
 
   <h2 id="environment">Energy, carbon and water</h2>
-  <p>Every model request runs on chips in a data centre that draws power and water. Anthropic publishes no energy, carbon or water figure for Claude, so these are estimates from public research, shown with their ranges.</p>
+  <p>Every model request runs on chips in a data center that draws power and water. Anthropic publishes no energy, carbon or water figure for Claude, so these are estimates from public research, shown with their ranges.</p>
   <div class="tablewrap"><table class="env">
     <thead><tr><th>For the 1,910 requests counted, Nov 17 to 25</th><th>Estimate and range</th><th>Based on</th></tr></thead>
     <tbody>
       <tr><td>Energy</td><td><span class="rng"><span><span class="m">34.4 kWh</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:19.2%;width:76.4%"></i><u style="left:68.8%"></u></span><span class="lh">range 9.6 to 47.8 kWh</span></span></td><td class="note">18 Wh per model request (each step Claude Code sends to the model, not each typed prompt), the playground’s working figure. The one published reconstruction of heavy Claude Code use works out to about 5 to 25 Wh per model request.</td></tr>
       <tr><td>Carbon</td><td><span class="rng"><span><span class="m">13.3 kg CO₂</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:18.5%;width:73.5%"></i><u style="left:66.5%"></u></span><span class="lh">range 3.7 to 18.4 kg CO₂</span></span></td><td class="note">0.386 kg CO₂ per kWh, the US grid average (EPA eGRID2021), from the grid’s actual mix</td></tr>
-      <tr><td>Water at the data centre</td><td><span class="rng"><span><span class="m">17.2 L</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:19.2%;width:76.4%"></i><u style="left:68.8%"></u></span><span class="lh">range 4.8 to 23.9 L</span></span></td><td class="note">0.5 L per kWh, water used on site only</td></tr>
+      <tr><td>Water at the data center</td><td><span class="rng"><span><span class="m">17.2 L</span><span class="est">ESTIMATE</span></span><span class="bar" aria-hidden="true"><i style="left:19.2%;width:76.4%"></i><u style="left:68.8%"></u></span><span class="lh">range 4.8 to 23.9 L</span></span></td><td class="note">0.5 L per kWh, water used on site only</td></tr>
       <tr><td>Water behind the electricity</td><td><span class="und">not included</span></td><td class="note">Power plants use water too: about 4.5 L per kWh at the US average, about nine times the on-site figure</td></tr>
       <tr><td>Making the chips</td><td><span class="und">not included</span></td><td class="note">Published hardware studies (Google’s TPUs, Mistral’s model) put manufacturing at about 10 to 30% of lifetime emissions, so counting it would add roughly a tenth to two fifths to the carbon figure</td></tr>
       <tr><td>Training the model</td><td><span class="und">undisclosed</span></td><td class="note">Anthropic does not publish it</td></tr>

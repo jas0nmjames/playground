@@ -453,6 +453,38 @@ function walkAhead(m) {
   }
   c.x = clamp(c.x, bd.x0 - 2000, bd.x1 + 2000); c.z = clamp(c.z, bd.z0 - 2000, bd.z1 + 2000);
 }
+// how far the eye can see at its own height along a heading before a building stands in the way
+const LAND_LOOK = 60, LAND_WALL = 9;
+function clearAhead(e, heading) { const b = rayBuilding(new THREE.Ray(new THREE.Vector3(e[0], HMIN, e[1]), new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading))), LAND_LOOK); return b ? hitT : LAND_LOOK; }
+// the nearest street to a point: where on it, and which way it runs
+function nearStreet(x, z, within) {
+  let best = null, bd = within;
+  for (const r of MVPlan.county.roads) for (let i = 1; i < r.pts.length; i++) {
+    const [ax, az] = r.pts[i - 1], dx = r.pts[i][0] - ax, dz = r.pts[i][1] - az, l2 = dx * dx + dz * dz; if (!l2) continue;
+    const t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+    if (d < bd) { bd = d; best = { x: px, z: pz, name: r.name, along: Math.atan2(-dx, -dz) }; }
+  }
+  return best;
+}
+// Decision 3.101: a zoom that ends on the street with a wall in its face turns to look along the street, the shorter way round. Where no
+// way is open (a gap between two houses), it steps out onto the street first. A landing with a view is left exactly as it was aimed
+function faceStreet() {
+  if (!V.loaded || !V.far.size) return;
+  keepEyeOut(); const e = eyeXZ(), h0 = V.headingT; if (clearAhead(e, h0) > LAND_WALL) return;
+  const turn = (h) => { const d = h - h0; return d - 2 * Math.PI * Math.round(d / (2 * Math.PI)); };
+  const pick = (from, st) => {
+    const ways = []; for (let k = 0; k < 24; k++) ways.push([h0 + (k * Math.PI) / 12, 0]);
+    if (st) ways.push([st.along, 25], [st.along + Math.PI, 25]); // down the street is worth more than an equally open yard
+    let b = null; for (const [h, plus] of ways) { const far = clearAhead(from, h), s = far + (far > 20 ? plus : 0) - 8 * Math.abs(turn(h)); if (!b || s > b.s) b = { h: h0 + turn(h), far, s }; }
+    return b;
+  };
+  const st = nearStreet(e[0], e[1], 45); let to = pick(e, st);
+  const gap = clearAhead(e, to.h + Math.PI / 2) + clearAhead(e, to.h - Math.PI / 2) < 8; // a way out between two walls: a slot, not a view
+  if ((to.far < 20 || gap) && st) {
+    to = pick([st.x, st.z], st); const b = HMIN / Math.tan(Math.max(V.pitchT, 4) * DEG);
+    FullView.flyTo({ x: st.x - Math.sin(to.h) * b, z: st.z - Math.cos(to.h) * b, h: HMIN, heading: to.h, pitch: V.pitchT }, { level: true });
+  } else if (window.App && App.S && App.S.rm) FullView.turn(to.h - h0, true); else V.headingT = to.h;
+}
 function flyUpdate(dt) {
   const f = V.fly; if (!f) { aboutEye(() => { V.pitch += (V.pitchT - V.pitch) * Math.min(1, dt * 8); V.cam.heading += (V.headingT - V.cam.heading) * Math.min(1, dt * 8); }); return; }
   f.t += dt / f.dur; const u = f.t >= 1 ? 1 : ease(f.t), c = V.cam;
@@ -554,6 +586,7 @@ function fpsTick(dt) {
 }
 
 // ---------- picking ----------
+let hitT = 0; // how far along the last ray the building it returned stands
 function rayBuilding(ray, maxT) {
   const o = ray.origin, d = ray.direction, seen = new Set(); let best = null, bt = maxT;
   const steps = Math.min(80, Math.ceil(maxT / 120) + 1);
@@ -574,7 +607,7 @@ function rayBuilding(ray, maxT) {
       }
     }
   }
-  return best;
+  hitT = bt; return best;
 }
 function pickPlace(px, py, S) {
   const pin = V.records.pickPin(px, py, S); if (pin) return { type: 'pin', pin };
@@ -729,6 +762,10 @@ const FullView = {
   onRecord() {},
   street: () => 1 - sstep(12, HLOW, V.cam.h), // how far down on the street the camera is, for the failure flags
   streetPin: flagOnStreet,
+  eyeKey: () => { const e = V.camera.position; return Math.round(e.x * 2) + ',' + Math.round(e.y * 2) + ',' + Math.round(e.z * 2) + ',' + V.chunks.size; },
+  // whether a place near the eye can be seen from it: within 400 m, with no building between but its own (a place is at its building's middle)
+  inSight(x, y, z) { const e = V.camera.position; if (Math.hypot(x - e.x, z - e.z) > 400) return false; const to = new THREE.Vector3(x - e.x, y - e.y, z - e.z), L = to.length(), b = rayBuilding(new THREE.Ray(e.clone(), to.normalize()), L - 0.3); return !b || Math.hypot(b.x - x, b.z - z) < 1; },
+  marked: (F) => V.records.marked(F),
   _flags: () => V.records.shownFlags(), // tests
   pickPlace, pickPin: (px, py, S) => V.records.pickPin(px, py, S),
   pathPoint: (F, s) => V.records.pathPoint(F, s),
@@ -758,6 +795,7 @@ const FullView = {
     const bd = MVPlan.county.bounds; V.cam.x = clamp(V.cam.x, bd.x0 - 2000, bd.x1 + 2000); V.cam.z = clamp(V.cam.z, bd.z0 - 2000, bd.z1 + 2000);
   },
   zoomAt(f, px = V.W / 2, py = V.H / 2) {
+    if (V.fly && f > 1 && V.cam.h <= HMIN + 0.01 && performance.now() - V.landT < LAND_MS) { V.landT = performance.now(); return; } // the rest of the scroll that landed here, while the view steps out onto the street
     V.fly = null; placeCamera(); const before = groundHit(px, py), h0 = V.cam.h, h1 = clamp(h0 / f, HMIN, HMAX);
     if (h1 === h0) { // already at eye level: zooming in walks on ahead. The rest of the scroll or pinch that landed here is let go, so you stop where you aimed
       if (h1 !== HMIN || !(f > 1)) return;
@@ -797,6 +835,7 @@ const FullView = {
     // above 40 m the ground point under the fingers stays under them
     const after = groundHit(px, py);
     if (!low && before && after) { V.cam.x += before[0] - after[0]; V.cam.z += before[1] - after[1]; }
+    if (h1 === HMIN) faceStreet();
   },
   // decision 3.95: at street level a one-finger drag walks. Down pulls the road toward you (forward), up goes back, sideways turns about the eye
   walk(dx, dy) {
@@ -863,12 +902,13 @@ const FullView = {
       return Promise.resolve();
     }
     const a = { ...V.cam }, dist = Math.hypot(b.x - a.x, b.z - a.z);
-    const hop = Math.max(0, Math.log(Math.max(1, dist / Math.max(a.h, b.h) / 3 + 1))) * 0.9;
+    const hop = o.level ? 0 : Math.max(0, Math.log(Math.max(1, dist / Math.max(a.h, b.h) / 3 + 1))) * 0.9;
     return new Promise((resolve) => { V.fly = { a, b, t: 0, dur: clamp(0.9 + Math.log10(1 + dist / 100) * 0.55, 0.9, 3.2), hop, resolve }; });
   },
   // the way back up from the street: the camera rises over where the eye stands, looking down the way it was facing (a cut with a short crossfade under reduced motion)
   eye() { placeCamera(); const q = V.camera.position; return [q.x, q.y, q.z]; }, // where the camera itself is (getCam's x, z is the point it looks at)
   isStreet: () => V.cam.h < HLOW - 2,
+  streetName() { const e = eyeXZ(), s = nearStreet(e[0], e[1], 60); return s ? s.name : ''; }, // for screen readers, while walking
   backUp() {
     const c = V.cam, back = c.h / Math.tan(Math.max(V.pitch, 4) * DEG), ex = c.x + Math.sin(c.heading) * back, ez = c.z + Math.cos(c.heading) * back, h = 140, b2 = h / Math.tan(PHOME * DEG);
     return FullView.flyTo({ x: ex - Math.sin(c.heading) * b2, z: ez - Math.cos(c.heading) * b2, h, pitch: PHOME });

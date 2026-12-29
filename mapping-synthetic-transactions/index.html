@@ -86,9 +86,9 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 .chooser button { display:grid; grid-template-columns:20px 1fr auto; gap:8px; width:100%; align-items:center; border:0; background:none; padding:8px; border-radius:8px; font-size:13.5px; color:var(--ink); cursor:pointer; text-align:left; min-height:36px; }
 .chooser button:hover { background:var(--page); }
 .debug { position:absolute; left:12px; top:12px; z-index:7; background:rgba(14,27,46,.88); color:#fff; font:12px ui-monospace, Menlo, monospace; padding:6px 9px; border-radius:6px; }
-.legend-strip { position:absolute; left:12px; bottom:12px; z-index:4; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:6px 10px; display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; font-weight:600; max-width:calc(100% - 150px); }
+.legend-strip { position:absolute; left:12px; bottom:12px; z-index:4; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:6px 10px; display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; font-weight:600; max-width:min(600px, calc(100% - 360px)); } /* clear of Flows or View settings, and Sound */
 .legend-strip span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
-.legend-strip #lg-stands, .legend-strip #lg-flows { flex-basis:100%; white-space:normal; font-weight:500; color:var(--ink2, #5B6676); }
+.legend-strip #lg-stands, .legend-strip #lg-flows { white-space:normal; font-weight:500; color:var(--ink2, #5B6676); }
 .legend-strip span[hidden] { display:none; }
 /* the Miniature's scale line (A5): on the board's collar and here, so it is on screen at every width, not only in the Key */
 .stands-line { display:none; position:absolute; left:12px; bottom:54px; z-index:3; max-width:calc(100% - 170px); font-size:12px; font-weight:600; line-height:1.3; color:var(--ink); background:rgba(251,249,244,.88); border-radius:8px; padding:3px 9px; pointer-events:none; }
@@ -106,6 +106,7 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .tile .val { display:block; font-size:22px; font-weight:700; letter-spacing:-.01em; margin-top:2px; }
 .tile .lbl { font-size:13px; color:var(--ink2); font-weight:500; }
 .filters { display:flex; flex-wrap:wrap; gap:6px; padding:0 20px 10px; }
+.filters-l { align-self:center; margin-right:2px; font-size:13px; font-weight:600; color:var(--ink2); }
 .filters button { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:3px 10px 3px 4px; border-radius:999px; border:1px solid var(--ctrl); background:#fff; font-weight:600; font-size:13px; color:var(--ink); cursor:pointer; }
 .filters button[aria-pressed="false"] { color:var(--ink2); border-style:dashed; background:var(--page); text-decoration:line-through; }
 .feed-box { display:flex; flex-direction:column; min-height:0; flex:1; }
@@ -115,6 +116,15 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .feed-new { display:inline-flex; align-items:center; gap:5px; border:0; border-radius:999px; padding:6px 11px; background:var(--blue); color:#fff; font:600 12.5px/1 var(--ui); font-variant-numeric:tabular-nums; cursor:pointer; }
 .feed-new[hidden] { display:none; }
 @media (pointer: coarse) { .feed-new { padding:10px 14px; } }
+/* a short window (a phone on its side, or 200% to 400% zoom): the whole Activity panel scrolls, tiles and filters included. With only the
+   list scrolling, everything above it took the full height and left the list none (decision 3.103) */
+@media (max-height:599px) {
+  .rail-head { padding:8px 20px 6px; }
+  #feedwrap { display:block; overflow:auto; }
+  .tiles { gap:6px; padding-bottom:8px; } .tile { padding:5px 12px; } .tile .val { font-size:18px; margin-top:0; }
+  .feed-box { display:block; } .feed { overflow:visible; }
+  .feed-top { position:sticky; top:0; z-index:1; margin:0; padding:4px 20px; background:var(--surface); }
+}
 .feed { list-style:none; margin:0; padding:0 8px 16px; overflow:auto; flex:1; min-height:0; }
 .row { display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:12px; align-items:center; width:100%; border:0; background:none; text-align:left; padding:9px 12px; border-radius:10px; color:inherit; cursor:pointer; min-height:56px; }
 .row:hover { background:var(--page); }
@@ -191,7 +201,7 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .chip.warn { color:var(--fail); border-color:#F0C3CE; background:#FCEFF2; }
 /* the day control: the day on top, its record count (or loading state) under it, a chevron, and the native select
    stretched invisibly over all of it */
-.daypick { position:relative; display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:4px 10px 4px 10px; border:1px solid var(--ctrl); border-radius:12px; background:var(--surface); color:var(--ink); cursor:pointer; min-width:0; max-width:280px; flex:0 1 auto; }
+.daypick { position:relative; display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:4px 10px 4px 10px; border:1px solid var(--ctrl); border-radius:12px; background:var(--surface); color:var(--ink); cursor:pointer; min-width:0; max-width:360px; flex:0 1 auto; }
 .daypick:hover { background:var(--page); }
 .daypick:has(.runpick:focus-visible) { outline:2px solid var(--blue); outline-offset:2px; }
 .dp-face { display:flex; align-items:center; gap:9px; min-width:0; }
@@ -234,6 +244,7 @@ footer.bar { display:flex; align-items:center; gap:12px 18px; padding:10px max(2
 .fllist li span:last-child { font-variant-numeric:tabular-nums; font-weight:600; }
 .flnote { margin:8px 0 0 !important; }
 .sndwrap .sndbtn, .vswrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
+@media (max-width:760px) { .sndwrap, .vswrap, .flowwrap { position:static; } } /* the panels hang from the row of buttons, not from their own: all three fit a phone */
 @media (max-width:760px) { .sndwrap .sndlbl, .vswrap .sndlbl, .flowwrap .sndlbl { display:none; } .flowwrap .sndbtn, .sndwrap .sndbtn, .vswrap .sndbtn { width:44px; padding:0; justify-content:center; } } /* the button's aria-label still names it */
 .sndbtn { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .sndbtn:hover { background:var(--page); }
@@ -348,8 +359,8 @@ a.go { text-decoration:none; }
 /* drawer below 1280 px */
 @media (max-width:1279px) {
   main.body { grid-template-columns:minmax(0,1fr); }
-  aside.rail { position:fixed; top:0; right:0; bottom:0; width:min(380px, 100vw); transform:translateX(100%); transition:transform .25s ease; box-shadow:-10px 0 40px rgba(14,27,46,.25); z-index:30; border-left:0; }
-  aside.rail.open { transform:none; }
+  aside.rail { position:fixed; top:0; right:0; bottom:0; width:min(380px, 100vw); transform:translateX(100%); transition:transform .25s ease; z-index:30; border-left:0; }
+  aside.rail.open { transform:none; box-shadow:-10px 0 40px rgba(14,27,46,.25); }
   #drawer-close { display:inline-flex; }
 }
 @media (min-width:1280px) { #drawer-btn { display:none; } }
@@ -387,8 +398,8 @@ a.go { text-decoration:none; }
 .lens-tag { position:absolute; left:0; top:0; z-index:4; display:flex; align-items:center; gap:7px; max-width:min(300px, calc(100% - 24px)); padding:5px 11px 5px 5px; border-radius:10px; background:var(--surface); box-shadow:var(--shadow); font-size:14px; font-weight:600; line-height:1.25; pointer-events:none; } .lens-tag[hidden] { display:none; }
 .lens-tag .lb-sq { width:24px; height:24px; flex:none; }
 @media (max-width:760px) {
-  body.lensside aside.rail { top:auto; left:0; width:auto; height:min(58dvh, 560px); border-radius:16px 16px 0 0; box-shadow:0 -6px 30px rgba(14,27,46,.28); transform:translateY(100%); }
-  body.lensside aside.rail.open { transform:none; }
+  body.lensside aside.rail { top:auto; left:0; width:auto; height:min(58dvh, 560px); border-radius:16px 16px 0 0; transform:translateY(100%); }
+  body.lensside aside.rail.open { transform:none; box-shadow:0 -6px 30px rgba(14,27,46,.28); }
   body.lensside #sheet-body { padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
   body.lensside .sheet-top { padding-top:6px; } body.lensside #sheet-title { font-size:20px; } body.lensside #sheet-body .eyebrow { margin-top:0; }
   /* only the view switch and the lens button stay over the strip of city; pinch and drag still move it */
@@ -449,12 +460,10 @@ a.go { text-decoration:none; }
 .scene-ctrls.left fieldset.seg, .scene-ctrls.left .lensbtn { border-color:var(--line); box-shadow:var(--shadow); }
 .hdmenu { position:absolute; top:calc(100% + 6px); right:max(12px, env(safe-area-inset-right)); z-index:35; width:min(340px, calc(100vw - 24px)); max-height:calc(100dvh - 120px); overflow:auto; overscroll-behavior:contain; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:12px; display:flex; flex-direction:column; gap:10px; }
 .hdmenu .m-day, .hdmenu .m-more { display:flex; flex-direction:column; gap:8px; }
-.hdmenu .m-day:empty, .hdmenu .m-blur:empty, .hdmenu .m-blur:has(> [hidden]) { display:none; } /* focus blur is for the Miniature only */
+.hdmenu .m-day:empty { display:none; }
 .hdmenu .daypick { display:flex; width:100%; max-width:none; }
 .hdmenu .daypick .dp-face { flex:1; }
 .hdmenu .dp-day, .hdmenu .dp-sub { white-space:normal; }
-.hdmenu #blurset { box-shadow:none; padding:0; justify-content:space-between; }
-.hdmenu #blurset .lbl { padding-left:2px; font-size:13.5px; }
 .hdmenu .hdlink { width:100%; min-height:44px; justify-content:flex-start; border-radius:10px; }
 /* in the menu the links are rows under a rule, each ending in a chevron, like a list of places to go */
 .hdmenu .hdlinks { flex-direction:column; gap:0; padding:6px 0 0; margin:2px 0 0; border-left:0; border-top:1px solid var(--line); }
@@ -468,7 +477,7 @@ a.go { text-decoration:none; }
   .brand { flex-wrap:wrap; row-gap:6px; } /* "Try again" goes under the name on a phone */
   /* until the compact layout's script is in, the controls it moves stay out of sight: side by side they make the page wider than a phone, and
      the welcome card, up before it, would sit off to the side */
-  body:not(.compact) :is(#daypick, #blurset, .hdlinks, #viewseg, #lens-btn, #data-btn) { display:none; }
+  body:not(.compact) :is(#daypick, .hdlinks, #viewseg, #lens-btn, #data-btn) { display:none; }
   .brandname { flex:0 1 auto; } /* the subtitle wraps under the title rather than running under the buttons */
 }
 @media (max-width:600px) {
@@ -476,6 +485,7 @@ a.go { text-decoration:none; }
   /* the zoom and turn buttons stack down the right edge, below the view switch and lens, so "Systems lens" keeps its full name */
   #scene-right { top:60px; flex-direction:column; align-items:flex-end; }
   #scene-right .card { flex-direction:column; }
+  #riseset { order:1; } /* under the zoom and turn buttons, so it doesn't push + out from under the finger that is tapping it */
 }
 @media (max-width:760px) {
   footer.bar { gap:8px; padding-top:8px; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
@@ -643,8 +653,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   </div>
   <button class="btn" id="drawer-btn" aria-controls="rail" aria-expanded="false">Activity</button>
   <button type="button" class="iconbtn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="hdmenu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-  <!-- below 1280 px the day, focus blur, sound, Data and About move in here (see "compact layout" in the app shell) -->
-  <div class="hdmenu" id="hdmenu" hidden role="group" aria-label="Menu"><div class="m-day"></div><div class="m-blur"></div><div class="m-more"></div></div>
+  <!-- below 1280 px the day, Data and About move in here (see "compact layout" in the app shell) -->
+  <div class="hdmenu" id="hdmenu" hidden role="group" aria-label="Menu"><div class="m-day"></div><div class="m-more"></div></div>
 </header>
 <main class="body">
   <section id="scene" tabindex="0" role="application" aria-roledescription="interactive city" aria-label="City view" aria-describedby="scene-help">
@@ -674,14 +684,6 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <div class="find-open" id="find-open" hidden><span id="find-open-l"></span><button type="button" class="btn" id="find-open-b">Open in Full scale</button></div>
     <div class="scene-ctrls left" id="scene-left"></div>
     <div class="scene-ctrls" id="scene-right">
-      <div class="card" id="blurset">
-        <span class="lbl" id="blur-l">Focus blur</span>
-        <fieldset class="seg" aria-labelledby="blur-l">
-          <input type="radio" name="blur" id="b-off" value="off"><label for="b-off">Off</label>
-          <input type="radio" name="blur" id="b-sub" value="subtle" checked><label for="b-sub">Subtle</label>
-          <input type="radio" name="blur" id="b-full" value="full"><label for="b-full">Full</label>
-        </fieldset>
-      </div>
       <div class="card" id="riseset" hidden><button type="button" class="risebtn" id="rise" aria-keyshortcuts="B" title="Back up to the city view (B)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V4M4 8.5 9 3.5l5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Back up</button></div>
       <div class="card"><button class="iconbtn" id="zout" aria-label="Zoom out">−</button><button class="iconbtn" id="zin" aria-label="Zoom in">+</button></div>
       <div class="card" id="turnset" role="group" aria-label="Turn the board">
@@ -715,10 +717,20 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <ol class="fllist" id="fl-list"></ol>
       </div>
     </div>
-    <div class="vswrap" id="vswrap" hidden>
-      <button type="button" class="sndbtn" id="vs-btn" aria-expanded="false" aria-controls="vs-pop" title="View settings" aria-label="View settings: quality and tilt-shift"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h7M13 5h2M3 13h2M8 13h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sndlbl">View settings</span></button>
+    <div class="vswrap" id="vswrap">
+      <button type="button" class="sndbtn" id="vs-btn" aria-expanded="false" aria-controls="vs-pop" title="View settings" aria-label="View settings"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h7M13 5h2M3 13h2M8 13h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sndlbl">View settings</span></button>
       <div class="sndpop vspop" id="vs-pop" hidden role="dialog" aria-label="View settings">
         <h2>View settings</h2>
+        <div id="vs-mini">
+        <p>Focus blur softens the near and far edges, so the Miniature reads as a small model.</p>
+        <div class="vsrow" id="blurset"><span class="lbl" id="blur-l">Focus blur</span>
+          <fieldset class="seg" aria-labelledby="blur-l">
+            <input type="radio" name="blur" id="b-off" value="off"><label for="b-off">Off</label>
+            <input type="radio" name="blur" id="b-sub" value="subtle" checked><label for="b-sub">Subtle</label>
+            <input type="radio" name="blur" id="b-full" value="full"><label for="b-full">Full</label>
+          </fieldset></div>
+        </div>
+        <div id="vs-full" hidden>
         <p>Full scale draws a whole county. If it runs slowly, pick a lighter quality; it steps down on its own when frames run long.</p>
         <div class="vsrow"><span class="lbl" id="vsq-l">Quality</span>
           <fieldset class="seg" aria-labelledby="vsq-l">
@@ -730,7 +742,8 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
           <button type="button" class="sndtog vstog" id="vs-tilt" role="switch" aria-checked="false" aria-labelledby="vst-l">Off</button></div>
         <div class="vsrow"><span class="lbl" id="vsc-l">Background crowd</span>
           <button type="button" class="sndtog vstog" id="vs-crowd" role="switch" aria-checked="true" aria-labelledby="vsc-l" aria-describedby="vsc-d">On</button></div>
-        <p class="vsnote" id="vsc-d">People on the sidewalks who are not records, on Balanced and High. Record walkers carry a diamond in their record's colour.</p>
+        <p class="vsnote" id="vsc-d">People on the sidewalks who are not records, on Balanced and High. Record walkers carry a diamond in their record’s color.</p>
+        </div>
       </div>
     </div>
     <div class="sndwrap">
@@ -764,7 +777,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
         <div class="feed-top"><h3 class="feed-h" id="feed-h">Latest records</h3><button type="button" class="feed-new" id="feed-new" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button></div>
         <ul id="feed" class="feed" aria-labelledby="feed-h"></ul>
       </div>
-      <p class="credit">Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="about/">About</a> · <a href="llms.txt">For agents</a> · <a href="explorer/">Data</a> · <a href="archive/">Archive</a> · <a href="systems-lens/" data-lens-open>Systems lens</a> · <a href="externalities/">Externalities</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions#claude">Environmental impact</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">Code and data on GitHub</a></p>
+      <p class="credit">Built by <a href="https://jasonjames.works">Jason James</a> with <a href="https://claude.ai">Claude</a> · <a href="about/">About</a> · <a href="llms.txt">For agents</a> · <a href="explorer/">Data</a> · <a href="archive/">Archive</a> · <a href="systems-lens/" data-lens-open>Systems lens</a> · <a href="externalities/">Externalities</a> · <a href="impact/">Environmental impact</a> · <a href="https://github.com/jas0nmjames/playground/tree/main/mapping-synthetic-transactions">Code and data on GitHub</a></p>
     </div>
     <section id="sheet" class="sheet" hidden aria-labelledby="sheet-title">
       <div class="sheet-top"><button class="btn ghost" id="sheet-back"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sheet-back-l">Back</span></button><button class="btn ghost" id="sheet-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
@@ -889,6 +902,7 @@ window.Intro = (function () {
     if (root.hidden) return;
     root.hidden = true; remember(); if (I.want === 'lens') ask(''); if (I.dayIn) loadBox.hidden = true;
     for (const el of outside()) if (el) el.inert = false;
+    if (window.App && App.syncInert) App.syncInert(); // the data may be opening over the city
     aboutBtn.setAttribute('aria-expanded', 'false');
     // About can live in the compact menu, which is closed by now: go back to the menu button instead
     const menuBtn = document.getElementById('menu-btn'), shown = (el) => el && document.contains(el) && el.offsetParent !== null;
@@ -2017,10 +2031,10 @@ window.Intro = (function () {
   // Speeds are times real time: 1× is one simulated minute a minute. Not "Live" (Jason, Dec 27): the city is made up, so nothing here is live.
   // S.speed is in simulated minutes a second
   const TIMES = [1, 10, 100, 1000], REAL_TIME = 1 / 60;
-  // where a visit with no time in its link opens (Jason, Dec 23 and 27): 7:30 AM, in daylight with the school walks and buses under way,
-  // playing in real time. On a day whose sun is up later than that (autumn, the January storm), it opens about 35 minutes after sunrise,
+  // where a visit with no time in its link opens (Jason, Dec 23, 27 and 29): 7:32 AM, in daylight with the school walks and buses under way,
+  // playing in real time. Not 7:30 (decision 3.100): 91% of that minute's records on the opening day are the start of a school day. On a day whose sun is up later than that (autumn, the January storm), it opens about 35 minutes after sunrise,
   // so it is still daylight.
-  const OPEN_AT = Math.max(7.5 * 60, Math.round((MVDay.D.rise + 0.6) * 12) * 5);
+  const OPEN_AT = Math.max(7 * 60 + 32, Math.round((MVDay.D.rise + 0.6) * 12) * 5);
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
   // simulated minutes, so at 1× the city shows where the last few minutes of the city's activity went; the marks can be clicked,
   // and hovering one draws its path again. At 100× or more a mark is gone in a blink. A failure raises a red flag at
@@ -2130,20 +2144,25 @@ window.Intro = (function () {
     const c = UI[vk], s = size / 2;
     return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${s}" fill="${c}" fill-opacity=".12"/><circle cx="${s}" cy="${s}" r="${s - 0.75}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/>${H.headSVG(REC[vk].head, c, s)}</svg>`;
   }
+  // n: what the row shows with a plus or a minus, for a household's Money in and Money out
   function amountOf(r) {
     if (trusted(r)) { // what came back on an answer; what was lost on a loss (trust.js)
       const back = MVTrust.back(r), lost = MVTrust.lost(r);
-      if (back != null) return back ? { txt: H.fmtMoney(back, true), cls: 'in', sr: `${H.fmtMoney(back)} came back` } : { txt: H.fmtMoney(0), cls: 'muted', sr: 'nothing came back' };
+      if (back != null) return back ? { n: back, txt: H.fmtMoney(back, true), cls: 'in', sr: `${H.fmtMoney(back)} came back` } : { txt: H.fmtMoney(0), cls: 'muted', sr: 'nothing came back' };
       if (r._vk === 'fail' && lost) return { txt: H.fmtMoney(lost), cls: 'muted', sr: `${H.fmtMoney(lost)} lost` };
     }
     if (r._vk === 'unpaid' && trusted(r) && r.time_minutes < 59.5) { const m = Math.round(r.time_minutes); return { txt: `${m} min`, cls: '', sr: `${m} ${m === 1 ? 'minute' : 'minutes'} unpaid` }; } // a spotted scam takes a minute or two: "0.0 hr" says nothing
     if (r._vk === 'unpaid') return { txt: H.fmtHours(r.time_minutes), cls: '', sr: `${H.fmtHours(r.time_minutes).replace('hr', 'hours')} unpaid` };
     if (r._vk === 'fail') { const lost = r.wait_minutes || r.time_minutes; return r.record_type === 'failed_attempt' && !r.amount_gross ? { txt: `${lost} min`, cls: 'muted', sr: `${lost} minutes lost` } : { txt: H.fmtMoney(r.amount_gross), cls: 'muted', sr: `${H.fmtMoney(r.amount_gross)} not paid` }; }
     if (r._vk === 'service' && !(r.amount_paid_by_user > 0)) return { txt: 'No charge', cls: 'muted', sr: 'no charge to the household' };
-    if (r._vk === 'income') return { txt: H.fmtMoney(r.amount_gross, true), cls: 'in', sr: `plus ${H.fmtMoney(r.amount_gross)}` };
+    if (r._vk === 'income') return { n: r.amount_gross, txt: H.fmtMoney(r.amount_gross, true), cls: 'in', sr: `plus ${H.fmtMoney(r.amount_gross)}` };
     const out = r.amount_paid_by_user > 0 ? r.amount_paid_by_user : r.amount_gross;
-    return { txt: H.fmtMoney(-out, true), cls: '', sr: `minus ${H.fmtMoney(out)}` };
+    // someone else paid all of it (an escrow account, SNAP, an insurer): the amount, with no minus, since nothing left the household
+    if (!(r.amount_paid_by_user > 0) && r.amount_paid_by_third_party > 0) return { txt: H.fmtMoney(out), cls: 'muted', sr: `${H.fmtMoney(out)}, paid by ${r.third_party_payer || 'someone else'}` };
+    return { n: -out, txt: H.fmtMoney(-out, true), cls: '', sr: `minus ${H.fmtMoney(out)}` };
   }
+  // what a household's Money in and Money out add up: the rows with a plus, and the rows with a minus
+  const moneyIn = (rs) => rs.reduce((s, r) => s + Math.max(0, amountOf(r).n || 0), 0), moneyOut = (rs) => rs.reduce((s, r) => s - Math.min(0, amountOf(r).n || 0), 0);
   // a missed bus's stop by name. The Miniature's board has stops of its own; Full scale and the map sheet place one on the
   // main street nearest the home, so each names the stop it marks
   const stopName = (r) => { const s = (S.view === 'full' || S.mapOpen || Sheet.stack.some((v) => v.type === 'stop')) && MVPlan.addr ? MVPlan.stopInfo(MVPlan.recordEnds(r).place) : null; return s ? s.name.replace('Bus stop on ', '') : H.STOP_NAME(r._stop); };
@@ -2178,7 +2197,7 @@ window.Intro = (function () {
   // of the feed shows them too.
   const canHover = window.matchMedia('(hover: hover)');
   const Feed = {
-    el: null, box: null, btn: null, max: 60, pending: [], waiting: 0, shown: -1, touchedAt: -1e9,
+    el: null, box: null, btn: null, wrap: null, max: 60, pending: [], waiting: 0, shown: -1, touchedAt: -1e9,
     push(r) {
       if (!S.filters.has(r._vk)) return;
       this.pending.push(r); this.waiting++;
@@ -2187,7 +2206,7 @@ window.Intro = (function () {
     held() {
       if (!this.box) return false;
       // keyboard focus only: a mouse click leaves focus on a row, which shouldn't keep the feed held after the mouse leaves
-      if (this.el.scrollTop > 4 || this.box.querySelector(':focus-visible')) return true;
+      if (this.el.scrollTop > 4 || this.wrap.scrollTop > this.top() || this.box.querySelector(':focus-visible')) return true;
       if (canHover.matches) return this.box.matches(':hover');
       return performance.now() - this.touchedAt < 6000 || (smallScreen() && $('#rail').classList.contains('open'));
     },
@@ -2213,10 +2232,13 @@ window.Intro = (function () {
       this.btn.querySelector('span').textContent = `${t} new`;
       this.btn.setAttribute('aria-label', `Show ${t} new ${n === 1 ? 'record' : 'records'}`);
     },
+    // on a short window the whole panel scrolls: the list's own top is under the tiles and filters
+    top() { return this.box.offsetTop - this.wrap.offsetTop + 4; },
     // the button: back to the top with the new records in, keeping keyboard focus in the feed
     showNew() {
       const hadFocus = this.btn.matches(':focus-visible');
-      this.el.scrollTop = 0; this.flush(true);
+      this.el.scrollTop = 0; if (this.wrap.scrollTop > this.top()) this.wrap.scrollTop = this.top() - 4;
+      this.flush(true);
       if (hadFocus) { const first = this.el.querySelector('button.row'); if (first) first.focus(); }
     },
     rebuild() {
@@ -2244,6 +2266,61 @@ window.Intro = (function () {
   // shows the opened record; this side sends it the record, the block's counts so far today and its latest records.
   // Every other record opens its district's block in district mode: the circumstances true across the whole district, with
   // the context bar saying the record is from elsewhere in the district, never on the block.
+  // ---------- the browser's Back button (decision 3.104) ----------
+  // What covers the city (the lens, the data, the map sheet, and on a phone the Activity drawer) has a history entry of its own, so Back
+  // closes it instead of leaving the site. Each entry's state names everything open in it, and going back closes what the entry doesn't name.
+  // Closing by hand goes back over the entry, so none pile up.
+  const Nav = {
+    pending: null, done: null, drawer: false,
+    due: new Set(), // opened, with its step not written yet: it waits for a step back that is still on its way
+    has: (k) => !!(history.state && history.state[k]),
+    named(k) { return this.has(k) || this.due.has(k); },
+    run(fn) { return this.pending ? this.pending.then(fn) : fn(); },
+    // k opened: a step of its own, or the step of what it takes the place of (`from`), if that has one
+    show(k, url, from) {
+      this.due.add(k);
+      return this.run(() => {
+        if (!this.due.delete(k)) return; // closed again meanwhile
+        try {
+          const s = { ...(history.state || {}) }, here = s[k] || (from && s[from]);
+          if (from) delete s[from]; if (!s[k]) s[k] = 1;
+          if (here) history.replaceState(s, '', url); else history.pushState(s, '', url);
+        } catch (e) { /* a sandboxed frame */ }
+      });
+    },
+    // write over the step that is here; `drop` closed in it
+    over(url, drop) { return this.run(() => { try { const s = { ...(history.state || {}) }; if (drop) delete s[drop]; history.replaceState(s, '', url); } catch (e) { /* a sandboxed frame */ } }); },
+    // k closed by hand: back over its step (and the n - 1 made inside it, in its frame). False if it has none, as when a link opened it
+    back(k, n = 1, frame) {
+      if (this.due.delete(k)) return true;
+      if (this.pending) { this.pending.then(() => this.back(k, n, frame)); return true; }
+      if (!this.has(k)) return false;
+      const mine = this.pending = new Promise((res) => { this.done = res; }); this.frame = n > 1 ? frame : null;
+      setTimeout(() => { if (this.pending !== mine || !this.done) return; this.settle(); if (this.has(k)) this.over(location.pathname + location.search, k); }, 1500); // no step back came: this one stops naming it
+      try { history.go(-n); } catch (e) { this.settle(); }
+      return true;
+    },
+    // the step back has landed. When it also took a frame back, the frame lands a moment later, and a step written before that would
+    // take the place of the city's own: wait for it (a second at most)
+    settle() {
+      const d = this.done, f = this.frame, t0 = nowMs(); this.done = this.frame = null; if (!d) return;
+      const end = () => { this.pending = null; d(); };
+      if (!f) { end(); return; }
+      const home = () => { try { return !((f.contentWindow.history.state || {}).step > 0); } catch (e) { return true; } };
+      const look = () => { if (home() || nowMs() - t0 > 1000) setTimeout(end, 80); else setTimeout(look, 30); }; look();
+    },
+    onPop() {
+      this.settle(); Hash.last = null; Hash.at = 0;
+      const h = location.hash;
+      if (Data.on && !this.named('data') && !/(^|[#&])data(=|&|$)/.test(h)) Data.close(true);
+      if (Lens.on && !this.named('lens') && !/[#&]lens=/.test(h)) Lens.close({ fromPop: true });
+      if (this.drawer && !this.named('drawer')) { this.drawer = false; if ($('#rail').classList.contains('open')) { if (Sheet.stack.length) Sheet.closeAll(); else { openDrawer(false); $('#drawer-btn').focus(); } } }
+      // Forward: open it again
+      if (this.has('data') && !Data.on) Data.open($('#data-btn'), true);
+      else if (this.has('lens') && !Lens.on && /[#&]lens=/.test(h)) Lens.fromHash(/lens=[^&/]+\/[^&/]*\/./.test(h));
+    },
+  };
+  App.Nav = Nav; // the map sheet uses it too
   const Lens = {
     on: false, ready: false, pending: null, wasPlaying: false, opener: null, frameBlock: null, doc: null, last: null, cur: null,
     async loadDoc() {
@@ -2278,7 +2355,7 @@ window.Intro = (function () {
     load(block) {
       if (this.frameBlock === block) return;
       this.ready = false; this.frameBlock = block;
-      this.frame().src = `systems-lens/?embed=1&block=${encodeURIComponent(block)}&rec=`;
+      frameTo(this.frame(), `systems-lens/?embed=1&block=${encodeURIComponent(block)}&rec=`);
     },
     post(msg) { if (!this.ready) { this.pending = msg; return; } this.frame().contentWindow.postMessage(Object.assign({ source: 'medianville-v3' }, msg), location.origin); },
     payload(r) {
@@ -2317,15 +2394,15 @@ window.Intro = (function () {
         live: H.realLoaded ? this.live(b.id, dm ? null : hhId) : null });
       const mapWas = !this.on && !!S.mapOpen;
       if (mapWas && window.MapSheet) { try { MapSheet.close({ noHistory: true, noFocus: true }); } catch (e) { /* shut anyway */ } S.mapOpen = false; }
-      history.replaceState(null, '', '#lens=' + [b.id, dm ? 'district' : this.cur.pattern || '', this.cur.fromId || ''].join('/').replace(/\/+$/, ''));
+      const url = '#lens=' + [b.id, dm ? 'district' : this.cur.pattern || '', this.cur.fromId || ''].join('/').replace(/\/+$/, ''), linked = /[#&]lens=/.test(location.hash) && !Data.on && !Nav.pending;
+      // over the map sheet it takes the map's step; the data goes back over its own steps first; a link to the lens is already the step
+      if (this.on || linked) Nav.over(url); else { if (Data.on) Data.close(); Nav.show('lens', url, mapWas ? 'mvMap' : null); }
       if (this.on) return;
-      if (Data.on) Data.close();
       this.on = true; this.opener = opener || document.activeElement;
       this.saved = { view: S.view, cam: { ...App.cam }, camFull: views.full && views.full.getCam ? views.full.getCam() : null, mapOpen: mapWas, block: this.cur && this.cur.block };
       this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
       $('#lens-city-l').textContent = `The city, paused at ${H.fmt(S.t)}`;
-      const el = $('#lens'); el.hidden = false; void el.offsetWidth; el.classList.add('open');
-      $('#scene').inert = true; $('#rail').inert = true;
+      const el = $('#lens'); el.hidden = false; void el.offsetWidth; el.classList.add('open'); syncInert();
       $('#lens-btn').setAttribute('aria-pressed', 'true');
       setTimeout(() => $('#lens-back').focus({ preventScroll: true }), S.rm ? 0 : 460);
       say(dm ? `Systems lens open on what holds across ${b.districtName}, mapped at ${b.name}. Escape goes back to the city.`
@@ -2338,9 +2415,10 @@ window.Intro = (function () {
       const el = $('#lens'); el.classList.remove('open');
       const done = () => { if (!this.on) el.hidden = true; };
       S.rm ? done() : setTimeout(done, 460);
-      $('#scene').inert = false; syncDrawer();
+      syncInert();
       $('#lens-btn').setAttribute('aria-pressed', 'false');
-      history.replaceState(null, '', location.pathname + location.search); Hash.last = null; Hash.at = 0;
+      if (!opts.fromPop && !Nav.back('lens')) Nav.over(location.pathname + location.search);
+      Hash.last = null; Hash.at = 0;
       if (this.wasPlaying) setPlaying(true);
       const o = this.opener; this.opener = null;
       if (o && document.contains(o) && !o.closest('#lens')) o.focus(); else $('#scene').focus();
@@ -2356,7 +2434,7 @@ window.Intro = (function () {
       Object.assign(App.cam, sv.cam); camTw = null;
       if (sv.camFull && views.full) views.full.setCam(sv.camFull);
       if (this.cur && sv.block && this.cur.block !== sv.block) this.land(this.cur.block);
-      if (sv.mapOpen) openMapSheet(S.view, $('#lens-btn'));
+      if (sv.mapOpen) { await Nav.pending; openMapSheet(S.view, $('#lens-btn')); }
     },
     land(id) {
       const b = this.block(id), c = b && b.plan && b.plan.centre; if (!c) return;
@@ -2647,22 +2725,25 @@ window.Intro = (function () {
       try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
       const A = MVPlan.addr; let ok = false, building = null;
       if (r.kind === 'household') {
-        const p = H.party.get(r.ref), a = A && A.hh && A.hh[r.ref];
+        const p = H.party.get(r.ref), a = A && A.hh.get(r.ref);
         if (!a && !p) { toast(`${r.ref} isn’t in this day.`); return; }
-        if (a) { ok = await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
+        if (a && a.b) { ok = await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
         if (p && p.type === 'household') openHouseholdDay(r.ref);
         if (smallScreen() && p) openDrawer(true);
         ok = ok || !!p;
       } else if (r.kind === 'person') {
         const p = H.personHH && H.personHH.get(r.ref); if (!p) { toast(`${r.ref} isn’t in this day.`); return; }
-        const a = A && A.hh && A.hh[p.id]; if (a) { await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
+        const a = A && A.hh.get(p.id); if (a && a.b) { await App.flyToPlace({ building: a.b }, { opener, noSheet: true }); building = a.b; }
         openHouseholdDay(p.id, r.ref); if (smallScreen()) openDrawer(true);
         r = { ...r, name: `${personName(r.ref)}’s home` }; ok = true;
       } else if (r.kind === 'record') {
         const rec = H.recById.get(r.ref); if (!rec) { toast(`${r.ref} isn’t in this day.`); return; }
         setPlaying(false); if (rec._t > S.t) seek(rec._t + 0.01); selectRecord(r.ref, opener); ok = true;
       } else if (r.kind === 'address') { building = r.ref; ok = await App.flyToPlace({ building }, { opener });
-      } else if (r.kind === 'place') { const o = A && A.org && A.org[r.ref]; if (o) { building = o.b; ok = await App.flyToPlace({ building }, { opener }); } }
+      } else if (r.kind === 'place') {
+        // a place with no building here (an online service, a federal agency) opens its own sheet
+        const o = A && A.org.get(r.ref); if (o && o.b) { building = o.b; ok = await App.flyToPlace({ building }, { opener }); } else if (H.party.has(r.ref)) { pushSheet({ type: 'party', id: r.ref }, opener); ok = true; }
+      }
       else if (r.kind === 'landmark') ok = await App.flyToPlace({ landmark: r.ref }, { opener });
       else if (r.kind === 'neighbourhood') ok = await App.flyToPlace({ neighbourhood: r.ref.split('/') }, { opener });
       else if (r.kind === 'district') ok = await App.flyToPlace({ district: r.ref }, { opener });
@@ -2702,19 +2783,24 @@ window.Intro = (function () {
     },
   };
 
+  // point a frame somewhere without leaving a step in the browser's history once it has loaded something
+  function frameTo(f, url) {
+    if (!f.getAttribute('src')) { f.src = url; return; }
+    try { f.contentWindow.location.replace(new URL(url, location.href)); f.dataset.at = url; } catch (e) { f.src = url; }
+  }
+
   // ---------- data overlay: the explorer over the city, opened and closed like the lens (#data keeps it open) ----------
   const Data = {
     on: false, opener: null, wasPlaying: false, href: 'explorer/?embed=1',
     open(opener, fromHash) {
       if (this.on) return;
-      if (Lens.on) Lens.close({ keepView: true });
+      const wasLens = Lens.on; if (Lens.on) Lens.close({ keepView: true, fromPop: true });
       this.on = true; this.opener = opener || document.activeElement;
-      const f = $('#data-frame'); if (f.getAttribute('src') !== this.href) f.src = this.href;
+      const f = $('#data-frame'); if ((f.dataset.at || f.getAttribute('src')) !== this.href) frameTo(f, this.href);
       this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
-      const el = $('#dataov'); el.hidden = false; void el.offsetWidth; el.classList.add('open');
-      $('#scene').inert = true; $('#rail').inert = true;
+      const el = $('#dataov'); el.hidden = false; void el.offsetWidth; el.classList.add('open'); syncInert();
       $('#data-btn').setAttribute('aria-pressed', 'true');
-      try { if (!fromHash) history.pushState({ data: 1 }, '', location.pathname + location.search + '#data'); } catch (e) { /* a sandboxed frame */ }
+      if (!fromHash) { const url = location.pathname + location.search + '#data'; Nav.show('data', url, wasLens ? 'lens' : null); }
       setTimeout(() => $('#data-back').focus({ preventScroll: true }), S.rm ? 0 : 460);
       say('Data open. Escape goes back to the city.');
     },
@@ -2724,9 +2810,10 @@ window.Intro = (function () {
       const el = $('#dataov'); el.classList.remove('open');
       const done = () => { if (!this.on) el.hidden = true; };
       S.rm ? done() : setTimeout(done, 460);
-      $('#scene').inert = false; syncDrawer();
+      syncInert();
       $('#data-btn').setAttribute('aria-pressed', 'false');
-      if (!fromPop) { try { if (history.state && history.state.data) history.back(); else history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
+      // the explorer keeps its own steps (its tables and details) in the same history, and says how many it is in
+      if (!fromPop) { let n = 0; try { n = ($('#data-frame').contentWindow.history.state || {}).step || 0; } catch (e) { /* not loaded */ } if (!Nav.back('data', n + 1, $('#data-frame'))) Nav.over(location.pathname + location.search); }
       Hash.last = null; Hash.at = 0;
       if (this.wasPlaying) setPlaying(true);
       const o = this.opener; this.opener = null;
@@ -2743,7 +2830,11 @@ window.Intro = (function () {
     stack: [], opener: null,
     // a sheet already in the trail is gone back to, not stacked again, so loops (person → household → the same person…) can't grow it (decision 3.73)
     // where each sheet in the trail was scrolled to, so Back lands where you left it and a new sheet starts at its top
-    keepScroll() { const t = this.stack[this.stack.length - 1]; if (t) t.scroll = $('#sheet-body').scrollTop; },
+    // and which control opened the next one, so Back puts focus on it again
+    keepScroll() {
+      const t = this.stack[this.stack.length - 1], a = document.activeElement; if (!t) return; t.scroll = $('#sheet-body').scrollTop;
+      t.from = a && $('#sheet-body').contains(a) ? [...a.attributes].filter((q) => q.name.startsWith('data-')).map((q) => `[${q.name}="${CSS.escape(q.value)}"]`).join('') : '';
+    },
     open(view, opener) {
       if (!this.stack.length) this.opener = opener || document.activeElement;
       this.keepScroll();
@@ -2764,6 +2855,7 @@ window.Intro = (function () {
       this.drop(this.stack.pop());
       if (!this.stack.length) return this.close();
       this.render();
+      const v = this.stack[this.stack.length - 1], el = v.from && $('#sheet-body ' + v.from); if (el) el.focus({ preventScroll: true });
     },
     // the ✕: out of the whole trail at once; on a phone, the drawer shuts too, back to the city
     closeAll() {
@@ -2778,7 +2870,8 @@ window.Intro = (function () {
       if (S.selId) clearSelection(true);
       applyHighlight(); syncChrome();
       const o = this.opener; this.opener = null;
-      if (!noFocus && o && document.contains(o)) o.focus(); else if (!noFocus) $('#scene').focus();
+      if (noFocus) return;
+      const free = [o, $('#scene'), $('#drawer-close')].find((q) => q && document.contains(q) && !q.closest('[inert]')); if (free) free.focus();
     },
     // noFocus: refresh in place (a switch, a slow update, data arriving): focus and scroll stay where they are
     render(noFocus) {
@@ -2828,7 +2921,7 @@ window.Intro = (function () {
       case 'lens': return Beside.html(v);
       case 'commute': return commuteHTML(v);
       case 'scenery': return sceneryHTML(v);
-      default: return hhDayHTML(v.id, v.person, v.show);
+      default: return hhDayHTML(v.id, v.person, v.show, v.asc);
     }
   }
   // ring on the Miniature's building, or in Full scale the ring and the tint (item 4)
@@ -2863,6 +2956,7 @@ window.Intro = (function () {
     if (views.full && views.full.highlight) views.full.highlight({ ring: full ? fullBuildingOf(v) : null, ...(lit || {}) });
     document.body.classList.toggle('lensside', !!v && v.type === 'lens');
     if (!Lens.on) $('#lens-btn').setAttribute('aria-pressed', String(full && !!v && v.type === 'lens'));
+    syncInert();
   }
   const pushSheet = (v, opener) => { Sheet.stack.length ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
 
@@ -2872,8 +2966,8 @@ window.Intro = (function () {
   const Hash = {
     ready: false, last: null, at: 0, wantMap: false,
     touch() {},
-    parse() {
-      const q = new URLSearchParams(location.hash.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
+    parse(h = location.hash) {
+      const q = new URLSearchParams(h.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
       const cam = q.get('cam');
       return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
     },
@@ -2891,10 +2985,10 @@ window.Intro = (function () {
       return p.join('&');
     },
     write(force) {
-      if (!this.ready || Lens.on || Data.on) return;
+      if (!this.ready || Lens.on || Data.on || Nav.pending) return;
       const now = nowMs(); if (!force && now - this.at < 1000) return; this.at = now;
       const h = this.build(); if (h === this.last && !force) return;
-      this.last = h; try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (e) { /* a sandboxed frame */ }
+      this.last = h; try { history.replaceState(history.state, '', location.pathname + location.search + '#' + h); } catch (e) { /* a sandboxed frame */ }
     },
   };
   App.writeHash = () => Hash.write(true);
@@ -3011,13 +3105,13 @@ window.Intro = (function () {
     const alone = tr && MVTrust.THEFT.has(MVTrust.kind(r)); // no one is named for a theft, on either side
     return `<p class="eyebrow">${iconSVG(vk, 24)}<span>${tr ? tr.eye : REC[vk].label}</span></p>
       <h2 id="sheet-title" tabindex="-1" class="${tr ? 'title trust' : `big ${a.cls}`}">${tr ? esc(tr.head) : a.txt}</h2>
-      <p class="status">${tr ? tr.pill : status}${fail && !tr ? `<span class="why">${esc(H.reason(r))}</span>` : ''}</p>
+      <p class="status">${tr ? tr.pill : status}${fail && !tr ? `<span class="why">${esc(subLine(r) === H.outcomeWord(r) ? '' : subLine(r))}</span>` : ''}</p>
+      <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
+      ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
       ${tr ? tr.body + '<h3>Details</h3>' : ''}
       ${kv([alone ? null : ['From', partyLine(r._from)], alone ? null : ['To', to], recWho(r, 'actor_person_id', 'Who'), recWho(r, 'beneficiary_person_id', 'For'), ['Method', esc(H.methodLabel(r)) || (vk === 'unpaid' || vk === 'service' ? 'No money moved' : '')], ['Time', `${H.fmt(r._t)}, ${App.dayIso ? MedianvilleRuns.dateLabel(App.dayIso, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Wednesday, March 3'}`], ['Category', esc(H.catLabel(r))], r._real ? ['Record', `${esc(r.record_id)}${r._handWritten ? ' · hand-written' : ''}`] : null])}
       ${rc || ''}${settleHTML(r)}
       ${tr || (rc && !r.fee_amount) ? '' : `<h3>Breakdown</h3>${bd}`}
-      <h3>The job</h3><blockquote class="job">“${esc(r.job_statement)}”</blockquote>
-      ${r.narrative ? `<p class="narr">${esc(r.narrative)}</p>` : ''}
       ${closerHTML(r)}`;
   }
   const CLOCK_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -3143,13 +3237,13 @@ window.Intro = (function () {
     return `<li class="helpin"><button class="row" data-id="${r.record_id}" aria-label="${esc(sentence(`${what}. ${src}. ${amt}. ${H.fmt(r._t)}`))}">${iconSVG(r._vk)}<span class="main"><span class="cp"><span class="nm">${esc(what)}</span></span><span class="sub"><b>${src}</b></span></span><span class="amt ${by === 'circle' ? 'in' : ''}">${amt}<span class="tm">${H.fmt(r._t)}</span></span></button>${g ? `<p class="giver">Given by ${/^(8|11-|18-)/.test(personName(r.actor_person_id)) ? 'an' : 'a'} ${whoBtn(r.actor_person_id, g.id)}</p>` : ''}</li>`;
   }
   const DAY_SHOW = [['all', 'Everything'], ['own', 'This household'], ['help', 'Help from others']];
-  function hhDayHTML(id, person, show = 'all') {
+  function hhDayHTML(id, person, show = 'all', asc = false) {
     if (person) return personDayHTML(id, person);
     const p = H.party.get(id), full = hhRecords(id), any = full.some((r) => helpedBy(r, p)), all = full.filter((r) => r.household_id === id), so = all.filter((r) => r._i < S.idx);
     if (!any) show = 'all';
     const list = show === 'own' ? all : show === 'help' ? full.filter((r) => helpedBy(r, p)) : full, now = list.filter((r) => r._i < S.idx), later = list.filter((r) => r._i >= S.idx);
     const pick = any ? `<fieldset class="seg dayseg"><legend>Show in this day</legend>${DAY_SHOW.map(([k, l]) => `<input type="radio" name="dayshow" id="ds-${k}" value="${k}"${k === show ? ' checked' : ''}><label for="ds-${k}">${l}</label>`).join('')}</fieldset>` : '';
-    const inn = so.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = so.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
+    const inn = moneyIn(so), out = moneyOut(so);
     const un = so.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = so.filter((r) => r._vk === 'fail').length;
     const db = !p.block && Lens.districtBlock(p.dist);
     return `<p class="eyebrow"><span>Household’s day</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(p.name)}</h2>${p.info ? `<p class="dim">${esc(hhInfo(p))}</p>` : ''}<p class="dim">${esc(whereOf(p))} · so far, to ${H.fmt(S.t)}</p>
@@ -3158,7 +3252,7 @@ window.Intro = (function () {
       <p class="dim small">Its paths stay drawn on the city while this is open.</p>
       ${membersHTML(id)}
       <div class="closer" style="margin-top:12px">${p.block ? hhLensHTML(p, so) : db ? hhDistrictHTML(p, db) : lensRow(p.dist, null)}${p.info ? explorerGo('household', id, `${esc(id)}: its people, money and every record`) : explorerRoot('Households, places and records, as tables')}</div>
-      <h3>So far today</h3>${pick}${now.length ? `<ul class="feed inline">${now.slice().reverse().map((r) => dayRow(r, p)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
+      <h3>${asc ? 'From morning to night' : 'So far today'}</h3>${pick}${now.length ? `<ul class="feed inline">${(asc ? now : now.slice().reverse()).map((r) => dayRow(r, p)).join('')}</ul>` : '<p class="dim">Nothing yet today.</p>'}
       ${later.length ? `<h3>Later today</h3><ul class="feed inline later">${later.map((r) => dayRow(r, p)).join('')}</ul>` : ''}`;
   }
   const personName = (pid) => (H.personLabel ? H.personLabel(pid) : 'Person ' + pid);
@@ -3170,7 +3264,7 @@ window.Intro = (function () {
   }
   function personDayHTML(id, pid) {
     const p = H.party.get(id), all = personRecords(pid, id), so = all.filter((r) => r._i < S.idx), own = so.filter((r) => helpedBy(r, p) !== 'other'), later = all.filter((r) => r._i >= S.idx);
-    const inn = own.filter((r) => r._vk === 'income').reduce((s, r) => s + r.amount_gross, 0), out = own.filter((r) => (r._vk === 'purchase' || r._vk === 'bill')).reduce((s, r) => s + r.amount_paid_by_user, 0);
+    const inn = moneyIn(own), out = moneyOut(own);
     const un = own.filter((r) => r._vk === 'unpaid').reduce((s, r) => s + r.time_minutes, 0), fails = own.filter((r) => r._vk === 'fail').length;
     const db = !p.block && Lens.districtBlock(p.dist);
     return `<p class="eyebrow"><span>Person’s day · ${esc(pid)}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(personName(pid))}</h2><p class="dim">${esc([H.personRel ? H.personRel(pid) : '', whereOf(p)].filter(Boolean).join(' · '))} · so far, to ${H.fmt(S.t)}</p>
@@ -3197,9 +3291,9 @@ window.Intro = (function () {
     if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
     return '';
   }
-  function openHouseholdDay(id, person) {
+  function openHouseholdDay(id, person, asc) {
     unpinHousehold(); S.hhDay = id; pinHousehold(id);
-    Sheet.open(person ? { type: 'hhday', id, person } : { type: 'hhday', id });
+    Sheet.open(person ? { type: 'hhday', id, person } : { type: 'hhday', id, asc: !!asc });
   }
   function unpinHousehold() {
     if (!S.hhDay) return;
@@ -3454,12 +3548,25 @@ window.Intro = (function () {
     S.selId = null; Feed.mark();
     if (!fromSheet && Sheet.stack.length) Sheet.close(true);
   }
+  // where Full scale looks for what is open in the details panel: a record's two ends, a household's home, a place's building
+  function sheetSpot(top) {
+    if (!top) return null;
+    if (top.type === 'group' && top.centre) return { x: top.centre[0], z: top.centre[1], h: 700 };
+    if (!MVPlan.addr) return null;
+    if (top.type === 'record') { const r = H.recById.get(top.id); return r ? recordFrame(r) : null; }
+    const b = fullBuildingOf(top), bi = b && MVPlan.buildingInfo(b); return bi ? { x: bi.x, z: bi.z, h: 320 } : null;
+  }
+  // the camera that holds a record's two ends in Full scale. Money to or from out of town has one end off the map: its other end alone
+  function recordFrame(r) {
+    const e = MVPlan.recordEnds(r), out = (p) => MVPlan.OUT && Math.hypot(p[0] - MVPlan.OUT[0], p[1] - MVPlan.OUT[1]) < 1, a = out(e.a) ? e.b : e.a, b = out(e.b) ? a : e.b, len = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, h: clamp(len * 1.4, 350, 4000) };
+  }
   function panIntoView(F) {
     const v = active(), [w, h] = v.size(), pts = [0, 0.5, 1].map((s) => v.pathPoint(F, Math.min(s, F.stop)));
     const off = pts.some(([x, y]) => x < 30 || y < 30 || x > w - 30 || y > h - 30);
     if (S.view === 'full') {
       // Full scale: the record's own ends on the plan, not the Miniature's
-      if (off && views.full && MVPlan.addr) { const e = MVPlan.recordEnds(F.rec), len = Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]); views.full.flyTo({ x: (e.a[0] + e.b[0]) / 2, z: (e.a[1] + e.b[1]) / 2, h: clamp(len * 1.4, 350, 4000) }); }
+      if (off && views.full && MVPlan.addr) views.full.flyTo(recordFrame(F.rec));
       return;
     }
     if (off) { const mid = [(F.a[0] + F.b[0]) / 2, (F.a[2] + F.b[2]) / 2]; App.cam.x = mid[0]; App.cam.z = mid[1]; }
@@ -3475,7 +3582,7 @@ window.Intro = (function () {
       if (end <= 0) continue;
       // once its path has faded, a record is only its end mark: a hit there, not along the path
       if (!steady && h > F.stop + 0.35) {
-        if (App.linger(F) < 0.12) continue;
+        if (App.linger(F) < 0.12 || (v.marked && !v.marked(F))) continue;
         const [mx, my] = v.pathPoint(F, F.stop), dm = Math.hypot(px - mx, py - my);
         if (dm <= 8) out.push({ F, head: true, d: dm });
         continue;
@@ -3682,6 +3789,7 @@ window.Intro = (function () {
   function sceneKey(e) {
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
+    if (/^Arrow/.test(k) && street()) sayStreet();
     if (k === 'ArrowLeft') move(step, 0); else if (k === 'ArrowRight') move(-step, 0); else if (k === 'ArrowUp') move(0, step); else if (k === 'ArrowDown') move(0, -step);
     else if (k === '+' || k === '=') active().zoomAt(1.2); else if (k === '-' || k === '_' || k === '−') active().zoomAt(1 / 1.2);
     else if ((k === 'PageUp' || k === 'PageDown') && mini()) { mini().tilt(k === 'PageUp' ? -5 : 5); announceAngle(); }
@@ -3690,7 +3798,7 @@ window.Intro = (function () {
       let i = list.findIndex((F) => F.id === S.focusId);
       i = k === ']' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1);
       S.focusId = list[i].id; panIntoView(list[i]); const r = list[i].rec, a = amountOf(r);
-      say(`${REC[r._vk].label}, ${a.sr}, from ${r._from.name} to ${cpName(r)}. ${i + 1} of ${list.length}. Press Enter to open.`);
+      say(`${REC[r._vk].label}, ${a.sr}, from ${r._from.name} to ${r._stop ? `Medianville Transit, ${stopName(r)} stop` : r._to.name}. ${i + 1} of ${list.length}. Press Enter to open.`);
     } else if (k === 'Enter') { if (S.focusId && S.fmap.has(S.focusId)) selectRecord(S.focusId, scene()); else return; }
     else return;
     e.preventDefault();
@@ -3841,8 +3949,7 @@ window.Intro = (function () {
     S.view = v;
     $$('#viewseg button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.view === v)); b.removeAttribute('aria-busy'); });
     $('#L-mini').classList.toggle('on', v === 'mini'); $('#L-full').classList.toggle('on', v === 'full');
-    $('#blurset').hidden = v !== 'mini';
-    $('#vswrap').hidden = v !== 'full';
+    $('#vs-mini').hidden = v !== 'mini'; $('#vs-full').hidden = v !== 'full';
     $('#flowwrap').hidden = v !== 'mini';
     $('#turnset').hidden = false;
     const lf = document.getElementById('lg-flag'); if (lf) lf.hidden = v !== 'mini';
@@ -3877,8 +3984,7 @@ window.Intro = (function () {
     else if (v === 'full') {
       const top = Sheet.stack[Sheet.stack.length - 1];
       let tx = aim && aim.x, tz = aim && aim.z, h = opts.street ? HOP_H : 900;
-      if (top && top.type === 'group' && top.centre) { [tx, tz] = top.centre; h = 700; }
-      else if (top && top.type === 'hhday' && MVPlan.addr) { const s = MVPlan.partySite(top.id); if (s) { tx = s.x; tz = s.z; h = 320; } }
+      const open = sheetSpot(top); if (open) { tx = open.x; tz = open.z; h = open.h; }
       // the first frame of Full scale, with nothing carried over: framed low and oblique inside the full-detail range (Downtown: Courthouse Square and its towers)
       const first = tx != null && !fullFlown && h === 900 && views.full.firstFrame ? views.full.firstFrame(tx, tz) : null;
       if (first) { tx = first.x; tz = first.z; }
@@ -3912,7 +4018,7 @@ window.Intro = (function () {
   // the map control is hidden while a details sheet or the Activity drawer covers the city
   function syncChrome() {
     const covered = smallScreen() && $('#rail').classList.contains('open');
-    document.body.classList.toggle('railopen', covered);
+    document.body.classList.toggle('railopen', covered); syncInert();
     chromeFor(S.view);
   }
   function openMapSheet(mode, opener, o = {}) {
@@ -4040,6 +4146,12 @@ window.Intro = (function () {
     clearTimeout(angleTimer);
     angleTimer = setTimeout(() => { const a = m.angle(), b = ((((-a.heading * 180) / Math.PI) % 360) + 360) % 360; say(`Facing ${POINTS[Math.round(b / 45) % 8]}, tilted ${Math.round(a.pitch)} degrees.`); }, 250);
   }
+  // walking with the keys: the street you are on and the way you face, once you stop
+  let streetTimer = 0;
+  function sayStreet() {
+    clearTimeout(streetTimer);
+    streetTimer = setTimeout(() => { const v = street(); if (!v || !v.streetName) return; const n = v.streetName(), b = ((((-v.angle().heading * 180) / Math.PI) % 360) + 360) % 360; say(`${n ? `On ${n}, facing` : 'Facing'} ${POINTS[Math.round(b / 45) % 8]}.`); }, 700);
+  }
   function turnBy(deg) { const m = mini(); if (!m) return; m.turn((deg * Math.PI) / 180); announceAngle(); }
   // street level (decision 3.67): the Back up control shows below about 40 m in Full scale; B and the button fly the camera back up over where it stood
   function backUp() { const v = views.full; if (S.view !== 'full' || !v || !v.backUp) return; v.backUp(); say('Back up to the city view.'); const s = scene(); if (document.activeElement === $('#rise')) s.focus({ preventScroll: true }); }
@@ -4071,23 +4183,46 @@ window.Intro = (function () {
     if (ok === false || S.view !== 'mini') return;
     Object.assign(App.cam, c); camTw = null; say('Back in the Miniature, where you were.');
   }
-  function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); } }
+  function syncRise() { const v = views.full, on = S.view === 'full' && !!v && !!v.isStreet && v.isStreet(), c = $('#riseset'); if (c.hidden === on) { const had = c.contains(document.activeElement); c.hidden = !on; if (!on && had) scene().focus({ preventScroll: true }); if (on) walkHint(); } }
+  // the first time down on the street, in this browser: how to walk (dragging works differently there than above)
+  const WALK_KEY = 'medianville-walk-v1';
+  function walkHint() {
+    try { if (localStorage.getItem(WALK_KEY)) return; localStorage.setItem(WALK_KEY, '1'); } catch (e) { return; }
+    toast(TOUCH ? 'Drag down to walk, sideways to turn.' : 'Drag down or press the up arrow to walk; drag sideways to turn.', 7000);
+  }
   function northUp() { const m = mini(); if (!m) return; m.northUp(); setTimeout(() => say('North up.'), 30); }
   function smallScreen() { return window.innerWidth < 1280; }
   function openDrawer(on) {
     const rail = $('#rail'); rail.classList.toggle('open', on); $('#drawer-btn').setAttribute('aria-expanded', on);
-    rail.inert = smallScreen() && !on; syncChrome();
+    syncChrome();
+    if (on && window.innerWidth <= 760) { Nav.drawer = true; Nav.show('drawer'); } else if (!on && Nav.drawer) { Nav.drawer = false; Nav.back('drawer'); }
     if (on) Feed.flush(true); // the rows that came in while the drawer was closed
     if (on && smallScreen()) { const t = $('#sheet-title') && !$('#sheet').hidden ? $('#sheet-title') : $('#rail h2'); t && t.focus && setTimeout(() => t.focus(), 30); }
   }
-  function syncDrawer() { const rail = $('#rail'); rail.inert = smallScreen() && !rail.classList.contains('open'); $('#drawer-btn').hidden = !smallScreen(); }
+  function syncDrawer() { $('#drawer-btn').hidden = !smallScreen(); syncInert(); }
+  // what a panel covers can't take focus or be read past it: the city under the lens, the data and the map sheet; the whole page under the
+  // drawer on a phone, where it is as wide as the screen; and on a tablet the controls down the right side, which the drawer lies on
+  function syncInert() {
+    const w = window.innerWidth, open = $('#rail').classList.contains('open'), over = Lens.on || Data.on, map = !!S.mapOpen && !document.body.classList.contains('mv-page');
+    const cover = smallScreen() && open, half = cover && w <= 760 && document.body.classList.contains('lensside'), all = cover && !half && w <= 500, intro = !!(App.intro && App.intro.isOpen());
+    const set = (sel, v) => { const el = $(sel); if (el && el.inert !== v) el.inert = v; };
+    set('#rail', over || (smallScreen() && !open));
+    set('header.top', intro || all || (over && w <= 760)); set('footer.bar', intro || all || half || (over && w <= 760));
+    set('#scene', over || all);
+    const side = cover && !all; // the scene itself still works: only what lies under the drawer goes
+    for (const s of ['#menu-btn', '#drawer-btn']) set(s, side && !half);
+    set('.sndwrap', side);
+    for (const s of ['#scene-right', '#vswrap', '#flowwrap']) set(s, side || map);
+    set('.scene-key', half || map);
+  }
+  App.syncInert = syncInert;
   function setPlaying(p) {
     S.playing = p; const b = $('#play');
     b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.querySelector('.pi').toggleAttribute('hidden', !p); b.querySelector('.pl').toggleAttribute('hidden', p); // SVG elements have no .hidden property
     if (!p) say(`${sentence(`Paused at ${H.fmt(S.t)}`)} ${S.idx.toLocaleString('en-US')} records so far, ${H.cum.fails[S.idx].toLocaleString('en-US')} failures, $${Math.round(H.cum.money[S.idx]).toLocaleString('en-US')} moved.`);
   }
   function initControls() {
-    Feed.el = $('#feed'); Feed.box = $('#feed-box'); Feed.btn = $('#feed-new');
+    Feed.el = $('#feed'); Feed.box = $('#feed-box'); Feed.btn = $('#feed-new'); Feed.wrap = $('#feedwrap');
     Feed.box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') Feed.touchedAt = performance.now(); });
     Feed.btn.addEventListener('click', () => Feed.showNew());
     // Sound sits inside the city: its keys (arrows on a volume slider, Enter on a button) stay out of the city's own keys,
@@ -4136,7 +4271,7 @@ window.Intro = (function () {
     $('#intro-data').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); Data.open($('#data-btn')); });
     $('#data-back').addEventListener('click', () => Data.close());
     $('#data-city').addEventListener('click', () => Data.close());
-    window.addEventListener('popstate', () => { if (Data.on && !/(^|[#&])data(=|&|$)/.test(location.hash)) Data.close(true); });
+    window.addEventListener('popstate', () => Nav.onPop());
     $('#lens-back').addEventListener('click', () => Lens.close());
     $('#lens-city').addEventListener('click', () => Lens.close());
     $('#lens-block').addEventListener('change', (e) => Lens.open(e.target.value, null, null));
@@ -4146,14 +4281,15 @@ window.Intro = (function () {
       if (e.data.type === 'ready' && e.data.block === Lens.frameBlock) { Lens.ready = true; if (Lens.pending) { Lens.post(Lens.pending); Lens.pending = null; } }
     });
     // the explorer's "See it in the city" inside the Data overlay: close the overlay and open the record or household here, as its
-    // link would (#record= / #household=, openFromHash), without reloading the day. The link replaces the overlay's #data entry.
+    // link would (#record= / #household=, openFromHash), without reloading the day. The link goes on the city's own step, under the overlay's.
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data || e.data.source !== 'medianville-explorer' || e.data.type !== 'city') return;
       const h = String(e.data.hash || ''); if (!/^(record|household|person|org)=[^&#]+$/.test(h)) return;
-      if (Data.on) Data.close(true);
-      try { history.replaceState(null, '', location.pathname + location.search + '#' + h); } catch (err) { /* a sandboxed frame */ }
-      Hash.ready = false; Hash.last = null; openFromHash();
+      if (Data.on) Data.close();
+      Nav.over(location.pathname + location.search + '#' + h); Hash.ready = false; Hash.last = null; openFromHash('#' + h); // it opens at once; the address follows when the step back lands
     });
+    // Escape inside the explorer, with nothing of its own open, closes it as Escape does out here
+    window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.source === 'medianville-explorer' && e.data.type === 'close' && Data.on) Data.close(); });
     Lens.loadDoc().then(() => { applyHighlight(); return setTimeout(() => Lens.load(Lens.last || 'larkin'), 4000); });
     const tl = $('#tl');
     tl.addEventListener('input', () => { seek(+tl.value); updateTimeline(); });
@@ -4183,11 +4319,14 @@ window.Intro = (function () {
       const lo = e.target.closest('[data-lens-open]'); if (lo) { e.preventDefault(); Lens.open(null, null, lo); return; }
     });
     document.addEventListener('keydown', (e) => {
-      const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' && e.target.type === 'text';
+      const tag = (e.target.tagName || '').toLowerCase();
+      // the letter and number shortcuts work while the city has focus, or nothing does: a letter spoken or hit by accident on a button, a list
+      // or a panel's text does nothing (decision 3.105)
+      const typing = !(e.target === document.body || e.target === document.documentElement || (e.target.closest && e.target.closest('#scene'))) || (tag === 'input' && e.target.type === 'text');
       const onControl = ['button', 'input', 'select', 'textarea', 'a', 'summary'].includes(tag);
       if (e.key === ' ' && !onControl) { e.preventDefault(); setPlaying(!S.playing); return; }
       if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { if (Lens.on) Lens.close({ keepView: true }); if (Data.on) Data.close(); setView(S.view === 'mini' ? 'full' : 'mini'); return; }
-      if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !['input', 'select', 'textarea'].includes(tag) && S.view === 'full' && !Lens.on && App.jumpDistrict) { App.jumpDistrict(+e.key - 1); return; }
+      if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !['input', 'select', 'textarea'].includes(tag) && S.view === 'full' && !Lens.on && App.jumpDistrict) { App.jumpDistrict(+e.key - 1); return; }
       if ((e.key === 'D') && e.shiftKey && !typing) { toggleDebug(); return; }
       if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && window.MedianvilleSound) { MedianvilleSound.toggle(); return; }
       if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !onControl && !Lens.on && !Data.on) { e.preventDefault(); Find.open(true); return; }
@@ -4238,7 +4377,7 @@ window.Intro = (function () {
   let lastLabelMin = -1, lastHour = -1;
   function say(msg) { const l = $('#live'); l.textContent = ''; setTimeout(() => (l.textContent = msg), 30); }
   // a short note at the bottom of the screen; screen readers hear it through the live region
-  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; say(msg); clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+  function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; say(msg); clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms); }
 
   // ---------- Copy for AI: a record as JSON with the context an assistant needs, to paste into a chat (clipboard only) ----------
   // The same text as the explorer's button: every column of records.csv in its order, the nine numeric ones as numbers.
@@ -4377,6 +4516,7 @@ window.Intro = (function () {
     btn.addEventListener('click', () => open(pop.hidden));
     document.addEventListener('click', (e) => { if (!pop.hidden && !wrap.contains(e.target)) open(false); });
     wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } e.stopPropagation(); });
+    wrap.addEventListener('focusout', (e) => { if (!pop.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) open(false); });
     $$('input[name="flm"]').forEach((i) => i.addEventListener('change', () => { FL.mode = i.value; FL.ver++; paint(); say(i.value === 'off' ? 'Flows off.' : `Flows on: ${i.labels[0].textContent}, the day so far.`); }));
   }
 
@@ -4387,6 +4527,7 @@ window.Intro = (function () {
     btn.addEventListener('click', () => open(pop.hidden));
     document.addEventListener('click', (e) => { if (!pop.hidden && !wrap.contains(e.target)) open(false); });
     wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } e.stopPropagation(); });
+    wrap.addEventListener('focusout', (e) => { if (!pop.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) open(false); });
     $$('input[name="vsq"]').forEach((i) => i.addEventListener('change', () => VS.set({ quality: i.value })));
     $('#vs-tilt').addEventListener('click', () => VS.set({ tilt: !(VS.shown || VS.cur()).tilt }));
     $('#vs-crowd').addEventListener('click', () => VS.set({ crowd: !(VS.shown || VS.cur()).crowd }));
@@ -4408,7 +4549,7 @@ window.Intro = (function () {
       d = miniDistrict(); if (H.flows && H.flows.paint) H.flows.paint();
       if (window.MapSheet && MapSheet.updateControl && !S.mapOpen) MapSheet.updateControl({ district: d });
     }
-    if (d && d !== lastDistrict && S.view === 'full') setDistrictUI(d);
+    if (d && d !== lastDistrict && S.view === 'full') { setDistrictUI(d); updateSceneLabel(true); }
     // open place, district and neighbourhood details count the day so far: refresh them while it plays, unless a control in them has focus
     if (S.playing && now - refreshAt > 8000) {
       refreshAt = now; const v = Sheet.stack[Sheet.stack.length - 1], body = $('#sheet-body');
@@ -4532,7 +4673,7 @@ window.Intro = (function () {
     const kind = MedianvilleRuns.optionLabel(sel.run).split(' · ').slice(1).join(' · ');
     App.dayLabel = MedianvilleRuns.dateLabel(sel.run.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (kind ? ' · ' + kind : '');
     MedianvilleRuns.picker($('#runpick'), sel, App.leaveFor);
-    { const a = document.createElement('a'); a.href = 'explorer/?embed=1'; MedianvilleRuns.carry(a, sel); Data.href = a.href; const f = $('#data-frame'); if (f.getAttribute('src') && f.getAttribute('src') !== Data.href) f.src = Data.href; }
+    { const a = document.createElement('a'); a.href = 'explorer/?embed=1'; MedianvilleRuns.carry(a, sel); Data.href = a.href; const f = $('#data-frame'); if (f.getAttribute('src') && (f.dataset.at || f.getAttribute('src')) !== Data.href) frameTo(f, Data.href); }
     if (!sel.found) say('That day is not in the list; showing ' + sel.run.label + '.');
   };
   // '2027-03-03' → 'Wednesday, March 3, 2027' (or 'March 3, 2027' without the weekday)
@@ -4557,18 +4698,22 @@ window.Intro = (function () {
     if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) { Lens.fromHash(true); Hash.ready = true; } else { Lens.refresh(); openFromHash(); }
   };
   // a household's day, paused just after its last record so the sheet lists the whole day (keepTime: a link's own t= stands)
-  function followHousehold(id, keepTime) {
+  // go: fly to their home too, and list the day from morning to night, for someone following it rather than checking the latest
+  async function followHousehold(id, keepTime, go) {
     const last = hhRecords(id).pop() || null;
     setPlaying(false); if (last && !keepTime) seek(last._t + 0.01);
-    openHouseholdDay(id);
+    openHouseholdDay(id, null, go);
     if (smallScreen()) openDrawer(true);
+    if (!go) return;
+    try { await MVPlan.loadAddresses(); } catch (e) { return; } // the day is open without it
+    const s = MVPlan.partySite(id); if (s && s.b) App.flyToPlace({ building: s.b }, { noSheet: true });
   }
   App.followHousehold = followHousehold;
   // #record=<record id> pauses on the record's minute with its sheet open; #household=<household id> opens the household's
   // day, paused just after its last record; #place=<building id>&plan=v3 opens the place (plan=v2 or none: that plan's id, translated); t seeks and cam sets the camera. All
   // wait for the real day, and an id that isn't in it is ignored.
-  async function openFromHash() {
-    const hp = Hash.parse();
+  async function openFromHash(link) {
+    const hp = Hash.parse(link);
     if (hp.lens) { Hash.ready = true; return; }
     const pressed = heldOpen && S.playing; heldOpen = false; // Play was pressed while the day loaded: a link to a moment lets it run on
     if (hp.t != null && !pressed) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
@@ -4616,6 +4761,8 @@ window.Intro = (function () {
       if (views.full) views.full.setCam(c); else pendingCam = c;
     }
     else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
+    // a link into Full scale with no camera of its own looks at what it opened
+    if (hp.view === 'full' && !hp.cam4 && Sheet.stack.length && fullP) fullP.then(() => MVPlan.loadAddresses()).then(() => { const s = S.view === 'full' && !Lens.on && sheetSpot(Sheet.stack[Sheet.stack.length - 1]); if (s) views.full.flyTo({ x: s.x, z: s.z, h: s.h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }); }).catch(() => {});
     Hash.ready = true;
   }
   Hash.wantMap = Hash.parse().view === 'map';
@@ -4631,7 +4778,7 @@ window.Intro = (function () {
     return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true" class="ico"><circle cx="${r}" cy="${r}" r="${r}" fill="${c}" fill-opacity=".12"/>${H.headSVG(H.REC[k].head, c, r)}</svg>`; };
   const line = (k) => H.keyLine(k);
   const NAMES = { purchase: 'Purchases', income: 'Income', bill: 'Bills', service: 'Public services', unpaid: 'Unpaid work', fail: 'Failures' };
-  document.getElementById('filters').innerHTML = order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
+  document.getElementById('filters').innerHTML = '<span class="filters-l" aria-hidden="true">Showing</span>' + order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
   // the miniature's failure flag; the map's triangles are in the legend on its sheet
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
   document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key; the page carries the same marks, for the card is up before this runs
@@ -4662,7 +4809,7 @@ window.Intro = (function () {
   const follow = document.getElementById('intro-follow');
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
-  const followNow = () => { I.ask(''); close(); App.followHousehold(STORY.hh); };
+  const followNow = () => { I.ask(''); close(); App.followHousehold(STORY.hh, false, true); };
   I.follow = () => { if (H.realLoaded) followNow(); else I.ask('follow'); };
   follow.addEventListener('click', I.follow);
   // the lens on what holds across this household's district, as the household's own sheet opens it; Back to the city closes it
@@ -4699,14 +4846,14 @@ window.Intro = (function () {
 <script>
 // ===== compact layout below 1280 px: a slim header bar with a menu, and the view switch and lens over the city =====
 // Below 1280 px (where Activity becomes a drawer) the header keeps only the title, Activity and a menu button. The menu
-// takes the day control, focus blur, Data and About (Sound lives on the city at every width); the view switch and the Systems lens button
+// takes the day control, Data and About (Sound lives on the city at every width); the view switch and the Systems lens button
 // move onto the city's top-left corner. Elements are moved, not copied, so their ids, handlers and state stay as they are.
 // A comment left at each element's home puts it back when the window widens again.
 (function () {
   const $ = (id) => document.getElementById(id);
   const menu = $('hdmenu'), btn = $('menu-btn'), q = window.matchMedia('(max-width:1279px)');
-  const slots = { day: menu.querySelector('.m-day'), blur: menu.querySelector('.m-blur'), more: menu.querySelector('.m-more'), left: $('scene-left'), right: $('scene-right') };
-  const MOVES = [[$('daypick'), 'day'], [$('blurset'), 'blur'], [document.querySelector('.hdlinks'), 'more'], [$('viewseg'), 'left'], [$('lens-btn'), 'left'], [$('data-btn'), 'left'], [$('mapctl'), 'right']];
+  const slots = { day: menu.querySelector('.m-day'), more: menu.querySelector('.m-more'), left: $('scene-left'), right: $('scene-right') };
+  const MOVES = [[$('daypick'), 'day'], [document.querySelector('.hdlinks'), 'more'], [$('viewseg'), 'left'], [$('lens-btn'), 'left'], [$('data-btn'), 'left'], [$('mapctl'), 'right']];
   const homes = new Map();
   for (const [el] of MOVES) { if (!el) continue; const c = document.createComment('home of #' + (el.id || el.className)); el.before(c); homes.set(el, c); }
 
