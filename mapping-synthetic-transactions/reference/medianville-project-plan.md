@@ -89,7 +89,7 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - **Checked:** Jason played Full scale and zoomed slowly on his iPad on Dec 24, and it worked well.
 - **Checked after the rebuild (Dec 26, through [#285](https://github.com/jas0nmjames/playground/pull/285)):** all 55 browser test files and the simulator tests pass, one browser test at a time. The main pages load without errors at phone and desktop widths. Full scale draws three to four times v7's record walkers and cars Downtown, for about a fifth more script time a frame; the first load is about 25 MB, against about 22 in v7. Rerun the tests for anything merged later.
 - **Shipped:** the first release reached `main` on Dec 26 as viewer v8 ([#293](https://github.com/jas0nmjames/playground/pull/293), commit `adee68a`). `development` was the version tested.
-- **README GIFs:** skipped for v8 (Jason, Dec 26), since the city keeps changing; retake them on his Mac when the building slows (list in [#264](https://github.com/jas0nmjames/playground/pull/264)).
+- **README GIFs:** skipped for v8 (Jason, Dec 26), since the city kept changing. Done Dec 28 on viewer v9, with the three stills and the playground page's hover video: all retaken in a cloud session, by `tools/capture_readme_gifs.mjs --stepped`, so they no longer need the Mac.
 
 ### Waiting for the next rebuild (Jason, Dec 23: rebuild the published days only with a release, all at once)
 
@@ -157,7 +157,7 @@ Simulator v3 draws the people and their jobs again, so it replaces nearly all of
 ### Not scheduled
 - Phone check of Balanced and High (about +0.5 MB per chunk per district).
 - M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)): five in PR [#208](https://github.com/jas0nmjames/playground/pull/208) (see 1.4m). Left: verge walkers, with the walkers.
-- README GIFs: retake with `node tools/capture_readme_gifs.mjs` on the Mac (see 1.6).
+- README GIFs: done Dec 28 on v9; retake with `node tools/capture_readme_gifs.mjs` (add `--stepped` on a computer with no graphics card).
 - Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
 
 ### U5 follow-ups (future tasks, Jason, Dec 16)
@@ -206,7 +206,7 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 ## Before promoting to main as viewer v7
 - [ ] Car movement fixed in both cities; movers tests updated.
 - [ ] iPhone 14 performance ([#123](https://github.com/jas0nmjames/playground/issues/123)).
-- [ ] README GIFs all on A5.
+- [x] README GIFs all on A5.
 - [x] A first-visitor and humanities review, and its cheap fixes. Dec 23: [first-visitor-review.md](first-visitor-review.md), eight cheap fixes in the same PR; nine larger findings ranked there for Jason. Dec 23: finding 2 and finding Full scale built (decision 3.74: opens at 7:30 AM; "See this street in Full scale" with a way back); finding 3 built too (decision 3.75: the welcome card shows the key and one household's real records).
 - [ ] Milestone script (dry run first). Jason promotes (CLAUDE.md).
 
