@@ -2,7 +2,7 @@
 
 **Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work.
 
-Status as of Dec 28, 2026 (through PR 318). **One milestone, two releases** (Jason, Dec 24): everything underway shipped first, as viewer v8 on Dec 26, and the second, viewer v9, is ready to ship; see "The next release" below. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
+Status as of Dec 28, 2026 (through PR 320). **One milestone, two releases** (Jason, Dec 24): everything underway shipped first, as viewer v8 on Dec 26, and the second as viewer v9 on Dec 28; see "The next release" below. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
 
 ## Why (Jason)
 Built for himself first: to stay motivated in an uncertain period for design ("do what makes you come alive"). For design leaders, it shows building with AI and applying new capabilities beyond polished UI to shaping data itself. Sitting on a city's worth of synthetic transactions shows fluency in finance: transactions are the material product design works on. The humanities lens (history, dignity in how people and places are drawn, unpaid labour and public services counted) is what sets it apart.
@@ -81,14 +81,15 @@ Mining for projects (group D) is people's work and is out of Claude's plan.
 - **Second release** (Jason, Dec 24): the 1965-90 growth era; simulator v3, where race and other circumstances affect what happens to people; comparing across days in the data explorer; the evals (H1); and the viewer work the growth era would make us redo if it came first: lens blocks in Full scale, faster loading of distant buildings (coarse massing and prefetch; built, 1.4y). Era detail on Light (1.1d) was planned here too and is left out (Jason, Dec 28).
 - **The second release is the last** (Jason, Dec 26; [decision 5.22](../story/decisions.md#522-the-second-release-is-the-last-and-takes-in-the-fidelity-ideas)): its rebuild is the final one, so anything that needs new records has to be in the simulator before it. Added that day, from [an analysis of what would raise fidelity further](https://claude.ai/artifact/Gw59XKj6CXBaYvFXhJfNLm): steps 1.7 to 1.11, 2.8 and 2.9 in the status table. Jason took the whole list.
 - **Before the second release ships** (Jason, Dec 26; done Dec 28, [decision 5.24](../story/decisions.md#524-v9-is-named-street-by-street-season-by-season-people-and-their-odds-in-finer-detail-and-v8-is-frozen)): replace the preview image (`thumbnail.webp`), which people see when the site's link is shared. It dates from Nov 24 and shows the old city, the retired Map switch and 202,402 records. Take the new one once the final look and the final rebuild are merged. Jason picked the site as it opens in Full scale, with Activity; shared links now use `share.jpg`, and `thumbnail.webp` is the playground's card.
-- **Checked before the second release (Dec 28, through [#318](https://github.com/jas0nmjames/playground/pull/318)):** all 69 browser test files and the simulator tests pass, the slow full-city ones included. What came after is images, documents and the archive ([#319](https://github.com/jas0nmjames/playground/pull/319)). Rerun the tests for anything else merged before it ships.
+- **Checked before the second release (Dec 28, through [#318](https://github.com/jas0nmjames/playground/pull/318)):** all 69 browser test files and the simulator tests pass, the slow full-city ones included. What came after is images, documents and the archive ([#319](https://github.com/jas0nmjames/playground/pull/319)).
+- **Shipped:** the second release reached `main` on Dec 28 as viewer v9 ([#320](https://github.com/jas0nmjames/playground/pull/320), commit `dba7d97`), from `development` as prepared in #319.
 - **Outside the two releases:** the research landscape (R1-R6) goes alongside the case study, and mining for projects is people's work once the city is finished.
 - **Nothing public beforehand:** Jason isn't writing anything public about this ahead of time (Dec 24).
 - **Before the first release ships:** the crime, fraud and trust build ([decision 5.17](../story/decisions.md#517-what-the-crime-fraud-and-trust-work-covers)), the work listed above, the one rebuild, a full test run on the result, and the name of the milestone. All of it is done: Jason named it "Work, trust and community, and a city refined" on Dec 26 ([decision 5.20](../story/decisions.md#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)).
 - **Checked:** Jason played Full scale and zoomed slowly on his iPad on Dec 24, and it worked well.
 - **Checked after the rebuild (Dec 26, through [#285](https://github.com/jas0nmjames/playground/pull/285)):** all 55 browser test files and the simulator tests pass, one browser test at a time. The main pages load without errors at phone and desktop widths. Full scale draws three to four times v7's record walkers and cars Downtown, for about a fifth more script time a frame; the first load is about 25 MB, against about 22 in v7. Rerun the tests for anything merged later.
 - **Shipped:** the first release reached `main` on Dec 26 as viewer v8 ([#293](https://github.com/jas0nmjames/playground/pull/293), commit `adee68a`). `development` was the version tested.
-- **README GIFs:** skipped for v8 (Jason, Dec 26), since the city keeps changing; retake them on his Mac when the building slows (list in [#264](https://github.com/jas0nmjames/playground/pull/264)).
+- **README GIFs:** skipped for v8 (Jason, Dec 26), since the city kept changing. Done Dec 28 on viewer v9, with the three stills and the playground page's hover video: all retaken in a cloud session, by `tools/capture_readme_gifs.mjs --stepped`, so they no longer need the Mac.
 
 ### Waiting for the next rebuild (Jason, Dec 23: rebuild the published days only with a release, all at once)
 
@@ -156,7 +157,7 @@ Simulator v3 draws the people and their jobs again, so it replaces nearly all of
 ### Not scheduled
 - Phone check of Balanced and High (about +0.5 MB per chunk per district).
 - M8 small fixes (PR [#171](https://github.com/jas0nmjames/playground/pull/171)): five in PR [#208](https://github.com/jas0nmjames/playground/pull/208) (see 1.4m). Left: verge walkers, with the walkers.
-- README GIFs: retake with `node tools/capture_readme_gifs.mjs` on the Mac (see 1.6).
+- README GIFs: done Dec 28 on v9; retake with `node tools/capture_readme_gifs.mjs` (add `--stepped` on a computer with no graphics card).
 - Explorer to viewer ([#122](https://github.com/jas0nmjames/playground/issues/122)), iPhone check ([#123](https://github.com/jas0nmjames/playground/issues/123)).
 
 ### U5 follow-ups (future tasks, Jason, Dec 16)
@@ -205,7 +206,7 @@ Framing for all data work: balance "find what's breaking" with "appreciate what'
 ## Before promoting to main as viewer v7
 - [ ] Car movement fixed in both cities; movers tests updated.
 - [ ] iPhone 14 performance ([#123](https://github.com/jas0nmjames/playground/issues/123)).
-- [ ] README GIFs all on A5.
+- [x] README GIFs all on A5.
 - [x] A first-visitor and humanities review, and its cheap fixes. Dec 23: [first-visitor-review.md](first-visitor-review.md), eight cheap fixes in the same PR; nine larger findings ranked there for Jason. Dec 23: finding 2 and finding Full scale built (decision 3.74: opens at 7:30 AM; "See this street in Full scale" with a way back); finding 3 built too (decision 3.75: the welcome card shows the key and one household's real records).
 - [ ] Milestone script (dry run first). Jason promotes (CLAUDE.md).
 

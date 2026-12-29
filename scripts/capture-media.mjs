@@ -41,7 +41,7 @@ const SCALE = 0.625; // 1280×800 viewport → 800×500 image
  * seconds: preview length (default 6)
  */
 const CAPTURE = {
-  'mapping-synthetic-transactions': { path: '?intro=0', wait: 12000 },
+  'mapping-synthetic-transactions': { path: '?intro=0', wait: 12000 }, // its thumbnail is the share image, and its preview.mp4 comes from its own tools/capture_readme_gifs.mjs
   'liquid-hourglass': { wait: 6000 },
   'typography': { wait: 1500 },
   'dut-dut': { wait: 4000 }, // its preview.mp4 is a scripted feature tour; --preview would replace it with a plain 6-second clip
