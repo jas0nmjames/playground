@@ -73,7 +73,7 @@ Not built: Parquet and a Hugging Face dataset, a local MCP server and Open in li
 Releases: viewer-v6 and viewer-v7."
   "M9|Medianville · M9 Work, trust and community, and a city refined|open||09-work-trust-and-community|From Dec 17: cars that drive kerb to kerb and turn through their corners, the day's real walks, one set of movement rules for both cities, people and organizations in the city, Open country, the lens's half on the Miniature, the impact page, Find for transactions and people, the Externalities page, trust records, more community help, a broader mix of jobs, and the published days rebuilt for the release.
 Then the second release: each day's own season and weather, buses, the 1965-90 growth era, simulator v3 and the checks of the city.
-Releases: viewer-v8 (Dec 26) and viewer-v9."
+Releases: viewer-v8 (Dec 26) and viewer-v9 (Dec 28)."
   "NEXT|Medianville · Next: mining for projects|open||next-mining-for-projects|Not started. The project's actual goal: rank the frictions, recheck the project leads, and make the field visits.
 Its tasks are issues filed here."
 )
@@ -91,7 +91,7 @@ PRS=(
   "M6|83 85 90"
   "M7|134"
   "M8|165 166 167 168 169 170 171 172 173 174 175 178 179 182 185 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 219 220 221 222 223 226 227 228 229 230 231 232 234 235"
-  "M9|238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 317 318 319"
+  "M9|238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 317 318 319 322"
 )
 
 # ─── tags and releases ───────────────────────────────────────────────────────
