@@ -36,11 +36,17 @@ header.top { position:relative; display:flex; align-items:center; gap:10px 14px;
 .brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-right:auto; min-width:0; }
 h1 { font-size:18px; font-weight:700; margin:0; letter-spacing:-.01em; }
 .chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; }
-.runpick { border-radius:999px; min-height:32px; padding:4px 10px; font-size:13px; cursor:pointer; max-width:200px; } /* the longest day name would push the last links onto a second line */
+.runpick { border-radius:999px; min-height:32px; padding:4px 10px; font-size:13px; cursor:pointer; max-width:min(290px, 100%); text-overflow:ellipsis; }
 .chip.err { color:var(--fail); border-color:var(--fail); background:var(--fail-soft); }
 nav.tabs { display:flex; gap:2px; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); overflow-x:auto; max-width:100%; }
 nav.tabs a { text-decoration:none; color:var(--ink2); font-weight:600; font-size:14px; padding:6px 11px; border-radius:999px; white-space:nowrap; min-height:32px; display:flex; align-items:center; }
 nav.tabs a[aria-current="page"] { background:var(--ink); color:#fff; }
+/* the same five links as every other page, on the title's line; the tables have a line of their own */
+nav.site { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight:600; font-size:14px; color:var(--ink2); display:flex; align-items:center; text-decoration:none; line-height:1.3; white-space:nowrap; }
+nav.site a:hover { background:var(--page); color:var(--ink); }
+nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
+html:not(.embed) header.top::after { content:""; order:1; flex-basis:100%; height:0; margin-top:-10px; } html:not(.embed) nav.tabs { order:2; }
 .ext { font-weight:600; font-size:14px; text-decoration:none; white-space:nowrap; }
 .ext:hover { text-decoration:underline; }
 #progress { position:absolute; left:0; right:0; bottom:-1px; height:3px; background:transparent; }
@@ -300,11 +306,17 @@ a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink);
   .g-grp { grid-template-columns:minmax(0,1fr) 72px 92px; }
   .g-grp > :nth-child(n+4) { display:none; }
   .sheet { top:0; width:100%; border-left:0; }
-  .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ext { display:none; }
+  .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0; } .sum .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tiles .tile { padding:8px 10px; } #tiles .val { font-size:16.5px; } #tiles .lbl { font-size:12px; }
+  .fromcity { padding:7px 12px; font-size:13px; line-height:1.4; }
   .brow { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 8.5rem; }
 }
+@media (max-width:480px) { nav.tabs { gap:0; } nav.tabs a { padding:6px 7px; font-size:13px; letter-spacing:-.01em; } }   /* all five fit at 375 */
+@media (max-width:420px) { nav.site { gap:0; } nav.site a { padding:5px 7px; font-size:13px; } }
+@media (max-width:359px) { nav.site { flex-wrap:wrap; border-radius:20px; } }
 /* inside the viewer's Data overlay (?embed=1) the viewer has its own bar */
-html.embed .ext { display:none; }
+html.embed .ext, html.embed nav.site { display:none; }
 </style>
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 
@@ -322,6 +334,14 @@ html.embed .ext { display:none; }
     <span class="chip" id="status" role="status">Loading the day…</span>
     <select class="runpick" id="runpick" hidden aria-label="Day to show" title="Choose a day: each opens as its own link"></select>
   </div>
+  <a class="ext" href="../llms.txt">For agents</a>
+  <nav class="site" aria-label="Site">
+    <a id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
+    <a href="./" aria-current="page">Data</a>
+    <a href="../externalities/">Externalities</a>
+    <a href="../about/">About</a>
+    <a href="../feedback/">Feedback</a>
+  </nav>
   <nav class="tabs" aria-label="Tables">
     <a href="#records" data-v="records">Records</a>
     <a href="#households" data-v="households">Households</a>
@@ -329,11 +349,6 @@ html.embed .ext { display:none; }
     <a href="#organizations" data-v="organizations">Organizations</a>
     <a href="#summary" data-v="summary">Summary</a>
   </nav>
-  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
-  <a class="ext" href="../externalities/">Externalities</a>
-  <a class="ext" href="../about/">About</a>
-  <a class="ext" href="../feedback/">Feedback</a>
-  <a class="ext" href="../llms.txt">For agents</a>
   <div id="progress" aria-hidden="true"><i></i></div>
 </header>
 
@@ -393,6 +408,23 @@ html.embed .ext { display:none; }
   // household's day, #person=<id> on that person's day and #org=<id> on the organization's sheet at its building (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
   // closes the overlay and opens it in place instead of reloading (its 'medianville-explorer' message).
   const EMBED = /[?&]embed=1/.test(location.search);
+  // each step in the browser's history knows how many came before it, so the city can go back over all of them when it closes this: the ones
+  // made here, and the ones a link to a table makes by itself
+  let stepAt = 0, hashAt = location.hash;
+  const step = (h) => { history.pushState({ step: stepAt + 1 }, '', h); stepAt++; hashAt = location.hash; };
+  const stay = (h) => { history.replaceState(history.state, '', h); hashAt = location.hash; }; // the same step, under another address
+  // a link to the table that is already open writes over its step and makes no new one
+  const markStep = () => { const s = (history.state || {}).step; if (s != null) stepAt = s; else { if (location.hash !== hashAt) stepAt++; try { history.replaceState({ step: stepAt }, ''); } catch (e) { /* a sandboxed frame */ } } hashAt = location.hash; };
+  // another day is a new page in the same frame: the count goes with it
+  const STEPS = 'medianville-explorer-steps';
+  const carrySteps = () => { if (EMBED) try { sessionStorage.setItem(STEPS, JSON.stringify([stepAt + 1, Date.now()])); } catch (e) { /* storage is off */ } };
+  try {
+    if ((history.state || {}).step != null) stepAt = history.state.step;
+    else { try { const [n, at] = JSON.parse((EMBED && sessionStorage.getItem(STEPS)) || '[0,0]'); if (Date.now() - at < 30000) stepAt = n; } catch (e) { /* storage is off */ } history.replaceState({ step: stepAt }, ''); }
+    sessionStorage.removeItem(STEPS);
+  } catch (e) { /* a sandboxed frame */ }
+  window.addEventListener('popstate', markStep);
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a.day'); if (a && new URL(a.href).search !== location.search) carrySteps(); }, true);
   function cityHref(hash) {
     const u = new URL(inRepo ? '../' : PAGES, location.href);
     if (RUNSEL && RUNSEL.run.id !== MedianvilleRuns.opens(RUNSEL.manifest)) u.searchParams.set('run', RUNSEL.run.id);
@@ -446,6 +478,8 @@ html.embed .ext { display:none; }
   // records of other kinds (a public service that didn't happen, a job rescheduled) whose outcome is declined, abandoned, failed or rescheduled. The viewers' Failures count the same.
   let LOSS = ''; // on a day with the trust records, a scam loss counts too (derive sets it)
   const FAIL_WORDS = () => 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled' + LOSS;
+  // the details panel starts under the header, however many lines it takes
+  if (window.ResizeObserver) new ResizeObserver(() => { if (window.innerWidth > 900) document.documentElement.style.setProperty('--head', $('#top').offsetHeight + 'px'); else document.documentElement.style.removeProperty('--head'); }).observe($('#top'));
   const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled${LOSS}`;
   const vkind = (type, outcome) => BAD.has(outcome) || type === 'failed_attempt' ? 'fail'
     : type === 'non_monetary_job' ? 'unpaid' : type === 'income' || type === 'benefit_issuance' ? 'income'
@@ -465,7 +499,7 @@ html.embed .ext { display:none; }
     try { await loadScript(RUNSJS, () => !!window.MedianvilleRuns, 'the run list'); } catch (e) { return; }
     const sel = await MedianvilleRuns.resolve(['../', '']); if (!sel) return;
     RUNS = [sel.url]; RUN_BYTES = sel.run.bytes || RUN_BYTES; DAY = sel.run.date; RUNSEL = sel;
-    MedianvilleRuns.picker($('#runpick'), sel);
+    MedianvilleRuns.picker($('#runpick'), sel, carrySteps);
     MedianvilleRuns.carry($('#anim-link'), sel);
   }
   class Grow {
@@ -597,6 +631,10 @@ html.embed .ext { display:none; }
         if (MVTrust.isLoss(r)) { R.fail[i] = 1; R.failF[i] = 0; }
       }
     }
+    // the same counting rule as the city's Activity panel (decision 3.106), so both give one total: money that didn't go through hasn't moved,
+    // unpaid work moves none, and unpaid hours are the time spent on work that got done, waiting left out
+    { const unp = rt.d.indexOf('non_monetary_job'), mins = R.cols.time_minutes.v; if (R.moved === R.cols.amount_gross.v) R.moved = R.moved.slice(); R.unpaid = new Float64Array(n);
+      for (let i = 0; i < n; i++) { const u = rt.c[i] === unp; if (u || R.fail[i]) R.moved[i] = 0; if (u && !R.fail[i]) R.unpaid[i] = mins[i] || 0; } }
     const nar = R.cols.narrative, narHW = Uint8Array.from(nar.d, (s) => (s.startsWith('[detailed]') ? 1 : 0));
     R.hw = new Int32Array(n); for (let i = 0; i < n; i++) R.hw[i] = narHW[nar.c[i]] ? 0 : -1;
     // party labels per dictionary code
@@ -622,9 +660,9 @@ html.embed .ext { display:none; }
     R.okd = R.cols.worked_tags ? d.split(R, 'worked_tags') : null; // what worked: only on days built with the column
     R.fric = d.split(R, 'friction_tags'); R.lens = d.split(R, 'lens_tags');
     // per-household, per-person, per-org aggregates for today
-    const fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, amt = R.cols.amount_gross.v, unpaidT = rt.d.indexOf('non_monetary_job');
+    const fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, amt = R.cols.amount_gross.v;
     HH.nrec = new Int32Array(HH.n); HH.nfail = new Int32Array(HH.n); HH.fees = new Float64Array(HH.n); HH.unpaid = new Float64Array(HH.n);
-    for (let i = 0; i < n; i++) { const h = R.hh[i]; if (h < 0) continue; HH.nrec[h]++; if (R.fail[i]) HH.nfail[h]++; if (fee[i] > 0) HH.fees[h] += fee[i]; if (rt.c[i] === unpaidT) HH.unpaid[h] += (tm[i] || 0) + (R.cols.wait_minutes.v[i] || 0); }
+    for (let i = 0; i < n; i++) { const h = R.hh[i]; if (h < 0) continue; HH.nrec[h]++; if (R.fail[i]) HH.nfail[h]++; if (fee[i] > 0) HH.fees[h] += fee[i]; HH.unpaid[h] += R.unpaid[i]; }
     const pRowOf = (c) => Int32Array.from(c.d, (id) => (id && id[0] === 'P' ? P.row(id) : -1));
     const oRowOf = (c) => Int32Array.from(c.d, (id) => (id && id[0] === 'O' ? O.row(id) : -1));
     R.actP = pRowOf(R.cols.actor_person_id); R.benP = pRowOf(R.cols.beneficiary_person_id); R.fromP = pRowOf(R.cols.from_party_id); R.toP = pRowOf(R.cols.to_party_id);
@@ -686,7 +724,7 @@ html.embed .ext { display:none; }
   // ---------- views ----------
   const V = {};
   let cur = 'records';
-  const PAGE = 50, OPENS = 450; // 7:30 a.m.
+  const PAGE = 50, OPENS = 452; // 7:32 a.m.
 
   function buildViews() {
     const R = D.rec, HH = D.hh, P = D.per, O = D.org, L = D.led;
@@ -727,7 +765,7 @@ html.embed .ext { display:none; }
         { id: 'user', label: 'Paid by the person, largest first', key: user }, { id: 'fee', label: 'Fee, largest first', key: fee },
         { id: 'tm', label: 'Time spent, longest first', key: tm }, { id: 'wt', label: 'Wait, longest first', key: wt },
       ], sort: 'time', time: [0, 24], scope: null,
-      // the first look at the table opens on the page holding 7:30 a.m., where the city opens (opening); openAt is that page. Nothing is filtered out.
+      // the first look at the table opens on the page holding 7:32 a.m., where the city opens (opening); openAt is that page. Nothing is filtered out.
       opening: true, openAt: null,
       placeholder: 'Search narratives, jobs, people and places, or a record id',
       grid: 'g-rec',
@@ -760,9 +798,9 @@ html.embed .ext { display:none; }
         return true;
       },
       tiles: (idx) => {
-        let a = 0, f = 0, fa = 0, fe = 0, t = 0, w = 0; const fl = R.fail, rtc = R.cols.record_type, isFA = rtc.d.indexOf('failed_attempt');
-        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += R.moved[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
-        return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these: ' + failSub(f, fa), 'bad'],
+        let a = 0, f = 0, fe = 0, t = 0, w = 0; const fl = R.fail;
+        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += R.moved[i] || 0; f += fl[i]; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
+        return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these', 'bad'],
           ['Fees', usdC(fe), ''], ['Time spent', hrs(t), ''], ['Waiting', hrs(w), '']];
       },
       exportable: true,
@@ -1244,9 +1282,9 @@ html.embed .ext { display:none; }
   function renderSummary() {
     cur = 'summary';
     const R = D.rec, HH = D.hh, n = R.n, amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v, third = R.cols.amount_paid_by_third_party.v;
-    const rt = R.cols.record_type, unpaid = rt.d.indexOf('non_monetary_job');
+    const rt = R.cols.record_type;
     let money = 0, fees = 0, unpaidMin = 0, failN = 0, failA = 0; const isFA = rt.d.indexOf('failed_attempt');
-    for (let i = 0; i < n; i++) { money += R.moved[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
+    for (let i = 0; i < n; i++) { money += R.moved[i] || 0; fees += fee[i] || 0; unpaidMin += R.unpaid[i]; failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
     // households by tier
     const tierHH = [0, 0, 0], tierFail = [0, 0, 0], tierFee = [0, 0, 0], tierFeeType = [new Map(), new Map(), new Map()];
     for (let h = 0; h < HH.n; h++) { const t = HH.tier[h]; if (t > 2 || HH.s('household_type', h).startsWith('group_quarters')) continue; tierHH[t]++; if (HH.nfail[h]) tierFail[t]++; tierFee[t] += HH.fees[h]; }
@@ -1259,7 +1297,7 @@ html.embed .ext { display:none; }
     const frKeys = fr.tags.map((_, k) => k).sort((a, b) => frN[b] - frN[a]);
     // unpaid work by job
     const jc = R.cols.job_category, unMin = new Float64Array(jc.d.length);
-    for (let i = 0; i < n; i++) if (rt.c[i] === unpaid) unMin[jc.c[i]] += (tm[i] || 0) + (wt[i] || 0);
+    for (let i = 0; i < n; i++) unMin[jc.c[i]] += R.unpaid[i];
     const unKeys = [...unMin.keys()].filter((k) => unMin[k] > 0).sort((a, b) => unMin[b] - unMin[a]).slice(0, 10);
     // by hour
     const hN = new Float64Array(24), hF = new Float64Array(24);
@@ -1279,7 +1317,7 @@ html.embed .ext { display:none; }
       <p class="lede">Figures for the whole of ${dayLong()}, across all ${fmt(n)} records. Select a bar or row to open the records or households behind it.</p>
       <div class="tiles">
         <div class="tile"><span class="lbl">Records</span><span class="val">${fmt(n)}</span><span class="sub">${fmt(R.cols.job_category.d.length)} kinds of job</span></div>
-        <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span></div>
+        <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span><span class="sub">What didn’t go through is left out</span></div>
         <div class="tile bad"><span class="lbl">Didn't work</span><span class="val">${fmt(failN)}</span><span class="sub">${pct(failN, n)} of records: ${failSub(failN, failA)}</span></div>
         <div class="tile bad"><span class="lbl">Households where something didn't work</span><span class="val">${pct(hhFail, hhAll)}</span><span class="sub">${fmt(hhFail)} of ${fmt(hhAll)}</span></div>
         <div class="tile"><span class="lbl">Fees paid</span><span class="val">${usdC(fees)}</span></div>
@@ -1299,7 +1337,7 @@ html.embed .ext { display:none; }
         <div class="card wide"><h3>Didn't work, per hour</h3><p class="cap">Failed attempts, and records that ended declined, abandoned, failed or rescheduled, by the hour they started.</p>${hourChart(hF, true, 'hourfail', 'records that didn\'t work')}</div>
         <div class="card"><h3>Frictions</h3><p class="cap">Records carrying each friction tag. Hours are time spent plus waiting on those records.</p>
           ${bars(frKeys, (k) => frN[k], (k) => human(fr.tags[k]), (k) => `${fmt(frN[k])}<small>${hrs(frMin[k])}${frFee[k] > 0 ? ' · ' + usdC(frFee[k]) : ''}</small>`, (k) => 'fric:' + k)}</div>
-        <div class="card"><h3>Unpaid work</h3><p class="cap">Hours of unpaid jobs by kind, counting time spent and waiting.</p>
+        <div class="card"><h3>Unpaid work</h3><p class="cap">Hours spent on unpaid jobs by kind. Time waiting is left out, as in the city’s Unpaid hours.</p>
           ${bars(unKeys, (k) => unMin[k], (k) => jobLab(jc.d[k]), (k) => hrs(unMin[k]), (k) => 'unpaid:' + k)}
           <h3 style="margin-top:18px">Who else pays</h3><p class="cap">Money paid by third parties (schools, transit, insurers, public programs) on residents' records.</p>
           ${bars(tpKeys, (k) => tpAmt[k], (k) => tp.d[k].replace(/\s*\(.*\)$/, ''), (k) => usdC(tpAmt[k]), (k) => 'payer:' + k)}</div>
@@ -1338,7 +1376,7 @@ html.embed .ext { display:none; }
     if (fromHash && prev && prev.type === type && prev.id === id) stack.pop(); else stack.push({ type, id });
     showSheet();
     const h = '#' + type + '-' + id;
-    if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) { /* ignore */ } }
+    if (location.hash !== h) { try { step(h); } catch (e) { /* ignore */ } }
   }
   function showSheet() {
     const top = stack[stack.length - 1]; if (!top) return closeSheet();
@@ -1351,12 +1389,12 @@ html.embed .ext { display:none; }
   }
   function closeSheet() {
     stack.length = 0; sheet.hidden = true; if (!document.body.classList.contains('rail-open')) $('#scrim').hidden = true;
-    if (/^#(record|household|person|org)-/.test(location.hash)) { try { history.pushState(null, '', '#' + cur); } catch (e) { /* ignore */ } }
+    if (/^#(record|household|person|org)-/.test(location.hash)) { try { step('#' + cur); } catch (e) { /* ignore */ } }
   }
   $('#sheet-close').onclick = closeSheet;
-  $('#sheet-back').onclick = () => { stack.pop(); showSheet(); const t = stack[stack.length - 1]; if (t) try { history.replaceState(null, '', '#' + t.type + '-' + t.id); } catch (e) { /* ignore */ } };
+  $('#sheet-back').onclick = () => { stack.pop(); showSheet(); const t = stack[stack.length - 1]; if (t) try { stay('#' + t.type + '-' + t.id); } catch (e) { /* ignore */ } };
   $('#scrim').onclick = () => { closeRail(); closeSheet(); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('rail-open')) closeRail(); else if (!sheet.hidden) closeSheet(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('rail-open')) closeRail(); else if (!sheet.hidden) closeSheet(); else if (EMBED && !e.defaultPrevented && !(e.target.matches && e.target.matches('input, select, textarea') && e.target.value && e.target.type !== 'checkbox')) parent.postMessage({ source: 'medianville-explorer', type: 'close' }, location.origin); } });
   body.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]'); if (b) { const [t, ...rest] = b.dataset.open.split('-'); openEntity(t, rest.join('-')); return; }
     const ds = e.target.closest('[data-dayshow]'); if (ds) { const show = ds.dataset.dayshow, y = body.scrollTop; HHSHOW = { id: stack[stack.length - 1].id, show }; showSheet(); body.scrollTop = y; const n = body.querySelector(`[data-dayshow="${show}"]`); n && n.focus({ preventScroll: true }); return; }
@@ -1520,7 +1558,7 @@ html.embed .ext { display:none; }
   }
 
   // ---------- routing ----------
-  function go(name) { if (location.hash !== '#' + name) { try { history.pushState(null, '', '#' + name); } catch (e) { /* ignore */ } } route(); }
+  function go(name) { if (location.hash !== '#' + name) { try { step('#' + name); } catch (e) { /* ignore */ } } route(); }
   function route() {
     if (!D) return;
     const h = location.hash.slice(1);
@@ -1594,7 +1632,7 @@ html.embed .ext { display:none; }
       $('#status').textContent = fmt(D.rec.n) + ' records' + ($('#runpick').hidden ? ' · ' + dayLong(false) : ''); // the day picker already names the day
       $('#loading').hidden = true; $('#view').hidden = false;
       setTimeout(() => ($('#progress i').style.opacity = 0), 400);
-      if (!location.hash) { try { history.replaceState(null, '', '#records'); } catch (e) { /* ignore */ } }
+      if (!location.hash) { try { stay('#records'); } catch (e) { /* ignore */ } }
       route();
     } catch (e) {
       console.error(e);

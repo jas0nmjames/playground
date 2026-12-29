@@ -959,6 +959,82 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The first load is 21.6 MB, 1.8 MB more. Older links that name no day now open September 1. The figures on About and in the docs are March 3's, so they don't match the first thing a visitor sees. The externalities page's links now name March 3.
 - **Who:** Jason; the day, the view and the household were Claude's picks. **When:** 2026-12-28.
 
+### 3.100 The day opens at 7:32 a.m.
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** A visit with no time in its link opens at 7:32 a.m. instead of 7:30 ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am), [3.98](#398-the-site-opens-on-september-1-over-leafy-streets)). Days when the sun is up later still open about 35 minutes after sunrise.
+- **Why:** On September 1, 4,213 records carry the time 7:30, and 3,827 of them (91%) are school days starting. At real-time speed ([3.97](#397-the-day-opens-in-real-time-and-speeds-are-times-real-time)) that minute lasts a minute, so nearly every row a newcomer saw said the same thing. The minutes around it hold about 200 mixed records each.
+- **Considered:** Grouping identical rows in Activity, which is more work and changes how the list reads all day.
+- **Cost:** School breakfasts are still the most common record at 7:32, about a third of them.
+- **Who:** Jason, on the review's recommendation. **When:** 2026-12-29.
+
+### 3.101 A street landing faces somewhere to walk
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** When a zoom ends at a person's height in Full scale, the camera looks at how far it is to the nearest building ahead. If the view is blocked it turns, by the smallest angle that opens it, to look along the street. If no direction is open, or the spot is a gap under 8 m wide between buildings, it steps out onto the nearest street first. A landing that already has room is left alone. The first time, one line says how to move: "Drag down to walk, sideways to turn." It shows once per browser.
+- **Why:** In 5 of 8 landings Downtown on a computer, and both on a phone, the view ended against a wall, and a drag that should walk 23 m moved 1 to 4. Nothing said that walking was possible. After the change, the landings that had 0, 5 and 1 m ahead have 60.
+- **Considered:** Moving the landing spot before the zoom starts, which breaks the rule that zooming goes to the spot under the cursor ([3.72](#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)).
+- **Unchanged:** Walking is still by drag, or the arrow keys on a computer ([3.95](#395-on-the-street-one-finger-walks)). With no button for it on a phone, the site doesn't claim full WCAG 2.2 AA (2.5.7, dragging movements).
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.102 The day menu waits for Enter
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** With the keyboard, arrow keys and letters move through the day menu without opening a day. A line under it names the day you are on and says to press Enter to open it, and screen readers hear it. Escape, or moving on, puts the open day back. Picking with a mouse or a finger opens the day at once, as before. On a Mac the browser opens the list first, so nothing changes there.
+- **Why:** On Windows and Linux the first press of Down loaded another 20 MB day, so no one could read the list by keyboard.
+- **Considered:** Also opening the day when focus leaves the menu. That would load a day for someone who only looked and tabbed on.
+- **Also:** September 1's label is "1st of the month", not "SSI day", which nothing explained.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.103 On a very short screen, Activity scrolls as one column
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** Below 600 px tall, the whole Activity panel scrolls: totals, chips, records, credits. Above that only the list scrolls, as before.
+- **Why:** With a phone held sideways, or at 400% browser zoom, the totals and chips used all the height and the list had none.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.104 The browser's Back button closes what is open
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** The systems lens, the data explorer, the map, and on a phone the Activity panel (with whatever record is open in it) each add one step to the browser's history. Back closes the top one, Forward opens it again, and closing by hand takes the step away. Tabs opened inside the explorer count as steps of their own while it is open. While something covers the city, what it covers can't be reached with Tab.
+- **Why:** From the lens on a computer, or a record on a phone, Back left the site.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.105 Letter and number shortcuts act only on the city
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** L, S, M, B, the numbers and the other single-key shortcuts work when the city, or nothing, has the focus. They do nothing while a button, a link or a field has it. Escape works everywhere, including inside the data explorer.
+- **Why:** Voice control types letters, so dictating near a button could open the lens or start the sound (WCAG 2.1.4, character key shortcuts).
+- **Cost:** After clicking a button, a click on the city comes before the next shortcut.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.106 The explorer counts money and unpaid work the way the city does
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** In the data explorer, money moved leaves out attempts that didn't go through, and unpaid work is the hours of completed unpaid records, without waiting time. Both are the city's rules. For September 1, both now say $137.7M and 26,368 hours; the explorer said $142.6M and 27,484. A household's Money in and Money out are the sums of the rows under them.
+- **Why:** The same words gave two numbers, and a careful visitor would trust neither.
+- **Unchanged:** No record changed. Waiting time still has its own tile.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.107 At street level, record markers follow the flags' rule
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** At a person's height, a record's marker shows only when it is within about 400 m and no other building stands in front of the one it belongs to, fading over the last 80 m. This is the rule failure flags have had since [3.86](#386-on-the-street-failure-flags-are-real-flags). The record you have open always shows.
+- **Why:** Markers from across the county lined up at the horizon like beads over the buildings.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.108 Focus blur moves into View settings
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** The Miniature's Focus blur (Off, Subtle, Full) leaves the top of the city for **View settings**, bottom right, which now shows in both cities. It keeps its settings and its default ([3.6](#36-a-photographic-miniature-without-lens-blur), [3.13](#313-the-tilt-shift-lens-comes-back-as-a-setting-off-by-default)).
+- **Why:** It was the most prominent control over the Miniature, ahead of Flows and the map, for something most people set once or never.
+- **Also:** The key gives way to Flows instead of running under it, and "Showing" in front of the six Activity chips says that they are all on until you switch one off.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.109 A record opens with what the person was trying to do
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** Under a record's status come the job, in the person's words, and what happened. Who paid whom, how, and the rest follow. An amount someone else paid in full shows without a minus sign.
+- **Why:** The project is about jobs people are trying to get done, but the sentence that says so came after two tables and was cut off on a laptop screen.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.110 About shows first and folds the detail
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** About opens with a picture of the city. The longer detail (how each view works, smaller limits, the steps behind the data, the sources) folds under headings that open it, as [Externalities](#612-externalities-have-a-page-of-their-own) does. Nothing was cut and the order of the sections is the same. The folds need no script; the README, `agents/about.md` and `llms-full.txt` still carry all of it.
+- **Why:** The page was about 6,000 words, and the middle read like release notes. It now shows about 2,800.
+- **Cost:** What is folded has to be opened to be found with the browser's own search in some browsers.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped

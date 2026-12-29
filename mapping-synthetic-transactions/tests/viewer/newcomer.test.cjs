@@ -13,17 +13,22 @@ const PAGES = [['1440x900', { width: 1440, height: 900 }], ['390x844', { width: 
       const rows = () => page.evaluate(() => [...document.querySelectorAll('#results .rr .c-t')].map((e) => e.textContent));
       const load = async (at) => { await page.goto('about:blank'); await page.goto(url + 'explorer/' + at); await page.waitForSelector('#results .rr', { timeout: 150000 }); };
 
-      // the table opens around 7:30 a.m., with every record still there
+      // the table opens around 7:32 a.m., with every record still there
       await load('');
       let t = await rows(); assert.ok(/^7:[23]\d a\.m\./.test(t[0]), 'opens at the city’s morning, not midnight: ' + t[0]);
       assert.strictEqual(await page.evaluate(() => HX.V.records.idx.length), await page.evaluate(() => HX.D.rec.n), 'nothing is filtered out');
       await shot('explorer');
       if (size.width === 1440) {
-        const tops = await page.evaluate(() => [...document.querySelectorAll('header.top > .ext')].map((e) => Math.round(e.getBoundingClientRect().top)));
-        assert.strictEqual(new Set(tops).size, 1, 'the header’s links are on one line');
-        assert.ok(await page.evaluate(() => document.getElementById('top').offsetHeight < 70), 'and the header is one line tall');
+        const bar = await page.evaluate(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); };
+          return { title: mid(document.querySelector('h1')), site: [...document.querySelectorAll('nav.site a')].map(mid), tables: [...document.querySelectorAll('nav.tabs a')].map(mid), h: document.getElementById('top').offsetHeight }; });
+        assert.ok(bar.site.every((y) => Math.abs(y - bar.title) < 6), 'the site’s links are on the title’s line: ' + JSON.stringify(bar));
+        assert.strictEqual(new Set(bar.tables).size, 1, 'the tables are on one line of their own');
+        assert.ok(bar.h < 130, 'and the header is two lines tall');
       }
       assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth), size.width, 'no sideways scroll');
+      const site = await page.$$eval('nav.site a', (as) => as.map((a) => [a.textContent, a.getAttribute('aria-current')]));
+      assert.deepStrictEqual(site, [['The city', null], ['Data', 'page'], ['Externalities', null], ['About', null], ['Feedback', null]], 'the same five links as every other page');
+      if (size.width === 390) assert.ok(await page.evaluate(() => document.querySelector('#results .rr').getBoundingClientRect().bottom < innerHeight), 'the first phone screen shows a record');
       await page.click('#results [data-first]'); t = await rows(); assert.ok(/^12:00 a\.m\./.test(t[0]), 'midnight is one press away');
       // a choice starts from the top, as before
       await load('#records'); await page.selectOption('#sort', 'amt'); await page.selectOption('#sort', 'time'); assert.ok(/^12:00 a\.m\./.test((await rows())[0]));

@@ -7,7 +7,7 @@
 (function () {
   const SHORT = {
     baseline: 'baseline', holiday_major: 'holiday', holiday_minor: 'minor holiday', saturday: 'Saturday', sunday: 'Sunday',
-    eitc_wave: 'tax refunds land', ssi_first: 'SSI day', ss_third: 'Social Security, 3rd', ss_wednesday: 'Social Security Wednesday',
+    eitc_wave: 'tax refunds land', ssi_first: '1st of the month', ss_third: 'Social Security, 3rd', ss_wednesday: 'Social Security Wednesday',
     friday: 'Friday payday', tax_season_weekday: 'tax season', weekday_early: 'early month', weekday_mid: 'mid-month',
     weekday_late: 'late month', storm: 'winter storm', heat: 'heat wave',
   };
@@ -64,12 +64,31 @@
       select.appendChild(g);
     }
     select.hidden = false;
+    // Arrow keys on a closed list change its value one day at a time (everywhere but a Mac, where they open the list), and each day is a new
+    // page: a day chosen with the keys waits for Enter, and leaving the list or Escape puts back the day that is open (decision 3.102)
+    let lastKey = '', held = false, hint = null;
+    const hold = (on) => {
+      held = on;
+      if (on && !hint) { hint = doc.createElement('span'); hint.setAttribute('role', 'status'); hint.style.cssText = 'position:fixed;z-index:80;padding:6px 10px;border-radius:8px;background:#0E1B2E;color:#fff;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;'; doc.body.appendChild(hint); }
+      if (hint) { const b = select.getBoundingClientRect(); hint.style.left = Math.max(8, b.left) + 'px'; hint.style.top = b.bottom + 6 + 'px'; hint.style.display = on ? '' : 'none'; hint.textContent = on ? select.selectedOptions[0].textContent + ': press Enter to open this day' : ''; }
+    };
+    select.addEventListener('pointerdown', () => { lastKey = ''; });
+    select.addEventListener('keydown', (e) => {
+      if (held && e.key === 'Enter') { e.preventDefault(); hold(false); go(); return; }
+      if (held && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); select.value = sel.run.id; hold(false); return; }
+      lastKey = e.key;
+    });
+    select.addEventListener('blur', () => { if (held) { select.value = sel.run.id; hold(false); } lastKey = ''; });
     select.addEventListener('change', () => {
+      if (lastKey && lastKey !== 'Enter' && !/Mac|iP(hone|ad|od)/.test(navigator.platform || '')) { hold(select.value !== sel.run.id); return; }
+      go();
+    });
+    const go = () => {
       const u = new URL(location.href);
       if (select.value === opens(sel.manifest)) u.searchParams.delete('run'); else u.searchParams.set('run', select.value);
       if (leaving) { const r = sel.manifest.runs.find((q) => q.id === select.value); leaving(r ? dateLabel(r.date, { weekday: 'short', month: 'short', day: 'numeric' }) : 'the day'); }
       location.assign(u.toString());
-    });
+    };
   }
 
   // keeps ?run= on links to the other viewer

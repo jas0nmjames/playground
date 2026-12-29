@@ -70,7 +70,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 const headVS = COMMON + `
-attribute vec2 aCorner;
+attribute vec2 aCorner; attribute float iVis; uniform float uStreet;
 varying vec2 vUv; varying vec4 vColor; varying float vShape; varying float vA;
 void main(){
   float h = (uNow - iTime.x) / iTime.y, stop = iStyle.z;
@@ -90,8 +90,9 @@ void main(){
   float shape = iStyle.y;
   if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 4.0;
   else if (iTime.w > 1.5) shape = 0.0;
-  vec4 c = projectionMatrix * viewMatrix * vec4(arcAt(s), 1.0);
+  vec4 vp = viewMatrix * vec4(arcAt(s), 1.0), c = projectionMatrix * vp;
   float hov = abs(iId - uHover) < 0.5 ? 1.35 : 1.0;
+  if (iStyle.w < 0.5) a *= mix(1.0, iVis * (1.0 - smoothstep(320.0, 400.0, length(vp.xyz))), uStreet); // on the street, only what stands in the open and near (one held open always shows)
   c.xy += aCorner * (uHeadPx * 0.5 * hov * k * (a > 0.0 ? 1.0 : 0.0)) * 2.0 / uRes * c.w;
   vUv = aCorner; vColor = iColor; vShape = shape;
   vA = a * ((uHover > -0.5 && abs(iId - uHover) > 0.5) ? uDim : 1.0);
@@ -175,8 +176,9 @@ export function makeRecords(scene, view) {
   headGeo.setIndex([0, 1, 2, 0, 2, 3]); headGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Array(12).fill(0), 3));
   headGeo.setAttribute('aCorner', new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], 2));
   for (const [k, a] of Object.entries(inst)) { arcGeo.setAttribute(k, a); headGeo.setAttribute(k, a); }
+  const iVis = new THREE.InstancedBufferAttribute(new Float32Array(MAX).fill(1), 1); iVis.setUsage(THREE.DynamicDrawUsage); headGeo.setAttribute('iVis', iVis);
   arcGeo.instanceCount = headGeo.instanceCount = MAX;
-  const uni = { uNow: { value: 0 }, uHover: { value: -1 }, uDim: { value: 0.35 }, uRM: { value: 0 }, uPx: { value: 3.2 }, uHeadPx: { value: 17 }, uRes: { value: new THREE.Vector2(1, 1) }, uSimT: { value: 0 }, uMark: { value: 3 } };
+  const uni = { uNow: { value: 0 }, uHover: { value: -1 }, uDim: { value: 0.35 }, uRM: { value: 0 }, uPx: { value: 3.2 }, uHeadPx: { value: 17 }, uRes: { value: new THREE.Vector2(1, 1) }, uSimT: { value: 0 }, uMark: { value: 3 }, uStreet: { value: 0 } };
   const arcMesh = new THREE.Mesh(arcGeo, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: arcVS, fragmentShader: arcFS, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
   const headMesh = new THREE.Mesh(headGeo, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: headVS, fragmentShader: headFS, transparent: true, depthWrite: false, depthTest: false }));
   for (const mm of [arcMesh, headMesh]) { mm.frustumCulled = false; mm.layers.set(1); scene.add(mm); }
@@ -191,12 +193,26 @@ export function makeRecords(scene, view) {
     inst.iColor.setXYZW(i, c.r, c.g, c.b, st.w * (0.8 + 0.15 * Math.log10((F.rec.amount_gross || 10) + 1)));
     inst.iTime.setXYZW(i, F.born, F.dur, e.lift, KINDC[F.kind]);
     inst.iStyle.setXYZW(i, DASHC[st.dash], HEADC[st.head], F.stop, F.steady ? 1 : 0);
-    inst.iRec.setX(i, F.rec._t); slotF[i] = F; F._mst = F.steady;
+    inst.iRec.setX(i, F.rec._t); iVis.setX(i, 1); iVis.needsUpdate = true; F._vk2 = ''; slotF[i] = F; F._mst = F.steady;
   }
   // a path in screen px at progress s (the same arc as the shader's)
   const V = new THREE.Vector3();
   function worldAt(F, s) { const e = endsOf(F); return V.set(e.a[0] + (e.b[0] - e.a[0]) * s, 8 + e.lift * 4 * s * (1 - s), e.a[1] + (e.b[1] - e.a[1]) * s); }
 
+  // At street level a record's head follows the flags' rule (decision 3.107): hidden behind the buildings in front of it and past 400 m, where
+  // hundreds of them used to line up along the horizon, over walls and all. The ends are checked a few at a time as the eye moves
+  let eyeKey = '', turnAt = 0;
+  function syncStreet() {
+    const st = view.street(); uni.uStreet.value = st; if (!st) return;
+    eyeKey = view.eyeKey();
+    let left = 80, dirty = false;
+    for (let n = 0; n < MAX && left > 0; n++) {
+      const i = turnAt = (turnAt + 1) % MAX, F = slotF[i]; if (!F || F._vk2 === eyeKey) continue;
+      const e = endsOf(F); F._vk2 = eyeKey; F._seen = view.inSight(e.b[0], 8, e.b[1]); left--;
+      if (iVis.getX(i) !== (F._seen ? 1 : 0)) { iVis.setX(i, F._seen ? 1 : 0); dirty = true; }
+    }
+    if (dirty) iVis.needsUpdate = true;
+  }
   function syncFlights(S) {
     const ready = !!MVPlan.addr; let dirty = false;
     const live = new Set();
@@ -277,7 +293,8 @@ export function makeRecords(scene, view) {
     return best;
   }
   return {
-    sync(S, camH) { syncFlights(S); syncFlags(S, camH); },
+    sync(S, camH) { syncFlights(S); syncStreet(); syncFlags(S, camH); },
+    marked: (F) => F.steady || !(uni.uStreet.value > 0.5) || F._seen !== false, // whether its end mark is drawn, for pointing at it
     pathPoint(F, s) { if (!MVPlan.addr) return [-1e4, -1e4]; const q = view.project(worldAt(F, s).x, worldAt(F, s).y, worldAt(F, s).z); return [q[0], q[1]]; },
     shownFlags: () => shown.map((p) => ({ key: p.key, at: p._at, k: p._k, d: p._d, n: p.recs.length })), // tests
     pickPin, setHover(p) { hoverPin = p; },

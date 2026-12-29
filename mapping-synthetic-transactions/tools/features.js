@@ -19,7 +19,7 @@ const GH = 'https://github.com/jas0nmjames/playground/blob/main/mapping-syntheti
 // ─── parse ────────────────────────────────────────────────────────────────
 
 function parse(src) {
-  src = src.replace(/^<!--[\s\S]*?-->\s*/, '');
+  src = src.replace(/^<!--[\s\S]*?\n-->\s*/, '');   // the notes at the top end with a --> on a line of its own (they quote others)
   const parts = src.split(/^## /m);
   const sections = [{ id: 'opening', title: null, attrs: {}, body: parts[0].trim() }];
   for (const part of parts.slice(1)) {
@@ -48,7 +48,7 @@ function applyOnly(body, target) {
 
 function readmeBlock(sections) {
   return sections.map(s => {
-    const body = applyOnly(s.body, 'readme').replace(/\]\(\.\.\//g, '](');
+    const body = applyOnly(s.body, 'readme').replace(/<!-- (?:more: .*|\/more) -->\n+/g, '').replace(/\n*<!-- \/more -->$/, '').replace(/\]\(\.\.\//g, '](');
     return (s.title ? `## ${s.title}\n\n` : '') + body;
   }).join('\n\n');
 }
@@ -96,6 +96,8 @@ function htmlBody(body) {
   };
   for (const line of lines) {
     if (!line.trim()) { flush(); continue; }
+    const more = line.match(/^<!-- (?:more: (.*)|\/more) -->$/);      // a fold: a heading that opens it, then its text
+    if (more) { flush(); out.push(more[1] ? `<details class="more">\n<summary><h3>${typo(esc(more[1]))}</h3></summary>` : '</details>'); continue; }
     const li = line.match(/^- (.*)$/);
     if (li) { if (para.length) flush(); (list = list || []).push(li[1]); continue; }
     if (list) flush();
