@@ -1259,6 +1259,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** A fifth full copy of the zips in the history ([5.5](#55-the-typed-day-zips-go-in-the-repo-once)). Links to a person, household or record from before December 28 open a different one.
 - **Who:** Jason (when to rebuild, and the seven names); Build (the order of the steps and the hand-written records). **When:** 2026-12-28. **Source:** [the final rebuild](../reference/medianville-final-rebuild.md).
 
+### 5.24 v9 is named Street by street, season by season: people and their odds in finer detail, and v8 is frozen
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
+- **Decided:** The milestone's second release is viewer v9, "Street by street, season by season: people and their odds in finer detail". The milestone keeps its own name ([5.20](#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined)). As [5.10](#510-v6-is-the-latest-in-the-archive-and-gets-its-frozen-copy-only-when-v7-ships) decided, v8 is frozen now as `archive/v8-work-trust-and-community/`, from the `viewer-v8` tag. The image shown when the site's link is shared is replaced with the site as it opens in Full scale, Activity beside it.
+- **Why:** Jason wanted the name to reflect the attention to detail and the decisions behind this build, without calling the city final, since it can always grow and change; and to include the unequal odds without leading with them. The old image dated from Nov 24 and showed the old city.
+- **Considered:** "Unequal odds, and a city in every season", "New households, seasons and streets", "The finished city, checked" and "A closer look at people and place". For the image: Full scale without the controls, the whole Miniature, and the Miniature close on Downtown.
+- **Left out:** building detail by era on the Light quality setting (plan 1.1d), so the release doesn't wait on a speed check (Jason, Dec 28).
+- **Cost:** The image's text is too small to read in a feed. v8's frozen copy plays the rebuilt days, not the ones it shipped with.
+- **Who:** Jason (the name, the image and what to leave out); Build (the frozen copy). **When:** 2026-12-28.
+
 ## 6. Explaining the project (2026-11-20)
 
 ### 6.1 A first-visit intro overlay
