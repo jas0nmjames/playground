@@ -1,4 +1,4 @@
-// Failure flags on the street (plan 1.8): from above, every place with a recent failure is marked, with its × or, up close, its flag (decision 3.111); at eye level a flag has its real size at its door or
+// Failure flags on the street (plan 1.8): from above, every place with a recent failure has its flag, small or, up close, full size (decision 3.111); at eye level a flag has its real size at its door or
 // bus stop, so further ones are smaller and those behind a building are not drawn; a drawn one can be tapped; the failure totals never change.
 const assert = require('assert'); const { chromium, serve, open } = require('./helper.cjs');
 (async () => {
@@ -14,7 +14,7 @@ const assert = require('assert'); const { chromium, serve, open } = require('./h
     };
     const high = await at(300), near = high.flags.sort((a, b) => Math.hypot(a.at[0] - 297, a.at[2] - 480) - Math.hypot(b.at[0] - 297, b.at[2] - 480)).slice(0, 8);
     let low = null; for (const f of near) { for (let q = 0; q < 4 && !(low && low.flags.length); q++) { const hd = q * Math.PI / 2; low = await at(2, f.at[0] + Math.sin(hd) * 18, f.at[2] + Math.cos(hd) * 18, hd); } if (low.flags.length) break; }
-    assert.ok(high.flags.length >= high.up, `from above, every place with a recent failure is marked: ${high.flags.length} of ${high.up}`); assert.ok(high.flags.every((f) => (f.k > 0.02) !== (f.m > 0.02)), 'each with a flag or a ×, never both'); assert.ok(high.flags.filter((f) => f.m > 0.02).length > high.up / 2, 'most of them a ×'); assert.ok(high.up > 20, 'a busy minute: ' + high.up);
+    assert.ok(high.flags.length >= high.up, `from above, every place with a recent failure has its flag: ${high.flags.length} of ${high.up}`); assert.ok(high.flags.filter((f) => !f.full && f.k < 0.55).length > high.up / 2, 'most of them small'); assert.ok(high.flags.filter((f) => f.full).every((f) => f.k > 0.6 && f.k < 0.9), 'the near ones full size'); assert.ok(high.up > 20, 'a busy minute: ' + high.up);
     assert.ok(low.flags.length >= 1 && low.flags.length < low.up / 2, `on the street only the ones in sight are drawn: ${low.flags.length} of ${low.up}`);
     assert.ok(low.flags.every((f) => f.d < 400 && f.k >= 0.3 && f.k <= 1.6), 'at a real size'); const byD = low.flags.filter((f) => f.q[2] < 1 && f.q[0] > 0 && f.q[0] < low.size[0]).sort((a, b) => a.d - b.d); assert.ok(byD.length < 2 || byD[0].k > byD[byD.length - 1].k * 0.95, 'nearer is larger: ' + JSON.stringify(byD));
     for (const s of [high, low]) assert.strictEqual(s.total, s.cum, 'every failure is still counted'); assert.strictEqual(high.total, low.total);

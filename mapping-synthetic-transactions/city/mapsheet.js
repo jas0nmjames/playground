@@ -503,7 +503,7 @@ body.mv-page #scene { cursor:default; }
     if (q) for (let i = 0; i <= 16; i++) pts.push(cpt(q, (stop * i) / 16)); else pts.push(p0);
     const put = (x, y, r, col2, shape, ring) => { c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, r + 1.8, 0, 7); c.fill(); head(c, shape, x, y, r, col2, PAPER); };
     let endXY = at(stop);
-    if (F.kind === 'fail' && (h >= stop || steady)) { const [x, y] = endXY; c.globalAlpha = (hov || steady ? 1 : fade) * dim; head(c, 'x', x, y, 5, col); c.globalAlpha = 1; } // once its path has gone, its place's own mark stands for it
+    if (F.kind === 'fail' && (h >= stop || steady)) { const [x, y] = endXY; c.globalAlpha = (hov || steady ? 1 : fade) * dim; head(c, 'x', x, y, 5, col); c.globalAlpha = 1; } // once its path has gone, its place's flag stands for it
     else if (steady) { const [x, y] = endXY; c.globalAlpha = dim; put(x, y, 4.3, col, st.head); c.globalAlpha = 1; }
     else if (landed) { const [x, y] = endXY, r = hov ? 7.5 : 4.4 + 1.8 * fade; c.globalAlpha = (hov ? 1 : 0.9 * mark) * dim; put(x, y, r * 0.75, col, st.head); c.globalAlpha = 1; }
     else if (h >= 0) { const [x, y] = at(hh); endXY = [x, y]; c.globalAlpha = dim; put(x, y, hov ? 5.5 : 4.3, col, st.head); c.globalAlpha = 1; }
@@ -515,14 +515,12 @@ body.mv-page #scene { cursor:default; }
     c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
     const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x, y); c.fillStyle = PIN; c.fillText(t, x, y);
   }
-  // Zoomed in, a place's failures are a triangle (or the bus sign) with their count; further out they are a small ×, as in the city (city/fail-marks.js)
+  // A place's failures are a flag, small and plain until you zoom in and then full size with its count, as in the city (city/fail-marks.js); a missed bus's is the bus sign
   function drawPin(c, p, S) {
     const held = p.key === heldPin, x = sx(p.x), y = sy(p.z); if (!(held || p.vis > 0) || x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
-    const up = held ? 1 : MVFail.up(S, 'sheet', p, clamp((V.k - 0.3) / 0.1, 0, 1)), vis = held ? 1 : p.vis * up; // a pin picked from the list stays up while it's picked
-    if (up < 1) { c.globalAlpha = MVFail.mark(S, p) * (1 - up); c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); head(c, 'x', x, y, 3.6, PIN); c.globalAlpha = 1; }
-    if (!(vis > 0.02)) return;
-    const small = V.k < 0.06, s = small ? 0.6 : 1;
-    c.globalAlpha = vis;
+    const up = held ? 1 : MVFail.up(S, 'sheet', p, clamp((V.k - 0.3) / 0.1, 0, 1)); // a pin picked from the list stays up while it's picked
+    const small = up < 0.5, s = 0.62 + 0.38 * up;
+    c.globalAlpha = held ? 1 : p.vis * (up + (1 - up) * MVFail.mark(S, 'sheet', p)); if (c.globalAlpha < 0.02) { c.globalAlpha = 1; return; }
     if (held) { for (const [w, col] of [[6, PAPER], [3, ORANGE]]) { c.beginPath(); c.arc(x, y - 1, p.stop ? 18 : 15, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
     if (p.stop) { // a missed bus: the bus sign, at its stop
       c.save(); c.translate(x, y - 1); c.scale(s, s);
@@ -531,12 +529,12 @@ body.mv-page #scene { cursor:default; }
       if (!small) pinCount(c, p, x + 14, y);
       c.globalAlpha = 1; return;
     }
-    c.fillStyle = PAPER; c.beginPath(); c.moveTo(x, y - 11 * s); c.lineTo(x + 9 * s, y + 6 * s); c.lineTo(x - 9 * s, y + 6 * s); c.closePath(); c.fill();
-    c.fillStyle = PIN; c.beginPath(); c.moveTo(x, y - 8 * s); c.lineTo(x + 7 * s, y + 4.5 * s); c.lineTo(x - 7 * s, y + 4.5 * s); c.closePath(); c.fill();
-    if (!small) {
-      c.fillStyle = PAPER; c.beginPath(); c.arc(x, y + 0.5, 1.6, 0, 7); c.fill();
-      pinCount(c, p, x + 9, y - 2);
+    c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const [w, pole, cloth] of [[4, PAPER, PAPER], [0, '#5B6675', PIN]]) { // a paper edge first, then the flag
+      c.strokeStyle = pole; c.lineWidth = 1.8 + w; c.beginPath(); c.moveTo(-5, 9); c.lineTo(-5, -8.5); c.stroke();
+      c.beginPath(); c.moveTo(-4.4, -9); c.lineTo(9, -9); c.lineTo(6.4, -4.6); c.lineTo(9, -0.2); c.lineTo(-4.4, -0.2); c.closePath(); if (w) { c.lineWidth = w; c.stroke(); } c.fillStyle = cloth; c.fill();
     }
+    c.restore(); if (!small) pinCount(c, p, x + 12, y - 4);
     c.globalAlpha = 1;
   }
   function drawRecords(S) {
@@ -730,7 +728,7 @@ body.mv-page #scene { cursor:default; }
   ];
   function keyHTML() {
     const Hn = H(), recs = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'].map((k) => `<div>${Hn.keyLine(k, 'map')}<span>${esc(Hn.REC[k].label)}</span></div>`).join('');
-    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place, up close</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
+    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M8.5 1v12" stroke="#5B6675" stroke-width="1.6" stroke-linecap="round"/><path d="M9.2 1.4h9.6l-2 3 2 3H9.2z" fill="${PIN}"/></svg><span>Recent failure at a place</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
     return `<h3>The day’s records</h3>${recs}${pin}<h3>The map</h3>${SYM_ROWS.map((r) => `<div>${r[1]}<span>${r[2]}</span></div>`).join('')}`;
   }
   function build() {
