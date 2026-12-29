@@ -220,6 +220,7 @@
     b.addEventListener('click', (e) => { e.stopPropagation(); open(p.hidden); });
     document.addEventListener('click', (e) => { if (!p.hidden && !p.contains(e.target) && e.target !== b) open(false); });
     p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); open(false); b.focus(); } });
+    p.parentElement.addEventListener('focusout', (e) => { if (!p.hidden && e.relatedTarget && !p.parentElement.contains(e.relatedTarget)) open(false); });   // tabbing on closes it, as it does Flows and View settings
     p.querySelector('#snd-on').addEventListener('click', () => Sound.toggle());
     p.querySelectorAll('[data-snd-t]').forEach((t) => t.addEventListener('click', () => { const k = t.dataset.sndT; set[k].on = !set[k].on; save(); ui(); }));
     p.querySelectorAll('[data-snd-r]').forEach((r) => r.addEventListener('input', () => { const k = r.dataset.sndR; if (k === 'master') set.master = +r.value; else set[k].vol = +r.value; save(); }));
