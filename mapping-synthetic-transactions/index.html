@@ -4837,7 +4837,7 @@ window.Intro = (function () {
     I.dayIn = true; loadBox.hidden = root.hidden; // open, the line stays put until the card closes, so nothing moves under a finger
     const wanted = I.want === 'follow'; if (wanted) I.ask('');
     if (!holds()) showStory(false); else if (wanted && !root.hidden) followNow();
-    if (root.hidden && performance.now() > 8000) App.toast('The full day is in.'); // someone already inside sees the numbers change
+    if (root.hidden && performance.now() > 8000 && document.getElementById('toast').hidden) App.toast('The full day is in.'); // someone already inside sees the numbers change; not over another message they may be reading, such as how to walk
   };
 
   App.intro = I;
