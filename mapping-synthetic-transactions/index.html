@@ -851,6 +851,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
 </div>
 <script src="city/day-look.js"></script>
 <script src="city/day-lights.js"></script>
+<script src="city/fail-marks.js"></script>
 <script src="data/plan/v3/miniature.js"></script>
 <script>// ===== Medianville in Motion v3 · shared city plan, parties, placeholder day, record language =====
 // Everything here is deterministic, so the Miniature and the Map draw the same city.
@@ -1952,10 +1953,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const OPEN_AT = Math.max(7 * 60 + 32, Math.round((MVDay.D.rise + 0.6) * 12) * 5);
   // A path fades as it lands, but leaves its end mark (its kind's icon, smaller) where it ended, fading over MARK_MIN
   // simulated minutes, so at 1× the city shows where the last few minutes of the city's activity went; the marks can be clicked,
-  // and hovering one draws its path again. At 100× or more a mark is gone in a blink. A failure raises a red flag at
-  // its place, which comes down FAIL_HOLD simulated minutes after the latest failure there, and never sooner than
-  // FAIL_HOLD_SEC real seconds, so flags stay long enough to see and tap at fast speeds.
-  const MARK_MIN = 3, FAIL_HOLD = 8, FAIL_HOLD_SEC = 4, FLAG_DOWN_SEC = 0.7;
+  // and hovering one draws its path again. At 100× or more a mark is gone in a blink. A failure raises a flag at
+  // its place for a few seconds, then settles into its × (city/fail-marks.js).
+  const MARK_MIN = 3;
 
   const S = {
     t: OPEN_AT, playing: !rmQuery.matches, speed: REAL_TIME, view: 'mini', idx: 0, animNow: 0, rm: rmQuery.matches,
@@ -2008,16 +2008,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     else if (live) p.born = S.animNow;
     p.recs.push(r); p.last = r._t;
   }
-  // A place keeps its failures for the whole day (the count and the list), but its flag is up only while one is recent.
-  // vis is 1 while the flag is up, falls to 0 as it comes down, and stays 0 until the next failure there.
-  const pinHeld = (p) => S.t - p.last < FAIL_HOLD || S.animNow - p.born < FAIL_HOLD_SEC;
-  function updatePins() {
-    for (const p of S.pins.values()) {
-      if (pinHeld(p)) { p.downAt = null; p.vis = 1; continue; }
-      if (p.downAt == null) p.downAt = S.animNow;
-      p.vis = S.rm ? 0 : Math.max(0, 1 - (S.animNow - p.downAt) / FLAG_DOWN_SEC);
-    }
-  }
+  // A place keeps its failures for the whole day (the count and the list), but it is marked only while one is recent, and not while Activity
+  // leaves failures out. When its mark is a flag and when it is a × is in city/fail-marks.js.
+  function updatePins() { for (const p of S.pins.values()) MVFail.clock(S, p); }
   function emit(r, fly = true) {
     if (r._vk === 'fail') addPin(r, true);
     const pinned = S.hhDay && r.household_id === S.hhDay;
@@ -2036,7 +2029,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     for (const F of S.flights) F.dead = true;
     S.flights = []; S.fmap.clear(); S.pins.clear(); S.hoverId = null; S.focusId = null;
     for (let i = 0; i < S.idx; i++) if (H.records[i]._vk === 'fail') addPin(H.records[i], false);
-    for (const p of S.pins.values()) if (!pinHeld(p)) p.downAt = -1e9;
+    for (const p of S.pins.values()) if (!MVFail.held(S, p)) p.downAt = -1e9;
     updatePins();
     // the trails of the last few minutes, thinned to about what playing at this speed would have drawn
     if (!S.rm) {
@@ -3499,7 +3492,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
       if (!steady && h > F.stop + 0.35) {
         if (App.linger(F) < 0.12 || (v.marked && !v.marked(F))) continue;
         const [mx, my] = v.pathPoint(F, F.stop), dm = Math.hypot(px - mx, py - my);
-        if (dm <= 8) out.push({ F, head: true, d: dm });
+        if (dm <= (F.kind === 'fail' ? 14 : 8)) out.push({ F, head: true, d: dm }); // a failure's × is all there is to tap once its flag has folded
         continue;
       }
       const [hx, hy] = v.pathPoint(F, end), dh = Math.hypot(px - hx, py - hy);
@@ -4275,10 +4268,9 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     for (const rec of H.records) { const b = Math.min(143, Math.floor(rec._t / 10)); bins[b]++; if (rec._vk === 'fail') fb[b]++; }
     const mx = Math.max(...bins), bw = r.width / 144, ht = r.height - 9, now = Math.floor(S.t / 10);
     for (let i = 0; i < 144; i++) { const h = Math.max(1, (bins[i] / mx) * (ht - 4)); c.fillStyle = i <= now ? '#7D8797' : '#C9D0DA'; c.fillRect(i * bw + 0.5, ht - h, Math.max(1, bw - 1), h); }
-    // crimson marks: ten minutes where failures run well above the day's usual share
+    // a thin crimson line under ten minutes where failures run well above the day's usual share, pale until the clock gets there, as the bars are
     const share = fb.reduce((a, b) => a + b, 0) / Math.max(1, bins.reduce((a, b) => a + b, 0));
-    c.fillStyle = '#BC2F52';
-    for (let i = 0; i < 144; i++) if (fb[i] >= 2 && fb[i] / bins[i] >= 1.5 * share) c.fillRect(i * bw + 0.5, r.height - 5, Math.max(2, bw - 0.5), 5);
+    for (let i = 0; i < 144; i++) if (fb[i] >= 2 && fb[i] / bins[i] >= 1.5 * share) { c.fillStyle = i <= now ? '#BC2F52' : '#E3B9C4'; c.fillRect(i * bw, r.height - 4, bw + 0.2, 2); }
     histDrawnAt = now;
   }
   function updateTimeline() {
@@ -4681,7 +4673,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
   document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key
   document.querySelectorAll('.intro-story [data-key]').forEach((i) => { i.innerHTML = line(i.dataset.key); }); // and its marks beside the two records
-  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
+  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Just failed, or up close</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
   const keyBtn = document.getElementById('legend-btn'), strip = document.getElementById('legendstrip'), KEY = 'medianville-key-v1';
@@ -5609,14 +5601,14 @@ void main(){
     // after landing the head stays where the record ended, as a smaller mark fading over uMark simulated minutes
     if (h > stop) {
       float f = 1.0 - smoothstep(stop, stop + 0.55, h);
-      a = max(f, (iTime.w > 1.5 ? 0.8 : 0.9) * markOf());
-      if (iTime.w < 1.5) k = 0.62 + 0.38 * f;
+      a = max(f, 0.9 * markOf());
+      k = (iTime.w < 1.5 ? 0.62 : 0.7) + (iTime.w < 1.5 ? 0.38 : 0.3) * f;
       if (isHover() && a > 0.02) { a = 1.0; k = 1.0; }
     }
   }
   if (h < 0.0 && steady < 0.5) a = 0.0;
   float shape = iStyle.y;
-  if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 4.0;
+  if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 6.0;
   else if (iTime.w > 1.5) shape = 0.0;
   vec4 c = projectionMatrix * viewMatrix * vec4(arcAt(s), 1.0);
   float hov = abs(iId - uHover) < 0.5 ? 1.35 : 1.0;
@@ -5629,6 +5621,13 @@ const headFS = `
 varying vec2 vUv; varying vec4 vColor; varying float vShape; varying float vA;
 void main(){
   vec2 p = vUv; float d; float inner = 0.6, outer = 0.86;
+  if (vShape > 5.5) { // a failure that has landed: a crimson × on a pale disc, so it reads on brick, grass and the night alike (decision 3.111)
+    float r = length(p); if (r > 0.98 || vA < 0.02) discard;
+    float x = min(abs(p.x - p.y), abs(p.x + p.y)) * 0.7071;
+    gl_FragColor = vec4(r > 0.8 ? vec3(0.055, 0.106, 0.18) : x < 0.15 && max(abs(p.x), abs(p.y)) < 0.5 ? vec3(0.505, 0.028, 0.084) : vec3(0.95, 0.80, 0.84), vA);
+    #include <colorspace_fragment>
+    return;
+  }
   if (vShape < 0.5) d = length(p);
   else if (vShape < 1.5) d = (abs(p.x) + abs(p.y)) * 0.78;
   else if (vShape < 2.5) d = max(abs(p.x), abs(p.y)) * 0.9;
@@ -5689,12 +5688,13 @@ function syncFlights(S) {
   for (const F of S.flights) {
     live.add(F.id);
     let i = slotOf.get(F.id);
-    if (i == null) { if (!free.length) continue; i = free.pop(); slotOf.set(F.id, i); slotId[i] = F.id; writeSlot(i, F); dirty = true; }
+    if (i == null) { if (!free.length) continue; i = F.kind === 'fail' ? free.shift() : free.pop(); // later slots are drawn later: a failure's × lies on top where marks share a roof
+      slotOf.set(F.id, i); slotId[i] = F.id; writeSlot(i, F); dirty = true; }
     // a seek remakes the paths it keeps: same record id, new flight, so the slot is written again
     else if (slotF[i] !== F) { writeSlot(i, F); dirty = true; }
     else if (F._mst !== F.steady) { attrs.iStyle.setW(i, F.steady ? 1 : 0); F._mst = F.steady; dirty = true; }
   }
-  for (const [id, i] of slotOf) if (!live.has(id)) { attrs.iTime.setXYZW(i, -1e6, 1, 0, 0); attrs.iStyle.setW(i, 0); attrs.iRec.setX(i, -1e6); slotOf.delete(id); slotId[i] = null; slotF[i] = null; free.push(i); dirty = true; }
+  for (const [id, i] of slotOf) if (!live.has(id)) { attrs.iTime.setXYZW(i, -1e6, 1, 0, 0); attrs.iStyle.setW(i, 0); attrs.iRec.setX(i, -1e6); slotOf.delete(id); slotId[i] = null; slotF[i] = null; i > MAX / 2 ? free.unshift(i) : free.push(i); dirty = true; }
   if (dirty) for (const a of Object.values(attrs)) a.needsUpdate = true;
   const u = arcMesh.material.uniforms;
   u.uNow.value = S.animNow; u.uRM.value = S.rm ? 1 : 0; u.uSimT.value = S.t;
@@ -6064,12 +6064,11 @@ function transit(dt, t) {
 }
 
 // ---------- failure flags: one per place, up while a failure there is recent ----------
-// A small crimson flag rises out of the ground when something fails at its place, runs its cloth back up the pole at
-// each further failure, and sinks once the place has gone FAIL_HOLD simulated minutes without one (the timing lives in
-// App: p.vis). It marks without shouting: no number until you zoom in far enough to read one (hovering a flag gives the
-// count), and no flutter. The cloth is the failure paths' own colour, exactly, so flag, path and × read as one kind.
+// A small crimson flag rises out of the ground when something fails at its place and folds away a few seconds later, leaving the record's ×.
+// Zoomed in far enough to read its count it stands again, runs its cloth back up the pole at each further failure, and sinks once the place
+// has gone a while without one (when: city/fail-marks.js). No flutter, and hovering a flag gives the count.
 // It turns to face the camera so the cloth never goes edge-on.
-const FLAG = { pole: 0.3, w: 0.24, h: 0.16, red: H.REC.fail.mini, numPx: 26 };
+const FLAG = { pole: 0.3, w: 0.24, h: 0.16, numPx: 26 };
 let flagKit = null;
 function flagParts() {
   if (flagKit) return flagKit;
@@ -6101,7 +6100,7 @@ function pinMesh(p) {
 function paintFlag(o) {
   const c = o.cv.getContext('2d', { willReadFrequently: true }), w = o.cv.width, h = o.cv.height, notch = w * 0.17, s = String(o.n);
   c.clearRect(0, 0, w, h);
-  c.fillStyle = FLAG.red; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w - notch, h / 2); c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
+  c.fillStyle = o.red; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w - notch, h / 2); c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
   c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, 12, h); // the sleeve round the pole
   if (o.num) { c.fillStyle = '#fff'; c.font = `700 ${s.length < 3 ? 76 : s.length < 4 ? 60 : 46}px Figtree, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 6 + (w - notch - 6) / 2, h / 2 + 5); }
   o.tex.needsUpdate = true;
@@ -6186,23 +6185,26 @@ function syncPins(S) {
   for (const [k, o] of pinObjs) if (!S.pins.has(k)) { scene.remove(o.g); o.tex.dispose(); o.cloth.material.dispose(); pinObjs.delete(k); }
   // a little bigger zoomed out, a little smaller zoomed in, so they stay findable without crowding the close view
   const zk = Math.max(0.8, Math.min(1.3, Math.pow(1.1 / App.cam.zoom, 0.35)));
-  const clothPx = (FLAG.w * zk * Hh) / (2 * dist() * Math.tan((camera.fov * DEG) / 2));
+  const clothPx = (FLAG.w * zk * Hh) / (2 * dist() * Math.tan((camera.fov * DEG) / 2)), near = sm(FLAG.numPx - 6, FLAG.numPx + 2, clothPx);
+  const red = MVFail.cloth(S.dark), inView = (p) => { const q = project(flagV.set(p.x, Y0, p.z)); return q[2] < 1 && q[0] > 20 && q[0] < W - 20 && q[1] > 40 && q[1] < Hh - 20; };
+  MVFail.tick(S, 'mini', S.pins, inView);
   for (const [k, p] of S.pins) {
     let o = pinObjs.get(k);
-    if (!(p.vis > 0)) { if (o && o.shown) { o.g.visible = false; o.shown = false; } continue; }
+    const up = p.vis > 0 ? MVFail.up(S, 'mini', p, near) : 0;
+    if (!(up > 0.02)) { if (o && o.shown) { o.g.visible = false; o.shown = false; } continue; }
     if (!o) { o = pinMesh(p); pinObjs.set(k, o); }
     const num = clothPx >= (o.num ? FLAG.numPx - 3 : FLAG.numPx); // the count, once the cloth is big enough to carry it
-    if (o.n !== p.recs.length || o.num !== num) { o.n = p.recs.length; o.num = num; paintFlag(o); }
+    if (o.n !== p.recs.length || o.num !== num || o.red !== red) { o.n = p.recs.length; o.num = num; o.red = red; paintFlag(o); }
     if (!o.shown) { o.shown = true; o.g.visible = true; o.riseAt = S.animNow - p.born < 0.5 && !S.rm ? p.born : null; o.hoistAt = null; o.born = p.born; }
     else if (o.born !== p.born) { o.born = p.born; if (!S.rm) o.hoistAt = p.born; } // another failure here: the cloth runs back up
     const drop = (FLAG.pole + 0.03) * zk;
     const rise = o.riseAt == null ? 1 : easeOut((S.animNow - o.riseAt) / 0.5);
     const hoist = o.hoistAt == null ? 1 : easeOut((S.animNow - o.hoistAt) / 0.45);
-    o.lift.scale.setScalar(zk);
+    o.lift.scale.setScalar(zk * MVFail.SIZE * Math.max(0.05, up));
     o.lift.position.y = -drop * Math.min(1, 1 - rise + Math.pow(1 - p.vis, 1.6));
     o.lift.rotation.y = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
     o.cloth.position.y = FLAG.pole - 0.006 - (1 - hoist) * FLAG.pole * 0.45;
-    o.foot.visible = p.vis > 0.5 && rise > 0.5; o.foot.scale.setScalar(0.032 * zk);
+    o.foot.visible = p.vis > 0.5 && rise > 0.5; o.foot.scale.setScalar(0.032 * zk * MVFail.SIZE);
   }
 }
 // the flag under a screen point: the box round its cloth and pole, nearest the camera first
@@ -6450,6 +6452,7 @@ window.MiniView = {
   // o.quality: the view settings' quality level; Light draws the board's collar at 1024² instead of 2048²
   mount(container, o = {}) { if (o.quality) collarSize = o.quality === 'light' ? 1024 : 2048; if (!built) build(); el = container; el.appendChild(canvas); new ResizeObserver(resize).observe(el); resize(); },
   frame, onRecord, pickPlace, pickPin: flagAt,
+  _flags: () => [...pinObjs].filter(([, o]) => o.shown).map(([k, o]) => ({ key: k, k: o.lift.scale.x })), // the flags standing now, for the tests
   // Full scale is on screen: give back the picture's buffers and the shadow map. The next frame drawn makes them again
   rest() { if (!RT) return; for (const t of Object.values(RT)) t.dispose(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shadowSun.set(0, 0, 0); rested = true; },
   // the page is being left on a touch device: hand all the graphics memory back now (decision 3.96)

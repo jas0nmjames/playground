@@ -81,14 +81,15 @@ void main(){
     s = min(h, stop);
     if (h > stop) {
       float f = 1.0 - smoothstep(stop, stop + 0.55, h);
-      a = max(f, (iTime.w > 1.5 ? 0.8 : 0.9) * markOf());
+      // from above, a landed failure is marked by its place, below; at street level by its own ×
+      a = max(f, (iTime.w > 1.5 ? 0.8 * uStreet : 0.9) * markOf());
       if (iTime.w < 1.5) k = 0.62 + 0.38 * f;
-      if (isHover() && a > 0.02) { a = 1.0; k = 1.0; }
+      if (isHover() && markOf() > 0.02) { a = 1.0; k = 1.0; }
     }
   }
   if (h < 0.0 && steady < 0.5) a = 0.0;
   float shape = iStyle.y;
-  if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 4.0;
+  if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 6.0;
   else if (iTime.w > 1.5) shape = 0.0;
   vec4 vp = viewMatrix * vec4(arcAt(s), 1.0), c = projectionMatrix * vp;
   float hov = abs(iId - uHover) < 0.5 ? 1.35 : 1.0;
@@ -102,6 +103,13 @@ const headFS = `
 varying vec2 vUv; varying vec4 vColor; varying float vShape; varying float vA;
 void main(){
   vec2 p = vUv; float d; float inner = 0.6, outer = 0.86;
+  if (vShape > 5.5) { // a failure that has landed: a crimson × on a pale disc, so it reads on brick, grass and the night alike (decision 3.111)
+    float r = length(p); if (r > 0.98 || vA < 0.02) discard;
+    float x = min(abs(p.x - p.y), abs(p.x + p.y)) * 0.7071;
+    gl_FragColor = vec4(r > 0.8 ? vec3(0.055, 0.106, 0.18) : x < 0.15 && max(abs(p.x), abs(p.y)) < 0.5 ? vec3(0.505, 0.028, 0.084) : vec3(0.95, 0.80, 0.84), vA);
+    #include <colorspace_fragment>
+    return;
+  }
   if (vShape < 0.5) d = length(p);
   else if (vShape < 1.5) d = (abs(p.x) + abs(p.y)) * 0.78;
   else if (vShape < 2.5) d = max(abs(p.x), abs(p.y)) * 0.9;
@@ -115,29 +123,30 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-// flags: screen-sized, instanced. Parts: 0 pole, 1 cloth, 2 foot
+// flags, and the × each folds into (city/fail-marks.js): screen-sized, instanced. Parts: 0 pole, 1 cloth, 2 foot, 3 the ×
 const flagVS = `
 attribute vec2 aLoc; attribute vec2 aUv; attribute float aPart;
-attribute vec3 iPos; attribute float iSize; attribute vec4 iFlag; // vis, count cell (+ 100 at a bus stop), hoist, hover
-uniform vec2 uRes; uniform float uScale; uniform float uNum;
-varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide;
+attribute vec3 iPos; attribute vec3 iSize; attribute vec4 iFlag; // vis, count cell (+ 100 at a bus stop), hoist, hover
+uniform vec2 uRes; uniform float uScale; uniform float uNum; uniform float uMarkR;
+varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide; varying float vMark;
 void main(){
   vec4 c = projectionMatrix * viewMatrix * vec4(iPos, 1.0);
-  float k = uScale * iSize * (1.0 + 0.25 * iFlag.w); // iSize: 1 from above; at street level, the size of a real flag at that distance
+  float k = uScale * iSize.x * (1.0 + 0.25 * iFlag.w); // iSize.x: the flag, 1 for a full one from above and at street level the size of a real one at that distance; iSize.y and z: how strong its × is, and its size
   vBus = step(99.5, iFlag.y); vWide = 1.0 + 0.5 * vBus * uNum; // a missed bus's cloth is longer when it carries the bus and the count
   vec2 loc = aLoc; if (aPart == 1.0) loc.x = 1.0 + (loc.x - 1.0) * vWide;
   loc *= k;
   float lift = 1.0 - iFlag.x; // a flag that is going down sinks into the ground
   loc.y -= lift * 30.0 * k;
   if (aPart == 1.0) loc.y -= (1.0 - iFlag.z) * 9.0 * k; // the cloth runs back up the pole at each further failure
+  if (aPart == 3.0) loc = iSize.y > 0.02 ? aLoc * uMarkR * iSize.z * uScale * (1.0 + 0.25 * iFlag.w) : vec2(0.0);
   c.xy += loc * 2.0 / uRes * c.w;
   if (c.w < 0.01) c.xy = vec2(9e3);
-  vUv = aUv; vPart = aPart; vVis = iFlag.x; vCell = iFlag.y - 100.0 * vBus; vHov = iFlag.w;
+  vUv = aUv; vPart = aPart; vVis = iFlag.x; vMark = iSize.y; vCell = iFlag.y - 100.0 * vBus; vHov = iFlag.w;
   gl_Position = c;
 }`;
 const flagFS = `
 uniform sampler2D tNum; uniform sampler2D tBus; uniform float uNum; uniform vec3 uRed;
-varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide;
+varying vec2 vUv; varying float vPart; varying float vVis; varying float vCell; varying float vHov; varying float vBus; varying float vWide; varying float vMark; uniform float uDark;
 void main(){
   vec4 o = vec4(0.0);
   if (vPart < 0.5) o = vec4(0.81, 0.82, 0.84, 1.0);
@@ -154,7 +163,17 @@ void main(){
       float a = texture2D(tNum, vec2(uv.x, 1.0 - uv.y)).a; o.rgb = mix(o.rgb, vec3(1.0), a);
     }
     if (x < 0.04 || vUv.y < 0.06 || vUv.y > 0.94) o.rgb = vec3(0.055, 0.106, 0.18);
-  } else { o = vec4(0.055, 0.106, 0.18, 0.55); }
+  } else if (vPart < 2.5) o = vec4(0.055, 0.106, 0.18, 0.55);
+  else {
+    vec2 p = vUv * 2.0 - 1.0; float r = length(p), x = min(abs(p.x - p.y), abs(p.x + p.y)) * 0.7071, w = fwidth(r); if (r > 1.0) discard;
+    float arm = (1.0 - smoothstep(0.13 - w * 0.5, 0.13 + w * 0.5, x)) * step(max(abs(p.x), abs(p.y)), 0.46);
+    vec3 face = mix(vec3(0.98, 0.90, 0.92) * (1.0 - 0.25 * uDark), vec3(0.505, 0.028, 0.084), arm); // the map's crimson on a pale disc, a little dimmer at night
+    o = vec4(mix(face, vec3(0.055, 0.106, 0.18), smoothstep(0.80 - w * 0.5, 0.80 + w * 0.5, r)), vMark * (1.0 - smoothstep(1.0 - w, 1.0, r)));
+    if (o.a < 0.02) discard;
+    gl_FragColor = o;
+    #include <colorspace_fragment>
+    return;
+  }
   o.a *= smoothstep(0.0, 0.25, vVis);
   if (o.a < 0.02) discard;
   gl_FragColor = o;
@@ -233,11 +252,11 @@ export function makeRecords(scene, view) {
 
   // ---- flags ----
   const FMAX = 6000;
-  const fi = { iPos: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 3), 3), iFlag: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 4), 4), iSize: new THREE.InstancedBufferAttribute(new Float32Array(FMAX).fill(1), 1) };
+  const fi = { iPos: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 3), 3), iFlag: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 4), 4), iSize: new THREE.InstancedBufferAttribute(new Float32Array(FMAX * 3).fill(1), 3) };
   fi.iPos.setUsage(THREE.DynamicDrawUsage); fi.iFlag.setUsage(THREE.DynamicDrawUsage); fi.iSize.setUsage(THREE.DynamicDrawUsage);
   const loc = [], uv = [], part = [], fidx = [];
   const addQ = (x0, y0, x1, y1, p) => { const b = loc.length / 2; loc.push(x0, y0, x1, y0, x1, y1, x0, y1); uv.push(0, 0, 1, 0, 1, 1, 0, 1); part.push(p, p, p, p); fidx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
-  addQ(-5, -3, 5, 3, 2); addQ(-1, 0, 1, 36, 0); addQ(1, 36, 27, 20, 1);
+  addQ(-5, -3, 5, 3, 2); addQ(-1, 0, 1, 36, 0); addQ(1, 36, 27, 20, 1); addQ(-1, -1, 1, 1, 3);
   // the cloth's quad runs from its top edge (v 0, y 36) down to its bottom (v 1, y 20)
   const flagGeo = new THREE.InstancedBufferGeometry();
   flagGeo.setIndex(fidx); flagGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Array(loc.length / 2 * 3).fill(0), 3));
@@ -251,29 +270,35 @@ export function makeRecords(scene, view) {
   // the bus on a missed bus's flag
   const bc = document.createElement('canvas'); bc.width = bc.height = 64; const bx = bc.getContext('2d'); bx.translate(32, 34); bx.scale(3.2, 3.2); bx.fillStyle = '#fff'; bx.fill(new Path2D(MVPlan.BUS_PATH));
   const busTex = new THREE.CanvasTexture(bc); busTex.minFilter = THREE.LinearFilter; busTex.generateMipmaps = false;
-  const fu = { uRes: uni.uRes, uScale: { value: 1 }, tNum: { value: numTex }, tBus: { value: busTex }, uNum: { value: 0 }, uRed: { value: col(H.REC.fail.mini) } };
+  const fu = { uRes: uni.uRes, uScale: { value: 1 }, tNum: { value: numTex }, tBus: { value: busTex }, uNum: { value: 0 }, uRed: { value: col(H.REC.fail.mini) }, uDark: { value: 0 }, uMarkR: { value: 8 } }; // uMarkR: the ×'s radius in screen px, before the flags' own scale
   const flagMesh = new THREE.Mesh(flagGeo, new THREE.ShaderMaterial({ uniforms: fu, vertexShader: flagVS, fragmentShader: flagFS, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
   flagMesh.frustumCulled = false; flagMesh.layers.set(1); flagMesh.renderOrder = 32; scene.add(flagMesh);
   let shown = [], hoverPin = null;
-  // From above, a flag is one size on the screen and shows through everything. On the street (view.street(), 0 above 40 m to 1 at 12 m) it is a
+  // From above, a flag is one size on the screen and shows through everything. It stands where something has just failed and within NEAR of the eye;
+  // elsewhere its place shows a × for as long (city/fail-marks.js). On the street (view.street(), 0 above 40 m to 1 at 12 m) it is a
   // real flag, FLAG_M tall, at its building's door or its bus stop: smaller further away, and hidden by the buildings in front of it. Between the
   // two heights each flag moves from one to the other. A hidden flag is still counted: the failure totals never come from what is drawn.
-  const FLAG_M = 3.4, FLAG_PX = 36, FLAG_FAR = 400, mixN = (a, b, t) => a + (b - a) * t;
+  const FLAG_M = 3.4, FLAG_PX = 36, FLAG_FAR = 400, NEAR = 560, NEAR_FADE = 60, mixN = (a, b, t) => a + (b - a) * t, clamp01 = (x) => Math.max(0, Math.min(1, x));
   const zoomK = (camH) => (camH > 3000 ? 0.7 : 1.15);
-  function placeFlag(p, st, base) { // sets p._at = [x, y, z] and p._k, its size next to a flag seen from above
-    if (!st) { p._at = [p.x, 4, p.z]; p._k = 1; p._d = 0; return; }
+  function placeFlag(p, S, st, base, eye) { // sets p._at = [x, y, z], p._k, its flag's size next to a full one seen from above, and p._m and p._ms, how strong its × is and its size
+    const d = Math.hypot(p.x - eye[0], eye[1], p.z - eye[2]), low = clamp01((eye[1] / d - 0.06) / 0.2), up = MVFail.up(S, 'full', p, clamp01(1 - (d - NEAR) / NEAR_FADE));
+    const k = clamp01(up * 2 - 1) * MVFail.SIZE; // one folds away before the other opens
+    p._m = clamp01(1 - up * 2) * (1 - st) * MVFail.mark(S, p); p._ms = 0.6 + 0.4 * low; // seen at a low angle, far ×s crowd along the horizon, so they are smaller there
+    if (!st) { p._at = [p.x, 4, p.z]; p._k = k; p._d = 0; return; }
     const q = view.streetPin(p), real = q.clear && q.d < FLAG_FAR ? Math.min(1.6, Math.max(0.3, (FLAG_M * q.pxPerM) / (FLAG_PX * base))) : 0;
-    p._at = [mixN(p.x, q.x, st), mixN(4, 0.1, st), mixN(p.z, q.z, st)]; p._k = mixN(1, real, st); p._d = q.d;
+    p._at = [mixN(p.x, q.x, st), mixN(4, 0.1, st), mixN(p.z, q.z, st)]; p._k = mixN(k, real, st); p._d = q.d;
   }
   function syncFlags(S, camH) {
     const pins = MVPlan.addr ? MVPlan.syncPins(S) : new Map(), st = view.street(), base = zoomK(camH);
-    let n = 0; shown = [];
-    for (const p of pins.values()) if (p.vis > 0) { placeFlag(p, st, base); if (p._k > 0.02) shown.push(p); }
-    if (st) shown.sort((a, b) => b._d - a._d); // nearer flags are drawn over further ones
+    let n = 0; shown = []; const eye = window.FullView.eye(), [W, Hh] = view.size();
+    MVFail.tick(S, 'full', pins, (p) => { const q = view.project(p.x, 4, p.z); return q[2] < 1 && q[0] > 20 && q[0] < W - 20 && q[1] > 40 && q[1] < Hh - 20; });
+    fu.uRed.value.set(MVFail.cloth(S.dark)); fu.uDark.value = S.dark || 0;
+    for (const p of pins.values()) if (p.vis > 0) { placeFlag(p, S, st, base, eye); if (p._k > 0.02 || p._m > 0.02) shown.push(p); }
+    shown.sort((a, b) => (st ? b._d - a._d : a._k - b._k)); // on the street, nearer flags are drawn over further ones; from above, flags over ×s
     if (shown.length > FMAX) shown.length = FMAX;
     for (const p of shown) {
       const hoist = S.rm || S.animNow - p.born > 0.45 ? 1 : (S.animNow - p.born) / 0.45;
-      fi.iPos.setXYZ(n, p._at[0], p._at[1], p._at[2]); fi.iSize.setX(n, p._k);
+      fi.iPos.setXYZ(n, p._at[0], p._at[1], p._at[2]); fi.iSize.setXYZ(n, p._k > 0.02 ? p._k : 0, p._m, p._ms);
       const c = p.recs.length;
       fi.iFlag.setXYZW(n, p.vis * (S.rm ? 1 : Math.min(1, (S.animNow - p.born + 0.6) / 0.5)), (c > 99 ? 0 : c) + (p.stop ? 100 : 0), hoist, hoverPin === p ? 1 : 0);
       n++;
@@ -287,6 +312,7 @@ export function makeRecords(scene, view) {
     for (const p of shown) {
       if (p.vis < 0.5) continue;
       const q = view.project(p._at[0], p._at[1], p._at[2]); if (q[2] > 1) continue;
+      if (p._k < 0.3) { const d = Math.hypot(px - q[0], py - q[1]); if (p._m > 0.12 && d < 16 && d < bd) { bd = d; best = p; } continue; } // only its × shows
       const k = p._k, up = Math.max(26, 26 * k), dx = px - q[0], dy = py - q[1] + 20 * k; // the box round pole and cloth, never smaller than a finger's
       if (dx > -10 && dx < Math.max(p.stop ? 48 : 32, (p.stop ? 48 : 32) * k) && dy > -up && dy < up) { const d = Math.hypot(dx - 10 * k, dy); if (d < bd) { bd = d; best = p; } }
     }
@@ -294,9 +320,9 @@ export function makeRecords(scene, view) {
   }
   return {
     sync(S, camH) { syncFlights(S); syncStreet(); syncFlags(S, camH); },
-    marked: (F) => F.steady || !(uni.uStreet.value > 0.5) || F._seen !== false, // whether its end mark is drawn, for pointing at it
+    marked: (F) => F.steady || (uni.uStreet.value > 0.5 ? F._seen !== false : F.kind !== 'fail'), // whether its end mark is drawn, for pointing at it
     pathPoint(F, s) { if (!MVPlan.addr) return [-1e4, -1e4]; const q = view.project(worldAt(F, s).x, worldAt(F, s).y, worldAt(F, s).z); return [q[0], q[1]]; },
-    shownFlags: () => shown.map((p) => ({ key: p.key, at: p._at, k: p._k, d: p._d, n: p.recs.length })), // tests
+    shownFlags: () => shown.map((p) => ({ key: p.key, at: p._at, k: p._k, m: p._m, d: p._d, n: p.recs.length })), // tests
     pickPin, setHover(p) { hoverPin = p; },
     clear() { for (const [id, i] of slotOf) { inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iRec.setX(i, -1e6); slotF[i] = null; free.push(i); } slotOf.clear(); for (const a of Object.values(inst)) a.needsUpdate = true; },
     meshes: [arcMesh, headMesh, flagMesh],

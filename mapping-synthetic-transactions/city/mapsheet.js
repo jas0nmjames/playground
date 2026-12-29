@@ -503,7 +503,7 @@ body.mv-page #scene { cursor:default; }
     if (q) for (let i = 0; i <= 16; i++) pts.push(cpt(q, (stop * i) / 16)); else pts.push(p0);
     const put = (x, y, r, col2, shape, ring) => { c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, r + 1.8, 0, 7); c.fill(); head(c, shape, x, y, r, col2, PAPER); };
     let endXY = at(stop);
-    if (F.kind === 'fail' && (h >= stop || steady)) { const [x, y] = endXY; c.globalAlpha = (hov ? 1 : Math.max(fade, 0.8 * mark)) * dim; head(c, 'x', x, y, 5, col); c.globalAlpha = 1; }
+    if (F.kind === 'fail' && (h >= stop || steady)) { const [x, y] = endXY; c.globalAlpha = (hov || steady ? 1 : fade) * dim; head(c, 'x', x, y, 5, col); c.globalAlpha = 1; } // once its path has gone, its place's own mark stands for it
     else if (steady) { const [x, y] = endXY; c.globalAlpha = dim; put(x, y, 4.3, col, st.head); c.globalAlpha = 1; }
     else if (landed) { const [x, y] = endXY, r = hov ? 7.5 : 4.4 + 1.8 * fade; c.globalAlpha = (hov ? 1 : 0.9 * mark) * dim; put(x, y, r * 0.75, col, st.head); c.globalAlpha = 1; }
     else if (h >= 0) { const [x, y] = at(hh); endXY = [x, y]; c.globalAlpha = dim; put(x, y, hov ? 5.5 : 4.3, col, st.head); c.globalAlpha = 1; }
@@ -515,10 +515,12 @@ body.mv-page #scene { cursor:default; }
     c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
     const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x, y); c.fillStyle = PIN; c.fillText(t, x, y);
   }
-  function drawPin(c, p) {
-    const held = p.key === heldPin, vis = held ? 1 : p.vis; // a pin picked from the list stays up while it's picked
-    if (!(vis > 0)) return;
-    const x = sx(p.x), y = sy(p.z); if (x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
+  // Zoomed in, a place's failures are a triangle (or the bus sign) with their count; further out they are a small ×, as in the city (city/fail-marks.js)
+  function drawPin(c, p, S) {
+    const held = p.key === heldPin, x = sx(p.x), y = sy(p.z); if (!(held || p.vis > 0) || x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
+    const up = held ? 1 : MVFail.up(S, 'sheet', p, clamp((V.k - 0.3) / 0.1, 0, 1)), vis = held ? 1 : p.vis * up; // a pin picked from the list stays up while it's picked
+    if (up < 1) { c.globalAlpha = MVFail.mark(S, p) * (1 - up); c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); head(c, 'x', x, y, 3.6, PIN); c.globalAlpha = 1; }
+    if (!(vis > 0.02)) return;
     const small = V.k < 0.06, s = small ? 0.6 : 1;
     c.globalAlpha = vis;
     if (held) { for (const [w, col] of [[6, PAPER], [3, ORANGE]]) { c.beginPath(); c.arc(x, y - 1, p.stop ? 18 : 15, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
@@ -542,7 +544,8 @@ body.mv-page #scene { cursor:default; }
     drawn = []; stat.paths = 0;
     if (!C || !MVPlan.addr || !H() || !H().records) { stat.failures = 0; return; }
     const pins = MVPlan.syncPins(S); let f = 0;
-    for (const p of pins.values()) { f += p.recs.length; drawPin(c, p); }
+    MVFail.tick(S, 'sheet', pins, (p) => { const x = sx(p.x), y = sy(p.z); return x > 20 && x < W - 20 && y > 40 && y < Hh - 20; });
+    for (const p of pins.values()) { f += p.recs.length; drawPin(c, p, S); }
     stat.failures = f;
     const fl = S.flights || [];
     for (const F of fl) if (F.id !== hoverId && drawFlight(c, F, S)) stat.paths++;
@@ -727,7 +730,7 @@ body.mv-page #scene { cursor:default; }
   ];
   function keyHTML() {
     const Hn = H(), recs = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'].map((k) => `<div>${Hn.keyLine(k, 'map')}<span>${esc(Hn.REC[k].label)}</span></div>`).join('');
-    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
+    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place, up close</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
     return `<h3>The day’s records</h3>${recs}${pin}<h3>The map</h3>${SYM_ROWS.map((r) => `<div>${r[1]}<span>${r[2]}</span></div>`).join('')}`;
   }
   function build() {

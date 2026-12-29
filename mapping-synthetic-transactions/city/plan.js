@@ -248,14 +248,12 @@
   P.failPlace = (r) => P.recordEnds(r).place || 'OUT';
 
   // ---------- failure flags keyed by plan building ----------
-  // The same hold rules as the Miniature's flags (decision 3.9): up while a failure there is recent, down after
-  // FAIL_HOLD simulated minutes (never sooner than FAIL_HOLD_SEC real seconds), counts kept for the whole day.
+  // The same rules as the Miniature's (city/fail-marks.js): marked while a failure there is recent, counts kept for the whole day.
   // pins: Map building id or stop key → { key, stop, x, z, recs, last, born, vis, downAt }. Every failure is counted; none is sampled.
   const PIN = { cur: 0, recs: null, map: new Map() };
   P.pins = PIN.map;
   P.syncPins = (S) => {
     if (!P.addr || !window.H || !H.records) return PIN.map;
-    const HOLD = 8, HOLD_SEC = 4, DOWN = 0.7;
     const add = (r, live) => {
       const e = P.recordEnds(r), key = e.place || 'OUT';
       let p = PIN.map.get(key);
@@ -269,14 +267,10 @@
       PIN.map.clear(); PIN.recs = H.records; PIN.cur = 0;
       const n = S.idx; for (let i = 0; i < n; i++) if (H.records[i]._vk === 'fail') add(H.records[i], false);
       PIN.cur = n;
-      for (const p of PIN.map.values()) p.downAt = S.t - p.last < HOLD ? null : -1e9;
+      for (const p of PIN.map.values()) p.downAt = S.t - p.last < MVFail.HOLD ? null : -1e9;
     }
     for (; PIN.cur < S.idx; PIN.cur++) { const r = H.records[PIN.cur]; if (r._vk === 'fail') add(r, S.playing && S.t - r._t < 3); }
-    for (const p of PIN.map.values()) {
-      if (S.t - p.last < HOLD || S.animNow - p.born < HOLD_SEC) { p.downAt = null; p.vis = 1; continue; }
-      if (p.downAt == null) p.downAt = S.animNow;
-      p.vis = S.rm ? 0 : Math.max(0, 1 - (S.animNow - p.downAt) / DOWN);
-    }
+    for (const p of PIN.map.values()) MVFail.clock(S, p);
     return PIN.map;
   };
   P.failureTotal = () => { let n = 0; for (const p of PIN.map.values()) n += p.recs.length; return n; };
