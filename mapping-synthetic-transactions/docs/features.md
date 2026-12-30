@@ -70,7 +70,7 @@ Government services and unpaid labor are records too. On the baseline day, more 
 
 ![The Miniature around noon with its names on chips: Flows opens and shows Records, ribbons run between the six districts as the board is zoomed out, and the folded-map button then opens the printed map sheet of Downtown over the city.](../readme-media/01-city.gif)
 
-**Going between them.** Zoom the Miniature all the way in and “See this street in Full scale” takes you to that street; “Back to the Miniature” returns you to where you were. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on.
+**Going between them.** Zoom the Miniature all the way in and “See this street in Full scale” takes you to that street; “Back to the Miniature” returns you to where you were. The clock, the day, the speed, the filters and whatever is open come with you, and the other city aims at the same part of town: choose a household in Full scale and the Miniature rings the home that stands for it ("This home stands for 150 households, including H00002"). Sound is off until you turn it on: a quiet city, and a pluck for each record. In Full scale it is the place you're in, with the cars and buses near you, each on its own side, the river, the leaves, and birds or crickets by the date and the hour, all growing distant as you rise ([3.114](../story/decisions.md#3114-in-full-scale-you-hear-the-place-you-stand-in)).
 
 <!-- /more -->
 

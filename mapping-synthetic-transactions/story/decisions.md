@@ -1087,6 +1087,27 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Pictures and recordings made before this show the older totals.
 - **Who:** Jason, by choosing between two options for each, after the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)) raised them. **When:** 2026-12-30.
 
+### 3.114 In Full scale you hear the place you stand in
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Sound in Full scale follows the camera, and there is more of it than in the Miniature. Until now it kept whatever mix the Miniature's zoom had left, on a street or 4 km up. Now:
+  - **What moves near you** is heard one by one: the six nearest cars and buses on your street, each on its own side and fading as it goes, a bus letting go of its air as it stops, and the steps of the three people nearest you.
+  - **Where you are** sets the rest: the streets around by their kind, a fast road from up to 1.6 km off, the river or the creek, leaves, wind, and voices where people are out.
+  - **When it is** counts too: birds sing most at the day's own sunrise, cicadas buzz on a summer afternoon, crickets after dark, and none of them in January. A storm brings wind and snow muffles the street.
+  - **How high you are:** clear and close on the street, dull and distant from above.
+  - **Records** sound from where they happen, the near ones louder. Every one is still heard ([3.7](#37-sound-off-by-default-mix-a)).
+- **Why:** Jason expected Full scale to sound richer than the Miniature, since you stand in it.
+- **How:** `city/ear.js` works out what is around the camera from the city plan and the date; `sound.js` makes the sounds, still all in the browser with no recordings. How busy the day is still comes from its records. The levels themselves are a look, like the background crowd's ([3.68](#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)): no source says how loud a street is, and nothing counts them.
+- **Unchanged:** Sound starts off. The background never speeds up with playback: from 10× up, single cars blend into it. The Miniature's mix is the same, except that its birds now follow the day's own sunrise, and another day's traffic is picked up when you change the day.
+- **Cost:** Balanced by measurement, not by ear: the levels were compared in rendered clips from 13 places.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). Claude chose the sounds. **When:** 2026-12-30.
+
+### 3.115 Streets keep clear of the building across a section's edge
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Full scale draws the city in 300 m sections, and a building belongs to the section its middle is in. The lamps, back yards, back walls, fences and sheds of one section now also keep clear of the buildings that stand just across its edge. Before, they could end up inside one: 128 buildings had something of the next section's in them. Nine still do, all of them a tree's crown against a wall or flat ground cover, which happens within a section too.
+- **How:** No new plan file was needed. The file that draws the distant city (`far.json`, [3.83](#383-the-far-city-comes-from-one-file)) already lists every building's footprint and is read before any section is drawn, so the order in which sections arrive changes nothing.
+- **Unchanged:** The plan, every building, and Light, which draws none of this.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -1159,6 +1180,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Helps beside the frictions with no switch (A) and a two-column ledger in place of the stack (C), in the wireframe lab `labs/lens-what-helped/`; a separate `helped.json`.
 - **Cost:** Figures are national, not Medianville's, and the sheet says so. The stack is still cramped on phones (a later task).
 - **Who:** Jason. **When:** 2026-12-16.
+- *Revised 2026-12-30:* most helped entries say who was left out, not all, and the lens now says so ([4.17](#417-most-of-what-helped-says-who-it-left-out-and-the-lens-says-most)).
 
 ---
 
@@ -1211,6 +1233,12 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** In Full scale the lens opens beside the record ([4.15](#415-in-full-scale-the-lens-opens-beside-the-live-city)), so a visitor can see both. Changing the records instead would renumber them and void the 320 hand-written texts.
 - **Tests:** The simulator reads a block's `select` and each pattern's `match`, never the words. `test_blocks.py` and `test_stable_blocks.py` now leave out a pattern's `example`, which is text for the lens; everything the tagger reads is still compared with every published day.
 - **Who:** Claude checked and proposed; Jason reviews the wording. **When:** 2026-12-29.
+
+### 4.17 Most of what helped says who it left out, and the lens says "most"
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** The lens said every "helped" entry says who it left out. Four don't: Larkin's church savings circles and its new arrivals after 1965, Dunmore's state help with Medicare premiums, and the church ride lists at Route 9. The lens and the pages for agents now say "most". The entries themselves are unchanged.
+- **Considered:** Writing the missing lines.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
 
 ## 5. Data access and the repo
 
