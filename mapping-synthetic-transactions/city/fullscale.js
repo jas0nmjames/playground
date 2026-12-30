@@ -924,6 +924,7 @@ const FullView = {
   },
   // the way back up from the street: the camera rises over where the eye stands, looking down the way it was facing (a cut with a short crossfade under reduced motion)
   eye() { placeCamera(); const q = V.camera.position; return [q.x, q.y, q.z]; }, // where the camera itself is (getCam's x, z is the point it looks at)
+  around: (R, out = []) => { if (!V.movers) return out; const e = eyeXZ(); return V.movers.around(e[0], e[1], R, out); }, // the cars, buses and people near the eye, for the sound
   isStreet: () => V.cam.h < HLOW - 2,
   streetName() { const e = eyeXZ(), s = nearStreet(e[0], e[1], 60); return s ? s.name : ''; }, // for screen readers, while walking
   backUp() {

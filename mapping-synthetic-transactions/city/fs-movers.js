@@ -622,6 +622,14 @@ export function makeMovers(scene, view, env) {
     setCrowd(on) { CROWD.on = !!on; },
     crowdOn: () => CROWD.on,
     crowdList: () => crowdLive.map((m) => ({ own: m.key < 0, x: +m.x.toFixed(1), z: +m.z.toFixed(1), d: +m.dist.toFixed(1) })),
+    // who is moving within R of the eye, for the sound (city/ear.js): cars, buses, and people with the metres they have walked
+    around(ex, ez, R, out) {
+      const add = (id, kind, m) => { if (Math.abs(m.x - ex) < R && Math.abs(m.z - ez) < R) out.push({ id, kind, x: m.x, z: m.z, d: m.d || 0 }); };
+      for (const m of S0.live) if (!m.gone && !m.done && m.x !== undefined) add(m.id, m.r._mk === 1 ? 'walk' : 'car', m);
+      for (const m of buses.list()) add('b' + m.id, 'bus', m);
+      for (const m of crowdLive) add(m.look, 'walk', m); // a figure of the crowd keeps its look
+      return out;
+    },
     // for each car whose line is built and that parks short of its door: how far its parked spot is from where its walk starts (m), and
     // when it parks against when the walk starts (minutes)
     parkDebug() {
