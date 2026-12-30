@@ -62,6 +62,7 @@ export function makeEnv(renderer, scene, sky) {
   const envScene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); let rt = null, at = -1e9, real = -1e9, dead = false;
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), sky.mat));
   return {
+    redo() { at = real = -1e9; dead = false; }, // the picture is gone (a lost graphics context): draw it at the next frame
     update(t, now = performance.now()) {
       const d = Math.abs(t - at);
       if (dead || d <= 5 || (d < 60 && now - real < ENV_GAP)) return; at = t; real = now;
