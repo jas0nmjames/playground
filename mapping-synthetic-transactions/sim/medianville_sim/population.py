@@ -16,7 +16,7 @@ class Person:
                  "student", "school", "grade", "meal", "wallet", "cashpref", "nrx", "esrd", "home_care", "mode", "wfh",
                  "works", "busy", "free", "wake", "bed", "gig", "smoker", "dental", "wd", "seasonal", "garnish",
                  "sloan", "cared_by", "medigap", "inpatient", "bnpl", "absent", "k401", "prem", "lunch", "shift", "cm", "night", "psl",
-                 "fte", "title", "practice")
+                 "fte", "title", "practice", "earlier")
 
     def __init__(self, pid, hh, age, sex, rel):
         self.pid, self.hh, self.age, self.sex, self.rel = pid, hh, age, sex, rel
@@ -32,6 +32,7 @@ class Person:
         self.vet = False
         self.psl = False   # access to paid sick leave (v2; set by assign_sick_leave)
         self.ss, self.ss_type, self.ss_cohort = 0.0, None, None
+        self.earlier = 0.0          # earned earlier in the year, not working now (moneyfits.py)
         self.ssi = self.pension = self.ui = self.va = self.inv = self.income = 0.0
         self.student = self.school = self.grade = self.meal = None
         self.wallet = None
@@ -57,7 +58,7 @@ class Household:
                  "snap_day", "wic", "wic_day", "tanf", "tanf_day", "subsidized", "mortgage", "escrow", "hoa", "ev", "gq",
                  "fragile", "landlord", "rent_day", "head", "adults", "kids", "pov_ratio", "cs", "util_incl", "gasheat",
                  "washer", "mobile_home", "ccdf", "liheap", "pets", "snap_bal", "wic_bal", "flags", "late_rent", "facility", "tloan",
-                 "credit", "has_card", "liquid", "assets")
+                 "credit", "has_card", "liquid", "assets", "nest", "support", "taxes")
 
     def __init__(self, hid, district, htype):
         self.hid, self.district, self.htype = hid, district, htype
@@ -76,6 +77,7 @@ class Household:
         self.head, self.adults, self.kids = None, [], []
         self.pov_ratio = 1.0
         self.credit, self.has_card, self.liquid, self.assets = 1.0, None, 1.0, None      # simulator v3 (people_v3.money)
+        self.nest, self.support, self.taxes = None, 0.0, 0.0      # savings that pay, regular help a month, property tax a month (moneyfits.py)
         self.util_incl = self.gasheat = self.washer = self.mobile_home = self.ccdf = self.liheap = False
         self.pets = 0
         self.snap_bal = self.wic_bal = 0.0
@@ -702,6 +704,10 @@ def build_population(sim):
             if p.ss_type == "social_security_retirement":
                 p.ss = round(min(5180, p.ss * k), 2)
 
+    if sim.cfg.get("MONEY_FITS"):
+        from . import moneyfits
+        moneyfits.incomes(sim, HH)
+
     # ---------- 7. household roll-up: income, poverty, ALICE
     for H in HH:
         H.head = H.members[0]
@@ -712,8 +718,8 @@ def build_population(sim):
         if H.htype == "single_parent" and rng.random() < .31:
             H.cs = rng.choice([180, 260, 340, 420, 520, 640, 800]) * rng.uniform(.9, 1.1)
         for p in H.members:
-            p.income = p.wage + 12 * (p.ss + p.ssi + p.pension + p.ui + p.va + p.inv)
-        H.income = sum(p.income for p in H.members) + 12 * H.cs
+            p.income = p.wage + p.earlier + 12 * (p.ss + p.ssi + p.pension + p.ui + p.va + p.inv)
+        H.income = sum(p.income for p in H.members) + 12 * H.cs + 12 * H.support
         n = len(H.members)
         pov = POVERTY_BASE + POVERTY_STEP * (n - 1)
         H.pov_ratio = H.income / pov
@@ -859,7 +865,8 @@ def build_population(sim):
                 H.notes.append("subsidized_housing")
             else:
                 if rent > .72 * mi:
-                    rent = max(380, .72 * mi * rng.uniform(.85, 1.0)) if mi > 0 else 380
+                    low = .45 * rent if sim.cfg.get("MONEY_FITS") else 380      # an older or shared place; $380 for everyone before
+                    rent = max(low, .72 * mi * rng.uniform(.85, 1.0)) if mi > 0 else low
                 H.landlord = rng.choice(landlords[d] or landlords["D1"])
             H.housing_cost = rent
             H.util_incl = rng.random() < (.30 if d == "D1" else .12)

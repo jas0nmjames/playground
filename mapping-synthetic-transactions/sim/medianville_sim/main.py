@@ -8,7 +8,7 @@ from .orgs import build_orgs, index_orgs
 from .population import build_population
 from .finance import build_finance
 from .mapmiles import Geo
-from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, oneplace, people_v3, trust
+from . import day_a, day_b, day_c, day_e, help_gaps, help_jobs, jobs, moneyfits, oneplace, people_v3, trust
 
 
 def build(cfg, log=print):
@@ -39,6 +39,8 @@ def build(cfg, log=print):
         people_v3.ways_to_work(sim)
         people_v3.associations(sim, sim.households, sim.geo.hood if sim.geo is not None else {})
         people_v3.money(sim, sim.households)
+        if cfg.get("MONEY_FITS"):
+            moneyfits.owner_costs(sim, sim.households)
     build_finance(sim)
     log("  finance: %d wallets, %d recurring obligations (%.1fs)" % (len(sim.wallets), sim.n_bills, time.time() - t0))
     if not v3:

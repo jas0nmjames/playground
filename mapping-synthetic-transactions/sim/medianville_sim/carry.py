@@ -17,6 +17,8 @@ import math
 import os
 import random
 
+from .moneyfits import hourly
+
 LINK_COLS = ["record_id", "chain", "chain_id", "step", "account_id", "household_id", "earlier_date", "earlier_record_id", "note"]
 
 
@@ -650,7 +652,7 @@ def reconnect(c, sim, T, H, P, t):
                  ctx=dict(org=org.name, what=what, days=days))
     back = c.link(i, "utility_shutoff", T["id"], "reconnected", W=H.wallets[0], earlier=T["last"], note="%d days without %s" % (days, what))
     if home and P.works and P.wage and P.wsched != "fixed" and c.crng.random() < .5:
-        lost = round(4 * P.wage / 2080.0, 2)
+        lost = round(4 * hourly(sim, P), 2)
         j = sim.emit(t, "failed_attempt", "work", "late_or_missed_shift", P, H, P, P.org if P.org is not None else "", gross=lost, tmin=240, outcome="partial",
                      fr=("schedule_volatility", "wait"), lens=("labor", "housing"), related=i,
                      ctx=dict(hrs=4, lost="%.2f" % lost, why="someone had to be home for the gas technician"))

@@ -1,6 +1,7 @@
 """Household day, part C: school, public services, money services, unpaid work, and things that go wrong."""
 import math
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, MORN, AFT
+from .moneyfits import hourly
 from .day_a import push, subtract
 from . import mapmiles, oneplace
 from .day_b import errand, online, bus_ride, inc, other_way
@@ -132,7 +133,7 @@ def pre_day(sim):
         for p in ev["jurors"]:
             seated = rng.random() < .3
             end = 990 if seated else rng.randint(690, 800)
-            lost = round((end - 495) / 60.0 * p.wage / 2080.0, 2) if (p.works and (p.wsched != "fixed" or p.wage < 40000)) else 0.0
+            lost = round((end - 495) / 60.0 * hourly(sim, p), 2) if (p.works and (p.wsched != "fixed" or p.wage < 40000)) else 0.0
             p.works, p.shift, p.busy, p.lunch, p.night = False, [], [], None, False
             p.wake, p.bed = 380, 1340
             p.free = ([[720, 765]] if seated else []) + [[end + 35, 1320]]
@@ -153,7 +154,7 @@ def pre_day(sim):
             continue        # a relative or neighbor watches the child; the parent works as planned (SICK_CHILD_COVER)
         unpaid = not a.psl   # NCS March 2026 access by wage (population.assign_sick_leave); the self-employed have none
         hrs = min(10.0, sum(e - s for s, e in a.shift) / 60.0) if a.shift else 8.0
-        lost = round(hrs * a.wage / 2080.0, 2) if (unpaid and rng.random() < .7) else 0.0
+        lost = round(hrs * hourly(sim, a), 2) if (unpaid and rng.random() < .7) else 0.0
         sim.stayhome[a.pid] = (sick[0], hrs, lost)
         a.works, a.shift, a.busy, a.lunch, a.night = False, [], [], None, False
         a.wake, a.bed = 400, 1340
@@ -832,6 +833,8 @@ def gen_money(sim, H, q):
     if H.tenure in ("owner_free_and_clear",) or (H.mortgage and not H.escrow):
         if not H.mobile_home and rng.random() < (.0045 if cal["month"] in (3, 9) else .0008) and W0.bank is not None:
             amt = round(max(380, H.housing_cost * rng.uniform(1.6, 3.4) if H.tenure == "owner_free_and_clear" else H.housing_cost * rng.uniform(.9, 1.6)), 2)
+            if sim.cfg.get("MONEY_FITS"):
+                amt = round(max(60, 6 * H.taxes), 2)       # half a year's tax on the home's value
             P = head
             cty = sim.pick(("county",), d, 14.0) or sim.by_kind["county"][0]
             r = rng.random()
@@ -917,14 +920,14 @@ def gen_care(sim, H, q):
         if p.emp.startswith("employed") and p.wsched == "variable" and p.org is not None:
             if p.works and p.shift and rng.random() < .028:
                 hrs = rng.choice([1, 1.5, 2, 2, 3])
-                lost = round(hrs * p.wage / 2080.0, 2)
+                lost = round(hrs * hourly(sim, p), 2)
                 emit(max(0, p.shift[-1][1] - int(hrs * 60)), "failed_attempt", "work", "sent_home_early", p, H, p, p.org, gross=lost, tmin=int(hrs * 60), outcome="partial",
                      fr=("schedule_volatility",), lens=("labor",), ctx=dict(org=p.org.name, hrs=hrs, lost="%.2f" % lost))
             elif not p.works and rng.random() < .015:
                 # called in on a day off (v2; estimate): goes in if nothing else holds the day, at the cost of plans made
                 go_in = not H.kids or any(a is not p and not a.works for a in H.adults)
                 hrs = rng.choice([4, 5, 6, 8])
-                gain = round(hrs * p.wage / 2080.0, 2)
+                gain = round(hrs * hourly(sim, p), 2)
                 emit(rng.randint(360, 660), "non_monetary_job" if go_in else "failed_attempt", "work", "called_in_on_day_off", p, H, p, p.org, channel="phone",
                      gross=gain, tmin=hrs * 60 if go_in else 3, outcome="completed" if go_in else "declined",
                      fr=("schedule_volatility",) + (() if go_in else ("caregiving_conflict",)), lens=("labor",),
@@ -935,13 +938,13 @@ def gen_care(sim, H, q):
                      fr=("schedule_volatility",), lens=("labor",), ctx=dict(org=p.org.name))
             elif not p.works and cal["weekday"] and rng.random() < .022:
                 hrs = rng.choice([4, 5, 6, 8])
-                lost = round(hrs * p.wage / 2080.0, 2)
+                lost = round(hrs * hourly(sim, p), 2)
                 emit(rng.randint(330, 720), "failed_attempt", "work", "shift_cancelled_short_notice", p, H, p, p.org, channel="app", gross=lost, tmin=3, outcome="failed",
                      fr=("schedule_volatility",), lens=("labor",), ctx=dict(org=p.org.name, hrs=hrs, lost="%.2f" % lost, notice=rng.choice(["two hours", "the night before", "ninety minutes", "at clock-in"])))
         # ---- extra hours turned down to stay under a benefit limit
         if p.emp.startswith("employed") and p.wsched != "fixed" and p.org is not None and (H.snap or H.ccdf or H.subsidized or p.cov == "medicaid") and rng.random() < .0045:
             hrs = rng.choice([4, 6, 8, 10])
-            extra = round(hrs * p.wage / 2080.0, 2)
+            extra = round(hrs * hourly(sim, p), 2)
             prog = "food benefits" if H.snap else "the child care subsidy" if H.ccdf else "the rent subsidy" if H.subsidized else "Medicaid"
             emit(sim.slot_soft(p, 3, DAY), "non_monetary_job", "work", "turned_down_extra_hours", p, H, p, p.org, gross=extra, tmin=3, outcome="abandoned", fr=("benefits_cliff",),
                  lens=("labor", "public_finance"), ctx=dict(org=p.org.name, hrs=hrs, extra="%.2f" % extra, prog=prog))

@@ -7,6 +7,7 @@ import numpy as np
 from .config import DIST, INTRA, TRANSIT_SERVED, SALES_TAX, FULL_CITY_HOUSEHOLDS, calendar, weather_mult, side_rng
 from . import text as TX
 
+from .moneyfits import hourly
 from . import cardtiming, habits, mapmiles, oneplace, worked
 from .blocks import COLS as BLOCK_COLS
 
@@ -180,7 +181,7 @@ class Sim:
                          wait=rng.randint(6, 22), related=i, quiet_fail=0.0, to=self.X["x_ride1"])
             if commuting and P.emp != "self_employed" and P.wsched != "fixed" and rng.random() < .45:
                 hrs = rng.choice([1, 1.5, 2, 4, 8])
-                lost = round(hrs * P.wage / 2080.0, 2)
+                lost = round(hrs * hourly(self, P), 2)
                 self.emit(t + 30, "failed_attempt", "work", "late_or_missed_shift", P, H, P, P.org if P.org is not None else "", gross=lost, tmin=int(hrs * 60),
                           outcome="partial" if hrs < 8 else "failed", fr=("schedule_volatility",), lens=("labor",), related=i,
                           ctx=dict(hrs=hrs, lost="%.2f" % lost, why="the car would not start"))

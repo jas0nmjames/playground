@@ -1,6 +1,7 @@
 """Household day, part B: food, shopping, getting around, health care."""
 import math
 from .config import SALES_TAX, TRANSIT_SERVED, PART_B_DEDUCTIBLE, PART_D_OOP_CAP, side_rng
+from .moneyfits import hourly
 from .engine import ANY, DAY, EVE, GAS, OFFICE, SHOP, LUNCH, MORN, MEAL, AFT, NIGHT
 from .day_a import push, subtract
 from . import cardtiming, habits, lottery, mapmiles, oneplace
@@ -1218,7 +1219,7 @@ def home_visit(sim, q, P, H):
                 return
             at_work = cover.works and any(s <= t <= e for s, e in (cover.shift or []))
             if at_work and rng.random() < .6:
-                lost = round(hrs * cover.wage / 2080.0, 2)
+                lost = round(hrs * hourly(sim, cover), 2)
                 sim.emit(t + rng.randint(20, 60), "failed_attempt", "work", "left_work_aide_no_show", cover, cover.hh, cover, cover.org or "", ben=P, gross=lost,
                          tmin=hrs * 60, outcome="partial", fr=("caregiving_conflict", "schedule_volatility"), lens=("family_care", "labor"), related=i,
                          ctx=dict(org=org.name, lost="%.2f" % lost, hrs=hrs, rel=P.rel, age=P.age))

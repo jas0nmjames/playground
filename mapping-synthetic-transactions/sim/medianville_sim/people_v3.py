@@ -23,6 +23,7 @@ import os
 import numpy as np
 
 from . import config as C
+from .moneyfits import part_time_share, pay_ratio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RACES = ["white_non_hispanic", "hispanic", "black_non_hispanic", "asian_non_hispanic", "american_indian_alaska_native", "multiracial_or_other"]
@@ -412,7 +413,10 @@ def work(sim, HH, PP, adults):
         hrs = 1.0 if p.ft else rng.uniform(.35, .72)
         if p.seasonal:
             hrs *= .8
-        p.wage = max(p.fte * hrs, 2500 if p.age < 18 else 4500)
+        fits = cfg.get("MONEY_FITS")
+        if fits and not p.ft:
+            hrs = part_time_share(p, (hrs / (.8 if p.seasonal else 1.0) - .35) / .37)
+        p.wage = max(p.fte * hrs, (1500 if p.age < 18 else 2500) if fits else 2500 if p.age < 18 else 4500)
         c = p.sector
         if c == "self":
             p.emp, p.org, p.cadence, p.wd = "self_employed", None, "irregular", H.district
@@ -539,11 +543,16 @@ def _pay(sim, emp, line, rng):
         eff[p.pid] = v
         group.setdefault(line[p.pid]["occ"], []).append(v)
     mid = {o: sorted(v)[len(v) // 2] for o, v in group.items()}
+    at_work = {}
+    for p in emp:
+        at_work[p.hh.hid] = at_work.get(p.hh.hid, 0) + 1
     for p in emp:
         x = line[p.pid]
         w = x["pay"] * C.WAGE_GROWTH * math.exp(eff[p.pid] - mid[x["occ"]] + lean * (p.hh.z - sim.zmean) + rng.gauss(0, sd))
         if x["pay"] >= 130000 and rng.random() < .12:
             w *= rng.uniform(1.3, 2.6)
+        if sim.cfg.get("MONEY_FITS"):
+            w *= pay_ratio(p, at_work[p.hh.hid])          # a grown child, relative or roommate earns less than a head of household the same age
         p.fte = max(w, C.FED_MIN_WAGE * 2080 if not x["tip"] else 14000)
 
 
@@ -633,6 +642,9 @@ def money(sim, HH):
         H.has_card = _cell(K[i], mix[i], g, gap)
         H.liquid = W["liquid_ratio"][i][g] if gap else 1.0
         H.assets = dict(home_value=0, home_equity=0, retirement=0)
+        if sim.cfg.get("MONEY_FITS"):              # drawn with the income they pay (moneyfits.py); seasonal farm workers arrive after that, with none
+            H.nest = H.nest or dict(retirement=0, investments=0, draw=0.0, paid=0.0, lean=0.0)
+            H.assets.update(retirement=H.nest["retirement"], investments=H.nest["investments"])
         if H.gq:
             continue
         if H.tenure in ("owner_with_mortgage", "owner_free_and_clear"):
@@ -644,6 +656,11 @@ def money(sim, HH):
             own = _cell(W["home_equity_if_owner"][i], mix[i], g, gap) / _cell(W["house_value_if_owner"][i], mix[i], g, gap)
             e = 1.0 if H.tenure == "owner_free_and_clear" else min(.95, max(.03, own - .22 + min(.25, max(-.25, (H.head.age - 50) / 100.0)) + .17 * draw[3]))
             H.assets["home_value"], H.assets["home_equity"] = int(round(v, -3)), int(round(v * e, -3))
+        if sim.cfg.get("MONEY_FITS"):
+            if not H.nest["retirement"]:
+                for p in H.members:
+                    p.k401 = 0.0
+            continue
         a = H.head.age
         ready = .35 if a < 30 else .8 if a < 45 else 1.1 if a < 75 else .9
         if draw[0] < min(.97, _cell(W["has_retirement"][i], mix[i], g, gap) * ready ** .3):
