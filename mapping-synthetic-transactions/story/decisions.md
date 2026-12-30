@@ -1084,6 +1084,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Left alone:** the published days; walking by drag ([3.95](#395-on-the-street-one-finger-walks)); how much of a part-paid bill counts as money moved (decided the same day, [3.113](#3113-money-moved-counts-only-what-was-paid)); the sound mix in Full scale.
 - **Cost:** After a reload inside the data explorer, closing it can leave one press of Back that does nothing. Checked in Chromium only: not in Safari or Firefox, on a real phone, or with a screen reader. Tests: the `shell-*`, `explorer-tables`, `lens-keeps`, `full-camera`, `full-traffic`, `mini-upkeep`, `mapsheet-use`, `flags-and-plan`, `find-no3d` and `sound-rate` files in tests/viewer.
 - **Who:** Jason asked for the read and for thoroughness; the fixes were Claude's. **When:** 2026-12-30.
+- *Note 2026-12-30:* the buttons over the city line up on a phone. Held upright, Systems lens ends at the right edge, in line with the zoom, turn and sound buttons, and the map button is level with Data. Held sideways, "One home stands for about 150 households" sits beside the Key; it used to run under the search and map buttons. Jason noticed the first; the rest was Claude's.
 
 ### 3.113 Money moved counts only what was paid
 - **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
