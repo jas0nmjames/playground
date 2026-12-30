@@ -31,7 +31,7 @@
   --shadow:0 1px 2px rgba(14,27,46,.06), 0 6px 20px rgba(14,27,46,.08); --ui: Figtree, "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 * { box-sizing:border-box; }
 html, body { margin:0; height:100%; }
-body { font-family:var(--ui); color:var(--ink); background:var(--page); display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:100vh; height:100dvh; min-height:420px; font-variant-numeric:tabular-nums lining-nums; -webkit-font-smoothing:antialiased; }
+body { font-family:var(--ui); color:var(--ink); background:var(--page); display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:100vh; height:100dvh; min-height:320px; font-variant-numeric:tabular-nums lining-nums; -webkit-font-smoothing:antialiased; }
 button, input { font-family:inherit; }
 .sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
@@ -67,7 +67,7 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 #L-mini canvas.gl { position:absolute; inset:0; width:100%; height:100%; display:block; }
 #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .loading { position:absolute; inset:0; display:grid; place-items:center; color:#EEE8DC; font-size:15px; padding:24px; text-align:center; }
-.scene-ctrls { position:absolute; top:12px; right:12px; display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end; z-index:4; }
+.scene-ctrls { position:absolute; top:12px; right:max(12px, env(safe-area-inset-right)); display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end; z-index:4; }
 .card { background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:4px; display:flex; gap:4px; align-items:center; }
 .card .lbl { font-size:12.5px; font-weight:600; color:var(--ink2); padding:0 4px 0 8px; }
 .card fieldset.seg { border:0; padding:0; }
@@ -86,14 +86,14 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 .chooser button { display:grid; grid-template-columns:20px 1fr auto; gap:8px; width:100%; align-items:center; border:0; background:none; padding:8px; border-radius:8px; font-size:13.5px; color:var(--ink); cursor:pointer; text-align:left; min-height:36px; }
 .chooser button:hover { background:var(--page); }
 .debug { position:absolute; left:12px; top:12px; z-index:7; background:rgba(14,27,46,.88); color:#fff; font:12px ui-monospace, Menlo, monospace; padding:6px 9px; border-radius:6px; }
-.legend-strip { position:absolute; left:12px; bottom:12px; z-index:4; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:6px 10px; display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; font-weight:600; max-width:min(600px, calc(100% - 360px)); } /* clear of Flows or View settings, and Sound */
+.legend-strip { position:absolute; left:max(12px, env(safe-area-inset-left)); bottom:12px; z-index:4; background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:6px 10px; display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; font-weight:600; max-width:min(600px, calc(100% - 360px)); } /* clear of Flows or View settings, and Sound */
 .legend-strip span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .legend-strip #lg-stands, .legend-strip #lg-flows { white-space:normal; font-weight:500; color:var(--ink2, #5B6676); }
 .legend-strip span[hidden] { display:none; }
 /* the Miniature's scale line (A5): on the board's collar and here, so it is on screen at every width, not only in the Key */
-.stands-line { display:none; position:absolute; left:12px; bottom:54px; z-index:3; max-width:calc(100% - 170px); font-size:12px; font-weight:600; line-height:1.3; color:var(--ink); background:rgba(251,249,244,.88); border-radius:8px; padding:3px 9px; pointer-events:none; }
+.stands-line { display:none; position:absolute; left:max(12px, env(safe-area-inset-left)); bottom:54px; z-index:3; max-width:calc(100% - 170px); font-size:12px; font-weight:600; line-height:1.3; color:var(--ink); background:rgba(251,249,244,.88); border-radius:8px; padding:3px 9px; pointer-events:none; }
 .stands-line[hidden] { display:none !important; }
-@media (max-width:1279px) { .stands-line { display:block; bottom:56px; font-size:11.5px; } }
+@media (max-width:760px), (max-width:1279px) and (max-height:620px) { .stands-line { display:block; bottom:56px; font-size:11.5px; } }
 .legend-strip svg { flex:none; }
 /* rail */
 aside.rail { background:var(--surface); border-left:1px solid var(--line); position:relative; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
@@ -235,7 +235,7 @@ footer.bar { display:flex; align-items:center; gap:12px 18px; padding:10px max(2
 .lensbtn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--ctrl); border-radius:999px; background:#fff; font-weight:600; font-size:14px; color:var(--ink); cursor:pointer; }
 .lensbtn:hover { background:var(--page); }
 /* Sound sits on the city, bottom-right (the key holds bottom-left); its panel opens upward, limited to the city's height */
-.brctrls { position:absolute; right:12px; bottom:12px; z-index:5; display:flex; gap:8px; align-items:flex-end; }
+.brctrls { position:absolute; right:max(12px, env(safe-area-inset-right)); bottom:12px; z-index:5; display:flex; gap:8px; align-items:flex-end; }
 .sndwrap, .vswrap, .flowwrap { position:relative; }
 .flowwrap .sndbtn { border-color:var(--line); box-shadow:var(--shadow); }
 .flowwrap[hidden] { display:none; }
@@ -412,7 +412,7 @@ a.go { text-decoration:none; }
 .cmp small { display:block; color:var(--ink2); font-size:12.5px; }
 .cmp b { font-weight:600; text-align:right; flex:0 0 auto; max-width:52%; }
 /* search and fly-to (decision 3.23) */
-.findwrap { position:absolute; left:12px; top:12px; z-index:6; max-width:calc(100% - 24px); }
+.findwrap { position:absolute; left:max(12px, env(safe-area-inset-left)); top:12px; z-index:6; max-width:calc(100% - 24px); }
 .findwrap[data-v="full"] { top:60px; }
 .find-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
 .find-btn:hover { background:var(--page); }
@@ -448,14 +448,14 @@ a.go { text-decoration:none; }
 .legend-btn { display:none; }
 @media (max-height:620px), (max-width:760px) {
   .legend-strip { display:none; }
-  .legend-btn { display:inline-flex; position:absolute; left:12px; bottom:12px; z-index:4; border-color:var(--line); box-shadow:var(--shadow); }
+  .legend-btn { display:inline-flex; position:absolute; left:max(12px, env(safe-area-inset-left)); bottom:12px; z-index:4; border-color:var(--line); box-shadow:var(--shadow); }
   .legend-btn[aria-expanded="true"] { background:var(--page); border-color:var(--ink); }
   .legend-strip.open { display:grid; grid-template-columns:repeat(2, max-content); gap:8px 16px; bottom:60px; padding:10px 12px; font-size:13px; max-width:calc(100% - 24px); }
   .legend-strip.open #lg-flag, .legend-strip.open #lg-stands, .legend-strip.open #lg-flows { grid-column:1 / -1; white-space:normal; }
 }
 /* compact layout below 1280 px: a slim bar (title, Activity, a menu), the view switch and lens over the city.
    The app shell moves the elements; these rules only style them where they land. */
-.scene-ctrls.left { left:12px; right:auto; justify-content:flex-start; }
+.scene-ctrls.left { left:max(12px, env(safe-area-inset-left)); right:auto; justify-content:flex-start; }
 .scene-ctrls.left:empty { display:none; }
 .scene-ctrls.left fieldset.seg, .scene-ctrls.left .lensbtn { border-color:var(--line); box-shadow:var(--shadow); }
 .hdmenu { position:absolute; top:calc(100% + 6px); right:max(12px, env(safe-area-inset-right)); z-index:35; width:min(340px, calc(100vw - 24px)); max-height:calc(100dvh - 120px); overflow:auto; overscroll-behavior:contain; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:12px; display:flex; flex-direction:column; gap:10px; }
@@ -480,19 +480,30 @@ a.go { text-decoration:none; }
   body:not(.compact) :is(#daypick, .hdlinks, #viewseg, #lens-btn, #data-btn) { display:none; }
   .brandname { flex:0 1 auto; } /* the subtitle wraps under the title rather than running under the buttons */
 }
+@media (max-width:1279px) { #scene-right { top:60px; } } /* below the view switch, the lens and Data, which it would lie over on a tablet or a phone held sideways */
+@media (min-width:1280px) and (max-width:1399px) { #riseset { position:absolute; top:52px; right:0; } } /* clear of the last district's tab */
 @media (max-width:600px) {
   .scene-ctrls.left .lensbtn { padding:0 12px; }
-  /* the zoom and turn buttons stack down the right edge, below the view switch and lens, so "Systems lens" keeps its full name */
-  #scene-right { top:60px; flex-direction:column; align-items:flex-end; }
+  /* the zoom and turn buttons stack down the right edge, so "Systems lens" keeps its full name */
+  #scene-right { flex-direction:column; align-items:flex-end; }
   #scene-right .card { flex-direction:column; }
   #riseset { order:1; } /* under the zoom and turn buttons, so it doesn't push + out from under the finger that is tapping it */
 }
+/* a city too short for one stack above Sound, as on most phones with the browser's own bars up: two buttons to a row instead */
+@media (max-width:600px) and (max-height:760px) { #scene-right { flex-direction:row; max-width:160px; } #scene-right .card { flex-direction:row; } }
+@media (max-width:340px) { #scene-right { top:calc(var(--slb, 58px) + 8px); } #riseset:not([hidden]) ~ #turnset { display:none; } } /* on a street a sideways drag turns */
 @media (max-width:760px) {
   footer.bar { gap:8px; padding-top:8px; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
   #clock { font-size:18px; min-width:0; }
   #play { width:40px; height:40px; }
   #speedseg label { padding:4px 9px; font-size:13px; min-width:36px; }
   .tlwrap { flex-basis:100%; min-width:0; }
+}
+/* a phone held sideways: the timeline stays on the buttons' line, and Find beside the district */
+@media (max-width:1279px) and (max-height:420px) {
+  .tlwrap { flex-basis:120px; }
+  .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 8px); }
+  #dchipwrap { left:calc(max(12px, env(safe-area-inset-left)) + 52px); }
 }
 /* the switch: two real buttons, one pressed */
 .vsw { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
@@ -507,11 +518,11 @@ a.go { text-decoration:none; }
 .dtabs button { min-height:34px; padding:4px 11px; border:0; border-radius:999px; background:none; font:600 13.5px var(--ui); color:var(--ink2); cursor:pointer; white-space:nowrap; }
 .dtabs button[aria-selected="true"] { background:var(--ink); color:#fff; }
 .dtabs button:focus-visible, .dchip:focus-visible, .dlist button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.dchipwrap { position:absolute; left:12px; top:calc(var(--slb, 58px) + 8px); z-index:4; } /* --slb: the bottom of the left controls, which wrap to two rows on a phone */
+.dchipwrap { position:absolute; left:max(12px, env(safe-area-inset-left)); top:calc(var(--slb, 58px) + 8px); z-index:4; } /* --slb: the bottom of the left controls, which wrap to two rows on a phone */
 .scene-ctrls.left:empty ~ .dchipwrap { top:12px; }
 .dchip { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow); font:600 14px var(--ui); color:var(--ink); cursor:pointer; }
-.dlist { margin-top:6px; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:6px; display:flex; flex-direction:column; min-width:200px; }
-.dlist button { min-height:44px; padding:0 12px; border:0; border-radius:8px; background:none; text-align:left; font:600 14px var(--ui); color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.dlist { margin-top:6px; background:var(--surface); border-radius:var(--r); box-shadow:0 10px 30px rgba(14,27,46,.22); padding:6px; display:flex; flex-direction:column; min-width:200px; overflow:auto; overscroll-behavior:contain; }
+.dlist button { flex:none; min-height:44px; padding:0 12px; border:0; border-radius:8px; background:none; text-align:left; font:600 14px var(--ui); color:var(--ink); cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:center; }
 .dlist button:hover { background:var(--page); }
 .dlist button[aria-current="true"] { background:#E8EEFE; color:var(--blue); }
 .dlist kbd { font:600 11px var(--ui); border:1px solid var(--ctrl); border-radius:4px; padding:0 5px; color:var(--ink2); }
@@ -619,6 +630,11 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
   .credit a { display:inline-block; padding:8px 0; margin:-6px 0; } /* taller to tap, same line spacing */
   #snd-btn { min-width:44px; }
 }
+/* a contrast theme takes backgrounds away, and what is chosen is told by its background */
+@media (forced-colors:active) {
+  .seg input:checked + label, .vsw button[aria-pressed="true"], .dtabs button[aria-selected="true"], .lensbtn[aria-pressed="true"], .vspop .vstog[aria-checked="true"], .sndpop .sndtog[aria-pressed="true"] { forced-color-adjust:none; background:Highlight; color:HighlightText; }
+  .row.sel, .dlist button[aria-current="true"] { outline:2px solid Highlight; outline-offset:-2px; }
+}
 </style>
 </head>
 <body>
@@ -703,15 +719,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     <div class="brctrls" id="brctrls">
     <div class="flowwrap" id="flowwrap">
       <button type="button" class="sndbtn" id="fl-btn" aria-expanded="false" aria-controls="fl-pop" title="Flows between the districts" aria-label="Flows: ribbons between the districts"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5c4 0 5 8 9 8h5M2 9c4 0 5-4 9-4h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sndlbl">Flows</span></button>
-      <div class="sndpop vspop" id="fl-pop" hidden role="dialog" aria-label="Flows">
+      <div class="sndpop vspop" id="fl-pop" hidden role="dialog" aria-label="Flows" tabindex="-1">
         <h2>Flows between districts</h2>
         <p>Ribbons between the six districts, from the day so far. Zoom out to see the whole board.</p>
         <div class="vsrow"><span class="lbl" id="flm-l">Show</span>
           <fieldset class="seg" aria-labelledby="flm-l">
-            <input type="radio" name="flm" id="flm-off" value="off" checked><label for="flm-off">Off</label>
-            <input type="radio" name="flm" id="flm-records" value="records"><label for="flm-records">Records</label>
-            <input type="radio" name="flm" id="flm-money" value="money"><label for="flm-money">Money</label>
-            <input type="radio" name="flm" id="flm-fail" value="fail"><label for="flm-fail">Failures</label>
+            <input type="radio" autocomplete="off" name="flm" id="flm-off" value="off" checked><label for="flm-off">Off</label>
+            <input type="radio" autocomplete="off" name="flm" id="flm-records" value="records"><label for="flm-records">Records</label>
+            <input type="radio" autocomplete="off" name="flm" id="flm-money" value="money"><label for="flm-money">Money</label>
+            <input type="radio" autocomplete="off" name="flm" id="flm-fail" value="fail"><label for="flm-fail">Failures</label>
           </fieldset></div>
         <p class="flnote" id="fl-note">Totals are the day so far, from the records in Activity. Money is what the Money moved card counts; failures are counted exactly, never sampled.</p>
         <ol class="fllist" id="fl-list"></ol>
@@ -719,15 +735,15 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     </div>
     <div class="vswrap" id="vswrap">
       <button type="button" class="sndbtn" id="vs-btn" aria-expanded="false" aria-controls="vs-pop" title="View settings" aria-label="View settings"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h7M13 5h2M3 13h2M8 13h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sndlbl">View settings</span></button>
-      <div class="sndpop vspop" id="vs-pop" hidden role="dialog" aria-label="View settings">
+      <div class="sndpop vspop" id="vs-pop" hidden role="dialog" aria-label="View settings" tabindex="-1">
         <h2>View settings</h2>
         <div id="vs-mini">
         <p>Focus blur softens the near and far edges, so the Miniature reads as a small model.</p>
         <div class="vsrow" id="blurset"><span class="lbl" id="blur-l">Focus blur</span>
           <fieldset class="seg" aria-labelledby="blur-l">
-            <input type="radio" name="blur" id="b-off" value="off"><label for="b-off">Off</label>
-            <input type="radio" name="blur" id="b-sub" value="subtle" checked><label for="b-sub">Subtle</label>
-            <input type="radio" name="blur" id="b-full" value="full"><label for="b-full">Full</label>
+            <input type="radio" autocomplete="off" name="blur" id="b-off" value="off"><label for="b-off">Off</label>
+            <input type="radio" autocomplete="off" name="blur" id="b-sub" value="subtle" checked><label for="b-sub">Subtle</label>
+            <input type="radio" autocomplete="off" name="blur" id="b-full" value="full"><label for="b-full">Full</label>
           </fieldset></div>
         </div>
         <div id="vs-full" hidden>
@@ -748,7 +764,7 @@ svg.quad .legend .pc { font-size:.26px; fill:#BC2F52; font-weight:700; }
     </div>
     <div class="sndwrap">
       <button type="button" class="sndbtn" id="snd-btn" aria-pressed="false" aria-expanded="false" aria-controls="snd-pop" aria-keyshortcuts="S" title="Sound (S)" aria-label="Sound off. Open sound settings"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7h3l4-3.5v11L6 11H3z" fill="currentColor"/><path class="snd-w" d="M12.5 6.2a4 4 0 0 1 0 5.6M14.6 4.3a6.8 6.8 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:none"/><path class="snd-x" d="M12.5 7l4 4M16.5 7l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sndlbl">Sound</span></button>
-      <div class="sndpop" id="snd-pop" hidden role="dialog" aria-label="Sound">
+      <div class="sndpop" id="snd-pop" hidden role="dialog" aria-label="Sound" tabindex="-1">
         <h2>Sound</h2>
         <p>A quiet city in the background, and a pluck for each record, pitched by kind. A low thud means something didn't work. Off until you turn it on; <b>S</b> toggles it.</p>
         <button type="button" class="sndmain" id="snd-on" aria-pressed="false">Turn sound on</button>
@@ -887,7 +903,7 @@ window.Intro = (function () {
   const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
   const remember = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked: shown once per page load */ } };
   const qs = new URLSearchParams(location.search), h = location.hash.replace(/^#/, '');
-  const deepLink = /(^|&)(lens|view|rec|record|hh|household|t|time|place|cam)=/.test(h) || /^(record|household)-/.test(h);
+  const deepLink = /(^|&)(lens|view|rec|record|hh|household|person|org|t|time|place|cam)=/.test(h) || /(^|&)data(=|&|$)/.test(h) || /^(record|household)-/.test(h);
 
   function focusables() { return [...card.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null); }
   function open(from) {
@@ -900,7 +916,7 @@ window.Intro = (function () {
   }
   function close() {
     if (root.hidden) return;
-    root.hidden = true; remember(); if (I.want === 'lens') ask(''); if (I.dayIn) loadBox.hidden = true;
+    root.hidden = true; remember(); if (I.want) ask(''); if (I.dayIn) loadBox.hidden = true;
     for (const el of outside()) if (el) el.inert = false;
     if (window.App && App.syncInert) App.syncInert(); // the data may be opening over the city
     aboutBtn.setAttribute('aria-expanded', 'false');
@@ -1107,7 +1123,7 @@ window.Intro = (function () {
       if (o.ridgeV) put('gable', x, top, z, sv * 1.1, rh, su * 1.1, o.roofC, F.rot + Math.PI / 2, 'roof');
       else put('gable', x, top, z, su * 1.08, rh, sv * 1.14, o.roofC, F.rot, 'roof');
       top += rh * 0.65;
-    } else if (h >= 0.1 && !o.key && wx > 0.15 && wz > 0.15) PLAN.roofs.push({ x, z, wx, wz, top, tile: F.t });
+    } else if (!o.noRoof && h >= 0.1 && !o.key && wx > 0.15 && wz > 0.15) PLAN.roofs.push({ x, z, wx, wz, top, tile: F.t });
     if (!o.noAnchor) anchor(F.t, x, top, z);
     return { x, z, wx, wz, top, fi };
   }
@@ -1405,10 +1421,10 @@ window.Intro = (function () {
       }
       case 'contemporary': { // two wings of stained wood under single-slope roofs that face each other
         const [wall, roofC] = GROWTH(true);
-        const b = blk(F, -0.13, 0.02, 0.3, 0.32, 0.12, wall, { floors: 2, pitch: 0.1, glass: '#3f4a57', ww: 0.05, noAnchor: true });
-        dwelling(F, b); PLAN.roofs.pop();
+        const b = blk(F, -0.13, 0.02, 0.3, 0.32, 0.12, wall, { floors: 2, pitch: 0.1, glass: '#3f4a57', ww: 0.05, noAnchor: true, noRoof: true });
+        dwelling(F, b);
         put('shed', b.x, b.top, b.z, 0.32, 0.11, 0.35, roofC, F.rot, 'roof');
-        const g = blk(F, 0.15, 0.05, 0.26, 0.26, 0.085, wall, { noAnchor: true, dw: CUR.i }); PLAN.roofs.pop();
+        const g = blk(F, 0.15, 0.05, 0.26, 0.26, 0.085, wall, { noAnchor: true, noRoof: true, dw: CUR.i });
         put('shed', g.x, g.top, g.z, 0.28, 0.07, 0.29, roofC, F.rot + Math.PI, 'roof');
         growthLot(F, 0.17, 0.18, 0.14);
         break;
@@ -1424,8 +1440,8 @@ window.Intro = (function () {
       case 'townrow': { // attached townhouses: brick or siding below, a mansard above, each with its own drive
         for (let i = 0; i < 4; i++) {
           const u = -0.33 + i * 0.22, brick = R() < 0.5, wall = brick ? pick(GBRICK) : pick(GSIDE);
-          const b = blk(F, u, 0, 0.212, 0.32, 0.1, wall, { floors: 1, pitch: 0.08, glass: '#4a5260', noAnchor: true });
-          dwelling(F, b); PLAN.roofs.pop();
+          const b = blk(F, u, 0, 0.212, 0.32, 0.1, wall, { floors: 1, pitch: 0.08, glass: '#4a5260', noAnchor: true, noRoof: true });
+          dwelling(F, b);
           put('mansard', b.x, b.top, b.z, 0.216, 0.085, 0.34, pick(['#947a60', '#86705c', '#75757c']), F.rot, 'roof');
           [x, z] = P2(u - 0.05, 0.162); put('flat', x, Y0, z, 0.035, 0.06, 0.006, pick(GDOOR), F.rot);
           [x, z] = P2(u + 0.04, 0.32); put('flat', x, Y0, z, 0.09, 0.004, 0.3, '#8a8a8c', F.rot);
@@ -1436,8 +1452,8 @@ window.Intro = (function () {
       }
       case 'gardenflats': { // a garden apartment: two storeys and a mansard, stairs at the middle, parking in front
         const wall = pick(['#e2dccf', '#a07850', '#9c6a4a', '#d8d2c0']);
-        const b = blk(F, 0, -0.14, 0.84, 0.32, 0.17, wall, { floors: 2, pitch: 0.09, glass: '#465668', noAnchor: true });
-        dwelling(F, b); PLAN.roofs.pop();
+        const b = blk(F, 0, -0.14, 0.84, 0.32, 0.17, wall, { floors: 2, pitch: 0.09, glass: '#465668', noAnchor: true, noRoof: true });
+        dwelling(F, b);
         put('mansard', b.x, b.top, b.z, 0.87, 0.085, 0.36, pick(['#947a60', '#86705c']), F.rot, 'roof');
         for (const u of [-0.2, 0.2]) { [x, z] = P2(u, 0.026); put('box', x, Y0, z, 0.07, 0.21, 0.02, '#efece3', F.rot); [x, z] = P2(u, 0.038); put('flat', x, Y0 + 0.01, z, 0.04, 0.17, 0.004, '#3a3f48', F.rot); }
         [x, z] = P2(0, 0.3); put('flat', x, Y0, z, 0.86, 0.004, 0.22, '#6b6b70', F.rot);
@@ -1565,7 +1581,7 @@ window.Intro = (function () {
     }
     switch (bk) {
       case 'shop': return 'cornershop';
-      case 'strip_bay': return 'bigbox';
+      case 'strip_bay': case 'bigbox': return 'bigbox';
       case 'office': case 'terminal': return r.h >= 14 ? 'tower2' : 'office';
       case 'warehouse': case 'quarry': return 'shed';
       case 'church': case 'school': case 'bank': case 'clinic': case 'farmstand': case 'barn': return bk;
@@ -1830,6 +1846,7 @@ window.Intro = (function () {
   H.anchorOf = (p, id = 0, place) => {
     if (place && place.anchor) return place.anchor;
     if (p.anchor) return p.anchor;
+    if (p.v3 && p.v3.anchor) return p.v3.anchor; // a real organization: the building that stands for it, not another on the same lot
     const a = PLAN.anch.get(p.tile); if (a && a.length) return a[id % a.length];
     const [x, z] = W2(p.tile); return [x, 0.3, z];
   };
@@ -2026,7 +2043,7 @@ window.Intro = (function () {
   H.buildDay();
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const debugOn = /[?&#]debug\b/.test(location.search + location.hash);
   // Speeds are times real time: 1× is one simulated minute a minute. Not "Live" (Jason, Dec 27): the city is made up, so nothing here is live.
@@ -2098,7 +2115,7 @@ window.Intro = (function () {
   function updatePins() { for (const p of S.pins.values()) MVFail.clock(S, p); }
   function emit(r, fly = true) {
     if (r._vk === 'fail') addPin(r, true);
-    const pinned = S.hhDay && r.household_id === S.hhDay;
+    const pinned = S.selId === r.record_id || !!(S.hhDay && r.household_id === S.hhDay); // an open record's own moment has come, or its household's day is open
     const show = S.filters.has(r._vk) && (fly || pinned);
     if (show) {
       makeFlight(r, pinned);
@@ -2108,6 +2125,10 @@ window.Intro = (function () {
     if (window.MedianvilleSound && S.filters.has(r._vk)) MedianvilleSound.rec(r._vk);
     Feed.push(r);
   }
+  const toClock = (m) => (m >= 1439 ? 1439.99 : Math.max(0, m)); // the timeline and links count whole minutes: 11:59 p.m. is the end of the day, with its last minute's records
+  const SO_FAR = new Set(['hhday', 'party', 'pin', 'place', 'stop', 'district', 'nb']); let sheetSoon = 0; // details that count the day so far
+  // the open record's path stays up, once it has happened
+  function holdPath(id) { const r = H.recById.get(id), F = S.fmap.get(id); if (F) F.steady = true; else if (r && r._i < S.idx) makeFlight(r, true, true); }
   function seek(t) {
     S.t = Math.max(0, Math.min(1439.99, t));
     S.idx = H.indexAt(S.t);
@@ -2122,10 +2143,11 @@ window.Intro = (function () {
       const want = Math.min(900, (FLIGHTS_PER_SEC * MARK_MIN) / S.speed), step = Math.max(1, (S.idx - i0) / want);
       for (let k = S.idx - 1; k >= i0; k -= step) { const r = H.records[Math.floor(k)]; if (S.filters.has(r._vk)) makeFlight(r, false, true); }
     }
-    if (S.selId) { const r = H.recById.get(S.selId), F = S.fmap.get(S.selId); if (F) F.steady = true; else if (r && r._i < S.idx) makeFlight(r, true, true); }
+    if (S.selId) holdPath(S.selId);
     if (S.hhDay) pinHousehold(S.hhDay);
     views.mini && views.mini.reset && views.mini.reset();
-    Feed.rebuild(); Summary.update(true); lastHour = Math.floor(S.t / 60);
+    Feed.rebuild(); Summary.update(true); lastHour = Math.floor(S.t / 60); sumAt = -1e9;
+    clearTimeout(sheetSoon); sheetSoon = setTimeout(() => { const v = Sheet.stack[Sheet.stack.length - 1]; if (v && SO_FAR.has(v.type)) Sheet.refresh(); }, 120); // once the slider rests
   }
   function pinHousehold(id) {
     for (let i = 0; i < S.idx; i++) { const r = H.records[i]; if (r.household_id !== id || !S.filters.has(r._vk)) continue; const F = S.fmap.get(r.record_id); if (F) F.steady = true; else makeFlight(r, true, true); }
@@ -2137,6 +2159,7 @@ window.Intro = (function () {
     const c = UI[vk], s = size / 2;
     return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${s}" fill="${c}" fill-opacity=".12"/><circle cx="${s}" cy="${s}" r="${s - 0.75}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/>${H.headSVG(REC[vk].head, c, s)}</svg>`;
   }
+  const lostTime = (r) => r._vk === 'fail' && !r.amount_gross && (r.time_minutes > 0 || r.record_type === 'failed_attempt'); // no money was in it, so what it cost is time
   // n: what the row shows with a plus or a minus, for a household's Money in and Money out
   function amountOf(r) {
     if (trusted(r)) { // what came back on an answer; what was lost on a loss (trust.js)
@@ -2146,8 +2169,9 @@ window.Intro = (function () {
     }
     if (r._vk === 'unpaid' && trusted(r) && r.time_minutes < 59.5) { const m = Math.round(r.time_minutes); return { txt: `${m} min`, cls: '', sr: `${m} ${m === 1 ? 'minute' : 'minutes'} unpaid` }; } // a spotted scam takes a minute or two: "0.0 hr" says nothing
     if (r._vk === 'unpaid') return { txt: H.fmtHours(r.time_minutes), cls: '', sr: `${H.fmtHours(r.time_minutes).replace('hr', 'hours')} unpaid` };
-    if (r._vk === 'fail') { const lost = r.wait_minutes || r.time_minutes; return r.record_type === 'failed_attempt' && !r.amount_gross ? { txt: `${lost} min`, cls: 'muted', sr: `${lost} minutes lost` } : { txt: H.fmtMoney(r.amount_gross), cls: 'muted', sr: `${H.fmtMoney(r.amount_gross)} not paid` }; }
+    if (r._vk === 'fail') { const lost = r.time_minutes; return lostTime(r) ? { txt: `${lost} min`, cls: 'muted', sr: `${lost} ${lost === 1 ? 'minute' : 'minutes'} lost` } : { txt: H.fmtMoney(r.amount_gross), cls: 'muted', sr: `${H.fmtMoney(r.amount_gross)} not paid` }; } // the time has the wait in it
     if (r._vk === 'service' && !(r.amount_paid_by_user > 0)) return { txt: 'No charge', cls: 'muted', sr: 'no charge to the household' };
+    if (r._vk === 'income' && !r.amount_gross) return { n: 0, txt: H.fmtMoney(0), cls: 'muted', sr: 'nothing came in' }; // a refund used up by its fee
     if (r._vk === 'income') return { n: r.amount_gross, txt: H.fmtMoney(r.amount_gross, true), cls: 'in', sr: `plus ${H.fmtMoney(r.amount_gross)}` };
     const out = r.amount_paid_by_user > 0 ? r.amount_paid_by_user : r.amount_gross;
     // someone else paid all of it (an escrow account, SNAP, an insurer): the amount, with no minus, since nothing left the household
@@ -2168,11 +2192,12 @@ window.Intro = (function () {
     if (r._vk === 'fail') { const w = H.outcomeWord(r); return H.reason(r).replace(new RegExp('^' + w + ' · '), ''); }
     return [H.catLabel(r), H.methodLabel(r)].filter(Boolean).join(' · ');
   }
+  const nOf = (n, one) => `${n.toLocaleString('en-US')} ${n === 1 ? one : one + 's'}`; // '1 record', '2,993 records'
   const sentence = (s) => (/[.!?]$/.test(s) ? s : s + '.'); // '11:07 a.m.' already ends one
   function rowHTML(r, extra = '') {
     const a = amountOf(r), pill = r._vk === 'fail' ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : '';
     const label = sentence(`${REC[r._vk].label}. ${cpName(r)}. ${a.sr}. ${r._vk === 'fail' ? H.outcomeWord(r) + ': ' + subLine(r) : subLine(r).replace(' · ', ', ')}. ${H.fmt(r._t)}`);
-    return `<li><button class="row${extra}" data-id="${r.record_id}" aria-label="${esc(label)}">${iconSVG(r._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(r))}</span>${pill}</span><span class="sub">${esc(subLine(r))}</span></span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(r._t)}</span></span></button></li>`;
+    return `<li><button class="row${extra}"${extra === ' sel' ? ' aria-current="true"' : ''} data-id="${r.record_id}" aria-label="${esc(label)}">${iconSVG(r._vk)}<span class="main"><span class="cp"><span class="nm">${esc(cpName(r))}</span>${pill}</span><span class="sub">${esc(subLine(r))}</span></span><span class="amt ${a.cls}">${a.txt}<span class="tm">${H.fmt(r._t)}</span></span></button></li>`;
   }
 
   // A touch is down, or lifted under 400 ms ago: the window in which iOS watches the page for new content before it sends
@@ -2262,9 +2287,13 @@ window.Intro = (function () {
   // ---------- the browser's Back button (decision 3.104) ----------
   // What covers the city (the lens, the data, the map sheet, and on a phone the Activity drawer) has a history entry of its own, so Back
   // closes it instead of leaving the site. Each entry's state names everything open in it, and going back closes what the entry doesn't name.
-  // Closing by hand goes back over the entry, so none pile up.
+  // Closing by hand goes back over the entry, so none pile up. Every entry the page makes is marked `city`: one without the mark is a link to this
+  // same page, pasted or followed while the city is open, and is gone to.
   const Nav = {
     pending: null, done: null, drawer: false,
+    mark(drop) { try { const s = { ...(history.state || {}), city: 1 }; for (const k of drop || []) delete s[k]; history.replaceState(s, ''); } catch (e) { /* a sandboxed frame */ } },
+    // the page starts on an entry of its own from before a reload: what it names is open again (the map by Hash.wantMap, the lens and the data by the address)
+    start() { const phone = window.innerWidth <= 760, d = this.has('drawer') && phone; this.mark(phone ? ['feedback'] : ['feedback', 'drawer']); if (d) openDrawer(true); },
     due: new Set(), // opened, with its step not written yet: it waits for a step back that is still on its way
     has: (k) => !!(history.state && history.state[k]),
     named(k) { return this.has(k) || this.due.has(k); },
@@ -2287,10 +2316,11 @@ window.Intro = (function () {
     back(k, n = 1, frame) {
       if (this.due.delete(k)) return true;
       if (this.pending) { this.pending.then(() => this.back(k, n, frame)); return true; }
-      if (!this.has(k)) return false;
+      const linked = !this.has(k); if (linked && (n < 2 || !frame)) return false; // a link opened it: only the entries made inside it are gone over
       const mine = this.pending = new Promise((res) => { this.done = res; }); this.frame = n > 1 ? frame : null;
       setTimeout(() => { if (this.pending !== mine || !this.done) return; this.settle(); if (this.has(k)) this.over(location.pathname + location.search, k); }, 1500); // no step back came: this one stops naming it
-      try { history.go(-n); } catch (e) { this.settle(); }
+      try { history.go(linked ? 1 - n : -n); } catch (e) { this.settle(); }
+      if (linked) { mine.then(() => this.over(location.pathname + location.search)); this.settle(); } // only the frame moves, so this page hears nothing: it watches the frame
       return true;
     },
     // the step back has landed. When it also took a frame back, the frame lands a moment later, and a step written before that would
@@ -2304,13 +2334,30 @@ window.Intro = (function () {
     },
     onPop() {
       this.settle(); Hash.last = null; Hash.at = 0;
-      const h = location.hash;
+      const h = location.hash, link = !history.state, fb = window.MedianvilleFeedback; if (link) this.mark();
+      if (fb && fb.isOpen() && !this.named('feedback')) fb.close(true);
       if (Data.on && !this.named('data') && !/(^|[#&])data(=|&|$)/.test(h)) Data.close(true);
       if (Lens.on && !this.named('lens') && !/[#&]lens=/.test(h)) Lens.close({ fromPop: true });
       if (this.drawer && !this.named('drawer')) { this.drawer = false; if ($('#rail').classList.contains('open')) { if (Sheet.stack.length) Sheet.closeAll(); else { openDrawer(false); $('#drawer-btn').focus(); } } }
       // Forward: open it again
       if (this.has('data') && !Data.on) Data.open($('#data-btn'), true);
       else if (this.has('lens') && !Lens.on && /[#&]lens=/.test(h)) Lens.fromHash(/lens=[^&/]+\/[^&/]*\/./.test(h));
+      if (this.has('mvMap') && !S.mapOpen) openMapSheet(S.view, $('#mapctl button'));
+      if (this.has('drawer') && !this.drawer && window.innerWidth <= 760) openDrawer(true);
+      if (this.has('feedback') && fb && !fb.isOpen()) fb.open();
+      if (link) this.follow(h);
+    },
+    // a link to this page, with the city already open: go where it says, as a new tab would. One to a record waits for the day, which reads the address when it lands
+    async follow(h) {
+      const p = Hash.parse(h), rec = /[#&]lens=[^&/]+\/[^&/]*\/./.test(h);
+      if (App.intro && App.intro.isOpen()) App.intro.close();
+      if (p.lens) { if (!rec || H.realLoaded) Lens.fromHash(rec); return; }
+      if (/(^|[#&])data(=|&|$)/.test(h)) { Data.fromHash(); return; }
+      if (!H.realLoaded || ![p.view, p.record, p.household, p.person, p.org, p.place, p.t].some((v) => v != null)) return;
+      Hash.ready = false; // the address stays as it was written until it has been read
+      try { if (p.view === 'full' || p.view === 'mini' || p.view === 'map') await setView(p.view === 'full' ? 'full' : 'mini', { noAim: true, silent: true }); } catch (e) { /* that city didn't load: the rest of the link still holds */ }
+      if (p.view === 'map' && !S.mapOpen) openMapSheet('mini', null);
+      await openFromHash(h);
     },
   };
   App.Nav = Nav; // the map sheet uses it too
@@ -2379,7 +2426,7 @@ window.Intro = (function () {
       const r = fromId ? H.recById.get(fromId) : null, p = !dm && pattern ? this.pattern(b.id, pattern) : null;
       this.last = b.id; this.cur = { block: b.id, pattern: p ? p.id : null, fromId: r && (p || dm) ? r.record_id : null, hhId: hhId || null, district: dm };
       $('#lens-block').value = b.id;
-      $('#lens-ctx').innerHTML = dm ? `<b>Opened from ${!r && hhId ? 'a household' : 'a record'} elsewhere in ${esc(b.districtName)}</b> · ${esc(b.name)} is its mapped block`
+      $('#lens-ctx').innerHTML = dm ? (r || hhId ? `<b>Opened from ${r ? 'a record' : 'a household'} elsewhere in ${esc(b.districtName)}</b> · ${esc(b.name)} is its mapped block` : `<b>Across ${esc(b.districtName)}</b> · mapped at ${esc(b.name)}`)
         : `${esc(b.districtName)}` + (p ? ` · <b>${esc(p.title)}</b>` : hhId ? ` · <b>${esc(hhId)}</b>’s records here` : ' · pick a pattern to trace');
       $('#lens-ctx').title = $('#lens-ctx').textContent;
       this.load(b.id);
@@ -2397,11 +2444,15 @@ window.Intro = (function () {
       $('#lens-city-l').textContent = `The city, paused at ${H.fmt(S.t)}`;
       const el = $('#lens'); el.hidden = false; void el.offsetWidth; el.classList.add('open'); syncInert();
       $('#lens-btn').setAttribute('aria-pressed', 'true');
-      setTimeout(() => $('#lens-back').focus({ preventScroll: true }), S.rm ? 0 : 460);
+      setTimeout(() => { if (this.on) $('#lens-back').focus({ preventScroll: true }); }, S.rm ? 0 : 460);
       say(dm ? `Systems lens open on what holds across ${b.districtName}, mapped at ${b.name}. Escape goes back to the city.`
         : `Systems lens open on ${b.name}${p ? `, showing ${p.title.toLowerCase()}` : ''}. Escape goes back to the city.`);
     },
-    refresh() { if (this.on && this.cur) this.open(this.cur.block, this.cur.pattern, this.cur.fromId, null, this.cur.hhId, this.cur.district); },
+    // the day is in: opened from a record or a household, the lens is opened again with it. Otherwise only the counts change, and what was picked in it stays
+    refresh() {
+      const c = this.cur; if (!this.on || !c) return;
+      if (c.fromId || c.hhId || !this.ready) this.open(c.block, c.pattern, c.fromId, null, c.hhId, c.district); else this.post({ type: 'live', live: this.live(c.block, null) });
+    },
     close(opts = {}) {
       if (!this.on) return;
       this.on = false;
@@ -2414,7 +2465,7 @@ window.Intro = (function () {
       Hash.last = null; Hash.at = 0;
       if (this.wasPlaying) setPlaying(true);
       const o = this.opener; this.opener = null;
-      if (o && document.contains(o) && !o.closest('#lens')) o.focus(); else $('#scene').focus();
+      if (o && o !== document.body && document.contains(o) && !o.closest('#lens')) o.focus(); else $('#scene').focus();
       say('Back to the city.');
       this.restore(opts); applyHighlight();
     },
@@ -2560,12 +2611,12 @@ window.Intro = (function () {
     idx: null, loading: null, res: [], cur: -1, opener: null,
     load() {
       if (this.idx) return Promise.resolve(this.idx);
-      return this.loading || (this.loading = fetch(MVPlan.BASE + 'search_index.json').then((r) => r.json()).then((d) => (this.idx = MVSearch.build(d))).catch((e) => { this.loading = null; throw e; }));
+      return this.loading || (this.loading = fetch(MVPlan.BASE + 'search_index.json').then((r) => r.json()).then((d) => { this.lost = false; return (this.idx = MVSearch.build(d)); }).catch((e) => { this.loading = null; this.lost = true; throw e; }));
     },
     open(v) {
       const pop = $('#find-pop'); if (v === !pop.hidden) return;
       pop.hidden = !v; $('#findwrap').classList.toggle('open', v); $('#find-btn').setAttribute('aria-expanded', String(v));
-      if (v) { $('#find-open').hidden = true; $('#find-in').focus(); $('#find-in').select(); if (!this.found) this.list(); this.load().catch(() => { $('#find-note').textContent = 'The list of places didn’t load.'; }); this.read(); this.fit(); }
+      if (v) { $('#find-open').hidden = true; $('#find-in').focus(); $('#find-in').select(); if (!this.found) this.list(); else if (this.at !== S.t) { if (this.tag && this.tag.bit != null) this.showTag(this.tag); else this.search(); } this.load().catch(() => this.note()); this.read(); this.fit(); } // (the clock has moved since: what is so far and what is later today with it)
       else { $('#find-in').setAttribute('aria-expanded', 'false'); }
     },
     // ---- the day's transactions, by their words: the index is built the first time Find opens, a few milliseconds at a time ----
@@ -2602,13 +2653,13 @@ window.Intro = (function () {
     },
     showSide(side) { this.turn++; this.tag = { side }; this.found = null; this.all = null; this.q = $('#find-in').value = ''; this.cur = 1; this.list(); $('#find-list').scrollTop = 0; },
     showTag(o) {
-      this.turn++; this.tag = o; this.q = $('#find-in').value = o.name;
+      this.turn++; this.tag = o; this.q = $('#find-in').value = o.name; this.at = S.t;
       const recs = H.records, hit = []; for (let i = 0; i < recs.length; i++) if ((o.side === 'ok' ? recs[i]._ok : recs[i]._way) >>> o.bit & 1) hit.push(i);
       let k = 0; while (k < hit.length && recs[hit[k]]._t <= S.t) k++;
       this.found = { place: [], person: [], soFar: k, record: hit.slice(0, k).reverse().concat(hit.slice(k)) };
       this.all = 'record'; this.lim = PAGE_FIND; this.cur = 1; this.list(); $('#find-list').scrollTop = 0;
     },
-    q: '', all: null, lim: 0, found: null, groups: [], turn: 0,
+    q: '', all: null, lim: 0, found: null, at: null, lost: false, groups: [], turn: 0, // at: the clock when the results were read; lost: the list of places didn't load
     async search() {
       const t = $('#find-in').value, turn = ++this.turn; let idx = null;
       if (t !== this.q) { this.q = t; this.all = null; }
@@ -2621,7 +2672,7 @@ window.Intro = (function () {
       this.found = { one, place: one || !idx ? [] : MVSearch.query(idx, t, 200), person: who ? H.peopleWho(who.works, who.age) : [], record: !one && this.reading && this.reading.ready ? this.reading.ix.find(t, (i) => H.searchText(this.reading.recs[i])) : [], tags: one ? [] : this.tagsFor(t) };
       // transactions: the latest so far first, back to midnight; then the ones still to come, soonest first
       const R = this.found.record; let k = 0; while (k < R.length && this.reading.recs[R[k]]._t <= S.t) k++;
-      this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
+      this.at = S.t; this.found.soFar = k; this.found.record = R.slice(0, k).reverse().concat(R.slice(k));
       // a job typed in full comes before places that only start with it ("nurse" before a nursery)
       const top = this.found.place[0], names = top && MVSearch.terms(top.name);
       this.found.order = who && who.whole && top && !MVSearch.terms(t).every((w) => names.includes(w)) ? ['person', 'record', 'place'] : ['place', 'person', 'record'];
@@ -2639,7 +2690,7 @@ window.Intro = (function () {
         const k = this.all, L = F[k], shown = Math.min(this.lim, L.length), back = { head: '', opts: [this.tag ? { kind: 'side', side: this.tag.side, name: '‹ ' + this.SIDES[this.tag.side][0] } : { kind: 'back', name: '‹ All results' }] };
         G.push(back);
         const cut = k === 'record' ? Math.min(F.soFar, shown) : shown;
-        if (cut) G.push({ head: k === 'record' ? 'Transactions so far' : NAME[k][0], n: num(k === 'record' ? F.soFar : L.length), opts: L.slice(0, cut).map(opt[k]) });
+        if (cut) G.push({ head: k === 'record' ? 'Transactions so far' : NAME[k][0], n: k === 'place' && L.length >= 200 ? '200+' : num(k === 'record' ? F.soFar : L.length), opts: L.slice(0, cut).map(opt[k]) });
         if (shown > cut) G.push({ head: 'Later today', n: num(L.length - F.soFar), opts: L.slice(cut, shown).map(opt[k]) });
         if (shown < L.length) G.push({ head: '', opts: [{ kind: 'more', name: `Show ${num(Math.min(PAGE_FIND, L.length - shown))} more` }] });
       } else {
@@ -2687,9 +2738,10 @@ window.Intro = (function () {
       if (t.length >= 2 && !this.tag && !(this.found && this.found.one)) {
         if (!H.realLoaded) m = 'Transactions and people can be found once the day has loaded.';
         else if (W && !W.ready) m = 'Reading the day’s transactions…';
-        else if (this.groups[0] && this.groups[0].opts[0].kind === 'try') m = `Nothing in this day matches “${t}”.`;
+        else if (!this.lost && this.groups[0] && this.groups[0].opts[0].kind === 'try') m = `Nothing in this day matches “${t}”.`;
         if (H.realLoaded && W && W.ready && MVSearch.violent(t)) m = `${m} Violent crime isn’t in Medianville’s records.`.trim();
       }
+      if (!m && this.lost) m = 'The list of places didn’t load.';
       $('#find-pop').classList.toggle('none', m.startsWith('Nothing'));
       if (n.textContent !== m) n.textContent = m;
     },
@@ -2717,6 +2769,7 @@ window.Intro = (function () {
       const opener = $('#find-btn');
       try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return; }
       const A = MVPlan.addr; let ok = false, building = null;
+      if (!H.realLoaded && ['household', 'person', 'record'].includes(r.kind)) { toast('Transactions and people can be found once the day has loaded.'); return; }
       if (r.kind === 'household') {
         const p = H.party.get(r.ref), a = A && A.hh.get(r.ref);
         if (!a && !p) { toast(`${r.ref} isn’t in this day.`); return; }
@@ -2731,7 +2784,7 @@ window.Intro = (function () {
         r = { ...r, name: `${personName(r.ref)}’s home` }; ok = true;
       } else if (r.kind === 'record') {
         const rec = H.recById.get(r.ref); if (!rec) { toast(`${r.ref} isn’t in this day.`); return; }
-        setPlaying(false); if (rec._t > S.t) seek(rec._t + 0.01); selectRecord(r.ref, opener); ok = true;
+        setPlaying(false); if (rec._t > S.t) seek(rec._t + 0.01); selectRecord(rec.record_id, opener); ok = true; // (R1234 finds R0001234)
       } else if (r.kind === 'address') { building = r.ref; ok = await App.flyToPlace({ building }, { opener });
       } else if (r.kind === 'place') {
         // a place with no building here (an online service, a federal agency) opens its own sheet
@@ -2741,13 +2794,13 @@ window.Intro = (function () {
       else if (r.kind === 'neighbourhood') ok = await App.flyToPlace({ neighbourhood: r.ref.split('/') }, { opener });
       else if (r.kind === 'district') ok = await App.flyToPlace({ district: r.ref }, { opener });
       else if (r.kind === 'street') {
-        if (S.view === 'full' && views.full) views.full.flyTo({ x: r.x, z: r.z, h: 420 }); else { const m = MVPlan.planToMini(r.x, r.z); App.camTo(m[0], m[1], 1.5); }
+        if (S.view === 'full' && views.full) views.full.flyTo({ x: r.x, z: r.z, h: 420 }); else if (noGL) MapSheet.look && MapSheet.look(r.x, r.z, 0.6); else { const m = MVPlan.planToMini(r.x, r.z); App.camTo(m[0], m[1], 1.5); }
         say(`${r.name}.`); ok = true;
       }
       if (!ok) { toast('That place has no details to open.'); return; }
       this.hint = building && Sheet.stack.length ? { top: Sheet.stack[Sheet.stack.length - 1], b: building } : null;
       // in the Miniature the building is the representative one: offer the real address
-      if (S.view === 'mini' && r.kind !== 'record' && r.kind !== 'district' && r.kind !== 'neighbourhood') {
+      if (S.view === 'mini' && !noGL && r.kind !== 'record' && r.kind !== 'district' && r.kind !== 'neighbourhood') {
         $('#find-open-l').textContent = `${r.name}: the Miniature shows its representative building.`;
         $('#find-open').hidden = false; this.target = { r, building };
       }
@@ -2758,10 +2811,10 @@ window.Intro = (function () {
       $('#find-x').addEventListener('click', () => { this.open(false); $('#find-btn').focus(); });
       inp.addEventListener('input', () => { this.tag = null; this.search(); });
       inp.addEventListener('keydown', (e) => {
+        e.stopPropagation(); // the box lies in the city, whose own keys would move it behind the list
         if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
         else if (e.key === 'Enter') { e.preventDefault(); this.pick(this.res[this.cur]); }
-        else if (e.key === 'Escape') { e.stopPropagation(); this.open(false); $('#find-btn').focus(); }
-        else e.stopPropagation();
+        else if (e.key === 'Escape') { this.open(false); $('#find-btn').focus(); }
       });
       $('#find-list').addEventListener('click', (e) => { const o = e.target.closest('[role=option]'); if (o) { this.pick(this.res[+o.dataset.i]); e.stopPropagation(); } }); // a "Show all" redraws the list, so the click must not reach the page as one outside it
       if (window.visualViewport) visualViewport.addEventListener('resize', () => this.fit());
@@ -2784,17 +2837,19 @@ window.Intro = (function () {
 
   // ---------- data overlay: the explorer over the city, opened and closed like the lens (#data keeps it open) ----------
   const Data = {
-    on: false, opener: null, wasPlaying: false, href: 'explorer/?embed=1',
+    on: false, opener: null, wasPlaying: false, href: 'explorer/?embed=1', kept: '',
+    // where the explorer was when it was closed by hand, which takes it back over its own entries to its first table
+    resume(w) { const k = this.kept; this.kept = ''; if (!k) return; try { if (w.location.hash !== k) { w.history.replaceState(w.history.state, '', k); w.dispatchEvent(new PopStateEvent('popstate', { state: w.history.state })); } } catch (e) { /* not loaded */ } },
     open(opener, fromHash) {
       if (this.on) return;
       const wasLens = Lens.on; if (Lens.on) Lens.close({ keepView: true, fromPop: true });
       this.on = true; this.opener = opener || document.activeElement;
-      const f = $('#data-frame'); if ((f.dataset.at || f.getAttribute('src')) !== this.href) frameTo(f, this.href);
+      const f = $('#data-frame'); if ((f.dataset.at || f.getAttribute('src')) !== this.href) frameTo(f, this.href); else this.resume(f.contentWindow);
       this.wasPlaying = S.playing; if (S.playing) setPlaying(false);
       const el = $('#dataov'); el.hidden = false; void el.offsetWidth; el.classList.add('open'); syncInert();
       $('#data-btn').setAttribute('aria-pressed', 'true');
       if (!fromHash) { const url = location.pathname + location.search + '#data'; Nav.show('data', url, wasLens ? 'lens' : null); }
-      setTimeout(() => $('#data-back').focus({ preventScroll: true }), S.rm ? 0 : 460);
+      setTimeout(() => { if (this.on) $('#data-back').focus({ preventScroll: true }); }, S.rm ? 0 : 460);
       say('Data open. Escape goes back to the city.');
     },
     close(fromPop) {
@@ -2806,11 +2861,11 @@ window.Intro = (function () {
       syncInert();
       $('#data-btn').setAttribute('aria-pressed', 'false');
       // the explorer keeps its own steps (its tables and details) in the same history, and says how many it is in
-      if (!fromPop) { let n = 0; try { n = ($('#data-frame').contentWindow.history.state || {}).step || 0; } catch (e) { /* not loaded */ } if (!Nav.back('data', n + 1, $('#data-frame'))) Nav.over(location.pathname + location.search); }
+      if (!fromPop) { let n = 0; try { const w = $('#data-frame').contentWindow; n = (w.history.state || {}).step || 0; this.kept = w.location.search === new URL(this.href, location.href).search ? w.location.hash : ''; } catch (e) { /* not loaded */ } if (!Nav.back('data', n + 1, $('#data-frame'))) Nav.over(location.pathname + location.search); }
       Hash.last = null; Hash.at = 0;
       if (this.wasPlaying) setPlaying(true);
       const o = this.opener; this.opener = null;
-      if (o && document.contains(o) && !o.closest('#dataov')) o.focus(); else $('#data-btn').focus();
+      if (o && o !== document.body && document.contains(o) && !o.closest('#dataov')) o.focus(); else $('#data-btn').focus();
       say('Back to the city.');
     },
     toggle(opener) { this.on ? this.close() : this.open(opener); },
@@ -2836,12 +2891,23 @@ window.Intro = (function () {
       while (this.stack.length > at + 1) this.drop(this.stack.pop());
       this.render();
     },
-    replace(view, noFocus) { this.stack[this.stack.length - 1] = view; this.render(noFocus); },
+    // one sheet in another's place: what the old one held up on the city (a household's paths, a record's, a flag at full size) goes with it, unless the new one holds the same
+    replace(view, noFocus) {
+      const old = this.stack[this.stack.length - 1]; this.stack[this.stack.length - 1] = view;
+      if (old && old.type === 'hhday' && view.type !== 'hhday') unpinHousehold();
+      if (old && old.type === 'record' && view.type !== 'record' && S.selId === old.id) clearSelection(true);
+      this.render(noFocus);
+    },
+    // the same sheet with the clock's new figures: focus and scroll stay where they are
+    refresh() {
+      const v = this.stack[this.stack.length - 1], a = document.activeElement, inside = a && a.id !== 'sheet-title' && $('#sheet-body').contains(a); if (inside) this.keepScroll();
+      this.render(true);
+      if (inside) { const el = (v.from && $('#sheet-body ' + v.from)) || $('#sheet-title'); if (el) el.focus({ preventScroll: true }); }
+    },
     drop(top) {
       if (top && top.type === 'lens') Beside.leave();
       if (top && top.type === 'record' && S.selId === top.id) clearSelection(true);
       if (top && top.type === 'hhday') unpinHousehold();
-      if (top && top.type === 'pin') S.selPin = null;
     },
     back() {
       if (smallScreen() && this.stack.length === 1 && this.stack[0].type === 'lens') return this.closeAll(); // opened from the city: back to it
@@ -2857,26 +2923,28 @@ window.Intro = (function () {
       if (phone) { openDrawer(false); $('#drawer-btn').focus(); }
     },
     close(noFocus) {
-      for (const v of this.stack) { if (v.type === 'lens') Beside.leave(); if (v.type === 'hhday') unpinHousehold(); if (v.type === 'pin') S.selPin = null; }
-      this.stack = []; S.place = null; S.selBus = null;
+      for (const v of this.stack) { if (v.type === 'lens') Beside.leave(); if (v.type === 'hhday') unpinHousehold(); }
+      this.stack = []; S.selPin = null; S.place = null; S.selBus = null;
       const el = $('#sheet'); el.classList.remove('open'); el.hidden = true; $('#feedwrap').inert = false; $('#feedwrap').removeAttribute('aria-hidden');
       if (S.selId) clearSelection(true);
       applyHighlight(); syncChrome();
       const o = this.opener; this.opener = null;
       if (noFocus) return;
-      const free = [o, $('#scene'), $('#drawer-close')].find((q) => q && document.contains(q) && !q.closest('[inert]')); if (free) free.focus();
+      const free = [o, $('#scene'), $('#drawer-close')].find((q) => q && q !== document.body && document.contains(q) && !q.closest('[inert]')); if (free) free.focus();
     },
     // noFocus: refresh in place (a switch, a slow update, data arriving): focus and scroll stay where they are
     render(noFocus) {
       const v = this.stack[this.stack.length - 1], el = $('#sheet'), body = $('#sheet-body');
       if (!v) return;
+      const at = [...this.stack].reverse().find((q) => q.type === 'pin' || q.type === 'stop' || q.type === 'place'); S.selPin = at ? at.key || at.b || null : null; // the flag of the place that is open stands at its full size (3.111)
       el.hidden = false; requestAnimationFrame(() => el.classList.add('open'));
       $('#feedwrap').inert = true; $('#feedwrap').setAttribute('aria-hidden', 'true');
       const keep = noFocus ? body.scrollTop : 0, hadTitle = document.activeElement && document.activeElement.id === 'sheet-title';
       if (NEEDS_ADDR.has(v.type) && !MVPlan.addr) {
         body.innerHTML = '<p class="eyebrow"><span>Details</span></p><h2 id="sheet-title" tabindex="-1" class="title">Loading…</h2><p class="dim">Fetching the plan’s addresses.</p>';
-        MVPlan.loadAddresses().then(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) Sheet.render(true); }).catch(() => { body.innerHTML = '<h2 id="sheet-title" tabindex="-1" class="title">The plan’s addresses didn’t load</h2>'; });
+        MVPlan.loadAddresses().then(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) Sheet.render(true); }).catch(() => { if (Sheet.stack[Sheet.stack.length - 1] === v) body.innerHTML = '<h2 id="sheet-title" tabindex="-1" class="title">The plan’s addresses didn’t load</h2>'; });
       } else body.innerHTML = bodyOf(v);
+      if (v.type === 'record' && S.selId !== v.id) { S.selId = v.id; holdPath(v.id); Feed.mark(); } // back onto a record marks it again
       if (v.type === 'hhday' && S.hhDay !== v.id) { unpinHousehold(); S.hhDay = v.id; pinHousehold(v.id); } // back onto a household's day keeps its paths drawn
       const t0 = $('#sheet-title'); if (t0 && !(NEEDS_ADDR.has(v.type) && !MVPlan.addr)) v.label = sheetLabel(v, t0);
       // Back names where it goes (decision 3.73)
@@ -2951,10 +3019,11 @@ window.Intro = (function () {
     if (!Lens.on) $('#lens-btn').setAttribute('aria-pressed', String(full && !!v && v.type === 'lens'));
     syncInert();
   }
-  const pushSheet = (v, opener) => { Sheet.stack.length ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
+  // something chosen on the city takes the open sheet's place; a link inside the sheet goes on top of it, so Back returns to the list it was in
+  const pushSheet = (v, opener) => { Sheet.stack.length && !(opener && opener.closest && opener.closest('#sheet-body')) ? Sheet.replace(v) : Sheet.open(v, opener); if (smallScreen()) openDrawer(true); };
 
   // ---------- the address bar: the same moment in the same spot ----------
-  // view, record or household, place, t (minute), cam (Full scale x,z,h,heading; the Miniature x,z,zoom). Written with
+  // view, record or household, place, t (minute), cam (Full scale x,z,h,heading,pitch, older links without the pitch; the Miniature x,z,zoom). Written with
   // replaceState about once a second, never while the lens owns the hash, and not before the day has processed an incoming one.
   const Hash = {
     ready: false, last: null, at: 0, wantMap: false,
@@ -2962,7 +3031,7 @@ window.Intro = (function () {
     parse(h = location.hash) {
       const q = new URLSearchParams(h.slice(1)), nums = (s, n) => { const a = (s || '').split(',').map(Number); return a.length === n && a.every(Number.isFinite) ? a : null; };
       const cam = q.get('cam');
-      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4), cam3: nums(cam, 3) };
+      return { view: q.get('view'), record: q.get('record'), household: q.get('household'), person: q.get('person'), org: q.get('org'), place: q.get('place'), plan: q.get('plan'), lens: q.get('lens'), t: q.has('t') && Number.isFinite(+q.get('t')) ? +q.get('t') : null, cam4: nums(cam, 4) || nums(cam, 5), cam3: nums(cam, 3) };
     },
     build() {
       const top = [...Sheet.stack].reverse().find((v) => v.type !== 'lens'), p = []; // the lens beside the city is on top of the record it was opened from
@@ -2973,7 +3042,7 @@ window.Intro = (function () {
       if (top && top.type === 'place') { const b = top.b || (placeModel(top) || {}).b; if (b) p.push('place=' + encodeURIComponent(b), 'plan=' + MVPlan.PLAN); }
       else if (top && Find.hint && Find.hint.top === top) p.push('place=' + encodeURIComponent(Find.hint.b), 'plan=' + MVPlan.PLAN); // a Miniature home chosen from search
       p.push('t=' + Math.floor(S.t));
-      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)}`); if (!p.some((q) => q.startsWith('plan='))) p.push('plan=' + MVPlan.PLAN); }
+      if (S.view === 'full' && views.full && views.full.getCam) { const c = views.full.getCam(); p.push(`cam=${Math.round(c.x)},${Math.round(c.z)},${Math.round(c.h)},${(+c.heading || 0).toFixed(2)},${Math.round(c.pitch)}`); if (!p.some((q) => q.startsWith('plan='))) p.push('plan=' + MVPlan.PLAN); }
       else if (S.view === 'mini') p.push(`cam=${App.cam.x.toFixed(2)},${App.cam.z.toFixed(2)},${App.cam.zoom.toFixed(2)}`);
       return p.join('&');
     },
@@ -3008,7 +3077,7 @@ window.Intro = (function () {
   App.openScenery = (name, landmark, opener) => pushSheet({ type: 'scenery', name, landmark: landmark || null }, opener);
   // fly to a place in either city and open its details; in the Miniature that means the representative building, ringed
   App.flyToPlace = async function (ref, o = {}) {
-    const view = o.view || S.view;
+    const view = o.view || S.view; stopGlide();
     if (S.view !== view) { const ok = await setView(view, { noAim: true, keepMap: true }); if (!ok) return false; }
     try { await MVPlan.loadAddresses(); } catch (e) { toast('The plan’s addresses didn’t load'); return false; }
     let pt = null, h = 900, sheet = null, building = null, fr = null; // fr: a framed view for a district (heading and pitch with it)
@@ -3023,6 +3092,7 @@ window.Intro = (function () {
     else if (ref.district) { const D = MVPlan.districts[ref.district]; pt = { x: D.centre[0], z: D.centre[1] }; h = view === 'full' && views.full && views.full.detailH ? views.full.detailH() : 2000; sheet = { type: 'district', d: ref.district }; if (view === 'full' && views.full && views.full.districtFrame) { fr = views.full.districtFrame(ref.district); if (fr) { pt = { x: fr.x, z: fr.z }; h = fr.h; } } }
     else if (ref.neighbourhood) { const [d, name] = ref.neighbourhood, n = MVPlan.neighbourhood(d, name); if (!n) return false; pt = { x: n.centre[0], z: n.centre[1] }; h = 700; sheet = { type: 'nb', d, name }; }
     if (!pt) return false;
+    if (noGL && window.MapSheet && MapSheet.look) MapSheet.look(pt.x, pt.z, ref.district ? 0.12 : ref.neighbourhood ? 0.3 : 0.6);
     if (o.noSheet) { /* only move the camera */ } else if (building) await openPlace(building, o.opener); else pushSheet(sheet, o.opener);
     if (view === 'full' && views.full) views.full.flyTo(fr ? { x: pt.x, z: pt.z, h, heading: fr.heading, pitch: fr.pitch } : { x: pt.x, z: pt.z, h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }); // sun behind or beside the camera (3.47)
     else if (views.mini) {
@@ -3060,7 +3130,7 @@ window.Intro = (function () {
   function trustHTML(r) {
     const head = trusted(r) && MVTrust.headline(r); if (!head) return null;
     const next = H.trustNext(r), before = r.related_record_id ? H.recById.get(r.related_record_id) : null;
-    const spent = [r, ...next.filter((q) => q.household_id === r.household_id)].reduce((s, q) => s + (q.time_minutes || 0) + (q.wait_minutes || 0), 0);
+    const spent = [r, ...next.filter((q) => q.household_id === r.household_id)].reduce((s, q) => s + (q.time_minutes || 0), 0); // the time has the wait in it
     const [, tone] = MVTrust.ended(r), note = MVTrust.note(r);
     const link = (q) => `<li><button class="row tnext" data-id="${q.record_id}">${iconSVG(q._vk, 24)}<span class="main"><span class="nm">${esc(MVTrust.is(q) && MVTrust.headline(q) || H.catLabel(q))}</span><span class="sub">${esc(q.narrative || H.catLabel(q))}</span></span><span class="tm">${H.fmt(q._t)}</span></button></li>`;
     const list = (t, qs) => (qs.length ? `<h3>${t}</h3><ul class="feed inline">${qs.map(link).join('')}</ul>` : '');
@@ -3089,13 +3159,13 @@ window.Intro = (function () {
     const rc = receiptHTML(r);
     const tr = trustHTML(r);
     const a = amountOf(r), fail = r._vk === 'fail', vk = r._vk;
-    const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ok">${vk === 'unpaid' ? 'Done · unpaid' : r.outcome === 'excused' ? 'Excused' : 'Completed'}</span>`;
+    const status = fail ? `<span class="pill fail">${H.outcomeWord(r)}</span>` : `<span class="pill ${r.outcome === 'partial' && vk !== 'unpaid' ? 'open' : 'ok'}">${vk === 'unpaid' ? 'Done · unpaid' : H.outcomeWord(r)}</span>`;
     const to = r._stop ? `Medianville Transit <span class="dim">· ${esc(stopName(r))} stop</span>` : partyLine(r._to);
     const money = (v) => H.fmtMoney(v);
     const bd = vk === 'unpaid' ? kv([['Time spent', `${r.time_minutes} min`], ['Getting there', r.travel_mode ? `${r.travel_mode[0].toUpperCase() + r.travel_mode.slice(1)}${r.travel_miles ? `, ${r.travel_miles} mi` : ''}` : '']])
-      : r.record_type === 'failed_attempt' && !r.amount_gross ? kv([['Time waiting', `${r.wait_minutes} min`], ['Time lost in all', `${r.time_minutes} min`]])
+      : lostTime(r) ? kv([r.wait_minutes ? ['Time waiting', `${r.wait_minutes} min`] : null, ['Time lost in all', `${r.time_minutes} min`]])
       : kv([['Gross', money(r.amount_gross)], r.sales_tax ? ['Sales tax (in gross)', money(r.sales_tax)] : null, r.fee_amount ? [`Fee · ${r.fee_type.replace(/_/g, ' ')}`, money(r.fee_amount)] : null, ['Paid by the household', money(r.amount_paid_by_user)], r.amount_paid_by_third_party ? [`Paid by ${esc(r.third_party_payer)}`, money(r.amount_paid_by_third_party)] : null, r.imputed_public_cost ? ['Full public cost', money(r.imputed_public_cost)] : null]);
-    const alone = tr && MVTrust.THEFT.has(MVTrust.kind(r)); // no one is named for a theft, on either side
+    const alone = (tr && MVTrust.THEFT.has(MVTrust.kind(r))) || (r._real && r._from === r._to && (!r.from_party_id || !r.to_party_id)); // no one is named for a theft, on either side; nor where the record names no other side, as for a power outage
     return `<p class="eyebrow">${iconSVG(vk, 24)}<span>${tr ? tr.eye : REC[vk].label}</span></p>
       <h2 id="sheet-title" tabindex="-1" class="${tr ? 'title trust' : `big ${a.cls}`}">${tr ? esc(tr.head) : a.txt}</h2>
       <p class="status">${tr ? tr.pill : status}${fail && !tr ? `<span class="why">${esc(subLine(r) === H.outcomeWord(r) ? '' : subLine(r))}</span>` : ''}</p>
@@ -3137,12 +3207,14 @@ window.Intro = (function () {
     return `<h3>Look closer</h3><div class="closer">${day}${lens}${data}${ai}${fb}</div>`;
   }
   function recentFor(pred, n = 25) { const out = []; for (let i = S.idx - 1; i >= 0 && out.length < n; i--) if (pred(H.records[i])) out.push(H.records[i]); return out; }
+  // the day's households a home in the Miniature stands for, as Full scale lists them
+  const homeHouseholds = (p) => (MVPlan.rep ? [...new Set((p.reps || []).flatMap((r) => (MVPlan.rep.members.get(r) || []).filter((id) => (MVPlan.rep.party.get(id) || {}).party_kind === 'household' && H.party.has(id))))] : []);
   function partyHTML(p) {
     // once the real day has loaded, a v3 home or building stands for the real households and places drawn there
     const home = H.realLoaded && p.members != null, bldg = H.realLoaded && !!p.stands;
     const list = recentFor(home ? (r) => r._hh.home === p : bldg ? (r) => r._to.v3 === p || r._from.v3 === p : (r) => r._from === p || r._to === p);
     let sub = p.type === 'household' ? `Household in ${whereOf(p)}` : `${p.sector} · ${whereOf(p)}`;
-    if (home) { const n = (p.reps || []).reduce((a, r) => a + ((MVPlan.rep && MVPlan.rep.info.get(r) || {}).n || 0), 0), inc = MVPlan.rep && (MVPlan.rep.members.get((p.reps || [])[0]) || [])[0]; sub = `This home stands for ${(n || p.members).toLocaleString('en-US')} households${inc ? `, including ${inc}` : ''}`; }
+    if (home) { const ids = homeHouseholds(p), n = ids.length || p.members; sub = `This home stands for ${n.toLocaleString('en-US')} ${n === 1 ? 'household' : 'households'}${ids[0] ? `, including ${ids[0]}` : ''}`; }
     if (bldg) sub = `${p.sector} · stands for ${p.stands.length} ${p.stands.length === 1 ? 'place' : 'places'} in the data: ${p.stands.slice(0, 4).map((q) => q.name).join(', ')}${p.stands.length > 4 ? '…' : ''}`;
     if (p.info) sub = `${hhInfo(p)} · ${whereOf(p)}`;
     const site = MVPlan.addr && S.view === 'full' && p.id ? MVPlan.partySite(p.id) : null; if (site && !site.outside) sub += ` · ${site.address}`;
@@ -3154,7 +3226,7 @@ window.Intro = (function () {
   function partyCloser(p, home) {
     const d = p.dist || (p.district && MVPlan.V3_TO_D[p.district]) || 'D1';
     let ex;
-    if (home && MVPlan.rep) { const id = (MVPlan.rep.members.get((p.reps || [])[0]) || [])[0]; ex = id ? explorerGo('household', id, `${esc(id)}: one household this home stands for`) : explorerRoot('Households, places and records, as tables'); }
+    if (home && MVPlan.rep) { const id = homeHouseholds(p)[0]; ex = id ? explorerGo('household', id, `${esc(id)}: one household this home stands for`) : explorerRoot('Households, places and records, as tables'); }
     else if (p.type === 'household' && p.info) ex = explorerGo('household', p.id, `${esc(p.id)}: its people, money and every record`);
     else if (p.type === 'org' && H.realLoaded && !String(p.id).startsWith('ORG-')) ex = explorerGo('org', p.id, `${esc(p.id)}: this place, as a table`);
     else ex = explorerRoot('Households, places and records, as tables');
@@ -3197,7 +3269,7 @@ window.Intro = (function () {
     const w = H.legs && H.legs.workById && H.legs.workById.get(v.id); if (!w) return '<h2 id="sheet-title" tabindex="-1" class="title">That trip isn’t in this day</h2>';
     const how = { car: 'by car', carpool: 'in a carpool', walk: 'on foot' }[w.mode] || '', a = w._back ? w._to : w._hh, b = w._back ? w._hh : w._to;
     const who = (p) => (p === w._hh ? whoBtn(w.person, p.id) : esc(p.name));
-    return `<p class="eyebrow">${vehicleIcon(CAR_PATH, 24)}<span>Trip, not a transaction</span></p><h2 id="sheet-title" tabindex="-1" class="title">${tripWord(w)}</h2><p class="dim">${H.fmt(w._t0)} to ${H.fmt(w._t)}, ${w.miles.toFixed(1)} miles ${how}.</p>
+    return `<p class="eyebrow">${vehicleIcon(CAR_PATH, 24)}<span>Trip, not a transaction</span></p><h2 id="sheet-title" tabindex="-1" class="title">${tripWord(w)}</h2><p class="dim">${H.fmt(w._t0)} to ${H.fmt(w._t)}, ${w.miles < 0.05 ? 'less than 0.1' : w.miles.toFixed(1)} miles ${how}.</p>
       ${kv([['From', who(a)], ['To', who(b)]])}
       <p class="dim small">No money changes hands on the way to work, so this trip has no record of its own. The pay it leads to is a record on the day it arrives.</p>`;
   }
@@ -3280,11 +3352,12 @@ window.Intro = (function () {
   }
   // the Miniature: one home stands for a whole representative group; Full scale: the household's own address
   function standsLine(p) {
-    if (S.view === 'mini' && p.home && p.home.reps && MVPlan.rep) { const n = p.home.reps.reduce((a, r) => a + ((MVPlan.rep.info.get(r) || {}).n || 0), 0); return `<p class="dim">This home stands for ${n.toLocaleString('en-US')} households, including ${esc(p.id)}.</p>`; }
+    if (S.view === 'mini' && p.home && p.home.reps && MVPlan.rep) { const n = homeHouseholds(p.home).length; return n > 1 ? `<p class="dim">This home stands for ${n.toLocaleString('en-US')} households, including ${esc(p.id)}.</p>` : ''; }
     if (S.view === 'full' && MVPlan.addr) { const s0 = MVPlan.partySite(p.id); if (s0) return `<p class="dim">${esc(s0.address)}</p>`; }
     return '';
   }
   function openHouseholdDay(id, person, asc) {
+    if (!H.party.has(id)) { toast(`${id} isn’t in this day.`); return; }
     unpinHousehold(); S.hhDay = id; pinHousehold(id);
     Sheet.open(person ? { type: 'hhday', id, person } : { type: 'hhday', id, asc: !!asc });
   }
@@ -3361,7 +3434,7 @@ window.Intro = (function () {
     const bars = st.hours.map((n, h) => { const ht = n ? Math.max(2, (n / mx) * 48) : 0, fh = st.hf[h] ? Math.max(2, (st.hf[h] / mx) * 48) : 0;
       return `<rect x="${h * 4.1 + 0.4}" y="${52 - ht}" width="3.3" height="${ht}" fill="${h <= hnow ? '#7D8797' : '#C9D0DA'}"/>${fh ? `<rect x="${h * 4.1 + 0.4}" y="${52 - fh}" width="3.3" height="${fh}" fill="#BC2F52"/>` : ''}`; }).join('');
     const busy = st.hours.indexOf(Math.max(...st.hours));
-    return `<h3>${label}</h3><svg class="hist" viewBox="0 0 98.4 54" preserveAspectRatio="none" role="img" aria-label="${st.n ? `Records by hour so far. Busiest hour ${H.fmt(busy * 60).replace(/:00/, '')}, ${num(st.hours[busy])} records.` : 'No records yet'}">${bars}<path d="M0 52.5h98.4" stroke="#DDE2EA" stroke-width=".6"/></svg><div class="histx" aria-hidden="true"><span>12 a.m.</span><span>6 a.m.</span><span>Noon</span><span>6 p.m.</span></div>`;
+    return `<h3>${label}</h3><svg class="hist" viewBox="0 0 98.4 54" preserveAspectRatio="none" role="img" aria-label="${st.n ? `Records by hour so far. Busiest hour ${H.fmt(busy * 60).replace(/:00/, '')}, ${num(st.hours[busy])} ${st.hours[busy] === 1 ? 'record' : 'records'}.` : 'No records yet'}">${bars}<path d="M0 52.5h98.4" stroke="#DDE2EA" stroke-width=".6"/></svg><div class="histx" aria-hidden="true"><span>12 a.m.</span><span>6 a.m.</span><span>Noon</span><span>6 p.m.</span></div>`;
   }
   function fromHTML(st, title) {
     const rows = topN(st.from, 6), mx = rows.length ? rows[0][1] : 1;
@@ -3370,8 +3443,12 @@ window.Intro = (function () {
   const miniVoteNb = (parties) => {
     const votes = new Map();
     for (const p of parties) { const s = MVPlan.partySite(p); if (s && !s.outside && s.nb) { const k = s.d + '/' + s.nb; votes.set(k, (votes.get(k) || 0) + 1); } }
-    const t = topN(votes, 1)[0]; return t ? t[0].split('/') : null;
+    const t = topN(votes, 1)[0]; if (!t) return null; const nb = t[0].split('/'); nb.n = t[1]; return nb; // n: how many of them are in that neighborhood
   };
+  // "20 places, 6 of them in Ashford Mills": a home or a building stands for more than one neighborhood's
+  const inNb = (n, nb, k) => (!nb ? ' in the city' : k == null || k === n ? ` in ${esc(nb)}` : `, ${num(k)} of them in ${esc(nb)}`);
+  // on the sample day nothing is counted by place
+  const noDay = () => (H.realLoaded ? '' : `<p class="dim">Counts for this area come with the full day, which ${$('#day-retry').hidden ? 'is still loading' : 'didn’t load'}.</p>`);
 
   // ---------- history: the lens circumstance attached to a place (spec section 6), always marked Composite ----------
   const Hist = {
@@ -3425,22 +3502,22 @@ window.Intro = (function () {
     if (!m) return '<h2 id="sheet-title" tabindex="-1">This place isn’t in the plan</h2>';
     const st = statsOf(m.ix), nbName = m.nb ? m.nb[1] : '', where = m.nb ? `${nbName}, ${MVPlan.DNAME[m.nb[0]] || ''}` : '';
     let sub;
-    if (m.mini) sub = `${esc(m.kind)} · stands for ${num(m.stands.length)} ${m.stands.length === 1 ? 'place' : 'places'} in ${esc(nbName || 'the city')}`;
+    if (m.mini) sub = `${esc(m.kind)} · stands for ${num(m.stands.length)} ${m.stands.length === 1 ? 'place' : 'places'}${inNb(m.stands.length, nbName, m.nb && m.nb.n)}`;
     else sub = `${esc(m.kind)} · ${esc(m.address)}${m.nb ? ` · ${esc(MVPlan.DNAME[m.nb[0]] || '')}` : ''}`;
     const lm = !m.mini ? Hist.landmarkOf(m.b) : null;
     const hist = Hist.lines(lm);
     const recent = m.ix.slice(-5).reverse().map((i) => H.records[i]);
     const standing = m.mini ? `<h3>Places it stands for</h3><ul class="stands">${m.stands.slice(0, 12).map((q) => `<li>${esc(q.name)}</li>`).join('')}${m.stands.length > 12 ? `<li>and ${num(m.stands.length - 12)} more</li>` : ''}</ul>` : '';
-    const homesList = !m.mini && !m.orgs.length ? `<h3>Who lives here</h3><ul class="hh-list">${m.hhs.slice(0, 12).map((id) => `<li><button type="button" data-hhday="${esc(id)}"><span>${esc(id)}</span><small>Open their day</small></button></li>`).join('')}</ul>` : '';
+    const homesList = !m.mini && !m.orgs.length ? `<h3>Who lives here</h3><ul class="hh-list">${m.hhs.slice(0, 12).map((id) => `<li><button type="button" data-hhday="${esc(id)}"><span>${esc(id)}</span><small>Open their day</small></button></li>`).join('')}${m.hhs.length > 12 ? `<li>and ${num(m.hhs.length - 12)} more</li>` : ''}</ul>` : '';
     const orgRows = !m.mini && m.orgs.length > 1 ? `<h3>Organizations here</h3><ul class="stands">${m.orgs.slice(0, 10).map((q) => `<li>${esc(q.name)}</li>`).join('')}</ul>` : '';
     aiNow = JSON.stringify({ note: 'A place in Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', place: m.name, kind: m.kind, address: m.mini ? undefined : m.address, neighbourhood: nbName, district: MVPlan.DNAME[m.d], stands_for: m.mini ? m.stands.length : undefined, organization_ids: m.orgIds.slice(0, 20), records_so_far: st.n, failures: st.fails, by_kind: st.kinds, failure_reasons: Object.fromEntries(st.reasons), time: H.fmt(S.t), composite_history: lm && Hist.att ? (Hist.att.get(lm) || []).map((a) => a.title) : undefined }, null, 2);
     const orgId = m.orgIds[0];
     const explorer = orgId ? explorerGo('org', orgId, `${esc(orgId)}: this place’s record, as a table`) : m.hhs && m.hhs[0] ? explorerGo('household', m.hhs[0], `${esc(m.hhs[0])}: a household who lives here`) : explorerRoot('Households, places and records, as tables');
     return `<p class="eyebrow"><span>Place</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(m.name)}</h2><p class="dim">${sub}</p>
-      <h3>Today so far · to ${H.fmt(S.t)}</h3>${kindsHTML(st)}${reasonsHTML(st)}
-      ${st.n ? histHTML(st, 'Records here by hour') : ''}${fromHTML(st, 'Where today’s visitors came from')}
+      <h3>Today so far · to ${H.fmt(S.t)}</h3>${noDay() || kindsHTML(st) + reasonsHTML(st)}
+      ${st.n ? histHTML(st, 'Records here by hour') : ''}${m.mini || m.orgs.length ? fromHTML(st, 'Where today’s visitors came from') : ''}
       ${hist}${standing}${orgRows}${homesList}
-      <h3>Latest records here</h3>${recent.length ? `<ul class="feed inline">${recent.map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">No records here yet today.</p>'}
+      ${H.realLoaded ? '<h3>Latest records here</h3>' : ''}${!H.realLoaded ? '' : recent.length ? `<ul class="feed inline">${recent.map((r) => rowHTML(r)).join('')}</ul>` : '<p class="dim">No records here yet today.</p>'}
       <h3>Look closer</h3><div class="closer">${lensRow(m.d, m.pt)}${explorer}${aiRow('place', 'This place’s counts so far as JSON, with context for an assistant')}</div>`;
   }
   // a landmark with no organization: the river, a park. Name and history, no counts.
@@ -3495,7 +3572,7 @@ window.Intro = (function () {
     const centre = nb ? (MVPlan.neighbourhood(d, v.name) || {}).centre : D && D.centre;
     aiNow = JSON.stringify({ note: 'An area of Medianville, a simulated American city (synthetic data). Context: https://medianville.jasonjames.works/llms.txt', area: name, district: MVPlan.DNAME[d], households: hh, records_so_far: st.n, failures: st.fails, failure_reasons: Object.fromEntries(st.reasons), top_jobs: Object.fromEntries(jobs), time: H.fmt(S.t) }, null, 2);
     return `<p class="eyebrow"><span>${nb ? 'Neighborhood' : 'District'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${esc(name)}</h2><p class="dim">${nb ? `In ${esc(MVPlan.DNAME[d])} · ` : ''}so far, to ${H.fmt(S.t)}</p>
-      <div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>
+      ${noDay() || `<div class="mini-tiles"><div><span class="lbl">Households</span><span class="v">${num(hh)}</span></div><div><span class="lbl">Households with records</span><span class="v">${num(st.hh.size)}</span></div><div><span class="lbl">Records so far</span><span class="v">${num(st.n)}</span></div><div><span class="lbl">Failures</span><span class="v ${st.fails ? 'fail' : ''}" style="${st.fails ? 'color:var(--fail)' : ''}">${num(st.fails)}</span></div></div>`}
       ${nb || !H.realLoaded ? '' : Compare.html(d)}
       ${reasonsHTML(st)}
       ${jobs.length ? `<h3>The top jobs</h3>${jobs.map(([j, n]) => `<div class="bar-row"><span>${esc(j)}</span><span>${num(n)}</span><span class="bar-t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`).join('')}` : ''}
@@ -3512,10 +3589,10 @@ window.Intro = (function () {
       if (v.kind === 'places') return `<li><button type="button" data-place="${esc(s ? s.b : '')}"><span>${esc(p ? p.name : id)}<br><small>${esc(s ? s.address : '')}</small></span><small>Details ›</small></button></li>`;
       return `<li><button type="button" data-hhday="${esc(id)}"><span>${esc(id)}<br><small>${esc(s ? s.address : '')}</small></span><small>Their day ›</small></button></li>`;
     }).join('');
-    const what = v.kind === 'places' ? 'places' : 'households';
+    const one = ids.length === 1, places = v.kind === 'places', what = places ? (one ? 'place' : 'places') : one ? 'household' : 'households';
     aiNow = '';
-    return `<p class="eyebrow"><span>${v.kind === 'places' ? 'Places' : 'Homes'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${num(ids.length)} ${what} in ${esc(v.nb || 'the city')}</h2>
-      <p class="dim">${v.kind === 'places' ? 'The Miniature’s building stands for these places.' : 'One home in the Miniature stands for all of these households.'} Their ${v.kind === 'places' ? 'buildings are' : 'homes are'} tinted on the city.</p>
+    return `<p class="eyebrow"><span>${v.kind === 'places' ? 'Places' : 'Homes'}</span></p><h2 id="sheet-title" tabindex="-1" class="title">${num(ids.length)} ${what}${inNb(ids.length, v.nb, v.nbN)}</h2>
+      <p class="dim">${places ? `The Miniature’s building stands for ${one ? 'this place' : 'these places'}.` : `One home in the Miniature stands for ${one ? 'this household' : 'all of these households'}.`} ${one ? (places ? 'Its building is' : 'Their home is') : `Their ${places ? 'buildings' : 'homes'} are`} tinted on the city.</p>
       <ul class="hh-list">${rows}</ul>
       <div class="pager"><button type="button" class="btn" data-gpage="-1" ${pg === 0 ? 'disabled' : ''}>Previous</button><span aria-live="polite">${pg * PAGE + 1}–${Math.min(ids.length, pg * PAGE + PAGE)} of ${num(ids.length)}</span><button type="button" class="btn" data-gpage="1" ${pg >= pages - 1 ? 'disabled' : ''}>Next</button></div>
       <h3>Look closer</h3><div class="closer">${lensRow(v.d, null)}${explorerRoot('Households, places and records, as tables')}</div>`;
@@ -3654,6 +3731,7 @@ window.Intro = (function () {
   const CTRL_SEL = '.findwrap,.find-open,.scene-ctrls,.chooser,.scene-key,.sndwrap,.brctrls,.dtabs,.dchipwrap,.mapctl';
   function initScene() {
     const sc = scene();
+    for (const t of ['pointerdown', 'keydown']) addEventListener(t, stopGlide, true); // anything new, on a control as well: a map still gliding would cancel the flight a tab or a row asks for
     sc.addEventListener('contextmenu', (e) => { if (!e.target.closest(CTRL_SEL)) e.preventDefault(); });
     sc.addEventListener('pointerdown', (e) => {
       if (e.target.closest(CTRL_SEL)) return;
@@ -3683,12 +3761,17 @@ window.Intro = (function () {
       }
       hoverReq = pointerPos(e);
     });
-    sc.addEventListener('pointerleave', () => { hoverReq = null; S.hoverId = null; hideChip(); });
-    sc.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
+    sc.addEventListener('pointerleave', () => { hoverReq = null; S.hoverId = null; hideChip(); const v = active(); if (v.setMoverHover) v.setMoverHover(null); });
+    // a finger has gone, lifted or taken by the system (a palm, too): two still down go on turning and zooming, one goes on dragging
+    const goOn = () => {
+      drag = null; pinch = null; if (!ptrs.size) return;
+      if (ptrs.size > 1) { drag = { moved: true, two: true }; pinch = twoPts(); pinch.d0 = pinch.d; } else { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; }
+    };
+    sc.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); goOn(); });
     sc.addEventListener('lostpointercapture', (e) => { if (e.pointerType !== 'mouse' && ptrs.delete(e.pointerId) && !ptrs.size) { drag = null; pinch = null; } });
     sc.addEventListener('pointerup', (e) => {
       ptrs.delete(e.pointerId);
-      if (ptrs.size === 1 && drag && drag.two) { const [id, p] = [...ptrs.entries()][0]; drag = { x: p[0], y: p[1], moved: true, id }; pinch = null; return; }
+      if (ptrs.size && drag && drag.two) { goOn(); return; }
       if (drag && drag.turn) announceAngle();
       const d = drag; drag = null; pinch = null;
       if (d && d.moved && !d.two && !d.turn && d.mt && performance.now() - d.mt < 80) startGlide(d.vx || 0, d.vy || 0);
@@ -3703,9 +3786,9 @@ window.Intro = (function () {
       if (mover && mover.rec._commute) { pushSheet({ type: 'commute', id: mover.id }, sc); active().followMover && active().followMover(mover.id); return; }
       if (mover) { selectRecord(mover.id, sc, { noPan: true }); active().followMover && active().followMover(mover.id); return; }
       if (hits.length === 1 || (hits.length > 1 && hits[0].head && !hits[1].head)) return selectRecord(hits[0].F.id, sc);
-      if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py);
+      if (hits.length > 1) return openChooser(hits.slice(0, 5), px, py, hits.length);
       const place = active().pickPlace(px, py, S);
-      if (place && place.type === 'pin') { if (!place.pin.tile) { openPlace(place.pin.key, sc); return; } S.selPin = place.pin.key; pushSheet({ type: 'pin', key: place.pin.key }, sc); return; }
+      if (place && place.type === 'pin') { if (!place.pin.tile) { openPlace(place.pin.key, sc); return; } pushSheet({ type: 'pin', key: place.pin.key }, sc); return; }
       if (place && place.type === 'outside') { openPlace('OUT', sc); return; }
       if (place && place.type === 'party') { const q = place.party; pushSheet(q.type === 'org' && q.stands && H.realLoaded ? { type: 'place', mini: q.id } : { type: 'party', id: q.id }, sc); return; }
       if (place && place.type === 'place') { openPlace(place.building, sc); return; }
@@ -3769,9 +3852,9 @@ window.Intro = (function () {
   }
   function pinName(p) { if (p.name) return p.name; if (p.stop) return p.stop.name; const bi = MVPlan.buildingInfo(p.key), o = bi && bi.orgs[0] && H.party.get(bi.orgs[0]); return o ? o.name : bi ? bi.address : 'Out of town'; }
   function hideChip() { $('#hoverchip').hidden = true; }
-  function openChooser(hits, px, py) {
+  function openChooser(hits, px, py, all) {
     const c = $('#chooser');
-    c.innerHTML = `<p class="ch-h" id="ch-h">${hits.length} records here</p><ul>${hits.map((h) => { const r = h.F.rec, a = amountOf(r); return `<li><button data-id="${r.record_id}">${iconSVG(r._vk, 20)}<span>${REC[r._vk].label} · ${esc(cpName(r))}</span><span class="amt ${a.cls}">${a.txt}</span></button></li>`; }).join('')}</ul>`;
+    c.innerHTML = `<p class="ch-h" id="ch-h">${all > hits.length ? `${hits.length} of ${num(all)}` : hits.length} records here</p><ul>${hits.map((h) => { const r = h.F.rec, a = amountOf(r); return `<li><button data-id="${r.record_id}">${iconSVG(r._vk, 20)}<span>${REC[r._vk].label} · ${esc(cpName(r))}</span><span class="amt ${a.cls}">${a.txt}</span></button></li>`; }).join('')}</ul>`;
     c.hidden = false;
     const [w, h] = active().size();
     c.style.left = Math.min(w - c.offsetWidth - 8, px + 10) + 'px'; c.style.top = Math.min(h - c.offsetHeight - 8, py + 10) + 'px';
@@ -3780,6 +3863,7 @@ window.Intro = (function () {
   function closeChooser() { const c = $('#chooser'); if (!c.hidden) { c.hidden = true; c.innerHTML = ''; } }
   function activeFlights() { return S.flights.filter((F) => { const h = progress(F); return F.steady || S.rm || (h >= 0 && h <= F.stop + 0.3); }).sort((a, b) => a.born - b.born || a.rec._t - b.rec._t); }
   function sceneKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own: its zoom, Back and Forward
     const v = active(), step = e.shiftKey ? 160 : 40;
     const k = e.key;
     if (/^Arrow/.test(k) && street()) sayStreet();
@@ -3792,7 +3876,7 @@ window.Intro = (function () {
       i = k === ']' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1);
       S.focusId = list[i].id; panIntoView(list[i]); const r = list[i].rec, a = amountOf(r);
       say(`${REC[r._vk].label}, ${a.sr}, from ${r._from.name} to ${r._stop ? `Medianville Transit, ${stopName(r)} stop` : r._to.name}. ${i + 1} of ${list.length}. Press Enter to open.`);
-    } else if (k === 'Enter') { if (S.focusId && S.fmap.has(S.focusId)) selectRecord(S.focusId, scene()); else return; }
+    } else if (k === 'Enter') { if (e.target === scene() && S.focusId && S.fmap.has(S.focusId)) selectRecord(S.focusId, scene()); else return; }
     else return;
     e.preventDefault();
   }
@@ -3804,7 +3888,7 @@ window.Intro = (function () {
   const VNAME = { mini: 'Miniature', full: 'Full scale' };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const nowMs = () => performance.now();
-  const areaAt = (x, z) => { if (!MVPlan.districts) return ''; const d = MVPlan.districtAt(x, z), n = MVPlan.neighbourhoodAt(x, z); return `${MVPlan.DNAME[d]}${n && n.name ? ', ' + n.name : ''}`; };
+  const areaAt = (x, z) => { if (!MVPlan.districts) return ''; const d = MVPlan.districtAt(x, z), n = MVPlan.neighbourhoodAt(x, z); return `${MVPlan.DNAME[d]}${n && n.name && n.name !== MVPlan.DNAME[d] ? ', ' + n.name : ''}`; };
   const miniDistrict = () => { const t = H.T(clamp(Math.floor(App.cam.x + H.NX / 2), 0, H.NX - 1), clamp(Math.floor(App.cam.z + H.NY / 2), 0, H.NY - 1)); return (t && MVPlan.V3_TO_D[t.d]) || 'D1'; };
   const camDistrict = () => { if (S.view === 'full' && views.full && MVPlan.districts) { const [x, z] = views.full.target(); return MVPlan.districtAt(x, z); } return miniDistrict(); };
   // the plan point the Miniature's camera is over
@@ -3845,13 +3929,13 @@ window.Intro = (function () {
       App.camFull = F.getCam();
       VS.disarm(10000);
       return F;
-    })().catch((e) => { fullP = null; VS.disarm(); throw e; });
+    })().catch((e) => { fullP = null; views.full = null; VS.disarm(); throw e; }); // the next switch asks again
     return fullP;
   }
 
   // ---------- memory on a touch device (decision 3.96) ----------
   const TOUCH = matchMedia('(pointer: coarse)').matches;
-  let dayDone = false, dayResolve; const dayIn = new Promise((r) => (dayResolve = r)); // settles once the day is in, or has failed to load
+  let dayDone = false, dayResolve, dayIn = new Promise((r) => (dayResolve = r)); // settles once the day is in, or has failed to load; anew when it is tried again
   const waitLine = (st) => (st && st.waiting ? `The connection dropped. Trying again: ${dayMB(st)}, then Full scale…` : `Loading the day${st && st.got ? ', ' + dayMB(st) : st && st.reading ? ` ${Math.round(st.p * 100)}%` : ''}, then Full scale…`);
   const dayMB = (st) => MedianvilleRuns.progress(st.got, st.total);
   // Leaving the page (another day, or any link): give back both cities' graphics memory and the day's records at once. A browser can keep the
@@ -3897,22 +3981,21 @@ window.Intro = (function () {
       if (t.type === 'group') return t.home ? { type: 'party', id: t.home } : t.v3 ? { type: 'place', mini: t.v3 } : null;
       return null;
     }
+    if (!H.realLoaded) return t.type === 'pin' ? 'close' : null; // the sample day has no households or places to list
     if (t.type === 'party') { const p = H.party.get(t.id); if (p && p.members != null) return groupFor(p); if (p && p.stands) return groupFor(p); return null; }
+    if (t.type === 'place' && t.mini && t.b) return { type: 'place', b: t.b }; // opened as this very building: back to it
     if (t.type === 'place' && t.mini) { const p = H.party.get(t.mini); return p ? groupFor(p) : null; }
     if (t.type === 'pin') { const p = S.pins.get(t.key), o = p && p.tile && p.tile.org; return o ? groupFor(o) : 'close'; }
     return null;
   }
   // the households (or places) a v3 home (or building) stands for, with their buildings, for the tint and the paged list
   function groupFor(p) {
-    const places = !!p.stands || p.type === 'org', reps = p.reps || (p.rep ? [p.rep] : []);
-    let ids;
-    if (places) ids = (p.stands || []).map((q) => q.id);
-    else ids = reps.flatMap((r) => (MVPlan.rep.members.get(r) || []).filter((id) => (MVPlan.rep.party.get(id) || {}).party_kind === 'household'));
-    ids = [...new Set(ids)].sort();
+    const places = !!p.stands || p.type === 'org', ids = places ? [...new Set((p.stands || []).map((q) => q.id))].sort() : homeHouseholds(p.reps ? p : { reps: p.rep ? [p.rep] : [] }).sort();
     const nb = miniVoteNb(ids);
     const bs = [...new Set(ids.map((id) => (MVPlan.partySite(id) || {}).b).filter(Boolean))];
+    if (places && ids.length === 1 && bs[0]) return { type: 'place', b: bs[0] }; // it stands for one place alone: that place
     const where = nb ? MVPlan.neighbourhood(nb[0], nb[1]) : null;
-    return { type: 'group', kind: places ? 'places' : 'households', ids, tint: bs, nb: nb ? nb[1] : '', d: nb ? nb[0] : p.dist || MVPlan.V3_TO_D[p.district] || 'D1', centre: where ? where.centre : null, home: places ? null : p.id, v3: places ? p.id : null, page: 0 };
+    return { type: 'group', kind: places ? 'places' : 'households', ids, tint: bs, nb: nb ? nb[1] : '', nbN: nb ? nb.n : null, d: nb ? nb[0] : p.dist || MVPlan.V3_TO_D[p.district] || 'D1', centre: where ? where.centre : null, home: places ? null : p.id, v3: places ? p.id : null, page: 0 };
   }
   // the v3 party (home or building) that draws a plan building's representative
   function miniOfBuilding(b) {
@@ -3933,6 +4016,7 @@ window.Intro = (function () {
     }
     if (v === 'mini' && !views.mini) { say(miniFailed ? 'The 3D views could not start on this device. The map sheet shows the same city.' : 'The miniature is still loading.'); return false; }
     if (S.view === v && !opts.force) return true;
+    stopGlide();
     if (!opts.street) Hop.back = null; // a switch by hand (or a link) ends the way back
     const from = S.view, seq = ++viewSeq;
     const mapWas = !opts.keepMap && window.MapSheet && S.mapOpen;
@@ -3945,7 +4029,7 @@ window.Intro = (function () {
     $('#vs-mini').hidden = v !== 'mini'; $('#vs-full').hidden = v !== 'full';
     $('#flowwrap').hidden = v !== 'mini';
     $('#turnset').hidden = false;
-    const lf = document.getElementById('lg-flag'); if (lf) lf.hidden = v !== 'mini';
+    const lf = document.getElementById('lg-flag'); if (lf) lf.hidden = false;
     const sl = document.getElementById('stands-line'); if (sl) sl.hidden = v !== 'mini';
     const sk = document.getElementById('lg-stands'); if (sk) sk.hidden = v !== 'mini';
     const sf = document.getElementById('lg-flows'); if (sf) sf.hidden = v !== 'mini';
@@ -3953,8 +4037,8 @@ window.Intro = (function () {
     // a phone hasn't the memory for both cities' buffers: once the fade is over, the one left behind lets go of its own (decision 3.92)
     clearTimeout(restTimer); if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) restTimer = setTimeout(() => { const o = views[S.view === 'full' ? 'mini' : 'full']; if (o && o.rest) o.rest(); }, 800);
     S.hoverId = null; hideChip(); closeChooser();
-    chromeFor(v);
-    if (v === 'full' && !views.full) {
+    chromeFor(v); $('#find-open').hidden = true;
+    if (v === 'full' && (!views.full || $('#L-full .loading'))) { // not in, or still on its way since an earlier switch
       $('#v-full').setAttribute('aria-busy', 'true'); say('Loading Full scale.');
       try { await loadFull(); } catch (e) {
         console.warn('Full scale did not load', e);
@@ -3969,9 +4053,9 @@ window.Intro = (function () {
     const aim = opts.noAim ? null : v === 'full' ? (() => { const p = MVPlan.districts ? MVPlan.miniToPlan(fromCam.x, fromCam.z) : null; return p ? { x: p.x, z: p.z } : null; })() : aimFor(from, v);
     // aim the camera
     const sheetNew = opts.noAim ? null : carry(v);
-    const sel = sheetNew && sheetNew !== 'close' ? sheetNew : null;
+    let sel = sheetNew && sheetNew !== 'close' ? sheetNew : null;
     if (sheetNew === 'close') Sheet.close(true);
-    else if (sel) { if (sel.type === 'group') { await MVPlan.loadAddresses(); const g = groupFor(sel.home ? H.party.get(sel.home) : H.party.get(sel.v3)); Object.assign(sel, g); } Sheet.replace(sel, true); }
+    else if (sel) { if (sel.type === 'group') { await MVPlan.loadAddresses(); sel = groupFor(sel.home ? H.party.get(sel.home) : H.party.get(sel.v3)); } Sheet.replace(sel, true); }
     let spot = null;
     if (opts.cam) { v === 'full' ? views.full.setCam(opts.cam) : Object.assign(App.cam, opts.cam); }
     else if (v === 'full') {
@@ -4003,7 +4087,7 @@ window.Intro = (function () {
   }
   // the buttons and tabs that belong to one city
   function chromeFor(v) {
-    $('#findwrap').dataset.v = v; $('#find-open').hidden = true;
+    $('#findwrap').dataset.v = v;
     $('#dtabs').hidden = v !== 'full' || smallScreen();
     $('#dchipwrap').hidden = v !== 'full' || !smallScreen();
     if (v !== 'full') { $('#dlist').hidden = true; $('#dchip').setAttribute('aria-expanded', 'false'); }
@@ -4197,7 +4281,7 @@ window.Intro = (function () {
   // drawer on a phone, where it is as wide as the screen; and on a tablet the controls down the right side, which the drawer lies on
   function syncInert() {
     const w = window.innerWidth, open = $('#rail').classList.contains('open'), over = Lens.on || Data.on, map = !!S.mapOpen && !document.body.classList.contains('mv-page');
-    const cover = smallScreen() && open, half = cover && w <= 760 && document.body.classList.contains('lensside'), all = cover && !half && w <= 500, intro = !!(App.intro && App.intro.isOpen());
+    const cover = smallScreen() && open, half = cover && w <= 760 && document.body.classList.contains('lensside'), all = cover && !half && w <= 500, intro = !!(App.intro && App.intro.isOpen()) || !!(window.MedianvilleFeedback && MedianvilleFeedback.isOpen());
     const set = (sel, v) => { const el = $(sel); if (el && el.inert !== v) el.inert = v; };
     set('#rail', over || (smallScreen() && !open));
     set('header.top', intro || all || (over && w <= 760)); set('footer.bar', intro || all || half || (over && w <= 760));
@@ -4212,7 +4296,7 @@ window.Intro = (function () {
   function setPlaying(p) {
     S.playing = p; const b = $('#play');
     b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.querySelector('.pi').toggleAttribute('hidden', !p); b.querySelector('.pl').toggleAttribute('hidden', p); // SVG elements have no .hidden property
-    if (!p) say(`${sentence(`Paused at ${H.fmt(S.t)}`)} ${S.idx.toLocaleString('en-US')} records so far, ${H.cum.fails[S.idx].toLocaleString('en-US')} failures, $${Math.round(H.cum.money[S.idx]).toLocaleString('en-US')} moved.`);
+    if (!p) say(`${sentence(`Paused at ${H.fmt(S.t)}`)} ${nOf(S.idx, 'record')} so far, ${nOf(H.cum.fails[S.idx], 'failure')}, $${Math.round(H.cum.money[S.idx]).toLocaleString('en-US')} moved.`);
   }
   function initControls() {
     Feed.el = $('#feed'); Feed.box = $('#feed-box'); Feed.btn = $('#feed-new'); Feed.wrap = $('#feedwrap');
@@ -4247,7 +4331,7 @@ window.Intro = (function () {
     $$('input[name="speed"]').forEach((i) => i.addEventListener('change', () => {
       S.speed = +i.value * REAL_TIME;
     }));
-    $('#play').addEventListener('click', () => setPlaying(!S.playing));
+    $('#play').addEventListener('click', () => { setPlaying(!S.playing); Lens.wasPlaying = Data.wasPlaying = false; }); // pressed beside the lens or the data, it stands when they close
     $('#zin').addEventListener('click', () => active().zoomAt(1.25)); $('#zout').addEventListener('click', () => active().zoomAt(1 / 1.25));
     $('#turn-l').addEventListener('click', () => turnBy(-15)); $('#turn-r').addEventListener('click', () => turnBy(15));
     $('#compass').addEventListener('click', northUp);
@@ -4277,7 +4361,9 @@ window.Intro = (function () {
     // link would (#record= / #household=, openFromHash), without reloading the day. The link goes on the city's own step, under the overlay's.
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data || e.data.source !== 'medianville-explorer' || e.data.type !== 'city') return;
-      const h = String(e.data.hash || ''); if (!/^(record|household|person|org)=[^&#]+$/.test(h)) return;
+      const h = String(e.data.hash || '');
+      if (/^lens=[^&#]+$/.test(h)) { const [b, p] = h.slice(5).split('/'); Lens.open(b, p && p !== 'district' ? p : null, null, null, null, p === 'district', true); return; }
+      if (!/^(record|household|person|org)=[^&#]+$/.test(h)) return;
       if (Data.on) Data.close();
       Nav.over(location.pathname + location.search + '#' + h); Hash.ready = false; Hash.last = null; openFromHash('#' + h); // it opens at once; the address follows when the step back lands
     });
@@ -4285,7 +4371,7 @@ window.Intro = (function () {
     window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.source === 'medianville-explorer' && e.data.type === 'close' && Data.on) Data.close(); });
     Lens.loadDoc().then(() => { applyHighlight(); return setTimeout(() => Lens.load(Lens.last || 'larkin'), 4000); });
     const tl = $('#tl');
-    tl.addEventListener('input', () => { seek(+tl.value); updateTimeline(); });
+    tl.addEventListener('input', () => { seek(toClock(+tl.value)); updateTimeline(); });
     tl.addEventListener('keydown', (e) => {
       if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); seek(Math.floor(S.t) + (e.key === 'PageUp' ? 60 : -60)); updateTimeline(); }
     });
@@ -4309,15 +4395,15 @@ window.Intro = (function () {
       const lc = e.target.closest('[data-lctx]'); if (lc) { Beside.pick(lc.dataset.lctx); return; }
       const ls = e.target.closest('[data-lens-stack]'); if (ls) { const v = Sheet.stack[Sheet.stack.length - 1]; if (v && v.type === 'lens') Lens.open(v.id, v.pattern, v.rec, ls, v.hh, v.district, true); return; }
       const ln = e.target.closest('[data-lens]'); if (ln) { const [bk, pt] = ln.dataset.lens.split('/'), dm = pt === 'district'; Lens.open(bk, dm ? null : pt || null, ln.dataset.from || null, ln, ln.dataset.hh || null, dm); return; }
-      const lo = e.target.closest('[data-lens-open]'); if (lo) { e.preventDefault(); Lens.open(null, null, lo); return; }
+      const lo = e.target.closest('[data-lens-open]'); if (lo) { e.preventDefault(); Lens.open(null, null, null, lo); return; }
     });
     document.addEventListener('keydown', (e) => {
       const tag = (e.target.tagName || '').toLowerCase();
       // the letter and number shortcuts work while the city has focus, or nothing does: a letter spoken or hit by accident on a button, a list
       // or a panel's text does nothing (decision 3.105)
-      const typing = !(e.target === document.body || e.target === document.documentElement || (e.target.closest && e.target.closest('#scene'))) || (tag === 'input' && e.target.type === 'text');
-      const onControl = ['button', 'input', 'select', 'textarea', 'a', 'summary'].includes(tag);
-      if (e.key === ' ' && !onControl) { e.preventDefault(); setPlaying(!S.playing); return; }
+      const onControl = ['button', 'input', 'select', 'textarea', 'a', 'summary'].includes(tag); // the buttons that lie over the city among them
+      const typing = onControl || !(e.target === document.body || e.target === document.documentElement || (e.target.closest && e.target.closest('#scene')));
+      if (e.key === ' ' && !onControl && !Lens.on && !Data.on) { e.preventDefault(); setPlaying(!S.playing); return; }
       if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { if (Lens.on) Lens.close({ keepView: true }); if (Data.on) Data.close(); setView(S.view === 'mini' ? 'full' : 'mini'); return; }
       if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !['input', 'select', 'textarea'].includes(tag) && S.view === 'full' && !Lens.on && App.jumpDistrict) { App.jumpDistrict(+e.key - 1); return; }
       if ((e.key === 'D') && e.shiftKey && !typing) { toggleDebug(); return; }
@@ -4339,7 +4425,13 @@ window.Intro = (function () {
         if ($('#rail').classList.contains('open')) { openDrawer(false); $('#drawer-btn').focus(); }
       }
     });
-    window.addEventListener('resize', () => { syncDrawer(); syncChrome(); }); syncDrawer();
+    // across 1280 px the panel beside the city becomes a drawer: open details stay in view, and a drawer left open doesn't come back over the city
+    let wide = !smallScreen();
+    window.addEventListener('resize', () => {
+      const was = wide; wide = !smallScreen(); histDrawnAt = -1;
+      if (was && !wide && Sheet.stack.length) openDrawer(true); else if (!was && wide && $('#rail').classList.contains('open')) openDrawer(false);
+      syncDrawer(); syncChrome();
+    }); syncDrawer();
     rmQuery.addEventListener('change', () => { S.rm = rmQuery.matches; document.body.classList.toggle('rm', S.rm); });
     document.body.classList.toggle('rm', S.rm);
   }
@@ -4362,6 +4454,7 @@ window.Intro = (function () {
   function updateTimeline() {
     const tl = $('#tl'); tl.value = Math.floor(S.t); tl.setAttribute('aria-valuetext', H.fmt(S.t));
     $('#clock').textContent = H.fmt(S.t);
+    if (Lens.on) setText($('#lens-city-l'), `The city, ${S.playing ? 'playing, now' : 'paused at'} ${H.fmt(S.t)}`);
     if (Math.floor(S.t / 10) !== histDrawnAt) drawHist();
   }
 
@@ -4399,7 +4492,7 @@ window.Intro = (function () {
   function updateSceneLabel(force) {
     const m = Math.floor(S.t); if (m === lastLabelMin && !force) return; lastLabelMin = m;
     const inflight = S.flights.filter((F) => !F.steady && progress(F) <= F.stop).length;
-    scene().setAttribute('aria-label', `${VNAME[S.view]} view of Medianville at ${sentence(H.fmt(S.t))} ${S.idx.toLocaleString('en-US')} records so far, ${H.cum.fails[S.idx].toLocaleString('en-US')} failures, ${inflight} in flight. ${districtSummary()}`);
+    scene().setAttribute('aria-label', `${VNAME[S.view]} view of Medianville at ${sentence(H.fmt(S.t))} ${nOf(S.idx, 'record')} so far, ${nOf(H.cum.fails[S.idx], 'failure')}, ${inflight} in flight. ${districtSummary()}`);
   }
 
   // ---------- overlay: keyboard focus ring ----------
@@ -4445,7 +4538,12 @@ window.Intro = (function () {
       if (j >= 0) { e.preventDefault(); e.stopPropagation(); bs.forEach((b, k) => (b.tabIndex = k === j ? 0 : -1)); bs[j].focus(); }
       else if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
     });
-    const open = (on) => { list.hidden = !on; chip.setAttribute('aria-expanded', String(on)); };
+    const open = (on) => {
+      list.hidden = !on; chip.setAttribute('aria-expanded', String(on)); list.style.cssText = ''; $('#dchipwrap').style.zIndex = on ? 7 : ''; if (!on) return;
+      // as tall as the city leaves it, scrolling past that; beside the button, from the top, where there is next to nothing below it (a phone held sideways)
+      const s = scene().getBoundingClientRect(), room = s.bottom - list.getBoundingClientRect().top - 8;
+      if (room >= 200) list.style.maxHeight = room + 'px'; else list.style.cssText = `position:absolute; left:calc(100% + 6px); top:${s.top + 8 - $('#dchipwrap').getBoundingClientRect().top}px; margin:0; max-height:${s.height - 16}px`;
+    };
     chip.addEventListener('click', () => open(list.hidden));
     list.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) { open(false); go(b.dataset.d, chip); } });
     $('#dchipwrap').addEventListener('keydown', (e) => {
@@ -4468,7 +4566,7 @@ window.Intro = (function () {
     Idx.extendDist(); const d = camDistrict(); if (!d || !H.realLoaded) return '';
     if (d === sumD && performance.now() - sumAt < 60000) return sumText;
     sumD = d; sumAt = performance.now();
-    return sumText = `${MVPlan.DNAME[d]}: ${num(Idx.upto(Idx.dist[d]))} records so far, ${num(Idx.upto(Idx.distF[d]))} failures.`;
+    return sumText = `${MVPlan.DNAME[d]}: ${nOf(Idx.upto(Idx.dist[d]), 'record')} so far, ${nOf(Idx.upto(Idx.distF[d]), 'failure')}.`;
   }
 
   // ---------- Flows (A4): ribbons between the six districts, summed over the day so far ----------
@@ -4487,7 +4585,7 @@ window.Intro = (function () {
       const org = to.type === 'org' && !to.outside ? to : f.type === 'org' && !f.outside ? f : null; if (!org) continue;
       const a = FL.ix[hh.district], b = FL.ix[org.district]; if (a == null || b == null || a === b) continue;
       const k = Math.min(a, b) * n + Math.max(a, b), vk = r._vk;
-      FL.rec[k]++; if (vk === 'fail') FL.fail[k]++; else if (vk !== 'unpaid') FL.money[k] += r.amount_gross || 0;
+      FL.rec[k]++; if (vk === 'fail') FL.fail[k]++; else FL.money[k] += H.cum.money[i + 1] - H.cum.money[i]; // as the Money moved card counts it
     }
     FL.cur = idx; // ver moves only on a reset or a new measure, so reduced motion still redraws once a simulated minute (updateFlows)
   };
@@ -4569,14 +4667,14 @@ window.Intro = (function () {
         S.t = t1;
       }
       const hr = Math.floor(S.t / 60);
-      if (hr !== lastHour) { lastHour = hr; say(`${sentence(H.fmt(hr * 60))} ${S.idx.toLocaleString('en-US')} records so far, ${H.cum.fails[S.idx].toLocaleString('en-US')} failures.`); }
+      if (hr !== lastHour) { lastHour = hr; say(`${sentence(H.fmt(hr * 60))} ${nOf(S.idx, 'record')} so far, ${nOf(H.cum.fails[S.idx], 'failure')}.`); }
     }
     for (const tm of App.timers) if (tm.at <= S.animNow) { tm.done = true; tm.fn(); }
     App.timers = App.timers.filter((x) => !x.done);
     // retire finished flights
     for (const F of S.flights) {
       if (F.steady) continue;
-      if (S.rm) { if (S.t > F.rmUntil || S.t < F.rec._t) dropFlight(F); continue; }
+      if (S.rm) { if (S.t > (F.rmUntil ?? F.rec._t + 4) || S.t < F.rec._t) dropFlight(F); continue; } // one made before reduced motion was turned on has no time of its own
       if (progress(F) > F.stop + (F.kind === 'fail' ? 0.6 : 0.55) && App.linger(F) <= 0) dropFlight(F);
     }
     if (S.flights.some((F) => F.dead)) S.flights = S.flights.filter((F) => !F.dead);
@@ -4607,7 +4705,7 @@ window.Intro = (function () {
   }
   {
     const hp = Hash.parse(); heldOpen = !hp.lens && (hp.t != null || !!(hp.record || hp.household || hp.person || hp.org || hp.place));
-    if (heldOpen) { S.playing = false; if (hp.t != null) S.t = clamp(hp.t, 0, 1439); }
+    if (heldOpen) { S.playing = false; if (hp.t != null) S.t = toClock(hp.t); }
     try { const v = +sessionStorage.getItem(SPEED_KEY); sessionStorage.removeItem(SPEED_KEY); if (TIMES.includes(v)) S.speed = v * REAL_TIME; } catch (e) { /* the usual speed */ }
     showPlayback();
   }
@@ -4621,11 +4719,11 @@ window.Intro = (function () {
     const hp = Hash.parse();
     if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); }
     if (window.MiniView) App.onMiniReady();
-    Lens.fromHash(false); Data.fromHash();
+    Nav.start(); Lens.fromHash(false); Data.fromHash();
     shellReady = true;
     if (Hash.wantMap && views.mini) { Hash.wantMap = false; openMapSheet('mini', null); }
     // view=full loads Full scale and opens there; view=map never does
-    if (opensFull()) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] } : null });
+    if (opensFull()) setView('full', { noAim: true, silent: true, cam: hp.cam4 ? { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3], pitch: hp.cam4[4] } : null }).then(() => { if (Nav.has('mvMap') && !S.mapOpen && S.view === 'full') openMapSheet('full', null); });
     requestAnimationFrame(loop);
   });
   // real-day.js calls these: status while the run loads, then useDay once H.records holds it
@@ -4635,6 +4733,7 @@ window.Intro = (function () {
   let dayRetry = null, wasWaiting = false;
   const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; }; // several calls a second: touch the page only when the words change
   App.status = (st) => {
+    if (st.state === 'loading' && dayDone && !H.realLoaded) { dayDone = false; dayIn = new Promise((r) => (dayResolve = r)); }
     if (st.state !== 'loading') { dayDone = true; dayResolve(); }
     else if (fullP && !dayDone) { const w = $('#L-full .loading'); if (w) setText(w, waitLine(st)); }
     const c = $('#datachip'), d = $('#dp-day'); if (!c) return;
@@ -4646,7 +4745,7 @@ window.Intro = (function () {
     setText($('#sub-load'), bad ? 'Sample day · the full day didn’t load' : `Sample day · ${st.waiting ? 'reconnecting' : 'loading the full day'}${mb ? ', ' + mb : ''}`);
     $('#day-retry').hidden = !bad; dayRetry = bad ? st.retry || null : null;
     // back online, it goes on by itself; not where Full scale has been built on a phone, which can't read a day beside it (decision 3.96)
-    if (dayRetry && !(TOUCH && fullP)) { const r = dayRetry; addEventListener('online', () => { if (dayRetry === r) App.retryDay(); }, { once: true }); }
+    if (dayRetry && !(TOUCH && fullP)) { const r = dayRetry; addEventListener('online', () => { if (dayRetry === r && !(TOUCH && fullP)) App.retryDay(); }, { once: true }); }
     if (st.state !== 'loading') say(`${d.textContent}: ${c.textContent}.`);
     else if (st.waiting && !wasWaiting) say('The connection dropped. Trying again.');
     wasWaiting = !!st.waiting;
@@ -4687,6 +4786,7 @@ window.Intro = (function () {
     if (Sheet.stack.length) Sheet.close(true);
     S.selId = null; S.hhDay = null; S.selPin = null; histDrawnAt = -1;
     seek(S.t); updateSceneLabel(true); // the label still counted the sample day until the minute changed
+    if (!$('#find-pop').hidden) Find.search(); // Find, open since before the day was in, can look through it now
     if (/[#&]lens=[^&/]+\/[^&/]*\/./.test(location.hash)) { Lens.fromHash(true); Hash.ready = true; } else { Lens.refresh(); openFromHash(); }
   };
   // a household's day, paused just after its last record so the sheet lists the whole day (keepTime: a link's own t= stands)
@@ -4708,7 +4808,7 @@ window.Intro = (function () {
     const hp = Hash.parse(link);
     if (hp.lens) { Hash.ready = true; return; }
     const pressed = heldOpen && S.playing; heldOpen = false; // Play was pressed while the day loaded: a link to a moment lets it run on
-    if (hp.t != null && !pressed) { setPlaying(false); seek(clamp(hp.t, 0, 1439)); }
+    if (hp.t != null && !pressed) { setPlaying(false); seek(toClock(hp.t)); }
     if (hp.record) {
       const r = H.recById.get(hp.record);
       if (r && r.record_id === hp.record) { setPlaying(false); if (hp.t == null || r._t > S.t) seek(r._t + 0.01); selectRecord(hp.record, scene()); }
@@ -4748,8 +4848,8 @@ window.Intro = (function () {
     // the camera last, so a record's pan doesn't override the link's own. A Full-scale camera that stood over an older plan's land
     // looks at the place's building of today instead (same height and heading), if that building has moved
     if (hp.cam4 && hp.view === 'full') {
-      let c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3] };
-      if (placeB && (!hp.plan || placeB !== hp.place)) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading }; }
+      let c = { x: hp.cam4[0], z: hp.cam4[1], h: hp.cam4[2], heading: hp.cam4[3], pitch: hp.cam4[4] };
+      if (placeB && (!hp.plan || placeB !== hp.place)) { const bi = MVPlan.buildingInfo(placeB); c = { x: bi.x, z: bi.z, h: Math.min(c.h || 260, 900), heading: c.heading, pitch: c.pitch }; }
       if (views.full) views.full.setCam(c); else pendingCam = c;
     }
     else if (hp.cam3 && hp.view !== 'full') { Object.assign(App.cam, { x: hp.cam3[0], z: hp.cam3[1], zoom: clamp(hp.cam3[2], App.ZMIN, App.ZMAX) }); camTw = null; }
@@ -4757,7 +4857,7 @@ window.Intro = (function () {
     if (hp.view === 'full' && !hp.cam4 && Sheet.stack.length && fullP) fullP.then(() => MVPlan.loadAddresses()).then(() => { const s = S.view === 'full' && !Lens.on && sheetSpot(Sheet.stack[Sheet.stack.length - 1]); if (s) views.full.flyTo({ x: s.x, z: s.z, h: s.h, heading: views.full.sunHeading && views.full.sunHeading(S.t) }); }).catch(() => {});
     Hash.ready = true;
   }
-  Hash.wantMap = Hash.parse().view === 'map';
+  Hash.wantMap = Hash.parse().view === 'map' || (Nav.has('mvMap') && Hash.parse().view !== 'full'); // from a link, or open before a reload
   App.Sheet = Sheet; App.Hash = Hash; App.Lens = Lens; App.Beside = Beside; App.openFromHash = openFromHash; App.Data = Data; App.miniOfBuilding = miniOfBuilding;
   App.headPoint = headPoint; App.progress = progress; App.seek = seek; App.select = selectRecord; App.setView = setView; App.setPlaying = setPlaying; App.hitFlights = hitFlights; App.openHouseholdDay = openHouseholdDay;
 })();
@@ -4771,11 +4871,11 @@ window.Intro = (function () {
   const line = (k) => H.keyLine(k);
   const NAMES = { purchase: 'Purchases', income: 'Income', bill: 'Bills', service: 'Public services', unpaid: 'Unpaid work', fail: 'Failures' };
   document.getElementById('filters').innerHTML = '<span class="filters-l" aria-hidden="true">Showing</span>' + order.map((k) => `<button type="button" data-k="${k}" aria-pressed="true">${svg(k, 24)}${NAMES[k]}</button>`).join('');
-  // the miniature's failure flag; the map's triangles are in the legend on its sheet
+  // the failure flag, in both cities; the map has a legend of its own
   const flag = `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 1.5v13.5" stroke="#7D8797" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2h9.6l-2.3 3.3 2.3 3.3H3.2z" fill="${H.REC.fail.map}"/></svg>`;
   document.getElementById('intro-key').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join(''); // the welcome card's copy of the key; the page carries the same marks, for the card is up before this runs
   document.querySelectorAll('.intro-story [data-key]').forEach((i) => { i.innerHTML = line(i.dataset.key); }); // and its marks beside the two records
-  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag"${App.S.view === 'mini' ? '' : ' hidden'}>${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
+  document.getElementById('legendstrip').innerHTML = order.map((k) => `<span>${line(k)}${H.REC[k].label}</span>`).join('') + `<span id="lg-flag">${flag}Recent failure at a place</span><span id="lg-flows"${App.S.view === 'mini' ? '' : ' hidden'}>Flows: totals for the day so far, from the records in Activity</span><span id="lg-stands"${App.S.view === 'mini' ? '' : ' hidden'}>${H.STANDS_LINE}</span>`;
   { const sl = document.getElementById('stands-line'); sl.textContent = H.STANDS_LINE; sl.hidden = App.S.view !== 'mini'; }
   // where the strip doesn't fit, the Key button opens it as a card; the choice is remembered in this browser only
   const keyBtn = document.getElementById('legend-btn'), strip = document.getElementById('legendstrip'), KEY = 'medianville-key-v1';
@@ -4802,7 +4902,11 @@ window.Intro = (function () {
   const showStory = (on) => { story.hidden = !on; };
   const holds = () => STORY.recs.every(([id, t, amt, out]) => { const r = H.recById.get(id); return !!r && r.household_id === STORY.hh && Math.floor(r._t) === t && Math.abs(r.amount_gross - amt) < 0.01 && r.outcome === out; });
   const followNow = () => { I.ask(''); close(); App.followHousehold(STORY.hh, false, true); };
-  I.follow = () => { if (H.realLoaded) followNow(); else I.ask('follow'); };
+  I.follow = () => {
+    if (H.realLoaded) { followNow(); return; }
+    I.ask('follow'); if (retry.hidden) return;
+    App.retryDay(); setTimeout(() => { if (!retry.hidden) I.ask(''); }, 1500); // the download had given up: it starts again, unless there is still no connection
+  };
   follow.addEventListener('click', I.follow);
   // the lens on what holds across this household's district, as the household's own sheet opens it; Back to the city closes it
   const lensNow = () => { I.ask(''); close(); App.Lens.open(STORY.district, null, null, null, STORY.hh, true); };
@@ -4810,7 +4914,7 @@ window.Intro = (function () {
   I.lens = () => { if (shellIn) lensNow(); else I.ask('lens'); };
   document.getElementById('intro-lens').addEventListener('click', I.lens);
   const onRuns = App.onRuns;
-  App.onRuns = (sel) => { onRuns(sel); if (!sel || sel.run.id !== STORY.run) showStory(false); };
+  App.onRuns = (sel) => { onRuns(sel); showStory(!!sel && sel.run.id === STORY.run); }; // a link to a day that isn't in the list opens this one
   // The city opens at any time: the line under the buttons follows the real day's download, and says what plays until it's in
   const prev = App.status, live = document.getElementById('intro-live');
   const put = (el, s) => { if (el.textContent !== s) el.textContent = s; };
@@ -4861,7 +4965,7 @@ window.Intro = (function () {
   }
   // Opening from the keyboard (Enter/Space gives click detail 0) moves focus to the first control. A tap or click leaves
   // focus on the button: on iOS, focusing the day <select> from script pops its picker open uninvited.
-  btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); if (!menu.hidden && e.detail === 0) { const f = [...menu.querySelectorAll('select:not([hidden]), button, a[href], input')].find((el) => el.getClientRects().length); f && f.focus(); } });
+  btn.addEventListener('click', (e) => { open(menu.hidden); if (!menu.hidden && e.detail === 0) { const f = [...menu.querySelectorAll('select:not([hidden]), button, a[href], input')].find((el) => el.getClientRects().length); f && f.focus(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) open(false); });
   // leaving for About, the drawer or another page closes the menu
   for (const id of ['about-btn', 'feedback-btn', 'drawer-btn', 'data-btn']) { const el = $(id); el && el.addEventListener('click', () => open(false)); }
@@ -5138,6 +5242,8 @@ function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+  // a browser may take the graphics context back and return it later, empty: three.js rebuilds its own, but the sky's light and the shadow map are drawn only when they change
+  canvas.addEventListener('webglcontextrestored', () => { envKey = ''; shadowSun.set(1e9, 0, 0); });
   scene = new THREE.Scene(); scene.background = null; makeWalkers();
   camera = new THREE.PerspectiveCamera(20, 1, 1, 400);
   hemi = new THREE.HemisphereLight(0xdfe8ff, 0x5a4a3a, 0.5); scene.add(hemi);
@@ -5384,7 +5490,7 @@ function updateFlows(S) {
   const on = F.mode !== 'off' && !!H.records, vis = on ? sm(30, 44, dist()) : 0;
   flowGroup.visible = vis > 0.02; if (!flowGroup.visible) return;
   const minute = Math.floor(S.t);
-  if (S.rm && minute === flowMinute && F.ver === flowVer) { for (const p of F.pairs) p.m.material.opacity = 0.6 * vis; return; }
+  if (S.rm && minute === flowMinute && F.ver === flowVer && F.src === H.records) { for (const p of F.pairs) p.m.material.opacity = 0.6 * vis; return; }
   F.update(S.idx);
   const arr = F.arr(), n = F.n; let max = 0; for (const p of F.pairs) max = Math.max(max, arr[p.a * n + p.b]);
   const col_ = FLOW_COL[F.mode] || '#ffffff', k = S.rm ? 1 : 0.18;
@@ -5666,7 +5772,7 @@ void main(){
       if (isHover() && markOf() > 0.02) { a = 1.0; k = 1.0; }
     }
   }
-  if (h < 0.0 && steady < 0.5) a = 0.0;
+  if (h < 0.0 && steady < 0.5 || stop < 0.0) a = 0.0; // stop is -1 in an empty slot
   float shape = iStyle.y;
   if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 4.0;
   else if (iTime.w > 1.5) shape = 0.0;
@@ -5701,7 +5807,7 @@ function makeArcs() {
   for (const [name, n] of [['iStart', 3], ['iEnd', 3], ['iColor', 4], ['iTime', 4], ['iStyle', 4], ['iId', 1], ['iRec', 1]]) {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * n), n); a.setUsage(THREE.DynamicDrawUsage); inst[name] = a;
   }
-  for (let i = 0; i < MAX; i++) { inst.iId.setX(i, i); inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iRec.setX(i, -1e6); }
+  for (let i = 0; i < MAX; i++) { inst.iId.setX(i, i); inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iStyle.setXYZW(i, 0, 0, -1, 0); inst.iRec.setX(i, -1e6); }
   attrs = inst;
   arcGeo = new THREE.InstancedBufferGeometry();
   const aT = [], aS = [], pos = [], idx = [];
@@ -5746,7 +5852,7 @@ function syncFlights(S) {
     else if (slotF[i] !== F) { writeSlot(i, F); dirty = true; }
     else if (F._mst !== F.steady) { attrs.iStyle.setW(i, F.steady ? 1 : 0); F._mst = F.steady; dirty = true; }
   }
-  for (const [id, i] of slotOf) if (!live.has(id)) { attrs.iTime.setXYZW(i, -1e6, 1, 0, 0); attrs.iStyle.setW(i, 0); attrs.iRec.setX(i, -1e6); slotOf.delete(id); slotId[i] = null; slotF[i] = null; free.push(i); dirty = true; }
+  for (const [id, i] of slotOf) if (!live.has(id)) { attrs.iTime.setXYZW(i, -1e6, 1, 0, 0); attrs.iStyle.setXYZW(i, 0, 0, -1, 0); attrs.iRec.setX(i, -1e6); slotOf.delete(id); slotId[i] = null; slotF[i] = null; free.push(i); dirty = true; }
   if (dirty) for (const a of Object.values(attrs)) a.needsUpdate = true;
   const u = arcMesh.material.uniforms;
   u.uNow.value = S.animNow; u.uRM.value = S.rm ? 1 : 0; u.uSimT.value = S.t;
@@ -5970,9 +6076,9 @@ function spawn(path, kind, o = {}) {
   if (!path || path.length < 2) return null;
   const obj = kind === 'peg' ? addPeg(o.look) : addCar(kind, o.color || pick(H.CARC), o.ribbon);
   const a = { kind, obj, path, i: 0, u: 0, speed: o.speed || (kind === 'peg' ? 1.0 : 2.0), side: o.side ?? (kind === 'peg' ? (o.look && o.look.seed & 1 ? -0.4 : 0.4) : 0.15), wait: 0, ...o };
-  const [x, z] = pathPos(a); obj.position.set(x, Y0, z); agents.push(a); return a;
+  const [x, z] = pathPos(a); obj.position.set(x, Y0, z); agents.push(a); castersMoved = true; return a;
 }
-function kill(a) { a.dead = true; scene.remove(a.obj); }
+function kill(a) { a.dead = true; scene.remove(a.obj); castersMoved = true; }
 const trim = (p, n) => (p.length > n ? p.slice(p.length - n) : p);
 // A mover is a record in motion (decision 3.37): only a record with a travel mode and a time becomes a figure, from the household's home to the
 // record's place. No filler people or cars. The buses run on the plan's timetable (city/transit.js): a tap lists the ride records that fit one. The
@@ -5981,7 +6087,7 @@ const moverCount = () => { let n = 0; for (const a of agents) if (a.rec && !a.de
 function onRecord(r, sampled) {
   if (App.S.rm || agents.length > 150) return;
   const vk = r._vk, mk = r._real ? r._mk : 0;
-  if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
+  if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, App.S.animNow + 2.2));
 }
 // Trips from the clock (decision 3.37, after the first look at the preview): a figure is on the street while its trip is under way, and the
 // trip ends at its record's time. How long it takes comes from the record's own travel_miles (walking about 3 mph, driving about 25), so the
@@ -6008,7 +6114,9 @@ function tripPath(r) {
 // drives the same kind of line as Full scale (MVRoute.Drive), in tile units: its lane a little right of the centre line, corners rounded,
 // easing off for them, starting at the kerb on its home's side of the street and stopping at the kerb on the place's side. The trip still
 // takes as long as before (tripMin): the line only decides where along it the car is at each moment of that time.
-const FADING = [], CAR_AT = {}, CAR_EASE = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const FADING = [], FADE_MAX = 20, CAR_AT = {}, CAR_EASE = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+// a car's or a bus's size as it comes and goes. Its shadow is drawn again each time, or while the day is paused it would keep the size it had on the first frame
+const sizeCar = (a, k) => { if (a.obj.scale.x !== k) { a.obj.scale.setScalar(k); castersMoved = true; } };
 function carDrive(r, path) {
   if (!path || path.length < 2) return null;
   const P = path.map(W2), n = P.length, LANE = 0.15, KERB = 0.3;
@@ -6022,7 +6130,7 @@ function carDrive(r, path) {
   return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, wb: 0.1, v: 1, a: 0.6, lat: 1.6, v0: 0, v1: 0 });
 }
 // one trip to work in so many, the same people all day, so that about 18 are out at the busiest hour; none while the visitor is filtering records
-let workOn = null, workPick = [];
+let workWas = null, workOn = null, workPick = [];
 function boardWork(S) {
   const L = H.legs && H.legs.work; if (!L || !L.length || S.filters.size < Object.keys(H.REC).length) return [];
   if (workOn !== L) { workOn = L; const k = Math.max(1, Math.round(L.length / 2400)); workPick = L.filter((w) => w._who.seed % k === 0); }
@@ -6046,28 +6154,31 @@ function syncBuses(S) {
     let a = BUSES.get(id);
     if (!a) { const obj = addCar('bus', t.kind === 'city' ? CITY_BUS : '#efa51b', false, t.kind === 'city'); a = { kind: 'bus', obj, bus: t, clk: true, born: now }; agents.push(a); BUSES.set(id, a); }
     const L = busLine(t), f = ((S.t - t.t0) / (t.t1 - t.t0)) * L.length, k = Math.min(L.length - 1, Math.floor(f)); MVRoute.Drive.at(L[k], (f - k) * L[k].T, BUS_AT);
-    a.obj.position.set(BUS_AT.x, Y0, BUS_AT.z); a.obj.rotation.y = Math.atan2(-BUS_AT.dz, BUS_AT.dx); a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300)));
+    a.obj.position.set(BUS_AT.x, Y0, BUS_AT.z); a.obj.rotation.y = Math.atan2(-BUS_AT.dz, BUS_AT.dx); sizeCar(a, Math.max(0.001, CAR_EASE((now - a.born) / 300)));
   }
 }
 function syncTrips(S) {
   if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
-  const cap = MVMovers.miniCap(), want = new Map(), trips = [];
+  const cap = MVMovers.miniCap(), want = new Map(), have = [0, 0, 0], wait = [[], [], []];
   // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many. Their share, at most a fifth, comes out of the cap
-  const work = boardWork(S), few = Math.round(cap * 0.2);
-  for (let i = firstAt(work, S.t); i < work.length && work[i]._t <= S.t + 45 && trips.length < few; i++) { const w = work[i], f = 1 - (w._t - S.t) / tripMin(w); if (f >= 0 && tripPath(w)) trips.push([w.record_id, { r: w, f }]); }
-  const left = cap - trips.length;
-  for (const [list, max, lim] of [[H.movers.walk, 45, Math.min(left, Math.ceil(cap * 0.6))], [H.movers.car, 30, left]]) {
-    for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max && want.size < lim; i++) {
-      const r = list[i]; if (!S.filters.has(r._vk)) continue;
-      const d = tripMin(r), f = 1 - (r._t - S.t) / d; if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2))) continue; // a failed trip stands a moment where it failed
-      if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
+  const most = [Math.round(cap * 0.2), Math.ceil(cap * 0.6), cap];
+  // when they have just loaded, or are shown again, the board is picked anew: a full board, with the day paused, would never have a place for them
+  const work = boardWork(S), fresh = work.length > 0 && work !== workWas; workWas = work;
+  // At a busy hour more trips are under way than the cap. A figure on the board stays until its trip ends, and a free place goes to the trip that has only
+  // just set out (or to the one selected), so cars appear at the kerb they leave from, not partway along a road. No drive on the board takes five minutes
+  [[work, 45], [H.movers.walk, 45], [H.movers.car, 5]].forEach(([list, max], k) => {
+    for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max; i++) {
+      const r = list[i]; if (k && !S.filters.has(r._vk)) continue;
+      const f = 1 - (r._t - S.t) / tripMin(r); if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2)) || !tripPath(r)) continue; // a failed trip stands a moment where it failed
+      if (!fresh && TRIPS.has(r.record_id)) { want.set(r.record_id, { r, f: Math.min(1, f) }); have[k]++; } else wait[k].push([r.record_id === S.selId ? -1 : f, r, Math.min(1, f)]);
     }
-  }
-  for (const [id, w] of trips) want.set(id, w);
-  // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before
+  });
+  wait.forEach((q, k) => { for (const [, r, f] of q.sort((x, y) => x[0] - y[0])) { if (want.size >= cap || have[k] >= most[k]) break; have[k]++; want.set(r.record_id, { r, f }); } });
+  // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before. A few at a
+  // time: at 1000× that moment is five simulated minutes, and the cars on their way out were twice the cap
   const now = performance.now();
-  for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm) { a.fade = now; FADING.push(a); } else kill(a); }
-  for (let i = FADING.length - 1; i >= 0; i--) { const a = FADING[i], e = 1 - CAR_EASE((now - a.fade) / 300); if (e <= 0 || S.rm) { kill(a); FADING.splice(i, 1); } else a.obj.scale.setScalar(e); }
+  for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm && FADING.length < FADE_MAX) { a.fade = now; FADING.push(a); } else kill(a); }
+  for (let i = FADING.length - 1; i >= 0; i--) { const a = FADING[i], e = 1 - CAR_EASE((now - a.fade) / 300); if (e <= 0 || S.rm) { kill(a); FADING.splice(i, 1); } else sizeCar(a, e); }
   for (const [id, { r, f }] of want) {
     let a = TRIPS.get(id);
     if (!a) {
@@ -6081,7 +6192,7 @@ function syncTrips(S) {
     if (a.arrived && a.kind === 'peg' && r._vk === 'fail' && !a.primed) { primerize(a); a.primed = true; }
     if (a.drive) { // a car on its driven line: round the corner, slowing for it, from the kerb to the kerb (plan 1.3)
       MVRoute.Drive.at(a.drive, f * a.drive.T, CAR_AT); a.obj.rotation.y = Math.atan2(-CAR_AT.dz, CAR_AT.dx); a.obj.position.set(CAR_AT.x, Y0, CAR_AT.z);
-      a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300))); continue;
+      sizeCar(a, Math.max(0.001, CAR_EASE((now - a.born) / 300))); continue;
     }
     const [x, z] = pathPos(a); if (a.dir) a.obj.rotation.y = Math.atan2(-a.dir[1], a.dir[0]);
     a.obj.position.set(x, Y0 + (a.kind === 'peg' && !a.arrived ? Math.abs(Math.sin(Math.PI * a.walkW / STRIDE_W)) * 0.003 : 0), z); // a small bob, one per step, in time with the legs
@@ -6365,20 +6476,29 @@ let shadowAge = 0, castersMoved = true;
 // once more; a step that has been too slow twice is not tried again
 const PR_STEPS = [1.5, 1.25, 1, 0.85];
 let prStep = 0, prFrames = 0, prAvg = 1 / 60, prSince = 0, rested = false, prFrom = 0;
+let prWas = 0, prHold = -1, prLong = 0, prT0 = 0, prAt = 0, prDpr = 0; // the frame time before the last step down; the step kept for the visit; long frames in a row, since when, and the last frame; the screen's own ratio
 const prSlow = PR_STEPS.map(() => 0);
 const prList = () => [...new Set(PR_STEPS.map((s) => Math.min(s, window.devicePixelRatio || 1)))];
-function setPrStep(s) { prStep = s; prFrames = 0; prAvg = 1 / 60; prSince = performance.now(); resize(); }
+function setPrStep(s) { prStep = s; prFrames = 0; prAvg = 1 / 60; prLong = 0; prSince = performance.now(); resize(); }
 function adaptResolution(dt) {
+  const now = performance.now(), away = now - prAt > 5000; prAt = now;
   // back from a rest (decision 3.92): start again at the sharpest step, and let the first two seconds go by, when the buffers are made anew
   // and both cities draw for the fade. Those slow frames used to count, and a few quick switches left the Miniature blurry for good
-  if (rested) { rested = false; prSlow.fill(0); prFrom = performance.now() + 2000; setPrStep(0); }
-  if (performance.now() < prFrom) return;
-  if (!(dt > 0) || dt >= 0.099 || document.hidden) return; // a stall while loading or in a hidden tab says nothing about drawing
-  prAvg += (dt - prAvg) * 0.05; prFrames++;
+  if (rested) { rested = false; prSlow.fill(0); prWas = 0; prFrom = now + 2000; setPrStep(Math.max(0, prHold)); }
+  if (now < prFrom || prHold >= 0) return;
+  if (!(dt > 0) || document.hidden) return;
+  if (dt >= 0.099) { // the loop's longest: one of these is a stall while loading or in a hidden tab and says nothing about drawing, but twenty in a row, with the day in, are this machine's own pace
+    if (away || !H.realLoaded) prLong = 0; if (!prLong) prT0 = now;
+    if (++prLong < 20) return;
+    prAvg = Math.max(dt, (now - prT0) / 1000 / (prLong - 1)); prFrames = 90;
+  } else { prLong = 0; prAvg += (dt - prAvg) * 0.05; prFrames++; }
   const steps = prList().length;
   if (prStep >= steps) { setPrStep(steps - 1); return; }
-  if (prFrames >= 90 && prAvg > 1 / 48 && prStep < steps - 1) { prSlow[prStep]++; setPrStep(prStep + 1); }
-  else if (prStep > 0 && prSlow[prStep - 1] < 2 && performance.now() - prSince > 20000 && prAvg < 1 / 55) setPrStep(prStep - 1);
+  if (prWas && prFrames >= 90) { // was the last step down worth it? A browser that holds pages to 30 frames a second (a phone in Low Power Mode) draws no faster for fewer pixels, so back to the sharper picture, and no more tries this visit
+    const was = prWas; prWas = 0; if (prAvg > was * 0.9) { prHold = prStep - 1; setPrStep(prHold); return; }
+  }
+  if (prFrames >= 90 && prAvg > 1 / 48 && prStep < steps - 1) { prSlow[prStep]++; prWas = H.realLoaded ? prAvg : 0; setPrStep(prStep + 1); }
+  else if (prStep > 0 && prSlow[prStep - 1] < 2 && now - prSince > 20000 && prAvg < 1 / 55) setPrStep(prStep - 1);
 }
 // dtAnim stops while paused; dtReal keeps running so turns, tilts and north-up still ease into place
 function frame(S, dtAnim, dtReal = dtAnim) {
@@ -6387,7 +6507,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
   syncTrips(S); syncBuses(S);
   for (const a of agents) {
     if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
-    if (a.kind === 'train') { a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
+    if (a.kind === 'train') { if (S.rm) { kill(a); continue; } a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
     if (a.wait > 0) { a.wait -= dtAnim; if (a.wait <= 0 && a.after) a.after(a); continue; }
     if (a.arrived) continue;
     a.u += a.speed * dtAnim;
@@ -6405,11 +6525,11 @@ function frame(S, dtAnim, dtReal = dtAnim) {
   FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp; FID.uPxM.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
   updateLegs();
   if (dtAnim > 0) { transit(dtAnim, S.t); castersMoved = true; }
-  // a paycheck lands: the employer's windows flash
+  // a paycheck lands: the windows of the home it went to flash. Timed by the day's own clock, which runs on under the full map while nothing is drawn here
   let gc = false;
   for (const [t2, until] of glowTiles) {
     const idx = WIN_BY_TILE.get(t2) || [];
-    if (until < clock) { glowTiles.delete(t2); lastWinKey = ''; continue; }
+    if (until < S.animNow) { glowTiles.delete(t2); lastWinKey = ''; continue; }
     const c = new THREE.Color(1, 0.92, 0.55).multiplyScalar(S.rm || Math.sin(clock * 9) > -0.3 ? 2.6 : 1.4);
     for (const i of idx) winLit.setColorAt(i, c);
     gc = true;
@@ -6420,6 +6540,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
 }
 function render(S, dt) {
   renderer.info.reset();
+  if (window.devicePixelRatio !== prDpr) { prHold = -1; resize(); } // the window is on another screen now, at the same size
   adaptResolution(dt);
   const w = renderer.domElement.width, h = renderer.domElement.height;
   sizeTargets(w, h);
@@ -6477,7 +6598,7 @@ function render(S, dt) {
 }
 
 function resize() {
-  const r = el.getBoundingClientRect(); W = r.width; Hh = r.height;
+  const r = el.getBoundingClientRect(); W = r.width; Hh = r.height; prDpr = window.devicePixelRatio;
   const steps = prList(); renderer.setPixelRatio(steps[Math.min(prStep, steps.length - 1)]);
   renderer.setSize(W, Hh, false);
 }
@@ -6527,9 +6648,11 @@ window.MiniView = {
   zoomAt(f, px, py) {
     const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
     // the point under the fingers or cursor stays under them, as in Full scale (decision 3.72); with no point given (keys, buttons) the zoom is about the middle
-    const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
-    App.cam.zoom = z1;
-    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }
+    // or if the point is far off, up near the horizon, where holding it would throw the camera off the board. Nor does a zoom ever carry the view past the board's rim
+    const c = App.cam, at = px != null && z1 !== c.zoom ? miniGround(px, py) : null, a = at && Math.hypot(at[0] - c.x, at[1] - c.z) < 40 ? at : null;
+    const on = (v, was, mid, half) => Math.max(Math.min(was, mid - half), Math.min(Math.max(was, mid + half), v));
+    c.zoom = z1;
+    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { c.x = on(c.x + a[0] - b[0], c.x, BOARD.cx, BOARD.w / 2); c.z = on(c.z + a[1] - b[1], c.z, BOARD.cz, BOARD.d / 2); updateCamera(0); } }
   },
   groundAt: (px, py) => miniGround(px, py),
   // turn: positive turns the board clockwise on screen. direct: follow a drag without easing

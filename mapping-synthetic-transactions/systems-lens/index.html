@@ -266,7 +266,7 @@ body.phone .tools{display:none}
 body.phone .stage{position:absolute;inset:0;padding:0;overflow:hidden}
 body.phone #plates{min-width:0;max-height:none;width:100%}
 body.phone #calloutLayer{display:none}
-body.phone .soloNote{top:auto;bottom:calc(var(--peek,118px) + 10px);left:12px;right:12px;font-size:12.5px}
+body.phone .soloNote{top:60px;left:12px;right:12px;z-index:2;font-size:12.5px}
 body.phone .phonebar{display:flex;gap:8px;align-items:center;position:absolute;top:8px;left:12px;right:12px;z-index:2}
 body.phone .phonebar .sideseg{flex:1;margin:0;background:var(--surface)}
 body.phone .phonebar .sideseg button{font-size:13px;min-height:36px;padding:2px 4px}
@@ -409,7 +409,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
       <div class="sheettitle" aria-hidden="true">Layers, loops and key</div>
       <div class="rail-head"><h2 id="rail-h">Details</h2></div>
       <div class="railbody">
-        <section id="detail" aria-live="polite"></section>
+        <section id="detail" aria-live="polite"><noscript><p class="none">The systems lens is drawn with JavaScript. <a href="../about/#lens">About</a> describes what it covers.</p></noscript></section>
         <section id="loopcard" aria-live="polite"></section>
       </div>
     </aside>
@@ -560,7 +560,7 @@ function storySet(){
   else if(state.district) set = new Set(DISTRICT);
   else if(state.side === "helped") set = new Set(HELPED);
   else return null;
-  return set;
+  return state.side === "hurt" ? new Set([...set].filter(shows)) : set; // What hurt leaves what helped out of a pattern's own story too
 }
 const toParent = msg => { if(EMBED && window.parent !== window) window.parent.postMessage(Object.assign({source:"medianville-lens"}, msg), location.origin); };
 
@@ -624,6 +624,7 @@ document.title = `Medianville Systems Lens · ${BLOCK.name}`;
   const sel = document.getElementById("blocksel");
   DOC.blocks.forEach(b => { const o = h("option", {value:b.id, text:`${b.name} · ${b.districtName ? b.districtName.split(" and ")[0] : b.district}`}, sel); if(b.id === BLOCK.id) o.selected = true; });
   sel.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("block", sel.value); q.delete("rec"); location.search = q.toString(); });
+  window.addEventListener("pageshow", () => { sel.value = BLOCK.id; }); // Back brings the page as it was left, with the next block chosen: the menu names the one drawn
   document.getElementById("place").textContent = `${BLOCK.districtName} · Wed, Mar 3, 2027`;
   document.getElementById("blockname").textContent = BLOCK.name;
   document.getElementById("blocksum").textContent = BLOCK.summary;
@@ -1037,7 +1038,7 @@ function drawCallouts(set){
   // more cards than the column holds: what is true citywide keeps its mark and its row in the details, and gives up its card
   if(items.length * (66 + GAP) - GAP > BOTY - (LAP.on && LAP.floor ? LAP.floor : 14)) items = items.filter(o => !isCity(o.id));
   const n = items.length, cap = document.getElementById("caption");
-  const q = Math.min(CW / CW0, Math.max(1, ((BOTY - 14 + GAP) / (n || 1) - GAP) / 66)), TH2 = 66 * q, S = v => Math.max(v * q, LAP.MIN);
+  const q = Math.min(CW / CW0, Math.max(.9, ((BOTY - (LAP.on && LAP.floor ? LAP.floor : 14) + GAP) / (n || 1) - GAP) / 66)), TH2 = 66 * q, S = v => Math.max(v * q, LAP.MIN);
   // the block's caption stands above the column while there is room for both
   const clear = n * (TH2 + GAP) - GAP <= BOTY - LAP.top;
   cap.classList.toggle("off", !clear);
@@ -1219,14 +1220,14 @@ function renderDistrict(){
     h("b", {text:hh}, f);
   }
   const where = rec ? `This record comes from elsewhere in ${DNAME}, not from ${BLOCK.name}. ` : hh ? `${hh} lives elsewhere in ${DNAME}, not on ${BLOCK.name}. ` : "";
-  h("p", {class:"why", text:`${where}These ${DISTRICT.length} circumstances hold across the whole of ${DNAME}, not just on ${BLOCK.name}, which is where the district is mapped.`}, sh);
+  h("p", {class:"why", text:`${where}These ${state.side === "hurt" ? DISTRICT.filter(shows).length : DISTRICT.length} circumstances hold across the whole of ${DNAME}, not just on ${BLOCK.name}, which is where the district is mapped.`}, sh);
   h("h3", {text:`Across ${DNAME}`}, sh);
   rowList(sh, DISTRICT);
   const more = h("details", {class:"more"}, sh);
   h("summary", {text:`On ${BLOCK.name} itself`}, more);
   h("p", {class:"muted small", style:"margin:6px 0 0", text:"The block’s own circumstances and patterns. They are not this district-wide story."}, more);
   h("h4", {text:"Circumstances on the block"}, more);
-  rowList(more, CONTEXT.filter(c => c.scope !== "district").sort((a, b) => a.plate - b.plate).map(c => c.id));
+  rowList(more, CONTEXT.filter(c => !c.scope).sort((a, b) => a.plate - b.plate).map(c => c.id));
   h("h4", {text:"Patterns on the block"}, more);
   rowList(more, RECORDS.map(r => r.id));
   h("p", {class:"note", text:"Composite circumstances drawn from national figures and documented cases, not from any one household’s history."}, sh);
@@ -1278,7 +1279,7 @@ function drawDetail(){
     const hhold = LIVE && LIVE.household;
     h("h3", {class:"title", text: hhold ? `${hhold.id} on ${BLOCK.name}` : "Pick a pattern to trace"}, sh0);
     if(hhold){
-      h("p", {class:"why", style:"margin-top:8px", text:`This household lives on ${BLOCK.name}. ${hhold.recs.length ? "These of its records so far today follow a pattern mapped here." : "None of its records so far today follow a pattern mapped here."}`}, sh0);
+      h("p", {class:"why", style:"margin-top:8px", text:`This household lives on ${BLOCK.name}. ${hhold.recs.length === 1 ? "One of its records so far today follows a pattern mapped here." : hhold.recs.length ? "These of its records so far today follow a pattern mapped here." : "None of its records so far today follow a pattern mapped here."}`}, sh0);
       if(hhold.recs.length) realRows(h("div", {class:"pick"}, sh0), hhold.recs);
       h("h4", {text:"Every pattern on this block"}, sh0);
     } else {
@@ -1344,7 +1345,7 @@ function drawDetail(){
     if(it.contested){ h("h3", {text:"Contested"}, sh); h("p", {class:"contest", text:it.contested}, sh); }
     kv(sh, [["When", it.year], ["Layer", PLATES[it.plate].name], ["Evidence", (it.evidence_ids || []).join(", ")]]);
     h("p", {class:"note", text:`National figures from the project’s research, not Medianville’s${city ? ". True in every block" : dist ? `. They hold across ${DNAME}, not just on ${BLOCK.name}` : ""}. The evidence ids are rows in evidence/evidence.csv.`}, sh);
-    if(!both){ h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside); }
+    if(!both && it.beside.length){ h("h3", {text:"Set beside"}, sh); rowList(sh, it.beside); }
   } else {
     const dist = it.scope === "district";
     h("span", {text:`${dist ? "District circumstance" : "Circumstance"} · ${PLATES[it.plate].name} layer`}, eb);
@@ -1358,8 +1359,7 @@ function drawDetail(){
     h("p", {class:"why", text:it.body}, sh);
     kv(sh, [["When", it.year === "today" ? "Now" : it.year], ["Layer", PLATES[it.plate].name], ["Pace", PLATES[it.plate].pace.replace(/^./, c => c.toUpperCase())]].concat(dist ? [["Holds across", DNAME]] : []));
     if(dist) h("p", {class:"note", text:`Composite. True across ${DNAME}, not ${BLOCK.name}’s own history: the figures are national or from documented cases, and nothing local is named.`}, sh);
-    h("h3", {text:"Rests on"}, sh); rowList(sh, parents(id));
-    h("h3", {text:"Shapes"}, sh); rowList(sh, children(id));
+    [["Rests on", parents(id)], ["Shapes", children(id)]].forEach(([t, ids]) => { if(ids.length){ h("h3", {text:t}, sh); rowList(sh, ids); } });
     const hb = besideOf(id);
     if(hb.length && state.side !== "hurt"){ h("h3", {text:"What helped, set beside it"}, sh); rowList(sh, hb); }
   }
@@ -1522,6 +1522,8 @@ document.addEventListener("keydown", e => {
    With district set, the record (or household) is from elsewhere in the district: the lens opens on the district tier. */
 window.addEventListener("message", e => {
   if(!EMBED || e.origin !== location.origin || !e.data || e.data.source !== "medianville-v3") return;
+  // the day is in: the counts change, and what is picked or unfolded stays
+  if(e.data.type === "live"){ const more = !!detailEl.querySelector("details.more[open]"); LIVE = e.data.live || null; renderDetail(); const d = more && detailEl.querySelector("details.more"); if(d) d.open = true; return; }
   if(e.data.type === "open"){
     LIVE = e.data.live || null;
     const dist = !!e.data.district && DISTRICT.length > 0;
@@ -1556,7 +1558,9 @@ window.addEventListener("message", e => {
    half or full height. Picking a pattern raises the sheet to half; a circumstance opened from it stays at half, with a
    way back, while the stack above lifts its layer. The tools and the legend move into the sheet and back again on wider screens. */
 (function(){
-  const mq = window.matchMedia("(max-width: 699px)");
+  // the lens's own page has a header too: narrow and short, as a small phone held sideways or a page zoomed to 400%, it leaves no room for the sheet,
+  // and gets the page that scrolls. An upright phone keeps the sheet however short its browser's bars make it, and so does the city's overlay
+  const mq = window.matchMedia(EMBED ? "(max-width: 699px)" : "(max-width: 699px) and (min-height: 480px), (max-width: 699px) and (orientation: portrait)");
   const main = document.querySelector("main.body"), rail = document.getElementById("rail"), railbody = rail.querySelector(".railbody");
   const stage = document.querySelector(".stage"), bar = document.getElementById("phonebar"), grab = document.getElementById("grab"), peek = document.getElementById("peek");
   const seg = document.getElementById("sideseg"), toolSecs = [...document.querySelectorAll(".tools > section")].filter(x => !x.contains(seg));
@@ -1752,7 +1756,7 @@ window.addEventListener("message", e => {
     LAP.on = on; document.body.classList.toggle("lap", on);
     if(on){
       if(!was) LAP.open = kept();
-      paint(); if(EMBED) side.insertBefore(seg, side.firstChild); else ctx.appendChild(seg);
+      paint(); if(!(EMBED ? side : ctx).contains(seg)){ if(EMBED) side.insertBefore(seg, side.firstChild); else ctx.appendChild(seg); } // moving it drops the focus, so only once
       main.style.setProperty("--topbars", (EMBED ? 0 : main.offsetTop) + "px");
       view();
     } else if(was){

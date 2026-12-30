@@ -48,17 +48,18 @@
   }
 
   // ---- over the city
-  let dlg = null, loading = null, opener = null;
+  let dlg = null, loading = null, opener = null, last = null;
   const outside = () => document.querySelectorAll('header.top, main.body, footer.bar');
   const isOpen = () => !!dlg && !dlg.root.hidden;
 
   async function build() {
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 8000); // no answer: the link goes to the page instead
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('feedback.css', BASE);
     const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = no; }); document.head.append(css);
-    const res = await fetch(BASE); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const res = await fetch(BASE, { signal: stop.signal }); if (!res.ok) throw new Error('HTTP ' + res.status);
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html'), form = document.adoptNode(doc.querySelector('form.fb-form'));
     const ask = doc.querySelector('.fb-lede').textContent, title = doc.querySelector('h1').textContent;
-    await styled;
+    await Promise.race([styled, new Promise((ok, no) => stop.signal.addEventListener('abort', no))]); clearTimeout(late);
     const root = document.createElement('div'); root.className = 'fb-dlg'; root.hidden = true;
     root.innerHTML = `<div class="fb-dim" data-fb-close></div>
       <section class="fb-card" role="dialog" aria-modal="true" aria-labelledby="fb-h">
@@ -76,23 +77,28 @@
 
   // A message being written stays in the form when the dialog is closed and opened again.
   async function open(link) {
-    const from = link.href;
+    const from = last = link.href;
     try { await (loading = loading || build()); } catch (e) { location.href = from; return; } // couldn't load it here: go to the page
     if (isOpen()) return;
     const qs = new URL(from).searchParams;
-    opener = link; setAbout(dlg.form, qs.get('record'), qs.get('day')); dlg.show(false);
+    opener = link.nodeType ? link : null; setAbout(dlg.form, qs.get('record'), qs.get('day')); dlg.show(false);
     dlg.root.hidden = false; dlg.card.scrollTop = 0;
     for (const el of outside()) el.inert = true;
+    const N = window.App && App.Nav; if (N) N.show('feedback', location.href); // its own step, so the browser's Back closes it and keeps the message (decision 3.104)
     dlg.head.focus({ preventScroll: true });
   }
-  function close() {
+  function close(fromPop) {
     if (!isOpen()) return;
     dlg.root.hidden = true;
     for (const el of outside()) el.inert = false;
+    if (window.App && App.syncInert) App.syncInert(); // what a panel still covers stays out of reach
+    if (fromPop !== true && window.App && App.Nav) App.Nav.back('feedback');
     const shown = (el) => el && document.contains(el) && el.offsetParent !== null; // the menu that held the link is closed by now
     const back = [opener, document.getElementById('menu-btn'), document.getElementById('scene')].find(shown);
     opener = null; back && back.focus({ preventScroll: true });
   }
+
+  window.MedianvilleFeedback = { isOpen, close, open: () => { if (last) open({ href: last }); } }; // for the city's history steps: Forward opens it again
 
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-feedback]');

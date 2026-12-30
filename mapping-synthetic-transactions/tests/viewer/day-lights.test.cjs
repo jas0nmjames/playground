@@ -42,7 +42,7 @@ const { chromium, serve, open } = require('./helper.cjs');
     // a phone lets go of a chunk's arrays once they are drawn (decision 3.92), and builds Full scale only once the day is in (3.96): asked for before
     // that it says so and builds nothing, and then every chunk it shows is lit by the records
     const ph = await open(url, browser, { width: 390, height: 844, throttle: false, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), q = ph.page; let go; const held = new Promise((r) => { go = r; });
-    await q.route('**/*.zip', async (rt) => { await held; await rt.continue(); }); await q.goto(url + '?intro=0&run=v2-2027-01-19'); await q.waitForFunction(() => window.App && App.views && App.views.mini, null, { timeout: 60000 });
+    await q.route('**/*.zip*', async (rt) => { await held; await rt.continue(); }); await q.goto(url + '?intro=0&run=v2-2027-01-19'); await q.waitForFunction(() => window.App && App.views && App.views.mini, null, { timeout: 60000 });
     await q.evaluate(async () => { App.setPlaying(false); App.setView('full'); await new Promise((r) => setTimeout(r, 3000)); });
     const early = await q.evaluate(() => ({ built: !!App.views.full, says: document.querySelector('#L-full .loading').textContent, real: !!H.realLoaded })); go();
     await q.waitForFunction(() => { if (!App.views.full) return false; const c = App.views.full._litChunks(); return H.realLoaded && c.lit >= 2 && c.lit === c.shown; }, null, { timeout: 120000 });

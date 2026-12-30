@@ -71,9 +71,9 @@ const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWi
       assert.ok(place, 'found a place with records');
       await page.evaluate((b) => App.openPlace(b, null), place);
       await page.waitForFunction(() => /Place/.test(document.querySelector('#sheet-body .eyebrow')?.textContent || ''));
-      await page.evaluate(() => { FullView.setCam({ x: 1234, z: -567, h: 700, heading: 1.2 }); App.seek(790); App.setPlaying(false); });
+      await page.evaluate(() => { FullView.setCam({ x: 1234, z: -567, h: 700, heading: 1.2, pitch: 38 }); App.seek(790); App.setPlaying(false); });
       const hash = await page.evaluate(() => { App.writeHash(); return location.hash; });
-      assert.ok(/view=full/.test(hash) && /place=/.test(hash) && /t=790/.test(hash) && /cam=1234,-567,700,1\.20/.test(hash), 'hash carries view, place, t and cam: ' + hash);
+      assert.ok(/view=full/.test(hash) && /place=/.test(hash) && /t=790/.test(hash) && /cam=1234,-567,700,1\.20,38(&|$)/.test(hash), 'hash carries view, place, t and cam: ' + hash);
       const sheetText = await page.evaluate(() => document.getElementById('sheet-body').innerText);
       assert.ok(/Today so far/.test(sheetText) && /Open in systems lens/.test(sheetText) && /Open in data explorer/.test(sheetText) && /Copy for AI/.test(sheetText), 'place details carry the counts and both link rows');
       await page.screenshot({ path: path.join(SHOTS, 'place-details-1440.png'), timeout: 150000 });
@@ -87,7 +87,7 @@ const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWi
       await p2.waitForFunction(() => window.__fullCalls && window.__fullCalls.loaded && App.Sheet.stack.length, null, { timeout: 150000 });
       const back = await p2.evaluate(() => ({ view: App.S.view, t: Math.floor(App.S.t), cam: FullView.getCam(), top: App.Sheet.stack[App.Sheet.stack.length - 1] }));
       assert.strictEqual(back.view, 'full'); assert.strictEqual(back.t, 790);
-      assert.deepStrictEqual([back.cam.x, back.cam.z, back.cam.h, back.cam.heading], [1234, -567, 700, 1.2], 'camera restored');
+      assert.deepStrictEqual([back.cam.x, back.cam.z, back.cam.h, back.cam.heading, back.cam.pitch], [1234, -567, 700, 1.2, 38], 'camera restored');
       assert.strictEqual(back.top.type, 'place'); assert.strictEqual(back.top.b, place, 'place reopened');
       assert.ok((await p2.evaluate(() => App.S.place)) === place, 'S.place is set');
       // a record in the hash
@@ -115,12 +115,12 @@ const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWi
       const fp = await pg.evaluate(async (b) => { window.__ring = null; await App.flyToPlace({ building: b }, { view: 'mini' }); await new Promise((r) => setTimeout(r, 1200)); const v3 = App.miniOfBuilding(b); return { cam: { x: App.cam.x, z: App.cam.z }, anchor: v3.anchor, ring: window.__ring, text: document.getElementById('sheet-body').innerText }; }, place);
       assert.ok(Math.hypot(fp.cam.x - fp.anchor[0], fp.cam.z - fp.anchor[2]) < 0.01, 'App.cam is on the representative building');
       assert.deepStrictEqual(fp.ring, fp.anchor, 'ring on the representative building');
-      assert.ok(/stands for \d+ places? in /.test(fp.text), 'place details in the Miniature say "stands for N places in …"');
+      assert.ok(/stands for \d+ places?(, [\d,]+ of them)? in /.test(fp.text), 'place details in the Miniature say "stands for N places in …", or how many of them are there: ' + fp.text.slice(0, 200));
       // Miniature to Full scale: a v3 home stands for groups, tinted and listed
       const home = await pg.evaluate(() => { const h = H.households.find((x) => x.reps && x.reps.length); App.Sheet.close(true); App.Sheet.open({ type: 'party', id: h.id }, null); return h.id; });
       await pg.click('#v-full');
       await pg.waitForFunction(() => App.S.view === 'full' && App.Sheet.stack[0] && App.Sheet.stack[0].type === 'group');
-      await pg.waitForFunction(() => /households in/.test(document.getElementById('sheet-body').innerText));
+      await pg.waitForFunction(() => /households?(, [\d,]+ of them)? in /.test(document.getElementById('sheet-body').innerText));
       const g = await pg.evaluate(() => ({ tint: window.__fullCalls.highlight.at(-1).tint.length, text: document.getElementById('sheet-body').innerText.slice(0, 120), rows: document.querySelectorAll('#sheet-body .hh-list button').length }));
       assert.ok(g.tint > 0, 'the group’s buildings are tinted'); assert.ok(g.rows > 0 && g.rows <= 20, 'the households are listed, paged');
 

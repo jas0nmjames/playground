@@ -82,8 +82,9 @@ const cam = (page) => page.evaluate(() => ({ ...FullView.getCam(), eye: FullView
     await page.keyboard.press('b'); await page.waitForTimeout(500);
     await wait(page, () => FullView.getCam().h > 100, null, 60000);
     await page.evaluate(() => FullView.setCam({ h: 2, pitch: 2 })); await page.waitForTimeout(1200);
-    await page.keyboard.press('3'); await wait(page, () => FullView.getCam().h > 100, null, 60000);
-    assert.ok((await cam(page)).h > 100, 'the district keys still fly to the framed view');
+    await page.evaluate(() => { const fly = FullView.flyTo; FullView.flyTo = (...a) => { FullView.flyTo = fly; return (window.__landed = fly(...a)); }; });
+    await page.keyboard.press('3'); await wait(page, () => !!window.__landed, null, 60000); await page.evaluate(() => window.__landed); // read once it has landed: on the way it always passes 100 m
+    c = await cam(page); assert.ok(c.h > 100 && c.pitch > 30, 'the district keys still fly to the framed view: ' + JSON.stringify({ h: c.h, pitch: c.pitch }));
     // wheel out from the street
     await page.evaluate(() => FullView.setCam({ h: 2, pitch: 2 })); await page.mouse.move(box[0], box[1]);
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(100); }

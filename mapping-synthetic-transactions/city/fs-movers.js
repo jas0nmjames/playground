@@ -311,7 +311,7 @@ export function makeMovers(scene, view, env) {
       let lo = 0, hi = list.length; const t1 = S.t - win; while (lo < hi) { const m = (lo + hi) >> 1; if (list[m].t0 < t1) lo = m + 1; else hi = m; }
       for (let i = lo; i < list.length && list[i].t0 <= S.t; i++) {
         const g = list[i], r = g.rec; if (!S.filters.has(r._vk)) continue;
-        if (g.R === null) continue;
+        if (g.R === null || S.t > g.t0 + g.dur) continue; // (no length yet: undefined, and not over)
         const tr = tripOf(r); if (!tr || tr.bad) continue;
         // the record's way from home to place; a walk away from its door goes that way from the home and back from the place
         const rev = g.kind === 5 ? true : (g.kind === 1 || g.kind === 4) === !g.home, atEnd = g.kind === 2 || g.kind === 3;
@@ -488,14 +488,24 @@ export function makeMovers(scene, view, env) {
   const moverOf = (id) => S0.byId.get(id) || buses.get(id);
   const mPerPx = () => 2 * env.dist() * Math.tan((env.fov * Math.PI) / 360) / (env.H() || 1);
 
+  // A trip's route and driven line are let go once it is over, and so are those of trips hours ahead (after the day is wound back): kept, a day's worth
+  // was over 1.5 GB. They follow from the plan alone, so a trip the clock comes back to has them worked out again
+  const SWEEP_MIN = 30; // simulated minutes between sweeps: one takes about 10 ms
+  function sweep(S) {
+    S0.sweptAt = S.t; const L = window.H.legs, keep = (id) => S0.byId.has(id) || id === S.selId || id === S0.hoverId || (S0.follow && S0.follow.id === id);
+    for (const [r, tr] of cache) if (tr && (tr.R || tr.L) && (r._t < S.t - 5 || r._t > S.t + window.MVMovers.MAX_WALK_MIN) && !keep(r.record_id)) tr.R = tr.L = undefined;
+    for (const l of L ? [L.short, L.ret] : []) for (const g of l) if (g.R && S.t > g.t0 + g.dur && !keep(g.rec.record_id)) g.R = g.r = g.tr = undefined;
+  }
+
   function sync(S) {
     const q = env.quality(), cap = window.MVMovers.fullCap(q), cam = env.cam, on = cap > 0 && cam.h < window.MVMovers.CAM_H_MAX && !!window.H && !!H.movers && !!MVPlan.addr && S.view !== 'mini';
     for (const k in I) I[k].visible = on && I[k].count >= 0;
     S0.visible = on; S0.cap = cap;
     crowdSync(S, on ? q : 'light', cam); // the crowd needs no routes: it walks the sidewalks of the street it is on
     buses.place(S, on, cam, Math.max(300, Math.min(4500, cam.h * 3))); buses.draw(mPerPx());
-    if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); ringSel.visible = ringHov.visible = false; return; }
+    if (!on) { for (const k in I) I[k].count = 0; S0.live = []; S0.byId.clear(); S0.lastKey = ''; lastPose.clear(); bornAt.clear(); ghosts.length = 0; ringSel.visible = ringHov.visible = false; return; } // (looked for afresh on the way back, even at the same minute and spot)
     ensureRouter(); if (!S0.router) return;
+    if (!(Math.abs(S.t - S0.sweptAt) < SWEEP_MIN)) sweep(S);
     const viewR = Math.max(300, Math.min(4500, cam.h * 3)), key = [S.t.toFixed(3), Math.round(cam.x), Math.round(cam.z), Math.round(cam.h), q, S.rm ? 1 : 0, S.filters.size, S0.routes, window.H && H.legs ? H.legs.n : 0].join('|');
     if (key !== S0.lastKey || S0.routes !== S0.lastRoutes || S0.unbuilt) { // (unbuilt: cars whose lines wait for the next frame's budget)
       S0.lastKey = key; S0.lastRoutes = S0.routes;
@@ -544,7 +554,7 @@ export function makeMovers(scene, view, env) {
       } else {
         const kd = window.MVMovers.CAR_KINDS[look.kind], sc = Math.min(8, Math.max(1, (9 * mpp) / kd.l));
         if (nCar >= MAXPOP) continue;
-        const cy = 0.16 + (env.deck ? env.deck(m.x, m.z) : 0); // on the interstate's deck, not under it
+        const cy = 0.16 + (env.deck ? env.deck(m.x, m.z, Math.cos(m.ry), -Math.sin(m.ry)) : 0); // on the interstate's deck if it drives along it, under it if it crosses
         if (!bornAt.has(m.id)) bornAt.set(m.id, now);
         const e = ease((now - bornAt.get(m.id)) / EASE_MS), ps = { x: m.x, cy, z: m.z, ry: m.ry, sx: kd.l * sc, sy: kd.h * sc * 0.72, sz: kd.w * sc, car: look.car };
         put(I.car, nCar, m.x, cy, m.z, m.ry, ps.sx * e, ps.sy * e, ps.sz * e, C.set(window.MVMovers.CAR_COLORS[look.car])); put(I.carTrim, nCar, m.x, cy, m.z, m.ry, ps.sx * e, ps.sy * e, ps.sz * e); nCar++; m.h = kd.h * sc; m.scale = sc; m.y = cy;
@@ -570,7 +580,7 @@ export function makeMovers(scene, view, env) {
       const m = id && moverOf(id);
       if (!m || m.gone) { mesh.visible = false; return; }
       const R = Math.max(1.4, 15 * mpp * 0.5 + 0.6) * (pulse ? 1 + 0.06 * Math.sin(env.clock() * 5) : 1);
-      mesh.visible = true; mesh.position.set(m.x, 0.3, m.z); mesh.scale.set(R, 1, R);
+      mesh.visible = true; mesh.position.set(m.x, (m.y ?? 0.16) + 0.14, m.z); mesh.scale.set(R, 1, R);
     };
     ring(ringSel, S.selId || S.selBus, true); ring(ringHov, S0.hoverId && S0.hoverId !== S.selId ? S0.hoverId : null, false);
     // follow
@@ -588,7 +598,7 @@ export function makeMovers(scene, view, env) {
     const rad = window.MVMovers.pickRadius(touch); let best = null, bd = rad;
     for (const m of S0.live) {
       if (m.gone || m.x === undefined) continue;
-      const hh = (m.h || 1.5) * 0.5, q = view.project(m.x, 0.16 + hh, m.z); if (q[2] > 1 || q[2] < -1) continue;
+      const hh = (m.h || 1.5) * 0.5, q = view.project(m.x, (m.y ?? 0.16) + hh, m.z); if (q[2] > 1 || q[2] < -1) continue;
       const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = m; }
     }
     for (const m of buses.list()) { // a bus: a vehicle, not a record; a record's own figure beside it wins

@@ -41,14 +41,14 @@
   }
   P.parseCSV = parseCSV;
   const again = (window.MedianvilleRuns && window.MedianvilleRuns.again) || ((job) => job()); // a dropped connection is tried again (runs.js)
-  const getText = (f) => fetch(BASE + f).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.text(); });
-  const getJSON = (f) => fetch(BASE + f).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
+  const getText = (f, signal) => fetch(BASE + f, { signal }).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.text(); });
+  const getJSON = (f, signal) => fetch(BASE + f, { signal }).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
   const once = (fn) => { let p = null; return () => p || (p = fn().catch((e) => { p = null; throw e; })); };
 
   // ---------- representative buildings (loaded with the page; ~185 KB gzipped) ----------
   // rep.party: party id → { rep, kind, district, tx, ty, n, model }; rep.members: rep id → [party ids]
   P.loadRep = once(async () => {
-    const rows = parseCSV(await again(() => getText('rep_buildings.csv'))), h = rows[0], c = (k) => h.indexOf(k);
+    const rows = parseCSV(await again((signal) => getText('rep_buildings.csv', signal))), h = rows[0], c = (k) => h.indexOf(k);
     const iP = c('party_id'), iK = c('party_kind'), iD = c('district'), iR = c('rep_id'), iRK = c('rep_kind'), iX = c('tile_x'), iY = c('tile_y'), iN = c('stands_for'), iM = c('model_building_id');
     const party = new Map(), members = new Map(), info = new Map();
     for (let k = 1; k < rows.length; k++) {
@@ -91,9 +91,10 @@
     // D6's centre: the Route 9 Crossroads hamlet (its mapped block), else the first neighbourhood
     const d6 = P.districts.D6, cr = d6.neighbourhoods.find((n) => n.name === 'Crossroads') || d6.neighbourhoods[0];
     d6.centre = cr ? cr.centre.slice() : [(c.bounds.x0 + c.bounds.x1) / 2, (c.bounds.z0 + c.bounds.z1) / 2];
-    // out of town: where the State Road leaves the plan toward the west (the 79 organizations outside Medianville)
+    // out of town: the plan's west edge, level with the State Road's last point (the 79 organizations outside Medianville). The road itself ends in
+    // Dunmore, 7.7 km short of the edge, so its end was a house on Oak Street
     const sr = c.roads.filter((r) => r.name === 'State Road').flatMap((r) => r.pts);
-    P.OUT = sr.length ? sr.reduce((a, b2) => (b2[0] < a[0] ? b2 : a)).slice() : [c.bounds.x0 + 500, 0];
+    P.OUT = [c.bounds.x0, sr.length ? sr.reduce((a, b2) => (b2[0] < a[0] ? b2 : a))[1] : 0];
     return c;
   });
   // the district a point is in (D1–D5 by outline, else D6), and the first neighbourhood whose outline holds it
@@ -154,7 +155,8 @@
   P.chunkKey = (x, z) => Math.floor(x / CHUNK) + '_' + Math.floor(z / CHUNK);
   P.chunk = (cx, cz) => {
     const k = cx + '_' + cz;
-    if (!chunks.has(k)) chunks.set(k, again(() => getJSON('chunks/' + k + '.json')).then((j) => j.buildings).catch(() => []));
+    // a square with no file has no buildings, and is not asked for again. One that did not arrive is forgotten, so the next look at it asks once more (its list says `missed`)
+    if (!chunks.has(k)) chunks.set(k, again((signal) => getJSON('chunks/' + k + '.json', signal)).then((j) => j.buildings).catch((e) => { if (/: 404$/.test(e && e.message)) return []; chunks.delete(k); return Object.assign([], { missed: true }); }));
     return chunks.get(k);
   };
   // every building as Full scale draws it from a distance (far.json, tools/far_city.mjs; city/fs-far.js reads it)
