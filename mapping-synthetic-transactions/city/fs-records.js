@@ -88,6 +88,7 @@ void main(){
     }
   }
   if (h < 0.0 && steady < 0.5) a = 0.0;
+  if (stop < 0.0) a = 0.0; // a slot with no record in it
   float shape = iStyle.y;
   if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 4.0;
   else if (iTime.w > 1.5) shape = 0.0;
@@ -169,7 +170,9 @@ export function makeRecords(scene, view) {
   for (const [name, n] of [['iStart', 3], ['iEnd', 3], ['iColor', 4], ['iTime', 4], ['iStyle', 4], ['iId', 1], ['iRec', 1]]) {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * n), n); a.setUsage(THREE.DynamicDrawUsage); inst[name] = a;
   }
-  for (let i = 0; i < MAX; i++) { inst.iId.setX(i, i); inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iRec.setX(i, -1e6); }
+  // a slot with no record: over long ago, and its path stops before it starts. Its age alone doesn't hide it, since with reduced motion no age is read
+  const empty = (i) => { inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iStyle.setXYZW(i, 0, 0, -1, 0); inst.iRec.setX(i, -1e6); };
+  for (let i = 0; i < MAX; i++) { inst.iId.setX(i, i); empty(i); }
   const arcGeo = new THREE.InstancedBufferGeometry(), aT = [], aS = [], pos = [], idx = [];
   for (let i = 0; i <= ARC_N; i++) for (const s of [-1, 1]) { aT.push(i / ARC_N); aS.push(s); pos.push(0, 0, 0); }
   for (let i = 0; i < ARC_N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -225,7 +228,7 @@ export function makeRecords(scene, view) {
       else if (slotF[i] !== F) { write(i, F); dirty = true; }
       else if (F._mst !== F.steady) { inst.iStyle.setW(i, F.steady ? 1 : 0); F._mst = F.steady; dirty = true; }
     }
-    for (const [id, i] of slotOf) if (!live.has(id)) { inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iStyle.setW(i, 0); inst.iRec.setX(i, -1e6); slotOf.delete(id); slotF[i] = null; free.push(i); dirty = true; }
+    for (const [id, i] of slotOf) if (!live.has(id)) { empty(i); slotOf.delete(id); slotF[i] = null; free.push(i); dirty = true; }
     if (dirty) for (const a of Object.values(inst)) a.needsUpdate = true;
     uni.uNow.value = S.animNow; uni.uRM.value = S.rm ? 1 : 0; uni.uSimT.value = S.t; uni.uMark.value = (window.App && App.MARK_MIN) || 3;
     uni.uHover.value = S.hoverId && slotOf.has(S.hoverId) ? slotOf.get(S.hoverId) : -1;
@@ -306,7 +309,7 @@ export function makeRecords(scene, view) {
     pathPoint(F, s) { if (!MVPlan.addr) return [-1e4, -1e4]; const q = view.project(worldAt(F, s).x, worldAt(F, s).y, worldAt(F, s).z); return [q[0], q[1]]; },
     shownFlags: () => shown.map((p) => ({ key: p.key, at: p._at, k: p._k, m: p._m, full: p._full, d: p._d, n: p.recs.length })), // tests
     pickPin, setHover(p) { hoverPin = p; },
-    clear() { for (const [id, i] of slotOf) { inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iRec.setX(i, -1e6); slotF[i] = null; free.push(i); } slotOf.clear(); for (const a of Object.values(inst)) a.needsUpdate = true; },
+    clear() { for (const [id, i] of slotOf) { empty(i); slotF[i] = null; free.push(i); } slotOf.clear(); for (const a of Object.values(inst)) a.needsUpdate = true; },
     meshes: [arcMesh, headMesh, flagMesh],
   };
 }
