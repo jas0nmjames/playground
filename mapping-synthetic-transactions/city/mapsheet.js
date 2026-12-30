@@ -142,6 +142,8 @@ body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:112px; }
 .mv-thumb .exp { position:absolute; right:4px; bottom:4px; width:22px; height:22px; border-radius:6px; background:rgba(251,249,244,.92); border:1px solid var(--line,#DDE2EA); display:grid; place-items:center; font:700 14px/1 ${UI}; color:${INK}; }
 .mv-3doff { display:inline-flex; align-items:center; min-height:34px; padding:0 12px; border:1px solid var(--line,#DDE2EA); border-radius:10px; background:#fff; color:${INK2}; font:600 13px ${UI}; }
 body.mv-page #scene { cursor:default; }
+body.mv-page .findwrap[data-v] { z-index:24; top:76px; left:max(14px, env(safe-area-inset-left)); } /* with no 3D the map is the page: Find lies on it, under its title */
+body.mv-page .mv-places:focus-within { top:132px; }
 `;
     document.head.appendChild(s);
   }
@@ -578,6 +580,7 @@ body.mv-page #scene { cursor:default; }
   }
   function setFit() { if (C && W) fitK = Math.min((W - 24 - 2 * IDXM) / (C.bounds.x1 - C.bounds.x0), (Hh - 24 - 2 * IDXM) / (C.bounds.z1 - C.bounds.z0)); }
   const KMAX = 3, IDXM = 20; // IDXM: room each side, at the fitted view, for the index in the margin
+  MS.look = (x, z, k = 0.45) => { if (!C) return; V.k = clamp(k, fitK, 1.2); centreOn(x, z); baseDirty = true; }; // Find, on the page with no 3D
   MS.fit = () => { if (!C) return; setFit(); V.k = fitK; V.cx = (C.bounds.x0 + C.bounds.x1) / 2; V.cz = (C.bounds.z0 + C.bounds.z1) / 2; baseDirty = true; };
   function zoomAt(f, px, py) {
     if (px == null) { px = W / 2; py = Hh / 2; }
@@ -905,7 +908,7 @@ body.mv-page #scene { cursor:default; }
     footprint = pageMode || mode !== 'full' ? null : (o.footprint || ctlState.footprint || null); // the Miniature has none: the one kept is where Full scale last looked
     setOpen(true); resize();
     // its own step in the history, once a step back that is still on its way has landed (Nav in index.html)
-    if (!pageMode && !pushed) nav(() => { if (!opened || pushed) return; try { const st = history.state || {}, n = (st.mvMap || 0) + 1; history.pushState({ ...st, mvMap: n }, ''); pushed = n; } catch (e) { /* no history: Close still works */ } });
+    if (!pageMode && !pushed) nav(() => { if (!opened || pushed) return; try { const st = history.state || {}; if (!st.mvMap) history.pushState({ ...st, mvMap: 1 }, ''); pushed = 1; } catch (e) { /* no history: Close still works */ } });
     const centre = o.centre || (footprint && footprint.length ? [footprint.reduce((s, p) => s + p[0], 0) / footprint.length, footprint.reduce((s, p) => s + p[1], 0) / footprint.length] : [300, 900]);
     try {
       if (!loaded) {
