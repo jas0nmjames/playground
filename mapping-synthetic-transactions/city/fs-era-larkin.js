@@ -82,10 +82,10 @@ export default {
     if (b.era_kit !== 'larkin' || b.kind !== 'house' || !rec.house || !fine) return;
     house(fine, b, rec, county);
   },
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     if (!fine || !county) return;
     const hs = list.filter((b) => INFO.has(b.building_id));
-    if (hs.length) yards(fine, list, cx, cz, county, hs);
+    if (hs.length) yards(fine, near.length ? [...list, ...near] : list, cx, cz, county, hs);
     for (const b of hs) INFO.delete(b.building_id);
   },
 };
