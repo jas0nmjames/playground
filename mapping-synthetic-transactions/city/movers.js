@@ -80,7 +80,7 @@
     const L = cum[n - 1], s0 = Math.min(L * 0.45, Math.max(cum[1], cut0 || 0)), s1 = Math.max(Math.min(L * 0.55, s0 + 10), Math.min(cum[n - 2], L - (cut1 || 0))); // a short trip may be nearly all walk: at least 10 m is driven
     const at = (s) => { let i = 1; while (i < n - 1 && cum[i] < s) i++; const l = cum[i] - cum[i - 1] || 1, f = (s - cum[i - 1]) / l; return { i, x: [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f] }; };
     const A = at(s0), B = at(s1), pts = [p[0], A.x], half = [hf[0]];
-    for (let i = A.i; i < B.i; i++) { pts.push(p[i]); half.push(hf[i - 1]); }
+    for (let i = A.i; i < B.i; i++) { if (cum[i] <= s0 + 0.05) continue; pts.push(p[i]); half.push(hf[i - 1]); } // (never the cut's own point twice: a leg of no length has no direction, and no kerb)
     pts.push(B.x); half.push(hf[B.i - 1]); pts.push(p[n - 1]); half.push(hf[n - 2]);
     return { pts, half, len: L };
   }
@@ -107,6 +107,6 @@
     return { D: Drive(pts, off, { w: 6, wb: 2.8, v: speed, a: 2, lat: 3.2, v0: 0, v1: 0 }), kerb0: k0, kerb1: k1 };
   }
 
-  const API = { carLane, carLine, trimRoute, SKIN, CLOTH, TROUSERS, CAR_COLORS, CAR_KINDS, DIS, mix, heightOf, look, destParty, phone, CAPS, fullCap, miniCap, pickRadius, SPEED_CAR: 11, MAX_WALK_MIN: 200, MAX_CAR_MIN: 75, MARK_MIN: 10, CAM_H_MAX: 1500 };
+  const API = { carLane, carLine, trimRoute, SKIN, CLOTH, TROUSERS, CAR_COLORS, CAR_KINDS, DIS, mix, heightOf, look, destParty, phone, CAPS, fullCap, miniCap, pickRadius, SPEED_CAR: 11, MAX_WALK_MIN: 200, MAX_CAR_MIN: 95, MARK_MIN: 10, CAM_H_MAX: 1500 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MVMovers = API;
 })(typeof window !== 'undefined' ? window : globalThis);

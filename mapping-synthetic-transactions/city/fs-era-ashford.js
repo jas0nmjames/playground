@@ -10,7 +10,7 @@
 //   4 yards     chain-link or picket across the front (the kit's own fences are back and side runs on High), clotheslines, garden plots
 //   5 details   window air conditioners, dishes on roofs, chimney stacks on pyramids and duplexes, a lean-to at the back
 //   6 dusk      a small lit lamp by each front door
-import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf } from './fs-kits.js';
+import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf, fineOf } from './fs-kits.js';
 import { frontGap, nearRoad } from './fs-fine.js';
 import { roofSlopes, slopeRect, slopeLocal, ridgeOf } from './fs-roof.js';
 import { gableRoof, hipRoof, shedRoof } from './fs-kits.js';
@@ -76,7 +76,8 @@ export default {
     const g = fine, T = frameOf(b), cond = rec.cond | 0, { w, d, fnd, wallH, rise, y1, doorU, roof, m } = H;
     const Rs = mulberry(h32(b.building_id + '#ash-skin')), Rp = mulberry(h32(b.building_id + '#ash-porch')), Rd = mulberry(h32(b.building_id + '#ash-detail'));
     const q = recipeOf(b), ph = Math.floor(Rs() * 255), ridge = ridgeOf(H), trim = rgb(H.trim), pyr = m === 'pyramid';
-    const two = m === 'millhouse' && Rp() < 0.55, x1 = Rp(), x2 = Rp(), pStyle = x1 < 0.45 ? 'square' : x2 < 0.45 ? 'iron' : 'column', pRoof = Rp();
+    const two = m === 'millhouse' && Rp() < 0.55 && fineOf(b)?.wing !== 'f', x1 = Rp(), x2 = Rp(), pStyle = x1 < 0.45 ? 'square' : x2 < 0.45 ? 'iron' : 'column', pRoof = Rp();
+    // (a house with a bay on its front is one unit: the bay stands where the second door would be)
     const inf = { wallC: null, cond, two, doorU, w, d, fnd, wallH, y1, ridge, roofC: roof, ph }; INFO.set(b.building_id, inf);
 
     // ---- 2. owners: the siding skin, one colour or one per half, and a roof colour on about half the halves ----

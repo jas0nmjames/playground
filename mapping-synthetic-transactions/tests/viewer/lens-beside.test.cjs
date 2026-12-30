@@ -34,7 +34,7 @@ async function run(browser, url, name, opts) {
   await page.goto(url + '?intro=0'); await waitDay(page);
   await page.evaluate(async () => { await App.Lens.loadDoc(); await App.setView('full'); await FullView.load(); await MVPlan.loadAddresses(); App.setPlaying(false); FullView.autoQuality = false; FullView.setQuality(window.innerWidth < 700 ? 'balanced' : 'light'); });
   const rec = await page.evaluate(() => { const r = H.records.find((q) => q._blk === 'larkin' && q._pat === 'R2'); App.seek(r._t + 1); FullView.setCam({ x: 2440, z: 2050, h: 520, heading: -0.4, pitch: 40 }); return r.record_id; });
-  await page.evaluate((id) => { history.replaceState(null, '', location.pathname + location.search + '#record=' + encodeURIComponent(id)); App.Hash.ready = false; App.Hash.last = null; App.openFromHash(); }, rec);
+  await page.evaluate((id) => { history.replaceState(history.state, '', location.pathname + location.search + '#record=' + encodeURIComponent(id)); App.Hash.ready = false; App.Hash.last = null; App.openFromHash(); }, rec);
   await page.waitForFunction((id) => App.S.selId === id && FullView._highlight().tint > 100, rec, { timeout: 30000 });
   await still(); await page.evaluate(() => { FullView.setCam({ x: 2440, z: 2050, h: 520, heading: -0.4, pitch: 40 }); });
   const a = await page.evaluate(() => ({ hl: FullView._highlight(), side: document.body.classList.contains('lensside') }));

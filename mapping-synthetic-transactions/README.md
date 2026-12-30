@@ -387,10 +387,10 @@ The research came in four rounds, and the [About page](https://medianville.jason
 
 **What the simulator still gets wrong.** On March 3:
 - Every renter with no income pays the same $380, or $50 with housing assistance.
-- Coverage doesn't always follow eligibility: 718 adults with no household income are uninsured.
+- Coverage doesn't always follow eligibility: 718 adults aged 19 to 64 with no household income are uninsured.
 - Refundable credits reach some households earning over $70,000 (110 of the day's 515).
 - SSI goes to 448 people in homes with more than $60,000 a year, mostly because of other adults' income.
-- 811 trips run 60 miles or more there and back. The longest is 82.
+- 811 trips run more than 60 miles there and back. The longest is 82.
 - `time_minutes` counts the wait but not the travel.
 - Investment income is drawn apart from savings, and no record pays it out. It is about 9% of household income. Of the 11,100 households with more than $2,000 a year of it, 1,181 have no retirement account and under $1,000 in savings.
 - Mortgage payments don't follow the home's value: about 2,860 of 16,316 are too low for what is owed.
