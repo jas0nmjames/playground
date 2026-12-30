@@ -1,7 +1,7 @@
 // The systems lens on phones (decision 5.6, option B, Dec 16): under 700px the stack fills the screen under the
 // What hurt / What helped / Both switch and a Layers button, and the details ride in a bottom sheet at peek, half or full.
 // Picking a pattern raises the sheet to half; a circumstance opened from it stays at half with a way back to the pattern.
-// The switch and tools go back where they were when the window widens.
+// The switch and tools go back where they were when the window widens. Upright tablets have the same sheet: lens-window-shape.test.cjs.
 const assert = require('assert');
 const { chromium, serve, open } = require('./helper.cjs');
 

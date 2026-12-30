@@ -128,7 +128,7 @@ aside.rail{background:var(--surface);border-left:1px solid var(--line);display:f
 .where svg{display:block;flex:none}
 .where figcaption{flex:1 1 100%;font-size:12.5px;color:var(--ink2);line-height:1.4}
 .where figcaption b{color:var(--ink);font-weight:600}
-@media (min-width:1100px) and (max-height:720px){.where svg.close{display:none}}
+@media (min-width:700px) and (max-height:720px){body:not(.phone) .where svg.close{display:none}}
 .pill.dist{background:var(--ink);color:#fff}
 .from{display:flex;flex-direction:column;gap:2px;margin:2px 0 12px;padding:10px 12px;background:var(--page);border-left:3px solid var(--ink);border-radius:0 10px 10px 0}
 .from .lab{font-size:12.5px;font-weight:600;color:var(--ink2)}
@@ -142,7 +142,7 @@ details.more[open] summary::before{transform:rotate(45deg)}
 .btn.backd{margin:8px 0 0 -10px;font-size:13.5px;min-height:32px}
 
 /* what helped (plan 1.4b, decision 4.10): a switch over the whole lens, What hurt / What helped / Both. A helped circumstance
-   wears a green "+" on its layer; its sheet always says who was left out. Layer colours are unchanged (#121). */
+   wears a green "+" on its layer; its sheet says who was left out where the entry has that (most do, decision 4.17). Layer colours are unchanged (#121). */
 .sideseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ctrl);border-radius:12px;padding:3px;gap:2px;margin:0 4px}
 .sideseg button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:600;font-size:13.5px;min-height:38px;padding:4px 6px;border-radius:9px;color:var(--ink2);display:grid;place-items:center;line-height:1.15}
 .sideseg button:hover{background:var(--page)}
@@ -190,15 +190,16 @@ body.embed #plates{max-height:calc(100vh - 24px)}
 .sheet h4{font-size:13px;font-weight:700;color:var(--ink2);margin:16px 0 4px}
 
 /* short windows (a 1366×768 laptop leaves the lens 573px): tighter spacing in the tools column, so Historical is still in view */
-@media (min-width:1100px) and (max-height:720px){
+@media (min-width:700px) and (max-height:720px){
   .tools{padding-top:10px;gap:12px}
   .tools h2{margin-bottom:0}
   .tools .hint{margin-bottom:4px;line-height:1.35}
   .tools .distlist{margin-top:4px}
-  .pbtn,.lbtn{padding-top:4px;padding-bottom:4px;min-height:40px}
-  .pbtn small,.lbtn small{line-height:1.25}
+  .tools .pbtn,.tools .lbtn{padding-top:4px;padding-bottom:4px;min-height:40px}
+  .tools .pbtn small,.tools .lbtn small{line-height:1.25}
 }
-@media (max-width:1099px){
+/* the page that scrolls: only a window both narrow and short, on the lens's own page (see "phones" in the script) */
+@media (max-width:699px){
   main.body{grid-template-columns:1fr}
   .tools{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap}
   .tools section{flex:1 1 280px}
@@ -206,7 +207,7 @@ body.embed #plates{max-height:calc(100vh - 24px)}
   #plates{max-height:none;min-width:640px}
 }
 
-/* laptops (1,100 to 1,599px of the lens's own width, decision 4.13): the tools ride in a drawer behind a Layers button, so the
+/* laptops, and tablets and smaller windows wider than they are tall (700 to 1,599px of the lens's own width, decisions 4.13 and 4.18): the tools ride in a drawer behind a Layers button, so the
    stack gets their width; the switch sits in the block bar (over the stage in the city's overlay, which has no bar) */
 .drawerbtn,.drawerx,.caption,.stageside{display:none}
 .pbtn .sw{display:grid;place-items:center}
@@ -214,10 +215,10 @@ body.embed #plates{max-height:calc(100vh - 24px)}
 #plates .namehit{fill:transparent}
 #plates .pname[role]{cursor:pointer}
 #plates .pname:focus{outline:none}
-#plates .pname:hover .namehit{fill:rgba(14,27,46,.05)}
+#plates .pname[role]:hover .namehit{fill:rgba(14,27,46,.05)}
 #plates .pname:focus-visible .namehit{stroke:#1F5AF0;stroke-width:3}
 .soloNote .btn{min-height:32px;padding:2px 8px;margin:-4px -6px -4px 4px;color:var(--blue)}
-body.lap main.body{grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);position:relative;overflow:hidden;height:calc(100vh - var(--topbars,114px))}
+body.lap main.body{grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);position:relative;overflow:hidden;height:max(calc(100vh - var(--topbars,114px)),min(100vh,390px))}
 body.lap.embed main.body{height:100%}
 body.lap .stage{padding:0;overflow:hidden}
 body.lap #plates{width:100%;height:100%;max-height:none;margin:0}
@@ -244,12 +245,35 @@ body.lap.embed .caption,body.lap .caption.off{display:none}
 body.lap .ctxbar .place{display:none}
 body.lap .ctxbar .sideseg{width:330px;margin:0 0 0 auto}
 body.lap .ctxbar .sideseg button{min-height:32px;white-space:nowrap}
+@media (max-width:1099px){
+  body.lap .ctxbar{flex-wrap:nowrap}
+  body.lap .ctxbar label{display:none}
+  body.lap .ctxbar .btn{white-space:nowrap}
+  body.lap .ctxbar .blocksel{flex:0 1 auto;min-width:0}
+  body.lap .ctxbar .sideseg{flex:none;width:300px}
+}
+@media (max-width:999px){body.lap #overcity{display:none}}
+/* where the buttons over the stage leave the note no room beside them it goes underneath, and while the open drawer shows the same button it goes */
+@media (max-width:1299px){body.lap .soloNote{position:absolute;left:0;top:52px;width:max-content;max-width:min(340px,calc(100vw - 340px))}}
+@media (max-width:1439px){body.lap.drawer .soloNote{visibility:hidden}}
+/* a stage too narrow for the callout cards (decision 4.18) draws the layers and their names, as phones do; the details lead to the same circumstances */
+body.lap.slim #calloutLayer,body.lap.slim .caption,body.lap.slim .footnote{display:none}
+body.slim:not(.labels) .plate :is(.flabel,.long),body:not(.slim) .tag,body.slim.labels .tag{display:none}
+body.lap.slim .phonenote{display:block}
+body.lap.slim .stageside{width:min(300px,calc(100% - 146px))}
+body.lap.slim .stageside .sideseg button{font-size:13px;padding:4px 2px}
+body.lap.slim.drawer .stageside{visibility:hidden}
+/* and one too short for six layers, such as a phone held sideways, scrolls them under the buttons */
+body.lap.short .stage{overflow:auto}
+body.lap.short.embed .stage{overscroll-behavior:contain}
+body.lap.short :is(.stagetop,.stageside){position:sticky;top:10px;height:0;align-items:flex-start}
+body.lap.short .stagetop{margin-left:12px}
+body.lap.short .stageside{margin:0 14px 0 auto}
 
 /* phones (under 700px wide), option B: full-height stack, the switch and a Layers button above it, details in a bottom sheet */
 .grab,.peek,.phonebar,.pph,.phonenote,.sheettitle{display:none}
-body.phone .pph{display:inline}
-body.phone .pdesk,body.phone .flabel.pdesk{display:none}
-body.phone .plate .flabel{display:none}
+body.phone:not(.slim) .pph{display:inline}
+body.phone:not(.slim) .pdesk,body.phone .footnote,body.phone:not(.slim) .plate .flabel{display:none}
 body.phone .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
 body.phone header.top{padding:8px 12px;gap:2px 8px}
 body.phone nav.site{flex:1 0 100%;justify-content:space-between}
@@ -297,6 +321,11 @@ body.phone .railbody footer.bar{border:0;border-top:1px solid var(--line);margin
 body.phone .railbody footer .credit{margin-left:0}
 body.phone .phonenote{display:block}
 body.phone.embed .railbody footer.bar{display:flex}
+/* tablets held upright (decision 4.18): the same sheet, with its lines kept to a length that reads easily, and buttons no wider than they need */
+body.phone.slim .railbody{padding-left:max(24px,calc(50% - 340px));padding-right:max(24px,calc(50% - 340px))}
+body.phone.slim .sheettitle{padding-left:max(24px,calc(50% - 340px))}
+body.phone.slim .phonebar{justify-content:space-between}
+body.phone.slim .phonebar .sideseg{flex:0 1 420px}
 body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
 @media (prefers-reduced-motion:reduce){body.phone aside.rail{transition:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -374,7 +403,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
       </section>
       <section class="showsec">
         <h2>Show</h2>
-        <p class="hint">What made life here harder, what helped, or both. Every “helped” says who it left out.</p>
+        <p class="hint">What made life here harder, what helped, or both. Most “helped” entries say who they left out.</p>
         <div class="sideseg" role="group" aria-label="Show circumstances" id="sideseg">
           <button type="button" data-side="hurt" aria-pressed="false">What hurt</button>
           <button type="button" data-side="helped" aria-pressed="false">What helped</button>
@@ -534,11 +563,12 @@ function loopPlates(k){
 }
 
 /* state */
-/* phones (under 700px wide): the stack fills the screen and the details ride in a bottom sheet; filled in under "phones" */
-const PHONE = {on:false, prev:null, picked(){}, snapTo(){}};
-/* laptops (1,100 to 1,599px): the tools ride in a drawer over the stage; filled in under "laptops". MIN is the smallest type
-   the stack may use, in drawing units: 11px on screen at the current scale (0 leaves every size as drawn) */
-const LAP = {on:false, open:false, MIN:0, top:14, sync(){}, set(){}};
+/* phones (under 700px wide) and tablets held upright: the stack fills the screen and the details ride in a bottom sheet; filled in under "phones" */
+const PHONE = {on:false, prev:null, picked(){}, snapTo(){}, refit(){}};
+/* laptops (700 to 1,599px, unless the window is a phone's or an upright tablet's): the tools ride in a drawer over the stage; filled in
+   under "laptops". MIN is the smallest type the stack may use, in drawing units: 11px on screen at the current scale (0 leaves every size
+   as drawn). slim is a stage without the callout cards: too narrow for them, or a tablet's above the sheet */
+const LAP = {on:false, open:false, slim:false, MIN:0, top:14, sync(){}, set(){}, snug(){}, loose(){}};
 const fs = n => Math.max(n, LAP.MIN);
 const state = {sel:BLOCK.start.pattern, loop:BLOCK.start.loop, hover:null, solo:null, rec:null, district:false, from:null,
   side:["hurt", "helped", "both"].includes(QS.get("side")) ? QS.get("side") : "both"};
@@ -799,9 +829,13 @@ function drawFeat(g, f){
   else if(f.t === "badge"){
     const [bx, by] = lp(f.c, f.r);
     const bf = colr(f.fill || "--c-pol");
-    s("rect", {x:bx + f.dx, y:by + f.dy, width:f.w, height:22, rx:3, fill:bf, class:"focusring"}, g);
-    label(g, bx + f.dx + f.w / 2, by + f.dy + 16, f.text, {anchor:"middle", size:12, fill:textOn(bf)});
-    g.lastChild.dataset.badge = [bx + f.dx, by + f.dy, f.w].join(" ");
+    // where the layers close up, the one above would cut the words, so only the end of the box is drawn
+    [["long", f.w, f.text], ["tag", 26, "\u2026"]].forEach(([cls, w, text]) => {
+      const x = bx + f.dx + f.w - w;
+      s("rect", {x, y:by + f.dy, width:w, height:22, rx:3, fill:bf, class:"focusring " + cls}, g);
+      label(g, x + w / 2, by + f.dy + 16, text, {anchor:"middle", size:12, fill:textOn(bf), cls});
+      g.lastChild.dataset.badge = [x, by + f.dy, w].join(" ");
+    });
   }
   else if(f.t === "box") box(g, f.c0, f.r0, f.c1, f.r1, f.h, KIT[f.k] || KIT.house);
 }
@@ -875,7 +909,7 @@ CONTEXT.forEach(c => {
 });
 
 const FOOTNOTE = label(svgP, 24, 922, "Composite circumstances on invented blocks. The same square on every layer is the same place. Loops are hypotheses, not findings.", {size:16, fill:"#5B6676", cls:"ui"});
-FOOTNOTE.classList.add("pdesk");
+FOOTNOTE.classList.add("footnote");
 
 /* ---------------- layout and motion */
 let cur = null;
@@ -890,7 +924,7 @@ function activePlates(){
 function targetLayout(){
   const y = [], sc = [], op = [], quiet = [];
   if(state.solo != null){
-    const p = state.solo, S = LAP.on ? 1 : 1.1, ph = PH * S;
+    const p = state.solo, S = LAP.MIN ? 1 : 1.1, ph = PH * S;
     const yp = Math.max(TOP + 16 * p + 10, (BOTTOM + TOP - ph) / 2 - 20);
     for(let i = 0; i < 6; i++){
       if(i === p){ y[i] = yp; sc[i] = S; op[i] = 1; quiet[i] = false; }
@@ -903,7 +937,7 @@ function targetLayout(){
   const w = [];
   for(let p = 0; p < 6; p++){
     // phones keep quiet layers a little apart, so their names, drawn larger there, do not overlap
-    w[p] = !act ? 1 : (act.has(p) ? 1.55 : PHONE.on ? .8 : LAP.MIN > 15 ? .62 : .42);
+    w[p] = !act ? 1 : (act.has(p) ? 1.55 : PHONE.on || LAP.slim ? .8 : LAP.MIN > 15 ? .62 : .42);
     if(state.hover === p) w[p] += 1.3;
     sc[p] = 1;
     op[p] = act && !act.has(p) && state.hover !== p ? .5 : 1;
@@ -1064,7 +1098,7 @@ function drawCallouts(set){
       const tx = c.scope === "district" ? `Across ${DSHORT}` : c.scope === "city" ? (help ? "Helped citywide" : "Both, citywide") : "Helped", pt = s("text", {x:mx + 7 * q, y:y + 18 * q, class:"ui", "font-size":S(11.5), "font-weight":700, fill:"#FFFFFF", text:tx}, g);
       const w = (pt.getComputedTextLength() || tx.length * 6.6 * q) + 14 * q;
       g.insertBefore(s("rect", {x:mx, y:y + 5.5 * q, width:w, height:17 * q, rx:8.5 * q, fill:c.scope === "district" || !help ? "#0E1B2E" : "#08663F"}), pt);
-      if(mx + w + 8 + c.year.length * 7.4 * q < CX + CW - 6) s("text", {x:mx + w + 7, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:c.year}, g);
+      if(mx + w + 8 + c.year.length * 7.4 * S(13) / 13 < CX + CW - 6) s("text", {x:mx + w + 7, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:c.year}, g);
     } else s("text", {x:mx, y:y + 18 * q, class:"ui", "font-size":S(13), "font-weight":600, fill:"#5B6676", text:`${c.year} \u00b7 ${PLATES[c.plate].name}`}, g);
     label(g, CX + 10 * q, y + 38 * q, c.lines[0], {size:S(15), weight:500});
     label(g, CX + 10 * q, y + 56 * q, c.lines[1], {size:S(15), weight:500});
@@ -1116,7 +1150,7 @@ function drawLoop(key){
     const sp = bez(...q, .4), sd = bezD(...q, .4);
     const len = Math.hypot(sd[0], sd[1]) || 1; let nx = -sd[1] / len, ny = sd[0] / len;
     if((sp[0] + nx - cx) ** 2 + (sp[1] + ny - cy) ** 2 < (sp[0] - cx) ** 2 + (sp[1] - cy) ** 2){ nx = -nx; ny = -ny; }
-    const lx = sp[0] + nx * 15, ly = LAP.on ? Math.max(14, sp[1] + ny * 15) : sp[1] + ny * 15;
+    const lx = sp[0] + nx * 15, ly = LAP.MIN ? Math.max(14, sp[1] + ny * 15) : sp[1] + ny * 15;
     s("circle", {cx:lx, cy:ly, r:10, fill:"#FFFFFF", stroke:LC, "stroke-width":1.5}, g);
     s("text", {x:lx, y:ly + 5, "text-anchor":"middle", "font-size":fs(15), "font-weight":700, fill:LC, class:"ui", text:L.links[i][2]}, g);
   });
@@ -1135,8 +1169,8 @@ function drawLoop(key){
     s("circle", {cx:x, cy:y, r:5.5, fill:LC, stroke:"#FFFFFF", "stroke-width":2}, g);
     const z = fs(13.5) / 13.5, w = nd.t.length * 7.4 * z + 18, right = x >= cx ? (x + 10 + w < RB) : (x - 10 - w < LB);
     const bx = right ? x + 10 : x - 10 - w;
-    // on laptops the larger chips can meet: the later one steps clear of the one it would cover
-    if(LAP.on){
+    // on laptops and tablets the larger chips can meet: the later one steps clear of the one it would cover
+    if(LAP.MIN){
       const hit = chips.find(c => bx < c.x + c.w && c.x < bx + w && Math.abs(y - c.y) < 27 * z);
       if(hit) y = hit.y + (y < hit.y ? -1 : 1) * 29 * z;
       chips.push({x:bx, w, y});
@@ -1239,7 +1273,7 @@ function renderHelped(){
   h("span", {class:"ic sq helped", text:"+", "aria-hidden":"true"}, eb);
   h("span", {text:"What helped"}, eb);
   h("h3", {class:"title", text:`What helped on ${BLOCK.name}`}, sh);
-  h("p", {class:"why", style:"margin-top:8px", text:"Programs and places that softened these circumstances. Each one says what it did, with national figures, and who it left out."}, sh);
+  h("p", {class:"why", style:"margin-top:8px", text:"Programs and places that softened these circumstances. Most say what they did, with national figures, and who they left out."}, sh);
   const own = HELPED.filter(x => !placeless(x)), across = HELPED.filter(isDist), city = HELPED.filter(isCity);
   h("h3", {text:`On ${BLOCK.name}`}, sh); rowList(sh, own);
   if(across.length){ h("h3", {text:`Across ${DNAME}`}, sh); rowList(sh, across); }
@@ -1556,21 +1590,25 @@ window.addEventListener("message", e => {
    Under 700px wide (design decision 5.6, option B, Dec 16): the stack fills the screen under a compact bar with the
    What hurt / What helped / Both switch and a Layers button, and the details ride in a bottom sheet that rests at a peek,
    half or full height. Picking a pattern raises the sheet to half; a circumstance opened from it stays at half, with a
-   way back, while the stack above lifts its layer. The tools and the legend move into the sheet and back again on wider screens. */
+   way back, while the stack above lifts its layer. The tools and the legend move into the sheet and back again on wider screens.
+   Tablets and windows up to 1,099px that are taller than they are wide get the same sheet (decision 4.18), with room above it for the
+   layers' names at reading size. */
 (function(){
   // the lens's own page has a header too: narrow and short, as a small phone held sideways or a page zoomed to 400%, it leaves no room for the sheet,
   // and gets the page that scrolls. An upright phone keeps the sheet however short its browser's bars make it, and so does the city's overlay
-  const mq = window.matchMedia(EMBED ? "(max-width: 699px)" : "(max-width: 699px) and (min-height: 480px), (max-width: 699px) and (orientation: portrait)");
+  // in the overlay the frame is the window less the city's header and timeline, so an upright tablet's frame can be a little wider than tall
+  const mq = window.matchMedia(EMBED ? "(max-width: 699px), (max-width: 1099px) and (max-aspect-ratio: 6/5)" : "(max-width: 699px) and (min-height: 480px), (max-width: 1099px) and (orientation: portrait)");
   const main = document.querySelector("main.body"), rail = document.getElementById("rail"), railbody = rail.querySelector(".railbody");
   const stage = document.querySelector(".stage"), bar = document.getElementById("phonebar"), grab = document.getElementById("grab"), peek = document.getElementById("peek");
   const seg = document.getElementById("sideseg"), toolSecs = [...document.querySelectorAll(".tools > section")].filter(x => !x.contains(seg));
   const legend = document.getElementById("legend");
   const home = [seg, ...toolSecs, legend].map(el => ({el, parent:el.parentNode, next:el.nextSibling}));
-  const extra = h("p", {class:"note phonenote", text:FOOTNOTE.textContent});
+  // the drawing's footnote, at the end of the details wherever the drawing has no room for it
+  const extra = h("p", {class:"note phonenote", text:FOOTNOTE.textContent}, railbody);
   // the peek clears the phone's home bar (and, where Safari reports it, its bottom toolbar)
   const probe = h("div", {style:"position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom, 0px)"}, document.body);
   const SAFE = () => Math.min(48, parseFloat(getComputedStyle(probe).paddingBottom) || 0);
-  let snap = "peek", H = 0, drag = null, lastVis = 0;
+  let snap = "peek", H = 0, drag = null, last = "";
   const PEEK = () => 76 + SAFE();
   const heights = () => ({peek:Math.min(PEEK(), H), half:Math.round(H * .52), full:Math.max(PEEK(), H - 64)});
   // nothing picked on the block itself: the sheet holds the block, layers, loops and key, and patterns are picked from the card above it
@@ -1579,11 +1617,15 @@ window.addEventListener("message", e => {
     if(!PHONE.on){ svgP.setAttribute("viewBox", "0 0 1158 930"); svgP.style.height = ""; BOTTOM = 900; LB = 20; RB = CX - 12; BG.setAttribute("x", 0); BG.setAttribute("y", 0); BG.setAttribute("width", 1158); BG.setAttribute("height", 930); return; }
     // the stack sits between the bar and the sheet (at most half up), cropped to the plates and their names
     const hs = heights(), top = bar.offsetHeight + 12, card = peek.classList.contains("off") || !peek.firstChild ? 0 : peek.offsetHeight + 10;
-    const vis = Math.max(160, H - Math.min(rail.offsetHeight || hs.peek, hs.half) - top - card);
-    if(Math.abs(vis - lastVis) < 2 && svgP.getAttribute("viewBox") !== "0 0 1158 930") return;
-    lastVis = vis;
-    const W = stage.clientWidth || 390, X = 36, VW = 770, VH = Math.max(560, Math.round(VW * vis / W));
-    svgP.setAttribute("viewBox", `${X} 0 ${VW} ${VH}`); svgP.style.height = vis + "px"; svgP.style.marginTop = top + "px";
+    // measured from where the sheet is going, not from where it is on its way there
+    const vis = Math.max(160, H - Math.min(hs[snap], hs.half) - top - card), W = stage.clientWidth || 390, key = `${Math.round(vis / 2)} ${W}`;
+    if(key === last && svgP.getAttribute("viewBox") !== "0 0 1158 930") return;
+    last = key;
+    svgP.style.height = vis + "px"; svgP.style.marginTop = top + "px";
+    if(W >= 700){ LAP.snug(W, vis, 0); return; }
+    LAP.loose();
+    const X = 36, VW = 770, VH = Math.max(560, Math.round(VW * vis / W));
+    svgP.setAttribute("viewBox", `${X} 0 ${VW} ${VH}`);
     BOTTOM = VH - 24; LB = X + 8; RB = X + VW - 8;
     BG.setAttribute("x", X); BG.setAttribute("width", VW); BG.setAttribute("height", VH);
     relayout();
@@ -1595,6 +1637,7 @@ window.addEventListener("message", e => {
     rail.dataset.snap = snap;
   }
   PHONE.snapTo = function(to){ if(!PHONE.on) return; snap = to; apply(heights()[to]); setTimeout(setView, reduced ? 0 : 300); };
+  PHONE.refit = function(){ if(PHONE.on){ last = ""; setView(); } };
   PHONE.picked = function(id){
     renderPeek();
     if(!id) return;
@@ -1623,7 +1666,7 @@ window.addEventListener("message", e => {
   function setPhone(on){
     PHONE.on = on; document.body.classList.toggle("phone", on);
     move(on);
-    if(!on){ rail.style.height = ""; svgP.style.marginTop = ""; PHONE.prev = null; lastVis = 0; setView(); relayout(); renderPeek(); renderDetail(); LAP.sync(); syncTools(); return; }
+    if(!on){ rail.style.height = ""; svgP.style.marginTop = ""; PHONE.prev = null; last = ""; LAP.loose(); setView(); relayout(); renderPeek(); renderDetail(); LAP.sync(); syncTools(); return; }
     LAP.sync(); syncTools();
     H = main.clientHeight; snap = state.sel ? "half" : "peek";
     apply(heights()[snap]); renderPeek(); setView();
@@ -1650,7 +1693,7 @@ window.addEventListener("message", e => {
     const sec = document.getElementById("platelist").closest("section");
     setTimeout(() => { railbody.scrollTop = sec.offsetTop - railbody.offsetTop - 8; }, 30);
   });
-  new ResizeObserver(() => { if(!PHONE.on) return; const nh = main.clientHeight; if(nh && Math.abs(nh - H) > 1){ H = nh; apply(heights()[snap]); setView(); } }).observe(main);
+  new ResizeObserver(() => { if(!PHONE.on) return; const nh = main.clientHeight; if(nh && Math.abs(nh - H) > 1){ H = nh; apply(heights()[snap]); } if(nh) setView(); }).observe(main);
   mq.addEventListener("change", e => setPhone(e.matches));
   if(mq.matches) setPhone(true);
   // re-render the peek when the switch or district changes
@@ -1661,14 +1704,17 @@ window.addEventListener("message", e => {
 /* ================================================================ laptops
    From 1,100 to 1,599px the tools column becomes a drawer behind a Layers button (decision 4.13), so the stack is drawn as
    large as the stage allows. The open drawer lies over the stack, which keeps its size and place. No type in the stack goes
-   under 11px: sizes grow as the scale shrinks, and the callout cards grow with them. */
+   under 11px: sizes grow as the scale shrinks, and the callout cards grow with them. Tablets on their side and windows from 700px
+   that are wider than they are tall get it too (decision 4.18): where the stage is too narrow for the cards the stack is drawn
+   without them, and where it is too short for six layers it scrolls. */
 (function(){
-  const mq = window.matchMedia("(min-width: 1100px) and (max-width: 1599px)");
+  const mq = window.matchMedia("(min-width: 700px) and (max-width: 1599px)"); // less the windows that get the phones' sheet
   const DRAWER = 280, NAMES = OX + lp(0, ROWS)[0] - 42, HT = 936;
   const stage = document.querySelector(".stage"), side = document.getElementById("stageside"), cap = document.getElementById("caption"), main = document.querySelector("main.body");
   const seg = document.getElementById("sideseg"), segHome = seg.closest(".showsec") || document.querySelector(".showsec"), ctx = document.querySelector(".ctxbar");
   const btn = document.getElementById("drawerbtn"), x = document.getElementById("drawerx"), tools = document.getElementById("tools");
   const FULLNOTE = FOOTNOTE.textContent, SHORTNOTE = "Composite circumstances on invented blocks. Loops are hypotheses, not findings.";
+  const CARDS = 690, SHORT = 330, ROOMY = .58; // the narrowest stage with room for the callout cards, the shortest the layers are drawn in, and the smallest scale that keeps their labels apart
   cap.firstChild.textContent = BLOCK.name; cap.lastChild.textContent = BLOCK.summary;
   const KEEP = "lens-drawer", kept = () => { try { return sessionStorage.getItem(KEEP) === "1"; } catch(e){ return false; } };
   // every label drawn once keeps its own size, and is raised to the smallest type when that is larger
@@ -1696,7 +1742,7 @@ window.addEventListener("message", e => {
         if(el.dataset.at) el.setAttribute("y", el.dataset.at); else el.dataset.at = el.getAttribute("y");
         if(!el.hasAttribute("stroke-width")) seen.push({el, b:el.getBBox()});
       });
-      if(!LAP.on) return;
+      if(!LAP.MIN) return;
       seen.sort((p, q) => p.b.y - q.b.y).forEach(({el, b}, i) => {
         const up = seen.slice(0, i).find(o => o.b.x < b.x + b.width && b.x < o.b.x + o.b.width && o.b.y + o.b.height * .8 > b.y);
         if(!up) return;
@@ -1706,33 +1752,78 @@ window.addEventListener("message", e => {
       });
     });
   }
-  const paceLen = () => Math.max(...plateEls.map(({g}) => { const e = g.querySelector(".pace"), z = +e.getAttribute("font-size"); return (e.getComputedTextLength() || 160) / z; }));
-  // the open drawer would cut the footnote's first words, so a shorter one starts beside it
+  // the longest of these on any layer, in its own type size; a quiet layer hides its words, and hidden words have no length of their own to read
+  const pen = document.createElement("canvas").getContext("2d");
+  const longest = sel => Math.max(...plateEls.map(({g}) => {
+    const e = g.querySelector(sel), own = e.getComputedTextLength() / +e.getAttribute("font-size"); if(own) return own;
+    const f = getComputedStyle(e); pen.font = `${f.fontWeight} 100px ${f.fontFamily}`; return pen.measureText(e.textContent).width / 100;
+  }));
+  const paceLen = () => longest(".pace");
+  // the open drawer would cut the footnote's first words, so a shorter one starts beside it; on a narrow stage it starts at the edge
   function note(){
-    const [vx, , vw] = svgP.getAttribute("viewBox").split(" ").map(Number);
-    FOOTNOTE.textContent = LAP.open ? SHORTNOTE : FULLNOTE;
-    FOOTNOTE.setAttribute("x", LAP.open ? vx + (DRAWER + 16) * vw / (stage.clientWidth || vw) : 24);
+    const [vx, , vw] = svgP.getAttribute("viewBox").split(" ").map(Number), px = vw / (stage.clientWidth || vw);
+    const fits = (x, text) => { FOOTNOTE.textContent = text; FOOTNOTE.setAttribute("x", x); return x + FOOTNOTE.getComputedTextLength() < vx + vw - 8 * px; };
+    const beside = vx + (DRAWER + 16) * px;
+    if(LAP.open) fits(beside, SHORTNOTE) || fits(beside, SHORTNOTE.split(". ")[1]);
+    else fits(24, FULLNOTE) || fits(vx + 12 * px, FULLNOTE) || fits(vx + 12 * px, SHORTNOTE);
   }
+  /* the stack without the callout cards, W by H px under `head` px of buttons. With the room for them the layers stand apart and keep
+     their labels and their pace; with less they close up, as on phones, and keep their names */
+  LAP.snug = function(W, H, head){
+    const list = document.body.classList, long = longest(".pname text.pdesk"), pace = paceLen();
+    const solve = (labels, edge) => {
+      let k = 1, left, right, vh;
+      for(let i = 0; i < 8; i++){
+        LAP.MIN = 11.1 / k;
+        left = NAMES - Math.max(Math.max(18, LAP.MIN * 1.18) * long, labels ? Math.max(13.5, LAP.MIN) * pace : 0) - 8;
+        right = labels ? edge : OX + lp(COLS, 0)[0] + 14;
+        vh = labels ? 924 : Math.min(800, Math.max(560, (right - left) * H / W));
+        k = Math.min((W - 16) / (right - left), H / vh, 1.15);
+      }
+      return {k, left, right, labels};
+    };
+    // how far right the labels reach, at the size they would have
+    list.add("slim", "labels"); LAP.slim = true;
+    let f = solve(true, CX0 - 12);
+    if(f.k >= ROOMY){ type(); f = solve(true, Math.max(OX + lp(COLS, 0)[0], ...plateEls.map(({content}) => { const b = [...content.querySelectorAll(".flabel")].map(e => e.getBBox()); return OX + Math.max(0, ...b.map(q => q.x + q.width)); })) + 10); }
+    if(f.k < ROOMY) f = solve(false);
+    LAP.MIN = 11.1 / f.k; list.toggle("labels", f.labels);
+    const x0 = (f.left + f.right - W / f.k) / 2;
+    svgP.setAttribute("viewBox", [x0, -head / f.k, W / f.k, (H + head) / f.k].map(n => n.toFixed(2)).join(" "));
+    LB = NAMES + 24; RB = x0 + (W - 8) / f.k; BOTTOM = H / f.k - 24;
+    BG.setAttribute("x", -3000); BG.setAttribute("y", -3000); BG.setAttribute("width", 8000); BG.setAttribute("height", 8000);
+    type(); part(); relayout();
+  };
+  LAP.loose = function(){
+    if(!LAP.slim) return;
+    LAP.slim = false; LAP.MIN = 0; document.body.classList.remove("slim", "labels"); type(); part();
+  };
   function view(){
     const W = stage.clientWidth, H = stage.clientHeight; if(!W || !H) return;
+    const head = window.innerWidth < 1100 ? 54 : 0; // on a tablet the buttons over the stage would lie on the top layer
+    if(W < CARDS){
+      const tall = Math.max(H, SHORT + head); document.body.classList.toggle("short", tall > H); svgP.style.height = tall > H ? tall + "px" : "";
+      LAP.snug(stage.clientWidth, tall - head, head); return;
+    }
+    LAP.loose(); document.body.classList.remove("short"); svgP.style.height = "";
     const room = W - 20, pace = paceLen();
-    let k = Math.min(room / 1150, H / HT), left = 0, gap = 0;
+    let k = Math.min(room / 1150, (H - head) / HT), left = 0, gap = 0;
     for(let i = 0; i < 8; i++){
       LAP.MIN = 11.1 / k; CW = CW0 * Math.max(1, LAP.MIN / 13);
       gap = 8 * Math.max(0, LAP.MIN - 14); // larger labels reach further right of the stack
       left = NAMES - Math.max(13.5, LAP.MIN) * pace - 6;
-      k = Math.min(room / (CX0 + gap + CW + 6 - left), H / HT);
+      k = Math.min(room / (CX0 + gap + CW + 6 - left), (H - head) / HT);
     }
     // spare width goes between the stack and the callouts first, then to both sides
     const spare = room / k - (CX0 + gap + CW + 6 - left);
     CX = CX0 + gap + Math.min(70, Math.max(0, spare));
     const rest = Math.max(0, spare - (CX - CX0 - gap)) / 2;
-    const to = [left - rest - 10 / k, -3, W / k, H / k];
-    LB = NAMES + 24; RB = CX - 12; BOTTOM = 900 + Math.max(0, H / k - HT); // a tall stage spreads the layers
+    const to = [left - rest - 10 / k, -3 - head / k, W / k, H / k];
+    LB = NAMES + 24; RB = CX - 12; BOTTOM = 900 + Math.max(0, (H - head) / k - HT); // a tall stage spreads the layers
     BG.setAttribute("x", -3000); BG.setAttribute("y", -3000); BG.setAttribute("width", 8000); BG.setAttribute("height", 8000);
     svgP.setAttribute("viewBox", to.map(n => n.toFixed(2)).join(" "));
-    FOOTNOTE.setAttribute("y", BOTTOM + 22); note();
-    type(); part();
+    FOOTNOTE.setAttribute("y", BOTTOM + 22);
+    type(); part(); note();
     // where the callouts may start: under the switch in the city's overlay, and under the caption when both fit
     const at = el => (el.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 10) / k + to[1];
     cap.classList.remove("off");
@@ -1760,7 +1851,7 @@ window.addEventListener("message", e => {
       main.style.setProperty("--topbars", (EMBED ? 0 : main.offsetTop) + "px");
       view();
     } else if(was){
-      LAP.open = false; LAP.MIN = 0; LAP.top = 14; CX = CX0; CW = CW0; paint(); type(); part();
+      LAP.open = false; LAP.loose(); LAP.MIN = 0; document.body.classList.remove("short"); LAP.top = 14; svgP.style.height = ""; CX = CX0; CW = CW0; paint(); type(); part();
       FOOTNOTE.textContent = FULLNOTE; FOOTNOTE.setAttribute("x", 24); FOOTNOTE.setAttribute("y", 922); BOTTOM = 900; cap.classList.remove("off");
       if(!PHONE.on){ segHome.appendChild(seg); svgP.setAttribute("viewBox", "0 0 1158 930"); LB = 20; RB = CX - 12; relayout(); }
     }
@@ -1768,8 +1859,8 @@ window.addEventListener("message", e => {
   btn.addEventListener("click", () => LAP.set(true)); x.addEventListener("click", () => LAP.set(false));
   mq.addEventListener("change", () => LAP.sync());
   new ResizeObserver(() => { if(LAP.on) LAP.sync(); }).observe(stage);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(LAP.on) view(); });
-  LAP.sync();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(LAP.on) view(); else PHONE.refit(); });
+  LAP.sync(); PHONE.refit();
 })();
 
 syncTools(); renderDetail(); renderLoopCard(); relayout();

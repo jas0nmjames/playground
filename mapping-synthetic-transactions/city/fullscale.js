@@ -12,7 +12,7 @@ import { makeSky, makeEnv, light, makeSurface, makeLeafyShadow, makePool, FID, P
 import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
-import { eraBuilding, eraChunk, eraSigns } from './fs-era.js';
+import { eraBuilding, eraChunk, eraSigns, nearEdge } from './fs-era.js';
 import { lampPools, POOL_ORDER } from './fs-lights.js';
 import { nearCars } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
@@ -194,7 +194,7 @@ function runDetail(k, tier, base) {
     if (tier >= 1) { decor = buildFine(fine, cars, b, out.rec, vehOf(b), MVPlan.county) || decor; eraBuilding(fine, cars, b, out.rec, MVPlan.county); marks.fine.push([fine.n, b.building_id]); }
     marks.solid.push([out.solid.n, b.building_id]); marks.own.push([out.own.n, b.building_id]); // whose windows are whose (city/day-lights.js)
   });
-  if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county); // fidelity 3: each era kit's street-side detail
+  if (tier >= 1) eraChunk(fine, cars, c.list, c.cx, c.cz, MVPlan.county, nearEdge((x, z) => (V.far.get(ckey(x, z)) || {}).list, c.cx, c.cz)); // fidelity 3: each era kit's street-side detail
   const r = { tier, carsDecor: decor, noNames: !vehReady(), stale: false, marks, litRev: 0 };
   if (base) Object.assign(r, { solid: out.solid.empty ? null : out.solid.pack(), flat: out.flat.map((g) => (g.empty ? null : g.pack())), fur: fur.empty ? null : fur.pack(), own: out.own.empty ? null : out.own.pack(), carL: out.carL.empty ? null : out.carL.pack(), treeL: out.treeL.empty ? null : out.treeL.pack() });
   // the lab's lobed trees are drawn on Balanced and High only, so Light no longer builds them (M8 review: Light chunks were 24% bigger);
@@ -924,6 +924,7 @@ const FullView = {
   },
   // the way back up from the street: the camera rises over where the eye stands, looking down the way it was facing (a cut with a short crossfade under reduced motion)
   eye() { placeCamera(); const q = V.camera.position; return [q.x, q.y, q.z]; }, // where the camera itself is (getCam's x, z is the point it looks at)
+  around: (R, out = []) => { if (!V.movers) return out; const e = eyeXZ(); return V.movers.around(e[0], e[1], R, out); }, // the cars, buses and people near the eye, for the sound
   isStreet: () => V.cam.h < HLOW - 2,
   streetName() { const e = eyeXZ(), s = nearStreet(e[0], e[1], 60); return s ? s.name : ''; }, // for screen readers, while walking
   backUp() {

@@ -176,10 +176,10 @@ function arcOf(county) {
 }
 
 // ---------- a chunk: farmsteads, road sides, field edges ----------
-export function chunk(fine, cars, list, cx, cz, county) {
+export function chunk(fine, cars, list, cx, cz, county, across = []) {
   const items = list.filter((b) => b.era_kit === 'route9');
   const I = roadIndex(county), x0 = cx * CH, z0 = cz * CH, inChunk = (x, z) => x >= x0 && x < x0 + CH && z >= z0 && z < z0 + CH;
-  const obbs = list.filter((b) => b.w && b.d).map((b) => ({ o: obbOf(b), farm: FARM.has(b.kind) })), placed = [];
+  const all = [...list, ...across], obbs = all.filter((b) => b.w && b.d).map((b) => ({ o: obbOf(b), farm: FARM.has(b.kind) })), placed = [];
   const hit = (x, z, r) => obbs.some((q) => inObb(q.o, x, z, r + 1.2));
   const free = (x, z, r) => !hit(x, z, r) && roadGap(I, x, z) > r + 1.5 && !placed.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r + 0.8);
   const spot = (x, z, r) => inChunk(x, z) && free(x, z, r);
@@ -187,7 +187,7 @@ export function chunk(fine, cars, list, cx, cz, county) {
   const g = fine;
   const lanes = []; // a farm lane's mouth on the road and its end at the house: fences and poles stop for it
   if (items.length) farmsteads(g, items, I, spot, claim, hit, inChunk, lanes, free);
-  const near = (x, z, r) => list.some((b) => b.w && !FARM.has(b.kind) && Math.hypot(b.x - x, b.z - z) < r); // shops, the church, the hamlet's buildings
+  const near = (x, z, r) => all.some((b) => b.w && !FARM.has(b.kind) && Math.hypot(b.x - x, b.z - z) < r); // shops, the church, the hamlet's buildings
   const nearLane = (x, z, r) => lanes.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * t - x, az + dz * t - z) < r; });
   roadSides(g, I, county, cx, cz, x0, z0, hit, (x, z, r) => near(x, z, r), nearLane);
   fieldEdges(g, I, county, cx, cz, x0, z0, hit);

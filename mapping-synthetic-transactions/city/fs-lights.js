@@ -21,10 +21,10 @@ const SPEC = {
   growth: { kinds: ['street', 'avenue', 'collector', 'court'], step: 60, near: 90 }, // its districts have other kits' homes too: lamps only by its own
   route9: { kinds: ['county'], step: 90, near: 160 }, // county roads carry no district: lamps only within 160 m of a farmstead
 };
-export function roadLamps(fine, list, cx, cz, county) {
+export function roadLamps(fine, list, cx, cz, county, near = []) {
   if (!fine || !county) return;
   const x0 = cx * 300, z0 = cz * 300, dark = rgb('#2a2d30'), head = rgb('#ffe3b0');
-  const foots = list.map((o) => ({ o, c: Math.cos(o.ry), s: Math.sin(o.ry) }));
+  const foots = [...list, ...near].map((o) => ({ o, c: Math.cos(o.ry), s: Math.sin(o.ry) }));
   const inLot = (x, z, pad) => foots.some((q) => { const dx = x - q.o.x, dz = z - q.o.z; if (dx * dx + dz * dz > 2500) return false; const u = dx * q.c - dz * q.s, v = dx * q.s + dz * q.c; return Math.abs(u) < q.o.w / 2 + pad && Math.abs(v) < q.o.d / 2 + pad; });
   for (const kit of Object.keys(SPEC)) {
     const sp = SPEC[kit], mine = list.filter((b) => b.era_kit === kit); if (!mine.length) continue;
