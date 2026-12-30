@@ -1537,6 +1537,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Added Dec 26, after the rebuild:** pay that comes up short and theft from homes, once the days had records of them. The page began with 32 harms.
 - **Who:** Jason set the direction, the groups' starting point and the request for wider reading, and chose the page from sketches; Claude proposed the last two groups and the wording. **When:** 2026-12-24.
 
+### 6.13 Two families' day is a small page to share
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
+- **Decided:** A page at `/one-day/` sets two simulated families side by side on September 1, over pictures of the city. Each tap moves both to their next moment. Both have four people and an income near the median for families with children ($111,454). One pays its mortgage that evening, and the other can't. A shared link, `/one-day/?at=mortgages`, opens it at that moment, and the end leads to either family in the city. It has its own link preview and a six-page swipe post for LinkedIn.
+- **The site's own preview:** `share.jpg` is now the city with one line of words, in place of a screenshot of the whole site ([5.24](#524-v9-is-named-street-by-street-season-by-season-people-and-their-odds-in-finer-detail-and-v8-is-frozen)), whose small text couldn't be read in a feed.
+- **Why:** Jason wanted something more accessible than a video, that people could interact with from a public post. LinkedIn doesn't run other sites' code inside a post, so the interaction in the feed is the swipe, and the rest is one tap away on a page with no 3D and no day to download. Two families with about the same income show what one can't: what they had in checking that morning made the difference.
+- **Considered:** Turning one neighborhood in 3D and tapping through the hours of one block, sketched beside following one household, which Jason picked. The page then followed the welcome card's family, a nurse and a hotel housekeeper with $190,205 a year, until Jason didn't see how those jobs could earn that much. A family with $70,350 came next. Jason then asked for one in the middle of the data, and for both a day that goes through and one that doesn't, side by side. The other layout sketched was two columns to scroll.
+- **Cost:** The page is a fixed copy of 13 records. `one-day/families.json` names them and `tools/one_day.py` fills in every figure from the day, but a rebuild renumbers records and changes what families have, so the pair has to be chosen again then (`tools/one_day.py --find`). `tests/viewer/one-day.test.cjs` fails until it is. The pictures need `tools/capture_one_day.cjs` whenever the city's look changes, and a LinkedIn document can't be changed once it is posted.
+- **Who:** Jason asked for it, picked following a household and then the split screen, asked for a median family and for the two side by side, and caught the income that didn't fit; Claude drew the options, recommended both picks, and found the families. **When:** 2026-12-30.
+
 ## 7. Polish pass (2026-11-22)
 
 ### 7.1 The viewer opens in Live

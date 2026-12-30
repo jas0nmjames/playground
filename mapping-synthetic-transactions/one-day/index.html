@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two families, one day of transactions · Medianville</title>
+<meta name="description" content="Two four-person families in Medianville, a simulated American city, with about the same income and a mortgage due the same evening. Synthetic data built from real research; no real people.">
+<link rel="canonical" href="https://medianville.jasonjames.works/one-day/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two families, one day of transactions">
+<meta property="og:description" content="Two four-person families in Medianville, a simulated American city, with about the same income and a mortgage due the same evening. Synthetic data built from real research; no real people.">
+<meta property="og:image" content="https://medianville.jasonjames.works/one-day/preview.jpg">
+<meta property="og:image:width" content="1800">
+<meta property="og:image:height" content="945">
+<meta property="og:image:alt" content="Two simulated families, about the same income. On the left, a street of houses with yards: mortgage paid, $1,274. On the right, brick rowhouses: mortgage not paid, $1,306.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1B2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+<style>
+:root { --ink:#0E1B2E; --ink2:#4A5565; --line:#DDE2EA; --ctrl:#7D8797; --blue:#1F5AF0; }
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { font-family:Figtree, "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--ink); font-variant-numeric:tabular-nums lining-nums; -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; cursor:pointer; }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+h1, h2, p, ol { margin:0; padding:0; }
+ol { list-style:none; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:max(12px, env(safe-area-inset-top)) 16px 12px; color:#fff; }
+header small { font-size:13px; font-weight:600; }
+h1 { margin-top:2px; font-size:21px; line-height:1.15; font-weight:700; letter-spacing:-.01em; text-wrap:balance; }
+/* without its script the page is the whole day as a list, each moment with both families */
+.step { display:grid; gap:3px; margin-bottom:18px; background:#fff; }
+.half { position:relative; min-height:300px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:10px; overflow:hidden; background:var(--ink); }
+.half img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.who { position:relative; align-self:flex-start; padding:6px 11px; border-radius:12px; background:var(--ink); color:#fff; font-size:14px; line-height:1.3; }
+.who b { display:block; font-weight:600; }
+.rec { position:relative; width:100%; max-width:440px; padding:11px 14px 12px; background:#fff; border-radius:14px; }
+.top { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--k); }
+.top i { width:12px; height:12px; border-radius:50%; background:var(--k); }
+.top time { margin-left:auto; color:var(--ink2); font-weight:500; }
+h2 { margin-top:2px; font-size:24px; line-height:1.2; font-weight:700; letter-spacing:-.01em; }
+.rec p { margin-top:2px; font-size:15px; line-height:1.35; }
+.end { padding:18px; background:#fff; }
+.end p { margin-top:6px; font-size:16px; line-height:1.4; }
+.end p a { color:var(--blue); text-underline-offset:3px; }
+.go { display:flex; align-items:center; justify-content:center; min-height:48px; margin-top:10px; padding:8px 14px; border-radius:12px; background:var(--ink); color:#fff; font-size:16px; font-weight:600; text-decoration:none; text-align:center; }
+.controls, .start { display:none; }
+/* with it, one moment at a time, both families filling the screen */
+.on body { height:100vh; height:100dvh; min-height:500px; overflow:hidden; display:flex; flex-direction:column; }
+.on main { flex:1; min-height:0; display:flex; flex-direction:column; }
+.on #day { flex:1; min-height:0; position:relative; }
+.on .step { position:absolute; inset:0; margin:0; grid-template-rows:1fr 1fr; visibility:hidden; opacity:0; transition:opacity .45s, visibility 0s .45s; }
+.on .step.now { visibility:visible; opacity:1; transition:opacity .45s; }
+.on .half { min-height:0; }
+.on .end { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:min(440px, calc(100% - 20px)); border-radius:18px; box-shadow:0 8px 28px rgba(14,27,46,.35); }
+.on .controls { display:block; padding:12px 12px max(12px, env(safe-area-inset-bottom)); background:#fff; }
+.bars { display:flex; gap:4px; margin-bottom:10px; }
+.bars span { flex:1; height:5px; border-radius:3px; background:var(--line); }
+.bars span.did { background:var(--ink); }
+.btns { display:flex; gap:10px; max-width:560px; margin:0 auto; }
+.btns button { min-height:48px; padding:0 18px; border-radius:12px; border:1.5px solid var(--ctrl); background:#fff; font-size:16px; font-weight:600; }
+.btns .next { flex:1; border-color:var(--ink); background:var(--ink); color:#fff; }
+.btns [hidden], .start[hidden] { display:none !important; }
+.on .start { display:inline-flex; align-items:center; flex:none; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:#fff; color:var(--ink); font-size:14px; font-weight:600; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (min-width:700px), (orientation:landscape) { .on .step { grid-template-rows:none; grid-template-columns:1fr 1fr; } }
+@media (min-width:760px) and (min-height:600px) { header { padding:18px 24px; } h1 { font-size:30px; } header small { font-size:14px; } .half { padding:20px; } .who { font-size:16px; } .rec { padding:16px 18px; } h2 { font-size:30px; } .rec p { font-size:17px; } }
+@media (max-height:620px) { .on .who span { display:none; } .on h1 { font-size:18px; } .on h2 { font-size:21px; } .on .half { padding:7px; } }
+/* a phone on its side */
+@media (max-height:480px) { .on body { min-height:0; } .on header { padding-top:6px; padding-bottom:6px; } .on .controls { padding-top:6px; padding-bottom:max(6px, env(safe-area-inset-bottom)); } .bars { margin-bottom:6px; } .on .end { padding:12px 16px; width:min(600px, 96%); } .on .end p { font-size:15px; } .links { display:flex; gap:10px; } .links .go { flex:1; margin-top:8px; } }
+@media (prefers-reduced-motion:reduce) { .on .step, .on .step.now { transition:none; } }
+</style>
+<script>document.documentElement.classList.add('on');</script>
+</head>
+<body>
+<header>
+  <div><small>Simulated transactions · no real people</small>
+  <h1>Two families, one day of transactions</h1></div>
+  <button type="button" class="start" hidden>Start of day</button>
+</header>
+<main>
+<!-- Two four-person families, close in income to the median for the city's families with children. tools/one_day.py writes the part between the
+     marks from families.json and the published day; tests/viewer/one-day.test.cjs checks it. -->
+<!-- day-start -->
+<ol id="day" data-run="v2-2027-09-01">
+<li class="step" data-at="night" data-title="Before dawn">
+  <div class="half" style="--k:#426B9D" data-hh="H14488" data-rec="R0027744" data-t="02:57" data-amt="939.47" data-out="completed" data-scene="a-night" data-place="H14488" data-h="120" data-heading="0.4"><img data-src="a-night.webp" alt="A street of houses with yards before dawn"><noscript><img src="a-night.webp" alt="A street of houses with yards before dawn"></noscript>
+    <div class="who"><b>Independent seller, project manager</b><span>$114,389 a year · children 9 and 4</span></div>
+    <div class="rec"><div class="top"><i></i>Bill<time datetime="02:57">2:57 a.m.</time></div><h2>$939.47</h2><p>A car payment goes out automatically.</p></div></div>
+  <div class="half" style="--k:#426B9D" data-hh="H08475" data-rec="R0044598" data-t="04:23" data-amt="171.67" data-out="completed" data-scene="b-night" data-place="H08475" data-h="120" data-heading="0.4"><img data-src="b-night.webp" alt="Streets of brick rowhouses before dawn"><noscript><img src="b-night.webp" alt="Streets of brick rowhouses before dawn"></noscript>
+    <div class="who"><b>Dispatcher, heavy equipment mechanic</b><span>$111,184 a year · children 13 and 11</span></div>
+    <div class="rec"><div class="top"><i></i>Bill<time datetime="04:23">4:23 a.m.</time></div><h2>$171.67</h2><p>The power bill goes out automatically.</p></div></div>
+</li>
+<li class="step" data-at="school" data-title="The school day">
+  <div class="half" style="--k:#4A3198" data-hh="H14488" data-rec="R0101171" data-t="08:20" data-amt="212.38" data-out="completed" data-scene="a-school" data-place="O1084" data-h="130" data-heading="0.4"><img data-src="a-school.webp" alt="The elementary school in morning light"><noscript><img src="a-school.webp" alt="The elementary school in morning light"></noscript>
+    <div class="who"><b>Independent seller, project manager</b><span>$114,389 a year · children 9 and 4</span></div>
+    <div class="rec"><div class="top"><i></i>Public service<time datetime="08:20">8:20 a.m.</time></div><h2>$212.38</h2><p>A day of fourth grade, paid for by the public.</p></div></div>
+  <div class="half" style="--k:#4A3198" data-hh="H08475" data-rec="R0087000 R0087001" data-t="07:45" data-amt="103.60" data-out="completed" data-scene="b-school" data-place="O1099" data-h="130" data-heading="0.4"><img data-src="b-school.webp" alt="The middle school in morning light"><noscript><img src="b-school.webp" alt="The middle school in morning light"></noscript>
+    <div class="who"><b>Dispatcher, heavy equipment mechanic</b><span>$111,184 a year · children 13 and 11</span></div>
+    <div class="rec"><div class="top"><i></i>Public service<time datetime="07:45">7:45 a.m.</time></div><h2>$207.20</h2><p>A day of sixth and eighth grade, paid for by the public.</p></div></div>
+</li>
+<li class="step" data-at="morning" data-title="The morning">
+  <div class="half" style="--k:#A65300" data-hh="H14488" data-rec="R0112059" data-t="09:16" data-amt="26.98" data-out="completed" data-scene="a-store" data-place="O0057" data-h="150" data-heading="0.4"><img data-src="a-store.webp" alt="The blocks around the supermarket in the morning"><noscript><img src="a-store.webp" alt="The blocks around the supermarket in the morning"></noscript>
+    <div class="who"><b>Independent seller, project manager</b><span>$114,389 a year · children 9 and 4</span></div>
+    <div class="rec"><div class="top"><i></i>Purchase<time datetime="09:16">9:16 a.m.</time></div><h2>$26.98</h2><p>A few things from the supermarket.</p></div></div>
+  <div class="half" style="--k:#A65300" data-hh="H08475" data-rec="R0132438" data-t="11:35" data-amt="49.31" data-out="completed" data-scene="b-lunch" data-place="O0289" data-h="110" data-heading="0.4"><img data-src="b-lunch.webp" alt="The blocks around the restaurant before noon"><noscript><img src="b-lunch.webp" alt="The blocks around the restaurant before noon"></noscript>
+    <div class="who"><b>Dispatcher, heavy equipment mechanic</b><span>$111,184 a year · children 13 and 11</span></div>
+    <div class="rec"><div class="top"><i></i>Purchase<time datetime="11:35">11:35 a.m.</time></div><h2>$49.31</h2><p>Lunch out at a restaurant.</p></div></div>
+</li>
+<li class="step" data-at="midday" data-title="The middle of the day">
+  <div class="half" style="--k:#145A33" data-hh="H14488" data-rec="R0122872" data-t="10:56" data-amt="100.00" data-out="completed" data-scene="a-gas" data-place="O0167" data-h="110" data-heading="1"><img data-src="a-gas.webp" alt="The gas station late in the morning"><noscript><img src="a-gas.webp" alt="The gas station late in the morning"></noscript>
+    <div class="who"><b>Independent seller, project manager</b><span>$114,389 a year · children 9 and 4</span></div>
+    <div class="rec"><div class="top"><i></i>Income<time datetime="10:56">10:56 a.m.</time></div><h2>$100.00</h2><p>A winning lottery ticket, after buying $50 worth.</p></div></div>
+  <div class="half" style="--k:#A65300" data-hh="H08475" data-rec="R0157064" data-t="13:13" data-amt="119.40" data-out="completed" data-scene="b-store" data-place="O0004" data-h="150" data-heading="0.4"><img data-src="b-store.webp" alt="The blocks around the grocery store in the early afternoon"><noscript><img src="b-store.webp" alt="The blocks around the grocery store in the early afternoon"></noscript>
+    <div class="who"><b>Dispatcher, heavy equipment mechanic</b><span>$111,184 a year · children 13 and 11</span></div>
+    <div class="rec"><div class="top"><i></i>Purchase<time datetime="13:13">1:13 p.m.</time></div><h2>$119.40</h2><p>A grocery order, loaded into the car.</p></div></div>
+</li>
+<li class="step" data-at="mortgages" data-title="Both mortgages">
+  <div class="half" style="--k:#426B9D" data-hh="H14488" data-rec="R0193297" data-t="17:19" data-amt="1274.00" data-out="completed" data-scene="a-home" data-place="H14488" data-h="120" data-heading="0.4"><img data-src="a-home.webp" alt="A street of houses with yards in late afternoon light"><noscript><img src="a-home.webp" alt="A street of houses with yards in late afternoon light"></noscript>
+    <div class="who"><b>Independent seller, project manager</b><span>$114,389 a year · children 9 and 4</span></div>
+    <div class="rec"><div class="top"><i></i>Bill<time datetime="17:19">5:19 p.m.</time></div><h2>$1,274.00</h2><p>The mortgage is paid. Their day began with $3,618.96 in checking.</p></div></div>
+  <div class="half" style="--k:#BC2F52" data-hh="H08475" data-rec="R0202059" data-t="17:52" data-amt="1306.00" data-out="abandoned" data-scene="b-home" data-place="H08475" data-h="120" data-heading="0.4"><img data-src="b-home.webp" alt="Streets of brick rowhouses in late afternoon light"><noscript><img src="b-home.webp" alt="Streets of brick rowhouses in late afternoon light"></noscript>
+    <div class="who"><b>Dispatcher, heavy equipment mechanic</b><span>$111,184 a year · children 13 and 11</span></div>
+    <div class="rec"><div class="top"><i></i>Didn’t go through<time datetime="17:52">5:52 p.m.</time></div><h2>$1,306.00</h2><p>The mortgage isn’t paid. Their day began with $840.55 in checking.</p></div></div>
+</li>
+<li class="step" data-at="evening" data-title="The evening">
+  <div class="half" style="--k:#A65300" data-hh="H14488" data-rec="R0230381" data-t="19:26" data-amt="22.16" data-out="completed" data-scene="a-evening" data-place="H14488" data-h="120" data-heading="2.2"><img data-src="a-evening.webp" alt="A street of houses with yards in the evening"><noscript><img src="a-evening.webp" alt="A street of houses with yards in the evening"></noscript>
+    <div class="who"><b>Independent seller, project manager</b><span>$114,389 a year · children 9 and 4</span></div>
+    <div class="rec"><div class="top"><i></i>Purchase<time datetime="19:26">7:26 p.m.</time></div><h2>$22.16</h2><p>Dinner out, paid in cash.</p></div></div>
+  <div class="half" style="--k:#426B9D" data-hh="H08475" data-rec="R0253209" data-t="21:25" data-amt="74.11" data-out="completed" data-scene="b-evening" data-place="H08475" data-h="120" data-heading="2.2"><img data-src="b-evening.webp" alt="Streets of brick rowhouses after dark"><noscript><img src="b-evening.webp" alt="Streets of brick rowhouses after dark"></noscript>
+    <div class="who"><b>Dispatcher, heavy equipment mechanic</b><span>$111,184 a year · children 13 and 11</span></div>
+    <div class="rec"><div class="top"><i></i>Bill<time datetime="21:25">9:25 p.m.</time></div><h2>$74.11</h2><p>The gas bill, plus a $5.95 fee to pay by phone.</p></div></div>
+</li>
+<li class="step last" data-at="whole-city">
+  <div class="half"><img data-src="a-evening.webp" alt=""></div>
+  <div class="half"><img data-src="b-evening.webp" alt=""></div>
+  <div class="end"><h2>About one in four families with children had something not go through that day.</h2><p>The city has 258,978 transactions that day. <a href="../systems-lens/">See how people’s choices can be shaped by layers of history, policy, money and place.</a></p>
+  <div class="links"><a class="go" href="../#household=H14488">Follow the seller’s family</a><a class="go" href="../#household=H08475">Follow the dispatcher’s family</a></div></div></li>
+</ol>
+<!-- day-end -->
+<div class="controls">
+  <div class="bars" aria-hidden="true"></div>
+  <div class="btns"><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+</main>
+<script>
+(function () {
+  const steps = [...document.querySelectorAll('.step')], back = document.querySelector('.back'), next = document.querySelector('.next'), start = document.querySelector('.start'), say = document.getElementById('say');
+  // #mortgages or ?at=mortgages opens at that moment; a shared link uses ?at=, since some apps drop what follows a #
+  const slug = (s) => s.dataset.at, find = (a) => steps.findIndex((s) => slug(s) === a), fromHash = () => find(location.hash.slice(1));
+  let i = -1;
+  // each pair of pictures is fetched just before its moment, so the first one opens fast
+  const load = (s) => { if (s) for (const e of s.querySelectorAll('img[data-src]')) { e.src = e.dataset.src; delete e.dataset.src; } };
+  const bars = document.querySelector('.bars'); bars.innerHTML = '<span></span>'.repeat(steps.length - 1);
+  function go(n, spoken) {
+    n = Math.max(0, Math.min(steps.length - 1, n)); if (n === i) return; i = n;
+    steps.forEach((s, k) => s.classList.toggle('now', k === i));
+    load(steps[i]); [...bars.children].forEach((b, k) => b.classList.toggle('did', k <= i));
+    Promise.all([...steps[i].querySelectorAll('img')].map((e) => e.complete || new Promise((ok) => { e.onload = e.onerror = ok; }))).then(() => load(steps[i + 1]));
+    back.hidden = i === 0; next.hidden = i === steps.length - 1; start.hidden = i === 0;
+    if (spoken) { say.textContent = [...steps[i].querySelectorAll('.who b, .rec, .end')].map((e) => e.innerText).join('. ').replace(/\s+/g, ' '); history.replaceState(null, '', location.pathname + (i ? '#' + slug(steps[i]) : '')); if (i === steps.length - 1) steps[i].querySelector('.go').focus({ preventScroll: true }); else if (document.activeElement === document.body) next.focus({ preventScroll: true }); }
+  }
+  back.onclick = () => go(i - 1, true); next.onclick = () => go(i + 1, true); start.onclick = () => { go(0, true); next.focus({ preventScroll: true }); };
+  addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'ArrowRight') go(i + 1, true); else if (e.key === 'ArrowLeft') go(i - 1, true); });
+  addEventListener('hashchange', () => { const n = fromHash(); if (n >= 0) go(n, true); });
+  let down = null; // a sideways swipe turns the page too
+  addEventListener('touchstart', (e) => { down = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  addEventListener('touchend', (e) => { if (!down) return; const dx = e.changedTouches[0].clientX - down[0], dy = e.changedTouches[0].clientY - down[1]; down = null; if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(i + (dx < 0 ? 1 : -1), true); });
+  go(Math.max(0, fromHash() >= 0 ? fromHash() : find(new URLSearchParams(location.search).get('at'))), false);
+})();
+</script>
+</body>
+</html>
