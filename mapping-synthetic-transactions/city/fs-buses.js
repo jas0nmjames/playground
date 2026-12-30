@@ -95,7 +95,7 @@ export function makeBuses(scene, env, { mk, std, part, merge, box, M4, put }) {
     const n = { city: 0, school: 0 }, now = performance.now(); glass.emissiveIntensity = 0.75 * FID.uNight.value;
     for (const m of live) {
       if (!born.has(m.id)) born.set(m.id, now);
-      const k = Math.min(1, (now - born.get(m.id)) / EASE_MS), e = k * k * (3 - 2 * k), sc = Math.min(6, Math.max(1, (14 * mpp) / m.len)), s = sc * Math.max(0.001, e), y = 0.16 + (env.deck ? env.deck(m.x, m.z) : 0), i = n[m.kind]++;
+      const k = Math.min(1, (now - born.get(m.id)) / EASE_MS), e = k * k * (3 - 2 * k), sc = Math.min(6, Math.max(1, (14 * mpp) / m.len)), s = sc * Math.max(0.001, e), y = 0.16 + (env.deck ? env.deck(m.x, m.z, Math.cos(m.ry), -Math.sin(m.ry)) : 0), i = n[m.kind]++;
       for (const g of [m.kind, m.kind + 'Glass', m.kind + 'Lamp']) put(I[g], i, m.x, y, m.z, m.ry, s, s, s);
       m.h = 3.1 * sc; m.y = y; m.scale = sc;
     }

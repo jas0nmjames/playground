@@ -136,24 +136,26 @@ export function buildCounty(county) {
 }
 
 // the deck's height at a plan point (0 off every deck): what a car on the interstate or the spur stands on. The same rule as viaduct() below.
+// (hx, hz), if given, is the way the car faces: one that crosses a deck's line is on the street under it, at 0.
 const deckH = (r, lg, s) => r.viaduct * sm(0, 220, s) * sm(0, 220, lg - s);
 function deckHeight(county) {
   const C = 80, grid = new Map(), segs = [];
-  for (const r of county.roads) {
+  for (const [n, r] of county.roads.entries()) {
     if (!r.viaduct) continue;
     const lg = len(r.pts), P = []; for (let s = 0; s <= lg + 0.01; s += 24) { const a = at(r.pts, Math.min(s, lg)); P.push([a[0], a[1], deckH(r, lg, Math.min(s, lg))]); }
     for (let i = 0; i + 1 < P.length; i++) {
-      const sg = { a: P[i], b: P[i + 1], hw: r.width / 2 + 1 }; segs.push(sg);
+      const sg = { a: P[i], b: P[i + 1], hw: r.width / 2 + 1, n }; segs.push(sg);
       for (let x = Math.floor((Math.min(P[i][0], P[i + 1][0]) - sg.hw) / C); x <= Math.floor((Math.max(P[i][0], P[i + 1][0]) + sg.hw) / C); x++) for (let z = Math.floor((Math.min(P[i][1], P[i + 1][1]) - sg.hw) / C); z <= Math.floor((Math.max(P[i][1], P[i + 1][1]) + sg.hw) / C); z++) { const k = x + '_' + z; (grid.get(k) || grid.set(k, []).get(k)).push(sg); }
     }
   }
-  return (x, z) => {
-    let best = null;
+  return (x, z, hx, hz) => {
+    const near = {}; let top = 0; // the nearest piece of each deck: where the spur comes down beside the interstate, the higher one is the one driven on
     for (const sg of grid.get(Math.floor(x / C) + '_' + Math.floor(z / C)) || []) {
-      const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], L2 = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - sg.a[0]) * dx + (z - sg.a[1]) * dz) / L2));
-      const d = Math.hypot(sg.a[0] + dx * t - x, sg.a[1] + dz * t - z); if (d <= sg.hw && (!best || d < best.d)) best = { d, h: sg.a[2] + (sg.b[2] - sg.a[2]) * t };
+      const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], L2 = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - sg.a[0]) * dx + (z - sg.a[1]) * dz) / L2)); if (hx !== undefined && Math.abs(dx * hx + dz * hz) < 0.7 * Math.sqrt(L2)) continue;
+      const d = Math.hypot(sg.a[0] + dx * t - x, sg.a[1] + dz * t - z); if (d <= sg.hw && (!near[sg.n] || d < near[sg.n].d)) near[sg.n] = { d, h: sg.a[2] + (sg.b[2] - sg.a[2]) * t };
     }
-    return best ? best.h + 0.15 : 0;
+    for (const k in near) top = Math.max(top, near[k].h + 0.15);
+    return top;
   };
 }
 // the interstate and the spur ride a deck at `viaduct` height, coming down to the ground over the first and last 220 m
