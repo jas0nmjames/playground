@@ -265,7 +265,7 @@ body.lap.slim .stageside .sideseg button{font-size:13px;padding:4px 2px}
 body.lap.slim.drawer .stageside{visibility:hidden}
 /* and one too short for six layers, such as a phone held sideways, scrolls them under the buttons */
 body.lap.short .stage{overflow:auto}
-body.lap.short.embed .stage{overscroll-behavior:contain}
+body.embed :is(.stage,.tools,aside.rail){overscroll-behavior:contain}
 body.lap.short :is(.stagetop,.stageside){position:sticky;top:10px;height:0;align-items:flex-start}
 body.lap.short .stagetop{margin-left:12px}
 body.lap.short .stageside{margin:0 14px 0 auto}
@@ -447,6 +447,8 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
 </div>
 
 <script src="../data/plan/v3/miniature.js"></script>
+<script src="../hold-page.js"></script>
+<script>holdPage('body.embed');</script>
 <script>
 (async function(){
 "use strict";

@@ -318,6 +318,7 @@ which writes `data/runs/v2/medianville_<date>.zip` and `data/runs/manifest.json`
 | `docs/features.md` | The one source for the feature docs: the opening, the city, the data explorer, the systems lens, what's real and the main limits. `node scripts/build.js` (from the repository root) writes it into this README and `about/index.html` between their `features-` markers and into the viewer line of `llms.txt`; `node scripts/build.js --check` fails when they drift. Edit it, not the generated blocks. `tools/features.js` does the writing ([decision 6.9](story/decisions.md#69-the-feature-docs-have-one-source)). |
 | `real-day.js` | Loads the run for the latest viewer and folds it onto its town (see below) |
 | `lens-beside.js` | The Systems lens beside the city in Full scale: which entries the panel lists, where each one touches the city, and the panel's HTML |
+| `hold-page.js` | Keeps the page still behind the drawer, sheets and menus when they are swiped on a touch screen; the viewer, the lens and the explorer use it |
 | `receipt.js` | The itemized receipt on a grocery record and the steps of a card payment, both worked out in the browser when a record opens |
 | `runs.js` | Reads `data/runs/manifest.json` for both viewers: which day to open (the manifest's `opens`, or `?run=<id>`) and the day menu |
 | `sound.js` | The latest viewer's sound, generated in the browser with Web Audio; in Full scale it plays what `city/ear.js` finds around the camera |

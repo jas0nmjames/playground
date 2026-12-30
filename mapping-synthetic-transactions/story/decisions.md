@@ -1116,6 +1116,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Unchanged:** The plan, every building, and Light, which draws none of this.
 - **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
 
+### 3.116 The Activity drawer scrolls as one, and the page behind stays still
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Below 1,280 px wide, where Activity is a drawer, the whole drawer scrolls: totals, chips, records, credits. "Latest records" stays at the top once it gets there, and Close never moves. This was already so on a very short screen ([3.103](#3103-on-a-very-short-screen-activity-scrolls-as-one-column)). On a wide window only the list scrolls, as before.
+- **Also:** On a touch screen, a swipe on anything that covers the city (Activity, a details sheet, the menus, Find, the welcome card, the feedback form, the map's boxes, the lens and the data) scrolls something in it or does nothing. One small file, `hold-page.js`, does this for the viewer, the lens and the explorer.
+- **Why:** On Jason's iPhone only a short strip of records scrolled. A swipe on the totals had nothing to scroll, so Safari slid the whole page, and pulling down brought up the spinner that reloads it.
+- **Unchanged:** With nothing open, pulling down on the header still reloads the page. Two fingers still zoom it.
+- **Who:** Jason noticed it; the how was Claude's. **When:** 2026-12-30.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
