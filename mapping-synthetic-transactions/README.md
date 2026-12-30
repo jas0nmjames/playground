@@ -387,10 +387,10 @@ The research came in four rounds, and the [About page](https://medianville.jason
 
 **What the simulator still gets wrong.** On March 3:
 - Every renter with no income pays the same $380, or $50 with housing assistance.
-- Coverage doesn't always follow eligibility: 718 adults with no household income are uninsured.
+- Coverage doesn't always follow eligibility: 718 adults aged 19 to 64 with no household income are uninsured.
 - Refundable credits reach some households earning over $70,000 (110 of the day's 515).
 - SSI goes to 448 people in homes with more than $60,000 a year, mostly because of other adults' income.
-- 811 trips run 60 miles or more there and back. The longest is 82.
+- 811 trips run more than 60 miles there and back. The longest is 82.
 - `time_minutes` counts the wait but not the travel.
 
 The [close reading](story/05-more-time/medianville-v2-close-reading.md) of the earlier days found most of these; the rebuild fixed the rest of its list.
