@@ -140,7 +140,7 @@ These started with Jason using the city: on an iPhone, on a computer, and by rea
 | Dec 23 | A small map in the corner of the lens made it too crowded. | Nothing sits over the lens's drawing. | [4.11](decisions.md#411-lens-blocks-on-the-miniature-an-outline-for-the-selected-record-the-board-as-the-lenss-today-plate-dec-16-2026) |
 | Dec 24 | A second search bar under the Find button was "clunky." | Find has one field. | [#271](https://github.com/jas0nmjames/playground/pull/271#issuecomment-8039432284), [3.76](decisions.md#376-find-looks-up-transactions-and-people-not-only-places) |
 | Dec 26 | At street level "you can't actually move around." You had to go back up to go anywhere. | One finger walks along the street. | [#311](https://github.com/jas0nmjames/playground/pull/311), [3.95](decisions.md#395-on-the-street-one-finger-walks) |
-| Dec 30 | On an iPhone, the placement of the buttons "feel a little off. Like, shouldn't the system lens button be right aligned on vertical mobile?" | Systems lens ends at the right edge, in line with the zoom, turn and sound buttons, and the map button is level with Data. | [#PRN](https://github.com/jas0nmjames/playground/pull/PRN), [3.112](decisions.md#3112-the-viewer-is-read-line-by-line-and-what-that-fixed) |
+| Dec 30 | On an iPhone, the placement of the buttons "feel a little off. Like, shouldn't the system lens button be right aligned on vertical mobile?" | Systems lens ends at the right edge, in line with the zoom, turn and sound buttons, and the map button is level with Data. | [#338](https://github.com/jas0nmjames/playground/pull/338), [3.112](decisions.md#3112-the-viewer-is-read-line-by-line-and-what-that-fixed) |
 
 ### How it looks
 
