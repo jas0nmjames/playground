@@ -5138,6 +5138,8 @@ function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+  // a browser may take the graphics context back and return it later, empty: three.js rebuilds its own, but the sky's light and the shadow map are drawn only when they change
+  canvas.addEventListener('webglcontextrestored', () => { envKey = ''; shadowSun.set(1e9, 0, 0); });
   scene = new THREE.Scene(); scene.background = null; makeWalkers();
   camera = new THREE.PerspectiveCamera(20, 1, 1, 400);
   hemi = new THREE.HemisphereLight(0xdfe8ff, 0x5a4a3a, 0.5); scene.add(hemi);
@@ -5384,7 +5386,7 @@ function updateFlows(S) {
   const on = F.mode !== 'off' && !!H.records, vis = on ? sm(30, 44, dist()) : 0;
   flowGroup.visible = vis > 0.02; if (!flowGroup.visible) return;
   const minute = Math.floor(S.t);
-  if (S.rm && minute === flowMinute && F.ver === flowVer) { for (const p of F.pairs) p.m.material.opacity = 0.6 * vis; return; }
+  if (S.rm && minute === flowMinute && F.ver === flowVer && F.src === H.records) { for (const p of F.pairs) p.m.material.opacity = 0.6 * vis; return; }
   F.update(S.idx);
   const arr = F.arr(), n = F.n; let max = 0; for (const p of F.pairs) max = Math.max(max, arr[p.a * n + p.b]);
   const col_ = FLOW_COL[F.mode] || '#ffffff', k = S.rm ? 1 : 0.18;
@@ -5666,7 +5668,7 @@ void main(){
       if (isHover() && markOf() > 0.02) { a = 1.0; k = 1.0; }
     }
   }
-  if (h < 0.0 && steady < 0.5) a = 0.0;
+  if (h < 0.0 && steady < 0.5 || stop < 0.0) a = 0.0; // stop is -1 in an empty slot
   float shape = iStyle.y;
   if (iTime.w > 1.5 && (h >= stop || steady > 0.5)) shape = 4.0;
   else if (iTime.w > 1.5) shape = 0.0;
@@ -5701,7 +5703,7 @@ function makeArcs() {
   for (const [name, n] of [['iStart', 3], ['iEnd', 3], ['iColor', 4], ['iTime', 4], ['iStyle', 4], ['iId', 1], ['iRec', 1]]) {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * n), n); a.setUsage(THREE.DynamicDrawUsage); inst[name] = a;
   }
-  for (let i = 0; i < MAX; i++) { inst.iId.setX(i, i); inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iRec.setX(i, -1e6); }
+  for (let i = 0; i < MAX; i++) { inst.iId.setX(i, i); inst.iTime.setXYZW(i, -1e6, 1, 0, 0); inst.iStyle.setXYZW(i, 0, 0, -1, 0); inst.iRec.setX(i, -1e6); }
   attrs = inst;
   arcGeo = new THREE.InstancedBufferGeometry();
   const aT = [], aS = [], pos = [], idx = [];
@@ -5746,7 +5748,7 @@ function syncFlights(S) {
     else if (slotF[i] !== F) { writeSlot(i, F); dirty = true; }
     else if (F._mst !== F.steady) { attrs.iStyle.setW(i, F.steady ? 1 : 0); F._mst = F.steady; dirty = true; }
   }
-  for (const [id, i] of slotOf) if (!live.has(id)) { attrs.iTime.setXYZW(i, -1e6, 1, 0, 0); attrs.iStyle.setW(i, 0); attrs.iRec.setX(i, -1e6); slotOf.delete(id); slotId[i] = null; slotF[i] = null; free.push(i); dirty = true; }
+  for (const [id, i] of slotOf) if (!live.has(id)) { attrs.iTime.setXYZW(i, -1e6, 1, 0, 0); attrs.iStyle.setXYZW(i, 0, 0, -1, 0); attrs.iRec.setX(i, -1e6); slotOf.delete(id); slotId[i] = null; slotF[i] = null; free.push(i); dirty = true; }
   if (dirty) for (const a of Object.values(attrs)) a.needsUpdate = true;
   const u = arcMesh.material.uniforms;
   u.uNow.value = S.animNow; u.uRM.value = S.rm ? 1 : 0; u.uSimT.value = S.t;
@@ -5970,9 +5972,9 @@ function spawn(path, kind, o = {}) {
   if (!path || path.length < 2) return null;
   const obj = kind === 'peg' ? addPeg(o.look) : addCar(kind, o.color || pick(H.CARC), o.ribbon);
   const a = { kind, obj, path, i: 0, u: 0, speed: o.speed || (kind === 'peg' ? 1.0 : 2.0), side: o.side ?? (kind === 'peg' ? (o.look && o.look.seed & 1 ? -0.4 : 0.4) : 0.15), wait: 0, ...o };
-  const [x, z] = pathPos(a); obj.position.set(x, Y0, z); agents.push(a); return a;
+  const [x, z] = pathPos(a); obj.position.set(x, Y0, z); agents.push(a); castersMoved = true; return a;
 }
-function kill(a) { a.dead = true; scene.remove(a.obj); }
+function kill(a) { a.dead = true; scene.remove(a.obj); castersMoved = true; }
 const trim = (p, n) => (p.length > n ? p.slice(p.length - n) : p);
 // A mover is a record in motion (decision 3.37): only a record with a travel mode and a time becomes a figure, from the household's home to the
 // record's place. No filler people or cars. The buses run on the plan's timetable (city/transit.js): a tap lists the ride records that fit one. The
@@ -5981,7 +5983,7 @@ const moverCount = () => { let n = 0; for (const a of agents) if (a.rec && !a.de
 function onRecord(r, sampled) {
   if (App.S.rm || agents.length > 150) return;
   const vk = r._vk, mk = r._real ? r._mk : 0;
-  if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, clock + 2.2));
+  if (sampled && vk === 'income') App.later(1.6, () => glowTiles.set(r._to.tile, App.S.animNow + 2.2));
 }
 // Trips from the clock (decision 3.37, after the first look at the preview): a figure is on the street while its trip is under way, and the
 // trip ends at its record's time. How long it takes comes from the record's own travel_miles (walking about 3 mph, driving about 25), so the
@@ -6008,7 +6010,9 @@ function tripPath(r) {
 // drives the same kind of line as Full scale (MVRoute.Drive), in tile units: its lane a little right of the centre line, corners rounded,
 // easing off for them, starting at the kerb on its home's side of the street and stopping at the kerb on the place's side. The trip still
 // takes as long as before (tripMin): the line only decides where along it the car is at each moment of that time.
-const FADING = [], CAR_AT = {}, CAR_EASE = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const FADING = [], FADE_MAX = 20, CAR_AT = {}, CAR_EASE = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+// a car's or a bus's size as it comes and goes. Its shadow is drawn again each time, or while the day is paused it would keep the size it had on the first frame
+const sizeCar = (a, k) => { if (a.obj.scale.x !== k) { a.obj.scale.setScalar(k); castersMoved = true; } };
 function carDrive(r, path) {
   if (!path || path.length < 2) return null;
   const P = path.map(W2), n = P.length, LANE = 0.15, KERB = 0.3;
@@ -6046,28 +6050,29 @@ function syncBuses(S) {
     let a = BUSES.get(id);
     if (!a) { const obj = addCar('bus', t.kind === 'city' ? CITY_BUS : '#efa51b', false, t.kind === 'city'); a = { kind: 'bus', obj, bus: t, clk: true, born: now }; agents.push(a); BUSES.set(id, a); }
     const L = busLine(t), f = ((S.t - t.t0) / (t.t1 - t.t0)) * L.length, k = Math.min(L.length - 1, Math.floor(f)); MVRoute.Drive.at(L[k], (f - k) * L[k].T, BUS_AT);
-    a.obj.position.set(BUS_AT.x, Y0, BUS_AT.z); a.obj.rotation.y = Math.atan2(-BUS_AT.dz, BUS_AT.dx); a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300)));
+    a.obj.position.set(BUS_AT.x, Y0, BUS_AT.z); a.obj.rotation.y = Math.atan2(-BUS_AT.dz, BUS_AT.dx); sizeCar(a, Math.max(0.001, CAR_EASE((now - a.born) / 300)));
   }
 }
 function syncTrips(S) {
   if (S.rm || !H.movers) { for (const a of TRIPS.values()) kill(a); TRIPS.clear(); for (const a of FADING) kill(a); FADING.length = 0; return; }
-  const cap = MVMovers.miniCap(), want = new Map(), trips = [];
+  const cap = MVMovers.miniCap(), want = new Map(), have = [0, 0, 0], wait = [[], [], []];
   // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many. Their share, at most a fifth, comes out of the cap
-  const work = boardWork(S), few = Math.round(cap * 0.2);
-  for (let i = firstAt(work, S.t); i < work.length && work[i]._t <= S.t + 45 && trips.length < few; i++) { const w = work[i], f = 1 - (w._t - S.t) / tripMin(w); if (f >= 0 && tripPath(w)) trips.push([w.record_id, { r: w, f }]); }
-  const left = cap - trips.length;
-  for (const [list, max, lim] of [[H.movers.walk, 45, Math.min(left, Math.ceil(cap * 0.6))], [H.movers.car, 30, left]]) {
-    for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max && want.size < lim; i++) {
-      const r = list[i]; if (!S.filters.has(r._vk)) continue;
-      const d = tripMin(r), f = 1 - (r._t - S.t) / d; if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2))) continue; // a failed trip stands a moment where it failed
-      if (tripPath(r)) want.set(r.record_id, { r, f: Math.min(1, f) });
+  const most = [Math.round(cap * 0.2), Math.ceil(cap * 0.6), cap];
+  // At a busy hour more trips are under way than the cap. A figure on the board stays until its trip ends, and a free place goes to the trip that has only
+  // just set out (or to the one selected), so cars appear at the kerb they leave from, not partway along a road. No drive on the board takes five minutes
+  [[boardWork(S), 45], [H.movers.walk, 45], [H.movers.car, 5]].forEach(([list, max], k) => {
+    for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max; i++) {
+      const r = list[i]; if (k && !S.filters.has(r._vk)) continue;
+      const f = 1 - (r._t - S.t) / tripMin(r); if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2)) || !tripPath(r)) continue; // a failed trip stands a moment where it failed
+      if (TRIPS.has(r.record_id)) { want.set(r.record_id, { r, f: Math.min(1, f) }); have[k]++; } else wait[k].push([r.record_id === S.selId ? -1 : f, r, Math.min(1, f)]);
     }
-  }
-  for (const [id, w] of trips) want.set(id, w);
-  // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before
+  });
+  wait.forEach((q, k) => { for (const [, r, f] of q.sort((x, y) => x[0] - y[0])) { if (want.size >= cap || have[k] >= most[k]) break; have[k]++; want.set(r.record_id, { r, f }); } });
+  // a car whose trip ends or that leaves the set shrinks away over a moment instead of vanishing (plan 1.3); a walker goes at once, as before. A few at a
+  // time: at 1000× that moment is five simulated minutes, and the cars on their way out were twice the cap
   const now = performance.now();
-  for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm) { a.fade = now; FADING.push(a); } else kill(a); }
-  for (let i = FADING.length - 1; i >= 0; i--) { const a = FADING[i], e = 1 - CAR_EASE((now - a.fade) / 300); if (e <= 0 || S.rm) { kill(a); FADING.splice(i, 1); } else a.obj.scale.setScalar(e); }
+  for (const [id, a] of TRIPS) if (!want.has(id)) { TRIPS.delete(id); if (a.kind === 'car' && !S.rm && FADING.length < FADE_MAX) { a.fade = now; FADING.push(a); } else kill(a); }
+  for (let i = FADING.length - 1; i >= 0; i--) { const a = FADING[i], e = 1 - CAR_EASE((now - a.fade) / 300); if (e <= 0 || S.rm) { kill(a); FADING.splice(i, 1); } else sizeCar(a, e); }
   for (const [id, { r, f }] of want) {
     let a = TRIPS.get(id);
     if (!a) {
@@ -6081,7 +6086,7 @@ function syncTrips(S) {
     if (a.arrived && a.kind === 'peg' && r._vk === 'fail' && !a.primed) { primerize(a); a.primed = true; }
     if (a.drive) { // a car on its driven line: round the corner, slowing for it, from the kerb to the kerb (plan 1.3)
       MVRoute.Drive.at(a.drive, f * a.drive.T, CAR_AT); a.obj.rotation.y = Math.atan2(-CAR_AT.dz, CAR_AT.dx); a.obj.position.set(CAR_AT.x, Y0, CAR_AT.z);
-      a.obj.scale.setScalar(Math.max(0.001, CAR_EASE((now - a.born) / 300))); continue;
+      sizeCar(a, Math.max(0.001, CAR_EASE((now - a.born) / 300))); continue;
     }
     const [x, z] = pathPos(a); if (a.dir) a.obj.rotation.y = Math.atan2(-a.dir[1], a.dir[0]);
     a.obj.position.set(x, Y0 + (a.kind === 'peg' && !a.arrived ? Math.abs(Math.sin(Math.PI * a.walkW / STRIDE_W)) * 0.003 : 0), z); // a small bob, one per step, in time with the legs
@@ -6365,20 +6370,29 @@ let shadowAge = 0, castersMoved = true;
 // once more; a step that has been too slow twice is not tried again
 const PR_STEPS = [1.5, 1.25, 1, 0.85];
 let prStep = 0, prFrames = 0, prAvg = 1 / 60, prSince = 0, rested = false, prFrom = 0;
+let prWas = 0, prHold = -1, prLong = 0, prT0 = 0, prAt = 0, prDpr = 0; // the frame time before the last step down; the step kept for the visit; long frames in a row, since when, and the last frame; the screen's own ratio
 const prSlow = PR_STEPS.map(() => 0);
 const prList = () => [...new Set(PR_STEPS.map((s) => Math.min(s, window.devicePixelRatio || 1)))];
-function setPrStep(s) { prStep = s; prFrames = 0; prAvg = 1 / 60; prSince = performance.now(); resize(); }
+function setPrStep(s) { prStep = s; prFrames = 0; prAvg = 1 / 60; prLong = 0; prSince = performance.now(); resize(); }
 function adaptResolution(dt) {
+  const now = performance.now(), away = now - prAt > 5000; prAt = now;
   // back from a rest (decision 3.92): start again at the sharpest step, and let the first two seconds go by, when the buffers are made anew
   // and both cities draw for the fade. Those slow frames used to count, and a few quick switches left the Miniature blurry for good
-  if (rested) { rested = false; prSlow.fill(0); prFrom = performance.now() + 2000; setPrStep(0); }
-  if (performance.now() < prFrom) return;
-  if (!(dt > 0) || dt >= 0.099 || document.hidden) return; // a stall while loading or in a hidden tab says nothing about drawing
-  prAvg += (dt - prAvg) * 0.05; prFrames++;
+  if (rested) { rested = false; prSlow.fill(0); prWas = 0; prFrom = now + 2000; setPrStep(Math.max(0, prHold)); }
+  if (now < prFrom || prHold >= 0) return;
+  if (!(dt > 0) || document.hidden) return;
+  if (dt >= 0.099) { // the loop's longest: one of these is a stall while loading or in a hidden tab and says nothing about drawing, but twenty in a row, with the day in, are this machine's own pace
+    if (away || !H.realLoaded) prLong = 0; if (!prLong) prT0 = now;
+    if (++prLong < 20) return;
+    prAvg = Math.max(dt, (now - prT0) / 1000 / (prLong - 1)); prFrames = 90;
+  } else { prLong = 0; prAvg += (dt - prAvg) * 0.05; prFrames++; }
   const steps = prList().length;
   if (prStep >= steps) { setPrStep(steps - 1); return; }
-  if (prFrames >= 90 && prAvg > 1 / 48 && prStep < steps - 1) { prSlow[prStep]++; setPrStep(prStep + 1); }
-  else if (prStep > 0 && prSlow[prStep - 1] < 2 && performance.now() - prSince > 20000 && prAvg < 1 / 55) setPrStep(prStep - 1);
+  if (prWas && prFrames >= 90) { // was the last step down worth it? A browser that holds pages to 30 frames a second (a phone in Low Power Mode) draws no faster for fewer pixels, so back to the sharper picture, and no more tries this visit
+    const was = prWas; prWas = 0; if (prAvg > was * 0.9) { prHold = prStep - 1; setPrStep(prHold); return; }
+  }
+  if (prFrames >= 90 && prAvg > 1 / 48 && prStep < steps - 1) { prSlow[prStep]++; prWas = H.realLoaded ? prAvg : 0; setPrStep(prStep + 1); }
+  else if (prStep > 0 && prSlow[prStep - 1] < 2 && now - prSince > 20000 && prAvg < 1 / 55) setPrStep(prStep - 1);
 }
 // dtAnim stops while paused; dtReal keeps running so turns, tilts and north-up still ease into place
 function frame(S, dtAnim, dtReal = dtAnim) {
@@ -6387,7 +6401,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
   syncTrips(S); syncBuses(S);
   for (const a of agents) {
     if (a.dead || a.clk) continue; // trips are placed from the clock in syncTrips
-    if (a.kind === 'train') { a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
+    if (a.kind === 'train') { if (S.rm) { kill(a); continue; } a.s += a.v * dtAnim; if (a.s > a.len) { kill(a); continue; } const [x, z, hd] = along(a.pts, a.s); a.obj.position.set(x, Y0, z); a.obj.rotation.y = hd; continue; }
     if (a.wait > 0) { a.wait -= dtAnim; if (a.wait <= 0 && a.after) a.after(a); continue; }
     if (a.arrived) continue;
     a.u += a.speed * dtAnim;
@@ -6405,11 +6419,11 @@ function frame(S, dtAnim, dtReal = dtAnim) {
   FID.uTime.value = clock; FID.uWalk.value = FID.uLife.value = S.rm ? 0 : 1; FID.uCloud.value = S.rm ? 0 : LIGHT.sunUp; FID.uPxM.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
   updateLegs();
   if (dtAnim > 0) { transit(dtAnim, S.t); castersMoved = true; }
-  // a paycheck lands: the employer's windows flash
+  // a paycheck lands: the windows of the home it went to flash. Timed by the day's own clock, which runs on under the full map while nothing is drawn here
   let gc = false;
   for (const [t2, until] of glowTiles) {
     const idx = WIN_BY_TILE.get(t2) || [];
-    if (until < clock) { glowTiles.delete(t2); lastWinKey = ''; continue; }
+    if (until < S.animNow) { glowTiles.delete(t2); lastWinKey = ''; continue; }
     const c = new THREE.Color(1, 0.92, 0.55).multiplyScalar(S.rm || Math.sin(clock * 9) > -0.3 ? 2.6 : 1.4);
     for (const i of idx) winLit.setColorAt(i, c);
     gc = true;
@@ -6420,6 +6434,7 @@ function frame(S, dtAnim, dtReal = dtAnim) {
 }
 function render(S, dt) {
   renderer.info.reset();
+  if (window.devicePixelRatio !== prDpr) { prHold = -1; resize(); } // the window is on another screen now, at the same size
   adaptResolution(dt);
   const w = renderer.domElement.width, h = renderer.domElement.height;
   sizeTargets(w, h);
@@ -6477,7 +6492,7 @@ function render(S, dt) {
 }
 
 function resize() {
-  const r = el.getBoundingClientRect(); W = r.width; Hh = r.height;
+  const r = el.getBoundingClientRect(); W = r.width; Hh = r.height; prDpr = window.devicePixelRatio;
   const steps = prList(); renderer.setPixelRatio(steps[Math.min(prStep, steps.length - 1)]);
   renderer.setSize(W, Hh, false);
 }
@@ -6527,9 +6542,11 @@ window.MiniView = {
   zoomAt(f, px, py) {
     const z1 = Math.max(App.ZMIN, Math.min(App.ZMAX, App.cam.zoom * f));
     // the point under the fingers or cursor stays under them, as in Full scale (decision 3.72); with no point given (keys, buttons) the zoom is about the middle
-    const a = px != null && z1 !== App.cam.zoom ? miniGround(px, py) : null;
-    App.cam.zoom = z1;
-    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { App.cam.x += a[0] - b[0]; App.cam.z += a[1] - b[1]; updateCamera(0); } }
+    // or if the point is far off, up near the horizon, where holding it would throw the camera off the board. Nor does a zoom ever carry the view past the board's rim
+    const c = App.cam, at = px != null && z1 !== c.zoom ? miniGround(px, py) : null, a = at && Math.hypot(at[0] - c.x, at[1] - c.z) < 40 ? at : null;
+    const on = (v, was, mid, half) => Math.max(Math.min(was, mid - half), Math.min(Math.max(was, mid + half), v));
+    c.zoom = z1;
+    if (a) { updateCamera(0); const b = miniGround(px, py); if (b) { c.x = on(c.x + a[0] - b[0], c.x, BOARD.cx, BOARD.w / 2); c.z = on(c.z + a[1] - b[1], c.z, BOARD.cz, BOARD.d / 2); updateCamera(0); } }
   },
   groundAt: (px, py) => miniGround(px, py),
   // turn: positive turns the board clockwise on screen. direct: follow a drag without easing
