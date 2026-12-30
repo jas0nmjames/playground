@@ -1,6 +1,6 @@
 # Medianville project plan
 
-**Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work. When a fix or a change starts with something Jason noticed, the same PR adds a row to [Made by eye](../story/made-by-eye.md).
+**Rule for Claude Code sessions:** when a session finishes work on this plan, it updates the status table below in the same PR as the work. When a fix or a change starts with something Jason noticed, or Jason settles a design question from a lab, wireframes or sketches, the same PR adds a row to [Made by eye](../story/made-by-eye.md).
 
 Status as of Dec 28, 2026 (through PR 320). **One milestone, two releases** (Jason, Dec 24): everything underway shipped first, as viewer v8 on Dec 26, and the second as viewer v9 on Dec 28; see "The next release" below. Kept in the repo so any Claude Code session can read it; the claude.ai project keeps a copy. Update the status table in the same PR as the work.
 
