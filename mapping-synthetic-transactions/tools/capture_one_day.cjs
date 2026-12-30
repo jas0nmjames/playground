@@ -1,9 +1,9 @@
 // Retakes every picture for the shareable page (one-day/) and the link previews, from this folder as it is on disk:
-//   node tools/capture_one_day.cjs [scenes|preview|site|swipe ...]      default: all. About ten minutes on a computer with no GPU
-//   scenes    one-day/<scene>.webp (phone) and <scene>-wide.webp, one per place and time (ONLY=home,night takes just those)
+//   node tools/capture_one_day.cjs [scenes|preview|site|swipe ...]      default: all. About four minutes on a computer with no GPU
+//   scenes    one-day/<scene>.webp, a- for the first family and b- for the second, one per place and time (ONLY=a-home,b-home takes just those)
 //   preview   one-day/preview.jpg (1800×945), the page's own link preview
 //   site      share.jpg (1800×945), the main site's link preview, and thumbnail.webp (1600×1000), the playground's card
-//   swipe     social/out/one-family-one-day.pdf, six 4:5 pages for a LinkedIn document post; it stops at the declined card (social/out/ is not committed)
+//   swipe     social/out/two-families-one-day.pdf, six 4:5 pages for a LinkedIn document post (social/out/ is not committed)
 // Run it again after any change to how the city looks. The words on the pictures are in this file; the page's own are in one-day/index.html.
 const fs = require('fs'), path = require('path');
 const { chromium, serve, open, waitDay, ROOT } = require('../tests/viewer/helper.cjs');
@@ -11,12 +11,10 @@ const { execFileSync } = require('child_process');
 const want = process.argv.slice(2).length ? process.argv.slice(2) : ['scenes', 'preview', 'site', 'swipe'];
 const OUT = path.join(ROOT, 'one-day'), TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'one-day-'));
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const HOME = 'H35523';
-// the place each picture is centred on: the family's home, or an organization of the plan
-const SCENES = [
-  { name: 'coffee', at: 'O0193', t: 424, h: 130, heading: 1 }, { name: 'school', at: 'O1093', t: 500, h: 170, heading: 0.4 }, { name: 'prek', at: HOME, t: 495, h: 130, heading: 0.4 },
-  { name: 'store', at: 'O0060', t: 552, h: 170, heading: 0.4 }, { name: 'pickup', at: 'O1093', t: 918, h: 170, heading: 2.2 }, { name: 'home', at: HOME, t: 1254, h: 120, heading: 2.2 }, { name: 'night', at: HOME, t: 1300, h: 200, heading: 0.4 },
-];
+// who, what and where come from the page itself (tools/one_day.py writes it from one-day/families.json), so a new pair of families needs no change here
+let STEPS = [];
+async function readPage(browser, url) { const p = await browser.newPage(); await p.goto(url + 'one-day/', { waitUntil: 'domcontentloaded' }); STEPS = await p.$$eval('.step[data-title]', (l) => l.map((s) => ({ at: s.dataset.at, title: s.dataset.title, halves: [...s.querySelectorAll('.half')].map((e) => ({ ...e.dataset, work: e.querySelector('.who b').textContent, about: e.querySelector('.who span').textContent, amount: e.querySelector('h2').textContent, clock: e.querySelector('time').textContent, say: e.querySelector('.rec p').textContent })) }))); await p.close(); }
+const minute = (t) => +t.slice(0, 2) * 60 + +t.slice(3), PINK = '#FFC3CE', step = (at) => STEPS.find((s) => s.at === at), didnt = (h) => h.out !== 'completed';
 const save = (png, out, q, size) => execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\np,o,q,w,h=sys.argv[1:]\ni=Image.open(p).convert("RGB")\nif int(w): i=i.resize((int(w),int(h)),Image.LANCZOS)\ni.save(o,quality=int(q),**({"method":6} if o.endswith("webp") else {"optimize":True,"progressive":True}))', png, out, String(q), ...(size || [0, 0]).map(String)]);
 const data = (f) => `data:image/${/jpg$/.test(f) ? 'jpeg' : path.extname(f).slice(1)};base64,` + fs.readFileSync(f).toString('base64');
 
@@ -31,9 +29,10 @@ async function city(browser, url, vp, bare, flags) {
 async function aim(page, s) { await page.evaluate((s) => { const p = MVPlan.addr.hh.get(s.at) || MVPlan.addr.org.get(s.at); App.seek(s.t); FullView.setCam({ x: p.x, z: p.z, h: s.h, heading: s.heading, pitch: s.pitch || 30 }); }, s); await settle(page); }
 
 async function scenes(browser, url) {
-  await Promise.all([['', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ['-wide', { width: 1440, height: 900, deviceScaleFactor: 1 }]].map(async ([tail, vp]) => {
-    const o = await city(browser, url, vp, true);
-    for (const s of SCENES.filter((s) => !process.env.ONLY || process.env.ONLY.split(',').includes(s.name))) { await aim(o.page, s); const f = path.join(TMP, s.name + tail + '.png'); await o.page.screenshot({ path: f }); save(f, path.join(OUT, s.name + tail + '.webp'), 74); console.log(s.name + tail, fs.statSync(path.join(OUT, s.name + tail + '.webp')).size >> 10, 'KB'); }
+  const all = STEPS.flatMap((s) => s.halves.map((x) => ({ name: x.scene, at: x.place, t: minute(x.t), h: +x.h, heading: +x.heading }))), pick = all.filter((s) => !process.env.ONLY || process.env.ONLY.split(',').includes(s.name));
+  await Promise.all(['a', 'b'].map(async (fam) => { const l = pick.filter((s) => s.name[0] === fam); if (!l.length) return;
+    const o = await city(browser, url, { width: 800, height: 760, deviceScaleFactor: 1.5 }, true);
+    for (const s of l) { await aim(o.page, s); const f = path.join(TMP, s.name + '.png'), out = path.join(OUT, s.name + '.webp'); await o.page.screenshot({ path: f }); save(f, out, 72); console.log(s.name, fs.statSync(out).size >> 10, 'KB'); }
     if (o.log.errors.length) console.log(o.log.errors.slice(0, 3)); await o.ctx.close();
   }));
 }
@@ -42,9 +41,11 @@ async function flat(browser, html, size, scale) { const p = await browser.newPag
 
 const WIDE = { width: 1200, height: 630, deviceScaleFactor: 1.5 };
 async function card(browser, html, out) { const p = await flat(browser, html, { width: 1200, height: 630 }, 1.5), f = path.join(TMP, path.basename(out) + '.png'); await p.screenshot({ path: f }); save(f, out, 86); await p.close(); console.log(path.basename(out), fs.statSync(out).size >> 10, 'KB'); }
-async function preview(browser, url) {
-  const o = await city(browser, url, WIDE, true), f = path.join(TMP, 'p-store.png'); await aim(o.page, { at: 'O0060', t: 552, h: 110, heading: 0.4, pitch: 24 }); await o.page.screenshot({ path: f }); await o.ctx.close();
-  await card(browser, `<div style="position:relative;width:1200px;height:630px;overflow:hidden"><img src="${data(f)}" style="position:absolute;right:-150px;top:0;width:1200px;height:630px"><div style="position:absolute;left:0;top:0;bottom:0;width:660px;background:#0E1B2E;padding:56px 60px;display:flex;flex-direction:column"><div style="font-size:38px;font-weight:600">9:12 a.m. in a simulated city</div><div style="font-size:82px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-top:22px"><span style="color:#FFC3CE">Card declined.</span><br>$122.78 of groceries.</div><div style="margin-top:auto;font-size:42px;font-weight:600">Follow one family’s day →</div></div></div>`, path.join(OUT, 'preview.jpg'));
+// the page's own preview and the swipe post are made from the scenes, so take those first
+const pair = (a, b, top, w, h, band, size, small) => `<div style="position:relative;width:${w}px;height:${h}px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;overflow:hidden">${[a, b].map(([img, big, under, c]) => `<div style="position:relative"><img src="${data(path.join(OUT, img + '.webp'))}" style="width:100%;height:${h - band}px"><div style="position:absolute;left:0;right:0;bottom:0;height:${band}px;background:#0E1B2E;padding:${size * .5}px ${size * .62}px"><div style="font-size:${size}px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:${c || '#fff'}">${big}</div><div style="font-size:${small}px;line-height:1.3;margin-top:${small * .4}px">${under}</div></div></div>`).join('')}${top}</div>`;
+async function preview(browser) {
+  const side = (h) => [h.scene, didnt(h) ? 'Mortgage not paid.' : 'Mortgage paid.', h.amount.replace('.00', ''), didnt(h) ? PINK : ''], [a, b] = step('mortgages').halves.map(side);
+  await card(browser, pair(a, b, '<div style="position:absolute;left:0;right:0;top:0;background:#0E1B2E;padding:20px 38px 22px;font-size:46px;font-weight:600">Two simulated families, about the same income</div>', 1200, 630, 214, 60, 54), path.join(OUT, 'preview.jpg'));
 }
 const opening = async (o) => { await o.page.evaluate(() => { App.seek(495); FullView.setCam({ x: 620, z: 1330, h: 60, pitch: 11, heading: 0.35 }); }); await settle(o.page); };
 async function site(browser, url) {
@@ -54,15 +55,16 @@ async function site(browser, url) {
 }
 
 async function swipe(browser) {
-  const P = [['prek', 'A made-up American city', 'One family, one day of transactions', 'Swipe through their Wednesday →'], ['coffee', '7:04 a.m.', 'Coffee, $4.99', 'On a credit card, at the gas station.'], ['school', '7:39 a.m.', 'School drop-off, no pay', 'An 11-minute wait. Unpaid work counts here too.'],
-    ['school', '8:20 a.m.', 'A day of fourth grade, $97.90', 'Paid for by the public.'], ['store', '9:12 a.m.', 'Card declined, $122.78', 'The week’s groceries. The day began with $117.34 in checking.', '#FFC3CE'], ['store', 'Three minutes later', 'What did they do next?', 'The link in this post picks up their day from here.']];
-  const page = ([img, t, big, small, c], k) => `<section style="position:relative;width:1080px;height:1350px;overflow:hidden;break-after:page"><img src="${data(path.join(OUT, img + '-wide.webp'))}" style="position:absolute;left:0;top:0;width:1080px;height:890px;object-position:50% 50%"><div style="position:absolute;left:44px;top:44px;background:#0E1B2E;border-radius:99px;padding:14px 32px;font-size:36px;font-weight:600">Simulated transactions</div><div style="position:absolute;right:44px;top:44px;background:#0E1B2E;border-radius:99px;padding:14px 28px;font-size:36px;font-weight:600">${k + 1} of ${P.length}</div><div style="position:absolute;left:0;right:0;top:890px;bottom:0;background:#0E1B2E;padding:50px 64px"><div style="font-size:46px;font-weight:600;color:${c || '#fff'}">${t}</div><div style="font-size:78px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-top:12px">${big}</div><div style="font-size:46px;line-height:1.3;margin-top:20px">${small}</div></div></section>`;
+  const m = (at) => [step(at).title, ...step(at).halves.map((h) => [h.scene, h.amount, `${h.clock} ${h.say}`, didnt(h) ? PINK : ''])], due = step('mortgages').halves, late = step('evening').halves;
+  const P = [['Two families, about the same income', ...due.map((h) => [h.scene, h.about.split(' · ')[0], `${h.work}. ${h.about.split(' · ')[1].replace(/^c/, 'C')}.`])], m('night'), m('school'), m('midday'), m('mortgages'),
+    ['Follow both families', [late[0].scene, 'Their evening', 'The link in this post opens at the two mortgages.'], [late[1].scene, 'Their evening', 'From there, follow either family through the city.']]];
+  const page = ([t, a, b], k) => `<section style="width:1080px;height:1350px;break-after:page">${pair(a, b, `<div style="position:absolute;left:0;right:0;top:0;background:#0E1B2E;padding:34px 40px 36px"><div style="display:flex;justify-content:space-between;font-size:36px;font-weight:600"><span>Simulated transactions</span><span>${k + 1} of ${P.length}</span></div><div style="font-size:60px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-top:8px">${t}</div></div>`, 1080, 1350, 400, 58, 38)}</section>`;
   const p = await flat(browser, '<style>@page{size:1080px 1350px;margin:0}</style>' + P.map(page).join(''), { width: 1080, height: 1350 });
-  const dir = path.join(ROOT, 'social', 'out'); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, 'one-family-one-day.pdf');
+  const dir = path.join(ROOT, 'social', 'out'); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, 'two-families-one-day.pdf');
   await p.pdf({ path: f, width: '1080px', height: '1350px', printBackground: true, pageRanges: `1-${P.length}` }); await p.close(); console.log(path.relative(ROOT, f), fs.statSync(f).size >> 10, 'KB');
 }
 
 (async () => {
   const { srv, url } = await serve({ opening: true }), browser = await chromium.launch({ args: ARGS });
-  try { for (const [k, fn] of Object.entries({ scenes, preview, site, swipe })) if (want.includes(k)) await fn(browser, url); } finally { await browser.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true }); }
+  try { await readPage(browser, url); for (const [k, fn] of Object.entries({ scenes, preview, site, swipe })) if (want.includes(k)) await fn(browser, url); } finally { await browser.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true }); }
 })().catch((e) => { console.error(e); process.exit(1); });

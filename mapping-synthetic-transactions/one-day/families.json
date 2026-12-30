@@ -1,0 +1,29 @@
+{
+  "about": "Who one-day/ follows and which of their records it shows. Figures are never typed here: tools/one_day.py reads them from the day and writes the page. After a rebuild, change the households and records, then run tools/one_day.py and tools/capture_one_day.cjs.",
+  "run": "v2-2027-09-01",
+  "open_at": "mortgages",
+  "families": [
+    { "household": "H14488", "work": "Independent seller, project manager", "link": "Follow the seller’s family" },
+    { "household": "H08475", "work": "Dispatcher, heavy equipment mechanic", "link": "Follow the dispatcher’s family" }
+  ],
+  "moments": [
+    { "at": "night", "title": "Before dawn", "halves": [
+      { "records": ["R0027744"], "say": "A car payment goes out automatically.", "scene": "a-night", "place": "home", "h": 120, "heading": 0.4, "alt": "A street of houses with yards before dawn" },
+      { "records": ["R0044598"], "say": "The power bill goes out automatically.", "scene": "b-night", "place": "home", "h": 120, "heading": 0.4, "alt": "Streets of brick rowhouses before dawn" } ] },
+    { "at": "school", "title": "The school day", "halves": [
+      { "records": ["R0101171"], "say": "A day of fourth grade, paid for by the public.", "scene": "a-school", "place": "O1084", "h": 130, "heading": 0.4, "alt": "The elementary school in morning light" },
+      { "records": ["R0087000", "R0087001"], "say": "A day of sixth and eighth grade, paid for by the public.", "scene": "b-school", "place": "O1099", "h": 130, "heading": 0.4, "alt": "The middle school in morning light" } ] },
+    { "at": "morning", "title": "The morning", "halves": [
+      { "records": ["R0112059"], "say": "A few things from the supermarket.", "scene": "a-store", "place": "O0057", "h": 150, "heading": 0.4, "alt": "The blocks around the supermarket in the morning" },
+      { "records": ["R0132438"], "say": "Lunch out at a restaurant.", "scene": "b-lunch", "place": "O0289", "h": 110, "heading": 0.4, "alt": "The blocks around the restaurant before noon" } ] },
+    { "at": "midday", "title": "The middle of the day", "halves": [
+      { "records": ["R0122872"], "say": "A winning lottery ticket, after buying {related} worth.", "scene": "a-gas", "place": "O0167", "h": 110, "heading": 1, "alt": "The gas station late in the morning" },
+      { "records": ["R0157064"], "say": "A grocery order, loaded into the car.", "scene": "b-store", "place": "O0004", "h": 150, "heading": 0.4, "alt": "The blocks around the grocery store in the early afternoon" } ] },
+    { "at": "mortgages", "title": "Both mortgages", "halves": [
+      { "records": ["R0193297"], "say": "The mortgage is paid. Their day began with {checking} in checking.", "scene": "a-home", "place": "home", "h": 120, "heading": 0.4, "alt": "A street of houses with yards in late afternoon light" },
+      { "records": ["R0202059"], "say": "The mortgage isn’t paid. Their day began with {checking} in checking.", "scene": "b-home", "place": "home", "h": 120, "heading": 0.4, "alt": "Streets of brick rowhouses in late afternoon light" } ] },
+    { "at": "evening", "title": "The evening", "halves": [
+      { "records": ["R0230381"], "say": "Dinner out, paid in cash.", "scene": "a-evening", "place": "home", "h": 120, "heading": 2.2, "alt": "A street of houses with yards in the evening" },
+      { "records": ["R0253209"], "say": "The gas bill, plus a {fee} fee to pay by phone.", "scene": "b-evening", "place": "home", "h": 120, "heading": 2.2, "alt": "Streets of brick rowhouses after dark" } ] }
+  ]
+}
