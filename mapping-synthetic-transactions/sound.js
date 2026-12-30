@@ -17,7 +17,7 @@
       return old;
     } catch (e) { return null; }
   };
-  try { const s = JSON.parse(load() || 'null'); if (s && s.amb && s.rec) set = { master: +s.master || DEF.master, amb: { on: !!s.amb.on, vol: +s.amb.vol }, rec: { on: !!s.rec.on, vol: +s.rec.vol } }; } catch (e) {}
+  try { const s = JSON.parse(load() || 'null'); if (s && s.amb && s.rec) set = { master: Number.isFinite(+s.master) ? +s.master : DEF.master, amb: { on: !!s.amb.on, vol: +s.amb.vol }, rec: { on: !!s.rec.on, vol: +s.rec.vol } }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) {} };
 
   // pitch by record kind (C major pentatonic); failures get their own low thud
@@ -56,7 +56,7 @@
   let ctx = null, E = null, on = false;
   const poisson = (l) => { if (l <= 0) return 0; if (l > 30) return Math.max(0, Math.round(l + Math.sqrt(l) * (Math.random() * 2 - 1))); const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; };
   function engine(c) {
-    const sr = c.sampleRate, e = { c, ends: [], voices: 0, acc: {}, accF: 0, cnt: {}, fails: 0 };
+    const sr = c.sampleRate, e = { c, ends: [], voices: 0, acc: {}, rate: 0, tok: 1, cnt: {}, fails: 0 };
     const noise = (sec, brown) => { const b = c.createBuffer(2, sr * sec, sr); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w * 0.5; } } return b; };
     const ir = (sec, dec) => { const b = c.createBuffer(2, sr * sec, sr); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { lp = lp * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = lp * Math.pow(1 - i / d.length, dec); } } return b; };
     const G = (v = 0) => { const g = c.createGain(); g.gain.value = v; return g; };
@@ -139,18 +139,19 @@
     }
     // records: the kinds counted since the last step
     let tot = 0; for (const k in e.cnt) tot += e.cnt[k];
-    const rate = dt > 0 ? tot / dt : 0, go = on && set.rec.on && e.voices < 180;
+    // how busy it is, over about a second: one step is a twentieth of one, where a single record already looks like twenty a second
+    if (dt > 0) e.rate += (tot / dt - e.rate) * (1 - Math.exp(-dt));
+    const rate = e.rate, go = on && set.rec.on && e.voices < 180;
     if (rate <= THRESH) {
       for (const k in e.cnt) { e.acc[k] = (e.acc[k] || 0) + e.cnt[k]; while (e.acc[k] >= 1) { e.acc[k] -= 1; if (go) pluck(e, now + Math.random() * dt, NOTE[k] || 523.25, 0.11, Math.random() * 1.2 - 0.6); } }
-    } else { // pluck cloud: a sample that grows only a little busier and louder as the count climbs
+    } else if (tot) { // pluck cloud: a sample that grows only a little busier and louder as the count climbs
       e.acc = {};
       const lg = Math.log10(1 + rate / THRESH), dens = Math.min(0.9, 0.45 + 0.15 * lg), cg = Math.min(0.085, 0.07 * (1 + 0.1 * lg)), ks = Object.keys(e.cnt), n = poisson(dt * THRESH * dens);
       for (let i = 0; i < n; i++) { let r = Math.random() * tot, k = ks[0]; for (const kk of ks) { r -= e.cnt[kk]; if (r <= 0) { k = kk; break; } } if (go) pluck(e, now + Math.random() * dt, NOTE[k] || 523.25, cg, Math.random() * 1.4 - 0.7); }
     }
-    e.accF += Math.min(e.fails, 3 * dt); // records that didn't work: always heard, at most 3 a second
-    while (e.accF >= 1) { e.accF -= 1; if (go) thud(e, now + Math.random() * dt, 0.11, Math.random() * 1.2 - 0.6); }
+    e.tok = Math.min(1, e.tok + 3 * dt); // records that didn't work: always heard, at most 3 a second
+    if (e.fails && e.tok >= 1) { e.tok -= 1; if (go) thud(e, now + Math.random() * dt, 0.11, Math.random() * 1.2 - 0.6); }
     e.cnt = {}; e.fails = 0;
-    if (!playing) e.accF = 0;
   }
 
   // camera: zoom and tilt choose between street, tabletop and skyline
@@ -170,11 +171,11 @@
       if (!SER || (!SER.real && window.H && H.soundDensity)) build();
       const S = App.S; step(E, ctx.currentTime + 0.12, acc, S.t, camera(S), S.playing); acc = 0;
     },
-    async toggle(force) {
+    toggle(force) {
       const want = force === undefined ? !on : !!force;
       try {
         if (want && !ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); build(); E = engine(ctx); }
-        if (want && ctx.state === 'suspended') await ctx.resume();
+        if (want && ctx.state !== 'running') ctx.resume().catch(() => {}); // not waited for: a browser that won't start its audio never answers, and watchOutput below says so
         on = want;
       } catch (err) { on = false; console.error(err); }
       ui(); say(on ? 'Sound on.' : 'Sound off.');
@@ -217,9 +218,9 @@
   function mount() {
     const b = document.getElementById('snd-btn'), p = document.getElementById('snd-pop'); if (!b || !p) return;
     const open = (v) => { p.hidden = !v; b.setAttribute('aria-expanded', String(v)); };
-    b.addEventListener('click', (e) => { e.stopPropagation(); open(p.hidden); });
-    document.addEventListener('click', (e) => { if (!p.hidden && !p.contains(e.target) && e.target !== b) open(false); });
-    p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); open(false); b.focus(); } });
+    b.addEventListener('click', () => open(p.hidden));
+    document.addEventListener('click', (e) => { if (!p.hidden && !p.contains(e.target) && !b.contains(e.target)) open(false); });
+    p.parentElement.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !p.hidden) { e.stopPropagation(); open(false); b.focus(); } }); // from the button too, where the focus still is
     p.parentElement.addEventListener('focusout', (e) => { if (!p.hidden && e.relatedTarget && !p.parentElement.contains(e.relatedTarget)) open(false); });   // tabbing on closes it, as it does Flows and View settings
     p.querySelector('#snd-on').addEventListener('click', () => Sound.toggle());
     p.querySelectorAll('[data-snd-t]').forEach((t) => t.addEventListener('click', () => { const k = t.dataset.sndT; set[k].on = !set[k].on; save(); ui(); }));
