@@ -1461,6 +1461,15 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Added Dec 26, after the rebuild:** pay that comes up short and theft from homes, once the days had records of them. The page began with 32 harms.
 - **Who:** Jason set the direction, the groups' starting point and the request for wider reading, and chose the page from sketches; Claude proposed the last two groups and the wording. **When:** 2026-12-24.
 
+### 6.13 One family's day is a small page to share
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/)
+- **Decided:** A page at `/one-day/` follows one simulated family (H34597, the family on the welcome card) through seven of its 14 transactions on September 1, one tap at a time, over pictures of the city. A shared link, `/one-day/?at=card-declined`, opens it at the declined grocery card, and people can go back to the morning. The end leads to the same family in the city. It has its own link preview, and a six-page swipe post for LinkedIn stops after the declined card.
+- **The site's own preview:** `share.jpg` is now the city with one line of words, in place of a screenshot of the whole site ([5.24](#524-v9-is-named-street-by-street-season-by-season-people-and-their-odds-in-finer-detail-and-v8-is-frozen)), whose small text couldn't be read in a feed.
+- **Why:** Jason wanted something more accessible than a video, that people could interact with from a public post. LinkedIn doesn't run other sites' code inside a post, so the interaction in the feed is the swipe, and the rest is one tap away on a page with no 3D and no day to download.
+- **Considered:** Turning one neighborhood in 3D (A) and tapping through the hours of one block (C), sketched beside this one (B).
+- **Cost:** The seven records and the pictures are fixed copies. `tests/viewer/one-day.test.cjs` checks the words against the day's zip, so a rebuild that changes them fails there. The pictures need `tools/capture_one_day.cjs` again whenever the city's look changes, and a LinkedIn document can't be changed once it is posted.
+- **Who:** Jason asked for it, picked B and asked that every image be up to date; Claude drew the options, recommended B, and proposed the swipe post and the previews. **When:** 2026-12-29.
+
 ## 7. Polish pass (2026-11-22)
 
 ### 7.1 The viewer opens in Live

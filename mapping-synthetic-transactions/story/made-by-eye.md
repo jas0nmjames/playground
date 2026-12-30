@@ -51,6 +51,7 @@ Jason holds the work to it. On Dec 23, Claude was starting on new ways to reach 
 | Dec 24 | How should a theft or a scam read? | A ledger or a timeline, pictured above. | The ledger, which Claude also recommended. | [3.80](decisions.md#380-a-trust-record-opens-as-a-ledger-then-what-happened-next) |
 | Dec 26 | How do you compare one day with another? | One day beside an ordinary weekday, all 19 days at once, or one household on two days. | "A first, then B." Both were built. | [3.81](decisions.md#381-a-days-summary-sets-it-next-to-an-ordinary-weekday), [3.82](decisions.md#382-all-19-days-at-once-one-subject-at-a-time) |
 | Dec 26 | Where does the lens open in Full scale? | Three sketches: over the city, over a picture of the block, or beside the live city. | Beside the live city, so a layer and its street are seen together. | [4.15](decisions.md#415-in-full-scale-the-lens-opens-beside-the-live-city) |
+| Dec 29 | What could people interact with from a public post? | Three tappable sketches: turn a neighborhood, follow one household, or tap through a day. | "Let's go with B," one household, which Claude also recommended. Then the images had to be "up to date." | [6.13](decisions.md#613-one-familys-day-is-a-small-page-to-share) |
 
 ### The city's layout, round by round
 
