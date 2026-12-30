@@ -57,13 +57,16 @@ PARAMS = dict(
     LOTTERY_2024=True,           # lottery tickets at the national level, with small prizes paid in stores (lottery.py)
     ONE_PLACE=True,              # nobody in two places at once, no caregiver's shopping after closing, no own car where there is none (oneplace.py)
     SSI_PAY_OFFSET=True,         # SSI falls by half of pay above $65 a month, instead of ending only at the limit
+    MONEY_FITS=False,            # household money that fits together (moneyfits.py): waits in NEXT_RUN below
     # left out of the rebuilds
     LATE_BY_LOAN=False,          # late fees on loans from the NY Fed's 30+ day flow (gap F-1): a floor, not proposed
 )
 
 # Switches proposed for the next published run go here (simulate.py --next-run, checks.py --flag NEXT_RUN), so they can be tried
 # together before they move into PARAMS.
-NEXT_RUN = dict()
+NEXT_RUN = dict(
+    MONEY_FITS=True,             # savings that pay the investment income, mortgages that follow the loan, pay by place in the home, fewer homes with no income (moneyfits.py)
+)
 
 FULL_CITY_HOUSEHOLDS = 41400    # scale 1.0
 SALES_TAX = 0.07           # combined state+local, estimate; groceries and Rx exempt

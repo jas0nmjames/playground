@@ -5,7 +5,7 @@ from .config import DIST, INTRA, PART_B_PREMIUM, STATE_INCOME_TAX, side_rng
 from .engine import ANY, DAY, EVE, OFFICE, SHOP, LUNCH, MORN
 from .finance import BILL_CAT
 from .carry import bill_missed
-from . import jobs, mapmiles
+from . import jobs, mapmiles, moneyfits
 
 _ctr = itertools.count()
 
@@ -527,6 +527,8 @@ def gen_income(sim, H, q):
             sim.emit(rng.randint(60, 420), "transfer", "income", "child_support_received", head, H, X["x_csdu"], head, channel="automatic",
                      method="ach" if W0.bank is not None else "prepaid", gross=amt, lens=("family_care",), ctx=dict(amt="%.2f" % amt))
         push(q, 60, run)
+    if sim.cfg.get("MONEY_FITS"):
+        moneyfits.paydays(sim, H, q, push)
     # ---------------- tax refunds (tax season)
     if cal["tax_season"] and not H.gq:
         for W in H.wallets:
@@ -554,6 +556,8 @@ def gen_income(sim, H, q):
                 r = rng.random()
                 via = "refund_transfer" if (eitc and r < .24) or r < .05 else ("prepaid" if (W.bank is None or r < .10) else "ach")
                 fees = round(rng.uniform(190, 420) + rng.choice([45, 55, 65]), 2) if via == "refund_transfer" else 0.0
+                if sim.cfg.get("MONEY_FITS") and fees and credit + refund < 2 * fees:      # nobody pays most of a refund to get it a little sooner
+                    via, fees = "prepaid" if W.bank is None else "ach", 0.0
 
                 def run(p=p, W=W, credit=credit, refund=refund, via=via, fees=fees):
                     t = rng.randint(1, 400)
@@ -716,8 +720,10 @@ def gen_bills(sim, H, q):
                         bill_missed(sim.carry, sim, H, bi, W, P, i, amt, fees=rf, how="returned")
                 if kind == "mortgage" and H.escrow and i is not None and sim.rows[i][2] == "bill_payment":
                     tx = round(amt * rng.uniform(.16, .24), 2)
+                    if sim.cfg.get("MONEY_FITS"):
+                        tx = round(min(amt * .7, max(1.0, H.taxes)), 2)
                     sim.emit(t, "tax", "housing", "property_tax_escrow", P, H, P, sim.one("county"), channel="automatic", method="ach", gross=tx, user=0,
-                             related=i, ctx=dict(amt="%.2f" % tx, ins="%.2f" % (amt * .07)))
+                             related=i, ctx=dict(amt="%.2f" % tx, ins="%.2f" % (H.taxes * .38 if sim.cfg.get("MONEY_FITS") else amt * .07)))
             push(q, t, run)
         elif method == "card_auto":
             t = rng.randint(30, 430)
@@ -785,8 +791,10 @@ def gen_bills(sim, H, q):
                                 bill_missed(sim.carry, sim, H, bi, W, P, i, amt, late=lfee)
                 if kind == "mortgage" and H.escrow and i is not None and sim.rows[i][2] == "bill_payment":
                     tx = round(amt * rng.uniform(.16, .24), 2)
+                    if sim.cfg.get("MONEY_FITS"):
+                        tx = round(min(amt * .7, max(1.0, H.taxes)), 2)
                     sim.emit(t, "tax", "housing", "property_tax_escrow", P, H, P, sim.one("county"), channel="automatic", method="ach", gross=tx, user=0,
-                             related=i, ctx=dict(amt="%.2f" % tx, ins="%.2f" % (amt * .07)))
+                             related=i, ctx=dict(amt="%.2f" % tx, ins="%.2f" % (H.taxes * .38 if sim.cfg.get("MONEY_FITS") else amt * .07)))
             push(q, t, run)
         elif method == "check_mail":
             t = sim.slot_soft(P, 6, ((480, 720, 1), (1020, 1260, 1)))

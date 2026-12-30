@@ -184,7 +184,7 @@ def build_finance(sim):
             wages = sum(p.wage for p in grp)
             ben = sum(12 * (p.ss + p.ssi + p.pension + p.ui + p.va + p.inv) for p in grp)
             if gi == 0:
-                ben += 12 * (H.cs + H.tanf)
+                ben += 12 * (H.cs + H.tanf + H.support)
             t = .10 + (.08 if wages > 60000 else 0) + (.07 if wages > 150000 else 0)
             W.net_m = (wages * (1 - t) + ben) / 12.0
             inc = wages + ben
@@ -195,6 +195,8 @@ def build_finance(sim):
                 banked = False
             W.f = math.exp(rng.gauss(MU[st], 1.05) + .30 * H.z)
             W.g = math.exp(rng.gauss(SV[st], 1.3) + .30 * H.z)
+            if H.nest is not None and gi == 0:
+                W.g *= math.exp(.6 * H.nest["lean"])      # families with savings elsewhere keep more in the bank too (SCF 2025; the middle is reset below)
             W.bank = 0.0 if banked else None
             W.savings = 0.0
             a = max(p.age for p in ad)

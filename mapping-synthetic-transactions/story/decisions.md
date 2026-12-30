@@ -227,6 +227,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Claude proposed the marks, wrote the records and read them. People reading the records would be stronger evidence.
 - **Who:** Jason (the table, from sketches; the figures and questions, agreed), Claude (the checks and the marks). **When:** 2026-12-28.
 
+### 2.17 A household's money has to fit together
+- **Milestone:** After the second release; waits for a rebuild of the published days
+- **Decided:** Investment income comes only from savings a household has, a mortgage payment follows the loan and the home's value, pay depends on a person's place in the home, and fewer homes have no income. It is one switch, `MONEY_FITS`, off in the published days and tried on a copy of all 19.
+- **Why:** Jason, December 30: "I want the data to be realistic." The city's totals held up against the Census, but a close look at one household could find a mortgage too small for its debt, or investment income with nothing saved.
+- **Considered:** Leaving the days as they are and listing the flaws in the README, which was done first the same day.
+- **Cost:** The middle mortgage is now 15% under the Census figure (it was 6% under), because the city's middle homes are worth less than the Census's and the payment follows the value. Using the switch means a full rebuild, with all 320 hand-written records done again.
+- **Who:** Jason (to fix it), Build (how). **When:** 2026-12-30. **Source:** [money that fits](../reference/medianville-money-that-fits.md).
+
 ---
 
 ## 3. The viewer: how the day is shown
