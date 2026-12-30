@@ -6026,7 +6026,7 @@ function carDrive(r, path) {
   return MVRoute.Drive(pts, off, { w: 0.3, wk: 1.6, wb: 0.1, v: 1, a: 0.6, lat: 1.6, v0: 0, v1: 0 });
 }
 // one trip to work in so many, the same people all day, so that about 18 are out at the busiest hour; none while the visitor is filtering records
-let workOn = null, workPick = [];
+let workWas = null, workOn = null, workPick = [];
 function boardWork(S) {
   const L = H.legs && H.legs.work; if (!L || !L.length || S.filters.size < Object.keys(H.REC).length) return [];
   if (workOn !== L) { workOn = L; const k = Math.max(1, Math.round(L.length / 2400)); workPick = L.filter((w) => w._who.seed % k === 0); }
@@ -6058,13 +6058,15 @@ function syncTrips(S) {
   const cap = MVMovers.miniCap(), want = new Map(), have = [0, 0, 0], wait = [[], [], []];
   // trips to work and home again (legs.csv, from simulator v3): a few on the board, each standing for many. Their share, at most a fifth, comes out of the cap
   const most = [Math.round(cap * 0.2), Math.ceil(cap * 0.6), cap];
+  // when they have just loaded, or are shown again, the board is picked anew: a full board, with the day paused, would never have a place for them
+  const work = boardWork(S), fresh = work.length > 0 && work !== workWas; workWas = work;
   // At a busy hour more trips are under way than the cap. A figure on the board stays until its trip ends, and a free place goes to the trip that has only
   // just set out (or to the one selected), so cars appear at the kerb they leave from, not partway along a road. No drive on the board takes five minutes
-  [[boardWork(S), 45], [H.movers.walk, 45], [H.movers.car, 5]].forEach(([list, max], k) => {
+  [[work, 45], [H.movers.walk, 45], [H.movers.car, 5]].forEach(([list, max], k) => {
     for (let i = firstAt(list, S.t - 2); i < list.length && list[i]._t <= S.t + max; i++) {
       const r = list[i]; if (k && !S.filters.has(r._vk)) continue;
       const f = 1 - (r._t - S.t) / tripMin(r); if (f < 0 || (f > 1 && !(r._vk === 'fail' && S.t <= r._t + 2)) || !tripPath(r)) continue; // a failed trip stands a moment where it failed
-      if (TRIPS.has(r.record_id)) { want.set(r.record_id, { r, f: Math.min(1, f) }); have[k]++; } else wait[k].push([r.record_id === S.selId ? -1 : f, r, Math.min(1, f)]);
+      if (!fresh && TRIPS.has(r.record_id)) { want.set(r.record_id, { r, f: Math.min(1, f) }); have[k]++; } else wait[k].push([r.record_id === S.selId ? -1 : f, r, Math.min(1, f)]);
     }
   });
   wait.forEach((q, k) => { for (const [, r, f] of q.sort((x, y) => x[0] - y[0])) { if (want.size >= cap || have[k] >= most[k]) break; have[k]++; want.set(r.record_id, { r, f }); } });
