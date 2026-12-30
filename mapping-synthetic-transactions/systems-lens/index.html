@@ -142,7 +142,7 @@ details.more[open] summary::before{transform:rotate(45deg)}
 .btn.backd{margin:8px 0 0 -10px;font-size:13.5px;min-height:32px}
 
 /* what helped (plan 1.4b, decision 4.10): a switch over the whole lens, What hurt / What helped / Both. A helped circumstance
-   wears a green "+" on its layer; its sheet always says who was left out. Layer colours are unchanged (#121). */
+   wears a green "+" on its layer; its sheet says who was left out where the entry has that (most do, decision 4.17). Layer colours are unchanged (#121). */
 .sideseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ctrl);border-radius:12px;padding:3px;gap:2px;margin:0 4px}
 .sideseg button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:600;font-size:13.5px;min-height:38px;padding:4px 6px;border-radius:9px;color:var(--ink2);display:grid;place-items:center;line-height:1.15}
 .sideseg button:hover{background:var(--page)}
@@ -374,7 +374,7 @@ body.phone.embed .app{grid-template-rows:minmax(0,1fr)}
       </section>
       <section class="showsec">
         <h2>Show</h2>
-        <p class="hint">What made life here harder, what helped, or both. Every “helped” says who it left out.</p>
+        <p class="hint">What made life here harder, what helped, or both. Most “helped” entries say who they left out.</p>
         <div class="sideseg" role="group" aria-label="Show circumstances" id="sideseg">
           <button type="button" data-side="hurt" aria-pressed="false">What hurt</button>
           <button type="button" data-side="helped" aria-pressed="false">What helped</button>
@@ -1239,7 +1239,7 @@ function renderHelped(){
   h("span", {class:"ic sq helped", text:"+", "aria-hidden":"true"}, eb);
   h("span", {text:"What helped"}, eb);
   h("h3", {class:"title", text:`What helped on ${BLOCK.name}`}, sh);
-  h("p", {class:"why", style:"margin-top:8px", text:"Programs and places that softened these circumstances. Each one says what it did, with national figures, and who it left out."}, sh);
+  h("p", {class:"why", style:"margin-top:8px", text:"Programs and places that softened these circumstances. Most say what they did, with national figures, and who they left out."}, sh);
   const own = HELPED.filter(x => !placeless(x)), across = HELPED.filter(isDist), city = HELPED.filter(isCity);
   h("h3", {text:`On ${BLOCK.name}`}, sh); rowList(sh, own);
   if(across.length){ h("h3", {text:`Across ${DNAME}`}, sh); rowList(sh, across); }
