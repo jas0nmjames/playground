@@ -1058,6 +1058,24 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** From above, how many failures a place has had needs a closer look or a tap. Recordings made before this show the old flags. Test: tests/viewer/fail-marks.test.cjs.
 - **Who:** Jason: "Notice, then settle", from pictures of six options side by side, and small flags in place of the ×. The sizes, the hours and the limit of two were Claude's. **When:** 2026-12-29.
 
+### 3.112 The viewer is read line by line, and what that fixed
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Before viewer v9's last fixes went to the live site, all of its own code was read line by line and every suspected bug was tried out. What was confirmed is fixed. What would change the design, a settled decision or the published days was left, and asked about.
+- **Rules a visitor can notice:**
+  - **Back and Forward** ([3.104](#3104-the-browsers-back-button-closes-what-is-open)) now cover the feedback form, which keeps its message. Forward opens the map and the phone's Activity panel again, and a reload keeps them open. A link pasted while the city is open goes where it says. The data explorer opens again on the table it was closed on.
+  - **Open details follow the clock.** Moving the timeline counts a household's day, a place or a district again at the new time.
+  - **Figures say what the record says.** A bill paid in part is "Partly done", not "Completed". Something that failed with no money in it shows the time it took, not $0.00. The time a scam or a dispute took no longer counts the wait twice. A tax refund used up by its fee shows nothing coming in.
+  - **Money that leaves town** runs to the county's west edge on the map and in Full scale. It used to end in a residential street in Dunmore.
+  - **An organization's records in the Miniature** end at the building that stands for it, not at another one on the same lot.
+  - **Sound** plays a pluck for each record at everyday speeds and a thud for each failure ([3.7](#37-sound-off-by-default-mix-a)); it had left out most of both.
+  - **On short phones** the zoom, map and turn buttons sit two to a row, so none lies under another. On a phone held sideways, Play and the timeline stay on the screen.
+  - **With no WebGL,** where the map is the page, Find lies on the map and moves it.
+- **In Full scale:** Back up rises straight up, cars pass under the interstate, a busy place's flag settles after its four seconds, and walls, fences and cornices that shared a surface no longer flicker. **In the Miniature,** the picture stays sharp and keeps its shadows while paused.
+- **Why:** Pull requests 326 to 329 changed much of the page in one day. One of them had left every choice in Flows and View settings impossible to click, and no test noticed, because the tests set those choices by script.
+- **Left alone:** the published days; walking by drag ([3.95](#395-on-the-street-one-finger-walks)); how much of a part-paid bill counts as money moved ([3.106](#3106-the-explorer-counts-money-and-unpaid-work-the-way-the-city-does)); the sound mix in Full scale.
+- **Cost:** After a reload inside the data explorer, closing it can leave one press of Back that does nothing. Checked in Chromium only: not in Safari or Firefox, on a real phone, or with a screen reader. Tests: the `shell-*`, `explorer-tables`, `lens-keeps`, `full-camera`, `full-traffic`, `mini-upkeep`, `mapsheet-use`, `flags-and-plan`, `find-no3d` and `sound-rate` files in tests/viewer.
+- **Who:** Jason asked for the read and for thoroughness; the fixes were Claude's. **When:** 2026-12-30.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
