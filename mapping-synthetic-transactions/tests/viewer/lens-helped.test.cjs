@@ -1,6 +1,6 @@
 // What helped in the systems lens (plan 1.4b, decision 4.10): the What hurt / What helped / Both switch. Both is the
 // default; What helped lists the block's own entries and the citywide ones, each green "+" on its layer, and a helped
-// sheet always says who was left out and what it is set beside; What hurt hides what helped. Every block has an entry.
+// sheet says who was left out (where the entry has it) and what it is set beside; What hurt hides what helped. Every block has an entry.
 const assert = require('assert');
 const { chromium, serve, open } = require('./helper.cjs');
 

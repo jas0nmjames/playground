@@ -154,9 +154,9 @@ export default {
     if (!row && Rh() < 0.4) box(fine, T, -hu, d * 0.2, h, 1.2, 1.8, 0.3, rgb('#6c7c88'), 7, 255, { topC: rgb('#6c7c88') });
   },
 
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     const mine = list.filter((b) => b.era_kit === 'pelham' && b.h);
-    const foots = list.filter((b) => b.h).map((b) => { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, hw: b.w / 2, hd: b.d / 2, r: Math.hypot(b.w, b.d) / 2, id: b.building_id }; });
+    const foots = [...list, ...near].filter((b) => b.h).map((b) => { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, hw: b.w / 2, hd: b.d / 2, r: Math.hypot(b.w, b.d) / 2, id: b.building_id }; });
     const inFoot = (o, x, z, m) => { const dx = x - o.x, dz = z - o.z, u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; return Math.abs(u) <= o.hw + m && Math.abs(v) <= o.hd + m; };
     const hitsOther = (x, z, id, m) => foots.some((o) => o.id !== id && Math.abs(o.x - x) < o.r + 8 && Math.abs(o.z - z) < o.r + 8 && inFoot(o, x, z, m));
     // does the rectangle u0..u1 x v0..v1 (in b's frame) touch any other building or a road? sampled on a 7 x 3 grid

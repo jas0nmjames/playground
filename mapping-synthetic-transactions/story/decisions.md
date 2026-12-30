@@ -1095,6 +1095,27 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Pictures and recordings made before this show the older totals.
 - **Who:** Jason, by choosing between two options for each, after the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)) raised them. **When:** 2026-12-30.
 
+### 3.114 In Full scale you hear the place you stand in
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Sound in Full scale follows the camera, and there is more of it than in the Miniature. Until now it kept whatever mix the Miniature's zoom had left, on a street or 4 km up. Now:
+  - **What moves near you** is heard one by one: the six nearest cars and buses on your street, each on its own side and fading as it goes, a bus letting go of its air as it stops, and the steps of the three people nearest you.
+  - **Where you are** sets the rest: the streets around by their kind, a fast road from up to 1.6 km off, the river or the creek, leaves, wind, and voices where people are out.
+  - **When it is** counts too: birds sing most at the day's own sunrise, cicadas buzz on a summer afternoon, crickets after dark, and none of them in January. A storm brings wind and snow muffles the street.
+  - **How high you are:** clear and close on the street, dull and distant from above.
+  - **Records** sound from where they happen, the near ones louder. Every one is still heard ([3.7](#37-sound-off-by-default-mix-a)).
+- **Why:** Jason expected Full scale to sound richer than the Miniature, since you stand in it.
+- **How:** `city/ear.js` works out what is around the camera from the city plan and the date; `sound.js` makes the sounds, still all in the browser with no recordings. How busy the day is still comes from its records. The levels themselves are a look, like the background crowd's ([3.68](#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)): no source says how loud a street is, and nothing counts them.
+- **Unchanged:** Sound starts off. The background never speeds up with playback: from 10× up, single cars blend into it. The Miniature's mix is the same, except that its birds now follow the day's own sunrise, and another day's traffic is picked up when you change the day.
+- **Cost:** Balanced by measurement, not by ear: the levels were compared in rendered clips from 13 places.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). Claude chose the sounds. **When:** 2026-12-30.
+
+### 3.115 Streets keep clear of the building across a section's edge
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Full scale draws the city in 300 m sections, and a building belongs to the section its middle is in. The lamps, back yards, back walls, fences and sheds of one section now also keep clear of the buildings that stand just across its edge. Before, they could end up inside one: 128 buildings had something of the next section's in them. Nine still do, all of them a tree's crown against a wall or flat ground cover, which happens within a section too.
+- **How:** No new plan file was needed. The file that draws the distant city (`far.json`, [3.83](#383-the-far-city-comes-from-one-file)) already lists every building's footprint and is read before any section is drawn, so the order in which sections arrive changes nothing.
+- **Unchanged:** The plan, every building, and Light, which draws none of this.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -1167,6 +1188,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Helps beside the frictions with no switch (A) and a two-column ledger in place of the stack (C), in the wireframe lab `labs/lens-what-helped/`; a separate `helped.json`.
 - **Cost:** Figures are national, not Medianville's, and the sheet says so. The stack is still cramped on phones (a later task).
 - **Who:** Jason. **When:** 2026-12-16.
+- *Revised 2026-12-30:* most helped entries say who was left out, not all, and the lens now says so ([4.17](#417-most-of-what-helped-says-who-it-left-out-and-the-lens-says-most)).
 
 ---
 
@@ -1185,6 +1207,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** Under 700px wide, the lens's stack fills the screen, under one row with the What hurt / What helped / Both switch and a Layers button. The details ride in a bottom sheet that rests at a peek, half or full height. While nothing is picked, the sheet holds the block, layers, loops and key, and "Pick a pattern to trace" is its own card above it, with a named chip for each pattern (Jason, on the preview: one sheet held too much, and the pattern row got in the way of the layers). Picking a pattern, on the stack or a chip, raises the sheet to half. A circumstance opened from the pattern stays at half, with "Back to pattern N", while the stack above shows its layer in the story. Drag the handle, or tap it to step peek, half, full. Layers opens the sheet at the layer list; the loops, the legend and the footnote follow in the sheet. Phones draw the stack cropped to the plates and their names, with no callout column. The sheet stops above the home bar and Safari's bottom toolbar where the browser reports the inset. Wider screens are unchanged.
 - **Why:** Opened over the city on a 390px phone, the stack had about 250 of 844 px, a third or less of the screen, with the tools above and the details below (Jason). Now it has about 650 at the peek and about 300 at half.
 - **Considered:** Tabs for Layers, Stack and Details (A, Jason's first idea) and a Pick / See / Read stepper (C), wireframed at 390px first ([5.6](#56-wireframes-in-the-chat-before-full-renders)).
+- *Revised 2026-12-30:* upright tablets, and windows up to 1,099px that are taller than they are wide, get the sheet too ([4.18](#418-between-a-phone-and-a-laptop-the-lens-fits-the-windows-shape)).
 - **Who:** Jason. **When:** 2026-12-16.
 
 ### 4.13 On laptops, the lens's tools ride in a drawer (Dec 23, 2026)
@@ -1193,6 +1216,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The first-visitor review found the drawing small on laptops. With its three columns, a 1280×800 window drew the stack at 58% of full size, so labels were 7 to 8px. It now draws at 73%, and at 11px or more.
 - **A call made by eye:** The drawer went through four mock-ups. Jason saw that blank color squares on a side rail looked unrefined, that icons with names on the rail repeated the names already beside the stack, and that icons on the stack itself felt clunky but worked in the open drawer. Each call took something off the page, and the last one left the stack with its slim color bars and names, and nothing else. A build that shrank the stack to fit beside the open drawer was tried and dropped: Jason preferred the overlap, because the lens itself looks larger.
 - **Considered:** An icon rail beside the stack (letters, icons, or icons with names); opening one layer at a time up close; larger type alone.
+- *Revised 2026-12-30:* tablets on their side, and windows from 700px that are wider than they are tall, get the drawer too ([4.18](#418-between-a-phone-and-a-laptop-the-lens-fits-the-windows-shape)).
 - **Who:** Jason. **When:** 2026-12-23.
 
 ### 4.14 The 1965–90 suburbs get entries for the whole district, and a mixed story
@@ -1219,6 +1243,21 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** In Full scale the lens opens beside the record ([4.15](#415-in-full-scale-the-lens-opens-beside-the-live-city)), so a visitor can see both. Changing the records instead would renumber them and void the 320 hand-written texts.
 - **Tests:** The simulator reads a block's `select` and each pattern's `match`, never the words. `test_blocks.py` and `test_stable_blocks.py` now leave out a pattern's `example`, which is text for the lens; everything the tagger reads is still compared with every published day.
 - **Who:** Claude checked and proposed; Jason reviews the wording. **When:** 2026-12-29.
+
+### 4.17 Most of what helped says who it left out, and the lens says "most"
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** The lens said every "helped" entry says who it left out. Four don't: Larkin's church savings circles and its new arrivals after 1965, Dunmore's state help with Medicare premiums, and the church ride lists at Route 9. The lens and the pages for agents now say "most". The entries themselves are unchanged.
+- **Considered:** Writing the missing lines.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
+
+### 4.18 Between a phone and a laptop, the lens fits the window's shape
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** From 700 to 1,099px wide, a window taller than it is wide gets the phones' layout, a full stack over a bottom sheet ([4.12](#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). One wider than it is tall gets the laptops', a stack beside its details with the tools in a drawer ([4.13](#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026)). Turning a tablet changes the layout and keeps what was picked. The callout cards need 990px; narrower windows draw the layers without them, larger, and the details lead to the same circumstances, as on phones. Type stays at 11px or more. A phone held sideways has too little height for six layers, so its stack scrolls under the buttons.
+- **Why:** These sizes were the last with the first layout: tools, stack and details as three strips, one above the other, each scrolling on its own. On a tablet held sideways over the city the stack's strip showed about one of the six layers.
+- **Fixed with it:** Over the city on a 1,280px laptop, the note "One layer shown" lay on top of "What hurt". It now goes under the buttons.
+- **Considered:** The phones' layout for both shapes; leaving the strips.
+- **Unchanged:** Phones under 700px and windows from 1,600px.
+- **Who:** Jason, from pictures of the options side by side. **When:** 2026-12-30.
 
 ## 5. Data access and the repo
 

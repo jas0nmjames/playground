@@ -216,9 +216,9 @@ const OWN_ENTRY = /^(ashby|brookfield|everett)-[ABC]$/;
 export default {
   porchSkip: (b) => b.kind === 'house' && OWN_ENTRY.test(b.model || ''),
   building(fine, cars, b, rec, county) { if (b.era_kit === 'fox' && b.kind === 'house' && rec.house && fine) house(fine, b, rec, county); },
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     if (!fine || !county || !list.some((b) => b.era_kit === 'fox' && b.kind === 'house')) return;
-    const blocked = neighbours(list);
+    const blocked = neighbours([...list, ...near]);
     for (const b of list) { const Y = YARD.get(b.building_id); if (Y) { YARD.delete(b.building_id); yard(fine, b, Y, blocked, county); } }
     lights(fine, list, cx, cz, county);
   },
