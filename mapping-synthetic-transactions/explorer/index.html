@@ -836,12 +836,12 @@ html.embed .ext, html.embed nav.site { display:none; }
       catFacet(HH, 'household_type', 'type', 'Household type', { lab: hhType }),
       arrFacet(sizeArr, ['1 person', '2 people', '3 people', '4 people', '5 people', '6 or more'], 'size', 'Size', { fixed: true }),
       arrFacet(incArr, incBands.map((b) => b[2]), 'income', 'Annual income', { fixed: true }),
-      arrFacet(cover, ['Could cover $400', "Couldn't cover $400"], 'cover', 'A $400 emergency', { fixed: true }),
+      arrFacet(cover, ['Likely to cover $400', 'Might not cover $400'], 'cover', 'A $400 emergency', { fixed: true }),
       catFacet(HH, 'housing_tenure', 'tenure', 'Housing'),
       catFacet(HH, 'banked_status', 'banked', 'Banking'),
       catFacet(HH, 'internet_at_home', 'internet', 'Internet at home'),
       catFacet(HH, 'primary_language', 'lang', 'Primary language'),
-      tagFacet(D.split(HH, 'notes', noteClean), 'notes', 'Circumstances', (t) => (t === 'could_not_cover_$400_from_cash_or_equivalent' ? "Couldn't cover $400 from cash" : human(t))),
+      tagFacet(D.split(HH, 'notes', noteClean), 'notes', 'Circumstances', (t) => (t === 'could_not_cover_$400_from_cash_or_equivalent' ? 'Might not cover $400 from cash' : human(t))),
     ];
     const ledOut = new Float64Array(HH.n); if (L) for (let i = 0; i < HH.n; i++) ledOut[i] = HH.led[i] >= 0 ? L.v('outflows', HH.led[i]) : NaN;
     V.households = {
@@ -864,7 +864,7 @@ html.embed .ext, html.embed nav.site { display:none; }
         for (const i of idx) { if (HH.nfail[i]) f++; fe += HH.fees[i]; inc.push(hc.annual_income.v[i]); if (cover[i] >= 0) { covN++; if (cover[i] === 1) cov++; } }
         inc.sort((a, b) => a - b); const med = inc.length ? inc[Math.floor(inc.length / 2)] : NaN;
         return [['Households', fmt(idx.length), ''], ['Median income', usd0(med), ''], ["Something didn't work", pct(f, idx.length), fmt(f) + ' households', 'bad'],
-          ["Couldn't cover $400", pct(cov, covN), ''], ['Fees today', usdC(fe), ''], ['Fees per household', usd(idx.length ? fe / idx.length : NaN), '']];
+          ['Might not cover $400', pct(cov, covN), ''], ['Fees today', usdC(fe), ''], ['Fees per household', usd(idx.length ? fe / idx.length : NaN), '']];
       },
     };
     // ===== people =====
@@ -1524,10 +1524,10 @@ html.embed .ext, html.embed nav.site { display:none; }
       ${kv([['Income sources', esc(s('income_source_mix').split(';').map((x) => { const [k, w] = x.split(':'); return human(k) + (w ? ' ' + Math.round(+w * 100) + '%' : ''); }).join(', '))],
         ['Housing', esc(human(s('housing_tenure')))], ['Housing cost', usd0(num('monthly_housing_cost')) + ' a month'], ['Banking', esc(human(s('banked_status')))],
         ['Vehicles', fmt(num('vehicles'))], ['Internet at home', esc(human(s('internet_at_home')))], ['Primary language', esc(s('primary_language'))]])}
-      ${notes.length ? `<div class="tags" style="margin-top:10px">${notes.map((t) => `<span class="tag">${esc(t === 'could_not_cover_$400_from_cash_or_equivalent' ? "Couldn't cover $400 from cash" : human(t.replace('=', ': ')))}</span>`).join('')}</div>` : ''}
+      ${notes.length ? `<div class="tags" style="margin-top:10px">${notes.map((t) => `<span class="tag">${esc(t === 'could_not_cover_$400_from_cash_or_equivalent' ? 'Might not cover $400 from cash' : human(t.replace('=', ': ')))}</span>`).join('')}</div>` : ''}
       ${l >= 0 ? `<h3 class="sec">Money today</h3>${kv([['Opened the day with', usd(lv('open_net'))], ['Closed the day with', usd(lv('close_net'))], ['Money in', usd(lv('inflows'))], ['Money out', usd(lv('outflows'))],
         ['Checking', usd(lv('open_checking')) + ' → ' + usd(lv('close_checking'))], ['Cash', usd(lv('open_cash')) + ' → ' + usd(lv('close_cash'))], ['Savings', usd(lv('close_savings'))], ['Card debt', usd(lv('close_card_debt'))],
-        ['SNAP balance', lv('snap_open') > 0 || lv('snap_close') > 0 ? usd(lv('snap_open')) + ' → ' + usd(lv('snap_close')) : ''], ['Could cover $400', esc(human(L.s('could_cover_400_emergency', l)))], ['Reconciles', esc(human(L.s('reconciles', l)))]])}` : ''}
+        ['SNAP balance', lv('snap_open') > 0 || lv('snap_close') > 0 ? usd(lv('snap_open')) + ' → ' + usd(lv('snap_close')) : ''], ['Likely to cover $400', esc(human(L.s('could_cover_400_emergency', l)))], ['Reconciles', esc(human(L.s('reconciles', l)))]])}<p class="muted">“Likely to cover $400” is an estimate, set so that 63% of adults could pay a surprise $400 bill from cash or its equivalent, as in the Federal Reserve’s survey. It takes a few thousand dollars on hand, because money in the bank is often already spoken for, or $400 free on a card paid in full.</p>` : ''}
       <h3 class="sec">Who lives here</h3>${members.map((p) => partyBtn(D.per.s('person_id', p), D.personShort(p), human(D.per.s('relationship_to_head', p)) + ' · ' + D.per.s('person_id', p))).join('') || '<p class="muted">No members listed.</p>'}
       <h3 class="sec">Today: ${fmt(own.length)} records${helped.size ? `, and help from others` : ''}</h3>
       ${kv([["Didn't work", fmt(HH.nfail[h])], ['Fees', usd(HH.fees[h])], ['Unpaid work', mins(HH.unpaid[h])]])}

@@ -392,6 +392,13 @@ The research came in four rounds, and the [About page](https://medianville.jason
 - SSI goes to 448 people in homes with more than $60,000 a year, mostly because of other adults' income.
 - 811 trips run 60 miles or more there and back. The longest is 82.
 - `time_minutes` counts the wait but not the travel.
+- Investment income is drawn apart from savings, and no record pays it out. It is about 9% of household income. Of the 11,100 households with more than $2,000 a year of it, 1,181 have no retirement account and under $1,000 in savings.
+- Mortgage payments don't follow the home's value: about 2,860 of 16,316 are too low for what is owed.
+- Households with three or more workers earn about 27% more than real ones (median $224,264).
+- 1,535 households (3.7%) have no income at all; nationally it is about 1.4%.
+- `could_cover_400_emergency` is `no` for many households holding more than $400. The simulator sets the bar at $3,370, or $400 free on a card paid in full, so that 63% of adults pass, as in the Federal Reserve's survey. Read it across a group, not for one household.
+
+The last five come from a check of the city's incomes on December 30, 2026 against the [American Community Survey's 2024 public-use files](https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/), carried to 2027 dollars with an estimated 11% growth. City-wide, incomes hold up: the median household has $88,473, against about $90,000.
 
 The [close reading](story/05-more-time/medianville-v2-close-reading.md) of the earlier days found most of these; the rebuild fixed the rest of its list.
 
