@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One family, one day of transactions · Medianville</title>
-<meta name="description" content="A nurse, a hotel housekeeper and their two children, on an ordinary Wednesday in Medianville, a simulated American city. Synthetic data built from real research; no real people.">
+<meta name="description" content="An administrative assistant, an insulation installer and their three children, on an ordinary Wednesday in Medianville, a simulated American city. Synthetic data built from real research; no real people.">
 <link rel="canonical" href="https://medianville.jasonjames.works/one-day/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="One family, one day of transactions">
-<meta property="og:description" content="Follow a nurse, a hotel housekeeper and their two children through an ordinary Wednesday in Medianville, a simulated American city. No real people.">
+<meta property="og:description" content="Follow an administrative assistant, an insulation installer and their three children through an ordinary Wednesday in Medianville, a simulated American city. No real people.">
 <meta property="og:image" content="https://medianville.jasonjames.works/one-day/preview.jpg">
 <meta property="og:image:width" content="1800">
 <meta property="og:image:height" content="945">
-<meta property="og:image:alt" content="6:21 p.m. in a simulated city. Card declined: $181.45 of groceries. Beside the words, the blocks around the store, seen from above in evening light.">
+<meta property="og:image:alt" content="9:12 a.m. in a simulated city. Card declined: $122.78 of groceries. Beside the words, the blocks around the store, seen from above in morning light.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1B2E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,30 +84,32 @@ h2 { margin-top:6px; font-size:26px; line-height:1.2; font-weight:700; letter-sp
 <header>
   <small>Simulated transactions · no real people</small>
   <h1>One family, one day of transactions</h1>
-  <p>A nurse, a hotel housekeeper and their two children, 7 and 5, in the made-up American city of Medianville</p>
+  <p>An administrative assistant, an insulation installer and their children, 9, 4 and 4. They earn $70,350 a year in Medianville, a made-up American city.</p>
   <button type="button" class="start" hidden>Start from the morning</button>
 </header>
 <main>
-<!-- Seven of household H34597's fourteen records on September 1, 2027, the day the city opens on. tests/viewer/one-day.test.cjs checks each
+<!-- Household H35523's eight records, its whole day, on September 1, 2027, the day the city opens on. tests/viewer/one-day.test.cjs checks each
      against the published day (data-rec, data-t, data-amt, data-out): a rebuilt day that renumbers or changes them fails there. -->
-<ol id="day" data-run="v2-2027-09-01" data-hh="H34597" data-of="14">
-<li class="step" style="--k:#426B9D" data-at="mortgage" data-rec="R0047615" data-t="04:38" data-amt="977.00" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="home-wide.webp"><img data-src="home.webp" alt="A dark street before dawn, with a few lit windows"></picture><noscript><img src="home.webp" alt="A dark street before dawn, with a few lit windows"></noscript>
-  <div class="rec"><div class="top"><i></i>Bill<time datetime="04:38">4:38 a.m.</time></div><h2>$977.00</h2><p>The mortgage goes out automatically, before sunrise.</p></div></li>
-<li class="step" style="--k:#A65300" data-at="coffee" data-rec="R0078247" data-t="07:23" data-amt="5.11" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="fuel-wide.webp"><img data-src="fuel.webp" alt="The gas station and the houses beside it in early sun"></picture><noscript><img src="fuel.webp" alt="The gas station and the houses beside it in early sun"></noscript>
-  <div class="rec"><div class="top"><i></i>Purchase<time datetime="07:23">7:23 a.m.</time></div><h2>$5.11</h2><p>Coffee on the way, at the gas station.</p></div></li>
-<li class="step" style="--k:#1A1A1A" data-at="car-line" data-rec="R0090525" data-t="07:49" data-amt="0.00" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="school-wide.webp"><img data-src="school.webp" alt="The elementary school in morning light"></picture><noscript><img src="school.webp" alt="The elementary school in morning light"></noscript>
-  <div class="rec"><div class="top"><i></i>Unpaid care<time datetime="07:49">7:49 a.m.</time></div><h2>No pay</h2><p>Fifteen minutes in the school car line.</p></div></li>
-<li class="step" style="--k:#4A3198" data-at="school-day" data-rec="R0104703 R0104704" data-t="08:20" data-amt="97.90" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="school-wide.webp"><img data-src="school.webp" alt="The elementary school in morning light"></picture><noscript><img src="school.webp" alt="The elementary school in morning light"></noscript>
-  <div class="rec"><div class="top"><i></i>Public service<time datetime="08:20">8:20 a.m.</time></div><h2>$195.80</h2><p>A school day for two children, paid for by the public.</p></div></li>
-<li class="step" style="--k:#145A33" data-at="tips" data-rec="R0197029" data-t="17:33" data-amt="36.00" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="tips-wide.webp"><img data-src="tips.webp" alt="The family’s neighborhood in late afternoon"></picture><noscript><img src="tips.webp" alt="The family’s neighborhood in late afternoon"></noscript>
-  <div class="rec"><div class="top"><i></i>Income<time datetime="17:33">5:33 p.m.</time></div><h2>$36.00</h2><p>Cash tips from a shift cleaning hotel rooms.</p></div></li>
-<li class="step" style="--k:#BC2F52" data-at="card-declined" data-rec="R0211321" data-t="18:21" data-amt="181.45" data-out="declined"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="store-wide.webp"><img data-src="store.webp" alt="The blocks around the supermarket in evening light"></picture><noscript><img src="store.webp" alt="The blocks around the supermarket in evening light"></noscript>
-  <div class="rec"><div class="top"><i></i>Didn’t go through<time datetime="18:21">6:21 p.m.</time></div><h2>$181.45</h2><p>Card declined for the grocery order. There was not enough in the account.</p></div></li>
-<li class="step" style="--k:#A65300" data-at="credit-card" data-rec="R0211739" data-t="18:23" data-amt="181.45" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="store-wide.webp"><img data-src="store.webp" alt="The blocks around the supermarket in evening light"></picture><noscript><img src="store.webp" alt="The blocks around the supermarket in evening light"></noscript>
-  <div class="rec"><div class="top"><i></i>Purchase<time datetime="18:23">6:23 p.m.</time></div><h2>$181.45</h2><p>The same groceries, put on a credit card instead.</p></div></li>
+<ol id="day" data-run="v2-2027-09-01" data-hh="H35523" data-of="8" data-income="70350" data-checking="117.34">
+<li class="step" style="--k:#A65300" data-at="coffee" data-rec="R0074113" data-t="07:04" data-amt="4.99" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="coffee-wide.webp"><img data-src="coffee.webp" alt="The gas station and the houses beside it in early sun"></picture><noscript><img src="coffee.webp" alt="The gas station and the houses beside it in early sun"></noscript>
+  <div class="rec"><div class="top"><i></i>Purchase<time datetime="07:04">7:04 a.m.</time></div><h2>$4.99</h2><p>Coffee at the gas station, on a credit card.</p></div></li>
+<li class="step" style="--k:#1A1A1A" data-at="drop-off" data-rec="R0085419" data-t="07:39" data-amt="0.00" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="school-wide.webp"><img data-src="school.webp" alt="The elementary school in morning light"></picture><noscript><img src="school.webp" alt="The elementary school in morning light"></noscript>
+  <div class="rec"><div class="top"><i></i>Unpaid care<time datetime="07:39">7:39 a.m.</time></div><h2>No pay</h2><p>Dropping the 9-year-old at school, with an 11-minute wait.</p></div></li>
+<li class="step" style="--k:#4A3198" data-at="pre-k" data-rec="R0098404" data-t="08:15" data-amt="47.50" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="prek-wide.webp"><img data-src="prek.webp" alt="The family’s neighborhood in morning light"></picture><noscript><img src="prek.webp" alt="The family’s neighborhood in morning light"></noscript>
+  <div class="rec"><div class="top"><i></i>Public service<time datetime="08:15">8:15 a.m.</time></div><h2>$47.50</h2><p>A day of pre-K for a 4-year-old, paid for by the public.</p></div></li>
+<li class="step" style="--k:#4A3198" data-at="school-day" data-rec="R0104814" data-t="08:20" data-amt="97.90" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="school-wide.webp"><img data-src="school.webp" alt="The elementary school in morning light"></picture><noscript><img src="school.webp" alt="The elementary school in morning light"></noscript>
+  <div class="rec"><div class="top"><i></i>Public service<time datetime="08:20">8:20 a.m.</time></div><h2>$97.90</h2><p>A day of fourth grade, paid for by the public too.</p></div></li>
+<li class="step" style="--k:#BC2F52" data-at="card-declined" data-rec="R0111628" data-t="09:12" data-amt="122.78" data-out="declined"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="store-wide.webp"><img data-src="store.webp" alt="The blocks around the supermarket in morning light"></picture><noscript><img src="store.webp" alt="The blocks around the supermarket in morning light"></noscript>
+  <div class="rec"><div class="top"><i></i>Didn’t go through<time datetime="09:12">9:12 a.m.</time></div><h2>$122.78</h2><p>Card declined for the week’s groceries. The day began with $117.34 in checking.</p></div></li>
+<li class="step" style="--k:#A65300" data-at="credit-card" data-rec="R0111909" data-t="09:15" data-amt="122.78" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="store-wide.webp"><img data-src="store.webp" alt="The blocks around the supermarket in morning light"></picture><noscript><img src="store.webp" alt="The blocks around the supermarket in morning light"></noscript>
+  <div class="rec"><div class="top"><i></i>Purchase<time datetime="09:15">9:15 a.m.</time></div><h2>$122.78</h2><p>The same groceries, put on a credit card instead.</p></div></li>
+<li class="step" style="--k:#1A1A1A" data-at="pickup" data-rec="R0175345" data-t="15:18" data-amt="0.00" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="pickup-wide.webp"><img data-src="pickup.webp" alt="The elementary school in the afternoon"></picture><noscript><img src="pickup.webp" alt="The elementary school in the afternoon"></noscript>
+  <div class="rec"><div class="top"><i></i>Unpaid care<time datetime="15:18">3:18 p.m.</time></div><h2>No pay</h2><p>Picking up from school, with a 10-minute wait.</p></div></li>
+<li class="step" style="--k:#A65300" data-at="online" data-rec="R0249203" data-t="20:54" data-amt="13.92" data-out="completed"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="home-wide.webp"><img data-src="home.webp" alt="The family’s neighborhood after dark"></picture><noscript><img src="home.webp" alt="The family’s neighborhood after dark"></noscript>
+  <div class="rec"><div class="top"><i></i>Purchase<time datetime="20:54">8:54 p.m.</time></div><h2>$13.92</h2><p>A small online order from home, on the credit card.</p></div></li>
 <li class="step last" style="--k:#0E1B2E" data-at="whole-city"><picture><source media="(min-aspect-ratio: 1/1)" data-srcset="night-wide.webp"><img data-src="night.webp" alt="The neighborhood at night, with lit windows and street lamps"></picture><noscript><img src="night.webp" alt="The neighborhood at night, with lit windows and street lamps"></noscript>
-  <div class="rec"><h2>That was 7 of this family’s 14 transactions.</h2><p>The city has 258,978 that day. <a href="../systems-lens/">See how people’s choices can be shaped by layers of history, policy, money and place.</a></p>
-  <a class="go" href="../#household=H34597">Follow this family in the city</a></div></li>
+  <div class="rec"><h2>Those were this family’s 8 transactions.</h2><p>The city has 258,978 that day. <a href="../systems-lens/">See how people’s choices can be shaped by layers of history, policy, money and place.</a></p>
+  <a class="go" href="../#household=H35523">Follow this family in the city</a></div></li>
 </ol>
 <div class="controls">
   <div class="btns"><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
