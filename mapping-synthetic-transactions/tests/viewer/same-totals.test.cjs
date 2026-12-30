@@ -1,4 +1,4 @@
-// The city and the data explorer give one day the same totals (decision 3.106); a household's Money out is the sum of its rows; Find opens a
+// The city and the data explorer give one day the same totals (decision 3.106), and of a bill still open both count only what was paid (3.113); a household's Money out is the sum of its rows; Find opens a
 // place and a household and goes there; "Follow their day" shows the home and the day from morning to night; the day menu waits for Enter (3.102).
 const assert = require('assert');
 const { chromium, serve, open, waitDay } = require('./helper.cjs');
@@ -8,13 +8,17 @@ const { chromium, serve, open, waitDay } = require('./helper.cjs');
     const ex = (async () => {
       const { page, log } = await open(url, browser); await page.goto(url + 'explorer/#summary'); await page.waitForSelector('.sum .tiles .tile', { timeout: 200000 });
       const t = await page.$$eval('.sum .tiles .tile', (as) => as.map((a) => a.textContent.replace(/\s+/g, ' ').trim()));
-      const raw = await page.evaluate(() => { const R = HX.D.rec; let m = 0, u = 0; for (let i = 0; i < R.n; i++) { m += R.moved[i]; u += R.unpaid[i]; } return { money: m, unpaid: u / 60 }; });
+      const raw = await page.evaluate(() => { const R = HX.D.rec; let m = 0, u = 0; for (let i = 0; i < R.n; i++) { m += R.moved[i]; u += R.unpaid[i]; }
+        const v = (c, i) => R.cols[c].v[i] || 0, oc = R.cols.outcome, open = { n: 0, bill: 0, paid: 0, moved: 0 }; // bills still open and school days missed
+        for (let i = 0; i < R.n; i++) if (!R.fail[i] && ['partial', 'excused'].includes(oc.d[oc.c[i]]) && R.cols.record_type.d[R.cols.record_type.c[i]] !== 'non_monetary_job') { open.n++; open.bill += v('amount_gross', i); open.paid += (/_answered$/.test(R.cols.job_category.d[R.cols.job_category.c[i]]) ? 0 : v('amount_paid_by_user', i)) + v('amount_paid_by_third_party', i); /* an answered dispute moves only what came back */ open.moved += R.moved[i]; }
+        return { money: m, unpaid: u / 60, open }; });
       assert.deepStrictEqual(log.errors, []); await page.context().close(); return { t, raw };
     })();
     const { page, log } = await open(url, browser); await page.goto(url + '?intro=0', { timeout: 180000 }); await waitDay(page); await page.evaluate(() => App.setPlaying(false));
-    const city = await page.evaluate(() => { const n = H.records.length; return { money: H.cum.money[n], fails: H.cum.fails[n], unpaid: H.cum.unpaid[n] / 60 }; });
+    const city = await page.evaluate(() => { const n = H.records.length; let open = 0; H.records.forEach((r, k) => { if (r._vk !== 'fail' && r._vk !== 'unpaid' && (r.outcome === 'partial' || r.outcome === 'excused')) open += H.cum.money[k + 1] - H.cum.money[k]; }); return { money: H.cum.money[n], fails: H.cum.fails[n], unpaid: H.cum.unpaid[n] / 60, open }; });
     const e = await ex; console.log(JSON.stringify(city), JSON.stringify(e.raw), e.t.slice(0, 6).join(' | '));
     assert.ok(Math.abs(city.money - e.raw.money) < 1, 'one figure for money moved'); assert.ok(Math.abs(city.unpaid - e.raw.unpaid) < 0.1, 'and one for unpaid hours');
+    assert.ok(e.raw.open.n > 1000 && e.raw.open.bill > e.raw.open.paid * 2, 'the day has bills still open'); assert.ok(Math.abs(e.raw.open.moved - e.raw.open.paid) < 0.01 && Math.abs(city.open - e.raw.open.paid) < 0.01, 'of a bill still open, only what was paid has moved');
     assert.ok(e.t.some((x) => x.includes(city.fails.toLocaleString('en-US'))), 'and one for what didn’t work');
 
     // Find

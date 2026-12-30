@@ -47,6 +47,15 @@ const { start } = require('./stubs/shell.cjs');
   await page.focus('#scene'); const z = await run(() => { const e = new KeyboardEvent('keydown', { key: '=', ctrlKey: true, bubbles: true, cancelable: true }), was = App.cam.zoom; document.getElementById('scene').dispatchEvent(e); return [e.defaultPrevented, App.cam.zoom === was]; });
   assert.deepStrictEqual(z, [false, true], 'Ctrl and + is left to the browser');
 
+  // ---- a bill still open: only what was paid has moved (decision 3.113), so what nobody has paid is no money out
+  const owed = await run(async () => {
+    const r = H.records.find((q) => q._vk === 'bill' && q.outcome === 'partial' && q.amount_gross > 50 && !q.amount_paid_by_user && !q.amount_paid_by_third_party && q.household_id), k = H.records.indexOf(r), was = App.S.t;
+    App.setPlaying(false); App.seek(1439.9); App.openHouseholdDay(r.household_id); await new Promise((ok) => setTimeout(ok, 300));
+    const row = document.querySelector(`#sheet-body .row[data-id="${r.record_id}"]`), out = [...document.querySelectorAll('#sheet-body .mini-tiles div')].find((d) => /Money out/.test(d.textContent)).textContent;
+    const paid = [...document.querySelectorAll('#sheet-body ul.feed .row .amt')].reduce((a, e) => { const m = /^−\$([\d,]+\.\d\d)/.exec(e.textContent); return a + (m ? +m[1].replace(/,/g, '') : 0); }, 0);
+    const o = { amt: row.querySelector('.amt').firstChild.textContent, said: row.getAttribute('aria-label'), gross: H.fmtMoney(r.amount_gross), moved: H.cum.money[k + 1] - H.cum.money[k], out, paid: H.fmtMoney(paid) }; App.Sheet.closeAll(); App.seek(was); return o; });
+  assert.strictEqual(owed.amt, owed.gross, 'the bill shows its amount, with no minus'); assert.ok(/not paid yet/.test(owed.said), owed.said); assert.strictEqual(owed.moved, 0, 'and adds nothing to Money moved'); assert.ok(owed.out.includes(owed.paid), `Money out is what was paid: ${owed.paid} in ${owed.out}`);
+
   // ---- a home in Full scale whose household the day doesn't have; a building that stands for one place
   await run(() => App.setView('full')); await run(() => App.openHouseholdDay('H99999')); await wait(200); assert.ok(await run(() => App.Sheet.stack.length === 0 || !!document.getElementById('sheet-title').textContent), 'a household that isn’t in the day breaks nothing'); await run(() => App.setView('mini')); assert.strictEqual(await run(() => App.S.view), 'mini');
   assert.deepStrictEqual(t.log.errors, []); await t.stop();

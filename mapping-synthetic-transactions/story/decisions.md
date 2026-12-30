@@ -1019,6 +1019,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The same words gave two numbers, and a careful visitor would trust neither.
 - **Unchanged:** No record changed. Waiting time still has its own tile.
 - **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+- *Revised 2026-12-30:* of a bill still open, only what was paid counts, so September 1 is $132.0M; and unpaid hours do include waiting ([3.113](#3113-money-moved-counts-only-what-was-paid)).
 
 ### 3.107 At street level, record markers follow the flags' rule
 - **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
@@ -1072,9 +1073,19 @@ New decisions go at the end of their section with a date. A reversed decision st
   - **With no WebGL,** where the map is the page, Find lies on the map and moves it.
 - **In Full scale:** Back up rises straight up, cars pass under the interstate, a busy place's flag settles after its four seconds, and walls, fences and cornices that shared a surface no longer flicker. **In the Miniature,** the picture stays sharp and keeps its shadows while paused.
 - **Why:** Pull requests 326 to 329 changed much of the page in one day. One of them had left every choice in Flows and View settings impossible to click, and no test noticed, because the tests set those choices by script.
-- **Left alone:** the published days; walking by drag ([3.95](#395-on-the-street-one-finger-walks)); how much of a part-paid bill counts as money moved ([3.106](#3106-the-explorer-counts-money-and-unpaid-work-the-way-the-city-does)); the sound mix in Full scale.
+- **Left alone:** the published days; walking by drag ([3.95](#395-on-the-street-one-finger-walks)); how much of a part-paid bill counts as money moved (decided the same day, [3.113](#3113-money-moved-counts-only-what-was-paid)); the sound mix in Full scale.
 - **Cost:** After a reload inside the data explorer, closing it can leave one press of Back that does nothing. Checked in Chromium only: not in Safari or Firefox, on a real phone, or with a screen reader. Tests: the `shell-*`, `explorer-tables`, `lens-keeps`, `full-camera`, `full-traffic`, `mini-upkeep`, `mapsheet-use`, `flags-and-plan`, `find-no3d` and `sound-rate` files in tests/viewer.
 - **Who:** Jason asked for the read and for thoroughness; the fixes were Claude's. **When:** 2026-12-30.
+
+### 3.113 Money moved counts only what was paid
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Of a bill still open, only the part paid that day counts as money moved, whoever paid it. A bill nobody has paid yet, such as an invoice due in 45 days, counts nothing, and nor does the school day of a child who was absent. The city's Money moved, the Flows ribbons and every total in the data explorer follow this rule, and so does a household's Money out: a bill it hasn't paid shows its amount with no minus. September 1 goes from $137.7M to $132.0M, and March 3 from $62.7M to $56.2M.
+- **Also decided:** Unpaid hours include time spent waiting, as they always have; the explorer's caption and [3.106](#3106-the-explorer-counts-money-and-unpaid-work-the-way-the-city-does) said they didn't. September 1 stays at 26,368 hours, 988 of them waiting.
+- **Why:** The label says the money moved, and on September 1 more than $5.7M of it had not. Waiting is part of the time unpaid work takes.
+- **Considered:** Keeping the full bill amounts and saying so beside the total; taking waiting out of the hours.
+- **Unchanged:** No record changed. A record still shows its full amount, with what the household and others paid under it.
+- **Cost:** Pictures and recordings made before this show the older totals.
+- **Who:** Jason, by choosing between two options for each, after the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)) raised them. **When:** 2026-12-30.
 
 ## 4. The systems lens
 
