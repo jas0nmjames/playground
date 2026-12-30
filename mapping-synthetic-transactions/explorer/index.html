@@ -653,10 +653,11 @@ html.embed .ext, html.embed nav.site { display:none; }
         if (MVTrust.isLoss(r)) { R.fail[i] = 1; R.failF[i] = 0; }
       }
     }
-    // the same counting rule as the city's Activity panel (decision 3.106), so both give one total: money that didn't go through hasn't moved,
-    // unpaid work moves none, and unpaid hours are the time spent on work that got done, waiting left out
+    // the same counting rule as the city's Activity panel (decisions 3.106 and 3.113), so both give one total: money that didn't go through hasn't moved,
+    // of a bill still open or a school day missed only what was paid has, unpaid work moves none, and unpaid hours are the time spent on work that got done, waiting included
     { const unp = rt.d.indexOf('non_monetary_job'), mins = R.cols.time_minutes.v; if (R.moved === R.cols.amount_gross.v) R.moved = R.moved.slice(); R.unpaid = new Float64Array(n);
-      for (let i = 0; i < n; i++) { const u = rt.c[i] === unp; if (u || R.fail[i]) R.moved[i] = 0; if (u && !R.fail[i]) R.unpaid[i] = mins[i] || 0; } }
+      const open = Uint8Array.from(oc.d, (o) => (o === 'partial' || o === 'excused' ? 1 : 0)), byUser = R.cols.amount_paid_by_user.v, byOther = R.cols.amount_paid_by_third_party.v;
+      for (let i = 0; i < n; i++) { const u = rt.c[i] === unp; if (u || R.fail[i]) R.moved[i] = 0; else if (open[oc.c[i]] && R.trust[i] < 0) R.moved[i] = (byUser[i] || 0) + (byOther[i] || 0); if (u && !R.fail[i]) R.unpaid[i] = mins[i] || 0; } }
     const nar = R.cols.narrative, narHW = Uint8Array.from(nar.d, (s) => (s.startsWith('[detailed]') ? 1 : 0));
     R.hw = new Int32Array(n); for (let i = 0; i < n; i++) R.hw[i] = narHW[nar.c[i]] ? 0 : -1;
     // party labels per dictionary code
@@ -717,7 +718,7 @@ html.embed .ext, html.embed nav.site { display:none; }
 
   // one record as trust.js reads it
   const trustRec = (R, i) => ({ job_category: R.s('job_category', i), outcome: R.s('outcome', i), friction_tags: R.s('friction_tags', i), lens_tags: R.s('lens_tags', i), related_record_id: R.s('related_record_id', i),
-    narrative: R.s('narrative', i), amount_gross: R.v('amount_gross', i), amount_paid_by_third_party: R.v('amount_paid_by_third_party', i) });
+    narrative: R.s('narrative', i), amount_gross: R.v('amount_gross', i), amount_paid_by_user: R.v('amount_paid_by_user', i), amount_paid_by_third_party: R.v('amount_paid_by_third_party', i) });
 
   const workedLab = (t) => (((window.MedianvilleRuns && MedianvilleRuns.WORKED) || []).find((w) => w.id === t) || { label: human(t) }).label;
   // ---------- facets ----------
@@ -1365,7 +1366,7 @@ html.embed .ext, html.embed nav.site { display:none; }
       <p class="lede">Figures for the whole of ${dayLong()}, across all ${fmt(n)} records. Select a bar or row to open the records or households behind it.</p>
       <div class="tiles">
         <div class="tile"><span class="lbl">Records</span><span class="val">${fmt(n)}</span><span class="sub">${fmt(R.cols.job_category.d.length)} kinds of job</span></div>
-        <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span><span class="sub">What didn’t go through is left out</span></div>
+        <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span><span class="sub">Only what was paid that day</span></div>
         <div class="tile bad"><span class="lbl">Didn't work</span><span class="val">${fmt(failN)}</span><span class="sub">${pct(failN, n)} of records: ${failSub(failN, failA)}</span></div>
         <div class="tile bad"><span class="lbl">Households where something didn't work</span><span class="val">${pct(hhFail, hhAll)}</span><span class="sub">${fmt(hhFail)} of ${fmt(hhAll)}</span></div>
         <div class="tile"><span class="lbl">Fees paid</span><span class="val">${usdC(fees)}</span></div>
@@ -1385,7 +1386,7 @@ html.embed .ext, html.embed nav.site { display:none; }
         <div class="card wide"><h3>Didn't work, per hour</h3><p class="cap">Failed attempts, and records that ended declined, abandoned, failed or rescheduled, by the hour they started.</p>${hourChart(hF, true, 'hourfail', 'records that didn\'t work')}</div>
         <div class="card"><h3>Frictions</h3><p class="cap">Records carrying each friction tag. Hours are the time spent on those records, waiting included.</p>
           ${bars(frKeys, (k) => frN[k], (k) => human(fr.tags[k]), (k) => `${fmt(frN[k])}<small>${hrs(frMin[k])}${frFee[k] > 0 ? ' · ' + usdC(frFee[k]) : ''}</small>`, (k) => 'fric:' + k)}</div>
-        <div class="card"><h3>Unpaid work</h3><p class="cap">Hours spent on unpaid jobs by kind. Time waiting is left out, as in the city’s Unpaid hours.</p>
+        <div class="card"><h3>Unpaid work</h3><p class="cap">Hours spent on unpaid jobs by kind, waiting included, as in the city’s Unpaid hours.</p>
           ${bars(unKeys, (k) => unMin[k], (k) => jobLab(jc.d[k]), (k) => hrs(unMin[k]), (k) => 'unpaid:' + k)}
           <h3 style="margin-top:18px">Who else pays</h3><p class="cap">Money paid by third parties (schools, transit, insurers, public programs) on residents' records.</p>
           ${bars(tpKeys, (k) => tpAmt[k], (k) => tp.d[k].replace(/\s*\(.*\)$/, ''), (k) => usdC(tpAmt[k]), (k) => 'payer:' + k)}</div>

@@ -2173,7 +2173,8 @@ window.Intro = (function () {
     if (r._vk === 'service' && !(r.amount_paid_by_user > 0)) return { txt: 'No charge', cls: 'muted', sr: 'no charge to the household' };
     if (r._vk === 'income' && !r.amount_gross) return { n: 0, txt: H.fmtMoney(0), cls: 'muted', sr: 'nothing came in' }; // a refund used up by its fee
     if (r._vk === 'income') return { n: r.amount_gross, txt: H.fmtMoney(r.amount_gross, true), cls: 'in', sr: `plus ${H.fmtMoney(r.amount_gross)}` };
-    const out = r.amount_paid_by_user > 0 ? r.amount_paid_by_user : r.amount_gross;
+    const open = r.outcome === 'partial' || r.outcome === 'excused', out = r.amount_paid_by_user > 0 ? r.amount_paid_by_user : open ? r.amount_paid_by_third_party || 0 : r.amount_gross;
+    if (open && !out && r.amount_gross) return { txt: H.fmtMoney(r.amount_gross), cls: 'muted', sr: `${H.fmtMoney(r.amount_gross)}, not paid yet` }; // a bill still open: the amount, with no minus, since nothing left the household
     // someone else paid all of it (an escrow account, SNAP, an insurer): the amount, with no minus, since nothing left the household
     if (!(r.amount_paid_by_user > 0) && r.amount_paid_by_third_party > 0) return { txt: H.fmtMoney(out), cls: 'muted', sr: `${H.fmtMoney(out)}, paid by ${r.third_party_payer || 'someone else'}` };
     return { n: -out, txt: H.fmtMoney(-out, true), cls: '', sr: `minus ${H.fmtMoney(out)}` };
