@@ -442,7 +442,7 @@ People are drawn at their household's home. Record sheets still name the real di
 
 **Memory.** Each record is a small object; a sheet reads the rest of the record's row from the CSV bytes only when it opens. The whole day used about 180 MB of JavaScript memory in Chromium.
 
-By midnight v3 shows $56.1 million moved, 6,896 failures and 15,650 unpaid hours. The summary's 16,736 hours count all 13,201 non-monetary jobs, while v3 counts the 13,042 that didn't fail.
+By midnight v3 shows $51.6 million moved (of a bill still open, only what was paid: [3.113](story/decisions.md#3113-money-moved-counts-only-what-was-paid)), 6,896 failures and 15,650 unpaid hours. The summary's 16,736 hours count all 13,201 non-monetary jobs, while v3 counts the 13,042 that didn't fail.
 
 ### How the miniature looks
 
