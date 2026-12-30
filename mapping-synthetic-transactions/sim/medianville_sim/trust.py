@@ -16,6 +16,7 @@ Nothing varies by race or by individual district, and no one is described as hav
 """
 import math
 
+from . import moneyfits
 from .config import DIST, side_rng
 
 # ---- card fraud. SHED 2025: 16% of adults a year, 13% to 17% by income (E191); the scale brings the city to 16%.
@@ -116,7 +117,7 @@ def short_pay_people(sim):
     """{pid} of workers whose pay keeps coming up short: a state of a job, so the same people on every date."""
     if getattr(sim, "short_pay", None) is not None:
         return sim.short_pay
-    hourly = lambda p: p.wage / (2080.0 if p.ft else 1040.0)
+    hourly = lambda p: moneyfits.hourly(sim, p) if sim.cfg.get("MONEY_FITS") else p.wage / (2080.0 if p.ft else 1040.0)
     staff = [p for p in sim.persons if p.emp in ("employed_full_time", "employed_part_time") and p.org is not None]
     if not staff:
         sim.short_pay = set()

@@ -386,6 +386,11 @@ T["social_security_deposit"] = k("receive Social Security", ["When my payment da
                                  ["Monthly {kind} benefit: ${gross} gross, ${net} deposited.", "Social Security deposit of ${net}."])
 T["ssi_deposit"] = k("receive SSI", "When my SSI is due, I want it on time, so I can cover the basics.", "Monthly SSI payment.")
 T["pension_payment"] = k("receive my pension", "When the pension is paid, I want it in my account, so I can cover the month.", "Pension deposit; ${net} after withholding.")
+T["retirement_withdrawal"] = k("take money from my retirement account", ["When the withdrawal comes through, I want it in my checking account, so I can use what I saved.",
+                                                                          "When I draw on my retirement savings, I want the right amount to arrive, so I can plan what to spend."],
+                               ["Withdrawal from a retirement account: ${amt}, ${net} after withholding.", "${net} from retirement savings, after tax was held back."])
+T["investment_income"] = k("receive dividends and interest", "When the quarter's dividends and interest are paid, I want them in my checking account, so I can use them.", "Dividends and interest for the quarter, ${amt}.")
+T["regular_family_support"] = k("receive the month's help from family", "When the money my family sends each month arrives, I want it in my account, so I can cover what is due.", "This month's help from family, ${amt}.")
 T["va_compensation_deposit"] = k("receive VA compensation", "When the VA pays, I want the deposit, so I can cover my bills.", "Monthly VA disability compensation.")
 T["unemployment_benefit"] = k("receive unemployment", "When I am out of work, I want my weekly benefit, so I can cover basics while I look.", "Weekly unemployment payment.")
 T["snap_issuance"] = k("receive SNAP benefits", "When my issuance day comes, I want the benefits on the card, so I can do the month's big shop.", "Monthly SNAP loaded for a household of {n}.")

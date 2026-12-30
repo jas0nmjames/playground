@@ -1,6 +1,7 @@
 """City-level events: person-to-person transfers, life events, civic counters and institutions."""
 import math
 from .engine import ANY, DAY, EVE, OFFICE, SHOP
+from .moneyfits import hourly
 from .day_a import push
 from .day_b import errand, online, bus_ride
 from .day_c import go, pois, rround, hand_pay
@@ -132,7 +133,7 @@ def life_events(sim, q):
         par = next((a for a in H.adults if a is not p and a.rel in ("head", "spouse", "unmarried_partner") and not a.inpatient), None)
         if par is not None:
             unpaid = par.works and (par.wsched != "fixed" or par.wage < 45000)
-            lost = round(8 * par.wage / 2080.0, 2) if unpaid else 0.0
+            lost = round(8 * hourly(sim, par), 2) if unpaid else 0.0
             emit(t, "non_monetary_job", "care_and_household", "at_hospital_for_a_birth", par, H, par, main, ben=p, gross=lost, tmin=min(600, 1440 - t), miles=round(sim.dist(H.district, main.district), 1),
                  mode="car" if H.vehicles else "ride_from_family_or_friend", fr=("schedule_volatility",) if lost else (), lens=("family_care", "labor"), related=i,
                  ctx=dict(org=main.name, lost="%.2f" % lost))
@@ -410,7 +411,7 @@ def civic(sim, q):
         matter = rng.choice(["a traffic citation", "a small-claims case", "a child support review", "a custody hearing", "a misdemeanor arraignment", "a probation review", "a debt collection suit", "a name change petition"])
 
         def run(t, miles, mode, tfr, w, P=P, H=H, ct=ct, matter=matter):
-            lost = round(min(4, (45 + w) / 60.0 + 1) * P.wage / 2080.0, 2) if (P.works and P.wsched != "fixed") else 0.0
+            lost = round(min(4, (45 + w) / 60.0 + 1) * hourly(sim, P), 2) if (P.works and P.wsched != "fixed") else 0.0
             emit(t, "non_monetary_job", "civic_legal", "court_appearance", P, H, P, ct, gross=lost, tmin=45 + w, wait=w, miles=miles, mode=mode,
                  outcome=rng.choice(["completed", "completed", "rescheduled"]), fr=tfr + (["schedule_volatility"] if lost else []), ctx=dict(org=ct.name, matter=matter, lost="%.2f" % lost))
         go(sim, q, P, H, ct, 45, ((510, 720, 1.5), (780, 930, 1.0)), run, wait=(20, 160))
