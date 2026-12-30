@@ -4,7 +4,7 @@ Started 2026-11-20. One place for the decisions behind the project, gathered fro
 
 **Each entry:** what was decided, why, what else was considered, and what it costs. **Who** says whose call it was: *Jason* (his direction or choice), *Build* (a method choice Claude made while building, recorded in the build notes), or *Jason, on a proposal* (Claude proposed it and Jason chose it). **Source** is the project doc that records it. **Milestone** is the chapter of [the story](README.md) the decision belongs to, by the date it was made or first shipped. Project docs written before the rename keep the old name, Halvern, in their file names; the ones copied into `reference/` were renamed with the city on 2026-11-20.
 
-New decisions go at the end of their section with a date. A reversed decision stays in the log, marked *Superseded* with a pointer to the new entry.
+New decisions go at the end of their section with a date. A reversed decision stays in the log, marked *Superseded* with a pointer to the new entry. When a decision starts with something Jason noticed, or settles a design question from a lab, wireframes or sketches, it also gets a row in [Made by eye](made-by-eye.md), in the same pull request.
 
 ---
 

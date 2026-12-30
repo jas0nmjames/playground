@@ -192,7 +192,7 @@ This is what I'd like to do with it next, in no particular order:
 
 ## History
 
-The work is told as milestones, each with its own chapter in [the story](story/). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3 to v9) name tags and archive folders; milestones (M1 to M9) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
+The work is told as milestones, each with its own chapter in [the story](story/). How I directed the design, from labs and wireframes to the final picks, and what I noticed by using the city are in [Made by eye](story/made-by-eye.md). Two axes ([decision 5.8](story/decisions.md#58-two-axes-viewer-versions-and-milestones)): viewer versions (v1, v3 to v9) name tags and archive folders; milestones (M1 to M9) are the plan and the story, and the table maps one to the other. Data runs keep their own version numbers.
 
 | Milestone | Shipped as | Viewer | Data run | Data plan phases |
 |---|---|---|---|---|
