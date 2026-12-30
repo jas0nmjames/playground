@@ -34,9 +34,15 @@
   });
   const WAITS = [1000, 2000, 4000, 8000, 15000, 15000]; // six tries in a row that bring nothing, about 45 seconds, and it asks
   const fatal = (e) => Object.assign(e instanceof Error ? e : new Error(String(e)), { fatal: true });
-  // a small file whose connection dropped (fetch and its body readers throw a TypeError for that) is asked for again; any other answer stands
-  async function again(job, tries = 3) {
-    for (let k = 0; ; k++) { try { return await job(); } catch (e) { if (!(e instanceof TypeError) || k >= tries || !/^http/.test(location.protocol)) throw e; await pause(WAITS[k]); } }
+  // a small file whose connection dropped (fetch and its body readers throw a TypeError for that), or brought no answer in `secs` (the job hands the
+  // signal to its fetch), is asked for again; any other answer stands
+  const dropped = (e) => e instanceof TypeError || !!(e && e.name === 'AbortError');
+  async function again(job, tries = 3, secs = 30) {
+    for (let k = 0; ; k++) {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), secs * 1000);
+      try { return await job(ctl.signal); } catch (e) { if (!dropped(e) || k >= tries || !/^http/.test(location.protocol)) throw e; } finally { clearTimeout(t); }
+      await pause(WAITS[k]);
+    }
   }
   // A large file, handed on as it arrives. A connection that drops, ends early or goes quiet is tried again from the byte it reached.
   //   o.bytes        its size, when the server doesn't say
@@ -63,7 +69,7 @@
         let skip = 0;
         if (got) {
           const m = res.status === 206 && /^bytes (\d+)-\d+\/(\d+)$/.exec(res.headers.get('content-range') || '');
-          if (m && +m[1] === got && +m[2] === total && et === tag) { /* the rest of the same file */ }
+          if (m && +m[1] === got && (!total || +m[2] === total) && et === tag) total = +m[2]; // the rest of the same file
           else if (res.status === 200 && same) skip = got; // the whole file again, unchanged: pass over what is already here
           else { got = 0; o.start(); if (res.status === 206) throw Object.assign(new Error('the file changed'), { zero: true }); }
         }
@@ -89,17 +95,20 @@
   const mb = (n) => (n / 1e6).toFixed(1);
   const progress = (got, total) => (total > got ? `${mb(got)} of ${mb(total)} MB` : `${mb(got)} MB`);
 
+  // a day built again keeps its file name, and the browser keeps a file for a day (_headers): its address says which build it is, so that the records
+  // and what is laid over them always come from the same one
+  const stamp = (sha) => (sha ? '?v=' + String(sha).slice(0, 12) : '');
   // bases: where the project root is from this page, tried in order ('' for the root page, '../' for a subfolder)
   // o.must: a list that a dropped connection kept away is an error, not a page without a list (which plays the zip it was built with)
   async function resolve(bases, o = {}) {
     const want = new URLSearchParams(location.search).get('run');
     for (const base of bases) {
       let man = null;
-      try { man = await again(async () => { const res = await fetch(base + 'data/runs/manifest.json', { cache: 'no-cache' }); return res.ok ? res.json() : null; }); }
-      catch (e) { if (o.must && e instanceof TypeError && /^http/.test(location.protocol)) throw new Error('the list of days did not load'); /* else try the next place */ }
+      try { man = await again(async (signal) => { const res = await fetch(base + 'data/runs/manifest.json', { cache: 'no-cache', signal }); return res.ok ? res.json() : null; }); }
+      catch (e) { if (o.must && dropped(e) && /^http/.test(location.protocol)) throw new Error('the list of days did not load'); /* else try the next place */ }
       if (!man || !Array.isArray(man.runs) || !man.runs.length) continue;
       const run = man.runs.find((r) => r.id === want) || man.runs.find((r) => r.id === opens(man)) || man.runs[man.runs.length - 1];
-      return { base, manifest: man, run, url: base + run.path, asked: want, found: !want || run.id === want };
+      return { base, manifest: man, run, url: base + run.path + stamp(run.sha256), asked: want, found: !want || run.id === want };
     }
     return null;
   }
@@ -132,20 +141,24 @@
     let lastKey = '', held = false, hint = null;
     const hold = (on) => {
       held = on;
-      if (on && !hint) { hint = doc.createElement('span'); hint.setAttribute('role', 'status'); hint.style.cssText = 'position:fixed;z-index:80;padding:6px 10px;border-radius:8px;background:#0E1B2E;color:#fff;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;'; doc.body.appendChild(hint); }
-      if (hint) { const b = select.getBoundingClientRect(); hint.style.left = Math.max(8, b.left) + 'px'; hint.style.top = b.bottom + 6 + 'px'; hint.style.display = on ? '' : 'none'; hint.textContent = on ? select.selectedOptions[0].textContent + ': press Enter to open this day' : ''; }
+      if (on && !hint) { hint = doc.createElement('span'); hint.setAttribute('role', 'status'); hint.style.cssText = 'position:fixed;z-index:80;padding:6px 10px;border-radius:8px;background:#0E1B2E;color:#fff;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none;max-width:calc(100vw - 16px);box-sizing:border-box;'; doc.body.appendChild(hint); }
+      if (!hint) return;
+      const b = select.getBoundingClientRect(); hint.style.left = '8px'; hint.style.top = b.bottom + 6 + 'px'; hint.style.display = on ? '' : 'none'; hint.textContent = on ? select.selectedOptions[0].textContent + ': press Enter to open this day' : '';
+      hint.style.left = Math.max(8, Math.min(b.left, doc.documentElement.clientWidth - hint.offsetWidth - 8)) + 'px'; // inside the window
     };
     select.addEventListener('pointerdown', () => { lastKey = ''; });
     select.addEventListener('keydown', (e) => {
       if (held && e.key === 'Enter') { e.preventDefault(); hold(false); go(); return; }
       if (held && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); select.value = sel.run.id; hold(false); return; }
-      lastKey = e.key;
+      lastKey = e.key === ' ' || e.key === 'F4' || (e.altKey && /^Arrow(Up|Down)$/.test(e.key)) ? '' : e.key; // these open the list, whose own Enter chooses
     });
     select.addEventListener('blur', () => { if (held) { select.value = sel.run.id; hold(false); } lastKey = ''; });
     select.addEventListener('change', () => {
       if (lastKey && lastKey !== 'Enter' && !/Mac|iP(hone|ad|od)/.test(navigator.platform || '')) { hold(select.value !== sel.run.id); return; }
       go();
     });
+    // Back to a page the browser kept: its day is the open one again, whatever was chosen on the way out
+    addEventListener('pageshow', (e) => { if (e.persisted) { select.value = sel.run.id; hold(false); } });
     const go = () => {
       const u = new URL(location.href);
       if (select.value === opens(sel.manifest)) u.searchParams.delete('run'); else u.searchParams.set('run', select.value);
@@ -178,7 +191,7 @@
     // a sidecar lays over the one zip it was made from (tags_for is that zip's sha256); any other zip keeps its own tags
     if (!sel || !sel.run || !sel.run.tags || !sel.manifest.block_households || sel.run.tags_for !== sel.run.sha256) return null;
     try {
-      const text = (u) => again(async () => { const r = await fetch(sel.base + u, { cache: 'no-cache' }); return r.ok ? r.text() : null; });
+      const text = (u) => again(async (signal) => { const r = await fetch(sel.base + u, { cache: 'no-cache', signal }); return r.ok ? r.text() : null; });
       const [a, b] = await Promise.all([text(sel.run.tags), text(sel.manifest.block_households)]);
       if (a == null || b == null) return null;
       const households = new Map();
@@ -187,5 +200,5 @@
     } catch (e) { return null; }
   }
 
-  window.MedianvilleRuns = { WORKED, resolve, opens, picker, carry, dateLabel, optionLabel, parseTags, loadTags, again, readFile, progress };
+  window.MedianvilleRuns = { WORKED, resolve, opens, picker, carry, dateLabel, optionLabel, parseTags, loadTags, again, stamp, readFile, progress };
 })();

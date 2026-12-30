@@ -23,7 +23,7 @@ const only = process.argv[2]; // 'node': the first part alone
   const { srv, url } = await serve(); const browser = await chromium.launch();
   try {
     const load = async (run, opts) => { // the day's look needs the manifest only, so the day's records are not downloaded here
-      const o = await open(url, browser, { width: 700, height: 450, throttle: false, ...opts }); await o.page.route('**/*.zip', (rt) => rt.fulfill({ status: 404, body: '' }));
+      const o = await open(url, browser, { width: 700, height: 450, throttle: false, ...opts }); await o.page.route('**/*.zip*', (rt) => rt.fulfill({ status: 404, body: '' }));
       await o.page.goto(url + '?intro=0' + (run ? '&run=' + run : '')); await o.page.waitForFunction(() => window.App && App.dayIso && App.views && App.views.mini, null, { timeout: 60000 }); await o.page.waitForTimeout(1500); return o;
     };
     const full = (p, q) => p.evaluate(async (q) => { App.setPlaying(false); App.seek(720); await import('./city/fullscale.js'); const v = window.FullView; v.mount(document.getElementById('L-full')); App.views.full = v; await App.setView('full'); await v.load(); v.autoQuality = false; v.setQuality(q); const [x, z] = MVPlan.districts.D3.centre; v.setCam({ x, z, h: 150, heading: 0.3 }); for (let i = 0; i < 120 && v._state().detail.length < 3; i++) await new Promise((r) => setTimeout(r, 500)); await new Promise((r) => setTimeout(r, 1000)); return v._day(); }, q);

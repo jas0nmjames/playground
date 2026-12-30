@@ -289,7 +289,7 @@
       const ty = tyMap.get(R.str(cTy)) ?? 12, oc = cOut < 0 ? 0 : ocMap.get(R.str(cOut)) ?? 0;
       D.type[i] = ty; D.out[i] = oc;
       const cs = R.str(cCat); let ci = catMap.get(cs); if (ci === undefined) { ci = D.cats.length; D.cats.push(cs); catMap.set(cs, ci); } D.cat[i] = ci;
-      let g = cG < 0 ? 0 : R.num(cG); if (!g) g = (cU < 0 ? 0 : R.num(cU)) + (c3 < 0 ? 0 : R.num(c3));
+      let g = cG < 0 || R.fe[cG] <= R.fs[cG] ? NaN : R.num(cG); if (g !== g) g = (cU < 0 ? 0 : R.num(cU)) + (c3 < 0 ? 0 : R.num(c3));
       D.amt[i] = g; D.paid[i] = cU < 0 ? g : R.num(cU); D.mins[i] = cMin < 0 ? 0 : R.num(cMin);
       if (cNar >= 0) { const st = R.fs[cNar]; if (bytes[st] === 91 && bytes[st + 1] === 100 && bytes[st + 2] === 101) D.hand[i] = 1; }
       if (cId >= 0) { if (!i) firstId = R.str(cId); lastId = R.str(cId); }
@@ -393,7 +393,7 @@
     const run = sel && sel.run;
     if (!run || !run.legs || (run.legs_for && run.legs_for !== run.sha256)) return null;
     const t0 = performance.now();
-    let bytes = await window.MedianvilleRuns.again(async () => { const res = await fetch(sel.base + run.legs); if (!res.ok) throw new Error('legs: the server answered ' + res.status); return new Uint8Array(await res.arrayBuffer()); }); const t1 = performance.now();
+    let bytes = await window.MedianvilleRuns.again(async (signal) => { const res = await fetch(sel.base + run.legs + window.MedianvilleRuns.stamp(run.legs_sha256 || run.sha256), { signal }); if (!res.ok) throw new Error('legs: the server answered ' + res.status); return new Uint8Array(await res.arrayBuffer()); }, 3, 300); const t1 = performance.now();
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = fflate.gunzipSync(bytes); // a .gz the server did not unwrap itself
     // legs.csv holds ids, times, numbers and words, never a comma or a quote inside a field, so plain splits read it (five times the
     // general reader's speed: about 0.1 s for a day's 190,000 legs in a test)
@@ -433,7 +433,7 @@
     p2p: 'P2P', bnpl: 'BNPL', hoa: 'HOA', fica: 'FICA', ssa: 'SSA', dmv: 'DMV', er: 'ER', ged: 'GED', ui: 'UI', id: 'ID', prek: 'pre-K', bhph: 'buy-here-pay-here', wont: 'won’t', dropoff: 'drop-off' };
   const JOIN = [['over the counter', 'over-the-counter'], ['after school', 'after-school'], ['rent to own', 'rent-to-own'], ['buy here pay here', 'buy-here-pay-here'],
     ['follow up', 'follow-up'], ['self employed', 'self-employed'], ['self employment', 'self-employment'], ['self pay', 'self-pay'], ['one time', 'one-time'], ['top up', 'top-up'],
-    ['jump start', 'jump-start'], ['sit down', 'sit-down'], ['big box', 'big-box'], ['fill up', 'fill-up'], ['fill in', 'fill-in'], ['move in', 'move-in'], ['buy in', 'buy-in'],
+    ['jump start', 'jump-start'], ['break in', 'break-in'], ['followup', 'follow-up'], ['sit down', 'sit-down'], ['big box', 'big-box'], ['fill up', 'fill-up'], ['fill in', 'fill-in'], ['move in', 'move-in'], ['buy in', 'buy-in'],
     ['no show', 'no-show'], ['cash out', 'cash-out'], ['part b', 'Part B'], ['real ID', 'REAL ID'], ['head start', 'Head Start'], ['social security', 'Social Security']];
   const nice = (s) => {
     s = String(s || '').split('.').pop().split('_').map((w) => WORD[w] || w).join(' ');
@@ -444,11 +444,11 @@
   function patchWords() {
     const cat = H.catLabel, out = H.outcomeWord, why = H.reason, meth = H.methodLabel;
     H.catLabel = (r) => (r._real ? nice(r.job_category) : cat(r));
-    H.outcomeWord = (r) => (!r._real ? out(r) : r.outcome === 'excused' ? OUTWORD.excused : r._vk !== 'fail' ? 'Completed' : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
+    H.outcomeWord = (r) => (!r._real ? out(r) : r.outcome === 'excused' ? OUTWORD.excused : r._vk !== 'fail' ? (r.outcome === 'partial' ? OUTWORD.partial : 'Completed') : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
     H.reason = (r) => {
       if (!r._real) return why(r);
       if (r._vk !== 'fail') return '';
-      const tags = String(r.friction_tags || '').split(';').filter((t) => t && t !== 'theft' && t !== 'short_pay').map((t) => FRICTION[t] || t.replace(/_/g, ' '));
+      const tags = String(r.friction_tags || '').split(';').filter((t) => t && t !== 'other' && t !== 'theft' && t !== 'short_pay').map((t) => FRICTION[t] || t.replace(/_/g, ' '));
       const head = /missed_bus/.test(r.job_category) ? 'Missed the bus' : `${H.outcomeWord(r)} · ${nice(r.job_category)}`;
       return tags.length ? `${head} · ${tags.join(', ')}` : head;
     };
@@ -468,13 +468,13 @@
     // from the CSV bytes, so going through the whole day does not leave every record's full row in memory.
     const RD = new Reader(D.bytes), cN = D.H.narrative, cF = D.H.friction_tags, CAT = new Map();
     H.searchText = (r) => {
-      RD.p = D.off[r._i]; RD.row();
+      RD.p = D.off[r._i]; RD.row(); const kept = r._o;
       const c = r.job_category, what = [CAT.get(c) || CAT.set(c, nice(c)).get(c)], out = [cN == null ? '' : RD.str(cN).replace(/^\[detailed\]/, '')];
       for (const p of [r._from, r._to]) if (p.type === 'org') out.push(p.name);
       if (r._stop) out.push(H.STOP_NAME(r._stop));
       if (r._vk === 'fail') { what.push(H.outcomeWord(r)); if (cF != null) for (const t of RD.str(cF).split(';')) if (t && t !== 'other') what.push(FRICTION[t] || t.replace(/_/g, ' ')); }
       // a line per field: two typed words count most when one field says both (city/search.js). What it was for, how it ended and why are one.
-      out.push(what.join(' '));
+      out.push(what.join(' ')); if (!kept) r._o = undefined; // the words for how it ended read the whole row
       return out.join('\n');
     };
   }
