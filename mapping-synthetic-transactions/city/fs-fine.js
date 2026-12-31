@@ -65,7 +65,7 @@ export function addCar(g, T, cu, cv, al, dir, look, ph) {
 // the near form of every car noted on g.parked, as one packed mesh, or null
 // eye: the cars within CAR_FULL m of it take the rounded form instead
 export const CAR_FULL = 38;
-export function nearCars(parked, eye) { const g = new Geo(); for (const c of parked || []) { const w = eye && WU(c[0], c[1], c[2], 0); (w && Math.hypot(w[0] - eye.x, w[2] - eye.z) < CAR_FULL ? carFull : carNear)(g, ...c); } return g.empty ? null : g.pack(); }
+export function nearCars(parked, eye) { const g = new Geo(); for (const c of parked || []) { const w = eye && WU(c[0], c[1], c[2], 0); (w && Math.hypot(w[0] - eye.x, w[2] - eye.z) < CAR_FULL ? putFull : carNear)(g, ...c); } return g.empty ? null : g.pack(); }
 // About 120 triangles: a shaped body, a tapered glasshouse with a body-coloured frame, round wheels and lights. Seen from the curb it reads as a
 // car; the kinds differ by outline, not by colour.
 export function carNear(g, T, cu, cv, al, dir, look, ph) {
@@ -112,6 +112,25 @@ export function carNear(g, T, cu, cv, al, dir, look, ph) {
   if (S.box) { const [x0, x1] = S.box, L = x1 - x0, mid = (x0 + x1) / 2, a = av; box(g, T, a ? cu : cu + dir * mid, a ? cv + dir * mid : cv, 0.6, a ? S.W : L, a ? L : S.W, 2.45, rgb('#eeeeea'), 12, ph, { topC: rgb('#d9d9d4') }); }
 }
 
+// a rounded car is worked out once per kind and age, then copied into place: walking picks the nearest cars again every few metres, and shaping
+// each one from scratch held up the frame
+const FULL = new Map(), PAINTED = '#ff00ff';
+function fullForm(look) {
+  const id = look.kind + '|' + (look.age === 'old' ? 'old' : 'new'); let f = FULL.get(id);
+  if (!f) { const g = new Geo(); carFull(g, { x: 0, z: 0, c: 1, s: 0, ry: 0 }, 0, 0, 'u', 1, { ...look, c: PAINTED }, 0); FULL.set(id, f = g.pack()); }
+  return f;
+}
+function putFull(g, T, cu, cv, al, dir, look, ph) {
+  const f = fullForm(look), base = g.n, paint = rgb(look.c), av = al === 'v', turn = (dir > 0) === av, cp = Math.round(paint[0]), cq = Math.round(paint[1]), cr = Math.round(paint[2]);
+  for (let i = 0; i < f.n; i++) {
+    const a = i * 3, x = dir * f.pos[a], z = f.pos[a + 2], u = cu + (av ? z : x), v = cv + (av ? x : z), nx = (dir * f.nrm[a]) / 127, nz = f.nrm[a + 2] / 127, nu = av ? nz : nx, nv = av ? nx : nz;
+    g.pos.push(T.x + u * T.c + v * T.s, f.pos[a + 1], T.z - u * T.s + v * T.c); g.nrm.push(nu * T.c + nv * T.s, f.nrm[a + 1] / 127, -nu * T.s + nv * T.c);
+    if (f.col[a] === 255 && f.col[a + 1] === 0 && f.col[a + 2] === 255) g.col.push(cp, cq, cr); else g.col.push(f.col[a], f.col[a + 1], f.col[a + 2]);
+    const k = f.pk[i * 2]; g.pk.push(k, k === 7 ? NOLIT + (ph % 56) : k === 12 ? ph : f.pk[i * 2 + 1]);
+  }
+  for (let i = 0; i < f.idx.length; i += 3) g.idx.push(base + f.idx[i], base + f.idx[i + (turn ? 2 : 1)], base + f.idx[i + (turn ? 1 : 2)]);
+  g.n += f.n;
+}
 // the car right beside you: a lofted body with rounded corners, curved glass, wheels in their arches
 export function carFull(g, T, cu, cv, al, dir, look, ph) {
   const S = SHAPES[look.kind] || SHAPES.sedan, c = rgb(look.c), glass = rgb('#2c3640'), dark = rgb('#17181a'), av = al === 'v', hw = S.W / 2, gph = NOLIT + (ph % 56);

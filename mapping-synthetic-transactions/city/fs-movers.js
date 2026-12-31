@@ -96,7 +96,7 @@ export function makeMovers(scene, view, env) {
   const G = geometries();
   const std = (o = {}) => new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, ...o });
   // figures draw after the flat ground layers (order 10, like the city's solid parts): the roads draw without a depth test and would paint over them
-  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = !/tag|mark/.test(name); m.receiveShadow = true; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.array.fill(1); scene.add(m); return m; };
+  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.array.fill(1); scene.add(m); return m; };
   const flat = std(), vcol = std({ vertexColors: true });
   // legs: shared, swing in the vertex shader
   const legGeo = G.leg.clone(), legPh = new THREE.InstancedBufferAttribute(new Float32Array(MAXPOP * 2 * 2), 2); legGeo.setAttribute('aPh', legPh);

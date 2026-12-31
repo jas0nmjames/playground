@@ -8,7 +8,7 @@
 //   fs-records.js  records in the shared language, and failure flags
 // Vertical order of everything on the ground is in fs-world.js LAYERS; it never depends on depth-buffer precision.
 import * as THREE from 'three';
-import { makeSky, makeEnv, light, makeSurface, makeLeafyShadow, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
+import { makeSky, makeSkyMap, makeEnv, light, makeSurface, makeLeafyShadow, makePool, FID, Post, SKY, solar, sunHeading } from './fs-look.js';
 import { OBLIQUE, frameDistance, denseSpot, clearHeading } from './fs-frame.js';
 import { Geo, buildBuilding, furniture, mulberry, FLAT_Y, PLAN } from './fs-kits.js';
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
@@ -94,7 +94,7 @@ function build() {
   SEASON.leaf = MVDay.D.leaf; const bare = MVDay.D.bare && MVDay.D.leaf > 0.05; V.mats.leafy = bare ? makeSurface('leafy') : V.mats.solid; V.leafyShadow = bare ? makeLeafyShadow() : undefined; // the day is fixed for a page's life; in winter no crown is left to thin, so the plain material does
   V.flakes = MVDay.D.snow ? MVDay.makeFlakes(THREE) : null; if (V.flakes) scene.add(V.flakes);
   V.mats.ground.polygonOffset = true; V.mats.ground.polygonOffsetFactor = 1; V.mats.ground.polygonOffsetUnits = 1;
-  V.post = new Post(renderer);
+  V.post = new Post(renderer); V.skyMap = makeSkyMap(V.post, V.sky);
   const ro = new ResizeObserver(() => { measure(); V.resized = true; }); V._ro = ro; // the canvas is sized in the frame that draws it: sizing it empties it, and the page would show it empty
   V.records = makeRecords(scene, V.api);
   V.atlas = { shop: new Atlas('shop', phoneScreen() ? 0.5 : 1), street: new Atlas('street'), num: new Atlas('num') };
@@ -102,7 +102,7 @@ function build() {
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
   // the graphics card is back: three.js sends every array to it again (its own listener has run by now), but a phone's streets kept none, so they are
   // built again one a frame, and the two pictures drawn only now and then, the sky's light and the shadows, are drawn afresh
-  canvas.addEventListener('webglcontextrestored', () => { for (const [k, e] of [...V.detail]) if (e.lean) hideDetail(k); V.env.redo(); V.shadowKey = ''; });
+  canvas.addEventListener('webglcontextrestored', () => { for (const [k, e] of [...V.detail]) if (e.lean) hideDetail(k); V.skyMap.redo(); V.env.redo(); V.shadowKey = ''; });
 }
 function measure() { if (!V.el) return; const r = V.el.getBoundingClientRect(); V.W = Math.max(1, r.width); V.H = Math.max(1, r.height); }
 const density = () => Math.min(window.devicePixelRatio || 1, QUAL[V.q].pr);
@@ -569,7 +569,7 @@ function frame(S, dtA, dt = dtA) {
   }
   placeCamera();
   const L = V.light = light(S.t, { sun: V.sun, hemi: V.hemi, sky: V.sky, sunDir: V.sunDir });
-  V.env.update(S.t);
+  V.skyMap.update(); V.env.update(S.t);
   { const rich = V.q !== 'light' && !S.rm; // Balanced and High: cloud shadows over the ground and roofs, trees swaying in the wind
     FID.uWindT.value = V.clock % 6000; FID.uCloud.value = rich ? 0.2 * L.sunUp : 0; FID.uSway.value = rich ? 1 : 0; FID.uFid.value = V.q !== 'light' ? 1 : 0; V.mats.pool.visible = FID.uLamp.value > 0.004; }
   if (V.atlas) { V.atlas.shop.setNight(FID.uNight.value); V.atlas.street.setNight(FID.uNight.value); V.atlas.num.setNight(FID.uNight.value); }

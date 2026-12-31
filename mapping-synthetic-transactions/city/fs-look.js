@@ -33,23 +33,37 @@ function skyAt(el) {
   return { zen: col(a[1]).lerp(col(b[1]), f), hor: col(a[2]).lerp(col(b[2]), f), sunc: col(a[3]).lerp(col(b[3]), f), si: lerp(a[4], b[4], f) };
 }
 
-// noise first: the sky uses it
 export const SKY = { zen: new THREE.Color(), hor: new THREE.Color(), gnd: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color(), day: 0, bounce: new THREE.Color() };
-const PALE = new THREE.Color();
-export function makeSky(scene) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-    uniforms: { uZen: { value: SKY.zen }, uHor: { value: SKY.hor }, uGnd: { value: SKY.gnd }, uSunDir: { value: SKY.sunDir }, uSunCol: { value: SKY.sunCol }, uSunI: { value: 0 } },
-    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: NOISE + `
+const PALE = new THREE.Color(), SKYMAP = { value: null };
+const CLOUDS = `
 float skN(vec2 p){ return .5*vn(p)+.25*vn(p*2.1+3.)+.125*vn(p*4.3+7.)+.0625*vn(p*8.7+1.)+.0625*vn(p*17.3+5.); }
 vec3 mvSkyC(vec3 d, vec3 zen, vec3 hor, vec3 sd, vec3 sc, float si){ float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(smoothstep(0.,1.,h),.5));
   vec2 q=d.xz/(h+.16)*1.15; float w=skN(q*.55+4.), n=skN(q+w*1.3), cv=smoothstep(.47,.74,n)*smoothstep(.02,.16,h), th=smoothstep(.55,.85,n);
   float s=max(0.,dot(d,sd)); vec3 lit=mix(hor*1.15+vec3(dot(zen,vec3(.33)))*.55, sc*(.55+.8*pow(s,4.)), .45*si), sh=mix(hor,zen,.45)*.95;
-  c=mix(c,mix(lit,sh,th*.7),cv*.86); return c; }
+  c=mix(c,mix(lit,sh,th*.7),cv*.86); return c; }`;
+// the clouds are ten layers of noise, too dear to work out again for every pixel of sky, window and car paint on a phone. Drawn into a 768 px picture
+// when the light has moved, at most a few times a minute at street speed
+export function makeSkyMap(post, sky) {
+  const rt = new THREE.WebGLRenderTarget(768, 768, { type: THREE.HalfFloatType, depthBuffer: false }); SKYMAP.value = rt.texture; const u = sky.mat.uniforms, was = [];
+  const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uZen: u.uZen, uHor: u.uHor, uSunDir: u.uSunDir, uSunCol: u.uSunCol, uSunI: u.uSunI }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: NOISE + CLOUDS + 'uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec2 vUv; void main(){ vec2 p = (vUv - .5) / .49; float r = min(dot(p, p), 1.); p *= inversesqrt(max(1., dot(p, p))); gl_FragColor = vec4(mvSkyC(vec3(2. * p.x, 1. - r, 2. * p.y) / (1. + r), uZen, uHor, normalize(uSunDir), uSunCol, uSunI), 1.); }' });
+  return { redo() { was.length = 0; }, update() {
+    const now = [...SKY.zen.toArray(), ...SKY.hor.toArray(), ...SKY.sunDir.toArray(), ...SKY.sunCol.toArray(), u.uSunI.value]; if (was.length && now.every((v, i) => Math.abs(v - was[i]) < 0.006)) return false;
+    was.splice(0, was.length, ...now); post.pass(mat, rt); return true; } };
+}
+export function makeSky(scene) {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+    uniforms: { uZen: { value: SKY.zen }, uHor: { value: SKY.hor }, uGnd: { value: SKY.gnd }, uSunDir: { value: SKY.sunDir }, uSunCol: { value: SKY.sunCol }, uSunI: { value: 0 }, uSkyMap: SKYMAP },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+    fragmentShader: NOISE + `
+uniform sampler2D uSkyMap;
+// the sky with its clouds, drawn once into a small picture of the half dome (makeSkyMap) and read from there by the sky, the windows and the cars
+vec3 mvSky(vec3 d){ float h=max(d.y,0.); return texture2D(uSkyMap, d.xz/length(vec3(d.x,h,d.z))/(1.+h)*.49+.5).rgb; }
+
 uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec3 vDir;
       void main(){ vec3 d = normalize(vDir); float h = d.y;
-        vec3 c = h > 0.0 ? mvSkyC(d, uZen, uHor, normalize(uSunDir), uSunCol, uSunI) : mix(uHor, uGnd, smoothstep(0.0, -0.2, h));
+        vec3 c = h > 0.0 ? mvSky(d) : mix(uHor, uGnd, smoothstep(0.0, -0.2, h));
         float s = max(0.0, dot(d, normalize(uSunDir)));
         c += uSunCol * (pow(s, 900.0) * 30.0 + pow(s, 10.0) * 0.35 + pow(s, 3.0) * 0.12 * max(0.0, 1.0 - h * 3.0)) * uSunI;
         gl_FragColor = vec4(c, 1.0); }`,
@@ -125,8 +139,13 @@ float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
 float fbm(vec2 p){ return .53 * vn(p) + .27 * vn(p * 2.03 + 1.7) + .13 * vn(p * 4.01 + 3.1) + .07 * vn(p * 8.07 + 5.3); }`;
 
+// three's own light loop, with the street lamps skipped while they are off
+const LAMPS_LIT = (() => { const c = THREE.ShaderChunk.lights_fragment_begin, a = '#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', i = c.indexOf(a), j = c.indexOf('#endif', c.indexOf('#pragma unroll_loop_end', i)); return i < 0 ? c : c.slice(0, i + a.length) + '\nif (uLamp > .004) {' + c.slice(i + a.length, j) + '}\n' + c.slice(j); })();
+// a crown's ragged edge needs a shader that can throw pixels away, and this one shader draws the whole street: a phone's graphics chip then stops
+// skipping what is hidden behind something nearer, so a phone keeps its crowns whole
+const RAGGED = !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 function patch(sh, ribbon, leafy) {
-  FID.uZenF.value = SKY.zen; FID.uSunD.value = SKY.sunDir; FID.uSunK.value = SKY.sunCol;
+  FID.uSkyMap = SKYMAP; FID.uZenF.value = SKY.zen; FID.uSunD.value = SKY.sunDir; FID.uSunK.value = SKY.sunCol;
   Object.assign(sh.uniforms, FID, DAY.U);
   sh.vertexShader = `attribute vec2 aP;
 ${ribbon ? 'attribute vec3 aLat;' : ''}
@@ -152,14 +171,13 @@ ${MVLights.GLSL}` + sh.vertexShader
 varying vec3 vWP; varying float vK; varying float vPh; varying float vShop; uniform vec3 uZenF; uniform vec3 uSunD; uniform vec3 uSunK; uniform float uSunS;
 ${NOISE}
 float mvH = 0., mvRo = -1.; vec3 mvEm = vec3(0.);
-float skN(vec2 p){ return .5*vn(p)+.25*vn(p*2.1+3.)+.125*vn(p*4.3+7.)+.0625*vn(p*8.7+1.)+.0625*vn(p*17.3+5.); }
-vec3 mvSkyC(vec3 d, vec3 zen, vec3 hor, vec3 sd, vec3 sc, float si){ float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(smoothstep(0.,1.,h),.5));
-  vec2 q=d.xz/(h+.16)*1.15; float w=skN(q*.55+4.), n=skN(q+w*1.3), cv=smoothstep(.47,.74,n)*smoothstep(.02,.16,h), th=smoothstep(.55,.85,n);
-  float s=max(0.,dot(d,sd)); vec3 lit=mix(hor*1.15+vec3(dot(zen,vec3(.33)))*.55, sc*(.55+.8*pow(s,4.)), .45*si), sh=mix(hor,zen,.45)*.95;
-  c=mix(c,mix(lit,sh,th*.7),cv*.86); return c; }
+uniform sampler2D uSkyMap;
+// the sky with its clouds, drawn once into a small picture of the half dome (makeSkyMap) and read from there by the sky, the windows and the cars
+vec3 mvSky(vec3 d){ float h=max(d.y,0.); return texture2D(uSkyMap, d.xz/length(vec3(d.x,h,d.z))/(1.+h)*.49+.5).rgb; }
+
 
 // what a pane or a car's paint mirrors: the sky with its clouds, and a soft skyline of the far side of the street
-vec3 mvMirror(vec3 r, vec3 P){ vec3 up=vec3(r.x,abs(r.y)+.02,r.z); vec3 c=mvSkyC(normalize(up),uZenF,uSkyHor,normalize(uSunD),uSunK,uSunS);
+vec3 mvMirror(vec3 r, vec3 P){ vec3 up=vec3(r.x,abs(r.y)+.02,r.z); vec3 c=mvSky(normalize(up));
   float az=atan(r.z,r.x)*7.+floor((P.x+P.z)*.04)*1.7, e=r.y/max(length(r.xz),.01), top=.3+.38*h12(vec2(floor(az),2.)), k=1.-smoothstep(top-.03,top+.03,e);
   vec3 b=mix(vec3(.30,.17,.12),vec3(.42,.36,.28),h12(vec2(floor(az),5.)))*(uSkyHor*.75+uSunK*.12*uSunS); vec2 g=fract(vec2(az*4.,e*11.)); b*=mix(1.,.55,step(.3,g.x)*step(g.x,.72)*step(.3,g.y)*step(g.y,.75));
   b=mix(b,uSkyHor*.14,smoothstep(.03,-.05,e)); return mix(c,b,k); }
@@ -178,7 +196,7 @@ vec3 mvRoom(vec3 P, vec3 N, float shop, float ph, float lit, out float cur){
   vec3 dayL=(uSkyHor*.55+uSunK*.10*uSunS)*fall, on=mix(vec3(1.,.62,.32),vec3(1.,.78,.52),fract(ph*37.))*(shop>.5?1.15:.8)*(.55+.45*(1.-at.z/dp))*lit; return c*(dayL+on); }
 ${DAY.GLSL}
 float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothstep(.2, .65, w); }
-` + sh.fragmentShader
+` + sh.fragmentShader.replace('#include <lights_fragment_begin>', LAMPS_LIT)
     .replace('#include <color_fragment>', `#include <color_fragment>
     int fk = int(vK + 0.5);
     {
@@ -209,8 +227,8 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       else if (fk == 6) { vec2 f3 = fract(P.xz / 1.5); float j = min(min(f3.x, 1. - f3.x), min(f3.y, 1. - f3.y)); float jl = (1. - smoothstep(0., .02, j)) * aa(2.);
         if (top) { c *= mix(1., .55, jl); c *= 1. + (h12(floor(P.xz / 1.5)) - .5) * .2; mvH = -jl * .01; } vec2 cp = top ? P.xz : vec2(along, P.y); c *= .84 + .3 * fbm(cp * .9 + 3.); c *= 1. + (vn(cp * 90.) - .5) * .2 * aa(60.); c *= 1. - .3 * smoothstep(.72, .8, vn(cp * 7.)) * step(.6, vn(cp * .7 + 5.)) * aa(7.); mvH += vn(cp * 70.) * .0016 * aa(60.); }
       else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ vec3 q3 = P * 5.5; float lf = vn(q3.xz + q3.y * .7) * .5 + vn(q3.xy * 1.1 + q3.z * .8 + 4.) * .5, l2 = vn(P.xz * 17. + P.y * 13.) * .6 + vn(P.zy * 19. + P.x * 11.) * .4;
-        float fcg = abs(dot(normalize(vNormal), normalize(vViewPosition))); if (lf * .55 + l2 * .45 < .56 - 1.05 * fcg && aa(3.) > .1) discard;
-        if (lf * .5 + l2 * .5 < .335 && aa(3.) > .3) discard;
+        float fcg = abs(dot(normalize(vNormal), normalize(vViewPosition))); ${RAGGED ? 'if (lf * .55 + l2 * .45 < .56 - 1.05 * fcg && aa(3.) > .1) discard;' : ''}
+        ${RAGGED ? 'if (lf * .5 + l2 * .5 < .335 && aa(3.) > .3) discard;' : ''}
         c *= .62 + .6 * vn(P.xz * .8 + P.y * 1.3); c *= mix(1., mix(.42, 1.45, smoothstep(.25, .75, lf * .6 + l2 * .4)), aa(2.)); c *= mix(.5, 1.15, smoothstep(-.6, .7, ny)); mvH = (lf + l2 * .5) * .11 * aa(4.); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1);
         if (!mvEver) { c = mvLeafC(c, mvR, vPh); } }
       else if (fk == 9) { c *= .85 + .25 * fbm(P.xz * .05); c = mix(c, uSkyHor * .5, .12); }
