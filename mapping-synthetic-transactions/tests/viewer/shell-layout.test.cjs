@@ -2,7 +2,7 @@
 // in both cities and at street level; the district list scrolls where it doesn't fit; and Play is on the screen of a phone held sideways.
 const assert = require('assert');
 const { start } = require('./stubs/shell.cjs');
-const SIZES = [[390, 664], [375, 553], [430, 740], [360, 560], [320, 568], [412, 780], [390, 844], [768, 1024], [820, 1180], [744, 1133], [667, 331], [740, 360], [844, 340], [1024, 768], [1280, 800], [1366, 768], [1440, 900]];
+const SIZES = [[390, 664], [375, 553], [430, 740], [393, 690], [375, 650], [375, 649], [360, 709], [360, 710], [344, 760], [360, 560], [320, 568], [412, 780], [390, 844], [768, 1024], [820, 1180], [744, 1133], [667, 331], [740, 360], [844, 340], [874, 350], [1024, 768], [1280, 800], [1366, 768], [1440, 900]];
 const IDS = ['find-btn', 'dchip', 'lens-btn', 'data-btn', 'rise', 'zin', 'zout', 'turn-l', 'compass', 'turn-r', 'fl-btn', 'vs-btn', 'snd-btn', 'legend-btn', 'play', 'tl'];
 (async () => {
   const t = await start({ day: true, opening: true, width: 390, height: 664, hasTouch: true, isMobile: true }), p = t.page, bad = [];
@@ -21,6 +21,8 @@ const IDS = ['find-btn', 'dchip', 'lens-btn', 'data-btn', 'rise', 'zin', 'zout',
         const box = (id) => document.getElementById(id).getBoundingClientRect();
         if (innerWidth >= 359 && innerWidth <= 440 && ['scene-right', 'brctrls'].some((id) => Math.abs(box('lens-btn').right - box(id).right) > 1)) out.push('Systems lens is off the right edge');
         if (innerWidth >= 359 && innerWidth <= 440 && Math.abs(box('mapctl').top - box('data-btn').top) > 1) out.push('the map button is not level with Data');
+        if (innerWidth >= 390 && innerWidth <= 440 && innerHeight >= 664 && box('zin').top - box('zout').top < 40) out.push('the zoom buttons are not in one column');
+        if (innerWidth >= 740 && innerHeight <= 420 && box('mapctl').top > box('lens-btn').top) out.push('the map button is not on the top row');
         const line = document.getElementById('stands-line');
         if (innerWidth >= 359 && line.getClientRects().length) for (const e of all) { const a = line.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push((e.id || e.textContent) + ' over the scale line'); }
         return { out, n: all.length, wide: document.documentElement.scrollWidth > innerWidth, tall: document.documentElement.scrollHeight > innerHeight };
