@@ -120,16 +120,19 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 .feed-new { display:inline-flex; align-items:center; gap:5px; border:0; border-radius:999px; padding:6px 11px; background:var(--blue); color:#fff; font:600 12.5px/1 var(--ui); font-variant-numeric:tabular-nums; cursor:pointer; }
 .feed-new[hidden] { display:none; }
 @media (pointer: coarse) { .feed-new { padding:10px 14px; } }
-/* a short window (a phone on its side, or 200% to 400% zoom): the whole Activity panel scrolls, tiles and filters included. With only the
-   list scrolling, everything above it took the full height and left the list none (decision 3.103) */
-@media (max-height:599px) {
-  .rail-head { padding:8px 20px 6px; }
-  #feedwrap { display:block; overflow:auto; }
-  .tiles { gap:6px; padding-bottom:8px; } .tile { padding:5px 12px; } .tile .val { font-size:18px; margin-top:0; }
-  .feed-box { display:block; } .feed { overflow:visible; }
+.feed { list-style:none; margin:0; padding:0 8px 16px; overflow:auto; flex:1; min-height:0; }
+#feed { overscroll-behavior:contain; }
+/* the drawer (decision 3.116), and a short window such as 200% to 400% zoom (3.103): the whole Activity panel scrolls, tiles and filters
+   included, and the list's heading stays at the top. With only the list scrolling, everything above it left the list a strip or nothing */
+@media (max-width:1279px), (max-height:599px) {
+  #feedwrap { display:block; overflow:auto; overscroll-behavior:contain; }
+  .feed-box { display:block; } #feed { overflow:visible; }
   .feed-top { position:sticky; top:0; z-index:1; margin:0; padding:4px 20px; background:var(--surface); }
 }
-.feed { list-style:none; margin:0; padding:0 8px 16px; overflow:auto; flex:1; min-height:0; }
+@media (max-height:599px) {
+  .rail-head { padding:8px 20px 6px; }
+  .tiles { gap:6px; padding-bottom:8px; } .tile { padding:5px 12px; } .tile .val { font-size:18px; margin-top:0; }
+}
 .row { display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:12px; align-items:center; width:100%; border:0; background:none; text-align:left; padding:9px 12px; border-radius:10px; color:inherit; cursor:pointer; min-height:56px; }
 .row:hover { background:var(--page); }
 .dayseg { margin:0 0 6px; max-width:100%; }
@@ -157,7 +160,7 @@ aside.rail { background:var(--surface); border-left:1px solid var(--line); posit
 #sheet-back-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #sheet-close { margin-left:auto; flex:none; width:44px; min-height:44px; padding:0; justify-content:center; border-radius:999px; background:var(--page); }
 #sheet-close:hover { background:var(--ctrl); }
-#sheet-body { overflow:auto; padding:6px 20px 28px; }
+#sheet-body { overflow:auto; overscroll-behavior:contain; padding:6px 20px 28px; }
 #sheet-title:focus { outline:none; }
 #sheet-title:focus-visible { outline:2px solid var(--blue); }
 .eyebrow { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink2); font-weight:600; margin:8px 0 4px; }
@@ -5007,6 +5010,8 @@ window.Intro = (function () {
 })();
 </script>
 <script src="fflate.js"></script>
+<script src="hold-page.js"></script>
+<script>holdPage('#rail, .lens, .intro, .hdmenu, .sndpop, .find-pop, .dlist, .chooser, .mv-ui, .fb-dlg');</script>
 <script src="runs.js"></script>
 <script src="city/plan.js"></script>
 <script src="city/route.js"></script>

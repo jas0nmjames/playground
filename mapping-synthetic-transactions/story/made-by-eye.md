@@ -176,6 +176,7 @@ These started with Jason using the city: on an iPhone, on a computer, and by rea
 | Dec 24 | "What the day wears down" was too vague a title, and "Costs" too close to the transactions themselves. | The page is called Externalities, with a plain explanation under the title. | [6.12](decisions.md#612-externalities-have-a-page-of-their-own) |
 | Dec 26, 28 | "The city in motion" didn't describe enough of the v8 release. The name for v9 shouldn't call the city final, since it can always grow. | "Work, trust and community, and a city refined," then "Street by street, season by season." | [5.20](decisions.md#520-the-milestone-is-named-work-trust-and-community-and-a-city-refined), [5.24](decisions.md#524-v9-is-named-street-by-street-season-by-season-people-and-their-odds-in-finer-detail-and-v8-is-frozen) |
 | Dec 29 | The wording about race could be read as over-weighting it: "race is one factor among many to determine outcomes." | The text names income, household, schooling, jobs and place beside race, and says how close the city comes to the surveys. | [#326](https://github.com/jas0nmjames/playground/pull/326) |
+| Dec 30 | On an iPhone, "swiping the top of the drawer with the activity stats makes the background page move," and only the small list of transactions scrolled: "Something feels off about this." | The whole drawer scrolls, so the totals make room for the list, and nothing that covers the city moves the page behind it. | [3.116](decisions.md#3116-the-activity-drawer-scrolls-as-one-and-the-page-behind-stays-still) |
 
 ## Adding to this page
 

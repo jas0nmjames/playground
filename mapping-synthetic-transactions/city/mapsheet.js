@@ -107,7 +107,7 @@
 .mv-key summary::-webkit-details-marker { display:none; }
 .mv-key summary:focus-visible { outline:3px solid var(--blue,#1F5AF0); outline-offset:-3px; border-radius:12px; }
 .mv-key summary::after { content:'+'; margin-left:auto; font-size:16px; } .mv-key[open] summary::after { content:'−'; }
-.mv-key .kb { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; padding:2px 14px 12px; max-height:min(52vh, 360px); overflow:auto; }
+.mv-key .kb { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; padding:2px 14px 12px; max-height:min(52vh, 360px); overflow:auto; overscroll-behavior:contain; }
 .mv-key .kb > div { display:flex; align-items:center; gap:8px; min-height:20px; white-space:nowrap; }
 .mv-key .kb svg { flex:none; }
 .mv-key h3 { grid-column:1 / -1; margin:6px 0 0; font:700 10.5px ${UI}; letter-spacing:.16em; text-transform:uppercase; color:${INK2}; }
