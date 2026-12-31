@@ -47,9 +47,10 @@ export function makeSkyMap(post, sky) {
   const rt = new THREE.WebGLRenderTarget(768, 768, { type: THREE.HalfFloatType, depthBuffer: false }); SKYMAP.value = rt.texture; const u = sky.mat.uniforms, was = [];
   const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uZen: u.uZen, uHor: u.uHor, uSunDir: u.uSunDir, uSunCol: u.uSunCol, uSunI: u.uSunI }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: NOISE + CLOUDS + 'uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec2 vUv; void main(){ vec2 p = (vUv - .5) / .49; float r = min(dot(p, p), 1.); p *= inversesqrt(max(1., dot(p, p))); gl_FragColor = vec4(mvSkyC(vec3(2. * p.x, 1. - r, 2. * p.y) / (1. + r), uZen, uHor, normalize(uSunDir), uSunCol, uSunI), 1.); }' });
-  return { redo() { was.length = 0; }, update() {
+  const map = { redo() { was.length = 0; }, update() {
     const now = [...SKY.zen.toArray(), ...SKY.hor.toArray(), ...SKY.sunDir.toArray(), ...SKY.sunCol.toArray(), u.uSunI.value]; if (was.length && now.every((v, i) => Math.abs(v - was[i]) < 0.006)) return false;
     was.splice(0, was.length, ...now); post.pass(mat, rt); return true; } };
+  sky.redraw = () => { map.redo(); map.update(); }; return map; // makeEnv draws the sky in paler colours for a moment, clouds and all
 }
 export function makeSky(scene) {
   const mat = new THREE.ShaderMaterial({
@@ -92,8 +93,9 @@ export function makeEnv(renderer, scene, sky) {
       const keep = [SKY.zen, SKY.hor, SKY.gnd].map((c) => c.clone()), day = SKY.day; let n = null;
       SKY.zen.lerp(PALE.setScalar((keep[0].r + keep[0].g + keep[0].b) / 3 * 1.15), 0.6 * day); SKY.hor.lerp(PALE.setScalar((keep[1].r + keep[1].g + keep[1].b) / 3), 0.4 * day);
       SKY.gnd.lerp(PALE.copy(SKY.bounce), day);
+      if (sky.redraw) sky.redraw();
       try { n = pm.fromScene(envScene, 0, 0.1, 50); } catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
-      SKY.zen.copy(keep[0]); SKY.hor.copy(keep[1]); SKY.gnd.copy(keep[2]);
+      SKY.zen.copy(keep[0]); SKY.hor.copy(keep[1]); SKY.gnd.copy(keep[2]); if (sky.redraw) sky.redraw();
       if (n) { if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
     },
     dispose() { if (rt) rt.dispose(); pm.dispose(); scene.environment = null; },
