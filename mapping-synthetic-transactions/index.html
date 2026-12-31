@@ -67,7 +67,8 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 #L-mini canvas.gl { position:absolute; inset:0; width:100%; height:100%; display:block; }
 #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .loading { position:absolute; inset:0; display:grid; place-items:center; color:#EEE8DC; font-size:15px; padding:24px; text-align:center; }
-.scene-ctrls { position:absolute; top:12px; right:max(12px, env(safe-area-inset-right)); display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end; z-index:4; }
+.scene-ctrls { position:absolute; top:12px; right:max(12px, env(safe-area-inset-right)); display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end; z-index:4; pointer-events:none; }
+.scene-ctrls > * { pointer-events:auto; } /* the gaps between the buttons are city: a finger there moves it */
 .card { background:var(--surface); border-radius:var(--r); box-shadow:var(--shadow); padding:4px; display:flex; gap:4px; align-items:center; }
 .card .lbl { font-size:12.5px; font-weight:600; color:var(--ink2); padding:0 4px 0 8px; }
 .card fieldset.seg { border:0; padding:0; }
@@ -94,6 +95,9 @@ body.rm .layer, body.rm .sheet, body.rm aside.rail { transition:none !important;
 .stands-line { display:none; position:absolute; left:max(12px, env(safe-area-inset-left)); bottom:54px; z-index:3; max-width:calc(100% - 170px); font-size:12px; font-weight:600; line-height:1.3; color:var(--ink); background:rgba(251,249,244,.88); border-radius:8px; padding:3px 9px; pointer-events:none; }
 .stands-line[hidden] { display:none !important; }
 @media (max-width:760px), (max-width:1279px) and (max-height:620px) { .stands-line { display:block; bottom:56px; font-size:11.5px; } }
+/* a phone held sideways: beside the Key, since the row above it holds the search and map buttons. 88 px is the Key; the rest is the Key plus the buttons on the right */
+@media (min-width:601px) and (max-width:1279px) and (max-height:620px) { .stands-line { left:calc(max(12px, env(safe-area-inset-left)) + 88px); bottom:34px; margin:0; transform:translateY(50%); max-width:calc(100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)) - 248px); } }
+@media (min-width:761px) and (max-width:1279px) and (max-height:620px) { .stands-line { max-width:calc(100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)) - 432px); } }
 .legend-strip svg { flex:none; }
 /* rail */
 aside.rail { background:var(--surface); border-left:1px solid var(--line); position:relative; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
@@ -484,14 +488,23 @@ a.go { text-decoration:none; }
 @media (min-width:1280px) and (max-width:1399px) { #riseset { position:absolute; top:52px; right:0; } } /* clear of the last district's tab */
 @media (max-width:600px) {
   .scene-ctrls.left .lensbtn { padding:0 12px; }
+  #scene-right { top:66px; } /* level with Data, one gap below the lens */
   /* the zoom and turn buttons stack down the right edge, so "Systems lens" keeps its full name */
   #scene-right { flex-direction:column; align-items:flex-end; }
   #scene-right .card { flex-direction:column; }
-  #riseset { order:1; } /* under the zoom and turn buttons, so it doesn't push + out from under the finger that is tapping it */
+  #riseset { order:1; } /* after the zoom and turn buttons, so it doesn't push + out from under the finger that is tapping it */
 }
-/* a city too short for one stack above Sound, as on most phones with the browser's own bars up: two buttons to a row instead */
-@media (max-width:600px) and (max-height:760px) { #scene-right { flex-direction:row; max-width:160px; } #scene-right .card { flex-direction:row; } }
-@media (max-width:340px) { #scene-right { top:calc(var(--slb, 58px) + 8px); } #riseset:not([hidden]) ~ #turnset { display:none; } } /* on a street a sideways drag turns */
+/* Back up sits beside the map button: under the stack it would lie on Sound on most phones. A city too short for the stack (.short, set from
+   its own height in the compact layout's script), as on an iPhone SE, has two buttons to a row instead, and Back up under them */
+@media (max-width:600px) {
+  #scene:not(.short) #riseset { position:absolute; top:0; right:60px; }
+  #scene.short #scene-right { flex-direction:row; max-width:160px; } #scene.short #scene-right .card { flex-direction:row; }
+}
+/* the lens button ends at the right edge, in line with the zoom, turn and sound buttons; under 359 px it can wrap to the row with Data */
+@media (max-width:374px) { .scene-ctrls.left .lensbtn { padding:0 8px; } }
+@media (min-width:359px) and (max-width:600px) { .scene-ctrls.left { right:max(12px, env(safe-area-inset-right)); } .scene-ctrls.left #lens-btn { margin-left:auto; } }
+@media (max-width:358px) { #scene-right { top:calc(var(--slb, 58px) + 8px); } }
+@media (max-width:340px) { #riseset:not([hidden]) ~ #turnset { display:none; } } /* on a street a sideways drag turns */
 @media (max-width:760px) {
   footer.bar { gap:8px; padding-top:8px; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
   #clock { font-size:18px; min-width:0; }
@@ -504,6 +517,13 @@ a.go { text-decoration:none; }
   .tlwrap { flex-basis:120px; }
   .findwrap[data-v="full"] { top:calc(var(--slb, 58px) + 8px); }
   #dchipwrap { left:calc(max(12px, env(safe-area-inset-left)) + 52px); }
+}
+/* and wide enough for one row (an iPhone, less its notch): the map, zoom and turn buttons join the view switch and the lens, off the middle of the
+   city, with Data as its icon to make room. Back up hangs below them. A narrower one, such as an iPhone SE, keeps two rows */
+@media (min-width:740px) and (max-width:1279px) and (max-height:420px) {
+  #data-btn { width:44px; padding:0; gap:0; justify-content:center; font-size:0; }
+  #scene-right { top:9px; max-width:332px; }
+  #riseset { order:1; }
 }
 /* the switch: two real buttons, one pressed */
 .vsw { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
@@ -4981,8 +5001,9 @@ window.Intro = (function () {
   // the search button and the district chip sit below the left controls, which wrap to a second row on a phone
   const sl = $('scene-left');
   const slb = () => sl.parentElement.style.setProperty('--slb', (sl.offsetHeight ? sl.offsetTop + sl.offsetHeight : 58) + 'px');
-  if (window.ResizeObserver) new ResizeObserver(slb).observe(sl);
-  slb();
+  const fit = () => { slb(); const c = sl.parentElement; c.classList.toggle('short', c.clientHeight < slots.right.offsetTop + 380); }; // the stack of six (316 px), a gap, and Sound
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(sl); ro.observe(sl.parentElement); }
+  fit();
 })();
 </script>
 <script src="fflate.js"></script>
