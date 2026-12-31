@@ -8,8 +8,8 @@ Model / effort / fan-out: Claude Code on Opus 5.5, low effort; no subagents. Not
 
 | Library | Licence | Version | How it arrives | Used for |
 |---|---|---|---|---|
-| [three.js](https://threejs.org/) | MIT | 0.160.0 | jsDelivr, through an import map (`three`, `three/addons/`) | The Miniature and Full scale cities in [`index.html`](../index.html), and the labs (era kits, H4 realism, H6 city plan, H6 one-to-one, board edge collar, board edge and labels) |
-| three.js addon `RoundedBoxGeometry` | MIT (part of three.js) | 0.160.0 | jsDelivr | Rounded building and kit forms in `index.html`, the era kits, H4 realism and board edge and labels labs |
+| [three.js](https://threejs.org/) | MIT | 0.160.0 | Hosted with the site in [`vendor/three-0.160.0/`](../vendor/three-0.160.0/), with its license, through an import map (`three`, `three/addons/`); the labs load it from jsDelivr | The Miniature and Full scale cities in [`index.html`](../index.html), and the labs (era kits, H4 realism, H6 city plan, H6 one-to-one, board edge collar, board edge and labels) |
+| three.js addon `RoundedBoxGeometry` | MIT (part of three.js) | 0.160.0 | Hosted with the site, as above; the labs load it from jsDelivr | Rounded building and kit forms in `index.html`, the era kits, H4 realism and board edge and labels labs |
 | [fflate](https://github.com/101arrowz/fflate) | MIT | Not recorded: the minified [`fflate.js`](../fflate.js) has no version banner. Vendored Nov 17, 2026 with the first viewer | A copy in the repo | Unzipping each day's run in the browser, on every page that reads data |
 
 Everything else in the pages is the project's own code, including the sound ([`sound.js`](../sound.js), generated with the Web Audio API) and the GIF encoder in `tools/capture_readme_gifs.mjs`. There are no third-party images, textures, models or audio files outside `archive/`.
@@ -54,7 +54,7 @@ Everything else imported is the Python standard library (Python 3.11 on the Mac 
 
 ## Datasets downloaded
 
-From [`sources/manifest.csv`](../sources/manifest.csv): 42 datasets fetched and 10 listed for later. Licence text is the manifest's own, which summarizes each publisher's terms rather than copying a terms page. Federal work has no U.S. copyright (17 U.S.C. 105); the project still credits it.
+From [`sources/manifest.csv`](../sources/manifest.csv): 45 datasets fetched and 9 listed for later. Licence text is the manifest's own, which summarizes each publisher's terms rather than copying a terms page. Federal work has no U.S. copyright (17 U.S.C. 105); the project still credits it.
 
 | Id | Dataset | Publisher | Vintage used | Licence or terms | Used for |
 |---|---|---|---|---|---|
@@ -100,8 +100,11 @@ From [`sources/manifest.csv`](../sources/manifest.csv): 42 datasets fetched and 
 | `noaa_storm_events` | [Storm Events Database](https://www.ncei.noaa.gov/stormevents/ftp.jsp) | NOAA NCEI | 2015-2025 (files compiled 2026-03-23 and 2026-11-18) | U.S. federal government work; no copyright in the U.S. (17 U.S.C. 105). Summarized, not copied from a terms page. | How often storm and heat days happen; typed-day weights |
 | `noaa_ghcn_daily` | [GHCN-Daily station record: Atlanta Hartsfield-Jackson airport (USW00013874)](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | NOAA NCEI | 1930-2026 (daily, through the file's last update) | U.S. federal government work; no copyright in the U.S. (17 U.S.C. 105). Summarized, not copied from a terms page. | How many heat days a year (Storm Events logs no heat for Medianville's counties) |
 | `ic3_elder` | [Elder Fraud Report](https://www.ic3.gov/AnnualReport/Reports) | FBI IC3 | 2025 (annual); 2023 (elder report) | U.S. federal government work; no copyright in the U.S. (17 U.S.C. 105). Summarized, not copied from a terms page. | Second source on large losses among adults 60+ |
+| `acs_pums` | [American Community Survey 1-year PUMS (national)](https://www.census.gov/programs-surveys/acs/microdata/access.html) | Census Bureau | 2024 1-year | U.S. federal government work; no copyright in the U.S. (17 U.S.C. 105). Summarized, not copied from a terms page. | Household structures, jobs, pay and owning a home, as pooled tables only |
+| `cev_2025` | [Current Population Survey Civic Engagement and Volunteering Supplement 2025](https://data.americorps.gov/d/m6yw-8nvi) | AmeriCorps with the Census Bureau | Sep 2025 | U.S. government work | Volunteering and help between neighbors by household type |
+| `cev_2017` | [Current Population Survey Civic Engagement and Volunteering Supplement 2017](https://data.americorps.gov/d/twy4-5nxu) | AmeriCorps with the Census Bureau | Sep 2017 | U.S. government work | Kinds of organization volunteers serve |
 
-Listed but not downloaded (`to_fetch`), so not credited as used: American Community Survey 1-year PUMS (national) (Census Bureau), National Household Travel Survey 2022 (FHWA (ORNL)), Survey of Income and Program Participation (Census Bureau), Income and expense volatility research (JPMorgan Chase Institute), Consumer Complaint Database (CFPB), Panel Study of Income Dynamics (University of Michigan ISR), Health and Retirement Study (University of Michigan ISR), Demographic Outlook 2026-2056 (CBO), Distressed Communities Index (Economic Innovation Group), U.S. Climate Normals (NOAA NCEI).
+Listed but not downloaded (`to_fetch`), so not credited as used: National Household Travel Survey 2022 (FHWA (ORNL)), Survey of Income and Program Participation (Census Bureau), Income and expense volatility research (JPMorgan Chase Institute), Consumer Complaint Database (CFPB), Panel Study of Income Dynamics (University of Michigan ISR), Health and Retirement Study (University of Michigan ISR), Demographic Outlook 2026-2056 (CBO), Distressed Communities Index (Economic Innovation Group), U.S. Climate Normals (NOAA NCEI).
 
 ### For Jason to check
 

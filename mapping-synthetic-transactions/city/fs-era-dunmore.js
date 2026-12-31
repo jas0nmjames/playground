@@ -330,9 +330,9 @@ function corners(fine, list, cx, cz, county, blocked, claimed) {
 export default {
   porchSkip: (b) => b.kind === 'house' && MODELS.has(b.model),
   building(fine, cars, b, rec) { if (b.era_kit === 'dunmore' && fine) house(fine, b, rec); },
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     if (!fine || !county || !list.some((b) => b.era_kit === 'dunmore')) return;
-    const blocked = neighbours(list), claims = [];
+    const blocked = neighbours([...list, ...near]), claims = [];
     const claimed = (x, z, pad) => { for (const q of claims) { const dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz > q.r2) continue; const u = dx * q.c - dz * q.s, v = dx * q.s + dz * q.c; if (Math.abs(u) < q.hw + pad && Math.abs(v) < q.hd + pad) return true; } return false; };
     const claim = (T, cu, cv, w, d) => { const [x, , z] = WU(T, cu, cv, 0); claims.push({ x, z, c: T.c, s: T.s, hw: w / 2, hd: d / 2, r2: (Math.hypot(w, d) / 2 + 3) ** 2 }); };
     const ctx = { blocked, claimed, claim, county, x0: cx * 300, z0: cz * 300 };

@@ -23,8 +23,10 @@ def published_blocks(path):
 
 
 def tagger_inputs(d):
-    """What the tagger reads (sim/medianville_sim/blocks.py): each block's id, district, select and patterns."""
-    return [{k: b.get(k) for k in ("id", "district", "select", "patterns")} for b in d["blocks"]]
+    """What the tagger reads (sim/medianville_sim/blocks.py): each block's id, district, select and patterns. A pattern's
+    `example` is text for the lens, which the tagger never reads, so it can be corrected without retagging (decision 4.16)."""
+    return [{**{k: b.get(k) for k in ("id", "district", "select")},
+             "patterns": [{k: v for k, v in p.items() if k != "example"} for p in b["patterns"]]} for b in d["blocks"]]
 
 
 def doc():

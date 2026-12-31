@@ -63,7 +63,7 @@
   // ---------- state ----------
   let C = null; // the county (plan.js)
   let scene = null, root = null, surface = null, bcv = null, rcv = null, bctx = null, rctx = null;
-  let opened = false, pushed = false, skipPop = false, mode = 'mini', opener = null, pageMode = false, loaded = false, loading = null;
+  let opened = false, openSeq = 0, pushed = 0, skipPop = false, mode = 'mini', opener = null, pageMode = false, loaded = false, loading = null;
   let W = 0, Hh = 0, dpr = 1;
   const V = { cx: 0, cz: 600, k: 0.1 };
   let fitK = 0.02, baseDirty = true, lastFrame = 0, raf = 0, hoverId = null, wash = -1, lastFp = null;
@@ -107,7 +107,7 @@
 .mv-key summary::-webkit-details-marker { display:none; }
 .mv-key summary:focus-visible { outline:3px solid var(--blue,#1F5AF0); outline-offset:-3px; border-radius:12px; }
 .mv-key summary::after { content:'+'; margin-left:auto; font-size:16px; } .mv-key[open] summary::after { content:'−'; }
-.mv-key .kb { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; padding:2px 14px 12px; max-height:min(52vh, 360px); overflow:auto; }
+.mv-key .kb { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; padding:2px 14px 12px; max-height:min(52vh, 360px); overflow:auto; overscroll-behavior:contain; }
 .mv-key .kb > div { display:flex; align-items:center; gap:8px; min-height:20px; white-space:nowrap; }
 .mv-key .kb svg { flex:none; }
 .mv-key h3 { grid-column:1 / -1; margin:6px 0 0; font:700 10.5px ${UI}; letter-spacing:.16em; text-transform:uppercase; color:${INK2}; }
@@ -142,6 +142,8 @@ body.mv-open .sndwrap { z-index:25; } body.mv-open .mv-note { right:112px; }
 .mv-thumb .exp { position:absolute; right:4px; bottom:4px; width:22px; height:22px; border-radius:6px; background:rgba(251,249,244,.92); border:1px solid var(--line,#DDE2EA); display:grid; place-items:center; font:700 14px/1 ${UI}; color:${INK}; }
 .mv-3doff { display:inline-flex; align-items:center; min-height:34px; padding:0 12px; border:1px solid var(--line,#DDE2EA); border-radius:10px; background:#fff; color:${INK2}; font:600 13px ${UI}; }
 body.mv-page #scene { cursor:default; }
+body.mv-page .findwrap[data-v] { z-index:24; top:76px; left:max(14px, env(safe-area-inset-left)); } /* with no 3D the map is the page: Find lies on it, under its title */
+body.mv-page .mv-places:focus-within { top:132px; }
 `;
     document.head.appendChild(s);
   }
@@ -243,7 +245,7 @@ body.mv-page #scene { cursor:default; }
     c.save(); c.beginPath(); c.rect(X0, Y0, X1 - X0, Y1 - Y0); c.clip();
     // fields and woodlots, lightly
     c.fillStyle = FIELD; c.globalAlpha = 0.7; c.beginPath();
-    for (const f of C.fields) { if (f.x > vx1 || f.x + f.w < vx0 || f.z > vz1 || f.z + f.d < vz0) continue; c.rect(sx(f.x), sy(f.z), f.w * k + 0.5, f.d * k + 0.5); }
+    for (const f of C.fields) { const x0 = f.x - f.w / 2, z0 = f.z - f.d / 2; if (x0 > vx1 || x0 + f.w < vx0 || z0 > vz1 || z0 + f.d < vz0) continue; c.rect(sx(x0), sy(z0), f.w * k + 0.5, f.d * k + 0.5); } // the plan gives a field by its middle
     c.fill(); c.globalAlpha = 1;
     c.fillStyle = WOOD; c.beginPath();
     for (const w of C.woodlots) { if (w.x + w.r < vx0 || w.x - w.r > vx1 || w.z + w.r < vz0 || w.z - w.r > vz1) continue; c.moveTo(sx(w.x) + w.r * k, sy(w.z)); c.arc(sx(w.x), sy(w.z), Math.max(1.5, w.r * k), 0, 7); }
@@ -503,11 +505,12 @@ body.mv-page #scene { cursor:default; }
     if (q) for (let i = 0; i <= 16; i++) pts.push(cpt(q, (stop * i) / 16)); else pts.push(p0);
     const put = (x, y, r, col2, shape, ring) => { c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, r + 1.8, 0, 7); c.fill(); head(c, shape, x, y, r, col2, PAPER); };
     let endXY = at(stop);
-    if (F.kind === 'fail' && (h >= stop || steady)) { const [x, y] = endXY; c.globalAlpha = (hov ? 1 : Math.max(fade, 0.8 * mark)) * dim; head(c, 'x', x, y, 5, col); c.globalAlpha = 1; }
+    if (F.kind === 'fail' && (h >= stop || steady)) { const [x, y] = endXY; c.globalAlpha = (hov || steady ? 1 : fade) * dim; head(c, 'x', x, y, 5, col); c.globalAlpha = 1; } // once its path has gone, its place's flag stands for it
     else if (steady) { const [x, y] = endXY; c.globalAlpha = dim; put(x, y, 4.3, col, st.head); c.globalAlpha = 1; }
     else if (landed) { const [x, y] = endXY, r = hov ? 7.5 : 4.4 + 1.8 * fade; c.globalAlpha = (hov ? 1 : 0.9 * mark) * dim; put(x, y, r * 0.75, col, st.head); c.globalAlpha = 1; }
     else if (h >= 0) { const [x, y] = at(hh); endXY = [x, y]; c.globalAlpha = dim; put(x, y, hov ? 5.5 : 4.3, col, st.head); c.globalAlpha = 1; }
-    drawn.push({ F, pts, end: endXY });
+    // what can be pointed at is what is on the sheet: once its path has gone a record is only its end mark, and a failure is its place's flag
+    const gone = landed && fade <= 0; if (!gone || F.kind !== 'fail') drawn.push({ F, pts: gone ? [endXY] : pts, end: endXY });
     return true;
   }
   let busPath = null;
@@ -515,12 +518,12 @@ body.mv-page #scene { cursor:default; }
     c.font = `700 10px ${UI}`; c.textAlign = 'left'; c.textBaseline = 'middle'; setSpacing(c, 0);
     const t = String(p.recs.length); c.lineWidth = 3; c.strokeStyle = PAPER; c.lineJoin = 'round'; c.strokeText(t, x, y); c.fillStyle = PIN; c.fillText(t, x, y);
   }
-  function drawPin(c, p) {
-    const held = p.key === heldPin, vis = held ? 1 : p.vis; // a pin picked from the list stays up while it's picked
-    if (!(vis > 0)) return;
-    const x = sx(p.x), y = sy(p.z); if (x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
-    const small = V.k < 0.06, s = small ? 0.6 : 1;
-    c.globalAlpha = vis;
+  // A place's failures are a flag, small and plain until you zoom in and then full size with its count, as in the city (city/fail-marks.js); a missed bus's is the bus sign
+  function drawPin(c, p, S) {
+    const held = p.key === heldPin, x = sx(p.x), y = sy(p.z); if (!(held || p.vis > 0) || x < -20 || x > W + 20 || y < -20 || y > Hh + 20) return;
+    const up = held ? 1 : MVFail.up(S, 'sheet', p, clamp((V.k - 0.3) / 0.1, 0, 1)); // a pin picked from the list stays up while it's picked
+    const small = up < 0.5, s = 0.62 + 0.38 * up;
+    c.globalAlpha = held ? 1 : p.vis * (up + (1 - up) * MVFail.mark(S, 'sheet', p)); if (c.globalAlpha < 0.02) { c.globalAlpha = 1; return; }
     if (held) { for (const [w, col] of [[6, PAPER], [3, ORANGE]]) { c.beginPath(); c.arc(x, y - 1, p.stop ? 18 : 15, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } }
     if (p.stop) { // a missed bus: the bus sign, at its stop
       c.save(); c.translate(x, y - 1); c.scale(s, s);
@@ -529,12 +532,12 @@ body.mv-page #scene { cursor:default; }
       if (!small) pinCount(c, p, x + 14, y);
       c.globalAlpha = 1; return;
     }
-    c.fillStyle = PAPER; c.beginPath(); c.moveTo(x, y - 11 * s); c.lineTo(x + 9 * s, y + 6 * s); c.lineTo(x - 9 * s, y + 6 * s); c.closePath(); c.fill();
-    c.fillStyle = PIN; c.beginPath(); c.moveTo(x, y - 8 * s); c.lineTo(x + 7 * s, y + 4.5 * s); c.lineTo(x - 7 * s, y + 4.5 * s); c.closePath(); c.fill();
-    if (!small) {
-      c.fillStyle = PAPER; c.beginPath(); c.arc(x, y + 0.5, 1.6, 0, 7); c.fill();
-      pinCount(c, p, x + 9, y - 2);
+    c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const [w, pole, cloth] of [[4, PAPER, PAPER], [0, '#5B6675', PIN]]) { // a paper edge first, then the flag
+      c.strokeStyle = pole; c.lineWidth = 1.8 + w; c.beginPath(); c.moveTo(-5, 9); c.lineTo(-5, -8.5); c.stroke();
+      c.beginPath(); c.moveTo(-4.4, -9); c.lineTo(9, -9); c.lineTo(6.4, -4.6); c.lineTo(9, -0.2); c.lineTo(-4.4, -0.2); c.closePath(); if (w) { c.lineWidth = w; c.stroke(); } c.fillStyle = cloth; c.fill();
     }
+    c.restore(); if (!small) pinCount(c, p, x + 12, y - 4);
     c.globalAlpha = 1;
   }
   function drawRecords(S) {
@@ -542,9 +545,11 @@ body.mv-page #scene { cursor:default; }
     drawn = []; stat.paths = 0;
     if (!C || !MVPlan.addr || !H() || !H().records) { stat.failures = 0; return; }
     const pins = MVPlan.syncPins(S); let f = 0;
-    for (const p of pins.values()) { f += p.recs.length; drawPin(c, p); }
+    MVFail.tick(S, 'sheet', pins, (p) => { const x = sx(p.x), y = sy(p.z); return x > 20 && x < W - 20 && y > 40 && y < Hh - 20; });
+    for (const p of pins.values()) { f += p.recs.length; drawPin(c, p, S); }
     stat.failures = f;
     const fl = S.flights || [];
+    if (hoverId && !fl.some((F) => F.id === hoverId)) { hoverId = null; root.classList.remove('mv-hit'); } // the record under a resting pointer has ended: the others go back to full strength
     for (const F of fl) if (F.id !== hoverId && drawFlight(c, F, S)) stat.paths++;
     const hf = hoverId && fl.find((F) => F.id === hoverId); if (hf && drawFlight(c, hf, S)) stat.paths++;
     // where the camera is looking (the footprint), in the camera's orange
@@ -575,6 +580,7 @@ body.mv-page #scene { cursor:default; }
   }
   function setFit() { if (C && W) fitK = Math.min((W - 24 - 2 * IDXM) / (C.bounds.x1 - C.bounds.x0), (Hh - 24 - 2 * IDXM) / (C.bounds.z1 - C.bounds.z0)); }
   const KMAX = 3, IDXM = 20; // IDXM: room each side, at the fitted view, for the index in the margin
+  MS.look = (x, z, k = 0.45) => { if (!C) return; V.k = clamp(k, fitK, 1.2); centreOn(x, z); baseDirty = true; }; // Find, on the page with no 3D
   MS.fit = () => { if (!C) return; setFit(); V.k = fitK; V.cx = (C.bounds.x0 + C.bounds.x1) / 2; V.cz = (C.bounds.z0 + C.bounds.z1) / 2; baseDirty = true; };
   function zoomAt(f, px, py) {
     if (px == null) { px = W / 2; py = Hh / 2; }
@@ -585,9 +591,9 @@ body.mv-page #scene { cursor:default; }
   function centreOn(x, z, minK) { V.cx = x; V.cz = z; if (minK && V.k < minK) V.k = Math.min(minK, KMAX); limitView(); baseDirty = true; }
   function resize() {
     if (!root) return;
-    const r = root.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || (w === W && h === Hh)) return;
-    const first = !W; W = w; Hh = h;
+    const r = root.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || (w === W && h === Hh && d === dpr)) return;
+    const first = !W; W = w; Hh = h; dpr = d;
     for (const cv of [bcv, rcv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
     setFit(); if (first && C) V.k = V.k; V.k = Math.max(V.k, fitK * 0.9); baseDirty = true;
     if (opened) frame();
@@ -642,7 +648,7 @@ body.mv-page #scene { cursor:default; }
       const b = MVPlan.buildingInfo(r.id) || {}, o = b.orgs || [], hh = b.households || [];
       const title = o.length ? orgName(o[0]) + (o.length > 1 ? ` and ${o.length - 1} more` : '') : b.address || 'A building';
       const parts = []; if (hh.length) parts.push(hh.length === 1 ? 'A home' : `${hh.length} homes`); if (o.length) parts.push(o.length === 1 ? 'An organization' : `${o.length} organizations`);
-      return { title, lines: [(b.address ? b.address + ' · ' : '') + `${b.nb || ''}, ${dname(b.d)}`.replace(/^, /, '') + sq(b), parts.join(' and ')] };
+      return { title, lines: [(b.address ? b.address + ' · ' : '') + `${b.nb || ''}, ${dname(b.d)}`.replace(/^, /, '') + sq(b), parts.join(' and ').replace(' and An ', ' and an ')] };
     }
     if (r.t === 'lm') { const l = r.lm; return { title: l.name, lines: [`Landmark · ${l.neighbourhood}, ${dname(l.district)}` + sq(l)] }; }
     if (r.t === 'nb') return { title: r.nb, lines: [`Neighborhood in ${dname(r.d)}`] };
@@ -673,13 +679,13 @@ body.mv-page #scene { cursor:default; }
     if (r.t === 'rec') {
       const id = r.F.id;
       btn('Show in Activity', () => { a.showInActivity && a.showInActivity(id); closeCard(); }, true);
-      btn('Open record', () => { a.select && a.select(id, root); closeCard(); });
+      btn('Open record', () => { a.select && a.select(id, backTo()); closeCard(); });
     } else if (ref && pageMode) {
       btn('Show details', () => {
-        if (ref.building || ref.stop) a.openPlace && a.openPlace(ref.building || ref.stop, root);
-        else if (ref.landmark) { const l = r.lm, b0 = l.building_ids && l.building_ids[0]; if (b0 && a.openPlace) a.openPlace(b0, root); else a.openNeighbourhood && a.openNeighbourhood(l.district, l.neighbourhood, root); }
-        else if (ref.neighbourhood) a.openNeighbourhood && a.openNeighbourhood(ref.neighbourhood[0], ref.neighbourhood[1], root);
-        else if (ref.district) a.openDistrict && a.openDistrict(ref.district, root);
+        if (ref.building || ref.stop) a.openPlace && a.openPlace(ref.building || ref.stop, backTo());
+        else if (ref.landmark) { const l = r.lm, b0 = l.building_ids && l.building_ids[0]; if (b0 && a.openPlace) a.openPlace(b0, backTo()); else a.openNeighbourhood && a.openNeighbourhood(l.district, l.neighbourhood, backTo()); }
+        else if (ref.neighbourhood) a.openNeighbourhood && a.openNeighbourhood(ref.neighbourhood[0], ref.neighbourhood[1], backTo());
+        else if (ref.district) a.openDistrict && a.openDistrict(ref.district, backTo());
       }, true);
     } else if (ref) {
       btn('Fly here', () => { MS.close(); a.flyToPlace && a.flyToPlace(ref, { view: mode === 'full' ? 'full' : 'mini' }); }, true);
@@ -694,17 +700,18 @@ body.mv-page #scene { cursor:default; }
     if (focus) { const f = card.querySelector('.pri') || card.querySelector('.mv-btn'); f && f.focus(); }
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // focus goes back to where the card was opened from: its button in the list, or the map
+  // focus goes back to where the card was opened from: its button in the list, or the map. The details opened from a card hand it back there too
+  const backTo = () => (cardFrom && root.contains(cardFrom) ? cardFrom : surface);
   function closeCard(refocus) {
     if (!card) return;
-    const from = cardFrom; card.remove(); card = null; cardRef = null; cardFrom = null; heldPin = null;
-    if (refocus) (from && root.contains(from) ? from : surface).focus();
+    const to = backTo(); card.remove(); card = null; cardRef = null; cardFrom = null; heldPin = null;
+    if (refocus) to.focus();
   }
 
   function click(px, py) {
     const a = App();
     const F = pickRecord(px, py);
-    if (F) { if (pageMode) showCard({ t: 'rec', F }, px, py); else a.select && a.select(F.id, root); return; }
+    if (F) { if (pageMode) showCard({ t: 'rec', F }, px, py); else a.select && a.select(F.id, surface); return; }
     const pin = pickPin(px, py); if (pin) { showCard({ t: 'pin', pin }, px, py); return; }
     const l = pickLandmark(px, py); if (l) { showCard({ t: 'lm', lm: l }, px, py); return; }
     const b = pickBuilding(px, py); if (b) { showCard({ t: 'bld', id: b.id }, px, py); return; }
@@ -727,7 +734,7 @@ body.mv-page #scene { cursor:default; }
   ];
   function keyHTML() {
     const Hn = H(), recs = ['purchase', 'income', 'bill', 'service', 'unpaid', 'fail'].map((k) => `<div>${Hn.keyLine(k, 'map')}<span>${esc(Hn.REC[k].label)}</span></div>`).join('');
-    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L20 12H6Z" fill="${PIN}" stroke="${PAPER}" stroke-width="1"/><circle cx="13" cy="9" r="1.4" fill="${PAPER}"/></svg><span>Failures at a place</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
+    const pin = `<div><svg width="26" height="14" viewBox="0 0 26 14"><path d="M8.5 1v12" stroke="#5B6675" stroke-width="1.6" stroke-linecap="round"/><path d="M9.2 1.4h9.6l-2 3 2 3H9.2z" fill="${PIN}"/></svg><span>Recent failure at a place</span></div><div><svg width="26" height="16" viewBox="0 0 26 16"><rect x="5" y="0" width="16" height="16" rx="4" fill="${PIN}"/><path transform="translate(13 8.5) scale(.75)" d="${MVPlan.BUS_PATH}" fill="${PAPER}"/></svg><span>Missed bus</span></div>`;
     return `<h3>The day’s records</h3>${recs}${pin}<h3>The map</h3>${SYM_ROWS.map((r) => `<div>${r[1]}<span>${r[2]}</span></div>`).join('')}`;
   }
   function build() {
@@ -818,6 +825,11 @@ body.mv-page #scene { cursor:default; }
       if (e.target.tagName === 'SUMMARY' && (k === ' ' || k === 'Enter')) { e.stopPropagation(); return; }
       // the district keys move the city under the sheet: not while it's open (M, L and S still work)
       if (/^[1-6]$/.test(k) && !pageMode) { e.stopPropagation(); return; }
+      // Enter on a button presses that button: the city's own keys, which open the record stepped to with [ and ], hear it only from the map itself
+      if (k === 'Enter' && e.target !== surface) { e.stopPropagation(); return; }
+      // the keys that move the city stay on the sheet as well, and in the list or a card the arrows scroll it
+      if (e.target !== surface && /^Page/.test(k)) { e.stopPropagation(); return; }
+      if (e.target.closest && e.target.closest('.mv-card, .mv-key, .mv-places') && /^(Arrow|[-+=_[\]])/.test(k)) { e.stopPropagation(); return; }
       if (e.target.closest && e.target.closest('.mv-ui') && !/^(Arrow|\+|-|=|_|0)/.test(k)) return;
       if (e.target.closest && e.target.closest('.mv-card, .mv-key, .mv-places')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -838,7 +850,7 @@ body.mv-page #scene { cursor:default; }
       let li = had.get(p.key);
       if (!li) { li = el('li'); const b = el('button'); b.type = 'button'; b.dataset.k = 'p'; b.dataset.id = p.key; li.appendChild(b); }
       const d = describe({ t: 'pin', pin: p }), i = p.stop || (p.key !== 'OUT' && MVPlan.buildingInfo(p.key)), n = p.recs.length;
-      const t = `${d.title.replace(/, Medianville$/, '')}${i ? `, ${dname(i.d)}` : ''}: ${n.toLocaleString('en-US')} ${p.stop ? (n === 1 ? 'missed bus' : 'missed buses') : n === 1 ? 'failure' : 'failures'} today`;
+      const name = d.title.replace(/, Medianville$/, ''), t = `${name}${i && !name.endsWith(', ' + dname(i.d)) ? `, ${dname(i.d)}` : ''}: ${n.toLocaleString('en-US')} ${p.stop ? (n === 1 ? 'missed bus' : 'missed buses') : n === 1 ? 'failure' : 'failures'} today`;
       if (li.firstChild.textContent !== t) li.firstChild.textContent = t;
       return li;
     });
@@ -878,30 +890,37 @@ body.mv-page #scene { cursor:default; }
   MS._view = () => ({ k: V.k, cx: V.cx, cz: V.cz }); // for tests
   MS.frame = frame;
   MS.onChange = null;
+  const nav = (fn) => { const N = App().Nav; return N ? N.run(fn) : fn(); };
   function setOpen(v) {
     opened = v; document.body.classList.toggle('mv-open', v && !pageMode);
     // the city's own controls sit under the sheet: out of the tab order while it's open (Sound stays raised above it)
-    for (const n of document.querySelectorAll('.scene-ctrls, .dtabs, .dchipwrap, .mapctl, .scene-key, #vswrap')) n.inert = v && !pageMode;
-    const a = App(); if (a.S) a.S.mapOpen = v;
+    for (const n of document.querySelectorAll('.scene-ctrls, .dtabs, .dchipwrap, .mapctl, .scene-key, .findwrap, .find-open, #vswrap, #flowwrap')) n.inert = v && !pageMode;
+    const a = App(); if (a.S) a.S.mapOpen = v; if (a.syncInert) a.syncInert();
     for (const c of ctl) if (c.btn) c.btn.setAttribute('aria-expanded', String(v));
     if (typeof MS.onChange === 'function') { try { MS.onChange(v); } catch (e) { /* the shell's hook must not break the sheet */ } }
   }
   MS.open = async function (o) {
-    o = o || {}; if (opened) return;
+    o = o || {}; if (opened) return; const seq = ++openSeq;
     mode = o.mode || 'mini'; pageMode = mode === 'page'; opener = o.opener || null;
     if (!root) build();
     root.querySelector('.mv-close').hidden = pageMode;
-    root.querySelector('.mv-load').hidden = false; root.hidden = false;
-    footprint = pageMode ? null : (o.footprint || ctlState.footprint || null);
+    root.querySelector('.mv-load').textContent = 'Drawing the map…'; root.querySelector('.mv-load').hidden = false; root.hidden = false;
+    footprint = pageMode || mode !== 'full' ? null : (o.footprint || ctlState.footprint || null); // the Miniature has none: the one kept is where Full scale last looked
     setOpen(true); resize();
-    if (!pageMode && !pushed) { try { history.pushState({ mvMap: 1 }, ''); pushed = true; } catch (e) { /* no history: Close still works */ } }
+    // its own step in the history, once a step back that is still on its way has landed (Nav in index.html)
+    if (!pageMode && !pushed) nav(() => { if (!opened || pushed) return; try { const st = history.state || {}; if (!st.mvMap) history.pushState({ ...st, mvMap: 1 }, ''); pushed = 1; } catch (e) { /* no history: Close still works */ } });
     const centre = o.centre || (footprint && footprint.length ? [footprint.reduce((s, p) => s + p[0], 0) / footprint.length, footprint.reduce((s, p) => s + p[1], 0) / footprint.length] : [300, 900]);
     try {
       if (!loaded) {
         if (!loading) loading = (async () => { await MVPlan.load(); C = MVPlan.county; await MVPlan.loadAddresses(); loaded = true; })();
         await loading;
       }
-    } catch (err) { root.querySelector('.mv-load').textContent = 'The map could not load. Try again.'; return; }
+    } catch (err) { // asked for again the next time the map is opened, or by the button here: with no 3D the map is the page, and is never opened again
+      loading = null; if (!opened || seq !== openSeq) return;
+      const box = root.querySelector('.mv-load'), b = el('button', 'mv-btn', 'Try again'); b.type = 'button'; b.style.marginLeft = '10px'; b.addEventListener('click', () => { surface.focus({ preventScroll: true }); opened = false; MS.open(o); });
+      box.textContent = 'The map could not load. '; box.appendChild(b); return;
+    }
+    if (!opened || seq !== openSeq) return; // closed while it loaded, or opened again since
     C = MVPlan.county; adoptPlan(C); indexBuildings(); buildList();
     const kb = root.querySelector('.kb'); if (!kb.firstChild) kb.innerHTML = keyHTML();
     root.querySelector('.mv-load').hidden = true;
@@ -926,12 +945,12 @@ body.mv-page #scene { cursor:default; }
   MS.close = function (o) {
     o = o || {};
     if (!opened || pageMode) return;
-    if (pushed && !o.keepHistory) { pushed = false; if (!o.noHistory) { skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } }
+    if (pushed && !o.keepHistory) { pushed = 0; if (!o.noHistory) { const N = App().Nav; if (N) N.back('mvMap'); else { skipPop = true; try { history.back(); } catch (e) { skipPop = false; } } } }
     teardown(o.noFocus);
   };
   window.addEventListener('popstate', () => {
     if (skipPop) { skipPop = false; return; }
-    if (opened && pushed && !pageMode) { pushed = false; teardown(); }
+    if (opened && pushed && !pageMode && ((history.state || {}).mvMap || 0) < pushed) { pushed = 0; teardown(); } // something opened over the map was closed: the map stays
   });
 
   // ---------- the no-WebGL page ----------
@@ -954,8 +973,8 @@ body.mv-page #scene { cursor:default; }
   function centreOfFp(fp) { return fp && fp.length ? [fp.reduce((s, p) => s + p[0], 0) / fp.length, fp.reduce((s, p) => s + p[1], 0) / fp.length] : null; }
   function openFrom(c, btn) {
     if (opened) { MS.close(); return; }
-    const fp = ctlState.footprint, ce = centreOfFp(fp) || (ctlState.district && DC[ctlState.district]) || [300, 900];
-    MS.open({ opener: btn, mode: c.view === 'full' ? 'full' : 'mini', centre: ce, footprint: c.view === 'full' ? fp : fp });
+    const fp = c.view === 'full' ? ctlState.footprint : null, ce = centreOfFp(fp) || (ctlState.district && DC[ctlState.district]) || [300, 900];
+    MS.open({ opener: btn, mode: c.view === 'full' ? 'full' : 'mini', centre: ce, footprint: fp });
   }
   const MAP_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
   function mountOne(c) {
@@ -984,7 +1003,7 @@ body.mv-page #scene { cursor:default; }
     const trace = (pts) => { g.moveTo(X(pts[0][0]), Y(pts[0][1])); for (let i = 1; i < pts.length; i++) g.lineTo(X(pts[i][0]), Y(pts[i][1])); };
     const cn = window.MVPlan && MVPlan.county;
     if (cn) {
-      g.fillStyle = FIELD; g.globalAlpha = 0.7; g.beginPath(); for (const f of cn.fields) g.rect(X(f.x), Y(f.z), f.w * w / (BOUNDS.x1 - BOUNDS.x0) + 0.4, f.d * w / (BOUNDS.x1 - BOUNDS.x0) + 0.4); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = FIELD; g.globalAlpha = 0.7; g.beginPath(); for (const f of cn.fields) g.rect(X(f.x - f.w / 2), Y(f.z - f.d / 2), f.w * w / (BOUNDS.x1 - BOUNDS.x0) + 0.4, f.d * w / (BOUNDS.x1 - BOUNDS.x0) + 0.4); g.fill(); g.globalAlpha = 1;
       for (const d of cn.districts) { if (d.minus) continue; g.fillStyle = d.id === 'D1' ? ROSE : '#EADFC8'; g.beginPath(); for (const p of d.outline) { trace(p); g.closePath(); } g.fill(); }
       g.fillStyle = WOOD; for (const p of cn.parks) { g.beginPath(); trace(p.polygon); g.fill(); }
       g.lineCap = 'round'; g.lineJoin = 'round';

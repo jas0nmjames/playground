@@ -36,11 +36,17 @@ header.top { position:relative; display:flex; align-items:center; gap:10px 14px;
 .brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-right:auto; min-width:0; }
 h1 { font-size:18px; font-weight:700; margin:0; letter-spacing:-.01em; }
 .chip { font-size:13px; font-weight:600; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; }
-.runpick { border-radius:999px; min-height:32px; padding:4px 10px; font-size:13px; cursor:pointer; max-width:200px; } /* the longest day name would push the last links onto a second line */
+.runpick { border-radius:999px; min-height:32px; padding:4px 10px; font-size:13px; cursor:pointer; max-width:min(290px, 100%); text-overflow:ellipsis; }
 .chip.err { color:var(--fail); border-color:var(--fail); background:var(--fail-soft); }
 nav.tabs { display:flex; gap:2px; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); overflow-x:auto; max-width:100%; }
 nav.tabs a { text-decoration:none; color:var(--ink2); font-weight:600; font-size:14px; padding:6px 11px; border-radius:999px; white-space:nowrap; min-height:32px; display:flex; align-items:center; }
 nav.tabs a[aria-current="page"] { background:var(--ink); color:#fff; }
+/* the same five links as every other page, on the title's line; the tables have a line of their own */
+nav.site { display:inline-flex; border:1px solid var(--ctrl); border-radius:999px; padding:3px; background:var(--surface); gap:2px; }
+nav.site a { min-height:32px; padding:5px 14px; border-radius:999px; font-weight:600; font-size:14px; color:var(--ink2); display:flex; align-items:center; text-decoration:none; line-height:1.3; white-space:nowrap; }
+nav.site a:hover { background:var(--page); color:var(--ink); }
+nav.site a[aria-current="page"] { background:var(--ink); color:#fff; }
+html:not(.embed) header.top::after { content:""; order:1; flex-basis:100%; height:0; margin-top:-10px; } html:not(.embed) nav.tabs { order:2; }
 .ext { font-weight:600; font-size:14px; text-decoration:none; white-space:nowrap; }
 .ext:hover { text-decoration:underline; }
 #progress { position:absolute; left:0; right:0; bottom:-1px; height:3px; background:transparent; }
@@ -203,6 +209,7 @@ table.mini th { text-align:right; color:var(--ink2); font-size:12px; text-transf
 table.mini th:first-child, table.mini td:first-child { text-align:left; }
 table.mini td { text-align:right; padding:8px; border-bottom:1px solid var(--line); }
 table.mini tr:last-child td { border-bottom:0; }
+.minibox { overflow-x:auto; }
 .hours { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:2px; align-items:end; height:150px; border-bottom:1px solid var(--line); padding-top:22px; position:relative; }
 .hours button { position:relative; height:100%; border:0; background:none; padding:0; display:flex; align-items:flex-end; border-radius:4px 4px 0 0; }
 .hours button i { display:block; width:100%; background:var(--blue); border-radius:4px 4px 0 0; min-height:1px; }
@@ -261,7 +268,7 @@ details.raw td:first-child { color:var(--ink2); width:42%; font-family:ui-monosp
 a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink); text-decoration:none; }
 @media (pointer: coarse) { a.btn.city { min-height:44px; } }
 @media (pointer: coarse) { .btn.ai { min-height:44px; } }
-.toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-weight:600; z-index:40; box-shadow:var(--shadow); }
+.toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 28px); background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-weight:600; z-index:40; box-shadow:var(--shadow); }
 .scrim { position:fixed; inset:0; background:rgba(14,27,46,.32); z-index:15; }
 
 @media (max-width: 1180px) {
@@ -298,13 +305,21 @@ a.btn.city { display:inline-flex; align-items:center; gap:6px; color:var(--ink);
   .rr small.m-only { display:block; }
   .g-hh > span.m-show, .g-per > span.m-show, .g-org > span.m-show { display:block; }
   .g-grp { grid-template-columns:minmax(0,1fr) 72px 92px; }
-  .g-grp > :nth-child(n+4) { display:none; }
+  .g-grp > .num { display:none; } .g-grp > .num.on { display:block; } /* how many records, and the column the bars show */
   .sheet { top:0; width:100%; border-left:0; }
-  .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ext { display:none; }
+  .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0; } .sum .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tiles .tile { padding:8px 10px; } #tiles .val { font-size:16.5px; } #tiles .lbl { font-size:12px; }
+  .fromcity { padding:7px 12px; font-size:13px; line-height:1.4; }
   .brow { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 8.5rem; }
+  table.mini .linkbtn { white-space:normal; } table.mini th, table.mini td { padding:6px 4px; }
 }
+@media (max-width:360px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:480px) { nav.tabs { gap:0; } nav.tabs a { padding:6px 7px; font-size:13px; letter-spacing:-.01em; } }   /* all five fit at 375 */
+@media (max-width:420px) { nav.site { gap:0; } nav.site a { padding:5px 7px; font-size:13px; } }
+@media (max-width:359px) { nav.site { flex-wrap:wrap; border-radius:20px; } }
 /* inside the viewer's Data overlay (?embed=1) the viewer has its own bar */
-html.embed .ext { display:none; }
+html.embed .ext, html.embed nav.site { display:none; }
 </style>
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 
@@ -322,6 +337,14 @@ html.embed .ext { display:none; }
     <span class="chip" id="status" role="status">Loading the day…</span>
     <select class="runpick" id="runpick" hidden aria-label="Day to show" title="Choose a day: each opens as its own link"></select>
   </div>
+  <a class="ext" href="../llms.txt">For agents</a>
+  <nav class="site" aria-label="Site">
+    <a id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
+    <a href="./" aria-current="page">Data</a>
+    <a href="../externalities/">Externalities</a>
+    <a href="../about/">About</a>
+    <a href="../feedback/">Feedback</a>
+  </nav>
   <nav class="tabs" aria-label="Tables">
     <a href="#records" data-v="records">Records</a>
     <a href="#households" data-v="households">Households</a>
@@ -329,11 +352,6 @@ html.embed .ext { display:none; }
     <a href="#organizations" data-v="organizations">Organizations</a>
     <a href="#summary" data-v="summary">Summary</a>
   </nav>
-  <a class="ext" id="anim-link" href="https://medianville.jasonjames.works/">The city</a>
-  <a class="ext" href="../externalities/">Externalities</a>
-  <a class="ext" href="../about/">About</a>
-  <a class="ext" href="../feedback/">Feedback</a>
-  <a class="ext" href="../llms.txt">For agents</a>
   <div id="progress" aria-hidden="true"><i></i></div>
 </header>
 
@@ -361,16 +379,19 @@ html.embed .ext { display:none; }
 </aside>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<script src="../hold-page.js"></script>
+<script>holdPage('html.embed');</script>
 <script>
 "use strict";
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s == null ? '' : s).replace(/[&>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tick = () => new Promise((r) => setTimeout(r, 0));
   const NF = new Intl.NumberFormat('en-US');
   const NF1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   const fmt = (n) => NF.format(Math.round(n));
+  const many = (n, one) => fmt(n) + ' ' + one + (n === 1 ? '' : 's');
   const pct = (a, b) => (b ? NF1.format((100 * a) / b) + '%' : '—');
   const usd = (v) => (Number.isFinite(v) ? (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—');
   const usd0 = (v) => (Number.isFinite(v) ? (v < 0 ? '−$' : '$') + NF.format(Math.round(Math.abs(v))) : '—');
@@ -393,6 +414,23 @@ html.embed .ext { display:none; }
   // household's day, #person=<id> on that person's day and #org=<id> on the organization's sheet at its building (index.html openFromHash). The same run as this page (?run=). Inside the viewer's Data overlay, the viewer
   // closes the overlay and opens it in place instead of reloading (its 'medianville-explorer' message).
   const EMBED = /[?&]embed=1/.test(location.search);
+  // each step in the browser's history knows how many came before it, so the city can go back over all of them when it closes this: the ones
+  // made here, and the ones a link to a table makes by itself
+  let stepAt = 0, hashAt = location.hash;
+  const step = (h) => { history.pushState({ step: stepAt + 1 }, '', h); stepAt++; hashAt = location.hash; };
+  const stay = (h) => { history.replaceState(history.state, '', h); hashAt = location.hash; }; // the same step, under another address
+  // a link to the table that is already open writes over its step and makes no new one
+  const markStep = () => { const s = (history.state || {}).step; if (s != null) stepAt = s; else { if (location.hash !== hashAt) stepAt++; try { history.replaceState({ step: stepAt }, ''); } catch (e) { /* a sandboxed frame */ } } hashAt = location.hash; };
+  // another day is a new page in the same frame: the count goes with it
+  const STEPS = 'medianville-explorer-steps';
+  const carrySteps = () => { if (EMBED) try { sessionStorage.setItem(STEPS, JSON.stringify([stepAt + 1, Date.now()])); } catch (e) { /* storage is off */ } };
+  try {
+    if ((history.state || {}).step != null) stepAt = history.state.step;
+    else { try { const [n, at] = JSON.parse((EMBED && sessionStorage.getItem(STEPS)) || '[0,0]'); if (Date.now() - at < 30000) stepAt = n; } catch (e) { /* storage is off */ } history.replaceState({ step: stepAt }, ''); }
+    sessionStorage.removeItem(STEPS);
+  } catch (e) { /* a sandboxed frame */ }
+  window.addEventListener('popstate', markStep);
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a.day'); if (a && new URL(a.href).search !== location.search) carrySteps(); }, true);
   function cityHref(hash) {
     const u = new URL(inRepo ? '../' : PAGES, location.href);
     if (RUNSEL && RUNSEL.run.id !== MedianvilleRuns.opens(RUNSEL.manifest)) u.searchParams.set('run', RUNSEL.run.id);
@@ -400,10 +438,18 @@ html.embed .ext { display:none; }
   }
   const CITY_ICON = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 15.5V8l4-2.5V15.5M6.5 15.5V3.5l5 2.5v9.5M11.5 15.5V9l4 1.5v5M1.5 15.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   const cityLink = (hash, label, note) => `<a class="btn city" href="${esc(cityHref(hash))}" data-city="${esc(hash)}"${EMBED ? '' : ' target="_top"'}${note ? ` aria-describedby="${note}"` : ''}>${CITY_ICON}${esc(label)}</a>`;
+  // whether the city around this overlay is on the day shown here. Record ids start again each day, so the same id is somebody else's record on another
+  // day: such a link leaves the overlay instead, and opens the city on its own day
+  const cityHasDay = () => {
+    try {
+      const w = window.parent; if (w === window || w.location.origin !== location.origin) return false;
+      return !RUNSEL || ((w.App && w.App.runId) || new URLSearchParams(w.location.search).get('run') || MedianvilleRuns.opens(RUNSEL.manifest)) === RUNSEL.run.id;
+    } catch (err) { return false; }
+  };
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[data-city]'); if (!a || !EMBED || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    try { if (window.parent === window || window.parent.location.origin !== location.origin) return; } catch (err) { return; }
-    e.preventDefault(); window.parent.postMessage({ source: 'medianville-explorer', type: 'city', hash: a.dataset.city }, location.origin);
+    const a = e.target.closest('a[data-city], a[data-lens-link]'); if (!a || !EMBED || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!cityHasDay()) { a.target = '_top'; return; }
+    e.preventDefault(); window.parent.postMessage({ source: 'medianville-explorer', type: 'city', hash: a.hash.slice(1) }, location.origin);
   });
   // the systems lens's mapped blocks, for each record's "What shaped this" link (names, and each district's block)
   let LENS = null, RUNSEL = null;
@@ -419,7 +465,7 @@ html.embed .ext { display:none; }
     alice: 'ALICE', b2b: 'Business to business', in_person: 'In person', school_bus: 'School bus', ride_from_family_or_friend: 'Ride from family or friend', ui: 'UI', pos: 'POS', atm: 'ATM' };
   const WORD = { snap: 'SNAP', wic: 'WIC', tanf: 'TANF', ssi: 'SSI', ebt: 'EBT', irs: 'IRS', va: 'VA', ach: 'ACH', atm: 'ATM', ev: 'EV', alice: 'ALICE', medicare: 'Medicare', medicaid: 'Medicaid',
     p2p: 'P2P', bnpl: 'BNPL', hoa: 'HOA', fica: 'FICA', ssa: 'SSA', dmv: 'DMV', er: 'ER', cdl: 'CDL', ged: 'GED', hvac: 'HVAC', ui: 'UI', liheap: 'LIHEAP', chip: 'CHIP', '401k': '401(k)', ira: 'IRA', cms: 'CMS', usps: 'USPS', id: 'ID' };
-  const JOIN = [['over the counter', 'over-the-counter'], ['after school', 'after-school'], ['rent to own', 'rent-to-own'], ['buy here pay here', 'buy-here-pay-here'], ['follow up', 'follow-up'],
+  const JOIN = [['over the counter', 'over-the-counter'], ['after school', 'after-school'], ['rent to own', 'rent-to-own'], ['buy here pay here', 'buy-here-pay-here'], ['follow up', 'follow-up'], ['break in', 'break-in'], ['followup', 'follow-up'],
     ['self employed', 'self-employed'], ['self employment', 'self-employment'], ['self pay', 'self-pay'], ['one time', 'one-time'], ['top up', 'top-up'], ['jump start', 'jump-start'], ['sit down', 'sit-down'],
     ['big box', 'big-box'], ['fill up', 'fill-up'], ['fill in', 'fill-in'], ['move in', 'move-in'], ['buy in', 'buy-in'], ['no show', 'no-show'], ['cash out', 'cash-out'], ['dropoff', 'drop-off'], ['part b', 'Part B'], ['real ID', 'REAL ID'], ['head start', 'Head Start']];
   const human = (s) => {
@@ -446,6 +492,8 @@ html.embed .ext { display:none; }
   // records of other kinds (a public service that didn't happen, a job rescheduled) whose outcome is declined, abandoned, failed or rescheduled. The viewers' Failures count the same.
   let LOSS = ''; // on a day with the trust records, a scam loss counts too (derive sets it)
   const FAIL_WORDS = () => 'Failed attempts, plus records of any kind that ended declined, abandoned, failed or rescheduled' + LOSS;
+  // the details panel starts under the header, however many lines it takes
+  if (window.ResizeObserver) new ResizeObserver(() => { if (window.innerWidth > 900) document.documentElement.style.setProperty('--head', $('#top').offsetHeight + 'px'); else document.documentElement.style.removeProperty('--head'); }).observe($('#top'));
   const failSub = (all, fa) => `${fmt(fa)} failed attempts + ${fmt(all - fa)} other records that ended declined, abandoned, failed or rescheduled${LOSS}`;
   const vkind = (type, outcome) => BAD.has(outcome) || type === 'failed_attempt' ? 'fail'
     : type === 'non_monetary_job' ? 'unpaid' : type === 'income' || type === 'benefit_issuance' ? 'income'
@@ -463,9 +511,9 @@ html.embed .ext { display:none; }
   }
   async function pickRun() {
     try { await loadScript(RUNSJS, () => !!window.MedianvilleRuns, 'the run list'); } catch (e) { return; }
-    const sel = await MedianvilleRuns.resolve(['../', '']); if (!sel) return;
+    const sel = await MedianvilleRuns.resolve(['../', ''], { must: true }); if (!sel) return;
     RUNS = [sel.url]; RUN_BYTES = sel.run.bytes || RUN_BYTES; DAY = sel.run.date; RUNSEL = sel;
-    MedianvilleRuns.picker($('#runpick'), sel);
+    MedianvilleRuns.picker($('#runpick'), sel, carrySteps);
     MedianvilleRuns.carry($('#anim-link'), sel);
   }
   class Grow {
@@ -474,25 +522,35 @@ html.embed .ext { display:none; }
     done() { return this.b.subarray(0, this.n); }
   }
   const WANT = { 'records.csv': 'rec', 'organizations.csv': 'org', 'households.csv': 'hh', 'persons.csv': 'per', 'household_ledger.csv': 'led' };
+  // A connection that drops is picked up where it stopped (runs.js readFile, decision 3.99); after several tries "Try again" goes on from there
+  let resume = null;
   async function download(prog) {
-    let res = null;
-    for (const u of RUNS) { try { const r = await fetch(u); if (r.ok) { res = r; break; } } catch (e) { /* try the next place */ } }
-    if (!res) throw new Error('the run file could not be found');
-    const total = +res.headers.get('content-length') || RUN_BYTES, rd = res.body.getReader(), got = {};
-    let fail = null, seen = 0;
-    const unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
-    unz.onfile = (f) => {
-      const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || got[key] || /detailed/.test(f.name)) return;
-      const g = (got[key] = new Grow(f.originalSize || 0));
-      f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
-      f.start();
+    if (!window.MedianvilleRuns) throw new Error('the run list did not load');
+    let got, fail, unz, lost = null, told = 0;
+    const start = () => {
+      got = {}; fail = null; unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
+      const mine = got;
+      unz.onfile = (f) => {
+        const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || mine[key] || /detailed/.test(f.name)) return;
+        const g = (mine[key] = new Grow(f.originalSize || 0));
+        f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
+        f.start();
+      };
     };
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) { unz.push(new Uint8Array(0), true); break; }
-      unz.push(value, false); if (fail) throw fail;
-      seen += value.length; prog(Math.min(1, seen / total));
+    const at = (n, total) => MedianvilleRuns.progress(n, total);
+    for (const u of RUNS) {
+      try {
+        await MedianvilleRuns.readFile(u, {
+          bytes: RUN_BYTES, start,
+          chunk: (v, n, total) => { unz.push(v, false); if (fail) throw fail; const now = performance.now(); if (now - told > 200) { told = now; prog(Math.min(1, n / total), at(n, total) + ' downloaded'); } },
+          wait: (n, total) => prog(Math.min(1, n / total), 'The connection dropped. Trying again' + (n ? ', with ' + at(n, total) + ' in' : '') + '.'),
+          ask: (n) => new Promise((go) => { resume = () => { resume = null; go(); }; notLoaded('the connection dropped', n ? 'Try again picks up where it stopped.' : ''); }),
+        });
+        lost = null; break;
+      } catch (e) { lost = e; if (!e.status) throw e; } // the server's answer was no: try the next place
     }
+    if (lost) throw new Error('the run file could not be found');
+    unz.push(new Uint8Array(0), true); if (fail) throw fail;
     const out = {}; for (const k in got) out[k] = got[k].done();
     for (const k of ['rec', 'org', 'hh', 'per']) if (!out[k]) throw new Error('a table was missing from the zip');
     return out;
@@ -597,6 +655,11 @@ html.embed .ext { display:none; }
         if (MVTrust.isLoss(r)) { R.fail[i] = 1; R.failF[i] = 0; }
       }
     }
+    // the same counting rule as the city's Activity panel (decisions 3.106 and 3.113), so both give one total: money that didn't go through hasn't moved,
+    // of a bill still open or a school day missed only what was paid has, unpaid work moves none, and unpaid hours are the time spent on work that got done, waiting included
+    { const unp = rt.d.indexOf('non_monetary_job'), mins = R.cols.time_minutes.v; if (R.moved === R.cols.amount_gross.v) R.moved = R.moved.slice(); R.unpaid = new Float64Array(n);
+      const open = Uint8Array.from(oc.d, (o) => (o === 'partial' || o === 'excused' ? 1 : 0)), byUser = R.cols.amount_paid_by_user.v, byOther = R.cols.amount_paid_by_third_party.v;
+      for (let i = 0; i < n; i++) { const u = rt.c[i] === unp; if (u || R.fail[i]) R.moved[i] = 0; else if (open[oc.c[i]] && R.trust[i] < 0) R.moved[i] = (byUser[i] || 0) + (byOther[i] || 0); if (u && !R.fail[i]) R.unpaid[i] = mins[i] || 0; } }
     const nar = R.cols.narrative, narHW = Uint8Array.from(nar.d, (s) => (s.startsWith('[detailed]') ? 1 : 0));
     R.hw = new Int32Array(n); for (let i = 0; i < n; i++) R.hw[i] = narHW[nar.c[i]] ? 0 : -1;
     // party labels per dictionary code
@@ -622,9 +685,9 @@ html.embed .ext { display:none; }
     R.okd = R.cols.worked_tags ? d.split(R, 'worked_tags') : null; // what worked: only on days built with the column
     R.fric = d.split(R, 'friction_tags'); R.lens = d.split(R, 'lens_tags');
     // per-household, per-person, per-org aggregates for today
-    const fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, amt = R.cols.amount_gross.v, unpaidT = rt.d.indexOf('non_monetary_job');
+    const fee = R.cols.fee_amount.v;
     HH.nrec = new Int32Array(HH.n); HH.nfail = new Int32Array(HH.n); HH.fees = new Float64Array(HH.n); HH.unpaid = new Float64Array(HH.n);
-    for (let i = 0; i < n; i++) { const h = R.hh[i]; if (h < 0) continue; HH.nrec[h]++; if (R.fail[i]) HH.nfail[h]++; if (fee[i] > 0) HH.fees[h] += fee[i]; if (rt.c[i] === unpaidT) HH.unpaid[h] += (tm[i] || 0) + (R.cols.wait_minutes.v[i] || 0); }
+    for (let i = 0; i < n; i++) { const h = R.hh[i]; if (h < 0) continue; HH.nrec[h]++; if (R.fail[i]) HH.nfail[h]++; if (fee[i] > 0) HH.fees[h] += fee[i]; HH.unpaid[h] += R.unpaid[i]; }
     const pRowOf = (c) => Int32Array.from(c.d, (id) => (id && id[0] === 'P' ? P.row(id) : -1));
     const oRowOf = (c) => Int32Array.from(c.d, (id) => (id && id[0] === 'O' ? O.row(id) : -1));
     R.actP = pRowOf(R.cols.actor_person_id); R.benP = pRowOf(R.cols.beneficiary_person_id); R.fromP = pRowOf(R.cols.from_party_id); R.toP = pRowOf(R.cols.to_party_id);
@@ -638,7 +701,7 @@ html.embed .ext { display:none; }
     }
     O.nin = new Int32Array(O.n); O.nout = new Int32Array(O.n); O.ain = new Float64Array(O.n); O.aout = new Float64Array(O.n); O.nfail = new Int32Array(O.n);
     for (let i = 0; i < n; i++) {
-      const t = R.toO[tc[i]], f = R.fromO[fc[i]], a = amt[i] || 0;
+      const t = R.toO[tc[i]], f = R.fromO[fc[i]], a = R.moved[i] || 0; // as in the Records table, what didn't go through was neither received nor paid out
       if (t >= 0) { O.nin[t]++; O.ain[t] += a; if (R.fail[i]) O.nfail[t]++; }
       if (f >= 0) { O.nout[f]++; O.aout[f] += a; }
     }
@@ -657,7 +720,7 @@ html.embed .ext { display:none; }
 
   // one record as trust.js reads it
   const trustRec = (R, i) => ({ job_category: R.s('job_category', i), outcome: R.s('outcome', i), friction_tags: R.s('friction_tags', i), lens_tags: R.s('lens_tags', i), related_record_id: R.s('related_record_id', i),
-    narrative: R.s('narrative', i), amount_gross: R.v('amount_gross', i), amount_paid_by_third_party: R.v('amount_paid_by_third_party', i) });
+    narrative: R.s('narrative', i), amount_gross: R.v('amount_gross', i), amount_paid_by_user: R.v('amount_paid_by_user', i), amount_paid_by_third_party: R.v('amount_paid_by_third_party', i) });
 
   const workedLab = (t) => (((window.MedianvilleRuns && MedianvilleRuns.WORKED) || []).find((w) => w.id === t) || { label: human(t) }).label;
   // ---------- facets ----------
@@ -686,7 +749,7 @@ html.embed .ext { display:none; }
   // ---------- views ----------
   const V = {};
   let cur = 'records';
-  const PAGE = 50, OPENS = 450; // 7:30 a.m.
+  const PAGE = 50, OPENS = 452; // 7:32 a.m.
 
   function buildViews() {
     const R = D.rec, HH = D.hh, P = D.per, O = D.org, L = D.led;
@@ -727,7 +790,7 @@ html.embed .ext { display:none; }
         { id: 'user', label: 'Paid by the person, largest first', key: user }, { id: 'fee', label: 'Fee, largest first', key: fee },
         { id: 'tm', label: 'Time spent, longest first', key: tm }, { id: 'wt', label: 'Wait, longest first', key: wt },
       ], sort: 'time', time: [0, 24], scope: null,
-      // the first look at the table opens on the page holding 7:30 a.m., where the city opens (opening); openAt is that page. Nothing is filtered out.
+      // the first look at the table opens on the page holding 7:32 a.m., where the city opens (opening); openAt is that page. Nothing is filtered out.
       opening: true, openAt: null,
       placeholder: 'Search narratives, jobs, people and places, or a record id',
       grid: 'g-rec',
@@ -756,13 +819,12 @@ html.embed .ext { display:none; }
       open: (i) => openEntity('record', R.s('record_id', i)),
       extra: (i, v) => {
         if (v.time[0] > 0 || v.time[1] < 24) { const h = R.tmin[i] / 60; if (h < v.time[0] || h >= v.time[1]) return false; }
-        if (v.scope && !v.scope.test(i)) return false;
         return true;
       },
       tiles: (idx) => {
-        let a = 0, f = 0, fa = 0, fe = 0, t = 0, w = 0; const fl = R.fail, rtc = R.cols.record_type, isFA = rtc.d.indexOf('failed_attempt');
-        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += R.moved[i] || 0; f += fl[i]; if (rtc.c[i] === isFA) fa++; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
-        return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these: ' + failSub(f, fa), 'bad'],
+        let a = 0, f = 0, fe = 0, t = 0, w = 0; const fl = R.fail;
+        for (let k = 0; k < idx.length; k++) { const i = idx[k]; a += R.moved[i] || 0; f += fl[i]; fe += fee[i] || 0; t += tm[i] || 0; w += wt[i] || 0; }
+        return [['Records', fmt(idx.length), pct(idx.length, R.n) + ' of the day'], ['Money moved', usdC(a), ''], ["Didn't work", fmt(f), pct(f, idx.length) + ' of these', 'bad'],
           ['Fees', usdC(fe), ''], ['Time spent', hrs(t), ''], ['Waiting', hrs(w), '']];
       },
       exportable: true,
@@ -788,12 +850,12 @@ html.embed .ext { display:none; }
       catFacet(HH, 'household_type', 'type', 'Household type', { lab: hhType }),
       arrFacet(sizeArr, ['1 person', '2 people', '3 people', '4 people', '5 people', '6 or more'], 'size', 'Size', { fixed: true }),
       arrFacet(incArr, incBands.map((b) => b[2]), 'income', 'Annual income', { fixed: true }),
-      arrFacet(cover, ['Could cover $400', "Couldn't cover $400"], 'cover', 'A $400 emergency', { fixed: true }),
+      arrFacet(cover, ['Likely to cover $400', 'Might not cover $400'], 'cover', 'A $400 emergency', { fixed: true }),
       catFacet(HH, 'housing_tenure', 'tenure', 'Housing'),
       catFacet(HH, 'banked_status', 'banked', 'Banking'),
       catFacet(HH, 'internet_at_home', 'internet', 'Internet at home'),
       catFacet(HH, 'primary_language', 'lang', 'Primary language'),
-      tagFacet(D.split(HH, 'notes', noteClean), 'notes', 'Circumstances', (t) => (t === 'could_not_cover_$400_from_cash_or_equivalent' ? "Couldn't cover $400 from cash" : human(t))),
+      tagFacet(D.split(HH, 'notes', noteClean), 'notes', 'Circumstances', (t) => (t === 'could_not_cover_$400_from_cash_or_equivalent' ? 'Might not cover $400 from cash' : human(t))),
     ];
     const ledOut = new Float64Array(HH.n); if (L) for (let i = 0; i < HH.n; i++) ledOut[i] = HH.led[i] >= 0 ? L.v('outflows', HH.led[i]) : NaN;
     V.households = {
@@ -814,9 +876,9 @@ html.embed .ext { display:none; }
       tiles: (idx) => {
         let f = 0, fe = 0, inc = [], cov = 0, covN = 0;
         for (const i of idx) { if (HH.nfail[i]) f++; fe += HH.fees[i]; inc.push(hc.annual_income.v[i]); if (cover[i] >= 0) { covN++; if (cover[i] === 1) cov++; } }
-        inc.sort((a, b) => a - b); const med = inc.length ? inc[Math.floor(inc.length / 2)] : NaN;
+        inc.sort((a, b) => a - b); const mid = inc.length >> 1, med = inc.length ? (inc.length % 2 ? inc[mid] : (inc[mid - 1] + inc[mid]) / 2) : NaN;
         return [['Households', fmt(idx.length), ''], ['Median income', usd0(med), ''], ["Something didn't work", pct(f, idx.length), fmt(f) + ' households', 'bad'],
-          ["Couldn't cover $400", pct(cov, covN), ''], ['Fees today', usdC(fe), ''], ['Fees per household', usd(idx.length ? fe / idx.length : NaN), '']];
+          ['Might not cover $400', pct(cov, covN), ''], ['Fees today', usdC(fe), ''], ['Fees per household', usd(idx.length ? fe / idx.length : NaN), '']];
       },
     };
     // ===== people =====
@@ -852,7 +914,7 @@ html.embed .ext { display:none; }
         { id: 'rec', label: 'Records today, most first', key: P.nrec }, { id: 'fail', label: "Didn't work, most first", key: P.nfail }],
       sort: 'id', placeholder: 'Search person ids, household ids and occupations', grid: 'g-per',
       head: '<span>Person</span><span>Who</span><span>Coverage</span><span>District</span><span class="num">Records</span><span class="num">Didn\'t work</span>',
-      row: (i) => `<span><b>${esc(P.s('person_id', i))}</b><small class="m-only">${esc(P.dist[i] >= 0 ? pDistLab[P.dist[i]] : '')} · ${fmt(P.nrec[i])} records</small></span>
+      row: (i) => `<span><b>${esc(P.s('person_id', i))}</b><small class="m-only">${esc(P.dist[i] >= 0 ? pDistLab[P.dist[i]] : '')} · ${many(P.nrec[i], 'record')}</small></span>
         <span class="one m-show">${esc(D.personShort(i))}<small>${esc(human(P.s('employment_status', i)))}</small></span>
         <span class="one muted">${esc(human(P.s('health_coverage', i)))}</span>
         <span class="one muted">${esc(P.dist[i] >= 0 ? pDistLab[P.dist[i]] : '—')}</span>
@@ -900,7 +962,7 @@ html.embed .ext { display:none; }
       ...recF.filter((f) => f.id !== 'hw' && f.id !== 'fail').map((f) => ({ id: f.id, label: f.label, facet: f })),
       { id: 'hour', label: 'Hour of the day', arr: R.hour, labels: [...Array(24).keys()].map((h) => hourLabel(h) + ' to ' + hourLabel(h + 1)), fixed: true },
       { id: 'from', label: 'Who paid (from)', arr: R.cols.from_party_id.c, labels: R.fromLab, party: R.cols.from_party_id.d },
-      { id: 'to', label: 'Who was paid (to)', arr: R.cols.to_party_id.c, labels: R.toLab, party: R.cols.to_party_id.d },
+      { id: 'to', label: 'Who was paid (to)', arr: R.cols.to_party_id.c, labels: R.toLab.map((l, k) => (R.cols.to_party_id.d[k] ? l : 'No one was paid')), party: R.cols.to_party_id.d },
     ];
   }
 
@@ -931,6 +993,7 @@ html.embed .ext { display:none; }
     const add = (f, i) => { const k = f.arr[i]; if (k < 0) return; if (!f.multi) f.counts[k]++; else for (const t of f.of[k]) f.counts[t]++; };
     for (let i = 0; i < n; i++) {
       if (mask && !mask[i]) continue;
+      if (v.scope && !v.scope.test(i)) continue;
       if (v.extra && !v.extra(i, v)) continue;
       let miss = null, nm = 0;
       for (let a = 0; a < act.length; a++) if (!pass(act[a], i)) { nm++; miss = act[a]; if (nm > 1) break; }
@@ -969,13 +1032,14 @@ html.embed .ext { display:none; }
         <div class="chips" id="chips"></div>
         <div class="tiles" id="tiles"></div>
         <p class="fromcity" id="fromcity" hidden></p>
+        <p class="sr-only" id="count-say" role="status"></p>
         <div class="toolbar" id="toolbar"></div>
         <div id="results"></div>
         <p class="note">Everything here is synthetic: one simulated day in an invented city of about 100,000 people. People, businesses and local agencies are invented; federal programs keep their real names. Synthetic data suggests where to look; it isn't evidence.</p>
       </section></div>`;
     if (name === 'records') { $('#t0').value = v.time[0]; $('#t1').value = v.time[1]; $('#t0').onchange = $('#t1').onchange = () => { let a = +$('#t0').value, b = +$('#t1').value; if (b <= a) b = Math.min(24, a + 1), $('#t1').value = b; v.time = [a, b]; v.page = 0; refresh(); }; }
     let qt = 0;
-    $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { v.q = e.target.value.trim(); v.page = 0; refresh(); }, 200); });
+    $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { v.q = e.target.value.trim(); v.page = 0; if (V[cur] === v) refresh(); }, 200); });
     $('#clear').onclick = () => { for (const f of v.facets) f.sel.clear(); v.q = ''; $('#q').value = ''; if (v.time) { v.time = [0, 24]; $('#t0').value = 0; $('#t1').value = 24; } v.scope = null; v.page = 0; refresh(); };
     $('#filters-btn').onclick = () => { document.body.classList.add('rail-open'); $('#scrim').hidden = false; $('#rail').focus?.(); };
     $('#rail-close').onclick = closeRail;
@@ -987,7 +1051,8 @@ html.embed .ext { display:none; }
     });
     $('#facets').addEventListener('click', (e) => {
       const b = e.target.closest('[data-more]'); if (!b) return;
-      const f = v.facets.find((x) => x.id === b.dataset.more); f.show = f.show > 8 ? 8 : 1e9; renderFacets(v);
+      const f = v.facets.find((x) => x.id === b.dataset.more), n = b.parentNode.querySelectorAll('.fopt').length; f.show = f.show > 8 ? 8 : 1e9; keepFocus(() => renderFacets(v));
+      if (f.show > 8) { const more = $$(`#facets input[data-f="${f.id}"]`)[n]; if (more) more.focus({ preventScroll: true }); } // on to the first of the choices it added
     });
     $('#facets').addEventListener('input', (e) => {
       const t = e.target; if (!t.dataset.ff) return; const f = v.facets.find((x) => x.id === t.dataset.ff); f.q = t.value; renderFacets(v, null, t.dataset.ff);
@@ -1002,18 +1067,29 @@ html.embed .ext { display:none; }
     $('#results').addEventListener('click', (e) => {
       const r = e.target.closest('[data-i]'); if (r) { v.open(+r.dataset.i); return; }
       const g = e.target.closest('[data-g]'); if (g) { groupClick(v, +g.dataset.g); return; }
-      const sh = e.target.closest('[data-gs]'); if (sh) { v.gsort = sh.dataset.gs; v.gsortUser = true; renderResults(v); return; }
-      if (e.target.closest('[data-first]')) { v.page = 0; v.openAt = null; renderResults(v); return; }
-      const p = e.target.closest('[data-page]'); if (p) { v.page += +p.dataset.page; renderResults(v); $('#content').scrollTop = $('#toolbar').offsetTop - 70; return; }
+      const sh = e.target.closest('[data-gs]'); if (sh) { v.gsort = sh.dataset.gs; v.gsortUser = true; keepFocus(() => renderResults(v)); return; }
+      if (e.target.closest('[data-first]')) { v.page = 0; v.openAt = null; keepFocus(() => renderResults(v)); return; }
+      const p = e.target.closest('[data-page]'); if (p) { v.page += +p.dataset.page; keepFocus(() => renderResults(v)); $('#content').scrollTop = $('#toolbar').offsetTop - 70; return; }
       const x = e.target.closest('[data-export]'); if (x) exportCSV(v);
     });
     $('#toolbar').addEventListener('change', (e) => {
       const t = e.target;
       if (t.id === 'sort') { v.sort = t.value; v.page = 0; refresh(); }
-      else if (t.name === 'mode') { v.mode = t.value; renderToolbar(v); renderResults(v); }
+      else if (t.name === 'mode') { v.mode = t.value; keepFocus(() => { renderToolbar(v); renderResults(v); }); }
       else if (t.id === 'gdim') { v.group = t.value; v.gsortUser = false; renderResults(v); }
     });
     refresh();
+  }
+  // a change writes parts of the table anew. The control that made it hands the focus to its new copy or, when that is gone or switched off, to the
+  // nearest one that goes on with the same work, so the next Tab doesn't start again from the top of the page
+  const markOf = (el) => (el.id ? '#' + el.id : [...el.attributes].filter((q) => q.name.startsWith('data-')).map((q) => `[${q.name}="${CSS.escape(q.value)}"]`).join(''));
+  function keepFocus(draw) {
+    const was = document.activeElement, mark = was && view.contains(was) ? markOf(was) : '', at = mark && was.dataset.rm ? $$('#chips [data-rm]').indexOf(was) : -1;
+    draw();
+    if (!mark || was.isConnected) return;
+    const chips = $$('#chips [data-rm]'), d = was.dataset;
+    const to = [$(mark, view), at >= 0 && chips[Math.min(at, chips.length - 1)], d.f && $(`[data-fid="${d.f}"] > summary`), d.page && $('[data-page]:not(:disabled)'), (d.page || d.first) && $('#results .rr'), $('#toolbar select')].find((x) => x && !x.disabled);
+    if (to) to.focus({ preventScroll: true });
   }
   function closeRail() { document.body.classList.remove('rail-open'); if ($('#sheet').hidden) $('#scrim').hidden = true; }
   function refresh(focusKey) {
@@ -1026,13 +1102,14 @@ html.embed .ext { display:none; }
         if (k >= PAGE) v.page = v.openAt = Math.floor(k / PAGE);
       }
     }
-    renderFacets(v, focusKey); renderChips(v); renderTiles(v); renderToolbar(v); renderResults(v);
+    keepFocus(() => { renderFacets(v, focusKey); renderChips(v); renderTiles(v); renderToolbar(v); renderResults(v); });
     $('#filters-btn').textContent = 'Filters' + (activeCount(v) ? ` (${activeCount(v)})` : '');
   }
   const activeCount = (v) => v.facets.reduce((s, f) => s + f.sel.size, 0) + (v.time && (v.time[0] > 0 || v.time[1] < 24) ? 1 : 0) + (v.scope ? 1 : 0);
 
   function renderFacets(v, focusKey, filterFocus) {
     const host = $('#facets'); if (!host) return;
+    const typed = filterFocus && host.querySelector(`input[data-ff="${filterFocus}"]`), caret = typed ? [typed.selectionStart, typed.selectionEnd] : null;
     host.innerHTML = v.facets.map((f) => {
       let ord = f.order; const qq = f.q.trim().toLowerCase();
       if (qq) ord = ord.filter((k) => (f.values[k].label + ' ' + (f.values[k].sub || '')).toLowerCase().includes(qq));
@@ -1047,7 +1124,7 @@ html.embed .ext { display:none; }
         ${more > 0 || f.show > 8 ? `<button class="linkbtn" data-more="${f.id}" style="text-align:left;padding:6px">${f.show > 8 ? 'Show fewer' : `Show all ${fmt(ord.length)}`}</button>` : ''}</div></details>`;
     }).join('');
     if (focusKey) { const [fid, k] = focusKey.split(':'); const el = host.querySelector(`input[data-f="${fid}"][data-k="${k}"]`); if (el) el.focus({ preventScroll: true }); }
-    if (filterFocus) { const el = host.querySelector(`input[data-ff="${filterFocus}"]`); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+    if (filterFocus) { const el = host.querySelector(`input[data-ff="${filterFocus}"]`); if (el) { el.focus(); if (caret) el.setSelectionRange(...caret); } }
   }
   function renderChips(v) {
     const c = [];
@@ -1072,7 +1149,8 @@ html.embed .ext { display:none; }
     const c = v.city, on = c && v.mode === 'group' && v.group === 'district' && v.time[0] === 0 && v.time[1] === c.to;
     $('#fromcity').hidden = !on;
     if (on) $('#fromcity').textContent = `All six districts, ${hourLabel(0)} to ${hourLabel(c.to).replace(/\.$/, '')}. ${c.min % 60 || c.min < 60 ? `The city was at ${clock(c.min)}; this table goes by whole hours.` : 'The same hours the city had played.'}`;
-    $('#toolbar').innerHTML = `<span class="count" aria-live="polite">${fmt(n)} ${n === 1 ? noun : plural}</span>${modes}${right}`;
+    const words = `${fmt(n)} ${n === 1 ? noun : plural}`, say = $('#count-say'); if (say.textContent !== words) say.textContent = words; // read out from an element that stays
+    $('#toolbar').innerHTML = `<span class="count">${words}</span>${modes}${right}`;
   }
   function renderResults(v) {
     const host = $('#results');
@@ -1110,20 +1188,30 @@ html.embed .ext { display:none; }
     const cell = (id, k) => id === 'n' ? fmt(G.n[k]) : id === 'amt' ? usdC(G.amt[k]) : id === 'fee' ? usdC(G.fee[k]) : id === 'min' ? hrs(G.min[k]) : id === 'wait' ? hrs(G.wait[k]) : pct(G.fail[k], G.n[k]);
     if (!shown.length) { host.innerHTML = `<div class="rows"><div class="empty">Nothing matches these filters.</div></div>`; return; }
     v._gkeys = shown; v._gdim = dim;
+    const beside = v.gsort === 'n' ? 'amt' : v.gsort; // a phone has room for the records and one more column: the sorted one
     host.innerHTML = `<div class="rows"><div class="rhead g-grp"><span>${esc(dim.label)}</span>${cols.map(([id, l]) => `<button class="sorth" data-gs="${id}" aria-pressed="${(!fixedDim || v.gsortUser) && v.gsort === id}">${esc(l)}</button>`).join('')}</div>
-      ${shown.map((k) => `<button class="rr g-grp" data-g="${k}" aria-label="${esc(label(k))}: ${fmt(G.n[k])} records. Show them.">
+      ${shown.map((k) => `<button class="rr g-grp" data-g="${k}" aria-label="${esc(label(k))}: ${many(G.n[k], 'record')}. Show ${G.n[k] === 1 ? 'it' : 'them'}.">
         <span><b class="one">${esc(label(k))}</b>${f && f.values[k].sub ? `<small>${esc(f.values[k].sub)}</small>` : dim.party ? `<small>${esc(dim.party[k])}</small>` : ''}<span class="gbar" aria-hidden="true"><i style="width:${(100 * M[v.gsort][k]) / max}%"></i></span></span>
-        ${cols.map(([id]) => `<span class="num ${id === 'failr' && G.fail[k] ? 'bad' : ''}">${cell(id, k)}</span>`).join('')}</button>`).join('')}</div>
-      <div class="pager"><span class="muted">${total > 300 ? `Top 300 of ${fmt(total)} groups. ` : `${fmt(total)} groups. `}Bars show the sorted column. Select a group to see its records${dim.party ? ' (or the party)' : ''}.${f && f.multi ? ' A record with several tags counts once in each.' : ''}</span></div>`;
+        ${cols.map(([id, l]) => `<span class="num ${id === 'n' || id === beside ? 'on' : ''} ${id === 'failr' && G.fail[k] ? 'bad' : ''}">${cell(id, k)}<small class="m-only">${esc(l)}</small></span>`).join('')}</button>`).join('')}</div>
+      <div class="pager"><span class="muted">${total > 300 ? `Top 300 of ${fmt(total)} groups. ` : `${many(total, 'group')}. `}Bars show the sorted column. Select a group to see its records${dim.party ? ' (or the party)' : ''}.${f && f.multi ? ' A record with several tags counts once in each.' : ''}</span></div>`;
   }
+  // one more limit on the records, on top of any that is there already
+  const narrow = (v, label, test) => { const s = v.scope; v.scope = s ? { label: s.label + ', ' + label, test: (i) => s.test(i) && test(i) } : { label, test }; };
+  const toRows = () => { const r = $('#results .rr'); if (r) r.focus({ preventScroll: true }); }; // the control that opened these rows went with the last view: the first row takes the focus
+  // the rows a group opens are the ones it counted
   function groupClick(v, k) {
-    const dim = v._gdim;
-    if (dim.party) { const id = dim.party[k]; openEntity(id[0] === 'O' ? 'org' : 'person', id); return; }
-    if (dim.id === 'hour') { v.time = [k, k + 1]; }
-    else { dim.facet.sel.add(k); }
-    v.mode = 'rows'; v.page = 0; renderView('records');
+    const dim = v._gdim, f = dim.facet;
+    if (dim.party && dim.party[k]) { const id = dim.party[k]; openEntity(id[0] === 'O' ? 'org' : 'person', id); return; }
+    if (dim.party) narrow(v, dim.labels[k], (i) => dim.arr[i] === k);
+    else if (dim.id === 'hour') { v.time = [k, k + 1]; }
+    else {
+      // a record can carry several tags, so the tags picked before stay on beside the group's own, as a limit that can be taken off
+      if (f.multi && f.sel.size && !f.sel.has(k)) { const was = new Set(f.sel); narrow(v, f.label + ': ' + [...was].map((t) => f.values[t].label).join(' or '), (i) => f.of[f.arr[i]].some((t) => was.has(t))); }
+      f.sel.clear(); f.sel.add(k);
+    }
+    v.mode = 'rows'; v.page = 0; renderView('records'); toRows();
   }
-  function toast(msg) { const t = $('#toast'); t.hidden = false; t.textContent = ''; setTimeout(() => (t.textContent = msg), 30); clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+  function toast(msg, ms = 2600) { const t = $('#toast'); t.hidden = false; t.textContent = ''; setTimeout(() => (t.textContent = msg), 30); clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms); }
 
   // ---------- Copy for AI: a record as JSON with the context an assistant needs, to paste into a chat (clipboard only) ----------
   // The same text as the viewer's button: every column of records.csv in its order, the nine numeric ones as numbers.
@@ -1243,23 +1331,24 @@ html.embed .ext { display:none; }
   // ---------- summary ----------
   function renderSummary() {
     cur = 'summary';
-    const R = D.rec, HH = D.hh, n = R.n, amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, wt = R.cols.wait_minutes.v, third = R.cols.amount_paid_by_third_party.v;
-    const rt = R.cols.record_type, unpaid = rt.d.indexOf('non_monetary_job');
+    const R = D.rec, HH = D.hh, n = R.n, amt = R.cols.amount_gross.v, fee = R.cols.fee_amount.v, tm = R.cols.time_minutes.v, third = R.cols.amount_paid_by_third_party.v;
+    const rt = R.cols.record_type;
     let money = 0, fees = 0, unpaidMin = 0, failN = 0, failA = 0; const isFA = rt.d.indexOf('failed_attempt');
-    for (let i = 0; i < n; i++) { money += R.moved[i] || 0; fees += fee[i] || 0; if (rt.c[i] === unpaid) unpaidMin += (tm[i] || 0) + (wt[i] || 0); failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
+    for (let i = 0; i < n; i++) { money += R.moved[i] || 0; fees += fee[i] || 0; unpaidMin += R.unpaid[i]; failN += R.fail[i]; if (rt.c[i] === isFA) failA++; }
     // households by tier
     const tierHH = [0, 0, 0], tierFail = [0, 0, 0], tierFee = [0, 0, 0], tierFeeType = [new Map(), new Map(), new Map()];
-    for (let h = 0; h < HH.n; h++) { const t = HH.tier[h]; if (t > 2 || HH.s('household_type', h).startsWith('group_quarters')) continue; tierHH[t]++; if (HH.nfail[h]) tierFail[t]++; tierFee[t] += HH.fees[h]; }
+    const quarters = (h) => HH.s('household_type', h).startsWith('group_quarters'); // dorms, nursing homes, the jail: left out of the two tier cards and of the rows they open
+    for (let h = 0; h < HH.n; h++) { const t = HH.tier[h]; if (t > 2 || quarters(h)) continue; tierHH[t]++; if (HH.nfail[h]) tierFail[t]++; tierFee[t] += HH.fees[h]; }
     const ftc = R.cols.fee_type;
-    for (let i = 0; i < n; i++) { const t = R.tier[i]; if (t > 2 || !(fee[i] > 0)) continue; const k = ftc.d[ftc.c[i]]; tierFeeType[t].set(k, (tierFeeType[t].get(k) || 0) + fee[i]); }
+    for (let i = 0; i < n; i++) { const t = R.tier[i]; if (t > 2 || !(fee[i] > 0) || quarters(R.hh[i])) continue; const k = ftc.d[ftc.c[i]]; tierFeeType[t].set(k, (tierFeeType[t].get(k) || 0) + fee[i]); }
     const hhAll = tierHH.reduce((a, b) => a + b, 0), hhFail = tierFail.reduce((a, b) => a + b, 0);
     // frictions
     const fr = R.fric, frN = new Float64Array(fr.tags.length), frMin = new Float64Array(fr.tags.length), frFee = new Float64Array(fr.tags.length), frFail = new Float64Array(fr.tags.length);
-    for (let i = 0; i < n; i++) for (const t of fr.of[fr.arr[i]]) { frN[t]++; frMin[t] += (tm[i] || 0) + (wt[i] || 0); frFee[t] += fee[i] || 0; frFail[t] += R.fail[i]; }
+    for (let i = 0; i < n; i++) for (const t of fr.of[fr.arr[i]]) { frN[t]++; frMin[t] += tm[i] || 0; frFee[t] += fee[i] || 0; frFail[t] += R.fail[i]; }
     const frKeys = fr.tags.map((_, k) => k).sort((a, b) => frN[b] - frN[a]);
     // unpaid work by job
     const jc = R.cols.job_category, unMin = new Float64Array(jc.d.length);
-    for (let i = 0; i < n; i++) if (rt.c[i] === unpaid) unMin[jc.c[i]] += (tm[i] || 0) + (wt[i] || 0);
+    for (let i = 0; i < n; i++) unMin[jc.c[i]] += R.unpaid[i];
     const unKeys = [...unMin.keys()].filter((k) => unMin[k] > 0).sort((a, b) => unMin[b] - unMin[a]).slice(0, 10);
     // by hour
     const hN = new Float64Array(24), hF = new Float64Array(24);
@@ -1279,7 +1368,7 @@ html.embed .ext { display:none; }
       <p class="lede">Figures for the whole of ${dayLong()}, across all ${fmt(n)} records. Select a bar or row to open the records or households behind it.</p>
       <div class="tiles">
         <div class="tile"><span class="lbl">Records</span><span class="val">${fmt(n)}</span><span class="sub">${fmt(R.cols.job_category.d.length)} kinds of job</span></div>
-        <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span></div>
+        <div class="tile"><span class="lbl">Money moved</span><span class="val">${usdC(money)}</span><span class="sub">Only what was paid that day</span></div>
         <div class="tile bad"><span class="lbl">Didn't work</span><span class="val">${fmt(failN)}</span><span class="sub">${pct(failN, n)} of records: ${failSub(failN, failA)}</span></div>
         <div class="tile bad"><span class="lbl">Households where something didn't work</span><span class="val">${pct(hhFail, hhAll)}</span><span class="sub">${fmt(hhFail)} of ${fmt(hhAll)}</span></div>
         <div class="tile"><span class="lbl">Fees paid</span><span class="val">${usdC(fees)}</span></div>
@@ -1291,15 +1380,15 @@ html.embed .ext { display:none; }
         <div class="card"><h3>Who had something not work</h3><p class="cap">Share of households in each income tier with at least one failed attempt today: a decline, an abandoned or failed try, or a rescheduling (group quarters left out). ALICE (Asset Limited, Income Constrained, Employed) is United For ALICE’s name for households that earn above the poverty line but less than the basic cost of living.</p>
           ${bars([0, 1, 2], (t) => tierFail[t] / tierHH[t], (t) => TIER_L[t], (t) => `${pct(tierFail[t], tierHH[t])}<small>${fmt(tierFail[t])}</small>`, (t) => 'hhfail:' + t, true)}</div>
         <div class="card"><h3>Fees by income tier</h3><p class="cap">Fees charged on records of households in each tier, and the fee type that cost them most.</p>
-          <table class="mini"><thead><tr><th>Tier</th><th>Fees</th><th>Per household</th><th>Largest fee</th></tr></thead><tbody>
+          <div class="minibox"><table class="mini"><thead><tr><th>Tier</th><th>Fees</th><th>Per household</th><th>Largest fee</th></tr></thead><tbody>
           ${[0, 1, 2].map((t) => { const top = [...tierFeeType[t]].sort((a, b) => b[1] - a[1])[0] || ['', 0];
             return `<tr><td><button class="linkbtn" data-act="fee:${t}">${TIER_L[t]}</button></td><td>${usdC(tierFee[t])}</td><td>${usd(tierFee[t] / tierHH[t])}</td><td style="text-align:left">${esc(human(top[0]))} <span class="muted">${usdC(top[1])}</span></td></tr>`; }).join('')}
-          </tbody></table></div>
+          </tbody></table></div></div>
         <div class="card wide"><h3>Records per hour</h3><p class="cap">Every record by the hour it started. Select an hour to open its records.</p>${hourChart(hN, false, 'hour', 'records')}</div>
         <div class="card wide"><h3>Didn't work, per hour</h3><p class="cap">Failed attempts, and records that ended declined, abandoned, failed or rescheduled, by the hour they started.</p>${hourChart(hF, true, 'hourfail', 'records that didn\'t work')}</div>
-        <div class="card"><h3>Frictions</h3><p class="cap">Records carrying each friction tag. Hours are time spent plus waiting on those records.</p>
+        <div class="card"><h3>Frictions</h3><p class="cap">Records carrying each friction tag. Hours are the time spent on those records, waiting included.</p>
           ${bars(frKeys, (k) => frN[k], (k) => human(fr.tags[k]), (k) => `${fmt(frN[k])}<small>${hrs(frMin[k])}${frFee[k] > 0 ? ' · ' + usdC(frFee[k]) : ''}</small>`, (k) => 'fric:' + k)}</div>
-        <div class="card"><h3>Unpaid work</h3><p class="cap">Hours of unpaid jobs by kind, counting time spent and waiting.</p>
+        <div class="card"><h3>Unpaid work</h3><p class="cap">Hours spent on unpaid jobs by kind, waiting included, as in the city’s Unpaid hours.</p>
           ${bars(unKeys, (k) => unMin[k], (k) => jobLab(jc.d[k]), (k) => hrs(unMin[k]), (k) => 'unpaid:' + k)}
           <h3 style="margin-top:18px">Who else pays</h3><p class="cap">Money paid by third parties (schools, transit, insurers, public programs) on residents' records.</p>
           ${bars(tpKeys, (k) => tpAmt[k], (k) => tp.d[k].replace(/\s*\(.*\)$/, ''), (k) => usdC(tpAmt[k]), (k) => 'payer:' + k)}</div>
@@ -1312,13 +1401,14 @@ html.embed .ext { display:none; }
       const [a, x] = b.dataset.act.split(':'), k = +x;
       const RV = V.records, f = (id) => RV.facets.find((z) => z.id === id);
       const resetR = () => { for (const z of RV.facets) z.sel.clear(); RV.q = ''; RV.time = [0, 24]; RV.scope = null; RV.page = 0; RV.mode = 'rows'; RV.sort = 'time'; };
-      if (a === 'hhfail') { const H = V.households; for (const z of H.facets) z.sel.clear(); H.q = ''; H.facets.find((z) => z.id === 'tier').sel.add(k); H.facets.find((z) => z.id === 'today').sel.add(0); H.page = 0; go('households'); return; }
+      const NOQ = 'Group quarters left out';
+      if (a === 'hhfail') { const H = V.households; H.scope = { label: NOQ, test: (h) => !quarters(h) }; for (const z of H.facets) z.sel.clear(); H.q = ''; H.facets.find((z) => z.id === 'tier').sel.add(k); H.facets.find((z) => z.id === 'today').sel.add(0); H.page = 0; go('households'); return; }
       resetR();
       const pick = (id, raw) => { const z = f(id); z.sel.add(z.raw.indexOf(raw)); };
       if (a === 'why') { pick('friction', x); f('fail').sel.add(0); }
       else if (a === 'ok') pick('worked', x);
       else if (a === 'whered') { pick('district', x); f('fail').sel.add(0); }
-      else if (a === 'fee') { f('tier').sel.add(k); RV.sort = 'fee'; RV.mode = 'group'; RV.group = 'fee'; RV.gsort = 'fee'; }
+      else if (a === 'fee') { f('tier').sel.add(k); RV.scope = { label: NOQ, test: (i) => R.hh[i] < 0 || !quarters(R.hh[i]) }; RV.sort = 'fee'; RV.mode = 'group'; RV.group = 'fee'; RV.gsort = 'fee'; }
       else if (a === 'hour') RV.time = [k, k + 1];
       else if (a === 'hourfail') { RV.time = [k, k + 1]; f('fail').sel.add(0); }
       else if (a === 'fric') f('friction').sel.add(k);
@@ -1331,14 +1421,17 @@ html.embed .ext { display:none; }
   // ---------- details sheet ----------
   const stack = [];
   const sheet = $('#sheet'), body = $('#sheet-body');
+  let opener = null; // what in the table opened the panel, and how to find it if the table has been drawn again
   function openEntity(type, id, fromHash) {
     const top = stack[stack.length - 1];
     if (top && top.type === type && top.id === id) { showSheet(); return; }
+    const a = document.activeElement; if (view.contains(a)) opener = { el: a, mark: markOf(a) }; else if (!stack.length) opener = null;
     const prev = stack[stack.length - 2];
     if (fromHash && prev && prev.type === type && prev.id === id) stack.pop(); else stack.push({ type, id });
     showSheet();
     const h = '#' + type + '-' + id;
-    if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) { /* ignore */ } }
+    if (location.hash !== h) { try { step(h); } catch (e) { /* ignore */ } }
+    stack[stack.length - 1].at = stepAt; // the step of the browser's history it stands on
   }
   function showSheet() {
     const top = stack[stack.length - 1]; if (!top) return closeSheet();
@@ -1346,17 +1439,28 @@ html.embed .ext { display:none; }
     body.innerHTML = html || `<p class="muted">Couldn't find ${esc(top.id)} in this run.</p>`;
     $('#sheet-crumb').textContent = stack.map((s) => s.id).slice(-3).join(' › ');
     $('#sheet-back').hidden = stack.length < 2;
-    sheet.hidden = false; $('#scrim').hidden = window.innerWidth > 900;
+    sheet.hidden = false; $('#scrim').hidden = window.innerWidth > 900; cover();
     body.scrollTop = 0; const h2 = body.querySelector('h2'); if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
   }
+  // on a narrow screen the panel lies over the whole page: Tab stays off what is behind it
+  const cover = () => { $('#top').inert = $('#main').inert = !sheet.hidden && window.innerWidth <= 900; };
+  window.addEventListener('resize', cover);
+  function hideSheet() {
+    const a = document.activeElement, back = (a === document.body || sheet.contains(a)) && opener; opener = null;
+    stack.length = 0; sheet.hidden = true; cover(); if (!document.body.classList.contains('rail-open')) $('#scrim').hidden = true;
+    const el = back && (back.el.isConnected ? back.el : back.mark && $(back.mark, view)); if (el) el.focus({ preventScroll: true });
+  }
   function closeSheet() {
-    stack.length = 0; sheet.hidden = true; if (!document.body.classList.contains('rail-open')) $('#scrim').hidden = true;
-    if (/^#(record|household|person|org)-/.test(location.hash)) { try { history.pushState(null, '', '#' + cur); } catch (e) { /* ignore */ } }
+    hideSheet(); drawn = cur;
+    if (/^#(record|household|person|org)-/.test(location.hash)) { try { step('#' + cur); } catch (e) { /* ignore */ } }
   }
   $('#sheet-close').onclick = closeSheet;
-  $('#sheet-back').onclick = () => { stack.pop(); showSheet(); const t = stack[stack.length - 1]; if (t) try { history.replaceState(null, '', '#' + t.type + '-' + t.id); } catch (e) { /* ignore */ } };
+  $('#sheet-back').onclick = () => {
+    const [p, q] = stack.slice(-2); if (p.at === q.at - 1) { history.back(); return; } // the browser's own step back: route() shows what was before
+    stack.pop(); showSheet(); const t = stack[stack.length - 1]; if (t) t.at = stepAt; if (t) try { stay('#' + t.type + '-' + t.id); } catch (e) { /* ignore */ }
+  };
   $('#scrim').onclick = () => { closeRail(); closeSheet(); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('rail-open')) closeRail(); else if (!sheet.hidden) closeSheet(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('rail-open')) closeRail(); else if (!sheet.hidden) closeSheet(); else if (EMBED && !e.defaultPrevented && !(e.target.matches && e.target.matches('input[type=search], textarea') && e.target.value)) parent.postMessage({ source: 'medianville-explorer', type: 'close' }, location.origin); } });
   body.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]'); if (b) { const [t, ...rest] = b.dataset.open.split('-'); openEntity(t, rest.join('-')); return; }
     const ds = e.target.closest('[data-dayshow]'); if (ds) { const show = ds.dataset.dayshow, y = body.scrollTop; HHSHOW = { id: stack[stack.length - 1].id, show }; showSheet(); body.scrollTop = y; const n = body.querySelector(`[data-dayshow="${show}"]`); n && n.focus({ preventScroll: true }); return; }
@@ -1476,12 +1580,12 @@ html.embed .ext { display:none; }
       ${kv([['Income sources', esc(s('income_source_mix').split(';').map((x) => { const [k, w] = x.split(':'); return human(k) + (w ? ' ' + Math.round(+w * 100) + '%' : ''); }).join(', '))],
         ['Housing', esc(human(s('housing_tenure')))], ['Housing cost', usd0(num('monthly_housing_cost')) + ' a month'], ['Banking', esc(human(s('banked_status')))],
         ['Vehicles', fmt(num('vehicles'))], ['Internet at home', esc(human(s('internet_at_home')))], ['Primary language', esc(s('primary_language'))]])}
-      ${notes.length ? `<div class="tags" style="margin-top:10px">${notes.map((t) => `<span class="tag">${esc(t === 'could_not_cover_$400_from_cash_or_equivalent' ? "Couldn't cover $400 from cash" : human(t.replace('=', ': ')))}</span>`).join('')}</div>` : ''}
+      ${notes.length ? `<div class="tags" style="margin-top:10px">${notes.map((t) => `<span class="tag">${esc(t === 'could_not_cover_$400_from_cash_or_equivalent' ? 'Might not cover $400 from cash' : human(t.replace('=', ': ')))}</span>`).join('')}</div>` : ''}
       ${l >= 0 ? `<h3 class="sec">Money today</h3>${kv([['Opened the day with', usd(lv('open_net'))], ['Closed the day with', usd(lv('close_net'))], ['Money in', usd(lv('inflows'))], ['Money out', usd(lv('outflows'))],
         ['Checking', usd(lv('open_checking')) + ' → ' + usd(lv('close_checking'))], ['Cash', usd(lv('open_cash')) + ' → ' + usd(lv('close_cash'))], ['Savings', usd(lv('close_savings'))], ['Card debt', usd(lv('close_card_debt'))],
-        ['SNAP balance', lv('snap_open') > 0 || lv('snap_close') > 0 ? usd(lv('snap_open')) + ' → ' + usd(lv('snap_close')) : ''], ['Could cover $400', esc(human(L.s('could_cover_400_emergency', l)))], ['Reconciles', esc(human(L.s('reconciles', l)))]])}` : ''}
+        ['SNAP balance', lv('snap_open') > 0 || lv('snap_close') > 0 ? usd(lv('snap_open')) + ' → ' + usd(lv('snap_close')) : ''], ['Likely to cover $400', esc(human(L.s('could_cover_400_emergency', l)))], ['Reconciles', esc(human(L.s('reconciles', l)))]])}<p class="muted">“Likely to cover $400” is an estimate, set so that 63% of adults could pay a surprise $400 bill from cash or its equivalent, as in the Federal Reserve’s survey. It takes a few thousand dollars on hand, because money in the bank is often already spoken for, or $400 free on a card paid in full.</p>` : ''}
       <h3 class="sec">Who lives here</h3>${members.map((p) => partyBtn(D.per.s('person_id', p), D.personShort(p), human(D.per.s('relationship_to_head', p)) + ' · ' + D.per.s('person_id', p))).join('') || '<p class="muted">No members listed.</p>'}
-      <h3 class="sec">Today: ${fmt(own.length)} records${helped.size ? `, and help from others` : ''}</h3>
+      <h3 class="sec">Today: ${many(own.length, 'record')}${helped.size ? `, and help from others` : ''}</h3>
       ${kv([["Didn't work", fmt(HH.nfail[h])], ['Fees', usd(HH.fees[h])], ['Unpaid work', mins(HH.unpaid[h])]])}
       <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="household-${esc(id)}">Show these in Records</button>${day.length ? cityLink('household=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
       ${helped.size ? `<div class="dayshow" role="group" aria-label="Show in this day">${[['all', 'Everything'], ['own', 'This household'], ['help', 'Help from others']].map(([k, l]) => `<button type="button" class="btn" data-dayshow="${k}" aria-pressed="${k === show}">${l}</button>`).join('')}</div>` : ''}
@@ -1502,32 +1606,34 @@ html.embed .ext { display:none; }
       ${partyBtn('H' + hid.slice(1), 'Household ' + hid, hhType(D.hh.s('household_type', D.hh.row(hid))))}
       ${emp ? partyBtn(emp, D.partyLabel(emp), 'Employer · ' + emp) : ''}
       ${care && care !== 'none' ? care.split(';').map((c) => partyBtn(c, D.partyLabel(c), 'Cares for · ' + c)).join('') : ''}
-      <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
+      <h3 class="sec">Today: ${many(recs.length, 'record')}</h3>
       <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="person-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('person=' + encodeURIComponent(id), 'See their day in the city') : ''}</div>
       ${recList(recs)}`;
   }
   function orgHTML(id) {
     const O = D.org, o = O.row(id); if (o < 0) return '';
     const s = (c) => O.s(c, o), recs = recordsWhere(scopeTest('org', id));
-    const shown = recs.length > 400 ? recs.filter((_, k) => k < 400) : recs;
     return `<div class="eyebrow"><span>${esc(human(s('org_type')))} · ${esc(id)}</span></div>
       <h2>${esc(s('name'))}</h2><p class="sub">${esc(s('sector'))} · ${esc(dname(s('district')))}</p>
       ${kv([['Employees', Number.isFinite(O.v('size_employees', o)) ? fmt(O.v('size_employees', o)) : '—'], ['Hours', esc(s('hours'))], ['Accepts', esc(s('accepts').split(';').filter(Boolean).map(human).join(', '))], ['Notes', esc(s('notes'))]])}
-      <h3 class="sec">Today: ${fmt(recs.length)} records</h3>
+      <h3 class="sec">Today: ${many(recs.length, 'record')}</h3>
       ${kv([['Records received', fmt(O.nin[o])], ['Money received', usd0(O.ain[o])], ['Records paid out', fmt(O.nout[o])], ['Money paid out', usd0(O.aout[o])], ["Didn't work here", fmt(O.nfail[o])]])}
       <div class="acts" style="margin-bottom:10px"><button class="btn" data-scope="org-${esc(id)}">Show these in Records</button>${recs.length ? cityLink('org=' + encodeURIComponent(id), 'See it in the city') : ''}</div>
-      ${recList(shown)}`;
+      ${recList(recs)}`;
   }
 
   // ---------- routing ----------
-  function go(name) { if (location.hash !== '#' + name) { try { history.pushState(null, '', '#' + name); } catch (e) { /* ignore */ } } route(); }
-  function route() {
+  function go(name) { if (location.hash !== '#' + name) { try { step('#' + name); } catch (e) { /* ignore */ } } route(); toRows(); }
+  let drawn = null; // the address the table on screen was drawn for
+  function route(e) {
     if (!D) return;
     const h = location.hash.slice(1);
     const m = /^(record|household|person|org)-([A-Za-z0-9]+)$/.exec(h);
     if (m || /^(records\?|by-district-)/.test(h)) V.records.opening = false;
-    if (m) { if (!view.innerHTML) show(cur); openEntity(m[1], m[2], true); return; }
-    if (!sheet.hidden) { stack.length = 0; sheet.hidden = true; $('#scrim').hidden = true; }
+    if (m) { if (!view.innerHTML) { show(cur); drawn = cur; } openEntity(m[1], m[2], true); return; }
+    if (!sheet.hidden) hideSheet();
+    if (e && h === drawn && !/^compare/.test(h)) return; // Back from a record: its table is still there, scrolled where it was
+    drawn = h;
     // the city's "Compare all six districts": the records grouped by district, over the whole hours the city had played (#by-district-<minute>)
     const by = /^by-district-(\d{1,4})$/.exec(h);
     if (by) {
@@ -1542,8 +1648,11 @@ html.embed .ext { display:none; }
       const v = V[pick[1]]; for (const f of v.facets) f.sel.clear();
       Object.assign(v, { q: '', scope: null, page: 0, mode: 'rows' }); if (v.time) v.time = [0, 24];
       for (const part of pick[2].split('&')) {
-        const [id, vals = ''] = part.split('='), f = v.facets.find((x) => x.id === id); if (!f || !f.raw) continue;
-        for (const x of vals.split(',')) { let s = x; try { s = decodeURIComponent(x); } catch (e) { /* as written */ } const k = f.raw.indexOf(s); if (k >= 0) { f.sel.add(k); f.open = true; } }
+        const [id, vals = ''] = part.split('='), f = v.facets.find((x) => x.id === id); if (f && !f.raw) continue;
+        let miss = '', hit = false;
+        for (const x of vals.split(',')) { let s = x; try { s = decodeURIComponent(x); } catch (e) { /* as written */ } const k = f ? f.raw.indexOf(s) : -1; if (k >= 0) { f.sel.add(k); f.open = true; hit = true; } else miss = miss || s; }
+        // none of what the link names happened on this day: no rows, not every row
+        if (miss && !hit) narrow(v, 'Not on this day: ' + jobLab(miss), () => false);
       }
       show(pick[1]); return;
     }
@@ -1554,7 +1663,7 @@ html.embed .ext { display:none; }
   }
   function show(name) {
     cur = name; closeRail();
-    $$('nav.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.v === name ? 'page' : 'false'));
+    $$('nav.tabs a').forEach((a) => { const on = a.dataset.v === name; a.setAttribute('aria-current', on ? 'page' : 'false'); if (on) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
     view.onclick = null;
     if (name === 'summary') renderSummary(); else renderView(name);
     document.title = 'Medianville Data Explorer · ' + name.charAt(0).toUpperCase() + name.slice(1);
@@ -1564,6 +1673,7 @@ html.embed .ext { display:none; }
 
   // ---------- start ----------
   const setBar = (p) => { $('#load-bar').style.width = (p * 100).toFixed(1) + '%'; $('#progress i').style.width = (p * 100).toFixed(1) + '%'; };
+  const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 8000, null))]); // a small side file the day can do without isn't waited for once the day itself is in
   async function start() {
     $('#retry').hidden = true; $('#status').classList.remove('err');
     try {
@@ -1571,11 +1681,10 @@ html.embed .ext { display:none; }
       await loadScript(TRUSTJS, () => !!window.MVTrust, 'the words for trust records').catch(() => {}); // without it, the Trust filter stays away
       await pickRun();
       $('#load-h').textContent = 'Loading ' + dayLong();
-      $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";
-      $('#status').textContent = 'Downloading the day…';
+      downloading();
       const tagging = window.MedianvilleRuns && MedianvilleRuns.loadTags ? MedianvilleRuns.loadTags(RUNSEL) : Promise.resolve(null);
       const daysReady = loadDays();
-      const bytes = await download((p) => { setBar(p * 0.55); $('#load-sub').textContent = Math.round(p * 100) + '% downloaded'; });
+      const bytes = await download((p, words) => { setBar(p * 0.55); $('#load-sub').textContent = words; });
       $('#load-msg').textContent = 'Reading the tables.';
       const raw = {};
       const plan = [['org', 'organizations', ['size_employees']], ['hh', 'households', ['weight', 'size', 'annual_income', 'monthly_housing_cost', 'vehicles']], ['per', 'people', ['age']],
@@ -1588,22 +1697,31 @@ html.embed .ext { display:none; }
         raw[k] = await parseCSV(bytes[k], num, (p) => setBar(0.55 + 0.4 * (done + weight[k] * p)));
         done += weight[k]; bytes[k] = null; await tick();
       }
-      applyTags(raw, await tagging);
+      applyTags(raw, await soon(tagging));
       $('#load-sub').textContent = 'Linking records to households, people and places…'; await tick();
-      D = derive(raw); buildViews(); await daysReady; setBar(1);
+      D = derive(raw); buildViews(); await soon(daysReady); setBar(1);
       $('#status').textContent = fmt(D.rec.n) + ' records' + ($('#runpick').hidden ? ' · ' + dayLong(false) : ''); // the day picker already names the day
       $('#loading').hidden = true; $('#view').hidden = false;
       setTimeout(() => ($('#progress i').style.opacity = 0), 400);
-      if (!location.hash) { try { history.replaceState(null, '', '#records'); } catch (e) { /* ignore */ } }
+      if (!location.hash) { try { stay('#records'); } catch (e) { /* ignore */ } }
       route();
+      if (RUNSEL && !RUNSEL.found) toast('That day is not in the list; showing ' + dayLong() + '.', 8000);
     } catch (e) {
       console.error(e);
-      $('#status').textContent = "Couldn't load the day"; $('#status').classList.add('err');
-      $('#load-msg').textContent = "The run couldn't be loaded: " + (e && e.message ? e.message : e) + '.';
-      $('#load-sub').textContent = 'Check your connection and try again.'; $('#retry').hidden = false;
+      notLoaded(e && e.message ? e.message : e);
     }
   }
-  $('#retry').onclick = start;
+  function notLoaded(why, more) {
+    $('#status').textContent = "Couldn't load the day"; $('#status').classList.add('err');
+    $('#load-msg').textContent = "The run couldn't be loaded: " + why + '.';
+    $('#load-sub').textContent = more || 'Check your connection and try again.'; $('#retry').hidden = false;
+  }
+  function downloading() {
+    $('#retry').hidden = true; $('#status').classList.remove('err'); $('#status').textContent = 'Downloading the day…';
+    $('#load-msg').textContent = 'Downloading the run (' + Math.round(RUN_BYTES / 1e6) + " MB). It's unpacked in your browser.";
+  }
+  $('#retry').onclick = () => { if (!resume) { start(); return; } downloading(); $('#load-sub').textContent = 'Trying again.'; resume(); };
+  window.addEventListener('online', () => { if (resume) $('#retry').onclick(); });
   window.HX = { get D() { return D; }, V, run };
   start();
 })();

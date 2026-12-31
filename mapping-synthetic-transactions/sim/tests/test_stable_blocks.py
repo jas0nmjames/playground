@@ -135,6 +135,15 @@ def test_blocks_json_gains_plan_coordinates_only():
     for d in (stripped, before):
         for b in d["blocks"]:
             b["contexts"] = [c for c in b["contexts"] if c["id"] not in SUBURBS.get(b["id"], ())]
+    # decision 4.16 (Dec 29) made the lens's words follow the city's records: some patterns' made-up examples took the city's
+    # prices, and Crossroads' DW3 took its source's year. The tagger reads neither
+    for d in (stripped, before):
+        for b in d["blocks"]:
+            for p in b["patterns"]:
+                p.pop("example", None)
+            for c in b["contexts"]:
+                if (b["id"], c["id"]) == ("crossroads", "DW3"):
+                    c.pop("year", None)
     # chapter one (decision 3.24) reworded some display text to agree with the run; ids, tags, numbers and structure must not move
     DISPLAY = {"title", "lines", "body", "summary", "plateSubs", "text", "t"}  # "t" is also a draw type, which is a small loss of strictness that the spelling sweep (3.27) accepted for one thread line
     def blank(o):

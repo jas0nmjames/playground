@@ -10,7 +10,7 @@
 //   4 yards     chain-link or picket across the front (the kit's own fences are back and side runs on High), clotheslines, garden plots
 //   5 details   window air conditioners, dishes on roofs, chimney stacks on pyramids and duplexes, a lean-to at the back
 //   6 dusk      a small lit lamp by each front door
-import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf } from './fs-kits.js';
+import { box, patch, WU, NU, frameOf, rgb, mix, shade, mulberry, h32, recipeOf, fineOf } from './fs-kits.js';
 import { frontGap, nearRoad } from './fs-fine.js';
 import { roofSlopes, slopeRect, slopeLocal, ridgeOf } from './fs-roof.js';
 import { gableRoof, hipRoof, shedRoof } from './fs-kits.js';
@@ -76,7 +76,8 @@ export default {
     const g = fine, T = frameOf(b), cond = rec.cond | 0, { w, d, fnd, wallH, rise, y1, doorU, roof, m } = H;
     const Rs = mulberry(h32(b.building_id + '#ash-skin')), Rp = mulberry(h32(b.building_id + '#ash-porch')), Rd = mulberry(h32(b.building_id + '#ash-detail'));
     const q = recipeOf(b), ph = Math.floor(Rs() * 255), ridge = ridgeOf(H), trim = rgb(H.trim), pyr = m === 'pyramid';
-    const two = m === 'millhouse' && Rp() < 0.55, x1 = Rp(), x2 = Rp(), pStyle = x1 < 0.45 ? 'square' : x2 < 0.45 ? 'iron' : 'column', pRoof = Rp();
+    const two = m === 'millhouse' && Rp() < 0.55 && fineOf(b)?.wing !== 'f', x1 = Rp(), x2 = Rp(), pStyle = x1 < 0.45 ? 'square' : x2 < 0.45 ? 'iron' : 'column', pRoof = Rp();
+    // (a house with a bay on its front is one unit: the bay stands where the second door would be)
     const inf = { wallC: null, cond, two, doorU, w, d, fnd, wallH, y1, ridge, roofC: roof, ph }; INFO.set(b.building_id, inf);
 
     // ---- 2. owners: the siding skin, one colour or one per half, and a roof colour on about half the halves ----
@@ -152,7 +153,8 @@ export default {
     if (m === 'millhouse') for (const s of [-1, 1]) stack(s * w * 0.28, d * 0.12, top - y1);
     else if (pyr && Rd() < 0.45) stack(0, 0, rise * 1.1 + 0.9);
   },
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
+    const all = near.length ? [...list, ...near] : list; // what a yard must stay clear of
     for (const b of list) {
       const inf = b.era_kit === 'ashford' ? INFO.get(b.building_id) : null; if (!inf) continue; INFO.delete(b.building_id);
       const g = fine, T = frameOf(b), R = mulberry(h32(b.building_id + '#ash-yard')), { w, d, fnd, wallH, doorU, ph } = inf;
@@ -163,7 +165,7 @@ export default {
         if (gap >= 3.9) {
           const v = -d / 2 - clamp(gap - 0.9, 3.0, 5.2), uh = w / 2 + 3.4, chain = xf < 0.19;
           for (const [u0, u1] of [[-uh, doorU - 0.65], [doorU + 0.65, uh]]) {
-            if (u1 - u0 < 0.8 || !clearOf(b, list, county, u0, u1, v - 0.1, v + 0.1, 0.15)) continue;
+            if (u1 - u0 < 0.8 || !clearOf(b, all, county, u0, u1, v - 0.1, v + 0.1, 0.15)) continue;
             const n = Math.max(1, Math.round((u1 - u0) / 4));
             if (chain) {
               const pc = rgb('#9aa0a5'); for (let i = 0; i <= n; i++) post(g, T, u0 + ((u1 - u0) * i) / n, v, 0, 0.07, 1.25, pc, 12, ph);
@@ -177,7 +179,7 @@ export default {
         }
       }
       // ---- 4. a clothesline in about 30 % of the back yards: two T-posts, two lines, a few things drying ----
-      const yardOk = (u0, u1, v0, v1) => clearOf(b, list, county, u0, u1, d / 2 + v0, d / 2 + v1, 0.6);
+      const yardOk = (u0, u1, v0, v1) => clearOf(b, all, county, u0, u1, d / 2 + v0, d / 2 + v1, 0.6);
       if (xl < 0.3 && yardOk(-w / 2, w / 2, 5.4, 6.2)) {
         const v = d / 2 + 5.8, hu = Math.max(2, w / 2 - 0.6), pc = rgb('#6b6e70'), cols = ['#e8e4da', '#9fb3c8', '#c9a9a0', '#d8d2b0', '#7d8f9e'];
         for (const s of [-1, 1]) { fq(g, T, s * hu - 0.035, s * hu + 0.035, v, 0, 1.95, pc, 12, ph); fq(g, T, s * hu - 0.4, s * hu + 0.4, v, 1.88, 1.93, pc, 12, ph); }
@@ -196,7 +198,7 @@ export default {
       // ---- 5. a lean-to at the back where the lot has room behind ----
       if (xa < 0.42) {
         const ww = w * (0.5 + 0.35 * ra), cu = (rc - 0.5) * (w - ww) * 0.8, dep = 2.2, h = wallH - 0.55;
-        if (clearOf(b, list, county, cu - ww / 2, cu + ww / 2, d / 2, d / 2 + dep + 1.6, 0.3)) {
+        if (clearOf(b, all, county, cu - ww / 2, cu + ww / 2, d / 2, d / 2 + dep + 1.6, 0.3)) {
           const c = rgb(shade(inf.wallC, 0.96)), cv = d / 2 + dep / 2;
           box(g, T, cu, cv, fnd, ww, dep, h, c, 1, ph, { noTop: true });
           shedRoof(g, T, cu, cv, fnd + h - 0.1, ww, dep, 0.45, rgb(shade(D4P.roof[Math.floor(ra * 5) % 5], 1)), 3, ph, false, 0.15);

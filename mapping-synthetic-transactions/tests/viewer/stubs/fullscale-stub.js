@@ -7,7 +7,7 @@ const FullView = {
   name: 'full', ready: true,
   mount(el) { canvas = document.createElement('canvas'); canvas.className = 'gl'; canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#4a5a44'; el.appendChild(canvas); },
   load() { return new Promise((r) => setTimeout(() => { calls.loaded = true; r(); }, 60)); },
-  getCam: () => ({ ...cam }),
+  getCam: () => ({ ...cam, pitch: cam.pitch ?? pitch }), // as the real one, which always says its tilt
   setCam(c) { Object.assign(cam, c); calls.setCam.push({ ...c }); },
   flyTo(c) { Object.assign(cam, { x: c.x, z: c.z }, c.h != null ? { h: c.h } : {}, c.heading != null ? { heading: c.heading } : {}); calls.flyTo.push({ ...c }); return Promise.resolve(); },
   target: () => [cam.x, cam.z],

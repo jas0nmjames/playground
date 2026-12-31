@@ -42,14 +42,14 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **DH1** · 1930s · Neighborhoods graded for lending. In the 1930s the federal Home Owners' Loan Corporation graded neighborhoods for mortgage risk, A to D, and the lowest grade was outlined in red. Federal mortgage insurance followed similar rules for decades, so lending, and the family wealth that comes with owning a home, flowed unevenly across the inner suburbs.
+- **DH1** · 1930s · Neighborhoods graded for lending. In the 1930s the federal Home Owners' Loan Corporation graded neighborhoods for mortgage risk, A to D, and the lowest grade was outlined in red. One study found the maps had little effect of their own. Federal mortgage insurance drew its own lines and avoided the same kinds of neighborhoods for decades, so lending, and the family wealth that comes with owning a home, flowed unevenly across the inner suburbs.
   - Types: historical, political, economic. Source: University of Richmond, Mapping Inequality (HOLC maps).
 
 ## On Larkin Avenue itself
 
 **Economic** (changes over years)
 
-- **P1** · 2009 · The last bank branches close. After a bank merger in 2009 both branches on Larkin Avenue closed. The nearest branch is now 2.6 miles away. The old Medianville Savings building is a check casher.
+- **P1** · 2009 · The last bank branches close. After a bank merger in 2009 both branches on Larkin Avenue closed. The nearest branch is now about 3 miles away. The old Medianville Savings building is a check casher.
   - Types: economic. Rests on: H1, Rated “hazardous” on the 1938 appraisal map.
 - **EC1** · today · Hourly work, short-notice schedules. Most jobs open to people here are hourly, with schedules posted less than a week ahead and pay docked for lateness. Income moves week to week, which makes autopay dates hard to plan around.
   - Types: economic. Rests on: H3, Medianville Works closes.
@@ -65,8 +65,8 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 - **HL1** · 1968, 1977 · helped: The Fair Housing Act and the CRA. The Fair Housing Act outlawed discrimination in selling, renting and lending. The Community Reinvestment Act asks banks to lend where they take deposits, and it raised mortgage lending in the tracts it targets by about 4 to 8 percent.
   - Types: political, economic. Evidence: E142, E143, E144, E145. Who was left out: No significant effect on other kinds of credit since 1999, and discrimination continues: 32,321 housing complaints were filed in 2024. Contested: Whether the CRA fed the subprime boom: one peer-reviewed paper says its 1995 rules raised risky lending, and a Federal Reserve review finds the timing wrong. Set beside: H1, Rated “hazardous” on the 1938 appraisal map; DH1, Neighborhoods graded for lending; P1, The last bank branches close.
 - **HL2** · 1975 on · helped: Tax refunds for working families. The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.
-  - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children get at most $308. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
-- **P5** · today · Weak odds of getting lost pay back. An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
+  - Types: political, economic. Evidence: E146, E147, E148, E149. Who was left out: About 19 million children get less than the full credit, and workers without children could get at most $649 for 2025. Contested: An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify. Set beside: EC1, Hourly work, short-notice schedules; DW1, High-cost lenders fill the gap.
+- **P5** · today · Weak odds of getting lost pay back. About 6.5 million workers are paid less than the minimum wage, and for about 5.8 million it is likely a violation. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.
   - Types: political, economic. Rests on: EC1, Hourly work, short-notice schedules. Evidence: E201, E205.
 
 **Built & natural** (changes over generations)
@@ -87,7 +87,7 @@ The simulator puts 420 of the district's households on this block (`block_id = l
 
 **Historical** (bedrock, lasts a century)
 
-- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.
+- **H1** · 1938 · Rated “hazardous” on the 1938 appraisal map. In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. One study found the maps themselves had little effect. The Federal Housing Administration drew its own lines, and for decades it refused to insure mortgages in blocks like these, so home ownership, equity and bank branches stayed thin here.
   - Types: historical, political. Rests on: DH1, Neighborhoods graded for lending. Evidence: E139, E141. Source: HOLC appraisal maps (1935-40); Fishback, Rose, Snowden and Storrs, Journal of Urban Economics 2022 (FHA's own redlining); Thomas, Xu, Storrs and Faber, Nature 2026 (FHA and VA lending, 1935-47).
 - **H3** · 1983 · Medianville Works closes. The stamping plant at the north end of the neighborhood closed in 1983. Its union jobs paid enough to own a house on one income. What replaced them was warehouse, retail and care work, most of it hourly.
   - Types: historical, economic.

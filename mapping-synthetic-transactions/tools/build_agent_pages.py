@@ -802,7 +802,7 @@ def districts_pages(blocks):
              "Layers run from the fastest-changing to the slowest: Economic, Political, Built & natural, Social & cultural, Historical. "
              "Evidence ids (E…) are findings in the evidence folder on GitHub (%sevidence/evidence.csv), third-party material that is not under this project's license. "
              "No what-if scenarios are modeled: a loop is a hypothesis, not a model result. "
-             "Each circumstance is marked by what it did: unmarked ones made life harder, \"helped:\" ones helped and say who they left out, "
+             "Each circumstance is marked by what it did: unmarked ones made life harder, \"helped:\" ones helped, and most say who they left out, "
              "and \"hurt and helped:\" ones did both (decision 4.10).\n" % (SITE, blocks["version"], SITE, GH),
              "| District | Name | Mapped block | Circumstances | Patterns | Loops |", "|---|---|---|---|---|---|"]
     for b in blocks["blocks"]:

@@ -35,6 +35,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // the lab's wear(): tired mixes more toward grey than fair
 const wear = (c, cond, k = 1) => (cond === 0 ? c : mix(c, cond === 2 ? '#a49f94' : '#b8b2a6', (cond === 2 ? 0.34 : 0.12) * k));
 const SK = 0.012, SK2 = SK * 2; // the skin sits 12 mm out: window frames are at 30 mm, glass at 60 mm
+const stepOf = (b) => (+b.building_id.slice(-4) % 3) * 0.004; // joined buildings have ids that follow each other: a few mm apart, the tops of their crowns and parapets don't share a plane
 const STORE = ['shop', 'office', 'midrise', 'grocery'], RETAIL_LOW = ['shop', 'strip_bay', 'grocery', 'bank', 'department_store', 'theatre', 'office', 'clinic'];
 
 // what the building hook decided, read back by the chunk and signs hooks (a pure function of the building, so rebuilding gives the same)
@@ -82,7 +83,7 @@ export default {
       else if (tall) box(fine, T, 0, 0, 4.0, w + SK2, d + SK2, h - 4.0, c, S.k, ph, { noTop: true });
       else {
         box(fine, T, 0, 0, 0.3, w + SK2, d + SK2, h - 0.3, c, S.k, ph, { noTop: true });
-        for (const [cu, cv, ww, dd] of [[0, -d / 2, w, 0.3], [0, d / 2, w, 0.3], [-w / 2, 0, 0.3, d], [w / 2, 0, 0.3, d]]) box(fine, T, cu, cv, h, ww + SK2, dd + SK2, 0.7 + SK, c, S.k, ph); // the parapet ring
+        for (const [cu, cv, ww, dd] of [[0, -d / 2, w, 0.3], [0, d / 2, w, 0.3], [-w / 2, 0, 0.3, d], [w / 2, 0, 0.3, d]]) box(fine, T, cu, cv, h, ww + SK2, dd + SK2, 0.7 + SK + stepOf(b), c, S.k, ph); // the parapet ring
         if (kind === 'courthouse' && w > 20) box(fine, T, 0, 0, h, 5 + SK2, 5 + SK2, 6 + SK, c, S.k, ph);
       }
     }
@@ -121,18 +122,18 @@ export default {
     const heads = rec.win.filter((e) => e.face === 'f' && e.M.y0 + e.y + e.h > h - 1.5).map((e) => [e.u - e.w / 2 - 0.12, e.u + e.w / 2 + 0.12]);
     const clear = (u, hw) => !heads.some(([a, c]) => u + hw > a && u - hw < c);
     if (row) { // the kit's plain band (h - 0.45 to h + 0.45, out 0.4 m) becomes the crown of the cornice
-      const cv = -d / 2 - 0.1;
+      const up = stepOf(b), cv = -d / 2 - 0.1;
       if (top === 'cornice') {
-        B(0, cv, h - 0.45, w + 0.33, 0.63, 0.91, cc);
+        B(0, cv, h - 0.45 + up, w + 0.33, 0.63, 0.91, cc);
         for (let u = -w / 2 + 0.5; u <= w / 2 - 0.4; u += 1.25) if (clear(u, 0.1)) B(u, -d / 2 - 0.2, h - 1.05, 0.2, 0.3, 0.6, shade(cc, 0.9));
       } else if (top === 'parapet') {
-        B(0, cv, h - 0.45, w + 0.33, 0.63, 0.91, base, bk);
+        B(0, cv, h - 0.45 + up, w + 0.33, 0.63, 0.91, base, bk);
         for (let u = -w / 2 + 0.45; u <= w / 2 - 0.3; u += 0.6) if (clear(u, 0.15)) P(u, h - 0.75, 0.3, 0.3, 0.2, shade(base, 0.92), bk);
       } else if (top === 'stepped') {
-        B(0, cv, h - 0.45, w + 0.33, 0.63, 0.91, base, bk); const pw = w * 0.45;
+        B(0, cv, h - 0.45 + up, w + 0.33, 0.63, 0.91, base, bk); const pw = w * 0.45;
         B(0, cv, h + 0.4, pw, 0.63, 1.1, base, bk); B(0, cv, h + 1.5, pw + 0.3, 0.73, 0.12, stoneC, 6);
         inf.panel = { v: -d / 2 - 0.43, y: h + 0.95, w: pw - 0.5 };
-      } else B(0, cv, h - 0.45, w + 0.33, 0.63, 0.91, pale, bk); // cornice removed: a paler stripe where it was
+      } else B(0, cv, h - 0.45 + up, w + 0.33, 0.63, 0.91, pale, bk); // cornice removed: a paler stripe where it was
     } else {
       if (top === 'cornice') {
         B(0, -d / 2 - 0.25, h - 0.45, w + 0.2, 0.5, 0.55, cc);
@@ -153,9 +154,9 @@ export default {
     if (!row && Rh() < 0.4) box(fine, T, -hu, d * 0.2, h, 1.2, 1.8, 0.3, rgb('#6c7c88'), 7, 255, { topC: rgb('#6c7c88') });
   },
 
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     const mine = list.filter((b) => b.era_kit === 'pelham' && b.h);
-    const foots = list.filter((b) => b.h).map((b) => { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, hw: b.w / 2, hd: b.d / 2, r: Math.hypot(b.w, b.d) / 2, id: b.building_id }; });
+    const foots = [...list, ...near].filter((b) => b.h).map((b) => { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x, z: b.z, c, s, hw: b.w / 2, hd: b.d / 2, r: Math.hypot(b.w, b.d) / 2, id: b.building_id }; });
     const inFoot = (o, x, z, m) => { const dx = x - o.x, dz = z - o.z, u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; return Math.abs(u) <= o.hw + m && Math.abs(v) <= o.hd + m; };
     const hitsOther = (x, z, id, m) => foots.some((o) => o.id !== id && Math.abs(o.x - x) < o.r + 8 && Math.abs(o.z - z) < o.r + 8 && inFoot(o, x, z, m));
     // does the rectangle u0..u1 x v0..v1 (in b's frame) touch any other building or a road? sampled on a 7 x 3 grid
@@ -166,6 +167,8 @@ export default {
       }
       return true;
     };
+    const yards = []; // the back yards laid so far, by their corners: a new one stops short of them
+    const meet = (p, q) => [p, q].every((r) => [0, 1].every((i) => { const ax = r[i + 1][0] - r[i][0], az = r[i + 1][2] - r[i][2], on = (k) => k.map((c) => c[0] * ax + c[2] * az), a = on(p), c = on(q); return Math.max(...a) > Math.min(...c) && Math.max(...c) > Math.min(...a); }));
     for (const b of mine) {
       const inf = INFO.get(b.building_id) || {}, T = frameOf(b), w = b.w, d = b.d, h = b.h, kind = b.kind;
       const Rb = mulberry(h32(b.building_id + '#back')), skin = inf.skin, base = skin ? skin.c : '#b0704f', bk = skin ? skin.k : 2;
@@ -174,11 +177,12 @@ export default {
       // ---- 9. a small back yard behind each rowhouse and three-flat: paving or dirt, a low fence on its back edge, a shed or cans now and then ----
       if (row) {
         let D = 5.5; const hw = w / 2 - 0.2;
-        while (D >= 2.5 && !clearRect(b, T, -hw, hw, d / 2 + 0.4, d / 2 + D)) D -= 1;
+        const yard = (y) => [[-hw, d / 2 + 0.1], [hw, d / 2 + 0.1], [hw, d / 2 + D], [-hw, d / 2 + D]].map(([u, v]) => WU(T, u, v, y));
+        while (D >= 2.5 && (!clearRect(b, T, -hw, hw, d / 2 + 0.4, d / 2 + D) || yards.some((q) => meet(q, yard(0))))) D -= 1;
         if (D >= 2.5) {
           const paved = Rb() < 0.6, pc = paved ? pk(Rb, ['#a9a395', '#8f8a7e', '#b3ad9f']) : pk(Rb, ['#8a7a64', '#7d6e5a']);
-          const y = 0.116, v0 = d / 2 + 0.1, v1 = d / 2 + D;
-          fine.quad(WU(T, -hw, v0, y), WU(T, hw, v0, y), WU(T, hw, v1, y), WU(T, -hw, v1, y), [0, 1, 0], rgb(pc), paved ? 6 : 11, 128);
+          const y = 0.112 + ((cx + cz) & 1) * 0.004, v1 = d / 2 + D, q = yard(y); yards.push(q); // the height: two yards can still meet across a chunk's edge
+          fine.quad(q[0], q[1], q[2], q[3], [0, 1, 0], rgb(pc), paved ? 6 : 11, 128);
           if (Rb() < 0.5) B(0, v1, 0, w - 0.4, 0.2, 0.9, skin ? shade(base, 0.95) : '#9a8f80', 2, 128); // a low brick wall
           else { // a chain fence: posts, a top rail and the mesh
             const ph = Math.floor(Rb() * 255); B(0, v1, 1.1, w - 0.4, 0.04, 0.04, '#9aa0a5', 12, ph); B(0, v1, 0.05, w - 0.4, 0.015, 1.05, '#a7adb2', 12, ph);

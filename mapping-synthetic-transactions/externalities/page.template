@@ -92,6 +92,7 @@ table.several .n { width:4rem; text-align:right; font-weight:700; font-size:15px
   .harms dl { grid-template-columns:1fr; gap:8px; margin-bottom:10px; }
   table.several th { width:7.6rem; }
 }
+@media print { .grp::details-content { content-visibility:visible; display:block; } }
 </style>
 <!-- Privacy-friendly analytics by Plausible -->
 <script async src="https://plausible.io/js/pa-_DGli8kavYB_pGCxbmoHY.js"></script>
@@ -135,7 +136,8 @@ table.several .n { width:4rem; text-align:right; font-weight:700; font-size:15px
     </tbody>
   </table>
   <p>Black feminist thinkers have long made this point: looking at one thing at a time can hide what happens to people who live with several. Kimberlé Crenshaw named it intersectionality in 1989, writing about how the law treated race and sex. The <a href="https://uwaterloo.ca/equity-diversity-inclusion-anti-racism/catalogs/educational-catalogue-resources/1977-black-feminist-statement-combahee-river-collective">Combahee River Collective</a> had described interlocking oppressions in 1977.</p>
-  <p><strong>Race isn’t in this chart, and it should be.</strong> The simulator assigns race from each district’s mix, and then race changes nothing else. A chart here would make real gaps look small. In real life they aren’t: one study found Black and Hispanic Americans breathe <a href="https://www.osti.gov/pages/biblio/1499052-inequity-consumption-goods-services-adds-racialethnic-disparities-air-pollution-exposure">56% and 63% more fine-particle pollution</a> than their own spending causes. The history behind gaps like these is in the <a href="../systems-lens/">systems lens</a>.</p>
+  <p><strong>Race isn’t in this chart, but it does play a part in the city, as one factor among many.</strong> In the simulator, income makes the biggest difference to how often things go wrong. Who lives in a household, their ages, schooling and jobs, and where home is matter too. Race and ethnicity come in where national surveys find gaps: in the jobs people hold, their pay, owning a home, having a bank account, and savings and credit. The gaps here come out close to the surveys’ or a little smaller, and no rule makes a payment fail because of someone’s race. The surveys measure the gaps but don’t explain them. The history behind them is in the <a href="../systems-lens/">systems lens</a>, and <a href="../about/#real">About</a> has the figures.</p>
+  <p>Some differences aren’t in the city at all, such as who breathes dirty air. One study found Black and Hispanic Americans breathe <a href="https://www.osti.gov/pages/biblio/1499052-inequity-consumption-goods-services-adds-racialethnic-disparities-air-pollution-exposure">56% and 63% more fine-particle pollution</a> than their own spending causes.</p>
 
   <h2 id="method">How to read this</h2>
   <ul>

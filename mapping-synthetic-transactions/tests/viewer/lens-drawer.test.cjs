@@ -1,6 +1,6 @@
 // The systems lens on laptops (decision 4.13): from 1,100 to 1,599px the tools ride in a drawer behind a Layers button, the
 // names beside the stack are buttons, the open drawer lies over the stack, which keeps its size, and no type in the stack is under
-// 11px on any block. Tablets and wide windows keep the tools in the page.
+// 11px on any block. Wide windows keep the tools in the page; tablets and smaller windows are in lens-window-shape.test.cjs.
 const assert = require('assert');
 const { chromium, serve, open } = require('./helper.cjs');
 const BLOCKS = ['pelham', 'larkin', 'foxhollow', 'ashford', 'dunmore', 'crossroads'];
@@ -84,7 +84,7 @@ const measure = () => {
     await page.click('#drawerbtn'); await page.selectOption('#blocksel', 'dunmore');
     await page.waitForFunction(() => document.getElementById('blockname') && document.getElementById('blockname').textContent.includes('Dunmore') && document.body.classList.contains('drawer'));
 
-    for (const width of [1024, 1700]) {
+    for (const width of [1700]) {
       await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(300);
       assert.ok(await page.evaluate(() => !document.body.classList.contains('lap')) && await page.isVisible('#platelist'), `${width}px keeps the tools in the page`);
       assert.ok(!(await page.isVisible('#drawerbtn')), `${width}px has no Layers button`);

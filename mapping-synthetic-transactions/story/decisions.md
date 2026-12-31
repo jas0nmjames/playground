@@ -4,7 +4,7 @@ Started 2026-11-20. One place for the decisions behind the project, gathered fro
 
 **Each entry:** what was decided, why, what else was considered, and what it costs. **Who** says whose call it was: *Jason* (his direction or choice), *Build* (a method choice Claude made while building, recorded in the build notes), or *Jason, on a proposal* (Claude proposed it and Jason chose it). **Source** is the project doc that records it. **Milestone** is the chapter of [the story](README.md) the decision belongs to, by the date it was made or first shipped. Project docs written before the rename keep the old name, Halvern, in their file names; the ones copied into `reference/` were renamed with the city on 2026-11-20.
 
-New decisions go at the end of their section with a date. A reversed decision stays in the log, marked *Superseded* with a pointer to the new entry.
+New decisions go at the end of their section with a date. A reversed decision stays in the log, marked *Superseded* with a pointer to the new entry. When a decision starts with something Jason noticed, or settles a design question from a lab, wireframes or sketches, it also gets a row in [Made by eye](made-by-eye.md), in the same pull request.
 
 ---
 
@@ -227,6 +227,14 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** Claude proposed the marks, wrote the records and read them. People reading the records would be stronger evidence.
 - **Who:** Jason (the table, from sketches; the figures and questions, agreed), Claude (the checks and the marks). **When:** 2026-12-28.
 
+### 2.17 A household's money has to fit together
+- **Milestone:** After the second release; waits for a rebuild of the published days
+- **Decided:** Investment income comes only from savings a household has, a mortgage payment follows the loan and the home's value, pay depends on a person's place in the home, and fewer homes have no income. It is one switch, `MONEY_FITS`, off in the published days and tried on a copy of all 19.
+- **Why:** Jason, December 30: "I want the data to be realistic." The city's totals held up against the Census, but a close look at one household could find a mortgage too small for its debt, or investment income with nothing saved.
+- **Considered:** Leaving the days as they are and listing the flaws in the README, which was done first the same day.
+- **Cost:** The middle mortgage is now 15% under the Census figure (it was 6% under), because the city's middle homes are worth less than the Census's and the payment follows the value. Using the switch means a full rebuild, with all 320 hand-written records done again.
+- **Who:** Jason (to fix it), Build (how). **When:** 2026-12-30. **Source:** [money that fits](../reference/medianville-money-that-fits.md).
+
 ---
 
 ## 3. The viewer: how the day is shown
@@ -289,6 +297,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The pins read as pink decoration, didn't match the plum used for failures elsewhere, and their counts were too small to read. They stayed all day while every record's path vanished in seconds, so the board showed the day's failures against almost none of its activity: at Live, about four paths were in flight at once. Failures hold longer than the end marks because they are what the project is looking for.
 - **Considered:** Faint trails along the whole path for three minutes. They were tried and dropped the same day: they couldn't be clicked, since hundreds of them would catch clicks meant for buildings, so they added only noise, and on the Map they covered the sheet. A first flag, larger, unlit, with its number always on and a breeze, dominated the view, so it was cut to about two thirds of the size and lost the number at normal zoom. A count of only the recent failures on each flag was also considered; the day's count was kept because it matches the place's sheet ("N failures here so far today") and shows where failures pile up.
 - **Who:** Jason, on a proposal (lingering activity came from a design critique; the red flag, failures that come down but stay longer than activity, lingering end marks instead of trails, and a quieter flag were his). **When:** 2026-11-23.
+- *Partly superseded 2026-12-29:* a flag stands at full size for a few seconds, then draws in to a small one; it is full size again up close. In the Miniature the small flag stays three minutes, not eight. The Map's triangles are flags too. See [3.111](#3111-a-failure-is-noticed-then-settles).
 
 ### 3.10 Failure is crimson everywhere
 - **Milestone:** [M6 Refinements](06-refinements/)
@@ -297,6 +306,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Pure red. Against purchase's brown `#A65300` it measured 2.8 ΔE for deuteranopes, and against income's green `#145A33` 2.8 for protanopes, so a failure would look the same as either to them. A search of hues from 325° to 360° found crimson (about 345°) the best balance. Making the flag plum instead was dropped: it would have lost the red flag and left the public-service clash.
 - **Costs:** For tritanopes (about 1 in 10,000), failure and purchase drop from 9.6 to 5.9 ΔE; the × and the path stopping halfway still mark a failure. In the explorer, crimson and its income green `#0A7A4B` measure 4.8 for deuteranopes (plum measured 19), but there both always come with a label, a sign or a key shape; its teal unpaid work against failure rises from 7.4 to 28. In the systems lens, crimson sits 8 ΔE from the Social layer's rose `#C2556A` (plum was 17). Moving Social toward magenta clears crimson but collides with the Cultural violet and Political blue for protanopes, and Social was already 4.3 from Built & natural for deuteranopes, so the lens's layer colors are left for a review of their own (4.7).
 - **Who:** Jason, on a proposal. **When:** 2026-11-23.
+- *Partly superseded 2026-12-29:* the flag's cloth is a softer crimson than the paths, and darker at night. See [3.111](#3111-a-failure-is-noticed-then-settles).
 
 ### 3.11 The Activity feed holds still while you use it
 - **Milestone:** [M6 Refinements](06-refinements/)
@@ -849,6 +859,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Far flags drawn small but through buildings; flags close together joined into one with their total.
 - **Cost:** A sight line is worked out for flags within 420 m, again only when the eye has moved half a meter. Test: tests/viewer/street-flags.test.cjs.
 - **Who:** Jason, option A from pictures of all three side by side; built by Claude. **When:** 2026-12-26.
+- *Partly superseded 2026-12-29:* the street is as decided here, but from above most flags are small. See [3.111](#3111-a-failure-is-noticed-then-settles).
 
 ### 3.87 Each day has its own sun, season and weather
 - **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), second release
@@ -959,6 +970,161 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Cost:** The first load is 21.6 MB, 1.8 MB more. Older links that name no day now open September 1. The figures on About and in the docs are March 3's, so they don't match the first thing a visitor sees. The externalities page's links now name March 3.
 - **Who:** Jason; the day, the view and the household were Claude's picks. **When:** 2026-12-28.
 
+### 3.99 The city opens while the day downloads, and a dropped download goes on
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), after viewer v9
+- **Decided:** The welcome card opens as soon as the page has text to show, before the city's scripts and the 3D library are in, and its button says "Enter the city" from the start. A line under it says how much of the day is in, in megabytes, and that a sample day plays until then; in the city, the header says the same, on phones too. A connection that drops, ends early or goes quiet for 20 seconds is tried again by itself, from the byte it reached. After six tries that bring nothing the page says so and offers "Try again", which also goes on from there. The data explorer does the same. The site now serves three.js itself, minified, instead of loading it from jsDelivr.
+- **Why:** Jason was on a call with a friend on a bad connection, and even the opening day took a very long time. The button already let people in, but it read "Loading the day…", so nobody could know. At 1.5 megabits a second the city can be drawn after about 7 seconds and the day takes about 2 minutes. One dropped connection used to end the download for good. The card itself was the last thing to come up: trying the first version on their phone, Jason waited about 10 seconds for it. On a simulated slow phone it now shows after about 1 second instead of 7.5.
+- **Considered:** Loading the opening day in two parts, or a smaller day file. Both wait until Jason has tried this.
+- **Cost:** The day is still 21.6 MB. Someone who enters early may wait a few seconds for the Miniature, sees sample records first, then the counts change when the day lands. A phone that has already built Full scale reloads the page on "Try again", since it can't read a day beside it ([3.96](#396-a-phone-opens-one-day-and-one-city-at-a-time)).
+- **Who:** Jason approved it; the words and the number of tries were Claude's picks. **When:** 2026-12-29.
+
+### 3.100 The day opens at 7:32 a.m.
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** A visit with no time in its link opens at 7:32 a.m. instead of 7:30 ([3.74](#374-a-tap-each-way-between-the-cities-up-close-and-the-day-opens-at-730-am), [3.98](#398-the-site-opens-on-september-1-over-leafy-streets)). Days when the sun is up later still open about 35 minutes after sunrise.
+- **Why:** On September 1, 4,213 records carry the time 7:30, and 3,827 of them (91%) are school days starting. At real-time speed ([3.97](#397-the-day-opens-in-real-time-and-speeds-are-times-real-time)) that minute lasts a minute, so nearly every row a newcomer saw said the same thing. The minutes around it hold about 200 mixed records each.
+- **Considered:** Grouping identical rows in Activity, which is more work and changes how the list reads all day.
+- **Cost:** School breakfasts are still the most common record at 7:32, about a third of them.
+- **Who:** Jason, on the review's recommendation. **When:** 2026-12-29.
+
+### 3.101 A street landing faces somewhere to walk
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** When a zoom ends at a person's height in Full scale, the camera looks at how far it is to the nearest building ahead. If the view is blocked it turns, by the smallest angle that opens it, to look along the street. If no direction is open, or the spot is a gap under 8 m wide between buildings, it steps out onto the nearest street first. A landing that already has room is left alone. The first time, one line says how to move: "Drag down to walk, sideways to turn." It shows once per browser.
+- **Why:** In 5 of 8 landings Downtown on a computer, and both on a phone, the view ended against a wall, and a drag that should walk 23 m moved 1 to 4. Nothing said that walking was possible. After the change, the landings that had 0, 5 and 1 m ahead have 60.
+- **Considered:** Moving the landing spot before the zoom starts, which breaks the rule that zooming goes to the spot under the cursor ([3.72](#372-one-set-of-movement-rules-for-both-cities-zooming-below-40-m-glides-toward-the-spot-under-the-cursor)).
+- **Unchanged:** Walking is still by drag, or the arrow keys on a computer ([3.95](#395-on-the-street-one-finger-walks)). With no button for it on a phone, the site doesn't claim full WCAG 2.2 AA (2.5.7, dragging movements).
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.102 The day menu waits for Enter
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** With the keyboard, arrow keys and letters move through the day menu without opening a day. A line under it names the day you are on and says to press Enter to open it, and screen readers hear it. Escape, or moving on, puts the open day back. Picking with a mouse or a finger opens the day at once, as before. On a Mac the browser opens the list first, so nothing changes there.
+- **Why:** On Windows and Linux the first press of Down loaded another 20 MB day, so no one could read the list by keyboard.
+- **Considered:** Also opening the day when focus leaves the menu. That would load a day for someone who only looked and tabbed on.
+- **Also:** September 1's label is "1st of the month", not "SSI day", which nothing explained.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.103 On a very short screen, Activity scrolls as one column
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** Below 600 px tall, the whole Activity panel scrolls: totals, chips, records, credits. Above that only the list scrolls, as before.
+- **Why:** With a phone held sideways, or at 400% browser zoom, the totals and chips used all the height and the list had none.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.104 The browser's Back button closes what is open
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** The systems lens, the data explorer, the map, and on a phone the Activity panel (with whatever record is open in it) each add one step to the browser's history. Back closes the top one, Forward opens it again, and closing by hand takes the step away. Tabs opened inside the explorer count as steps of their own while it is open. While something covers the city, what it covers can't be reached with Tab.
+- **Why:** From the lens on a computer, or a record on a phone, Back left the site.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.105 Letter and number shortcuts act only on the city
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** L, S, M, B, the numbers and the other single-key shortcuts work when the city, or nothing, has the focus. They do nothing while a button, a link or a field has it. Escape works everywhere, including inside the data explorer.
+- **Why:** Voice control types letters, so dictating near a button could open the lens or start the sound (WCAG 2.1.4, character key shortcuts).
+- **Cost:** After clicking a button, a click on the city comes before the next shortcut.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.106 The explorer counts money and unpaid work the way the city does
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** In the data explorer, money moved leaves out attempts that didn't go through, and unpaid work is the hours of completed unpaid records, without waiting time. Both are the city's rules. For September 1, both now say $137.7M and 26,368 hours; the explorer said $142.6M and 27,484. A household's Money in and Money out are the sums of the rows under them.
+- **Why:** The same words gave two numbers, and a careful visitor would trust neither.
+- **Unchanged:** No record changed. Waiting time still has its own tile.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+- *Revised 2026-12-30:* of a bill still open, only what was paid counts, so September 1 is $132.0M; and unpaid hours do include waiting ([3.113](#3113-money-moved-counts-only-what-was-paid)).
+
+### 3.107 At street level, record markers follow the flags' rule
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** At a person's height, a record's marker shows only when it is within about 400 m and no other building stands in front of the one it belongs to, fading over the last 80 m. This is the rule failure flags have had since [3.86](#386-on-the-street-failure-flags-are-real-flags). The record you have open always shows.
+- **Why:** Markers from across the county lined up at the horizon like beads over the buildings.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.108 Focus blur moves into View settings
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** The Miniature's Focus blur (Off, Subtle, Full) leaves the top of the city for **View settings**, bottom right, which now shows in both cities. It keeps its settings and its default ([3.6](#36-a-photographic-miniature-without-lens-blur), [3.13](#313-the-tilt-shift-lens-comes-back-as-a-setting-off-by-default)).
+- **Why:** It was the most prominent control over the Miniature, ahead of Flows and the map, for something most people set once or never.
+- **Also:** The key gives way to Flows instead of running under it, and "Showing" in front of the six Activity chips says that they are all on until you switch one off.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.109 A record opens with what the person was trying to do
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** Under a record's status come the job, in the person's words, and what happened. Who paid whom, how, and the rest follow. An amount someone else paid in full shows without a minus sign.
+- **Why:** The project is about jobs people are trying to get done, but the sentence that says so came after two tables and was cut off on a laptop screen.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.110 About shows first and folds the detail
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), fixes from the final review of viewer v9
+- **Decided:** About opens with a picture of the city. The longer detail (how each view works, smaller limits, the steps behind the data, the sources) folds under headings that open it, as [Externalities](#612-externalities-have-a-page-of-their-own) does. Nothing was cut and the order of the sections is the same. The folds need no script; the README, `agents/about.md` and `llms-full.txt` still carry all of it.
+- **Why:** The page was about 6,000 words, and the middle read like release notes. It now shows about 2,800.
+- **Cost:** What is folded has to be opened to be found with the browser's own search in some browsers.
+- **Who:** Jason asked for every finding in the review to be fixed; the how was Claude's. **When:** 2026-12-29.
+
+### 3.111 A failure is noticed, then settles
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** When something fails, its place raises a flag at full size for four real seconds, then the flag draws in to a small one. At most two stand at full size this way at once, however fast the day plays, and only for failures in view. A place's flag is full size, with its count, up close, while the place is open, and everywhere while Activity shows only failures. The rules are one file for the Miniature, Full scale and the map sheet, `city/fail-marks.js`.
+- **The small flag** is six tenths of the full one's height in Full scale and seven tenths in the Miniature, with no count, and has a pale edge, so it reads on brick, grass and asphalt and at night. **In the Miniature** it stands three simulated minutes, as long as other records' marks last. **In Full scale** it stands eight, as flags did before, fading in the last two, and is smaller toward the horizon. **On the map sheet** flags replace the triangles, small until you zoom in. **At street level** nothing changes: real flags ([3.86](#386-on-the-street-failure-flags-are-real-flags)). A failure's × still ends its path, and gives way to the flag.
+- **Also:** The cloth is a softer crimson, `#C63F5E` by day and `#962E48` at night, because it is drawn unlit. The timeline's failure bars are a line two pixels high, pale for the hours still to come.
+- **Why:** Jason found the flags too prominent. Measured on September 1 at 9:06 p.m., failures were 1 in 18 of the last three minutes' records and 62% of the marker pixels in the Miniature, because a flag stood eight minutes at full strength while every other mark faded over three.
+- **Considered:** Quieter flags with the same rules; one count for each neighborhood; flags only when asked for; marking what worked as well, which needs a second shape, since red and green flags look nearly the same to deuteranopes. The first build settled to a small × on a pale disc. Jason could not find those in the first Full scale pictures; when they were made larger, he asked for small flags instead. One symbol that shrinks is also easier to learn than a flag that turns into something else.
+- **Still counted:** Nothing leaves the Failures number, Activity, the place's own list or the map sheet's keyboard list.
+- **Fixed with it:** Turning Failures off in Activity took away the × marks and left every flag standing. It now hides both, in both cities and on the map sheet.
+- **Cost:** From above, how many failures a place has had needs a closer look or a tap. Recordings made before this show the old flags. Test: tests/viewer/fail-marks.test.cjs.
+- **Who:** Jason: "Notice, then settle", from pictures of six options side by side, and small flags in place of the ×. The sizes, the hours and the limit of two were Claude's. **When:** 2026-12-29.
+
+### 3.112 The viewer is read line by line, and what that fixed
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Before viewer v9's last fixes went to the live site, all of its own code was read line by line and every suspected bug was tried out. What was confirmed is fixed. What would change the design, a settled decision or the published days was left, and asked about.
+- **Rules a visitor can notice:**
+  - **Back and Forward** ([3.104](#3104-the-browsers-back-button-closes-what-is-open)) now cover the feedback form, which keeps its message. Forward opens the map and the phone's Activity panel again, and a reload keeps them open. A link pasted while the city is open goes where it says. The data explorer opens again on the table it was closed on.
+  - **Open details follow the clock.** Moving the timeline counts a household's day, a place or a district again at the new time.
+  - **Figures say what the record says.** A bill paid in part is "Partly done", not "Completed". Something that failed with no money in it shows the time it took, not $0.00. The time a scam or a dispute took no longer counts the wait twice. A tax refund used up by its fee shows nothing coming in.
+  - **Money that leaves town** runs to the county's west edge on the map and in Full scale. It used to end in a residential street in Dunmore.
+  - **An organization's records in the Miniature** end at the building that stands for it, not at another one on the same lot.
+  - **Sound** plays a pluck for each record at everyday speeds and a thud for each failure ([3.7](#37-sound-off-by-default-mix-a)); it had left out most of both.
+  - **On short phones** the zoom, map and turn buttons sit two to a row, so none lies under another. On a phone held sideways, Play and the timeline stay on the screen.
+  - **With no WebGL,** where the map is the page, Find lies on the map and moves it.
+- **In Full scale:** Back up rises straight up, cars pass under the interstate, a busy place's flag settles after its four seconds, and walls, fences and cornices that shared a surface no longer flicker. **In the Miniature,** the picture stays sharp and keeps its shadows while paused.
+- **Why:** Pull requests 326 to 329 changed much of the page in one day. One of them had left every choice in Flows and View settings impossible to click, and no test noticed, because the tests set those choices by script.
+- **Left alone:** the published days; walking by drag ([3.95](#395-on-the-street-one-finger-walks)); how much of a part-paid bill counts as money moved (decided the same day, [3.113](#3113-money-moved-counts-only-what-was-paid)); the sound mix in Full scale.
+- **Cost:** After a reload inside the data explorer, closing it can leave one press of Back that does nothing. Checked in Chromium only: not in Safari or Firefox, on a real phone, or with a screen reader. Tests: the `shell-*`, `explorer-tables`, `lens-keeps`, `full-camera`, `full-traffic`, `mini-upkeep`, `mapsheet-use`, `flags-and-plan`, `find-no3d` and `sound-rate` files in tests/viewer.
+- **Who:** Jason asked for the read and for thoroughness; the fixes were Claude's. **When:** 2026-12-30.
+- *Note 2026-12-30:* the buttons over the city line up on a phone. Held upright, Systems lens ends at the right edge, in line with the zoom, turn and sound buttons. The map, zoom and turn buttons stand in one column down that edge, off the middle of the city; two to a row stays for a screen too short for it, such as an iPhone SE's. At street level Back up sits beside the map button. Held sideways, those buttons join the top row, with Data as its icon, and "One home stands for about 150 households" sits beside the Key; it used to run under the search and map buttons. Jason noticed the lens, chose the top row from two pictures and suggested the column; Claude found the covered line.
+
+### 3.113 Money moved counts only what was paid
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Of a bill still open, only the part paid that day counts as money moved, whoever paid it. A bill nobody has paid yet, such as an invoice due in 45 days, counts nothing, and nor does the school day of a child who was absent. The city's Money moved, the Flows ribbons and every total in the data explorer follow this rule, and so does a household's Money out: a bill it hasn't paid shows its amount with no minus. September 1 goes from $137.7M to $132.0M, and March 3 from $62.7M to $56.2M.
+- **Also decided:** Unpaid hours include time spent waiting, as they always have; the explorer's caption and [3.106](#3106-the-explorer-counts-money-and-unpaid-work-the-way-the-city-does) said they didn't. September 1 stays at 26,368 hours, 988 of them waiting.
+- **Why:** The label says the money moved, and on September 1 more than $5.7M of it had not. Waiting is part of the time unpaid work takes.
+- **Considered:** Keeping the full bill amounts and saying so beside the total; taking waiting out of the hours.
+- **Unchanged:** No record changed. A record still shows its full amount, with what the household and others paid under it.
+- **Cost:** Pictures and recordings made before this show the older totals.
+- **Who:** Jason, by choosing between two options for each, after the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)) raised them. **When:** 2026-12-30.
+
+### 3.114 In Full scale you hear the place you stand in
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Sound in Full scale follows the camera, and there is more of it than in the Miniature. Until now it kept whatever mix the Miniature's zoom had left, on a street or 4 km up. Now:
+  - **What moves near you** is heard one by one: the six nearest cars and buses on your street, each on its own side and fading as it goes, a bus letting go of its air as it stops, and the steps of the three people nearest you.
+  - **Where you are** sets the rest: the streets around by their kind, a fast road from up to 1.6 km off, the river or the creek, leaves, wind, and voices where people are out.
+  - **When it is** counts too: birds sing most at the day's own sunrise, cicadas buzz on a summer afternoon, crickets after dark, and none of them in January. A storm brings wind and snow muffles the street.
+  - **How high you are:** clear and close on the street, dull and distant from above.
+  - **Records** sound from where they happen, the near ones louder. Every one is still heard ([3.7](#37-sound-off-by-default-mix-a)).
+- **Why:** Jason expected Full scale to sound richer than the Miniature, since you stand in it.
+- **How:** `city/ear.js` works out what is around the camera from the city plan and the date; `sound.js` makes the sounds, still all in the browser with no recordings. How busy the day is still comes from its records. The levels themselves are a look, like the background crowd's ([3.68](#368-a-background-crowd-on-the-sidewalks-record-walkers-carry-a-diamond-in-their-records-colour)): no source says how loud a street is, and nothing counts them.
+- **Unchanged:** Sound starts off. The background never speeds up with playback: from 10× up, single cars blend into it. The Miniature's mix is the same, except that its birds now follow the day's own sunrise, and another day's traffic is picked up when you change the day.
+- **Cost:** Balanced by measurement, not by ear: the levels were compared in rendered clips from 13 places.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). Claude chose the sounds. **When:** 2026-12-30.
+
+### 3.115 Streets keep clear of the building across a section's edge
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Full scale draws the city in 300 m sections, and a building belongs to the section its middle is in. The lamps, back yards, back walls, fences and sheds of one section now also keep clear of the buildings that stand just across its edge. Before, they could end up inside one: 128 buildings had something of the next section's in them. Nine still do, all of them a tree's crown against a wall or flat ground cover, which happens within a section too.
+- **How:** No new plan file was needed. The file that draws the distant city (`far.json`, [3.83](#383-the-far-city-comes-from-one-file)) already lists every building's footprint and is read before any section is drawn, so the order in which sections arrive changes nothing.
+- **Unchanged:** The plan, every building, and Light, which draws none of this.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
+
+### 3.116 The Activity drawer scrolls as one, and the page behind stays still
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** Below 1,280 px wide, where Activity is a drawer, the whole drawer scrolls: totals, chips, records, credits. "Latest records" stays at the top once it gets there, and Close never moves. This was already so on a very short screen ([3.103](#3103-on-a-very-short-screen-activity-scrolls-as-one-column)). On a wide window only the list scrolls, as before.
+- **Also:** On a touch screen, a swipe on anything that covers the city (Activity, a details sheet, the menus, Find, the welcome card, the feedback form, the map's boxes, the lens and the data) scrolls something in it or does nothing. One small file, `hold-page.js`, does this for the viewer, the lens and the explorer.
+- **Why:** On Jason's iPhone only a short strip of records scrolled. A swipe on the totals had nothing to scroll, so Safari slid the whole page, and pulling down brought up the spinner that reloads it.
+- **Unchanged:** With nothing open, pulling down on the header still reloads the page. Two fingers still zoom it.
+- **Who:** Jason noticed it; the how was Claude's. **When:** 2026-12-30.
+
 ## 4. The systems lens
 
 ### 4.1 Exploded view; The Works and Section dropped
@@ -1031,6 +1197,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** Helps beside the frictions with no switch (A) and a two-column ledger in place of the stack (C), in the wireframe lab `labs/lens-what-helped/`; a separate `helped.json`.
 - **Cost:** Figures are national, not Medianville's, and the sheet says so. The stack is still cramped on phones (a later task).
 - **Who:** Jason. **When:** 2026-12-16.
+- *Revised 2026-12-30:* most helped entries say who was left out, not all, and the lens now says so ([4.17](#417-most-of-what-helped-says-who-it-left-out-and-the-lens-says-most)).
 
 ---
 
@@ -1049,6 +1216,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Decided:** Under 700px wide, the lens's stack fills the screen, under one row with the What hurt / What helped / Both switch and a Layers button. The details ride in a bottom sheet that rests at a peek, half or full height. While nothing is picked, the sheet holds the block, layers, loops and key, and "Pick a pattern to trace" is its own card above it, with a named chip for each pattern (Jason, on the preview: one sheet held too much, and the pattern row got in the way of the layers). Picking a pattern, on the stack or a chip, raises the sheet to half. A circumstance opened from the pattern stays at half, with "Back to pattern N", while the stack above shows its layer in the story. Drag the handle, or tap it to step peek, half, full. Layers opens the sheet at the layer list; the loops, the legend and the footnote follow in the sheet. Phones draw the stack cropped to the plates and their names, with no callout column. The sheet stops above the home bar and Safari's bottom toolbar where the browser reports the inset. Wider screens are unchanged.
 - **Why:** Opened over the city on a 390px phone, the stack had about 250 of 844 px, a third or less of the screen, with the tools above and the details below (Jason). Now it has about 650 at the peek and about 300 at half.
 - **Considered:** Tabs for Layers, Stack and Details (A, Jason's first idea) and a Pick / See / Read stepper (C), wireframed at 390px first ([5.6](#56-wireframes-in-the-chat-before-full-renders)).
+- *Revised 2026-12-30:* upright tablets, and windows up to 1,099px that are taller than they are wide, get the sheet too ([4.18](#418-between-a-phone-and-a-laptop-the-lens-fits-the-windows-shape)).
 - **Who:** Jason. **When:** 2026-12-16.
 
 ### 4.13 On laptops, the lens's tools ride in a drawer (Dec 23, 2026)
@@ -1057,6 +1225,7 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Why:** The first-visitor review found the drawing small on laptops. With its three columns, a 1280×800 window drew the stack at 58% of full size, so labels were 7 to 8px. It now draws at 73%, and at 11px or more.
 - **A call made by eye:** The drawer went through four mock-ups. Jason saw that blank color squares on a side rail looked unrefined, that icons with names on the rail repeated the names already beside the stack, and that icons on the stack itself felt clunky but worked in the open drawer. Each call took something off the page, and the last one left the stack with its slim color bars and names, and nothing else. A build that shrank the stack to fit beside the open drawer was tried and dropped: Jason preferred the overlap, because the lens itself looks larger.
 - **Considered:** An icon rail beside the stack (letters, icons, or icons with names); opening one layer at a time up close; larger type alone.
+- *Revised 2026-12-30:* tablets on their side, and windows from 700px that are wider than they are tall, get the drawer too ([4.18](#418-between-a-phone-and-a-laptop-the-lens-fits-the-windows-shape)).
 - **Who:** Jason. **When:** 2026-12-23.
 
 ### 4.14 The 1965–90 suburbs get entries for the whole district, and a mixed story
@@ -1076,6 +1245,28 @@ New decisions go at the end of their section with a date. A reversed decision st
 - **Considered:** The full stack over the city, as in the Miniature (nothing connects a layer to a place); and the stack with a picture of the city's block as its top layer (the lower layers are drawn on an invented grid, so they wouldn't line up).
 - **Cost:** No new 3D detail: a tint, a few flat lines and an 11 KB file (`tools/lens_places.py`). On a phone the streets stay loaded while the lens is open, inside the budget of [3.92](#392-a-phone-holds-one-city-at-a-time-and-one-copy-of-its-streets). Measured in Chromium, not on an iPhone. Test: `tests/viewer/lens-beside.test.cjs`.
 - **Who:** Jason picked it from three sketches. **When:** 2026-12-26.
+
+### 4.16 Where the lens and the records disagree, the lens changes
+- **Milestone:** [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), after viewer v9
+- **Decided:** The lens's prices, fees, schedules and places match the city's records and organizations. A fact check on December 29 found seven entries that didn't: jail calls, the Parkway's tolls, Ashford's biggest employer, the Medicaid home care rate, the van in Tolliver County, the last bus and the plasma center. Their words changed, and in Full scale the plasma center's entry now goes to its building in Garfield Park. The same pass corrected outside facts against their sources.
+- **Why:** In Full scale the lens opens beside the record ([4.15](#415-in-full-scale-the-lens-opens-beside-the-live-city)), so a visitor can see both. Changing the records instead would renumber them and void the 320 hand-written texts.
+- **Tests:** The simulator reads a block's `select` and each pattern's `match`, never the words. `test_blocks.py` and `test_stable_blocks.py` now leave out a pattern's `example`, which is text for the lens; everything the tagger reads is still compared with every published day.
+- **Who:** Claude checked and proposed; Jason reviews the wording. **When:** 2026-12-29.
+
+### 4.17 Most of what helped says who it left out, and the lens says "most"
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** The lens said every "helped" entry says who it left out. Four don't: Larkin's church savings circles and its new arrivals after 1965, Dunmore's state help with Medicare premiums, and the church ride lists at Route 9. The lens and the pages for agents now say "most". The entries themselves are unchanged.
+- **Considered:** Writing the missing lines.
+- **Who:** Jason, answering a question from the line-by-line read ([3.112](#3112-the-viewer-is-read-line-by-line-and-what-that-fixed)). **When:** 2026-12-30.
+
+### 4.18 Between a phone and a laptop, the lens fits the window's shape
+- **Milestone:** after [M9 Work, trust and community, and a city refined](09-work-trust-and-community/), viewer v9
+- **Decided:** From 700 to 1,099px wide, a window taller than it is wide gets the phones' layout, a full stack over a bottom sheet ([4.12](#412-on-phones-the-lens-is-a-full-height-stack-with-a-bottom-sheet-dec-16-2026)). One wider than it is tall gets the laptops', a stack beside its details with the tools in a drawer ([4.13](#413-on-laptops-the-lenss-tools-ride-in-a-drawer-dec-23-2026)). Turning a tablet changes the layout and keeps what was picked. The callout cards need 990px; narrower windows draw the layers without them, larger, and the details lead to the same circumstances, as on phones. Type stays at 11px or more. A phone held sideways has too little height for six layers, so its stack scrolls under the buttons.
+- **Why:** These sizes were the last with the first layout: tools, stack and details as three strips, one above the other, each scrolling on its own. On a tablet held sideways over the city the stack's strip showed about one of the six layers.
+- **Fixed with it:** Over the city on a 1,280px laptop, the note "One layer shown" lay on top of "What hurt". It now goes under the buttons.
+- **Considered:** The phones' layout for both shapes; leaving the strips.
+- **Unchanged:** Phones under 700px and windows from 1,600px.
+- **Who:** Jason, from pictures of the options side by side. **When:** 2026-12-30.
 
 ## 5. Data access and the repo
 

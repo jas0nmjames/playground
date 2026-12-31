@@ -130,10 +130,10 @@
     const g = this.g, S = this._seg, out = [];
     // edges of this segment are consecutive in the edge list; find them by scanning the nodes near the point's segment
     const lo = this._segFirst(sn.s), hi = this._segFirst(sn.s + 1);
-    const ax = S.X0[sn.s], az = S.Z0[sn.s], dx = S.X1[sn.s] - ax, dz = S.Z1[sn.s] - az, L2 = dx * dx + dz * dz || 1;
+    const ax = S.X0[sn.s], az = S.Z0[sn.s], dx = S.X1[sn.s] - ax, dz = S.Z1[sn.s] - az, L2 = dx * dx + dz * dz || 1, eps = 0.05 / Math.sqrt(L2); // 5 cm of slack: the nodes are kept in 32 bits, up to 0.2 mm off the street's own end
     for (let e = lo; e < hi; e++) {
       const ta = ((g.nx[g.from[e]] - ax) * dx + (g.nz[g.from[e]] - az) * dz) / L2, tb = ((g.nx[g.to[e]] - ax) * dx + (g.nz[g.to[e]] - az) * dz) / L2;
-      if (sn.t >= Math.min(ta, tb) - 1e-6 && sn.t <= Math.max(ta, tb) + 1e-6) return { e, a: g.from[e], b: g.to[e], ta, tb };
+      if (sn.t >= Math.min(ta, tb) - eps && sn.t <= Math.max(ta, tb) + eps) return { e, a: g.from[e], b: g.to[e], ta, tb };
     }
     return null;
   };

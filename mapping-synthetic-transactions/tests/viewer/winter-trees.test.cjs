@@ -27,7 +27,7 @@ const { chromium, serve, open } = require('./helper.cjs');
   const { srv, url } = await serve(); const browser = await chromium.launch();
   try {
     await Promise.all([['v2-2027-03-03', true], ['v2-2027-07-05', false], ['v2-2027-11-03', false]].map(async ([run, want]) => {
-      const o = await open(url, browser, { width: 700, height: 450, throttle: false }); await o.page.route('**/*.zip', (rt) => rt.fulfill({ status: 404, body: '' }));
+      const o = await open(url, browser, { width: 700, height: 450, throttle: false }); await o.page.route('**/*.zip*', (rt) => rt.fulfill({ status: 404, body: '' }));
       await o.page.goto(url + '?intro=0&run=' + run); await o.page.waitForFunction(() => window.App && App.dayIso && App.views && App.views.mini, null, { timeout: 60000 }); await o.page.waitForTimeout(2500);
       const w = await o.page.evaluate(() => MiniView.winterTrees()); console.log(run, JSON.stringify(w)); assert.ok(want ? w.bare > 300 : w.bare === 0, run + ': bare trees on the Miniature ' + w.bare);
       assert.deepStrictEqual(o.log.errors.filter((e) => !/404|real-day/.test(e)), []); await o.ctx.close();

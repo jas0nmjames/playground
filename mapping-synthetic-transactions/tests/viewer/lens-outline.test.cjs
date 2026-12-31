@@ -32,7 +32,7 @@ const FOOT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data',
     assert.ok(pick.on && pick.off, 'a record on a block and one off the blocks');
 
     const openRec = async (id) => {
-      await page.evaluate((id) => { history.replaceState(null, '', location.pathname + location.search + '#record=' + encodeURIComponent(id)); App.Hash.ready = false; App.Hash.last = null; App.openFromHash(); }, id);
+      await page.evaluate((id) => { history.replaceState(history.state, '', location.pathname + location.search + '#record=' + encodeURIComponent(id)); App.Hash.ready = false; App.Hash.last = null; App.openFromHash(); }, id);
       await page.waitForFunction((id) => App.S.selId === id, id, { timeout: 10000 });
       await page.waitForTimeout(300);
     };

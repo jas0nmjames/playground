@@ -434,7 +434,7 @@
      "title": "Night buses end at 11 p.m.",
      "lines": [
       "Last buses leave the",
-      "transit center at 11:04 p.m."
+      "transit center at 10:55 p.m."
      ],
      "body": "After ridership fell in 2020 the transit agency ended most routes at 11 p.m. Late shifts in hospitals, restaurants and warehouses still end after midnight, so the trip home is a ride-hail or a long walk.",
      "under": [],
@@ -581,7 +581,7 @@
         "t": "label",
         "c": 12,
         "r": 4,
-        "text": "last bus 11:04 p.m.",
+        "text": "last bus 10:55 p.m.",
         "dx": 10,
         "dy": 18
        }
@@ -1003,7 +1003,7 @@
      "example": {
       "time": "23:12",
       "title": "Missed the last Route 3 bus",
-      "body": "A dinner shift ran late. The last bus had left at 11:04, so the walk home was 40 minutes in the dark.",
+      "body": "A dinner shift ran late. The last bus had left at 10:55, so the walk home was 40 minutes in the dark.",
       "amt": "40 min lost",
       "status": "Missed",
       "type": "Trip",
@@ -1712,7 +1712,7 @@
       "these blocks “hazardous”"
      ],
      "title": "Rated “hazardous” on the 1938 appraisal map",
-     "body": "In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. The Federal Housing Administration's own rules did the same, refusing to insure mortgages in blocks like these. For decades lenders treated red-rated blocks as too risky for mortgages and deposits, so home ownership, equity and bank branches stayed thin here.",
+     "body": "In 1938 the federal Home Owners' Loan Corporation (HOLC) graded the Larkin Avenue blocks red, “hazardous” for lending, on its appraisal map, citing the race of residents and the age of the housing. One study found the maps themselves had little effect. The Federal Housing Administration drew its own lines, and for decades it refused to insure mortgages in blocks like these, so home ownership, equity and bank branches stayed thin here.",
      "draw": {
       "5": [
        {
@@ -2052,7 +2052,7 @@
       "close after a merger"
      ],
      "title": "The last bank branches close",
-     "body": "After a bank merger in 2009 both branches on Larkin Avenue closed. The nearest branch is now 2.6 miles away. The old Medianville Savings building is a check casher.",
+     "body": "After a bank merger in 2009 both branches on Larkin Avenue closed. The nearest branch is now about 3 miles away. The old Medianville Savings building is a check casher.",
      "draw": {
       "1": [
        {
@@ -2607,10 +2607,10 @@
      "side": "hurt",
      "title": "Neighborhoods graded for lending",
      "lines": [
-      "1930s maps graded which",
-      "neighborhoods got loans"
+      "1930s maps graded",
+      "neighborhoods for risk"
      ],
-     "body": "In the 1930s the federal Home Owners' Loan Corporation graded neighborhoods for mortgage risk, A to D, and the lowest grade was outlined in red. Federal mortgage insurance followed similar rules for decades, so lending, and the family wealth that comes with owning a home, flowed unevenly across the inner suburbs.",
+     "body": "In the 1930s the federal Home Owners' Loan Corporation graded neighborhoods for mortgage risk, A to D, and the lowest grade was outlined in red. One study found the maps had little effect of their own. Federal mortgage insurance drew its own lines and avoided the same kinds of neighborhoods for decades, so lending, and the family wealth that comes with owning a home, flowed unevenly across the inner suburbs.",
      "under": [],
      "rep": [
       10.0,
@@ -2809,7 +2809,7 @@
       "for working families"
      ],
      "body": "The Earned Income and Child Tax Credits arrive as a large refund each spring. Together they lift about 8.2 million people above poverty, and the 2021 expansion cut child poverty nearly in half while it lasted.",
-     "left": "About 19 million children get less than the full credit, and workers without children get at most $308.",
+     "left": "About 19 million children get less than the full credit, and workers without children could get at most $649 for 2025.",
      "contested": "An estimated 33% of EITC payments in FY2025 were improper, much of it from rules that are hard to verify.",
      "evidence_ids": [
       "E146",
@@ -2842,7 +2842,7 @@
       "Few workers get",
       "shorted pay back"
      ],
-     "body": "An estimated 5.8 million workers are paid less than the minimum wage. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.",
+     "body": "About 6.5 million workers are paid less than the minimum wage, and for about 5.8 million it is likely a violation. In fiscal 2025 the U.S. Labor Department recovered back pay for about 177,000 workers, for minimum wage and other violations. States and private lawsuits recover pay too, and that isn't counted here.",
      "under": [
       "EC1"
      ],
@@ -3006,7 +3006,7 @@
      "example": {
       "time": "11:15",
       "title": "Paycheck cashed at QuikCash, $14.20 fee",
-      "body": "A $710 paper paycheck. The bank 2.6 miles away would hold most of it for two days, so it is cashed here, in the old Medianville Savings branch, for 2%.",
+      "body": "A $710 paper paycheck. The bank 3 miles away would hold most of it for two days, so it is cashed here, in the old Medianville Savings branch, for 2%.",
       "amt": "−$14.20",
       "status": "Completed",
       "type": "Check cashing fee",
@@ -3572,7 +3572,7 @@
    "district": "D3",
    "districtName": "Outer suburbs",
    "street": "Fox Hollow Dr",
-   "summary": "Dairy farms subdivided after 1994, reached fastest by a private toll road, and run by homeowners’ associations instead of a city.",
+   "summary": "Dairy farms subdivided after 1994, reached fastest by a toll road, and run by homeowners’ associations instead of a city.",
    "plateSubs": [
     "the day’s records",
     "commutes, escrow, cars",
@@ -3842,12 +3842,12 @@
      "year": "2006",
      "layer": "pol",
      "side": "hurt",
-     "title": "The Parkway: a private toll road",
+     "title": "The Parkway: a toll road",
      "lines": [
-      "Private toll concession, 2006:",
-      "$4.50 fee per mailed bill"
+      "Public toll road, 2006:",
+      "$2.00 fee per mailed bill"
      ],
-     "body": "The state leased the Parkway to a private operator for 50 years. At the toll plaza cameras read plates and mail a bill, with a $4.50 administrative fee each time, and the fees double when a bill goes unpaid.",
+     "body": "The Three Rivers Tollway Authority, a public agency, runs the Parkway. A trip costs $1.75 to $3.50 with a transponder. Without one, cameras at the toll plaza read the plate and a bill comes by mail, with a $2.00 administrative fee each time.",
      "under": [],
      "rep": [
       3,
@@ -4457,7 +4457,7 @@
       "The GI Bill and",
       "the 30-year mortgage"
      ],
-     "body": "Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about 60% of that rise came by 1947, so credit was only part of it.",
+     "body": "Federal mortgage insurance made the long, low-down-payment loan normal, and the GI Bill backed loans and college for veterans. Homeownership rose from 43.6% in 1940 to 61.9% in 1960, though about half of that rise came by 1947, so credit was only part of it.",
      "left": "Black borrowers got 2% of FHA and 5% of VA loans in 1935–47, while making up 10% of the population, and the GI Bill did little for Black veterans in the South.",
      "evidence_ids": [
       "E137",
@@ -4497,12 +4497,12 @@
      ],
      "example": {
       "time": "07:10",
-      "title": "Parkway toll by plate, $6.25 plus $4.50 fee",
-      "body": "The camera read the plate on the way to work. The bill comes by mail with the fee added.",
-      "amt": "−$10.75",
+      "title": "Parkway toll by transponder, $2.75",
+      "body": "Read at the toll plaza on the way to work and charged to the household's toll account.",
+      "amt": "−$2.75",
       "status": "Completed",
       "type": "Toll",
-      "with": "Hollow Parkway operator"
+      "with": "Three Rivers Tollway Authority"
      }
     },
     {
@@ -4528,13 +4528,13 @@
      ],
      "example": {
       "time": "08:30",
-      "title": "Toll bill returned unpaid, $9.00 late fee",
-      "body": "The bill went to an old address. The fee doubled.",
-      "amt": "−$9.00",
-      "status": "Declined",
-      "type": "Fee",
+      "title": "Parkway toll by plate, $3.50 plus a $2.00 fee",
+      "body": "No transponder, so the camera read the plate. The bill comes by mail with the fee added.",
+      "amt": "−$5.50",
+      "status": "Partial",
+      "type": "Toll",
       "fail": true,
-      "with": "Hollow Parkway operator"
+      "with": "Three Rivers Tollway Authority"
      }
     },
     {
@@ -4737,7 +4737,7 @@
      "seen": [
       "F2"
      ],
-     "text": "A toll bill that goes unpaid gets a fee, and the fee doubles. The bigger bill is harder to pay on time, so more of the next bills go unpaid.",
+     "text": "Each toll bill that comes by mail has a fee added. The bigger bill is harder to pay on time, so more of the next bills go unpaid.",
      "nodes": [
       {
        "k": "a",
@@ -4784,7 +4784,7 @@
      "drivers": [
       {
        "sign": "+",
-       "t": "The concession sets a $4.50 fee that doubles.",
+       "t": "The tollway authority adds a $2.00 fee to each mailed bill.",
        "to": "c",
        "from": "P1"
       }
@@ -4959,7 +4959,7 @@
    "district": "D4",
    "districtName": "Satellite city",
    "street": "Mill St",
-   "summary": "A textile town whose mill closed in 1998; the county jail went into the mill yard and the college became the biggest employer.",
+   "summary": "A textile town whose mill closed in 1998; the county jail went into the mill yard and the regional hospital is now the biggest employer.",
    "plateSubs": [
     "the day’s records",
     "the college, pay advances",
@@ -5343,10 +5343,10 @@
      "side": "hurt",
      "title": "Jail phone and commissary contracts",
      "lines": [
-      "Calls cost 21¢ a minute;",
-      "the county keeps a commission"
+      "Calls cost 9¢ a minute;",
+      "deposits carry a fee"
      ],
-     "body": "The county contracts phone calls, video visits and the commissary to private vendors and keeps a share of what families pay. A 15-minute call costs $3.15, and money for snacks or soap goes through a deposit fee.",
+     "body": "The county contracts phone calls, video visits and the commissary to private vendors. A 15-minute call costs $1.35, and money for snacks or soap goes through a deposit fee of about $4 to $9.",
      "under": [],
      "rep": [
       3.2,
@@ -5511,12 +5511,12 @@
      "year": "today",
      "layer": "econ",
      "side": "mixed",
-     "title": "The college is the biggest employer",
+     "title": "A college town's jobs and rentals",
      "lines": [
-      "Wexley College: the biggest",
-      "employer and landlord"
+      "Wexley College: 350 jobs,",
+      "and students in the rentals"
      ],
-     "body": "With the mill gone, Wexley College employs more people than anyone else in town, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.",
+     "body": "The mill is gone and the regional hospital is the biggest employer now. Wexley College adds about 350 jobs, and its students fill the rentals near campus. Dining services and housekeeping are hourly work with semester breaks.",
      "under": [],
      "rep": [
       9.6,
@@ -5733,9 +5733,9 @@
      "title": "Hours that won't hold still",
      "lines": [
       "Hours change week to week;",
-      "reports are due monthly"
+      "this state checks monthly"
      ],
-     "body": "Retail and restaurant hours change from week to week, so a monthly work report can fail even for people who work. In one state's first year, enrollees struggled to upload proof and the website sometimes went down.",
+     "body": "Retail and restaurant hours change from week to week, so a monthly work report can fail even for people who work. Federal law checks work when people apply and at each renewal, every six months. States may check more often, and this one does. In one state's first year, enrollees struggled to upload proof and the website sometimes went down.",
      "under": [
       "DW1",
       "DH1"
@@ -5816,9 +5816,9 @@
      "title": "The factories close",
      "lines": [
       "Factory jobs peak in 1979,",
-      "then fall by a third"
+      "then fall by about 40%"
      ],
-     "body": "US manufacturing employment peaked in 1979 at about 19.6 million jobs and fell by roughly a third during the 2000s alone. Mill and factory towns lost their steady, full-time work, and hourly service jobs took its place.",
+     "body": "US manufacturing employment peaked in 1979 at about 19.6 million jobs. By 2010 it had fallen about 41%, and most of that fall came in the 2000s. Mill and factory towns lost their steady, full-time work, and hourly service jobs took its place.",
      "under": [],
      "rep": [
       10.9,
@@ -5862,10 +5862,10 @@
      "side": "helped",
      "title": "Pell grants",
      "lines": [
-      "Pell grants pay",
+      "Pell grants help pay",
       "for community college"
      ],
-     "body": "Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, the grant has covered tuition and fees on average for first-time, full-time community college students.",
+     "body": "Federal Pell grants go to students with low incomes and don't have to be repaid. Since 2009–10, grant aid (Pell plus state and college grants) has covered tuition and fees on average for first-time, full-time community college students.",
      "left": "The largest grant now covers about 30% of the cost of a public four-year college, against about 80% in the mid-1970s.",
      "evidence_ids": [
       "E150",
@@ -5931,9 +5931,9 @@
      ],
      "example": {
       "time": "18:30",
-      "title": "A 15-minute call from the jail, $3.15",
+      "title": "A 15-minute call from the jail, $1.35",
       "body": "Paid from the family's prepaid account with the vendor.",
-      "amt": "−$3.15",
+      "amt": "−$1.35",
       "status": "Completed",
       "type": "Call",
       "with": "Jail phone vendor"
@@ -6808,10 +6808,10 @@
      "side": "hurt",
      "title": "Dollar stores crowd the grocery",
      "lines": [
-      "Two dollar stores; the",
+      "Three dollar stores;",
       "two groceries remain"
      ],
-     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the dollar stores now sell much of the everyday food, most of it canned and packaged.",
+     "body": "The independent grocery closed in 2014, a year after the second dollar store opened. Two groceries remain, but the town's three dollar stores now sell much of the everyday food, most of it canned and packaged.",
      "under": [],
      "rep": [
       6.6,
@@ -6885,7 +6885,7 @@
       "Low Medicaid home-care rates:",
       "aides drive in from Medianville"
      ],
-     "body": "Medicaid pays home-care agencies about $19 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.",
+     "body": "Medicaid pays home-care agencies about $27.50 an hour. Aides earn far less, with no pay for the 35-mile drive between clients, so visits are short and often canceled.",
      "under": [],
      "rep": [
       1.5,
@@ -7073,7 +7073,7 @@
       "Small-store shifts called",
       "in at the last minute"
      ],
-     "body": "The town's jobs are thin and the stores are short-staffed. Workers describe being called in at the last minute, even on days off, and scrambling for child care when they are.",
+     "body": "The town's jobs are thin and the stores are short-staffed. One dollar store worker described being called in at the last minute, even on days off, and scrambling for child care.",
      "under": [],
      "rep": [
       11.1,
@@ -7096,8 +7096,8 @@
      "side": "mixed",
      "title": "Dialysis close by, for now",
      "lines": [
-      "Specialty care an",
-      "hour's drive away"
+      "Dialysis in town, but rural",
+      "trips average 14 miles"
      ],
      "body": "Dunmore has a dialysis center, but across the rural towns residents average about 14 miles to the nearest unit, and closures stretch that fast: when one small hospital closed its unit, a patient's time on the road tripled to more than nine hours a week.",
      "under": [
@@ -7174,7 +7174,7 @@
       "Federal loans bring",
       "power to the farms, 1935"
      ],
-     "body": "Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to over 90% by 1950 and 94.2% by 1954.",
+     "body": "Federal loans to farmer-owned cooperatives strung lines where private utilities wouldn't. Farms with power rose from 10.9% in 1935 to 78% in 1950 and 93% in 1954.",
      "left": "Uneven by state (Oklahoma was about 66% in 1950), and by 1954 about 90% of sharecroppers and share tenants had power.",
      "evidence_ids": [
       "E152",
@@ -7205,7 +7205,7 @@
       "no down payment"
      ],
      "body": "The Department of Agriculture lends to, or guarantees loans for, buyers in small towns, usually with no down payment. About 41,000 guaranteed and 2,750 direct loans were made in FY2025.",
-     "left": "Direct loans are down from about 133,000 in FY1976, income limits apply by design, and the FY2026 budget proposed no new direct funding.",
+     "left": "Direct loans are down from about 133,000 in FY1976, and income limits apply by design.",
      "evidence_ids": [
       "E154"
      ],
@@ -7233,9 +7233,9 @@
       "Congregations and youth",
       "leagues, run by volunteers"
      ],
-     "body": "Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more community nonprofits per 100,000 residents went with a murder rate about 9% lower and a violent crime rate about 6% lower.",
+     "body": "Congregations, teams and clubs give neighbors regular reasons to know one another. In one study of U.S. cities, each 10 more nonprofits working on crime and community life per 100,000 residents went with a murder rate about 9% lower, a violent crime rate about 6% lower and a property crime rate about 4% lower.",
      "left": "People who don't belong to a group. Weekly attendance at religious services fell from 35% of adults in 1975 to 25% in 2024.",
-     "contested": "Whether this reaches theft, or towns this small: the study covers cities, and we found no confirmed effect on property crime.",
+     "contested": "Whether this holds for congregations and teams, or for towns this small. The study covers cities, and it counted groups focused on crime and community life.",
      "evidence_ids": [
       "E105",
       "E222"
@@ -7352,7 +7352,7 @@
      ],
      "example": {
       "time": "00:30",
-      "title": "State pays the Part B premium, $202.90",
+      "title": "State pays the Part B premium, $209.50",
       "body": "Enrolled last year after a pharmacist mentioned it.",
       "amt": "No charge",
       "status": "Completed",
@@ -7844,11 +7844,11 @@
    "district": "D6",
    "districtName": "Open country",
    "street": "County Rd 12",
-   "summary": "Farm country consolidated in the 1980s, eleven miles from town, with no bus, no pharmacy and broadband that stops at Route 9.",
+   "summary": "Farm country consolidated in the 1980s, eleven miles from town, with no bus route, no pharmacy and broadband that stops at Route 9.",
    "plateSubs": [
     "the day’s records",
     "patchwork work, the pharmacy",
-    "no transit, one school district",
+    "no bus route, one school district",
     "broadband, distance",
     "church ride lists",
     "the farm crisis, 1980s"
@@ -8386,12 +8386,12 @@
      "year": "today",
      "layer": "pol",
      "side": "hurt",
-     "title": "No public transit in the county",
+     "title": "No bus route, only a van by request",
      "lines": [
-      "No county transit; one",
-      "reservation van a week"
+      "No bus route; a $3 county van,",
+      "booked 48 hours ahead"
      ],
-     "body": "The county has no bus. A volunteer van runs to Medianville once a week by reservation for medical trips. Anyone without a car pays a neighbor for rides to work.",
+     "body": "No bus route reaches the open country. Tolliver County Rides sends a van for $3, on weekdays from 7 to 5, to people who book 48 hours ahead. Anyone without a car who needs a ride sooner, earlier or on a weekend pays a neighbor.",
      "under": [],
      "rep": [
       6,
@@ -8406,7 +8406,7 @@
         "dx": -150,
         "dy": -30,
         "w": 150,
-        "text": "no county transit",
+        "text": "no bus route",
         "fill": "--c-pol"
        }
       ]
@@ -8621,7 +8621,7 @@
       "A 36-mile round trip",
       "to the nearest pharmacy"
      ],
-     "body": "Across open country, prescriptions mean a long drive. About 1 in 7 Americans lives in a pharmacy desert, and nonmetro residents average an 85-minute, 36-mile round trip. More than 7,000 pharmacies closed from 2022 through 2024.",
+     "body": "Across open country, prescriptions mean a long drive. About 1 in 7 Americans lives in a pharmacy desert. Among those outside metro areas, the round trip averages 36 miles and 85 minutes. More than 7,000 pharmacies closed from 2022 through 2024.",
      "under": [
       "DE1"
      ],
@@ -8669,15 +8669,15 @@
       "soc",
       "econ"
      ],
-     "year": "2024",
+     "year": "2015",
      "layer": "soc",
      "side": "hurt",
      "title": "Caregivers on the road",
      "lines": [
       "Caregivers who spend their",
-      "days driving to treatment"
+      "days riding to treatment"
      ],
-     "body": "Out here a treatment day can be a whole day. In one rural region, dialysis patients ride a medical transit bus more than 200 miles, three days a week, and the family members who go with them say it takes most of their free time.",
+     "body": "Out here a treatment day can be a whole day. In one rural region in 2015, dialysis patients rode a medical transit bus more than 200 miles, three days a week. A daughter who cared for her mother full time said most of her time went there.",
      "under": [
       "DE1"
      ],
@@ -8704,7 +8704,7 @@
       "Seasonal crews on",
       "guest-worker visas"
      ],
-     "body": "Farms here hire seasonal crews on H-2A visas, whose minimum wage is set by federal rule and has been fought over in court. Nationally they are a small group, but in farm counties they are much of the harvest.",
+     "body": "Farms here hire seasonal crews on H-2A visas, whose minimum wage is set by federal rule and has been fought over in court.",
      "under": [],
      "rep": [
       10.9,
@@ -8730,7 +8730,7 @@
       "1980s farm crisis: land",
       "values fall, farms sold"
      ],
-     "body": "In the early 1980s high interest rates and falling export prices collapsed farmland values. From their 1982 peak to 1987 they fell by about a third nationally, and by more than half in Iowa. Many indebted farms were sold, and the people and businesses around them left too.",
+     "body": "In the early 1980s high interest rates and falling export demand collapsed farmland values. From their 1982 peak to 1987 they fell by about a third nationally, and by more than half in Iowa. Many indebted farms were sold, and the people and businesses around them left too.",
      "under": [],
      "rep": [
       10.9,
@@ -8778,7 +8778,7 @@
       "backs a bad year"
      ],
      "body": "Subsidized crop insurance pays when yields or prices fall. It covers 572 million acres and $209 billion of crops; subsidies of about $15 billion pay about 66% of premiums.",
-     "left": "The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them.",
+     "left": "The largest 1% of policyholders got 22% of premium subsidies in 2022, and four crops got 74% of them in 2016–2025.",
      "evidence_ids": [
       "E155",
       "E156"
@@ -8808,7 +8808,7 @@
       "The county extension",
       "office and 4-H, 1914"
      ],
-     "body": "The Smith-Lever Act put a land-grant college agent in every farm county to teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.",
+     "body": "The Smith-Lever Act began paying for county agents from the land-grant colleges, who teach farming, cooking and money. 4-H reports nearly 6 million young people and 500,000 volunteers.",
      "left": "In 1965 the U.S. Commission on Civil Rights found separate and unequal extension services for Black farmers in the South.",
      "evidence_ids": [
       "E157",
@@ -8958,7 +8958,7 @@
      "example": {
       "time": "19:40",
       "title": "Check deposited by phone, $340",
-      "body": "The bank is 25 miles away.",
+      "body": "The bank branch closed at 5.",
       "amt": "+$340.00",
       "status": "Completed",
       "type": "Deposit",
@@ -9103,7 +9103,7 @@
      "drivers": [
       {
        "sign": "+",
-       "t": "With no county transit, rides are the only option.",
+       "t": "With no bus route, most trips to work need a ride.",
        "to": "b",
        "from": "P1"
       }
@@ -9583,7 +9583,7 @@
     "Social Security,",
     "1935"
    ],
-   "body": "Monthly benefits keep about 23.5 million people above poverty. Poverty among older adults would be 37.6% without them, against 10.3% with them; studies using tax records put the effect about a third lower.",
+   "body": "Monthly benefits keep about 23.5 million people above poverty. Poverty among older adults would be 37.6% without them, against 10.3% with them; a 2017 Census study using tax records put the effect about a third lower.",
    "left": "The 1935 Act covered about half of jobs and left out farm and domestic workers.",
    "contested": "Why those workers were left out: the agency's historian finds administrative reasons, many scholars find racial ones, and a center-right analysis notes three in four of them were white.",
    "evidence_ids": [
@@ -9619,7 +9619,7 @@
     "Medicaid, 1965"
    ],
    "body": "Hospital coverage of people 65 and over rose from 56% in 1963 to 97% by 1970, and Medicare's rules pushed hospitals to desegregate. About 5.1 million people get Medicaid home care.",
-   "left": "1.2 million adults fall in the coverage gap in 10 states that didn't expand Medicaid, Georgia among them, and about 700,000 wait on home-care lists.",
+   "left": "1.2 million adults fall in the coverage gap in states that didn't expand Medicaid, and almost 650,000 people are on home-care waiting lists.",
    "evidence_ids": [
     "E133",
     "E134",
@@ -9657,7 +9657,7 @@
     "kin, neighbors, volunteers"
    ],
    "body": "On an average day 7.6% of people 15 and over care for or help someone in another household, about two hours each, and 5.3% volunteer through an organization. Of the people who give eldercare, 79% care only for someone who lives elsewhere. At $36.14 an hour, an average replacement cost and an estimate, a Medianville weekday's help and volunteering is worth about $600,000.",
-   "left": "Help follows ties, and no survey counts who goes without because no one nearby can come. People with a disability are 13% of the population but 9% of formal volunteers.",
+   "left": "Help follows ties, so people with no one nearby can go without. A national survey asks about this, but only of older adults. People with a disability are 13% of the population but 9% of formal volunteers.",
    "evidence_ids": [
     "E090",
     "E091",
@@ -9726,7 +9726,7 @@
     "Social trust: about a third",
     "say most people can be trusted"
    ],
-   "body": "In a 2023–24 Pew survey, 34% of adults said most people can be trusted, down from 46% in 1972. Trust can make it easier to lend, hire and leave a package on the porch.",
+   "body": "In a 2023–24 Pew survey, 34% of adults said most people can be trusted, down from 46% in the 1972 General Social Survey. Trust can make it easier to lend, hire and leave a package on the porch.",
    "left": "Where trust is low, people often have good reasons in how others and institutions have treated them.",
    "contested": "How low it is: a 2025 survey that asked the question differently found 55%.",
    "evidence_ids": [

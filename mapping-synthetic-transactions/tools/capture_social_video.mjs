@@ -8,7 +8,7 @@
  *   node tools/capture_social_video.mjs --compose    compose again from the clips on disk (new text or pacing, no capture)
  *   node tools/capture_social_video.mjs --check      only check the figures the overlays state against the data
  *
- * Needs Node 22 or later, Google Chrome, ffmpeg and ffprobe (brew install ffmpeg), and internet access for three.js and
+ * Needs Node 22 or later, Google Chrome, ffmpeg and ffprobe (brew install ffmpeg), and internet access for
  * the fonts. It drives a headed Chrome through the driver in capture_readme_gifs.mjs, from a local server of this folder,
  * so it films the work as it is on disk. Leave the Chrome windows it opens alone while it runs.
  *

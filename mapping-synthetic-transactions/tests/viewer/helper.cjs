@@ -1,5 +1,6 @@
 // Headless checks for the viewer (wave 3a). Serves the site folder, launches the pre-installed Chromium, and routes
-// three.js's CDN to a local copy (the CDN may be unreachable in CI or sandboxes): MV_THREE_DIR, or a cached `npm pack`.
+// three.js's CDN to a local copy (the CDN may be unreachable in CI or sandboxes): MV_THREE_DIR, or a cached `npm pack`. Only the labs
+// and the archived viewers still ask for it: the site has its own copy in vendor/ (decision 3.99).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -38,10 +39,9 @@ function serve(o = {}) {
 async function open(base, browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: opts.width || 1440, height: opts.height || 900 }, deviceScaleFactor: opts.deviceScaleFactor || 1, isMobile: !!opts.isMobile, hasTouch: !!opts.hasTouch, reducedMotion: opts.reducedMotion || 'no-preference' });
   const page = await ctx.newPage();
-  const td = threeDir();
   await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', (rt) => {
     const u = new URL(rt.request().url());
-    rt.fulfill({ path: path.join(td, u.pathname.replace('/npm/three@0.160.0/', '')), contentType: 'application/javascript' });
+    rt.fulfill({ path: path.join(threeDir(), u.pathname.replace('/npm/three@0.160.0/', '')), contentType: 'application/javascript' });
   });
   // the site's analytics (Plausible) never load in a test: an empty script, so an offline run logs no failed request
   await page.route('https://plausible.io/**', (rt) => rt.fulfill({ body: '', contentType: 'application/javascript' }));

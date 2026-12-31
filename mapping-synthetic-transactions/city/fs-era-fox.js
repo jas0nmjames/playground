@@ -94,7 +94,7 @@ function house(fine, b, rec, county) {
   // shutters beside the front windows of a house whose builder put none (the builder's own are drawn in solid)
   if (!H.shut && R() < 0.3) {
     const shc = C(pk(R, SHUT), age === 'shutters' ? 1.8 : 1);
-    for (const e of rec.win) if (e.face === 'f' && e.M.cu === 0 && e.M.cv === 0 && e.M.w === w) for (const s of [-1, 1]) patch(fine, e.T, e.M, 'f', e.u + s * (e.w / 2 + 0.07 + e.w * 0.2), e.y, e.w * 0.4, e.h, 0.06, shc, 0, 128);
+    for (const e of rec.win) if (e.face === 'f' && e.M.cu === 0 && e.M.cv === 0 && e.M.w === w) for (const s of [-1, 1]) patch(fine, e.T, e.M, 'f', e.u + s * (e.w / 2 + 0.07 + e.w * 0.2), e.y, e.w * 0.4, e.h, 0.05, shc, 0, 128); // 0.05, as the builder's own: under the front door's face (0.06) where one reaches over it
   }
   // ---- 2. garage doors and the drive's edges ----
   if (garage) {
@@ -216,9 +216,9 @@ const OWN_ENTRY = /^(ashby|brookfield|everett)-[ABC]$/;
 export default {
   porchSkip: (b) => b.kind === 'house' && OWN_ENTRY.test(b.model || ''),
   building(fine, cars, b, rec, county) { if (b.era_kit === 'fox' && b.kind === 'house' && rec.house && fine) house(fine, b, rec, county); },
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     if (!fine || !county || !list.some((b) => b.era_kit === 'fox' && b.kind === 'house')) return;
-    const blocked = neighbours(list);
+    const blocked = neighbours([...list, ...near]);
     for (const b of list) { const Y = YARD.get(b.building_id); if (Y) { YARD.delete(b.building_id); yard(fine, b, Y, blocked, county); } }
     lights(fine, list, cx, cz, county);
   },

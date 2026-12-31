@@ -49,7 +49,8 @@
   function moved(r) {
     const k = kind(r);
     if (ANSWER.has(k)) return r.amount_paid_by_third_party || 0;
-    return THEFT.has(k) || ['pay_came_up_short', 'fraud_alert', 'scam_interrupted', 'scam_reported_to_bank', 'car_theft_claim', 'snap_theft_call'].includes(k) ? 0 : r.amount_gross || 0;
+    return THEFT.has(k) || ['pay_came_up_short', 'fraud_alert', 'scam_interrupted', 'scam_reported_to_bank', 'car_theft_claim', 'snap_theft_call'].includes(k) ? 0
+      : r.outcome === 'partial' || r.outcome === 'excused' ? (r.amount_paid_by_user || 0) + (r.amount_paid_by_third_party || 0) : r.amount_gross || 0;
   }
 
   // how it ended, as [words, tone]: tone is bad, ok or '' (still open, or neither)

@@ -41,8 +41,8 @@ function gableQ(g, T, plane, val, a0, a1, am, y0, y1, sg, c, k, ph) { // a gable
   g.tri(P(a0, y0), P(a1, y0), P(am, y1), plane === 'v' ? NU(T, 0, sg) : NU(T, sg, 0), c, k, ph);
 }
 // thin things seen from both sides: a quad facing +-v along u (qv) or +-u along v (qu)
-const qv = (g, T, u0, u1, v, y0, y1, c, k, ph = 128) => { for (const s of [-1, 1]) g.quad(WU(T, u0, v, y0), WU(T, u1, v, y0), WU(T, u1, v, y1), WU(T, u0, v, y1), NU(T, 0, s), c, k, ph); };
-const qu = (g, T, u, v0, v1, y0, y1, c, k, ph = 128) => { for (const s of [-1, 1]) g.quad(WU(T, u, v0, y0), WU(T, u, v1, y0), WU(T, u, v1, y1), WU(T, u, v0, y1), NU(T, s, 0), c, k, ph); };
+const qv = (g, T, u0, u1, v0, y0, y1, c, k, ph = 128, o = 0) => { for (const s of [-1, 1]) { const v = v0 + s * o; g.quad(WU(T, u0, v, y0), WU(T, u1, v, y0), WU(T, u1, v, y1), WU(T, u0, v, y1), NU(T, 0, s), c, k, ph); } }; // o: how far each face stands out on its own side
+const qu = (g, T, u0, v0, v1, y0, y1, c, k, ph = 128, o = 0) => { for (const s of [-1, 1]) { const u = u0 + s * o; g.quad(WU(T, u, v0, y0), WU(T, u, v1, y0), WU(T, u, v1, y1), WU(T, u, v0, y1), NU(T, s, 0), c, k, ph); } };
 const flatQ = (g, T, u0, u1, v0, v1, y, c, k, ph = 128) => g.quad(WU(T, u0, v0, y), WU(T, u1, v0, y), WU(T, u1, v1, y), WU(T, u0, v1, y), [0, 1, 0], c, k, ph);
 // a round lobe at two thirds of the lab's cost: three rings of eight and a pole at each end (26 vertices, 48 faces), smooth normals, wound outward
 function blob(g, T, cu, cv, cy, r, ry, c, ph, slim) {
@@ -82,10 +82,10 @@ export default {
     if (b.era_kit !== 'larkin' || b.kind !== 'house' || !rec.house || !fine) return;
     house(fine, b, rec, county);
   },
-  chunk(fine, cars, list, cx, cz, county) {
+  chunk(fine, cars, list, cx, cz, county, near = []) {
     if (!fine || !county) return;
     const hs = list.filter((b) => INFO.has(b.building_id));
-    if (hs.length) yards(fine, list, cx, cz, county, hs);
+    if (hs.length) yards(fine, near.length ? [...list, ...near] : list, cx, cz, county, hs);
     for (const b of hs) INFO.delete(b.building_id);
   },
 };
@@ -260,7 +260,7 @@ function yards(g, list, cx, cz, county, hs) {
     const fenceRun = (kind, au, c, a0, a1) => {
       const L = a1 - a0, ph = fph, mid = (a0 + a1) / 2, n = Math.max(1, Math.ceil(L / (kind === 'picket' ? 4.0 : 10.0)));
       const W = (t) => (au ? [t, c] : [c, t]), face = au ? (y0, y1, col, k, e = 0) => qv(g, T, a0 - e, a1 + e, c, y0, y1, col, k, ph) : (y0, y1, col, k, e = 0) => qu(g, T, c, a0 - e, a1 + e, y0, y1, col, k, ph);
-      const post = (t, h, col, k) => { const [u, v] = W(t); if (au) qv(g, T, u - 0.035, u + 0.035, v, 0, h, col, k, ph); else qu(g, T, u, v - 0.035, v + 0.035, 0, h, col, k, ph); }; // seen across the fence
+      const post = (t, h, col, k) => { const [u, v] = W(t); if (au) qv(g, T, u - 0.035, u + 0.035, v, 0, h, col, k, ph, 0.01); else qu(g, T, u, v - 0.035, v + 0.035, 0, h, col, k, ph, 0.01); }; // seen across the fence, 1 cm out from it
       if (kind === 'chain') { const pc = rgb('#9aa0a5'); face(0.05, 1.24, rgb('#a7adb2'), 12); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.25, pc, 12); }
       else if (kind === 'privacy') { const wc = rgb(WOODS[ph & 3]); face(0, 1.85, wc, 14); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.9, rgb('#6e5b47'), 14); }
       else if (kind === 'picket') { const pc = rgb('#ece9e2'); face(0.15, 0.22, pc, 0); face(0.6, 0.67, pc, 0); for (let i = 0; i <= n; i++) post(a0 + (L * i) / n, 1.0, pc, 0); }

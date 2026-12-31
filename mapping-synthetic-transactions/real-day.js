@@ -50,24 +50,34 @@
     done() { return this.n === this.b.length ? this.b : this.b.subarray(0, this.n); }
   }
   const WANT = { 'records.csv': 'records', 'organizations.csv': 'organizations', 'households.csv': 'households', 'persons.csv': 'persons', 'card_timing.csv': 'timing' };
-  async function download(prog) {
+  const leaving = new AbortController(); // the page is being left: the download stops for good
+  // tell(st): how far it is, for App.status; a connection that drops is picked up where it stopped (runs.js readFile, decision 3.99)
+  async function download(tell) {
     if (!window.fflate) throw new Error('the unzip helper did not load');
-    const res = await fetch(RUN); if (!res.ok) throw new Error('the server answered ' + res.status);
-    const total = +res.headers.get('content-length') || RUN_BYTES, rd = res.body.getReader(), got = {};
-    let fail = null, seen = 0;
-    const unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
-    unz.onfile = (f) => {
-      const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || got[key]) return;
-      const g = (got[key] = new Grow(f.originalSize || 0));
-      f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
-      f.start();
+    if (!window.MedianvilleRuns) throw new Error('the run list did not load');
+    let got, fail, unz;
+    const start = () => {
+      got = {}; fail = null; unz = new fflate.Unzip(); unz.register(fflate.UnzipInflate);
+      const mine = got;
+      unz.onfile = (f) => {
+        const key = WANT[f.name.split('/').pop().toLowerCase()]; if (!key || mine[key]) return;
+        const g = (mine[key] = new Grow(f.originalSize || 0));
+        f.ondata = (err, chunk) => { if (err) { fail = err; return; } g.push(chunk); };
+        f.start();
+      };
     };
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) { unz.push(new Uint8Array(0), true); break; }
-      unz.push(value, false); if (fail) throw fail;
-      seen += value.length; prog(Math.min(1, seen / total));
-    }
+    const at = (n, total, more) => ({ state: 'loading', p: 0.55 * Math.min(1, total ? n / total : 0), got: n, total, ...more });
+    let told = 0;
+    await MedianvilleRuns.readFile(RUN, {
+      bytes: RUN_BYTES, signal: leaving.signal, start,
+      chunk: (v, n, total) => {
+        unz.push(v, false); if (fail) throw fail;
+        const now = performance.now(); if (now - told > 200) { told = now; tell(at(n, total)); } // a few times a second, not on every piece that lands
+      },
+      wait: (n, total) => tell(at(n, total, { waiting: true })),
+      ask: (n, total) => new Promise((go) => tell({ state: 'failed', msg: 'the connection dropped', retry: () => { tell(at(n, total, { waiting: true })); go(); } })),
+    });
+    unz.push(new Uint8Array(0), true);
     const out = {}; for (const k in got) out[k] = got[k].done();
     if (!out.records) throw new Error('records.csv was not in the zip');
     return out;
@@ -157,7 +167,7 @@
   // the page is being left: let go of the day, so a browser that keeps the old page around doesn't keep its records too. Everything goes,
   // not just the records: any one of the functions the day put on H keeps all of the day's tables in reach
   let gone = false; // a day still on its way when the page is left just stops
-  H.dropDay = () => { gone = true; D = null; TAGS = null; for (const k of Object.keys(H)) delete H[k]; };
+  H.dropDay = () => { gone = true; leaving.abort(); D = null; TAGS = null; for (const k of Object.keys(H)) delete H[k]; };
 
   // ---------- build ----------
   async function build(b, prog, REP) {
@@ -279,7 +289,7 @@
       const ty = tyMap.get(R.str(cTy)) ?? 12, oc = cOut < 0 ? 0 : ocMap.get(R.str(cOut)) ?? 0;
       D.type[i] = ty; D.out[i] = oc;
       const cs = R.str(cCat); let ci = catMap.get(cs); if (ci === undefined) { ci = D.cats.length; D.cats.push(cs); catMap.set(cs, ci); } D.cat[i] = ci;
-      let g = cG < 0 ? 0 : R.num(cG); if (!g) g = (cU < 0 ? 0 : R.num(cU)) + (c3 < 0 ? 0 : R.num(c3));
+      let g = cG < 0 || R.fe[cG] <= R.fs[cG] ? NaN : R.num(cG); if (g !== g) g = (cU < 0 ? 0 : R.num(cU)) + (c3 < 0 ? 0 : R.num(c3));
       D.amt[i] = g; D.paid[i] = cU < 0 ? g : R.num(cU); D.mins[i] = cMin < 0 ? 0 : R.num(cMin);
       if (cNar >= 0) { const st = R.fs[cNar]; if (bytes[st] === 91 && bytes[st + 1] === 100 && bytes[st + 2] === 101) D.hand[i] = 1; }
       if (cId >= 0) { if (!i) firstId = R.str(cId); lastId = R.str(cId); }
@@ -310,6 +320,7 @@
       r._vk = vkOf(ty, oc);
       if (cs === 'money_services.scam_loss' && cLens >= 0 && R.str(cLens).split(';').includes('trust')) r._vk = 'fail'; // the payment went through, the job didn't (trust.js)
       if (ANSWERED.has(cs)) MOVED.set(i, c3 < 0 ? 0 : R.num(c3)); else if (r._vk !== 'fail' && cs === 'money_services.scam_reported_to_bank') MOVED.set(i, 0);
+      else if (r._vk !== 'fail' && (r.outcome === 'partial' || r.outcome === 'excused')) MOVED.set(i, (cU < 0 ? 0 : R.num(cU)) + (c3 < 0 ? 0 : R.num(c3))); // a bill still open, or a school day missed: only what was paid (decision 3.113)
       if (ty === 5 && r._vk !== 'fail' && hhP && r._to === hhP && r._from !== hhP) r._vk = 'income'; // a transfer in (child support, a savings circle's pot) is money in, not out
       // where a failure's × lands (view architecture item 6, decision 3.3 revised): where the attempt stopped. In person,
       // that's the place (the store that declined the card, the closed office); a missed bus, its stop; with no trip
@@ -382,8 +393,8 @@
   async function loadLegs(sel, day) {
     const run = sel && sel.run;
     if (!run || !run.legs || (run.legs_for && run.legs_for !== run.sha256)) return null;
-    const t0 = performance.now(), res = await fetch(sel.base + run.legs); if (!res.ok) throw new Error('legs: the server answered ' + res.status);
-    let bytes = new Uint8Array(await res.arrayBuffer()); const t1 = performance.now();
+    const t0 = performance.now();
+    let bytes = await window.MedianvilleRuns.again(async (signal) => { const res = await fetch(sel.base + run.legs + window.MedianvilleRuns.stamp(run.legs_sha256 || run.sha256), { signal }); if (!res.ok) throw new Error('legs: the server answered ' + res.status); return new Uint8Array(await res.arrayBuffer()); }, 3, 300); const t1 = performance.now();
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = fflate.gunzipSync(bytes); // a .gz the server did not unwrap itself
     // legs.csv holds ids, times, numbers and words, never a comma or a quote inside a field, so plain splits read it (five times the
     // general reader's speed: about 0.1 s for a day's 190,000 legs in a test)
@@ -423,7 +434,7 @@
     p2p: 'P2P', bnpl: 'BNPL', hoa: 'HOA', fica: 'FICA', ssa: 'SSA', dmv: 'DMV', er: 'ER', ged: 'GED', ui: 'UI', id: 'ID', prek: 'pre-K', bhph: 'buy-here-pay-here', wont: 'won’t', dropoff: 'drop-off' };
   const JOIN = [['over the counter', 'over-the-counter'], ['after school', 'after-school'], ['rent to own', 'rent-to-own'], ['buy here pay here', 'buy-here-pay-here'],
     ['follow up', 'follow-up'], ['self employed', 'self-employed'], ['self employment', 'self-employment'], ['self pay', 'self-pay'], ['one time', 'one-time'], ['top up', 'top-up'],
-    ['jump start', 'jump-start'], ['sit down', 'sit-down'], ['big box', 'big-box'], ['fill up', 'fill-up'], ['fill in', 'fill-in'], ['move in', 'move-in'], ['buy in', 'buy-in'],
+    ['jump start', 'jump-start'], ['break in', 'break-in'], ['followup', 'follow-up'], ['sit down', 'sit-down'], ['big box', 'big-box'], ['fill up', 'fill-up'], ['fill in', 'fill-in'], ['move in', 'move-in'], ['buy in', 'buy-in'],
     ['no show', 'no-show'], ['cash out', 'cash-out'], ['part b', 'Part B'], ['real ID', 'REAL ID'], ['head start', 'Head Start'], ['social security', 'Social Security']];
   const nice = (s) => {
     s = String(s || '').split('.').pop().split('_').map((w) => WORD[w] || w).join(' ');
@@ -434,11 +445,11 @@
   function patchWords() {
     const cat = H.catLabel, out = H.outcomeWord, why = H.reason, meth = H.methodLabel;
     H.catLabel = (r) => (r._real ? nice(r.job_category) : cat(r));
-    H.outcomeWord = (r) => (!r._real ? out(r) : r.outcome === 'excused' ? OUTWORD.excused : r._vk !== 'fail' ? 'Completed' : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
+    H.outcomeWord = (r) => (!r._real ? out(r) : r.outcome === 'excused' ? OUTWORD.excused : r._vk !== 'fail' ? (r.outcome === 'partial' ? OUTWORD.partial : 'Completed') : MVTrust.is(r) ? MVTrust.pill(r) : /missed_bus/.test(r.job_category) ? 'Missed' : OUTWORD[r.outcome] || 'Didn’t work');
     H.reason = (r) => {
       if (!r._real) return why(r);
       if (r._vk !== 'fail') return '';
-      const tags = String(r.friction_tags || '').split(';').filter((t) => t && t !== 'theft' && t !== 'short_pay').map((t) => FRICTION[t] || t.replace(/_/g, ' '));
+      const tags = String(r.friction_tags || '').split(';').filter((t) => t && t !== 'other' && t !== 'theft' && t !== 'short_pay').map((t) => FRICTION[t] || t.replace(/_/g, ' '));
       const head = /missed_bus/.test(r.job_category) ? 'Missed the bus' : `${H.outcomeWord(r)} · ${nice(r.job_category)}`;
       return tags.length ? `${head} · ${tags.join(', ')}` : head;
     };
@@ -458,13 +469,13 @@
     // from the CSV bytes, so going through the whole day does not leave every record's full row in memory.
     const RD = new Reader(D.bytes), cN = D.H.narrative, cF = D.H.friction_tags, CAT = new Map();
     H.searchText = (r) => {
-      RD.p = D.off[r._i]; RD.row();
+      RD.p = D.off[r._i]; RD.row(); const kept = r._o;
       const c = r.job_category, what = [CAT.get(c) || CAT.set(c, nice(c)).get(c)], out = [cN == null ? '' : RD.str(cN).replace(/^\[detailed\]/, '')];
       for (const p of [r._from, r._to]) if (p.type === 'org') out.push(p.name);
       if (r._stop) out.push(H.STOP_NAME(r._stop));
       if (r._vk === 'fail') { what.push(H.outcomeWord(r)); if (cF != null) for (const t of RD.str(cF).split(';')) if (t && t !== 'other') what.push(FRICTION[t] || t.replace(/_/g, ' ')); }
       // a line per field: two typed words count most when one field says both (city/search.js). What it was for, how it ended and why are one.
-      out.push(what.join(' '));
+      out.push(what.join(' ')); if (!kept) r._o = undefined; // the words for how it ended read the whole row
       return out.join('\n');
     };
   }
@@ -474,14 +485,14 @@
     const status = (t) => App.status && App.status(t);
     status({ state: 'loading', p: 0 });
     try {
-      const sel = window.MedianvilleRuns ? await window.MedianvilleRuns.resolve(['']) : null;
+      const sel = window.MedianvilleRuns ? await window.MedianvilleRuns.resolve([''], { must: true }) : null;
       if (sel) { RUN = sel.url; RUN_BYTES = sel.run.bytes || RUN_BYTES; }
       if (App.onRuns) App.onRuns(sel);
       const tagging = sel && window.MedianvilleRuns.loadTags ? window.MedianvilleRuns.loadTags(sel) : Promise.resolve(null);
       const repping = window.MVPlan ? window.MVPlan.loadRep().catch((e) => { console.warn('rep_buildings.csv did not load; homes fall back to the hashed fold', e); return null; }) : Promise.resolve(null);
-      const bufs = await download((p) => status({ state: 'loading', p: p * 0.55 }));
+      const bufs = await download(status);
       TAGS = await tagging;
-      const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45 }), await repping);
+      const day = await build(bufs, (p) => status({ state: 'loading', p: 0.55 + p * 0.45, reading: true }), await repping);
       patchWords();
       H.realLoaded = true;
       Object.assign(H, { schoolBus: day.schoolBus, movers: day.movers, records: day.records, cum: day.cum, minuteIdx: day.minuteIdx, recById: day.recById, soundDensity: day.soundDensity });
