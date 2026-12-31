@@ -34,15 +34,37 @@ function skyAt(el) {
 }
 
 export const SKY = { zen: new THREE.Color(), hor: new THREE.Color(), gnd: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color(), day: 0, bounce: new THREE.Color() };
-const PALE = new THREE.Color();
+const PALE = new THREE.Color(), SKYMAP = { value: null };
+const CLOUDS = `
+float skN(vec2 p){ return .5*vn(p)+.25*vn(p*2.1+3.)+.125*vn(p*4.3+7.)+.0625*vn(p*8.7+1.)+.0625*vn(p*17.3+5.); }
+vec3 mvSkyC(vec3 d, vec3 zen, vec3 hor, vec3 sd, vec3 sc, float si){ float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(smoothstep(0.,1.,h),.5));
+  vec2 q=d.xz/(h+.16)*1.15; float w=skN(q*.55+4.), n=skN(q+w*1.3), cv=smoothstep(.47,.74,n)*smoothstep(.02,.16,h), th=smoothstep(.55,.85,n);
+  float s=max(0.,dot(d,sd)); vec3 lit=mix(hor*1.15+vec3(dot(zen,vec3(.33)))*.55, sc*(.55+.8*pow(s,4.)), .45*si), sh=mix(hor,zen,.45)*.95;
+  c=mix(c,mix(lit,sh,th*.7),cv*.86); return c; }`;
+// the clouds are ten layers of noise, too dear to work out again for every pixel of sky, window and car paint on a phone. Drawn into a 768 px picture
+// when the light has moved, at most a few times a minute at street speed
+export function makeSkyMap(post, sky) {
+  const rt = new THREE.WebGLRenderTarget(768, 768, { type: THREE.HalfFloatType, depthBuffer: false }); SKYMAP.value = rt.texture; const u = sky.mat.uniforms, was = [];
+  const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uZen: u.uZen, uHor: u.uHor, uSunDir: u.uSunDir, uSunCol: u.uSunCol, uSunI: u.uSunI }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: NOISE + CLOUDS + 'uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec2 vUv; void main(){ vec2 p = (vUv - .5) / .49; float r = min(dot(p, p), 1.); p *= inversesqrt(max(1., dot(p, p))); gl_FragColor = vec4(mvSkyC(vec3(2. * p.x, 1. - r, 2. * p.y) / (1. + r), uZen, uHor, normalize(uSunDir), uSunCol, uSunI), 1.); }' });
+  const map = { redo() { was.length = 0; }, update() {
+    const now = [...SKY.zen.toArray(), ...SKY.hor.toArray(), ...SKY.sunDir.toArray(), ...SKY.sunCol.toArray(), u.uSunI.value]; if (was.length && now.every((v, i) => Math.abs(v - was[i]) < 0.006)) return false;
+    was.splice(0, was.length, ...now); post.pass(mat, rt); return true; } };
+  sky.redraw = () => { map.redo(); map.update(); }; return map; // makeEnv draws the sky in paler colours for a moment, clouds and all
+}
 export function makeSky(scene) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-    uniforms: { uZen: { value: SKY.zen }, uHor: { value: SKY.hor }, uGnd: { value: SKY.gnd }, uSunDir: { value: SKY.sunDir }, uSunCol: { value: SKY.sunCol }, uSunI: { value: 0 } },
+    uniforms: { uZen: { value: SKY.zen }, uHor: { value: SKY.hor }, uGnd: { value: SKY.gnd }, uSunDir: { value: SKY.sunDir }, uSunCol: { value: SKY.sunCol }, uSunI: { value: 0 }, uSkyMap: SKYMAP },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec3 vDir;
+    fragmentShader: NOISE + `
+uniform sampler2D uSkyMap;
+// the sky with its clouds, drawn once into a small picture of the half dome (makeSkyMap) and read from there by the sky, the windows and the cars
+vec3 mvSky(vec3 d){ float h=max(d.y,0.); return texture2D(uSkyMap, d.xz/length(vec3(d.x,h,d.z))/(1.+h)*.49+.5).rgb; }
+
+uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunI; varying vec3 vDir;
       void main(){ vec3 d = normalize(vDir); float h = d.y;
-        vec3 c = h > 0.0 ? mix(uHor, uZen, pow(smoothstep(0.0, 1.0, h), 0.55)) : mix(uHor, uGnd, smoothstep(0.0, -0.2, h));
+        vec3 c = h > 0.0 ? mvSky(d) : mix(uHor, uGnd, smoothstep(0.0, -0.2, h));
         float s = max(0.0, dot(d, normalize(uSunDir)));
         c += uSunCol * (pow(s, 900.0) * 30.0 + pow(s, 10.0) * 0.35 + pow(s, 3.0) * 0.12 * max(0.0, 1.0 - h * 3.0)) * uSunI;
         gl_FragColor = vec4(c, 1.0); }`,
@@ -71,8 +93,9 @@ export function makeEnv(renderer, scene, sky) {
       const keep = [SKY.zen, SKY.hor, SKY.gnd].map((c) => c.clone()), day = SKY.day; let n = null;
       SKY.zen.lerp(PALE.setScalar((keep[0].r + keep[0].g + keep[0].b) / 3 * 1.15), 0.6 * day); SKY.hor.lerp(PALE.setScalar((keep[1].r + keep[1].g + keep[1].b) / 3), 0.4 * day);
       SKY.gnd.lerp(PALE.copy(SKY.bounce), day);
+      if (sky.redraw) sky.redraw();
       try { n = pm.fromScene(envScene, 0, 0.1, 50); } catch (e) { dead = true; scene.environment = null; console.warn('sky light off', e); }
-      SKY.zen.copy(keep[0]); SKY.hor.copy(keep[1]); SKY.gnd.copy(keep[2]);
+      SKY.zen.copy(keep[0]); SKY.hor.copy(keep[1]); SKY.gnd.copy(keep[2]); if (sky.redraw) sky.redraw();
       if (n) { if (rt) rt.dispose(); rt = n; scene.environment = rt.texture; }
     },
     dispose() { if (rt) rt.dispose(); pm.dispose(); scene.environment = null; },
@@ -80,7 +103,7 @@ export function makeEnv(renderer, scene, sky) {
 }
 
 // the shared state the surface shader reads
-export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uPxM: { value: 0 }, /* metres a pixel covers, per metre of distance */ uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 }, uMin: { value: 720 }, uHome: { value: 1 },
+export const FID = { uNight: { value: 0 }, uLit: { value: 0 }, uLamp: { value: 0 }, uMinHalf: { value: 0 }, uPxM: { value: 0 }, /* metres a pixel covers, per metre of distance */ uSkyHor: { value: new THREE.Color() }, uWet: { value: 0 }, uMin: { value: 720 }, uHome: { value: 1 }, uZenF: { value: null }, uSunD: { value: null }, uSunK: { value: null }, uSunS: { value: 0 },
   uWindT: { value: 0 }, uCloud: { value: 0 }, uSway: { value: 0 }, uFid: { value: 0 } }; // wind clock (s), cloud-shadow strength, tree sway (0 on Light, 0 with reduced motion)
 
 // t: simulated minute of day. Moves the sun, sky, hemisphere light and fog; returns the numbers the post chain uses.
@@ -102,7 +125,7 @@ export function light(t, L) {
   SKY.sunDir.copy(dir); SKY.sunCol.copy(k.sunc); L.sky.mat.uniforms.uSunI.value = k.si * (el > -3 ? 1 : 0);
   const ground = (sunI >= moonI ? sunI * Math.max(0.1, Math.sin(er)) : moonI * 0.8) / Math.PI + 0.45 * (SKY.zen.r + SKY.zen.g + SKY.zen.b + 2 * (SKY.hor.r + SKY.hor.g + SKY.hor.b)) / 9 + 0.004;
   FID.uNight.value = sm(0.12, 0.6, dk); FID.uLamp.value = sm(0.25, 0.55, dk); FID.uLit.value = 0.78 * sm(0.12, 0.6, dk);
-  FID.uSkyHor.value.copy(SKY.hor); FID.uMin.value = ((t % 1440) + 1440) % 1440; FID.uHome.value = MVLights.home(t);
+  FID.uSkyHor.value.copy(SKY.hor); FID.uMin.value = ((t % 1440) + 1440) % 1440; FID.uHome.value = MVLights.home(t); FID.uSunS.value = L.sky.mat.uniforms.uSunI.value;
   return { dk, golden, exposure: lerp(lerp(1.0, 1.9, dk) * lerp(1, 1.12, golden) * 0.95 * (1 + 0.16 * cloud), Math.min(2.1, Math.max(0.7, 0.7 / Math.pow(ground, 0.8))), dk), sunUp: sm(-1, 7, el) * (1 - cloud) * (1 - 0.6 * haze), el, fog: 1 + 5 * cloud + 1.6 * haze };
 }
 
@@ -118,15 +141,21 @@ float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
 float fbm(vec2 p){ return .53 * vn(p) + .27 * vn(p * 2.03 + 1.7) + .13 * vn(p * 4.01 + 3.1) + .07 * vn(p * 8.07 + 5.3); }`;
 
+// three's own light loop, with the street lamps skipped while they are off
+const LAMPS_LIT = (() => { const c = THREE.ShaderChunk.lights_fragment_begin, a = '#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', i = c.indexOf(a), j = c.indexOf('#endif', c.indexOf('#pragma unroll_loop_end', i)); return i < 0 ? c : c.slice(0, i + a.length) + '\nif (uLamp > .004) {' + c.slice(i + a.length, j) + '}\n' + c.slice(j); })();
+// a crown's ragged edge needs a shader that can throw pixels away, and this one shader draws the whole street: a phone's graphics chip then stops
+// skipping what is hidden behind something nearer, so a phone keeps its crowns whole
+const RAGGED = !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 function patch(sh, ribbon, leafy) {
+  FID.uSkyMap = SKYMAP; FID.uZenF.value = SKY.zen; FID.uSunD.value = SKY.sunDir; FID.uSunK.value = SKY.sunCol;
   Object.assign(sh.uniforms, FID, DAY.U);
   sh.vertexShader = `attribute vec2 aP;
 ${ribbon ? 'attribute vec3 aLat;' : ''}
-uniform float uMinHalf; uniform float uPxM; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh;
+uniform float uMinHalf; uniform float uPxM; uniform float uWindT; uniform float uSway; varying vec3 vWP; varying float vK; varying float vPh; varying float vShop;
 ${MVLights.GLSL}` + sh.vertexShader
     .replace('#include <color_vertex>', 'vColor = pow(color, vec3(2.2));')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vK = aP.x; vPh = aP.y / 255.0; vLt = mvLight(aL); // whose light it is, and whether it is on (city/day-lights.js)
+      vK = aP.x; vPh = aP.y / 255.0; vShop = aL.z > .5 && aL.z < 250.5 ? 1. : 0.; vLt = mvLight(aL); // whose light it is, and whether it is on (city/day-lights.js)
       if (uSway > 0. && aP.x > 7.5 && aP.x < 8.5) { // leaves (kind 8) sway with height: two slow waves, phased per tree and by place
         float hg = clamp(transformed.y / 9., 0., 1.), ph = vPh * 6.2832 + transformed.x * .07 + transformed.z * .05;
         transformed.x += (sin(uWindT * 1.3 + ph) * .16 + sin(uWindT * 2.9 + ph * 1.7) * .06) * hg * uSway;
@@ -141,11 +170,35 @@ ${MVLights.GLSL}` + sh.vertexShader
       ${ribbon ? 'transformed += aLat * max(1.0, uMinHalf / max(length(aLat), 1e-3));' : ''}
       vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
   sh.fragmentShader = `uniform float uNight; uniform float uLit; uniform float uLamp; uniform vec3 uSkyHor; uniform float uWindT; uniform float uCloud; uniform float uFid; varying vec2 vLt;
-varying vec3 vWP; varying float vK; varying float vPh;
+varying vec3 vWP; varying float vK; varying float vPh; varying float vShop; uniform vec3 uZenF; uniform vec3 uSunD; uniform vec3 uSunK; uniform float uSunS;
 ${NOISE}
+float mvH = 0., mvRo = -1.; vec3 mvEm = vec3(0.);
+uniform sampler2D uSkyMap;
+// the sky with its clouds, drawn once into a small picture of the half dome (makeSkyMap) and read from there by the sky, the windows and the cars
+vec3 mvSky(vec3 d){ float h=max(d.y,0.); return texture2D(uSkyMap, d.xz/length(vec3(d.x,h,d.z))/(1.+h)*.49+.5).rgb; }
+
+
+// what a pane or a car's paint mirrors: the sky with its clouds, and a soft skyline of the far side of the street
+vec3 mvMirror(vec3 r, vec3 P){ vec3 up=vec3(r.x,abs(r.y)+.02,r.z); vec3 c=mvSky(normalize(up));
+  float az=atan(r.z,r.x)*7.+floor((P.x+P.z)*.04)*1.7, e=r.y/max(length(r.xz),.01), top=.3+.38*h12(vec2(floor(az),2.)), k=1.-smoothstep(top-.03,top+.03,e);
+  vec3 b=mix(vec3(.30,.17,.12),vec3(.42,.36,.28),h12(vec2(floor(az),5.)))*(uSkyHor*.75+uSunK*.12*uSunS); vec2 g=fract(vec2(az*4.,e*11.)); b*=mix(1.,.55,step(.3,g.x)*step(g.x,.72)*step(.3,g.y)*step(g.y,.75));
+  b=mix(b,uSkyHor*.14,smoothstep(.03,-.05,e)); return mix(c,b,k); }
+// a room behind the glass, found by following the eye's ray into a box (no geometry): walls, floor, ceiling, a back wall
+vec3 mvRoom(vec3 P, vec3 N, float shop, float ph, float lit, out float cur){
+  vec3 V=normalize(P-cameraPosition), T=abs(N.x)>abs(N.z)?vec3(0,0,1):vec3(1,0,0); T=normalize(T-N*dot(T,N));
+  float w=shop>.5?5.2:3.1, h=shop>.5?3.5:3.3, dp=shop>.5?6.:3.6; vec2 q=vec2(dot(P,T)/w,P.y/h), id=floor(q); vec2 p=(q-id)*vec2(w,h);
+  vec3 d=vec3(dot(V,T),V.y,max(.001,-dot(V,N))); vec3 inv=1./(abs(d)+1e-4); float tx=(d.x>0.?w-p.x:p.x)*inv.x, ty=(d.y>0.?h-p.y:p.y)*inv.y, tz=dp*inv.z, t=min(tx,min(ty,tz)); vec3 at=vec3(p,0.)+d*t;
+  float r1=h12(id+ph*31.), r2=h12(id*1.7+9.+ph*13.); vec3 wall=mix(vec3(.62,.55,.45),mix(vec3(.5,.56,.55),vec3(.68,.62,.55),r1),r2), c;
+  if(t==ty) c=d.y>0.?vec3(.8,.78,.74):vec3(.26,.18,.12); else c=wall*(t==tz?1.:.8);
+  if(shop>.5){ if(t==tz||t==tx){ float u=t==tz?at.x:at.z; vec2 s=vec2(u/.19,at.y/.46); float sh=fract(s.y); float gv=h12(floor(s)+1.); vec3 g=mix(vec3(.30,.20,.13),mix(vec3(.55,.45,.32),mix(vec3(.45,.14,.10),vec3(.16,.28,.32),step(.5,h12(floor(s)+41.))),step(.62,h12(floor(s)+17.))),smoothstep(.15,.9,gv))*(.6+.7*gv); if(at.y>.35&&at.y<2.6){ c=mix(g*.8,vec3(.35,.25,.17),step(sh,.12)); if(sh>.35+.55*h12(floor(s)+3.))c=wall*.45; } }
+    if(t==ty&&d.y>0.){ vec2 l=abs(fract(vec2(at.x/2.6,at.z/2.))-.5); if(l.x<.3&&l.y<.09)c=vec3(3.2,3.,2.6); } }
+  else if(t==tz){ vec2 b=vec2(at.x/w,at.y/h); if(b.x>.28&&b.x<.62&&b.y>.45&&b.y<.7)c=mix(vec3(.2,.26,.3),vec3(.5,.3,.2),r2); if(b.y<.3&&b.x>.15&&b.x<.8)c=mix(vec3(.25,.16,.1),vec3(.24,.28,.36),r1); }
+  float ao=.45+.55*smoothstep(0.,.6,min(min(at.x,w-at.x),min(at.y,h-at.y))); c*=ao; float fall=mix(1.,.35,at.z/dp);
+  cur=0.; if(shop<.5){ float cw=h12(vec2(ph*91.,3.)); if(cw>.35){ float fold=.9+.1*sin(dot(P,T)*27.+sin(P.y*1.3+ph*9.)*.8+3.*vn(vec2(dot(P,T)*3.,ph*50.))); vec3 cc=mix(vec3(.86,.83,.76),mix(vec3(.55,.6,.64),vec3(.7,.55,.42),r1),step(.8,cw)); cur=cw>.62?1.:step(.42+.2*r1,abs(fract(q.x*w/1.1)-.5)*2.); c=mix(c,cc*fold,cur*.92); fall=mix(fall,.95,cur); } }
+  vec3 dayL=(uSkyHor*.55+uSunK*.10*uSunS)*fall, on=mix(vec3(1.,.62,.32),vec3(1.,.78,.52),fract(ph*37.))*(shop>.5?1.15:.8)*(.55+.45*(1.-at.z/dp))*lit; return c*(dayL+on); }
 ${DAY.GLSL}
 float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothstep(.2, .65, w); }
-` + sh.fragmentShader
+` + sh.fragmentShader.replace('#include <lights_fragment_begin>', LAMPS_LIT)
     .replace('#include <color_fragment>', `#include <color_fragment>
     int fk = int(vK + 0.5);
     {
@@ -157,17 +210,28 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       c *= 1. + (vPh - .5) * .12;
       if (fk == 1) { if (!top) { float l = fract(P.y / .2); float fa = aa(5.); c *= mix(1., mix(.88, 1., smoothstep(0., .3, l)), fa); c *= mix(.8, 1., smoothstep(0., 1.4, P.y)); } }
       else if (fk == 2) { vec2 bu = vec2(along / .24 + floor(P.y / .075) * .5, P.y / .075); vec2 f = fract(bu); float m = max(step(f.x, .06), step(f.y, .13)); float fa = aa(13.);
-        if (!top) c *= mix(1., (m > .5 ? 1.28 : (.86 + .26 * h12(floor(bu)))), fa); c *= .92 + .14 * vn((top ? P.xz : vec2(along, P.y)) * .15); c *= mix(.8, 1., smoothstep(0., 1.4, P.y)); }
+        if (!top) { float lum = dot(c, vec3(.33)); vec3 mort = mix(vec3(lum), vec3(.55, .51, .45), .6) * (.75 + .5 * lum); float bn = h12(floor(bu)), b2 = h12(floor(bu) + 31.);
+          vec3 bc = c * (.8 + .36 * bn) * mix(vec3(1.), vec3(1.06, .94, .86), b2); if (b2 > .95) bc *= .74; bc *= .9 + .2 * vn(vec2(along, P.y) * 38.);
+          float e = smoothstep(.0, .09, min(f.x - .03, 1. - f.x)) * smoothstep(.06, .24, min(f.y, 1.1 - f.y)); c = mix(c, mix(mort, bc, e), fa); mvH = e * .007 * fa + vn(vec2(along, P.y) * 60.) * .0012 * fa;
+          float st = vn(vec2(along * 1.4, P.y * .09)); c *= 1. - .2 * smoothstep(.55, .85, st); }
+        c *= .84 + .3 * fbm((top ? P.xz : vec2(along, P.y)) * .22); c *= mix(.8, 1., smoothstep(0., 1.4, P.y)); }
       else if (fk == 3) { float row = P.y / .2 + (top ? P.z * .42 : 0.); float tab = along / .33 + floor(row) * .5; float v = h12(vec2(floor(tab), floor(row))); float f2 = fract(row); float fa = aa(4.);
         c *= mix(1., (.82 + .3 * v) * (.86 + .14 * smoothstep(0., .3, f2)), fa); c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .45); }
       else if (fk == 4) { float b = h12(floor(P.xz * 20.)); float fa = aa(20.); c *= mix(1., .8 + .4 * b, fa);
         float dry = smoothstep(.52, .82, fbm(P.xz * .035)); c = mix(c, c * vec3(1.22, 1.04, .62), dry * .5);
         c *= .9 + .2 * fbm(P.xz * .6); c *= 1. + (step(.5, fract(P.x / 2.4)) - .5) * .05 * aa(.4); c = mix(c, vec3(dot(c, vec3(.33))), .08); c = mvGrass(c, P.xz, aa(2.)); }
-      else if (fk == 5) { c *= 1. + (h12(floor(P.xz * 18.)) - .5) * .22 * aa(18.); c *= .84 + .3 * fbm(P.xz * .07);
-        c *= 1. - .18 * smoothstep(.55, .78, fbm(P.xz * .5 + 7.)); }
+      else if (fk == 5) { float g1 = vn(P.xz * 26.), g2 = vn(P.xz * 70.); float a1 = aa(20.), a2 = aa(45.);
+        float worn = fbm(P.xz * .09), cr = 0.;
+        float patchy = 0.;
+        c *= .92 + .32 * worn; c *= 1. + (g1 - .5) * .34 * a1 + (g2 - .5) * .42 * a2; c *= 1. - .22 * patchy; c = mix(c, c * .35, cr);
+        c *= 1. - .22 * smoothstep(.55, .8, fbm(P.xz * .5 + 7.)); c *= vec3(1.04, 1.01, .96);
+        mvH = (g1 * .0045 * a1 + g2 * .0022 * a2) - cr * .012; mvRo = .9 - .22 * smoothstep(.5, .75, fbm(P.xz * .5 + 7.)) - .1 * patchy; }
       else if (fk == 6) { vec2 f3 = fract(P.xz / 1.5); float j = min(min(f3.x, 1. - f3.x), min(f3.y, 1. - f3.y)); float jl = (1. - smoothstep(0., .02, j)) * aa(2.);
-        if (top) { c *= mix(1., .74, jl); c *= 1. + (h12(floor(P.xz / 1.5)) - .5) * .1; } c *= .88 + .18 * fbm(P.xz * .3 + P.y); }
-      else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ c *= .68 + .55 * vn(P.xz * .8 + P.y * 1.3); c *= mix(.6, 1.05, smoothstep(-.5, .6, ny)); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1);
+        if (top) { c *= mix(1., .55, jl); c *= 1. + (h12(floor(P.xz / 1.5)) - .5) * .2; mvH = -jl * .01; } vec2 cp = top ? P.xz : vec2(along, P.y); c *= .84 + .3 * fbm(cp * .9 + 3.); c *= 1. + (vn(cp * 90.) - .5) * .2 * aa(60.); c *= 1. - .3 * smoothstep(.72, .8, vn(cp * 7.)) * step(.6, vn(cp * .7 + 5.)) * aa(7.); mvH += vn(cp * 70.) * .0016 * aa(60.); }
+      else if (fk == 8) { float ny = normalize(vNormal * mat3(viewMatrix)).y; /* the lobes are smooth: shade by the interpolated normal, not the face's */ vec3 q3 = P * 5.5; float lf = vn(q3.xz + q3.y * .7) * .5 + vn(q3.xy * 1.1 + q3.z * .8 + 4.) * .5, l2 = vn(P.xz * 17. + P.y * 13.) * .6 + vn(P.zy * 19. + P.x * 11.) * .4;
+        float fcg = abs(dot(normalize(vNormal), normalize(vViewPosition))); ${RAGGED ? 'if (lf * .55 + l2 * .45 < .56 - 1.05 * fcg && aa(3.) > .1) discard;' : ''}
+        ${RAGGED ? 'if (lf * .5 + l2 * .5 < .335 && aa(3.) > .3) discard;' : ''}
+        c *= .62 + .6 * vn(P.xz * .8 + P.y * 1.3); c *= mix(1., mix(.42, 1.45, smoothstep(.25, .75, lf * .6 + l2 * .4)), aa(2.)); c *= mix(.5, 1.15, smoothstep(-.6, .7, ny)); mvH = (lf + l2 * .5) * .11 * aa(4.); c *= vec3(1. + (vPh - .5) * .16, 1., 1. - (vPh - .5) * .1);
         if (!mvEver) { c = mvLeafC(c, mvR, vPh); } }
       else if (fk == 9) { c *= .85 + .25 * fbm(P.xz * .05); c = mix(c, uSkyHor * .5, .12); }
       else if (fk == 10) { float row = abs(fract(P.x / .76 + vPh * 3.) - .5); float fa = aa(1.3); c *= mix(1., mix(.78, 1.1, smoothstep(.1, .32, row)), fa); c *= .84 + .28 * fbm(P.xz * .03); }
@@ -191,11 +255,12 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
           c = mix(c, c * vec3(1.18, 1.02, .7), smoothstep(.5, .8, fbm(P.xz * .03)) * .45); }
         c *= .88 + .24 * fbm(P.xz * .011); /* wetter and drier ground across a field */ }
       else if (fk == 11) { c *= .8 + .4 * fbm(P.xz * .6); c *= 1. + (h12(floor(P.xz * 14.)) - .5) * .2 * aa(14.); }
-      else if (fk == 12) { c *= .84 + .24 * vn(vec2(along * 2., P.y * .3)); }
-      else if (fk == 14) { float pl = floor(along / .16); c *= .84 + .26 * h12(vec2(pl, 3.)); }
+      else if (fk == 12) { mvRo = .34; c *= .92 + .12 * vn(vec2(along * 2., P.y * .3)); }
+      else if (fk == 14) { mvRo = .7; float pl = floor(along / .16); c *= .84 + .26 * h12(vec2(pl, 3.)); }
       else if (fk == 25) { float ny = normalize(vNormal * mat3(viewMatrix)).y; c *= .8 + .3 * vn(vec2(P.x + P.z, P.y * .35) * 9.) * aa(4.); c *= mix(.78, 1.08, smoothstep(-.6, .7, ny)); } /* bark: shaded round, a little ridged up close */
-      else if (fk == 17) { c *= .88 + .2 * fbm((top ? P.xz : vec2(along, P.y)) * .5); }
+      else if (fk == 17) { vec2 sp = top ? P.xz : vec2(along, P.y); c *= .8 + .34 * fbm(sp * .8); c *= 1. - .22 * smoothstep(.5, .85, vn(vec2(along * 1.8, P.y * .12))); mvH = vn(sp * 45.) * .002 * aa(40.); }
       else if (fk == 18) { vec2 f = fract(P.xz / vec2(1., 3.)); float seam = max(1. - smoothstep(0., .03, f.x), 1. - smoothstep(0., .01, f.y)) * aa(3.); c *= 1. + seam * .1; c *= .8 + .3 * fbm(P.xz * .25); }
+      else if (fk == 7 && uFid > .5) { c *= .06; }
       else if (fk == 7 || fk == 16) { c *= 1. - .25 * smoothstep(.4, .9, vn(vec2(P.x + P.z, P.y) * .5));
         if (fk == 16 && !top && uFid > .5) { /* curtain wall on Balanced and High: mullions and a spandrel band per floor (the panes of CURTAIN, above) */
           vec2 f = fract(vec2(along / ${CURTAIN.w}, P.y / ${CURTAIN.h})); float mul = max(1. - step(.04, f.x) * step(f.x, .96), 1. - step(.02, f.y) * step(f.y, .98)), spd = 1. - step(${CURTAIN.sill}, f.y);
@@ -216,11 +281,13 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
       diffuseColor.rgb = c;
     }`)
     .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-      if (fk == 7 || fk == 16) roughnessFactor = .2; else if (fk == 9) roughnessFactor = .1; else if (fk == 5) roughnessFactor = .92;`)
+      if (fk == 7 || fk == 16) roughnessFactor = .2; else if (fk == 9) roughnessFactor = .1; else if (fk == 5) roughnessFactor = .92; if (mvRo > 0.) roughnessFactor = mvRo; if (fk == 7 && uFid > .5) roughnessFactor = 1.;`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); float hx = dFdx(mvH), hy = dFdy(mvH); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec3 gr = sign(dt) * (hx * r1 + hy * r2); normal = normalize(abs(dt) * normal - gr); }`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       if (fk == 7 || fk == 16) {
         float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.);
-        totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
+        if (fk == 16 || uFid < .5) totalEmissiveRadiance += uSkyHor * (.05 + .22 * fr) * (1. - uNight);
         float ph = vPh, th = min(.98, (uFid > .5 ? uLit * .577 * smoothstep(.25, 1., uNight) : uLit) * vLt.y) * step(.5, vLt.x), lit = vPh < th ? 1. : 0.;
         if (fk == 16) { /* a curtain wall is one quad per face: light it pane by pane (each pane its own number), not the whole face from the building's one
           number; far off, where panes are under a pixel, it fades to the share that is lit */
@@ -229,9 +296,15 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
           float mx = mix(.92, step(.04, f.x) * step(f.x, .96), aa(${CURTAIN.fine})), sp = mix(.68, step(${CURTAIN.sill}, f.y) * step(f.y, .98), aa(${CURTAIN.coarse}));
           float tc = th * ${CURTAIN.lit}; lit = mix(clamp(tc, 0., 1.), (ph < tc ? 1. : 0.), aa(${CURTAIN.coarse})) * mx * sp;
         }
-        if (uFid > .5) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(ph * 37.)) * uNight * lit * (fk == 16 ? .8 : 1.0); /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
+        if (uFid > .5 && fk == 7) { vec3 Ng = normalize(cross(dFdx(vWP), dFdy(vWP))), Vw = normalize(vWP - cameraPosition), Rw = reflect(Vw, Ng); float fz = .06 + .94 * pow(1. - clamp(-dot(Vw, Ng), 0., 1.), 5.);
+          bool car = vPh > .775 && vShop < .5 && vLt.y > 0. && abs(vWP.y) < 1.9 && abs(Ng.y) > .12; float cur = 0.; float sp = vShop > .5 && vWP.y < 3.7 ? 1. : 0.;
+          vec3 Nr = normalize(vNormal * mat3(viewMatrix)); if (dot(Nr, Vw) > 0.) Nr = -Nr; vec3 wob = Rw + .012 * vec3(vn(vWP.xy * 1.3 + vWP.z) - .5, vn(vWP.zy * 1.1) - .5, vn(vWP.xz * 1.7) - .5);
+          vec3 rm = car ? uSkyHor * .035 : mvRoom(vWP, Nr, sp, floor(vPh * 255. + .5) / 255., sp > .5 ? max(lit, step(.5, vLt.x) * step(1., vLt.y)) * (.35 + .65 * uNight) : lit * uNight, cur);
+          totalEmissiveRadiance += mix(rm, mvMirror(normalize(wob), vWP), clamp(fz + .1 * (1. - uNight), 0., 1.)); }
+        else if (uFid > .5) totalEmissiveRadiance += mix(vec3(1., .5, .2), vec3(1., .66, .34), fract(ph * 37.)) * uNight * lit * (fk == 16 ? .8 : 1.0); /* Balanced and High: about 45% of windows lit, more of them as the evening deepens, in a warmer, dimmer amber */
         else totalEmissiveRadiance += mix(vec3(1., .6, .28), vec3(1., .85, .62), fract(ph * 37.)) * uNight * lit * (fk == 16 ? 1.3 : 1.7);
       }
+      if (fk == 12 && uFid > .5) { vec3 Vw = normalize(vWP - cameraPosition), Nw = normalize(normal * mat3(viewMatrix)); float fz = .04 + .8 * pow(1. - clamp(-dot(Vw, Nw), 0., 1.), 4.); totalEmissiveRadiance += mvMirror(normalize(reflect(Vw, Nw)), vWP) * fz * .8; }
       if (fk == 13) totalEmissiveRadiance += vec3(1., .64, .32) * uLamp * 5. * vLt.x;
       if (fk == 9) totalEmissiveRadiance += uSkyHor * .12 * (1. - uNight);`);
 }
@@ -242,7 +315,7 @@ float aa(float freq){ float w = length(fwidth(vWP)) * freq; return 1. - smoothst
 // crowns that have dropped their leaves; its own program, because a shader that can discard is slower on phones).
 export function makeSurface(kind) {
   const ribbon = kind === 'ribbon';
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.6 }); // 0.6: the lab's sky-light strength
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.8 }); // 0.6: the lab's sky-light strength
   if (ribbon) { m.defines = { RIBBON: '' }; }
   m.onBeforeCompile = (sh) => patch(sh, ribbon, kind === 'leafy');
   m.customProgramCacheKey = () => 'fs-surface' + (ribbon ? '-r' : kind === 'leafy' ? '-l' : '');
@@ -341,8 +414,11 @@ export class Post {
       'for (int i = -6; i <= 6; i++) { float fi = float(i); float g = exp(-fi * fi / 18.0); c += texture2D(tex, vUv + dir * fi * r / 6.0) * g; w += g; } gl_FragColor = c / w; }';
     const bu = () => ({ tex: { value: null }, dir: { value: new THREE.Vector2() }, band: { value: 0.5 }, ramp: { value: 0.45 }, maxR: { value: 4 } });
     this.bandH = sh(bu(), bandFS); this.bandV = sh(bu(), bandFS);
-    this.finalMat = sh({ tIn: { value: null }, uExposure: { value: 1 }, uSat: { value: 0.93 }, uContrast: { value: 0.17 }, uLift: { value: 0.01 }, uSplit: { value: 0.6 }, uVig: { value: 0.3 }, uGrain: { value: 0.018 }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uWarm: { value: 0 } }, `
-      uniform sampler2D tIn; uniform float uExposure; uniform float uSat; uniform float uContrast; uniform float uLift; uniform float uSplit; uniform float uVig; uniform float uGrain; uniform float uTime; uniform vec2 uRes; uniform float uWarm; varying vec2 vUv;
+    const BL = (d) => new THREE.WebGLRenderTarget(4, 4, HALF); this.BL = [BL(), BL(), BL(), BL()];
+    this.brightMat = sh({ tex: { value: null }, uE: { value: 1 }, uN: { value: 0 } }, 'uniform sampler2D tex; uniform float uE; uniform float uN; varying vec2 vUv; void main(){ vec3 c = min(texture2D(tex, vUv).rgb * uE, vec3(9.)); float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(mix(1.1, .5, uN), mix(2.4, 1.6, uN), l), 1.); }');
+    this.blurMat = sh({ tex: { value: null }, dir: { value: new THREE.Vector2() } }, 'uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main(){ vec4 c = vec4(0.); float w = 0.; for (int i = -8; i <= 8; i++) { float f = float(i), g = exp(-f * f / 22.); c += texture2D(tex, vUv + dir * f) * g; w += g; } gl_FragColor = c / w; }');
+    this.finalMat = sh({ tB1: { value: null }, tB2: { value: null }, uBloom: { value: .3 }, tIn: { value: null }, uExposure: { value: 1 }, uSat: { value: 1.0 }, uContrast: { value: 0.22 }, uLift: { value: 0.01 }, uSplit: { value: 0.6 }, uVig: { value: 0.2 }, uGrain: { value: 0.018 }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uWarm: { value: 0 } }, `
+      uniform sampler2D tIn; uniform sampler2D tB1; uniform sampler2D tB2; uniform float uBloom; uniform float uExposure; uniform float uSat; uniform float uContrast; uniform float uLift; uniform float uSplit; uniform float uVig; uniform float uGrain; uniform float uTime; uniform vec2 uRes; uniform float uWarm; varying vec2 vUv;
       vec3 rrt(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
       vec3 aces(vec3 c){
         const mat3 IN = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
@@ -351,7 +427,7 @@ export class Post {
       vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
       float hash(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
       void main(){
-        vec3 c = aces(texture2D(tIn, vUv).rgb * uExposure);
+        vec3 c = aces(texture2D(tIn, vUv).rgb * uExposure + (texture2D(tB1, vUv).rgb * .5 + texture2D(tB2, vUv).rgb * .7) * uBloom);
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
         c = clamp(mix(vec3(l), c, uSat), 0.0, 1.0);
         c = mix(c, c * c * (3.0 - 2.0 * c), uContrast);
@@ -366,12 +442,20 @@ export class Post {
       }`);
   }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.quadScene, this.quadCam); }
+  bloom(src, exposure, night) {
+    const B = this.BL, bl = (t, to, x, y) => { this.blurMat.uniforms.tex.value = t; this.blurMat.uniforms.dir.value.set(x, y); this.pass(this.blurMat, to); };
+    this.brightMat.uniforms.tex.value = src; this.brightMat.uniforms.uE.value = exposure; this.brightMat.uniforms.uN.value = night; this.pass(this.brightMat, B[0]);
+    bl(B[0].texture, B[1], 1 / B[0].width, 0); bl(B[1].texture, B[0], 0, 1 / B[0].height);
+    bl(B[0].texture, B[2], 1 / B[2].width, 0); bl(B[2].texture, B[3], 0, 1 / B[2].height);
+    this.finalMat.uniforms.tB1.value = B[0].texture; this.finalMat.uniforms.tB2.value = B[3].texture;
+  }
   size(w, h, samples) {
     const R = this.RT;
     if (R.scene.samples !== samples) { R.scene.samples = samples; R.scene.dispose(); }
     if (w === this.w && h === this.h) return;
     this.w = w; this.h = h;
     for (const k of ['depth', 'scene', 'lit', 'a', 'b']) R[k].setSize(w, h);
+    this.BL.forEach((b, i) => b.setSize(Math.max(1, w >> (i < 2 ? 2 : 4)), Math.max(1, h >> (i < 2 ? 2 : 4))));
     R.ao.setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
   }
   dispose() { for (const k of Object.keys(this.RT)) this.RT[k].dispose(); }
