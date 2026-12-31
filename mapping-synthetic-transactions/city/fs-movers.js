@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { FID } from './fs-look.js';
 import { Geo, frameOf } from './fs-kits.js';
-import { SHAPES, carNear } from './fs-fine.js';
+import { SHAPES, carFull } from './fs-fine.js';
 import { makeBuses } from './fs-buses.js';
 
 const HIP = 0.88, MAXPOP = 320, TEMP = {};
@@ -33,7 +33,7 @@ const box = (w, h, d, c, x, y, z, ry, rz) => part(new THREE.BoxGeometry(w, h, d)
 
 // the parked sedan's near form as two geometries of a car 1 long and 1 wide: `car` (the paint, white, tinted per car) and `carTrim` (glass, wheels, lights)
 function unitCar() {
-  const g = new Geo(), S = SHAPES.sedan, PAINT = '#ff00ff', H = S.cab[5] * 0.72; carNear(g, frameOf({ x: 0, z: 0, ry: 0 }), 0, 0, 'u', 1, { kind: 'sedan', c: PAINT }, 0);
+  const g = new Geo(), S = SHAPES.sedan, PAINT = '#ff00ff', H = S.cab[5] * 0.72; carFull(g, frameOf({ x: 0, z: 0, ry: 0 }), 0, 0, 'u', 1, { kind: 'sedan', c: PAINT }, 0);
   const pick = (paint) => {
     const pos = [], nrm = [], colr = [], c = new THREE.Color(), n = new THREE.Vector3();
     for (let i = 0; i < g.idx.length; i += 3) {
@@ -56,6 +56,15 @@ function geometries() {
   G.torso = part(new THREE.CapsuleGeometry(0.17, 0.34, 3, 10), '#ffffff', M4(0, HIP + 0.3, 0, 0.62, 1, 1)); // wide across the shoulders (z), shallow front to back (x)
   G.head = part(new THREE.SphereGeometry(0.115, 14, 10), '#ffffff', M4(0, HIP + 0.66 + 0.1, 0.0, 0.95, 1.08, 0.95));
   G.leg = part(new THREE.CapsuleGeometry(0.075, 0.66, 3, 6), '#ffffff', M4(0, -0.42, 0));
+  { // a dressed figure: a coat with shoulders and a hem, sleeves, a neck, hair, shoes
+    const lathe = (pts, sx, sz, c, y) => part(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), 12), c, M4(0, y, 0, sx, 1, sz));
+    const arm = (s) => { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.40, s * .175), new THREE.Vector3(-.01, 1.25, s * .235), new THREE.Vector3(.0, 1.08, s * .245), new THREE.Vector3(.07, .9, s * .225)]); return part(new THREE.TubeGeometry(c, 5, .047, 6, false), '#ececec'); };
+    G.torso = merge([lathe([[.0, .82], [.165, .82], [.172, .9], [.158, 1.02], [.16, 1.15], [.185, 1.3], [.19, 1.38], [.165, 1.44], [.09, 1.485], [.055, 1.5], [0, 1.5]], .66, 1.06, '#ffffff', 0), arm(1), arm(-1), part(new THREE.SphereGeometry(.05, 6, 4), '#f4f4f4', M4(0, 1.4, .175)), part(new THREE.SphereGeometry(.05, 6, 4), '#f4f4f4', M4(0, 1.4, -.175)),
+      box(.012, .6, .012, '#8a8a8a', .118, 1.12, 0)]);
+    G.head = merge([part(new THREE.SphereGeometry(.105, 12, 10), '#ffffff', M4(.005, 1.63, 0, .98, 1.2, .84)), part(new THREE.CylinderGeometry(.05, .058, .12, 7, 1, true), '#e6e6e6', M4(-.008, 1.51, 0)), part(new THREE.SphereGeometry(.014, 4, 3), '#f6f6f6', M4(.108, 1.62, 0, 1, 1.5, .9)),
+      part(new THREE.SphereGeometry(.113, 12, 6, 0, Math.PI * 2, 0, Math.PI * .56), '#3a2c24', M4(-.016, 1.648, 0, .98, 1.17, .9, 0, .38)), part(new THREE.SphereGeometry(.036, 5, 4), '#ffffff', M4(.1, .875, .222, .8, 1.4, .6)), part(new THREE.SphereGeometry(.036, 5, 4), '#ffffff', M4(.1, .875, -.222, .8, 1.4, .6))]);
+    G.leg = merge([part(new THREE.CylinderGeometry(.088, .058, .8, 8, 1, true), '#ffffff', M4(0, -.40, 0)), part(new THREE.SphereGeometry(.088, 8, 5), '#ffffff', M4(0, 0, 0)), part(new THREE.CapsuleGeometry(.045, .15, 2, 6), '#2a2420', M4(.045, -.835, 0, 1, .95, .95, 0, Math.PI / 2))]);
+  }
   // seated person in a wheelchair: torso and head lower; the chair mesh carries their legs (thighs, shins, shoes)
   G.torsoSeat = part(new THREE.CapsuleGeometry(0.17, 0.3, 3, 10), '#ffffff', M4(0, 0.52 + 0.28, 0, 0.62, 1, 1));
   G.headSeat = part(new THREE.SphereGeometry(0.115, 14, 10), '#ffffff', M4(0.0, 0.52 + 0.6 + 0.1, 0, 0.95, 1.08, 0.95));
@@ -87,11 +96,11 @@ export function makeMovers(scene, view, env) {
   const G = geometries();
   const std = (o = {}) => new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, ...o });
   // figures draw after the flat ground layers (order 10, like the city's solid parts): the roads draw without a depth test and would paint over them
-  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.array.fill(1); scene.add(m); return m; };
+  const mk = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = !/tag|mark/.test(name); m.receiveShadow = true; m.userData.layer = name; m.visible = false; m.renderOrder = 10; m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.array.fill(1); scene.add(m); return m; };
   const flat = std(), vcol = std({ vertexColors: true });
   // legs: shared, swing in the vertex shader
   const legGeo = G.leg.clone(), legPh = new THREE.InstancedBufferAttribute(new Float32Array(MAXPOP * 2 * 2), 2); legGeo.setAttribute('aPh', legPh);
-  const legMat = std({ vertexColors: false });
+  const legMat = std({ vertexColors: true });
   legMat.onBeforeCompile = (sh) => {
     sh.vertexShader = 'attribute vec2 aPh;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float sw = sin(aPh.x) * 0.55 * aPh.y; // aPh.x: stride phase from the distance walked

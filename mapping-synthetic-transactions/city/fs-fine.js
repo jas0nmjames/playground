@@ -63,7 +63,9 @@ export function addCar(g, T, cu, cv, al, dir, look, ph) {
   if (S.box) part(S.box[0], S.box[1], 0.6, 2.45, rgb('#eeeeea'), 12, ph, { topC: rgb('#d9d9d4') });
 }
 // the near form of every car noted on g.parked, as one packed mesh, or null
-export function nearCars(parked) { const g = new Geo(); for (const c of parked || []) carNear(g, ...c); return g.empty ? null : g.pack(); }
+// eye: the cars within CAR_FULL m of it take the rounded form instead
+export const CAR_FULL = 38;
+export function nearCars(parked, eye) { const g = new Geo(); for (const c of parked || []) { const w = eye && WU(c[0], c[1], c[2], 0); (w && Math.hypot(w[0] - eye.x, w[2] - eye.z) < CAR_FULL ? carFull : carNear)(g, ...c); } return g.empty ? null : g.pack(); }
 // About 120 triangles: a shaped body, a tapered glasshouse with a body-coloured frame, round wheels and lights. Seen from the curb it reads as a
 // car; the kinds differ by outline, not by colour.
 export function carNear(g, T, cu, cv, al, dir, look, ph) {
@@ -108,6 +110,66 @@ export function carNear(g, T, cu, cv, al, dir, look, ph) {
   // ---- what a truck carries ----
   if (S.bed) g.quad(P(S.bed[0], -hw + 0.16, 1.072), P(S.bed[0], hw - 0.16, 1.072), P(S.bed[1], hw - 0.16, 1.072), P(S.bed[1], -hw + 0.16, 1.072), [0, 1, 0], rgb('#1c1d20'), 0, 0); // the bed's floor, in shadow
   if (S.box) { const [x0, x1] = S.box, L = x1 - x0, mid = (x0 + x1) / 2, a = av; box(g, T, a ? cu : cu + dir * mid, a ? cv + dir * mid : cv, 0.6, a ? S.W : L, a ? L : S.W, 2.45, rgb('#eeeeea'), 12, ph, { topC: rgb('#d9d9d4') }); }
+}
+
+// the car right beside you: a lofted body with rounded corners, curved glass, wheels in their arches
+export function carFull(g, T, cu, cv, al, dir, look, ph) {
+  const S = SHAPES[look.kind] || SHAPES.sedan, c = rgb(look.c), glass = rgb('#2c3640'), dark = rgb('#17181a'), av = al === 'v', hw = S.W / 2, gph = NOLIT + (ph % 56);
+  const P = (lo, s, y) => (av ? WU(T, cu + s, cv + dir * lo, y) : WU(T, cu + dir * lo, cv + s, y));
+  const N = (lo, s, y) => { const n = av ? NU(T, s, dir * lo) : NU(T, dir * lo, s), L = Math.hypot(lo, s, y) || 1; return [n[0] / L, y / L, n[2] / L]; };
+  // a grid of points as one smooth surface; out: a point inside, so faces look away from it
+  const surf = (G, col, k, p, inn) => {
+    const R = G.length, C = G[0].length, nn = G.map((r) => r.map(() => [0, 0, 0])), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < C - 1; j++) { const a = G[i][j], b = G[i + 1][j], d = G[i][j + 1], e = G[i + 1][j + 1]; let m = cr(sub(e, a), sub(d, b)); const o = sub(a, [Math.max(-S.L / 2 + .5, Math.min(S.L / 2 - .5, a[0])), 0, inn]); if (m[0] * o[0] + m[1] * o[1] + m[2] * o[2] < 0) m = m.map((v) => -v); for (const [x, y] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) for (let q = 0; q < 3; q++) nn[x][y][q] += m[q]; }
+    const V0 = G.map((r, i) => r.map((q, j) => { const w = P(...q), n = N(...nn[i][j]); return [g.vert(w[0], w[1], w[2], n[0], n[1], n[2], c === col ? c : col, k, p), w, n]; }));
+    const tri = (a, b, d) => { const m = cr(sub(b[1], a[1]), sub(d[1], a[1])), s = m[0] * (a[2][0] + b[2][0] + d[2][0]) + m[1] * (a[2][1] + b[2][1] + d[2][1]) + m[2] * (a[2][2] + b[2][2] + d[2][2]); if (s >= 0) g.idx.push(a[0], b[0], d[0]); else g.idx.push(a[0], d[0], b[0]); };
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < C - 1; j++) { tri(V0[i][j], V0[i + 1][j], V0[i + 1][j + 1]); tri(V0[i][j], V0[i + 1][j + 1], V0[i][j + 1]); }
+  };
+  const O = S.body, n = O.length, x0 = O[0][0], x1 = O[n - 1][0], at = (t, lo, hi) => lo + (hi - lo) * t, ss = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  const raw = (x) => { for (let i = 1; i < n; i++) if (x <= O[i][0]) return at((x - O[i - 1][0]) / (O[i][0] - O[i - 1][0] || 1), O[i - 1][1], O[i][1]); return O[n - 1][1]; };
+  const top = (x) => { let a = 0; for (let k = -4; k <= 4; k++) a += raw(Math.max(x0 + .03, Math.min(x1 - .03, x + k * .055))); return a / 9; }; // the outline, its corners rounded
+  const wid = (x) => { const e = Math.min(x - x0, x1 - x) / .7; return hw * (.80 + .20 * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, e), 2.4)))); };
+  // ---- body: 16 rounded cross-sections ----
+  const st = [0, .03, .1, .2, .3]; const xs = [...st.map((v) => x0 + v), ...Array.from({ length: 8 }, (_, i) => at((i + 1) / 9, x0 + .3, x1 - .3)), ...st.map((v) => x1 - v).reverse()];
+  const G = xs.map((x) => { const e = Math.min(x - x0, x1 - x), y = top(x) - .10 * (1 - ss(e / .28)), w = wid(x) - .05 * (1 - ss(e / .12)), lo = .24 + .06 * (1 - ss(e / .5)), half = [[w * .90, lo], [w * .985, lo + .1], [w, lo + (y - lo) * .45], [w * .995, y - .17], [w * .965, y - .07], [w * .9, y - .015], [w * .6, y + .015], [0, y + .025]]; return [...half.map(([s, h]) => [x, s, h]), ...half.slice(0, 7).reverse().map(([s, h]) => [x, -s, h])]; });
+  surf(G, c, 12, ph, .5);
+  for (const i of [0, G.length - 1]) { const e = i ? 1 : -1, r = G[i], y1 = r[7][2], w = r[2][1]; g.quad(P(r[0][0], -w, .3), P(r[0][0], w, .3), P(r[0][0], w * .95, y1), P(r[0][0], -w * .95, y1), N(e, 0, .15), c, 12, ph);
+    g.quad(P(r[0][0] + e * .012, -w * .8, .3), P(r[0][0] + e * .012, w * .8, .3), P(r[0][0] + e * .012, w * .8, .42), P(r[0][0] + e * .012, -w * .8, .42), N(e, 0, 0), dark, 0, 0);
+    g.quad(P(r[0][0] + e * .016, -.17, .47), P(r[0][0] + e * .016, .17, .47), P(r[0][0] + e * .016, .17, .6), P(r[0][0] + e * .016, -.17, .6), N(e, 0, 0), rgb('#dfe2e2'), 0, 0); }
+  // ---- glasshouse ----
+  const [a0, a1, b1, b0, yf, yr] = S.cab, wf = hw - .07, wr = hw - .22, H = yr - yf + .06, yb = yf - .06;
+  const cx = [a0, at(.4, a0, a1), at(.75, a0, a1), at(.93, a0, a1), a1 + .08, a1 + .2, at(.35, a1, b1), at(.65, a1, b1), b1 - .2, b1 - .08, at(.93, b0, b1), at(.75, b0, b1), at(.4, b0, b1), b0];
+  const hy = (x) => { const u = Math.min(1, (x - a0) / (a1 - a0 || 1)), v = Math.min(1, (b0 - x) / (b0 - b1 || 1)), m = Math.max(0, Math.min(u, v)); return m >= 1 ? 1 + .03 * Math.sin(Math.PI * (x - a1) / (b1 - a1)) : m - .035 * ss((m - .8) / .2); };
+  surf(cx.map((x) => { const f = hy(x), y = yb + H * f, w = at(f, wf, wr), half = [[wf, yb], [at(f * .5, wf, wr) + .012 * f, yb + H * f * .5], [w + .004, y - .05 * f], [w * .95, y - .012 * f], [w * .7, y], [0, y + .012 * f]]; return [...half.map(([s, h]) => [x, s, h]), ...half.slice(0, 5).reverse().map(([s, h]) => [x, -s, h])]; }), c, 12, ph, yb);
+  const o = .022, pane = (xa, xb, e) => { const F = (t) => { const x = at(t, xa, xb), y = yb + H * hy(x), w = at(hy(x), wf, wr) - .075; return [x + e * o, w, y + o * .7]; }; const rows = [.12, .34, .56, .78, .93].map((t) => { const [x, w, y] = F(t); return [-1, -.5, 0, .5, 1].map((s) => [x + e * .035 * (1 - s * s), s * w, y]); }); surf(rows, glass, 7, gph, yb); };
+  pane(a0, a1, -1); pane(b0, b1, 1);
+  const post = S.box || S.bed ? null : at(.5, a1, b1);
+  for (const s of [-1, 1]) {
+    const Y = (t) => yb + H * t, W2 = (t) => s * (at(t, wf, wr) + .026 + .006 * Math.sin(Math.PI * t)), ns = N(0, s, .28), lo = .2, hi = .86, t0 = at(lo, a0, a1) + .13, t1 = at(hi, a0, a1) + .1, f0 = at(lo, b0, b1) - .13, f1 = at(hi, b0, b1) - .1;
+    const side = (p, q, r, u) => { surf([[[p, W2(lo), Y(lo)], [at(.5, p, u), W2(.53), Y(.53)], [u, W2(hi), Y(hi)]], [[q, W2(lo), Y(lo)], [at(.5, q, r), W2(.53), Y(.53)], [r, W2(hi), Y(hi)]]], glass, 7, gph, yb); };
+    if (post == null) side(t0, f0, f1, t1); else { side(t0, post - .05, post - .05, t1); side(post + .05, f0, f1, post + .05); }
+    // door seams, handles, a mirror, a dark sill
+    const seam = (x) => { const w = s * (wid(x) + .004), y = top(x); g.quad(P(x - .006, w, .32), P(x + .006, w, .32), P(x + .006, w * .995, y - .16), P(x - .006, w * .995, y - .16), N(0, s, 0), dark, 0, 0); };
+    if (!S.box) { for (const x of post == null ? [a1 - .05, b0 - .1] : [a0 + .25, post, b0 - .12]) seam(x); for (const x of post == null ? [a1 + .2] : [post - .32, a0 + .5]) { const y = top(x) - .2, w = s * (wid(x) + .015); g.quad(P(x, w, y), P(x + .17, w, y), P(x + .17, w, y + .03), P(x, w, y + .03), N(0, s, .4), rgb('#b9bcc0'), 12, 0); } }
+    const mx = b0 - .28, mw = s * (hw + .02); surf([[[mx + .1, mw, yf + .02], [mx + .1, mw, yf + .13]], [[mx + .04, mw + s * .13, yf + .01], [mx + .04, mw + s * .13, yf + .14]], [[mx - .05, mw + s * .12, yf + .02], [mx - .05, mw + s * .12, yf + .13]]], c, 12, ph, yf);
+    g.quad(P(x0 + .5, s * hw * .93, .2), P(x1 - .5, s * hw * .93, .2), P(x1 - .5, s * hw * .955, .28), P(x0 + .5, s * hw * .955, .28), N(0, s, 0), dark, 0, 0);
+  }
+  // ---- wheels in their arches ----
+  const ring = (lo, s, r0, r1, z0, z1, col, k, m = 18) => surf(Array.from({ length: m + 1 }, (_, i) => { const t = i / m * Math.PI * 2; return [[lo + Math.cos(t) * r0, s * z0, S.r + Math.sin(t) * r0], [lo + Math.cos(t) * r1, s * z1, S.r + Math.sin(t) * r1]].map((q) => [q[0], q[1], Math.max(.005, q[2])]); }), col, k, 0, S.r);
+  const face = (lo, s, r0, r1, z, col, m, k = 0) => { // a flat ring or disc, its corners shared
+    const nn = N(0, s, 0), at2 = (r, t) => { const q = P(lo + Math.cos(t) * r, s * z, Math.max(.005, S.r + Math.sin(t) * r)); return g.vert(q[0], q[1], q[2], nn[0], nn[1], nn[2], col, k, 0); }, turn = s * dir * (av ? 1 : -1) < 0, F = (a, b, c) => (turn ? g.idx.push(a, b, c) : g.idx.push(a, c, b));
+    const hub = r0 ? 0 : at2(0, 0); let p0 = 0, p1 = 0; for (let i = 0; i <= m; i++) { const t = (i / m) * Math.PI * 2, a = r0 ? at2(r0, t) : hub, b = at2(r1, t); if (i) { F(p0, p1, b); if (r0) F(p0, b, a); } p0 = a; p1 = b; } };
+  const alloy = rgb(look.age === 'old' ? '#85888c' : '#b4b8bd'), tyre = rgb('#161617');
+  for (const s of [-1, 1]) for (const e of [-1, 1]) { const x = e * S.wb, w = wid(x);
+    face(x, s, 0, S.r * 1.16, w + .004, rgb('#0b0b0c'), 18); ring(x, s, S.r, S.r * .97, w + .005, w + .03, tyre, 0); face(x, s, S.r * .66, S.r * .97, w + .03, tyre, 18); face(x, s, 0, S.r * .66, w + .012, rgb('#26282a'), 12); face(x, s, S.r * .58, S.r * .67, w + .034, alloy, 18, 12); face(x, s, 0, S.r * .14, w + .036, alloy, 7, 12);
+    for (let i = 0; i < 5; i++) { const t = i / 5 * 6.28318 + .3, cs = Math.cos(t), sn = Math.sin(t), a = S.r * .1, b = S.r * .6, h = S.r * .085, q = (r, v) => P(x + cs * r - sn * v, s * (w + .034), S.r + sn * r + cs * v); g.quad(q(a, -h), q(b, -h * .8), q(b, h * .8), q(a, h), N(0, s, 0), alloy, 12, 0); } }
+  g.quad(P(x0 + .3, -hw * .85, .2), P(x1 - .3, -hw * .85, .2), P(x1 - .3, hw * .85, .2), P(x0 + .3, hw * .85, .2), [0, -1, 0], dark, 0, 0);
+  // ---- lights, a grille ----
+  for (const s of [-1, 1]) { const w = wid(x1 - .05), yh = top(x1 - .3) - .2, L = (e, xe, wA, wB, ya, h, col, k) => g.quad(P(xe, s * wA, ya), P(xe - e * .10, s * wB, ya + .01), P(xe - e * .13, s * wB * .99, ya + h), P(xe - e * .02, s * wA, ya + h), N(e, s * .25, .2), rgb(col), k, 0);
+    L(1, x1 + .02, w * .5, w * 1.03, yh, .13, '#eef2f3', 12); L(-1, (S.box ? S.box[0] : x0) - .02, w * .55, w * 1.03, S.box ? .62 : top(x0 + .3) - .22, .14, '#9c1218', 12); }
+  { const y = top(x1 - .3) - .19; g.quad(P(x1 + .014, -.42, y), P(x1 + .014, .42, y), P(x1 + .004, .42, y + .09), P(x1 + .004, -.42, y + .09), N(1, 0, 0), dark, 0, 0); }
+  if (S.bed) g.quad(P(S.bed[0], -hw + .16, 1.072), P(S.bed[0], hw - .16, 1.072), P(S.bed[1], hw - .16, 1.072), P(S.bed[1], -hw + .16, 1.072), [0, 1, 0], rgb('#1c1d20'), 0, 0);
+  if (S.box) { const [a, b] = S.box, L = b - a, mid = (a + b) / 2; box(g, T, av ? cu : cu + dir * mid, av ? cv + dir * mid : cv, .6, av ? S.W : L, av ? L : S.W, 2.45, rgb('#eeeeea'), 12, ph, { topC: rgb('#d9d9d4') }); }
 }
 
 // ---------- half-full lots ----------

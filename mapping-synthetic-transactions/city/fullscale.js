@@ -14,7 +14,7 @@ import { Geo, buildBuilding, furniture, mulberry, FLAT_Y, PLAN } from './fs-kits
 import { buildFine, frontGap, planSigns, signGeometry, signPosts, wiresOf } from './fs-fine.js';
 import { eraBuilding, eraChunk, eraSigns, nearEdge } from './fs-era.js';
 import { lampPools, POOL_ORDER } from './fs-lights.js';
-import { nearCars } from './fs-fine.js';
+import { nearCars, CAR_FULL } from './fs-fine.js';
 import { Atlas } from './fs-atlas.js';
 import { decodeFar, makeFar } from './fs-far.js';
 import { buildCounty, LAYERS, DETAIL_ORDER } from './fs-world.js';
@@ -51,8 +51,20 @@ function toGeometry(p, lat) {
   if (p.lit) g.setAttribute('aL', new THREE.BufferAttribute(p.lit, 4));
   if (lat) g.setAttribute('aLat', new THREE.BufferAttribute(lat, 3));
   g.setIndex(new THREE.BufferAttribute(p.idx, 1));
-  g.computeBoundingSphere();
+  g.computeBoundingSphere(); g.userData.spill = spillOf(p);
   return g;
+}
+// where a chunk's street lamps and lit shop windows stand, noted while its arrays are still here (a phone lets them go once drawn):
+// lampLights, below, turns the nearest into real lights. pool: the chunk's lamp pools, else its solid mesh
+function lampsOf(p) { const P = p.pos, o = []; for (let i = 0; i + 3 < P.length / 3; i += 4) { const a = i * 3, b = a + 6; o.push([(P[a] + P[b]) / 2, Math.max(2.2, (Math.abs(P[b] - P[a]) / 2 - 0.6) / 1.7) - 0.35, (P[a + 2] + P[b + 2]) / 2]); } return o; }
+function spillOf(p) {
+  const P = p.pos, N = p.nrm, K = p.pk, A = p.lit, o = [], seen = new Set(); if (!A || !K) return o;
+  for (let i = 0; i < p.n; i += 4) {
+    if (K[i * 2] !== 7 || P[i * 3 + 1] > 3 || !(A[i * 4 + 2] > 0 && A[i * 4 + 2] < 251)) continue;
+    const a = i * 3, b = a + 6, x = (P[a] + P[b]) / 2 + (N[a] / 127) * 1.6, z = (P[a + 2] + P[b + 2]) / 2 + (N[a + 2] / 127) * 1.6, k = Math.round(x / 5) + '_' + Math.round(z / 5) + '_' + A[i * 4 + 2];
+    if (!seen.has(k)) { seen.add(k); o.push([x, 2.1, z, [A[i * 4], A[i * 4 + 1], A[i * 4 + 2], A[i * 4 + 3]]]); }
+  }
+  return o;
 }
 const V = {
   renderer: null, scene: null, camera: null, sun: null, hemi: null, sky: null, post: null, el: null, canvas: null, W: 1, H: 1, pr: 1,
@@ -234,7 +246,7 @@ function addFineMeshes(k, d, meshes) {
   V.fineRev = (V.fineRev || 0) + 1; // for the shadows (updateSun)
   const shown = (t) => TIER[V.q] >= t[0] && TIER[V.q] <= t[1];
   for (const [f, layer, t, shadow] of FINE_LAYERS) if (d[f]) { const trees = f === 'treeL' || f === 'lobe' || f === 'fine', m = new THREE.Mesh(toGeometry(d[f]), trees ? V.mats.leafy : V.mats.solid); if (trees) m.customDepthMaterial = V.leafyShadow; m.renderOrder = 10; m.castShadow = shadow; m.receiveShadow = true; m.userData.layer = layer; m.userData.tier = t; m.visible = shown(t); V.scene.add(still(m)); meshes.push(m); }
-  if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(still(m)); meshes.push(m); }
+  if (d.pool) { const m = new THREE.Mesh(toGeometry(d.pool), V.mats.pool); m.userData.lamps = lampsOf(d.pool); m.renderOrder = POOL_ORDER; m.layers.set(2); m.userData.layer = 'detail-pool'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(still(m)); meshes.push(m); }
   for (const sg of d.sign || []) { // lettered signs: one mesh per atlas page used (usually one or two a chunk)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sg.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(sg.nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(sg.uv, 2)); g.setIndex(new THREE.BufferAttribute(sg.idx, 1)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, V.atlas[sg.atlas].page(sg.page).mat); m.renderOrder = 11; m.userData.layer = 'detail-sign'; m.userData.tier = [1, 2]; m.visible = shown([1, 2]); V.scene.add(still(m)); meshes.push(m);
@@ -349,16 +361,18 @@ function detailTick() {
 }
 // parked cars near the camera are drawn in full (wheels, windows, lights), the rest in their far form: a chunk swaps its one cars mesh for the
 // other as the camera comes within CAR_NEAR of its edge, low enough to see the difference, and lets it go again a little further out. At most one is built a frame.
-const CAR_NEAR = 110, CAR_LOW = 90;
+const CAR_NEAR = 110, CAR_LOW = 90; // at street level the cars right around the eye take a rounded form, picked again every 12 m
 function carTick() {
   let built = false; const p = V.camera.position, half = CH / 2;
   for (const [k, e] of V.detail) {
     const d = e.entry && e.entry.data; let near = e.near && e.meshes.includes(e.near) ? e.near : null; // a refreshed chunk has dropped its meshes
     const [cx, cz] = k.split('_').map(Number), away = Math.hypot(Math.max(0, Math.abs(p.x - (cx + 0.5) * CH) - half), Math.max(0, Math.abs(p.z - (cz + 0.5) * CH) - half)), room = near ? 1.4 : 1;
     const want = !!(d && d.parked && V.q !== 'light' && away < CAR_NEAR * room && p.y < CAR_LOW * room);
-    if (want && !near && !built) {
-      const g = nearCars(d.parked); built = true;
-      if (g) { near = new THREE.Mesh(toGeometry(g), V.mats.solid); near.renderOrder = 10; near.castShadow = near.receiveShadow = true; near.userData.layer = 'detail-cars-near'; near.userData.tier = [1, 2]; V.scene.add(near); e.meshes.push(near); }
+    const full = want && away < CAR_FULL && p.y < 25, at = near && near.userData.eye;
+    if (want && (!near || !!at !== full || (full && Math.hypot(p.x - at.x, p.z - at.z) > 12)) && !built) {
+      if (near) { V.scene.remove(near); near.geometry.dispose(); e.meshes = e.meshes.filter((m) => m !== near); near = null; }
+      const g = nearCars(d.parked, full ? p : null); built = true;
+      if (g) { near = new THREE.Mesh(toGeometry(g), V.mats.solid); near.renderOrder = 10; near.castShadow = near.receiveShadow = true; near.userData.layer = 'detail-cars-near'; near.userData.eye = full ? { x: p.x, z: p.z } : null; near.userData.tier = [1, 2]; V.scene.add(near); e.meshes.push(near); }
     } else if (!want && near) { V.scene.remove(near); near.geometry.dispose(); e.meshes = e.meshes.filter((m) => m !== near); near = null; }
     if (e.lean && near !== (e.near || null)) lean(e.entry, e.meshes); // counted, and let go once drawn, like the rest of a phone's chunk
     e.near = near; for (const m of e.meshes) if (m.userData.layer === 'detail-cars') m.visible = V.q !== 'light' && !near;
@@ -514,13 +528,31 @@ function applyQuality() {
   V.shadowKey = ''; V.fps.slow = 0; V.fps.quiet = 1.5; V.fps.avg = 1 / 40;
 }
 function updateSun() {
-  const q = QUAL[V.q], c = V.cam, R = Math.min(q.kit * 0.9, 420), s = V.sun;
+  const q = QUAL[V.q], c = V.cam, R = c.h < 12 ? 130 : Math.min(q.kit * 0.9, 420), s = V.sun; s.shadow.normalBias = c.h < 12 ? 0.05 : 0.3; s.shadow.bias = -0.0003;
   s.position.set(c.x + V.sunDir.x * 800, V.sunDir.y * 800, c.z + V.sunDir.z * 800); s.target.position.set(c.x, 0, c.z);
   const sc = s.shadow.camera; sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 10; sc.far = 1800; sc.updateProjectionMatrix();
   const key = [Math.round(c.x / 25), Math.round(c.z / 25), Math.round(V.sunDir.y * 200), Math.round(V.sunDir.x * 100), Math.round(V.sunDir.z * 100), V.detail.size, V.fineRev, V.q].join('|'); // (round noon the sun turns while its height stands still)
   if (key !== V.shadowKey) { V.shadowKey = key; V.renderer.shadowMap.needsUpdate = true; }
 }
 
+// the nearest street lamps and lit shop windows are real lights at street level: they fall on walls, cars and people, not only on the ground.
+// The number of lights is fixed (a change would rebuild every shader); a phone has fewer. Picked again every 3 m walked
+const LAMPS = []; let lampKey = '';
+function lampLights() {
+  const e = V.camera.position, on = V.q !== 'light' && FID.uLamp.value > 0.01 && V.cam.h < 30, N = phoneScreen() ? 6 : 14;
+  if (!LAMPS.length) for (let i = 0; i < N; i++) { const p = new THREE.PointLight(0xffb066, 0, 28, 1.6); V.scene.add(p); LAMPS.push(p); }
+  const d = V.camera.getWorldDirection(new THREE.Vector3()), t = simMinute(), key = [Math.round(e.x / 3), Math.round(e.z / 3), Math.round(Math.atan2(d.x, d.z) * 4), V.detail.size, on, Math.round(t / 10), MVLights.rev].join();
+  if (key !== lampKey) {
+    lampKey = key; const all = [], shop = [], add = (o, x, y, z, far, s) => { const dx = x - e.x, dz = z - e.z, D = Math.hypot(dx, dz); if (D < far) o.push([x, y, z, D - 0.5 * (dx * d.x + dz * d.z), s]); };
+    if (on) for (const c of V.detail.values()) for (const m of c.meshes) {
+      for (const p of m.userData.lamps || []) add(all, p[0], p[1], p[2], 90, false);
+      for (const p of (m.geometry && m.geometry.userData.spill) || []) if (Math.abs(p[0] - e.x) < 60 && Math.abs(p[2] - e.z) < 60) { const s = MVLights.state(p[3], t); if (s[0] >= 0.5 && s[1] >= 1) add(shop, p[0], p[1], p[2], 60, true); }
+    }
+    const near = (a, b) => a[3] - b[3]; all.sort(near); shop.sort(near); const pick = all.slice(0, Math.ceil(N * 0.57)); pick.push(...shop.slice(0, N - pick.length));
+    LAMPS.forEach((p, i) => { const a = pick[i]; p.userData.k = a ? (a[4] ? 0.24 : 1) : 0; if (a) { p.color.set(a[4] ? 0xffc890 : 0xffb066); p.position.set(a[0], a[1], a[2]); } });
+  }
+  for (const p of LAMPS) p.intensity = 15 * p.userData.k * FID.uLamp.value;
+}
 const lerpLight = (dk) => 0.95 - 0.83 * dk; // how bright a falling flake is by day and by night
 
 // ---------- frame ----------
@@ -547,7 +579,7 @@ function frame(S, dtA, dt = dtA) {
   if (V.flakes) { const f = V.flakes, u = f.material.uniforms, b = clamp(V.dist * 0.7, 30, 500); f.visible = !S.rm; u.uT.value = V.clock; u.uBox.value = b; u.uAt.value.copy(V.camera.position).addScaledVector(V.camera.getWorldDirection(tmpV), b * 0.5); u.uPx.value = 3 * V.pr; u.uLight.value = lerpLight(L.dk); }
   if (V.markMesh) V.markMesh.visible = V.cam.h < 3500;
   if (V.loaded) { stream(); detailTick(); V.farCity.build(V.cam.x, V.cam.z, FAR_MS); }
-  updateSun();
+  updateSun(); lampLights();
   updateHighlights();
   V.records.sync(S, V.cam.h);
   V.dtLast = Math.min(dt, 0.1); V.movers.sync(S);
@@ -578,7 +610,7 @@ function render(S, L) {
       P.bandH.uniforms.tex.value = src; P.bandH.uniforms.dir.value.set(1 / w, 0); P.pass(P.bandH, P.RT.a);
       P.bandV.uniforms.tex.value = P.RT.a.texture; P.bandV.uniforms.dir.value.set(0, 1 / h); P.pass(P.bandV, P.RT.b); src = P.RT.b.texture;
     }
-    const FU = P.finalMat.uniforms; FU.tIn.value = src; FU.uExposure.value = L.exposure; FU.uWarm.value = L.golden; FU.uTime.value = S.rm ? 0 : (V.frames % 97) / 97; FU.uGrain.value = S.rm ? 0 : 0.018; FU.uRes.value.set(w, h);
+    const FU = P.finalMat.uniforms; P.bloom(src, L.exposure, FID.uNight.value); FU.uBloom.value = .28 + .3 * FID.uNight.value; FU.tIn.value = src; FU.uExposure.value = L.exposure; FU.uWarm.value = L.golden; FU.uTime.value = S.rm ? 0 : (V.frames % 97) / 97; FU.uGrain.value = S.rm ? 0 : 0.018; FU.uRes.value.set(w, h);
     P.pass(P.finalMat, null);
     // the records go on after the tone curve, so their colours on screen are the hex values
     r.autoClear = false; r.setRenderTarget(null); r.clearDepth();
